@@ -1069,7 +1069,7 @@ TOOLS.push(
    var font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
    var form=doc.getForm();
    var W=595,H=842,M=54,per=9,made=[];
-   function newPage(title){var p=doc.addPage([W,H]);p.drawText(title,{x:M,y:H-54,size:16,font:font,color:PDFLib.rgb(0.1,0.1,0.1)});return p;}
+   function newPage(title){var p=doc.addPage([W,H]);p.drawText(pdfSafeText(title),{x:M,y:H-54,size:16,font:font,color:PDFLib.rgb(0.1,0.1,0.1)});return p;}
    var page=newPage("Form"),y=H-100;
    lines.forEach(function(line,idx){
     if(idx>0&&idx%per===0){page=newPage("Form (continued)");y=H-100;}
@@ -1078,7 +1078,7 @@ TOOLS.push(
     var base=("field_"+(idx+1)+"_"+label).replace(/[^A-Za-z0-9]+/g,"_").slice(0,48);
     page.drawText(pdfSafeText(label).slice(0,40),{x:M,y:y+5,size:11,font:font,color:PDFLib.rgb(0.1,0.1,0.1)});
     if(type==="checkbox"){var cb=form.createCheckBox(base);cb.addToPage(page,{x:220,y:y,width:18,height:18,borderWidth:1});}
-    else if(type==="dropdown"){var opts=(parts[2]||"Yes,No").split(",").map(function(x){return x.trim();}).filter(Boolean);var dd=form.createDropdown(base);dd.addOptions(opts.length?opts:["Yes","No"]);dd.addToPage(page,{x:220,y:y,width:300,height:22,borderWidth:1,fontSize:11});}
+    else if(type==="dropdown"){var opts=(parts[2]||"Yes,No").split(",").map(function(x){return pdfSafeText(x.trim());}).filter(Boolean);var dd=form.createDropdown(base);dd.addOptions(opts.length?opts:["Yes","No"]);dd.addToPage(page,{x:220,y:y,width:300,height:22,borderWidth:1,fontSize:11});}
     else if(type==="multiline"){var mf=form.createTextField(base);mf.enableMultiline();mf.addToPage(page,{x:220,y:y-34,width:300,height:52,borderWidth:1,fontSize:11});}
     else{var tf=form.createTextField(base);tf.addToPage(page,{x:220,y:y,width:300,height:22,borderWidth:1,fontSize:11});}
     made.push(label+" ("+type+")");
@@ -1086,7 +1086,7 @@ TOOLS.push(
    });
    try{form.updateFieldAppearances(font);}catch(e){}
    doc.setTitle("Fillable form");
-   var bytes=await doc.save();
+   var bytes=verifyPdfBytes(await doc.save());
    dlBlob(new Blob([bytes],{type:"application/pdf"}),"fillable-form.pdf");
    return "Downloaded fillable-form.pdf — "+made.length+" field(s):\n"+made.map(function(m,i){return (i+1)+". "+m;}).join("\n")+"\n\nOpen it in any PDF reader: the boxes are real form fields. Internal field names run field_1_…, field_2_… — rename them in a PDF editor if your workflow keys off names.";
   })();
@@ -1946,7 +1946,7 @@ SPX.textToPdfBytes=async function(lines,title){
   var font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
   var wrapped=[];
   lines.forEach(function(p){
-    var s=String(p==null?"":p).replace(/[^\x20-\x7E]/g,"");
+    var s=typeof pdfSafeText==="function"?pdfSafeText(p):(typeof pdfWinAnsiSafe==="function"?pdfWinAnsiSafe(p):String(p==null?"":p).replace(/[^\x20-\x7E\xA0-\xFF]/g,"?"));
     if(s.length===0){wrapped.push("");return;}
     while(s.length>92){var cut=s.lastIndexOf(" ",92);if(cut<30)cut=92;wrapped.push(s.slice(0,cut));s=s.slice(cut).replace(/^\s+/,"");}
     wrapped.push(s);
@@ -1955,11 +1955,12 @@ SPX.textToPdfBytes=async function(lines,title){
   for(var i=0;i<wrapped.length||i===0;i+=perPage){
     var page=doc.addPage([595,842]);
     var chunk=wrapped.slice(i,i+perPage);
-    chunk.forEach(function(ln,j){page.drawText(ln,{x:48,y:842-64-j*16,size:10.5,font:font,color:PDFLib.rgb(0.1,0.1,0.1)});});
+    chunk.forEach(function(ln,j){if(ln)page.drawText(ln,{x:48,y:842-64-j*16,size:10.5,font:font,color:PDFLib.rgb(0.1,0.1,0.1)});});
     if(title&&i===0)page.drawText("",{x:48,y:800,size:1,font:font});
   }
-  if(title)doc.setTitle(title);
-  return await doc.save();
+  if(title)doc.setTitle(typeof pdfSafeText==="function"?pdfSafeText(title):String(title));
+  var outBytes=await doc.save();
+  return typeof verifyPdfBytes==="function"?verifyPdfBytes(outBytes):outBytes;
 };
 TOOLS.push(
 {id:"sha3-hash",cat:"Developer",name:"SHA-3 & SHAKE Hash Generator",desc:"SHA3-224 / 256 / 384 / 512 and the SHAKE128 / SHAKE256 extendable-output functions (FIPS 202), computed by a Keccak implementation written for this hub and checked against the standard test vectors. The Hash Generator covers SHA-1 / 256 / 512; this one covers the SHA-3 family your browser's crypto API does not expose.",
@@ -3877,6 +3878,9 @@ TOOLS.push(
 {id:"image-ascii",cat:"Images",name:"Image to ASCII Art",desc:"Render an image as ASCII art: the picture is sampled down to character size and each cell's brightness becomes a character from a light-to-dark ramp. Works best on high-contrast images; pick a wider canvas for detail, a narrower one for chunkier art.",
  special:"image",imgMode:"asciiart",sample:"",
  extras:'<label class="f" for="iaWidth">Art width (characters)</label><select id="iaWidth"><option value="60">60 — compact</option><option value="90" selected>90 — balanced</option><option value="120">120 — detailed</option><option value="160">160 — fine</option></select>'},
+{id:"image-blur",cat:"Images",name:"Blur Image",desc:"Blur a whole photo in the browser. Pick a radius from a light soften to a heavy censor. For a box over just a face or a plate, use Image Redaction Studio instead — this tool blurs every pixel.",
+ special:"image",imgMode:"blur",sample:"",
+ extras:'<label class="f" for="ibRadius">Blur radius</label><select id="ibRadius"><option value="2">Light (2 px)</option><option value="8" selected>Medium (8 px)</option><option value="18">Heavy (18 px)</option><option value="36">Censor (36 px)</option></select>'},
 {id:"image-pixelate",cat:"Images",name:"Pixelate / Censor Image",desc:"Pixelate an image into chunky mosaic blocks — the censor effect for faces, plates, screens and names in screenshots. The whole image is pixelated here (draw a box over just one area with the Image Redaction Studio instead). Block size is yours to pick; bigger blocks hide more.",
  special:"image",imgMode:"pixelate",sample:"",
  extras:'<label class="f" for="ipBlock">Block size</label><select id="ipBlock"><option value="8">Small blocks (8 px)</option><option value="14" selected>Medium blocks (14 px)</option><option value="24">Large blocks (24 px)</option><option value="40">Huge blocks (40 px)</option></select>'},
@@ -5887,16 +5891,16 @@ function runPptxPdf(f){
       var y=486;
       texts.forEach(function(tx,ti){
         var isTitle=ti===0,size=isTitle?30:17,fn=isTitle?fontB:font,maxCh=isTitle?44:88;
-        wrapText(tx,maxCh).forEach(function(line){
+        wrapText(pdfSafeText(tx),maxCh).forEach(function(line){
           if(y<48)return;
-          page.drawText(line.slice(0,110),{x:54,y:y,size:size,font:fn,color:PDFLib.rgb(0.15,0.1,0.05)});
+          page.drawText(pdfSafeText(line).slice(0,110),{x:54,y:y,size:size,font:fn,color:PDFLib.rgb(0.15,0.1,0.05)});
           y-=size*1.45;
         });
         y-=isTitle?16:8;
       });
       page.drawText("Slide "+(si+1)+" of "+names.length,{x:54,y:24,size:10,font:font,color:PDFLib.rgb(0.55,0.48,0.4)});
     }
-    var bytes=await doc.save();
+    var bytes=verifyPdfBytes(await doc.save());
     fileBusy(false);
     dlBlob(new Blob([bytes],{type:"application/pdf"}),"slides.pdf");
     b42Result(b42Pre(names.length+" slide(s) converted to slides.pdf — text-faithful: slide designs, images and animations do not carry over, as the tool states."));

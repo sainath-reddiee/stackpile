@@ -570,7 +570,21 @@
       body.blogv .content>*,body.pagev .content>*{display:none}
       body.blogv .content>#blogView{display:block}
       body.pagev .content>#pageView{display:block}
-      .site-foot{margin-top:44px;border-top:2px solid var(--line);padding-top:16px}
+      .site-foot{margin-top:48px;border-top:2px solid var(--line);padding:22px 0 8px;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-start;justify-content:space-between}
+      .site-foot .foot-brand{flex:1 1 220px;min-width:0}
+      .site-foot .foot-brand b{display:block;font-size:1.05rem;letter-spacing:-.02em}
+      .site-foot .foot-note{display:block;margin-top:4px;color:var(--ink-2);font-size:.86rem;line-height:1.45}
+      .site-foot .foot-col{display:flex;flex-direction:column;gap:6px;min-width:120px}
+      .site-foot .foot-col span{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+      .site-foot .foot-col button{background:none;border:0;padding:0;text-align:left;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;min-height:32px}
+      .site-foot .foot-col button:hover{color:var(--accent)}
+      .size-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--line)}
+      .size-row .size-label{font-weight:800;font-size:.88rem;margin-right:4px}
+      .size-row button{border:var(--border);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-weight:800;font-size:.82rem;cursor:pointer;min-height:36px}
+      html[data-theme="dark"] .size-row button{background:var(--panel);color:var(--ink)}
+      .size-row button:hover{background:var(--yellow-soft)}
+      html[dir="rtl"] .site-head{direction:rtl}
+      html[dir="rtl"] .site-foot .foot-col button{text-align:right}
       .foot-links{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
       .foot-links button{background:none;border:0;padding:6px 2px;font:inherit;font-size:.9rem;font-weight:700;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:40px}
       .foot-links button:hover{color:var(--accent)}
@@ -677,8 +691,19 @@
          flush-cut at the top of the viewport. */
       .cat-sec,.sec-head{scroll-margin-top:18px}
       #wbHead,#dirHead,#resHead,#catHead,#libFavHead,#libRecentHead{scroll-margin-top:18px}
-      .site-head{display:flex;align-items:center;gap:14px;padding:10px 22px}
-      .site-head .side-search{margin-left:auto}
+      .site-head{display:flex;align-items:center;gap:16px;padding:12px 28px;background:var(--panel,#fff)}
+      .logo-btn{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:left}
+      .logo-btn:hover b{color:var(--accent)}
+      .head-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+      .site-head .side-search{margin:0 auto;flex:1 1 280px;max-width:560px;background:var(--sidebar);border:1.5px solid var(--line);border-radius:999px;padding:0 8px 0 16px;min-height:46px;box-shadow:none}
+      .site-foot{margin:56px 0 0;padding:28px 4px 18px;border-top:1px solid var(--line);background:transparent;display:grid;grid-template-columns:minmax(180px,1.2fr) auto auto;gap:18px 28px;align-items:center}
+      .foot-links,.foot-legal{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center}
+      .foot-links .nav-item{background:none;border:0;box-shadow:none;padding:6px 10px;min-height:36px;font-weight:700;color:var(--ink-2)}
+      .foot-links .nav-item:hover{color:var(--ink);background:var(--yellow-soft)}
+      .foot-links .nav-item.active{color:var(--ink);background:var(--panel-2,#fff)}
+      .foot-legal button{background:none;border:0;padding:6px 10px;font:inherit;font-weight:650;font-size:.86rem;color:var(--ink-2);cursor:pointer}
+      .foot-legal button:hover{color:var(--ink)}
+      @media(max-width:800px){.site-foot{grid-template-columns:1fr;align-items:start}}
       .site-head label.side-search{cursor:text;min-height:48px}
       .site-head label.side-search input#topSearch{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;outline:none!important;-webkit-appearance:none;appearance:none;width:100%;flex:1 1 auto;min-width:0;padding:10px 0}
       .site-head label.side-search input#topSearch:focus{border:0!important;box-shadow:none!important;outline:none!important}
@@ -1272,63 +1297,186 @@
          what the DOM said. The DOM order is the visual order: logo,
          nav, search, Settings, Language. */
       .top-shell .site-head .logo{order:1}
-      .top-shell .site-head .icon-strip{order:2}
-      .top-shell .site-head .side-search{order:3}
-      .top-shell .site-head #setBtn{order:4}
-      .top-shell .site-head #langBtn{order:5}
+      .top-shell .site-head .side-search{order:2}
+      .top-shell .site-head .head-local{order:3}
+      .top-shell .site-head .head-actions{order:4}
+      .top-shell .site-head .logo>span:not(.logo-mark){display:block}
+      .top-shell .site-head .logo small{display:none}
       @media (max-width:880px){
-        .top-shell .site-head{gap:3px;padding:7px 6px}
-        .top-shell .site-head .logo>span:not(.logo-mark){display:none}
-        .top-shell .site-head .logo-mark{width:24px;height:24px;flex-basis:24px;border-radius:7px}
-        .top-shell .site-head .icon-strip{gap:0}
-        .top-shell .site-head .icon-strip .nav-item{width:32px;height:40px;min-height:40px;padding:0;justify-content:center}
-        .top-shell .site-head .icon-strip .nav-item .nav-label{display:none}
-        .top-shell .site-head .icon-strip .nav-item svg{width:18px;height:18px}
-        .top-shell .site-head .side-search{flex:1 1 auto;flex-basis:auto;margin-left:0;max-width:none;min-width:0;width:auto;padding:0 6px;min-height:42px}
-        .top-shell .site-head .side-search>span{display:none}
+        .top-shell .site-head{gap:8px;padding:8px 12px}
+        .top-shell .site-head .logo>span:not(.logo-mark){display:block}
+        .top-shell .site-head .logo b{font-size:1rem}
+        .top-shell .site-head .head-local{display:none}
+        .top-shell .site-head .side-search{flex:1 1 auto;margin-left:0;max-width:none;min-width:0;width:auto;padding:0 10px;min-height:42px}
         .top-shell .site-head .side-search kbd{display:none!important}
-        .top-shell .site-head .lang-btn{width:32px;height:40px;min-height:40px}
+        .top-shell .site-head .lang-btn{width:40px;height:40px;min-height:40px}
       }
+
+      /* ===== Pro Studio Shell (P1 + P2 + P4) ===== */
+      .studio-split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-top:10px}
+      .studio-split .studio-stage{position:sticky;top:14px;min-width:0}
+      .studio-split .studio-insp{min-width:0;max-height:calc(100vh - 110px);overflow-y:auto;padding-right:4px}
+      @media (max-width:900px){
+        .studio-split{grid-template-columns:1fr}
+        .studio-split .studio-stage{position:static}
+        .studio-split .studio-insp{max-height:none;overflow:visible;padding-right:0}
+      }
+      body.studio-focus .content{max-width:1680px}
+      body.studio-focus .content>.bench{grid-template-columns:1fr}
+      body.studio-focus .panel{max-width:1680px;width:100%}
+      body.studio-focus .tool-list{display:none}
+      body.studio-focus.drawer-open .tool-list{display:block;position:fixed;left:14px;top:64px;bottom:14px;width:min(320px,calc(100vw - 28px));max-height:none;z-index:85;box-shadow:var(--shadow-lg)}
+      .studio-drawer-btn{margin-left:auto;min-height:40px;padding:6px 13px;font-size:.84rem;white-space:nowrap}
+      .panel-head .studio-drawer-btn + .fav-btn{margin-left:6px}
+      .st-drop{border:2px dashed var(--ink);border-radius:16px;background:var(--panel-2);padding:16px;text-align:center;cursor:pointer;transition:background .12s ease,border-color .12s ease}
+      .st-drop:hover,.st-drop.over{background:var(--yellow-soft);border-color:var(--accent)}
+      .st-drop b{display:block;font-size:.95rem;margin-bottom:2px}
+      .st-drop span{font-size:.82rem;color:var(--ink-2)}
+      /* Reusable Before/After Split-Curtain */
+      .st-ba{position:relative;overflow:hidden;border:var(--border);border-radius:14px;background:var(--panel-2);user-select:none;touch-action:none;margin:10px 0;max-width:100%;cursor:ew-resize}
+      .st-ba .ba-base{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;pointer-events:none;background:var(--panel-2)}
+      .st-ba .ba-after{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+      .st-ba .ba-after img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+      .st-ba .ba-line{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.35);transform:translateX(-50%);pointer-events:none;z-index:3}
+      .st-ba .ba-knob{position:absolute;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;min-height:40px;border-radius:999px;background:var(--panel);color:var(--ink);border:2px solid var(--ink);box-shadow:0 3px 12px rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.88rem;cursor:ew-resize;z-index:4;padding:0}
+      .st-ba .ba-knob:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+      .st-ba .ba-badge{position:absolute;top:10px;padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:800;background:rgba(20,14,8,.82);color:#fff;z-index:3;pointer-events:none;letter-spacing:.02em;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .st-ba .ba-badge.ba-b{left:10px}
+      .st-ba .ba-badge.ba-a{right:10px}
+      html[data-theme="dark"] .st-drop:hover,html[data-theme="dark"] .st-drop.over{background:var(--accent-soft);border-color:var(--accent)}
+      html[data-theme="dark"] .st-ba .ba-knob{background:var(--panel);color:var(--ink);border-color:var(--ink-2)}
+      html[data-theme="dark"] body.studio-focus.drawer-open .tool-list{background:var(--panel);border:var(--border)}
+      html[data-theme="dark"] .studio-drawer-btn{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
+      html[data-theme="dark"] .cmd-palette{border-color:var(--line)}
+      /* Zoom toolbar & preset pills */
+      .st-zoom-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px;padding:6px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel-2)}
+      .st-zoom-bar button{min-height:34px;padding:4px 10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;font:700 .8rem Inter,sans-serif;cursor:pointer}
+      .st-zoom-bar button:hover,.st-zoom-bar button.on{background:var(--ink);color:var(--bg,#fff8ec);border-color:var(--ink)}
+      html[data-theme="dark"] .st-zoom-bar button:hover,html[data-theme="dark"] .st-zoom-bar button.on{color:#17110a}
+      .st-zoom-bar .st-zoom-val{font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:700;min-width:48px;text-align:center}
+      .st-stage.st-scroll{overflow:auto;max-height:72vh}
+      .st-stage.st-scroll canvas{max-width:none}
+      .st-preset-pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+      .st-preset-pills button{min-height:32px;padding:4px 10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;font:700 .78rem Inter,sans-serif;cursor:pointer}
+      .st-preset-pills button:hover,.st-preset-pills button.on{background:var(--ink);color:var(--bg,#fff8ec);border-color:var(--ink)}
+      html[data-theme="dark"] .st-preset-pills button:hover,html[data-theme="dark"] .st-preset-pills button.on{color:#17110a}
+      .st-frow.active-row{border-color:var(--accent);box-shadow:3px 3px 0 rgba(242,81,124,.22);background:var(--yellow-soft)}
+      html[data-theme="dark"] .st-frow.active-row{background:var(--panel-2)}
+      /* PDF Studio extras */
+      .ps-draft-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--yellow-soft);margin:8px 0;font-size:.88rem;font-weight:600}
+      .ps-draft-banner[hidden]{display:none}
+      .ps-form-box{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel-2);margin-top:10px}
+      .ps-form-box h5{margin:0 0 8px;font-size:.88rem;font-weight:800}
+      .ps-form-field{margin-bottom:8px}
+      .ps-form-field label{display:block;font-size:.78rem;font-weight:700;margin-bottom:3px;color:var(--ink-2)}
+      /* Compact Export Bar + Continue-in Handoff */
+      #dlBar{padding:10px 14px;gap:8px}
+      #dlBar .dl-note{font-size:.86rem}
+      a.dl-link{min-height:40px;padding:8px 16px;font-size:.9rem}
+      .dl-item .dl-share,.dl-item .dl-open,.dl-item .dl-copy{min-height:38px;padding:6px 13px;font-size:.84rem;display:inline-flex;align-items:center}
+      .dl-handoff{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;padding-top:6px;margin-top:4px;border-top:1.5px dashed rgba(38,25,14,.22)}
+      html[data-theme="dark"] .dl-handoff{border-top-color:rgba(245,236,221,.22)}
+      .dl-handoff-lbl{font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin-right:2px}
+      .dl-handoff-pill{min-height:32px;padding:4px 11px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:999px;font:700 .78rem Inter,sans-serif;cursor:pointer}
+      .dl-handoff-pill:hover{background:var(--yellow-soft);transform:translate(-1px,-1px)}
+      html[data-theme="dark"] .dl-handoff-pill:hover{background:var(--accent);color:#fff}
+      /* Command Palette (Ctrl+K) */
+      .cmd-backdrop{position:fixed;inset:0;background:rgba(20,14,8,.56);backdrop-filter:blur(4px);z-index:220;display:flex;align-items:flex-start;justify-content:center;padding:min(10vh,76px) 16px 24px}
+      .cmd-backdrop[hidden]{display:none}
+      .cmd-palette{width:min(640px,100%);background:var(--panel);color:var(--ink);border:var(--border);border-radius:20px;box-shadow:var(--shadow-lg);overflow:hidden;display:flex;flex-direction:column;max-height:min(76vh,600px)}
+      .cmd-head{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:2px solid var(--line);background:var(--sidebar)}
+      .cmd-head input{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;font-size:1rem;font-weight:600;color:var(--ink);flex:1;padding:6px 0;min-height:36px}
+      .cmd-body{overflow-y:auto;padding:8px}
+      .cmd-sec{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding:8px 10px 4px}
+      .cmd-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 8px}
+      .cmd-chip{border:1.5px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:999px;padding:5px 11px;font:700 .78rem Inter,sans-serif;cursor:pointer;min-height:32px}
+      .cmd-chip:hover{background:var(--yellow-soft);border-color:var(--ink)}
+      html[data-theme="dark"] .cmd-chip:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+      .cmd-item{display:flex;align-items:center;gap:10px;width:100%;background:none;border:2px solid transparent;border-radius:12px;padding:8px 11px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;min-height:44px}
+      .cmd-item:hover,.cmd-item.sel{background:var(--yellow-soft);border-color:var(--ink)}
+      html[data-theme="dark"] .cmd-item:hover,html[data-theme="dark"] .cmd-item.sel{background:var(--panel-2);border-color:var(--accent)}
+      .cmd-item .ci-main{flex:1;min-width:0}
+      .cmd-item b{display:block;font-size:.92rem;line-height:1.25}
+      .cmd-item span{display:block;font-size:.77rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .cmd-item .ci-cat{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+      .cmd-foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:8px 14px;border-top:1.5px solid var(--line);font-size:.75rem;color:var(--ink-2);background:var(--sidebar)}
+      #cmdKbd{cursor:pointer}
+      #cmdKbd:hover{background:var(--yellow-soft)}
+      /* Header fix: later mobile rules were putting the language/settings
+         cluster first and crushing the logo to an icon. One bar, Jellykit-style:
+         wordmark, search, local badge, language, settings. */
+      .top-shell{display:block!important;overflow:visible!important;padding:0!important;position:sticky;top:0;z-index:50;background:var(--panel);border-bottom:1.5px solid var(--line)}
+      .site-head{display:flex!important;flex-wrap:nowrap;align-items:center;gap:12px;width:100%;padding:10px 20px!important;background:transparent}
+      .site-head .logo-btn{order:1;flex:0 0 auto;width:auto;min-width:max-content;overflow:visible}
+      .site-head .side-search{order:2;flex:1 1 auto;min-width:120px;max-width:none;width:auto;margin:0!important}
+      .head-local{order:3;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.78rem;font-weight:800;color:var(--ink-2);background:var(--sidebar);white-space:nowrap}
+      .head-local i{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block}
+      .site-head .head-actions{order:4;display:flex;gap:6px;flex:0 0 auto;margin-left:0}
+      .site-head .head-actions .lang-btn{width:42px;height:42px}
+      .site-foot{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;margin:48px 0 8px;padding:18px 0 8px;border-top:1.5px solid var(--line);background:transparent}
+      .head-text{appearance:none;background:none;border:0;box-shadow:none;border-radius:0;padding:6px 8px;margin:0;min-height:0;font:inherit;font-weight:700;font-size:.92rem;color:var(--ink-2);cursor:pointer}
+      .head-text:hover{color:var(--ink);text-decoration:underline}
+      .cat-strip{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 2px 18px;padding:0}
+      .cat-text{appearance:none;background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0;min-height:0;font:inherit;font-weight:750;font-size:.98rem;color:var(--ink);cursor:pointer}
+      .cat-text .cc-n{color:var(--ink-2);font-weight:600;font-size:.82rem;margin-left:3px}
+      .cat-text:hover{text-decoration:underline}
+      .foot-links{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+      .foot-a{appearance:none;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0;min-height:0!important;width:auto!important;font:inherit;font-weight:650;font-size:.92rem;color:var(--ink-2);cursor:pointer;text-decoration:none}
+      .top-shell{display:flex!important;flex-direction:column;align-items:stretch;overflow:visible!important}
+      .layout{display:flex!important;flex-direction:column!important}
+      .top-shell{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;width:auto!important;max-width:none!important;height:auto!important;position:sticky;top:0;overflow:visible!important;border-right:0;background:var(--bg);z-index:40}
+      .site-head{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;width:100%!important;padding:10px 18px 4px!important}
+      .head-nav{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:6px 18px 12px;scrollbar-width:none}
+      .head-nav::-webkit-scrollbar{display:none}
+      .hnav{appearance:none;flex:0 0 auto;background:var(--panel);color:var(--ink);border:var(--border);border-radius:999px;box-shadow:3px 3px 0 rgba(38,25,14,.12);padding:7px 14px;margin:0;min-height:0;font:inherit;font-weight:800;font-size:.88rem;cursor:pointer;white-space:nowrap}
+      .hnav:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 rgba(38,25,14,.16)}
+      .hnav.active{background:var(--teal);color:#fff;border-color:#083d30}
+      .mob-tab{display:none}
+      @media (max-width:720px){
+        .head-nav{display:none!important}
+        .mob-tab{display:flex;position:fixed;left:12px;right:12px;bottom:10px;z-index:80;background:var(--panel);border:var(--border);border-radius:22px;box-shadow:var(--shadow-lg);padding:6px;justify-content:space-around}
+        .mtab{appearance:none;flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;box-shadow:none;color:var(--ink-2);font:inherit;font-size:.66rem;font-weight:800;padding:6px 0;min-height:0;cursor:pointer;border-radius:16px}
+        .mtab svg{display:block}
+        .mtab.on{background:var(--yellow);color:var(--ink)}
+        body{padding-bottom:92px}
+      }
+      .foot-a.active{color:var(--ink);font-weight:800}
+      .foot-a:hover{color:var(--ink);text-decoration:underline}
+      /* Keep the bar only as tall as its two rows. A flex-grow on the
+         header was stretching it to the window and parking the chips on
+         the taskbar, with the page starting underneath. */
+      .layout{min-height:0!important}
+      .top-shell{flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;justify-content:flex-start!important;align-items:stretch!important}
+      .site-head{flex:0 0 auto!important;height:auto!important;min-height:0!important}
+      .head-nav{flex:0 0 auto!important;margin:0!important;position:static!important}
     </style>
   </head>
     <body>
     <div class="layout">
       <div class="top-shell">
         <header class="site-head">
-          <div class="logo">
-            <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="21" height="21" fill="none" aria-hidden="true"><rect x="3.5" y="22" width="25" height="6" rx="3" fill="#241a10"/><rect x="6" y="14.5" width="20" height="6" rx="3" fill="#fb8b24"/><rect x="8.5" y="7" width="15" height="6" rx="3" fill="#0e7a5f"/><circle cx="25.4" cy="10" r="2.2" fill="#f2517c"/></svg></span>
+          <button type="button" class="logo logo-btn" id="logoHome" aria-label="Stackpile home">
+            <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22" fill="none" aria-hidden="true"><rect x="3.5" y="22" width="25" height="6" rx="3" fill="#241a10"/><rect x="6" y="14.5" width="20" height="6" rx="3" fill="#fb8b24"/><rect x="8.5" y="7" width="15" height="6" rx="3" fill="#0e7a5f"/><circle cx="25.4" cy="10" r="2.2" fill="#f2517c"/></svg></span>
             <span><b>Stackpile</b><small data-i18n="tagline">Data-stack toolkit</small></span>
-          </div>
-        <nav class="icon-strip" aria-label="Main">
-          <button type="button" class="nav-item active" id="navHome" aria-label="Home" title="Home">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
-          <span class="nav-label" data-i18n="navHome">Home</span>
           </button>
-          <button type="button" class="nav-item" id="navAll" aria-label="Categories" title="Categories">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
-          <span class="nav-label" data-i18n="categories">Categories</span>
-          </button>
-          <button type="button" class="nav-item" id="navDisc" aria-label="Discovery" title="Discovery">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
-          <span class="nav-label">Discovery</span>
-          </button>
-          <button type="button" class="nav-item" id="navBlog" aria-label="Blog" title="Blog">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-          <span class="nav-label">Blog</span>
-          </button>
-        </nav>
           <label class="side-search">
             <span aria-hidden="true">⌕</span>
             <input type="search" id="topSearch" placeholder="Search the pile…" aria-label="Search the pile" data-i18n-ph="searchPh" />
-            <kbd>Ctrl K</kbd>
+            <kbd id="cmdKbd" role="button" tabindex="0" title="Open Command Palette (Ctrl+K)">⌘K</kbd>
           </label>
-          <button class="lang-btn" id="setBtn" type="button" aria-label="Settings" title="Settings">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.9v2.9M12 18.2v2.9M2.9 12h2.9M18.2 12h2.9M5.4 5.4l2 2M16.6 16.6l2 2M18.6 5.4l-2 2M7.4 16.6l-2 2"/></svg>
-          </button>
-          <button class="lang-btn" id="langBtn" type="button" aria-haspopup="dialog" aria-label="Language">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9s-1.4 6.4-3.9 9c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>
-          </button>
+          <span class="head-local"><i aria-hidden="true"></i><span data-i18n="localNote">Runs on this device</span></span>
+          <div class="head-actions">
+            <button class="head-text" id="langBtn" type="button" aria-haspopup="dialog" aria-label="Language">EN</button>
+            <button class="head-text" id="setBtn" type="button" data-i18n="navSettings">Settings</button>
+          </div>
         </header>
+        <nav class="head-nav" aria-label="Main">
+          <button type="button" class="hnav active" id="navHome" data-i18n="navHome">Home</button>
+          <button type="button" class="hnav" id="navAll" data-i18n="categories">Categories</button>
+          <button type="button" class="hnav" id="navBlog" data-i18n="navBlog">Blog</button>
+          <button type="button" class="hnav" id="navRecent" data-i18n="footRecent">Recent</button>
+          <button type="button" class="hnav" id="navFav" data-i18n="footFav">Favorites</button>
+        </nav>
       </div>
 
       <div class="main" id="top">
@@ -1356,6 +1504,15 @@
                   <button type="button" class="btn btn-black" id="chooseFileBtn" data-i18n="chooseFile">Choose file</button>
                   <button type="button" class="btn btn-white" id="pasteBtn">Paste <kbd>Ctrl</kbd><kbd>V</kbd></button>
                   <span class="local-note"><span class="dot"></span> <span data-i18n="localNote">Nothing leaves this device</span></span>
+                </div>
+                <div class="size-row" aria-label="Compress an image to an exact size">
+                  <span class="size-label" data-i18n="compressTo">Compress a photo to</span>
+                  <button type="button" data-compress="20">20 KB</button>
+                  <button type="button" data-compress="50">50 KB</button>
+                  <button type="button" data-compress="100">100 KB</button>
+                  <button type="button" data-compress="200">200 KB</button>
+                  <button type="button" data-compress="500">500 KB</button>
+                  <button type="button" data-compress="1024">1 MB</button>
                 </div>
                 <div class="drop-more">
                   <span class="dm-label">Not a file job?</span>
@@ -1438,6 +1595,7 @@
                   <p class="desc" id="toolDesc"></p>
                   <div class="tool-tags" id="toolTags" aria-label="Tool tags"></div>
                 </div>
+                <button type="button" class="act2 studio-drawer-btn" id="studioDrawerBtn" hidden aria-label="Toggle tools drawer" title="Show or hide tool list">☰ Tools</button>
                 <button type="button" class="fav-btn" id="favBtn" aria-label="Pin this tool to Your tools" title="Pin to Your tools">☆</button>
               </div>
               <div id="toolExtras"></div>
@@ -1689,23 +1847,26 @@
           </section>
 
           <footer class="site-foot">
-            <nav class="foot-links" aria-label="Site pages">
-              <button type="button" data-nav-view="dir">Directory</button>
-              <button type="button" data-nav-view="fav">Favorites</button>
-              <button type="button" data-nav-view="recent">Recent</button>
-              <button type="button" data-nav-page="blog">Blog</button>
-              <button type="button" data-nav-page="privacy">Privacy</button>
-              <button type="button" data-nav-page="security">Security</button>
-              <button type="button" data-nav-page="contact">Contact</button>
-              <button type="button" data-nav-page="coffee">Buy me a coffee</button>
-              <button type="button" data-nav-page="sponsors">Sponsors</button>
-              <button type="button" data-nav-page="audit">Audit</button>
-              <span class="foot-note">Stackpile — every tool runs on your device.</span>
+            <div class="foot-brand">
+              <b>Stackpile</b>
+              <span class="foot-note" data-i18n="footNote">Every tool runs on this device. No account, no upload.</span>
+            </div>
+            <nav class="foot-links" aria-label="About">
+              <button type="button" class="foot-a" data-nav-page="privacy" data-i18n="footPrivacy">Privacy</button>
+              <button type="button" class="foot-a" data-nav-page="security" data-i18n="footSecurity">Security</button>
+              <button type="button" class="foot-a" data-nav-page="contact" data-i18n="footContact">Contact</button>
             </nav>
           </footer>
         </div>
       </div>
     </div>
+    <nav class="mob-tab" aria-label="Mobile">
+      <button type="button" class="mtab on" data-mob="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg><span data-i18n="navHome">Home</span></button>
+      <button type="button" class="mtab" data-mob="cats"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="categories">Categories</span></button>
+      <button type="button" class="mtab" data-mob="blog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span data-i18n="navBlog">Blog</span></button>
+      <button type="button" class="mtab" data-mob="recent"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg><span data-i18n="footRecent">Recent</span></button>
+      <button type="button" class="mtab" data-mob="fav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.6L21 9.2l-4.5 4.2L17.6 20 12 16.8 6.4 20l1.1-6.6L3 9.2l6.4-.6z"/></svg><span data-i18n="footFav">Favorites</span></button>
+    </nav>
 
 <!-- Batch 21: no footer bar. The one navigation bar under the header is the only set of destination buttons on this page. -->
 
@@ -1896,20 +2057,19 @@ var TOOLS=[
    for(var i=1;i<rows.length;i++){ lines.push("INSERT INTO "+table+" ("+head.join(", ")+") VALUES ("+rows[i].map(sqlStr).join(", ")+");"); }
    return lines.join("\n");
  }},
-{id:"json-sql",cat:"Data & Formats",name:"JSON → CREATE TABLE",desc:"Infer a Snowflake / Postgres-style CREATE TABLE from a JSON object or array — column types guessed from the first rows.",
- sample:'[{"order_id":1024,"customer":"Asha","total":249.5,"paid":true,"placed_on":"2026-12-01"}]',
- extras:'<label class="f" for="optTable2">Table name</label><input type="text" id="optTable2" value="my_table">',
+{id:"json-sql",cat:"Data & Formats",name:"JSON → SQL",desc:"Convert a JSON object or array of records into real SQL: nested objects flatten (customer.name → customer_name), types are inferred across every row, identifiers are quoted, and you get CREATE TABLE, INSERT, or both for PostgreSQL, MySQL, SQLite, SQL Server or Snowflake. Nothing is uploaded.",
+ sample:'[{"id":1,"customer":{"name":"Asha","city":"Pune"},"total":249.5,"paid":true,"tags":["etl","night"],"placed_on":"2026-12-01","note":"it\'s fine"}]',
+ extras:'<div class="sf-row"><div><label class="f" for="jsqlTable">Table name</label><input type="text" id="jsqlTable" value="orders"></div><div><label class="f" for="jsqlDialect">Dialect</label><select id="jsqlDialect"><option value="postgres" selected>PostgreSQL</option><option value="mysql">MySQL</option><option value="sqlite">SQLite</option><option value="sqlserver">SQL Server</option><option value="snowflake">Snowflake</option></select></div></div><label class="check"><input type="checkbox" id="jsqlFlat" checked> Flatten nested objects</label><label class="check"><input type="checkbox" id="jsqlCreate" checked> CREATE TABLE</label><label class="check"><input type="checkbox" id="jsqlInsert"> INSERT rows</label><label class="check"><input type="checkbox" id="jsqlMulti" checked> Multi-row INSERT (100 per statement)</label><label class="check"><input type="checkbox" id="jsqlDrop"> DROP TABLE IF EXISTS first</label>',
  run:function(inp){
-   var data=JSON.parse(inp); if(!Array.isArray(data)) data=[data];
-   var cols={};
-   data.slice(0,50).forEach(function(r){ if(!r||typeof r!=="object")return;
-     Object.keys(r).forEach(function(k){ var v=r[k],t="VARCHAR";
-       if(typeof v==="boolean")t="BOOLEAN"; else if(typeof v==="number")t=(v%1===0)?"NUMBER":"FLOAT";
-       else if(typeof v==="string"&&/^\d{4}-\d{2}-\d{2}/.test(v))t="DATE"; else if(v&&typeof v==="object")t="VARIANT";
-       if(!cols[k])cols[k]=t; else if(cols[k]!==t)cols[k]="VARCHAR"; }); });
-   var table=($("optTable2")&&$("optTable2").value.trim())||"my_table";
-   var defs=Object.keys(cols).map(function(k){return "  "+k+" "+cols[k];});
-   return "CREATE OR REPLACE TABLE "+table+" (\n"+defs.join(",\n")+"\n);";
+   return jsonRecordsToSql(inp,{
+     table:($("jsqlTable")&&$("jsqlTable").value)||"orders",
+     dialect:($("jsqlDialect")&&$("jsqlDialect").value)||"postgres",
+     flatten:!($("jsqlFlat")&&!$("jsqlFlat").checked),
+     create:!($("jsqlCreate")&&!$("jsqlCreate").checked),
+     insert:!!($("jsqlInsert")&&$("jsqlInsert").checked),
+     drop:!!($("jsqlDrop")&&$("jsqlDrop").checked),
+     multi:!($("jsqlMulti")&&!$("jsqlMulti").checked)
+   });
  }},
 {id:"json-yaml",cat:"Data & Formats",name:"JSON → YAML",desc:"Convert JSON to clean YAML for dbt schema files, Airflow configs and Kubernetes manifests.",
  sample:'{"name":"nightly_etl","schedule":"0 2 * * *","tasks":["extract","transform","load"],"retries":2}',
@@ -2244,43 +2404,35 @@ var TOOLS=[
    L.push("Prices: Snowflake Service Consumption Table, effective "+SF_TABLE_DATE+". On-demand list prices in USD, before tax and any contract discount. Snowflake reissues the table frequently — re-check the current table before budgeting. This is an estimate, not a quote.");
    return L.join("\n");
  }},
-{id:"image-compress",cat:"Images",name:"Image Compressor",desc:"A batch image compressor with real control: quality slider or aim at a target file size and let it find the quality for you, PNG/JPEG/WebP output, max-width resize, before/after size and preview for every file, and EXIF metadata stripped by default (or carried over on JPEGs). Download files one by one or all together as a ZIP — everything is re-encoded locally, nothing is uploaded.",
+{id:"image-compress",cat:"Images",name:"Image Compressor",desc:"A batch image compressor with interactive Before/After split inspection: quality slider or aim at a target file size, PNG/JPEG/WebP output, quick max-dimension presets, EXIF metadata strip/keep, 1-click download per file or ZIP all — everything runs locally.",
  sample:"",noInput:true,hideTextUI:true,widget:"imgcomp",
- extras:'<div class="st-bar"><label class="f" for="icFile" style="margin:0">Images</label><input type="file" id="icFile" accept="image/*" multiple><span class="sp"></span><span class="st-note" id="icInfo">No images yet — choose one or more, drop them here, or paste.</span></div>'
- +'<div class="st-grid"><div><label class="f" for="icMode">Mode</label><select id="icMode"><option value="quality">Quality slider</option><option value="target">Target file size</option></select></div><div><label class="f" for="icFmt">Output format</label><select id="icFmt"><option value="keep">Keep original format</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div><div><label class="f" for="icWidth">Max width (px, blank = original)</label><input type="number" id="icWidth" placeholder="original" min="16" max="12000"></div></div>'
- +'<div id="icQualRow"></div><div id="icTargetRow" hidden></div>'
- +'<label class="check"><input type="checkbox" id="icExif"> Keep EXIF metadata (JPEG only — re-encoding normally strips it, including GPS)</label>'
+ extras:'<div class="studio-split"><div class="studio-stage">'
+ +'<div class="st-drop" id="icDrop"><b>Drop images here, paste (Ctrl+V), or click to choose</b><span>PNG, JPEG, WebP · batch supported · nothing leaves your device</span><input type="file" id="icFile" accept="image/*" multiple style="margin-top:8px"></div>'
+ +'<div class="st-bar"><button type="button" class="act2" id="icDemo">Try a demo photo</button><span class="sp"></span><span class="st-note" id="icInfo">No images yet — drop one or more above.</span></div>'
+ +'<div id="icCompareMeta" class="st-note" style="font-weight:700" hidden></div>'
+ +'<div id="icCompareWrap" hidden></div>'
  +'<div class="st-flist" id="icList"></div>'
- +'<div class="st-bar"><button type="button" class="act" id="icAll">Compress all</button><button type="button" class="act2" id="icZip" disabled>Download all as ZIP</button><span class="st-note" id="icSummary"></span></div>'
- +'<div class="st-msg" id="icMsg"></div>'},
+ +'</div><div class="studio-insp">'
+ +'<div class="st-grid"><div><label class="f" for="icMode">Mode</label><select id="icMode"><option value="quality">Quality slider</option><option value="target">Target file size</option></select></div><div><label class="f" for="icFmt">Output format</label><select id="icFmt"><option value="keep">Keep original format</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div></div>'
+ +'<div id="icQualRow"></div><div id="icTargetRow" hidden></div>'
+ +'<label class="f" for="icWidth">Max width (px, blank = original)</label><input type="number" id="icWidth" placeholder="original" min="16" max="12000">'
+  +'<div class="st-preset-pills" id="icSizePresets"><button type="button" data-ickb="20">20 KB</button><button type="button" data-ickb="50">50 KB</button><button type="button" data-ickb="100">100 KB</button><button type="button" data-ickb="200">200 KB</button><button type="button" data-ickb="500">500 KB</button><button type="button" data-ickb="1024">1 MB</button></div>'
+  +'<div class="st-preset-pills" id="icDimPresets"><button type="button" class="on" data-icw="">Original</button><button type="button" data-icw="800">800px</button><button type="button" data-icw="1280">1280px</button><button type="button" data-icw="1920">1920px</button><button type="button" data-icw="2560">2560px</button></div>'
+ +'<label class="check"><input type="checkbox" id="icExif"> Keep EXIF metadata (JPEG only — stripped by default)</label>'
+ +'<div class="st-bar"><button type="button" class="act" id="icAll">Compress all</button><button type="button" class="act2" id="icZip" disabled>Download All ZIP</button></div>'
+ +'<div class="st-note" id="icSummary"></div>'
+ +'<div class="st-msg" id="icMsg"></div>'
+ +'</div></div>'},
 {id:"text-pdf",cat:"PDF",name:"Text → PDF",desc:"Turn plain text into a downloadable PDF document — notes, reports and exports, generated locally.",
  sample:"Weekly data platform report\n\nAll nightly pipelines completed.\nWarehouse spend is within budget.",
  run:function(inp){
    if(!inp.trim()) throw new Error("Enter some text first.");
-   var lines=[];
-   inp.split("\n").forEach(function(p){ while(p.length>95){lines.push(p.slice(0,95));p=p.slice(95);} lines.push(p); });
-   var perPage=48,pages=[];
-   for(var i=0;i<lines.length;i+=perPage)pages.push(lines.slice(i,i+perPage));
-   function escPdf(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)").replace(/[^\x20-\x7E]/g,"");}
-   var objs={}; objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
-   var kids=pages.map(function(_,pi){return (4+pi*2)+" 0 R";}).join(" ");
-   objs[2]="<< /Type /Pages /Kids ["+kids+"] /Count "+pages.length+" >>";
-   objs[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
-   pages.forEach(function(pl,pi){
-     objs[4+pi*2]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents "+(5+pi*2)+" 0 R >>";
-     var stream="BT /F1 11 Tf 50 750 Td 14 TL ";
-     pl.forEach(function(l){stream+="("+escPdf(l)+") Tj T* ";});
-     stream+="ET";
-     objs[5+pi*2]="<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream";
+   if(typeof SPX==="undefined"||!SPX.textToPdfBytes)throw new Error("The PDF engine didn't load — reload the page.");
+   var lines=inp.split("\n");
+   return SPX.textToPdfBytes(lines,"Text document").then(function(bytes){
+     dlBlob(new Blob([bytes],{type:"application/pdf"}),"document.pdf");
+     return "PDF generated — tap the green Download button below to save document.pdf ("+lines.length+" line(s)). Latin-1 and common symbols are preserved; scripts outside WinAnsi may be substituted.";
    });
-   var ids=Object.keys(objs).map(Number).sort(function(a,b){return a-b;}),pdf="%PDF-1.4\n",offsets={};
-   ids.forEach(function(id){offsets[id]=pdf.length;pdf+=id+" 0 obj\n"+objs[id]+"\nendobj\n";});
-   var xrefPos=pdf.length,maxId=ids[ids.length-1];
-   pdf+="xref\n0 "+(maxId+1)+"\n0000000000 65535 f \n";
-   for(var k=1;k<=maxId;k++){pdf+=("0000000000"+offsets[k]).slice(-10)+" 00000 n \n";}
-   pdf+="trailer\n<< /Size "+(maxId+1)+" /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF";
-   dlBlob(new Blob([pdf],{type:"application/pdf"}),"document.pdf");
-   return "PDF generated — tap the green Download button below the output to save document.pdf ("+pages.length+" page(s), "+lines.length+" lines).";
  }},
 {id:"password",cat:"Security",name:"Password Generator",desc:"Strong random passwords, memorable passphrases and PINs from the browser crypto API — pick the character classes, exclude look-alike characters, generate a batch of up to 20 at once, and see the entropy of what you made. For database users, service accounts and everything else.",
  sample:"",
@@ -2608,7 +2760,7 @@ var TOOLS=[
 {id:"pdf-sign",cat:"PDF",name:"Sign PDF",desc:"Add a typed signature to the last page of a PDF — for quick internal approvals. Certificate-based e-signing and certified PDFs (Stirling's Certify / eSign) are deliberately NOT offered here: they need a private key and certificate chain that a static page must never hold or ask for — that job belongs to a server or a desktop signer.",special:"pdf",pdfMode:"sign",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Your name (signature)</label><input type="text" id="fpText" value="">',sample:""},
 {id:"pdf-text",cat:"PDF",name:"PDF to Text",desc:"Extract all readable text from a PDF — contracts, invoices, reports — locally via PDF.js.",special:"pdf",pdfMode:"text",fileAccept:"application/pdf",sample:""},
 {id:"pdf-jpg",cat:"PDF",name:"PDF to Image (JPG · PNG · WebP)",desc:"Render the first pages of a PDF as downloadable images — one tool, three formats: JPG for smallest files, PNG for lossless crisp text, WebP for the web.",special:"pdf",pdfMode:"jpg",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Image format</label><select id="fpText"><option value="jpg">JPG — smallest files</option><option value="png">PNG — lossless, crisp text</option><option value="webp">WebP — web-friendly</option></select>',sample:""},
-{id:"jpg-pdf",cat:"PDF",name:"JPG / PNG to PDF",desc:"Turn one or more images into a single PDF, one image per page.",special:"pdf",pdfMode:"img2pdf",fileMultiple:true,fileAccept:"image/*",sample:""},
+{id:"jpg-pdf",cat:"PDF",name:"Image to PDF",desc:"Join JPG, PNG or WebP into one PDF. Fit keeps the photo's shape. A4 and US Letter centre the image on the page with a margin and never stretch it. WebP and other browser-readable images are drawn in as PNG pages so the PDF actually opens.",special:"pdf",pdfMode:"img2pdf",fileMultiple:true,fileAccept:"image/*",sample:"",extras:'<div class="sf-row"><div><label class="f" for="pdfPageSize">Page</label><select id="pdfPageSize"><option value="fit" selected>Fit image</option><option value="a4">A4</option><option value="letter">US Letter</option></select></div><div><label class="f" for="pdfOrient">Orientation</label><select id="pdfOrient"><option value="portrait" selected>Portrait</option><option value="landscape">Landscape</option></select></div><div><label class="f" for="pdfMargin">Margin (mm)</label><input type="number" id="pdfMargin" value="10" min="0" max="40" step="1"></div></div>'},
 {id:"pdf-info",cat:"PDF",name:"PDF Info & Metadata",desc:"Page count, title, author, creator and file size of a PDF — without opening it elsewhere.",special:"pdf",pdfMode:"info",fileAccept:"application/pdf",sample:""},
 /* ===== India tools (ihatepdf) ===== */
 {id:"gst-invoice",cat:"Business & Finance",name:"GST Invoice Generator",desc:"Build an Indian GST invoice: items in, CGST + SGST split, totals and a printable invoice out — generated locally.",
@@ -2724,7 +2876,7 @@ var TOOLS=[
 {id:"pdf-bates",cat:"PDF",name:"Bates Numbering",desc:"Stamp sequential Bates numbers on every page — the legal / records pattern from ihatepdf and Sejda.",special:"pdf",pdfMode:"bates",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Prefix</label><input type="text" id="fpText" value="DOC-">',sample:""},
 {id:"pdf-header-footer",cat:"PDF",name:"PDF Header & Footer",desc:"Add the same header text to the top of every page of a PDF.",special:"pdf",pdfMode:"headerfooter",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Header text</label><input type="text" id="fpText" value="Internal — Data Platform">',sample:""},
 {id:"pdf-metadata",cat:"PDF",name:"PDF Metadata — Edit or Clear",desc:"One metadata tool, both jobs: set a PDF's title, or clear ALL of its metadata (title, author, subject, keywords, creator, producer and the XMP stream) before sharing. Pair with PDF Info to verify.",special:"pdf",pdfMode:"metadata",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpMetaMode">Action</label><select id="fpMetaMode"><option value="set">Set the title</option><option value="clear">Clear ALL metadata</option></select><label class="f" for="fpText">New title (Set mode)</label><input type="text" id="fpText" value="Quarterly Report">',sample:""},
-{id:"image-resize",cat:"Images",name:"Image Resizer",desc:"Resize an image to a target width — set “Max width” below to the width you want; aspect ratio is kept.",special:"image",imgMode:"resize",sample:""},
+{id:"image-resize",cat:"Images",name:"Image Resizer",desc:"Resize in pixels, cm, mm or inches at a real DPI. Aspect lock fits the photo inside the box without stretching faces. Turn the lock off only when a form demands an exact width and height. Output is PNG, JPG or WebP.",special:"image",imgMode:"resize",sample:"",extras:'<div class="sf-row"><div><label class="f" for="imgRzW">Width</label><input type="number" id="imgRzW" value="800" min="1" step="0.1"></div><div><label class="f" for="imgRzH">Height</label><input type="number" id="imgRzH" value="" min="0" step="0.1" placeholder="auto"></div><div><label class="f" for="imgRzUnit">Unit</label><select id="imgRzUnit"><option value="px" selected>Pixels</option><option value="cm">Centimetres</option><option value="mm">Millimetres</option><option value="in">Inches</option></select></div><div><label class="f" for="imgRzDpi">DPI</label><select id="imgRzDpi"><option value="96" selected>96 — screen</option><option value="150">150</option><option value="200">200</option><option value="300">300 — print</option></select></div><div><label class="f" for="imgRzFmt">Output</label><select id="imgRzFmt"><option value="jpg" selected>JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></div></div><label class="check"><input type="checkbox" id="imgRzLock" checked> Keep aspect ratio (fit inside, never stretch)</label><label class="check"><input type="checkbox" id="imgNoUpscale" checked> Don\u2019t enlarge past the original</label>'},
 {id:"image-grayscale",cat:"Images",name:"Image to Greyscale",desc:"Convert a photo to black & white (greyscale) in the browser — docs, print previews, thumbnails.",special:"image",imgMode:"grayscale",sample:""},
 {id:"image-rotate",cat:"Images",name:"Rotate Image 90°",desc:"Rotate an image 90° clockwise — sideways phone photos and scanned pages, fixed locally.",special:"image",imgMode:"rotate90",sample:""},
 {id:"image-flip",cat:"Images",name:"Flip Image",desc:"Mirror an image horizontally — selfie corrections and design mockups.",special:"image",imgMode:"flip",sample:""},
@@ -4137,7 +4289,7 @@ var TOOLS=[
 {id:"ocr",cat:"Media",name:"OCR — Text from Image / PDF",desc:"Real optical character recognition in your browser via Tesseract.js: pick a photo, scan or PDF (first 5 pages). The English language data downloads once from CDN, then recognition runs on-device. Slower and weaker than cloud OCR on handwriting or poor scans — that limit is real, not hidden.",special:"ocr",fileAccept:"image/*,application/pdf",sample:""},
 {id:"docx-text",cat:"Files",name:"Word (DOCX) → Text",desc:"Extract the plain text from a .docx locally — a .docx is a zip of XML, so this parses word/document.xml with JSZip. Formatting, tables and images are not preserved; the words are.",special:"docx",fileAccept:".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",sample:""},
 {id:"xlsx-csv",cat:"Files",name:"Excel (XLSX) → CSV",desc:"Extract the first worksheet of an .xlsx as CSV, locally via JSZip — values only (shared strings resolved), no formulas or formatting. Good enough for landing spreadsheet data into a pipeline.",special:"xlsx",fileAccept:".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",sample:""},
-{id:"pdf-word",cat:"PDF",name:"PDF → Word (.doc, basic)",desc:"Convert a PDF to a basic Word .doc: the extracted text in reading order, one block per page. Honest limit: PDF stores positioned glyphs, not paragraphs — layout, tables and columns are NOT preserved. For faithful conversion you still need a server engine. PDF → Excel is not offered for the same reason: real table extraction (ruling lines, merged cells, column geometry) is a server-grade job, and a text-dump wearing an .xlsx label would be a fake — PDF → JSON, PDF → XML and PDF to Text give you the honest machine-readable outputs.",special:"pdf",pdfMode:"word",fileAccept:"application/pdf",sample:""},
+{id:"pdf-word",cat:"PDF",name:"PDF → Word (.docx)",desc:"Convert a PDF to a real Word .docx: the extracted text in reading order, one section per page. Honest limit: PDF stores positioned glyphs, not paragraphs — layout, tables and columns are NOT preserved. For faithful conversion you still need a server engine. PDF → Excel is not offered for the same reason: real table extraction (ruling lines, merged cells, column geometry) is a server-grade job, and a text-dump wearing an .xlsx label would be a fake — PDF → JSON, PDF → XML and PDF to Text give you the honest machine-readable outputs.",special:"pdf",pdfMode:"word",fileAccept:"application/pdf",sample:""},
 {id:"docx-pdf",cat:"PDF",name:"Word (DOCX) → PDF",desc:"Turn a .docx into a real PDF on-device: the document's paragraphs are extracted with JSZip and laid out with pdf-lib (Helvetica, A4). The iLovePDF / Smallpdf Word-to-PDF job, rebuilt locally. Honest limit: text only — fonts, tables, images and exact layout are NOT preserved, and characters outside Latin-1 are dropped.",special:"docx",fileAccept:".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",sample:""},
 {id:"xlsx-pdf",cat:"PDF",name:"Excel (XLSX) → PDF",desc:"Turn the first worksheet of an .xlsx into a real PDF table on-device: values are read with JSZip (shared strings resolved, formulas shown as their cached values) and drawn with pdf-lib. The iLovePDF / Smallpdf Excel-to-PDF job, rebuilt locally. Honest limit: values only — no formatting, charts or merged cells, and long cell text is truncated to fit the page.",special:"xlsx",fileAccept:".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",sample:""},
 {id:"pdf-split-text",cat:"PDF",name:"Split PDF by Text Search",desc:"Extract only the pages that contain a search term — invoices mentioning a vendor, report sections, contract clauses. Text is read via PDF.js, pages are cut via pdf-lib, all local.",special:"pdf",pdfMode:"splittext",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Keep pages containing</label><input type="text" id="fpText" value="invoice">',sample:""},
@@ -4225,16 +4377,19 @@ var TOOLS=[
    var lead=0; while(data[lead]===0)lead++;
    return "1".repeat(lead)+digits.reverse().map(function(d){return ALPH[d];}).join("");
  }},
-{id:"json-sql-insert",cat:"Data & Formats",name:"JSON → SQL INSERT",desc:"Turn a JSON array of objects into INSERT statements — seed data and fixtures, the companion to JSON → CREATE TABLE.",
- sample:'[{"id":1,"name":"Asha","active":true},{"id":2,"name":"Ravi","active":false}]',
- extras:'<label class="f" for="jsiTable">Table name</label><input type="text" id="jsiTable" value="my_table">',
+{id:"json-sql-insert",cat:"Data & Formats",name:"JSON → SQL INSERT",desc:"Turn JSON records into INSERT statements with the same accurate rules as JSON → SQL: flattened nested objects, quoted identifiers, NULL for missing fields, escaped quotes, and multi-row batches. CREATE TABLE is off unless you tick it.",
+ sample:'[{"id":1,"customer":{"name":"Asha"},"active":true},{"id":2,"customer":{"name":"Ravi"},"active":false}]',
+ extras:'<div class="sf-row"><div><label class="f" for="jsqlTable">Table name</label><input type="text" id="jsqlTable" value="orders"></div><div><label class="f" for="jsqlDialect">Dialect</label><select id="jsqlDialect"><option value="postgres" selected>PostgreSQL</option><option value="mysql">MySQL</option><option value="sqlite">SQLite</option><option value="sqlserver">SQL Server</option><option value="snowflake">Snowflake</option></select></div></div><label class="check"><input type="checkbox" id="jsqlFlat" checked> Flatten nested objects</label><label class="check"><input type="checkbox" id="jsqlCreate"> CREATE TABLE</label><label class="check"><input type="checkbox" id="jsqlInsert" checked> INSERT rows</label><label class="check"><input type="checkbox" id="jsqlMulti" checked> Multi-row INSERT (100 per statement)</label><label class="check"><input type="checkbox" id="jsqlDrop"> DROP TABLE IF EXISTS first</label>',
  run:function(inp){
-   var data=JSON.parse(inp); if(!Array.isArray(data))data=[data];
-   if(!data.length||typeof data[0]!=="object"||data[0]===null)throw new Error("Expected a JSON array of objects.");
-   var table=($("jsiTable")&&$("jsiTable").value.trim())||"my_table";
-   var keys=[]; data.forEach(function(r){if(r&&typeof r==="object")Object.keys(r).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k);});});
-   function val(v){if(v===null||v===undefined)return "NULL";if(typeof v==="number"||typeof v==="boolean")return String(v);if(typeof v==="object")return "'"+JSON.stringify(v).replace(/'/g,"''")+"'";return "'"+String(v).replace(/'/g,"''")+"'";}
-   return data.map(function(r){return "INSERT INTO "+table+" ("+keys.join(", ")+") VALUES ("+keys.map(function(k){return val(r[k]);}).join(", ")+");";}).join("\n");
+   return jsonRecordsToSql(inp,{
+     table:($("jsqlTable")&&$("jsqlTable").value)||"orders",
+     dialect:($("jsqlDialect")&&$("jsqlDialect").value)||"postgres",
+     flatten:!($("jsqlFlat")&&!$("jsqlFlat").checked),
+     create:!!($("jsqlCreate")&&$("jsqlCreate").checked),
+     insert:!($("jsqlInsert")&&!$("jsqlInsert").checked),
+     drop:!!($("jsqlDrop")&&$("jsqlDrop").checked),
+     multi:!($("jsqlMulti")&&!$("jsqlMulti").checked)
+   });
  }},
 {id:"yaml-toml",cat:"Data & Formats",name:"YAML → TOML",desc:"Convert simple YAML (maps, nested maps, scalars, inline lists) to TOML — for moving configs between the dbt/Airflow world and the Rust/Python tooling world.",
  sample:"name: nightly_etl\nretries: 2\ntags: [etl, nightly]\nowner:\n  team: data\n  active: true",
@@ -5588,73 +5743,99 @@ var TOOLS=[
 {id:"resume-keyword-check",cat:"Business & Finance",name:"Résumé Keyword Checker (JD match)",desc:"Compare a job description with your résumé: paste the JD, a line with --- , then the résumé. Get keyword coverage — the honest ATS-style check.",
  sample:"Senior Data Engineer — Snowflake, dbt, SQL, Airflow, Python, data modelling, CI/CD, Kafka\n---\nData engineer with Snowflake, dbt and SQL experience. Built Airflow pipelines and data models for a warehouse platform.",
  run:function(inp){var parts=inp.split(/\n---\n/);if(parts.length<2)throw new Error("Paste: job description, then a line --- , then your résumé.");var stop={the:1,a:1,an:1,and:1,or:1,to:1,of:1,in:1,for:1,with:1,on:1,at:1,is:1,are:1,will:1,you:1,your:1,we:1,our:1,senior:1,experience:1,work:1,team:1};function words(t){return Array.from(new Set(t.toLowerCase().replace(/[^a-z0-9+#./ ]/g," ").split(/\s+/).filter(function(w){return w.length>2&&!stop[w];})));}var jd=words(parts[0]),cv=new Set(parts[1].toLowerCase().replace(/[^a-z0-9+#./ ]/g," ").split(/\s+/));var hit=jd.filter(function(w){return cv.has(w);}),miss=jd.filter(function(w){return !cv.has(w);});return ["Keyword coverage: "+hit.length+" of "+jd.length+" JD keywords ("+Math.round(hit.length/jd.length*100)+"%)","","Matched: "+hit.join(", "),"","Missing — only add these if they are TRUE for you:",miss.join(", ")||"(none)","","Keyword stuffing you cannot back up in an interview hurts more than a gap."].join("\n");}},
-{id:"photo-editor",cat:"Images",name:"Photo Editor",desc:"A full photo studio in one panel: exposure, brightness, contrast, highlights, shadows, saturation, vibrance, temperature, tint, sharpness, vignette and grain as live sliders; one-tap filters; crop, rotate, flip and straighten; text, shapes, arrows, brush and eraser; image layers with opacity and reorder; frames; undo/redo for every step; export at full resolution as PNG, JPEG, WebP or AVIF (where this browser can encode it). Editing uses a lighter preview — the export always renders from your full-resolution original, which never leaves the device.",
+{id:"photo-editor",cat:"Images",name:"Photo Editor",desc:"A full photo studio in a split-pane workspace: live exposure, highlights, shadows, vibrance, temperature, sharpness, vignette & grain sliders; one-tap filters; crop, rotate, flip, straighten & keystone perspective tilt; text, shapes, arrows, brush & eraser; image layers; Polaroid & gallery frames; Zoom & Before/After split compare; keyboard shortcuts (Ctrl+Z / Ctrl+Shift+Z / Space); full-resolution PNG/JPEG/WebP/AVIF export.",
  sample:"",noInput:true,hideTextUI:true,widget:"photoed",
- extras:'<div class="st-bar"><label class="f" for="pe2File" style="margin:0">Photo</label><input type="file" id="pe2File" accept="image/*"><button type="button" class="act2" id="pe2Demo">Try a demo photo</button><button type="button" class="act2" id="pe2Undo">↩ Undo</button><button type="button" class="act2" id="pe2Redo">↪ Redo</button><button type="button" class="act2" id="pe2Reset">Reset all</button><button type="button" class="act2" id="pe2Compare">Hold to compare</button><span class="sp"></span><span class="st-note" id="pe2Info">No photo loaded — choose one, drop it here, or paste (Ctrl+V).</span></div>'
- +'<div class="st-stage"><canvas id="pe2Canvas" width="880" height="560"></canvas></div>'
+ extras:'<div class="st-bar"><label class="f" for="pe2File" style="margin:0">Photo</label><input type="file" id="pe2File" accept="image/*"><button type="button" class="act2" id="pe2Demo">Try a demo photo</button><button type="button" class="act2" id="pe2Undo" title="Undo (Ctrl+Z)">↩ Undo</button><button type="button" class="act2" id="pe2Redo" title="Redo (Ctrl+Shift+Z)">↪ Redo</button><button type="button" class="act2" id="pe2Reset">Reset all</button><button type="button" class="act2" id="pe2SplitToggle">◧ Split compare</button><button type="button" class="act2" id="pe2Compare" title="Hold Spacebar to compare">Hold to compare</button><span class="sp"></span><span class="st-note" id="pe2Info">No photo loaded — choose one, drop it here, or paste (Ctrl+V).</span></div>'
+ +'<div class="studio-split"><div class="studio-stage">'
+ +'<div class="st-zoom-bar"><button type="button" id="pe2ZoomOut" title="Zoom out">−</button><button type="button" id="pe2Zoom100">100%</button><button type="button" id="pe2ZoomFit" class="on">Fit</button><button type="button" id="pe2ZoomIn" title="Zoom in">+</button><span class="st-zoom-val" id="pe2ZoomVal">Fit</span><span class="sp"></span><span class="st-note" style="margin:0">Shortcuts: Ctrl+Z undo · Space hold to compare</span></div>'
+ +'<div class="st-stage" id="pe2Stage"><canvas id="pe2Canvas" width="880" height="560"></canvas></div>'
+ +'<div id="pe2CompareWrap" hidden></div>'
  +'<div class="st-msg" id="pe2Msg"></div>'
+ +'</div><div class="studio-insp">'
  +'<div class="st-tabs" role="tablist"><button type="button" class="st-tab on" data-petab="adj">Adjust</button><button type="button" class="st-tab" data-petab="filters">Filters</button><button type="button" class="st-tab" data-petab="crop">Crop &amp; turn</button><button type="button" class="st-tab" data-petab="draw">Draw &amp; text</button><button type="button" class="st-tab" data-petab="layers">Layers</button><button type="button" class="st-tab" data-petab="export">Frame &amp; export</button></div>'
  +'<div class="st-panel" id="pe2Tab-adj"></div>'
  +'<div class="st-panel" id="pe2Tab-filters" hidden><div class="st-presets" id="pe2Filters"></div><p class="st-note">Filters set the Adjust sliders — keep tweaking after applying one.</p></div>'
- +'<div class="st-panel" id="pe2Tab-crop" hidden><div class="st-bar"><button type="button" class="act2" id="pe2RotL">⟲ Rotate left</button><button type="button" class="act2" id="pe2RotR">⟳ Rotate right</button><button type="button" class="act2" id="pe2FlipH">⇋ Flip horizontal</button><button type="button" class="act2" id="pe2FlipV">⇵ Flip vertical</button></div><div id="pe2Straight"></div><div class="st-bar"><label class="f" for="pe2Aspect" style="margin:0">Crop shape</label><select id="pe2Aspect"><option value="0">Free</option><option value="1">1 : 1</option><option value="1.3333">4 : 3</option><option value="1.5">3 : 2</option><option value="1.7778">16 : 9</option><option value="0.5625">9 : 16</option><option value="0.8">4 : 5</option></select><button type="button" class="act2" id="pe2CropStart">Start crop</button><button type="button" class="act2" id="pe2CropApply">Apply crop</button><button type="button" class="act2" id="pe2CropClear">Clear crop</button></div><p class="st-note">With crop started, drag on the photo to draw the crop box; drag inside it to move it. Straighten rotates the photo and grows the canvas so nothing is clipped.</p></div>'
+ +'<div class="st-panel" id="pe2Tab-crop" hidden><div class="st-bar"><button type="button" class="act2" id="pe2RotL">⟲ Left</button><button type="button" class="act2" id="pe2RotR">⟳ Right</button><button type="button" class="act2" id="pe2FlipH">⇋ Flip H</button><button type="button" class="act2" id="pe2FlipV">⇵ Flip V</button></div><div id="pe2Straight"></div><div id="pe2Keystone"></div><div class="st-bar"><label class="f" for="pe2Aspect" style="margin:0">Crop shape</label><select id="pe2Aspect"><option value="0">Free</option><option value="1">1 : 1</option><option value="1.3333">4 : 3</option><option value="1.5">3 : 2</option><option value="1.7778">16 : 9</option><option value="0.5625">9 : 16</option><option value="0.8">4 : 5</option></select><button type="button" class="act2" id="pe2CropStart">Start crop</button><button type="button" class="act2" id="pe2CropApply">Apply crop</button><button type="button" class="act2" id="pe2CropClear">Clear crop</button></div><p class="st-note">With crop started, drag on the photo to draw the crop box; drag inside it to move it. Perspective/keystone tilts correct lens convergence.</p></div>'
  +'<div class="st-panel" id="pe2Tab-draw" hidden><div class="st-tools" id="pe2Tools"><button type="button" class="st-tool on" data-petool="move">Move layer</button><button type="button" class="st-tool" data-petool="text">Text</button><button type="button" class="st-tool" data-petool="rect">Rectangle</button><button type="button" class="st-tool" data-petool="ellipse">Ellipse</button><button type="button" class="st-tool" data-petool="line">Line</button><button type="button" class="st-tool" data-petool="arrow">Arrow</button><button type="button" class="st-tool" data-petool="brush">Brush</button><button type="button" class="st-tool" data-petool="eraser">Eraser</button></div><div class="st-grid"><div><label class="f" for="pe2Color">Colour</label><input type="color" id="pe2Color" value="#f2517c"></div><div><label class="f" for="pe2Text">Text (for the Text tool)</label><input type="text" id="pe2Text" value="Your text"></div></div><div id="pe2DrawSliders"></div><div class="st-bar"><button type="button" class="act2" id="pe2ClearDraw">Clear drawings</button></div><p class="st-note">Pick a tool, then drag (or tap, for text) on the photo. Drawings sit on their own layer above the photo and every stroke is undoable.</p></div>'
- +'<div class="st-panel" id="pe2Tab-layers" hidden><div class="st-bar"><label class="f" for="pe2LayerFile" style="margin:0">Add image layer</label><input type="file" id="pe2LayerFile" accept="image/*"></div><div class="st-layers" id="pe2Layers"></div><p class="st-note">Layers stack above the photo in list order (top of the list = front). Select a layer, then use the Move tool in Draw &amp; text to drag it, and its slider here for size.</p></div>'
- +'<div class="st-panel" id="pe2Tab-export" hidden><div id="pe2FrameSliders"></div><div class="st-grid"><div><label class="f" for="pe2FrameColor">Frame colour</label><input type="color" id="pe2FrameColor" value="#26190e"></div><div><label class="f" for="pe2Fmt">Export format</label><select id="pe2Fmt"><option value="image/png">PNG (lossless)</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/avif">AVIF (only if this browser can encode it)</option></select></div></div><div id="pe2QualRow"></div><div class="st-bar"><button type="button" class="act" id="pe2Export">Export at full resolution</button><span class="st-note" id="pe2ExportInfo"></span></div></div>'},
-{id:"screenshot-studio",cat:"Images",name:"Screenshot Studio (Advanced)",desc:"Frame a screenshot like a product shot, live: solid or gradient backdrop with your own colours and angle, padding, rounded corners and a real shadow; browser, macOS, Windows, phone or laptop frames in light or dark; 3D tilt; arrows, text, highlight boxes and blur/pixelate for private details; canvas auto-sized or fixed at 1:1, 16:9, 4:3, 4:5 or 9:16; export PNG, WebP or JPEG at full resolution. The preview updates as you move every control — your screenshot never leaves the device.",
+ +'<div class="st-panel" id="pe2Tab-layers" hidden><div class="st-bar"><label class="f" for="pe2LayerFile" style="margin:0">Add image layer</label><input type="file" id="pe2LayerFile" accept="image/*"></div><div class="st-layers" id="pe2Layers"></div><p class="st-note">Layers stack above the photo in list order (top of the list = front). Select a layer, then use the Move tool in Draw &amp; text to drag it.</p></div>'
+ +'<div class="st-panel" id="pe2Tab-export" hidden><label class="f">Frame style preset</label><div class="st-presets" id="pe2FramePresets"><button type="button" class="st-preset on" data-peframe="none">None</button><button type="button" class="st-preset" data-peframe="white">Clean White</button><button type="button" class="st-preset" data-peframe="polaroid">Polaroid</button><button type="button" class="st-preset" data-peframe="dark">Dark Gallery</button><button type="button" class="st-preset" data-peframe="shadow">Rounded Shadow</button></div><div id="pe2CaptionWrap" hidden><label class="f" for="pe2Caption">Polaroid caption</label><input type="text" id="pe2Caption" placeholder="Summer 2026 — Hyderabad"></div><div id="pe2FrameSliders"></div><div class="st-grid"><div><label class="f" for="pe2FrameColor">Border colour</label><input type="color" id="pe2FrameColor" value="#26190e"></div><div><label class="f" for="pe2Fmt">Export format</label><select id="pe2Fmt"><option value="image/png">PNG (lossless)</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/avif">AVIF (if supported)</option></select></div></div><div id="pe2QualRow"></div><div class="st-bar"><button type="button" class="act" id="pe2Export">Export at full resolution</button><span class="st-note" id="pe2ExportInfo"></span></div></div>'
+ +'</div></div>'},
+{id:"screenshot-studio",cat:"Images",name:"Screenshot Studio (Advanced)",desc:"Frame a screenshot like a product shot, live in a split-pane studio: solid, gradient or rich mesh wallpaper backdrops (Aurora, Sunset Mesh, Midnight Glass, Warm Sand); browser, macOS, Windows, phone or laptop frames; 3D tilt; arrows, text, highlights & blur/pixelate redaction; 1-click Copy PNG or full-resolution export.",
  sample:"",noInput:true,hideTextUI:true,widget:"shotstudio",
  extras:'<div class="st-bar"><label class="f" for="ss2File" style="margin:0">Screenshot</label><input type="file" id="ss2File" accept="image/*"><button type="button" class="act2" id="ss2Demo">Try a demo screenshot</button><button type="button" class="act2" id="ss2Undo">↩ Undo mark</button><span class="sp"></span><span class="st-note" id="ss2Info">No screenshot loaded — choose one, drop it here, or paste (Ctrl+V).</span></div>'
+ +'<div class="studio-split"><div class="studio-stage">'
  +'<div class="st-stage"><canvas id="ss2Canvas" width="880" height="600"></canvas></div>'
  +'<div class="st-msg" id="ss2Msg"></div>'
+ +'</div><div class="studio-insp">'
  +'<div class="st-tabs"><button type="button" class="st-tab on" data-sstab="scene">Backdrop &amp; frame</button><button type="button" class="st-tab" data-sstab="mark">Annotate</button><button type="button" class="st-tab" data-sstab="export">Size &amp; export</button></div>'
- +'<div class="st-panel" id="ss2Tab-scene"><div class="st-grid"><div><label class="f" for="ss2BgType">Backdrop</label><select id="ss2BgType"><option value="gradient">Gradient</option><option value="solid">Solid colour</option></select></div><div><label class="f" for="ss2Bg1">Colour 1</label><input type="color" id="ss2Bg1" value="#fdebd5"></div><div><label class="f" for="ss2Bg2">Colour 2 (gradient)</label><input type="color" id="ss2Bg2" value="#fbd9e8"></div><div><label class="f" for="ss2Frame">Frame</label><select id="ss2Frame"><option value="browser">Browser window</option><option value="mac">macOS window</option><option value="win">Windows window</option><option value="phone">Phone</option><option value="laptop">Laptop</option><option value="none">No frame</option></select></div><div><label class="f" for="ss2Theme">Frame theme</label><select id="ss2Theme"><option value="light">Light</option><option value="dark">Dark</option></select></div><div><label class="f" for="ss2Url">Window URL / title</label><input type="text" id="ss2Url" value="app.example.com"></div></div><div class="st-presets" id="ss2Presets"></div><div id="ss2SceneSliders"></div></div>'
- +'<div class="st-panel" id="ss2Tab-mark" hidden><div class="st-tools" id="ss2Tools"><button type="button" class="st-tool on" data-sstool="none">Select / none</button><button type="button" class="st-tool" data-sstool="arrow">Arrow</button><button type="button" class="st-tool" data-sstool="text">Text</button><button type="button" class="st-tool" data-sstool="highlight">Highlight box</button><button type="button" class="st-tool" data-sstool="blur">Blur region</button><button type="button" class="st-tool" data-sstool="pixelate">Pixelate region</button></div><div class="st-grid"><div><label class="f" for="ss2Color">Mark colour</label><input type="color" id="ss2Color" value="#f2517c"></div><div><label class="f" for="ss2Text">Text (for the Text tool)</label><input type="text" id="ss2Text" value="Look here"></div></div><div class="st-bar"><button type="button" class="act2" id="ss2ClearMarks">Clear all marks</button></div><p class="st-note">Drag on the picture to place a mark. Blur and pixelate are burned into the export — the hidden detail cannot be recovered from the exported file.</p></div>'
- +'<div class="st-panel" id="ss2Tab-export" hidden><div class="st-grid"><div><label class="f" for="ss2Ratio">Canvas size</label><select id="ss2Ratio"><option value="auto">Auto (fit the framed shot)</option><option value="1">1 : 1 square</option><option value="1.7778">16 : 9</option><option value="1.3333">4 : 3</option><option value="0.8">4 : 5 portrait</option><option value="0.5625">9 : 16 story</option></select></div><div><label class="f" for="ss2Fmt">Export format</label><select id="ss2Fmt"><option value="image/png">PNG</option><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option></select></div></div><div id="ss2QualRow"></div><div class="st-bar"><button type="button" class="act" id="ss2Export">Export at full resolution</button><span class="st-note" id="ss2ExportInfo"></span></div></div>'},
+ +'<div class="st-panel" id="ss2Tab-scene"><div class="st-grid"><div><label class="f" for="ss2BgType">Backdrop</label><select id="ss2BgType"><option value="gradient">Gradient</option><option value="mesh">Mesh wallpaper</option><option value="solid">Solid colour</option></select></div><div><label class="f" for="ss2Bg1">Colour 1</label><input type="color" id="ss2Bg1" value="#fdebd5"></div><div><label class="f" for="ss2Bg2">Colour 2</label><input type="color" id="ss2Bg2" value="#fbd9e8"></div><div><label class="f" for="ss2Frame">Frame</label><select id="ss2Frame"><option value="browser">Browser window</option><option value="mac">macOS window</option><option value="win">Windows window</option><option value="phone">Phone</option><option value="laptop">Laptop</option><option value="none">No frame</option></select></div><div><label class="f" for="ss2Theme">Frame theme</label><select id="ss2Theme"><option value="light">Light</option><option value="dark">Dark</option></select></div><div><label class="f" for="ss2Url">Window URL / title</label><input type="text" id="ss2Url" value="app.example.com"></div></div><div class="st-presets" id="ss2Presets"></div><div id="ss2SceneSliders"></div></div>'
+ +'<div class="st-panel" id="ss2Tab-mark" hidden><div class="st-tools" id="ss2Tools"><button type="button" class="st-tool on" data-sstool="none">Select / none</button><button type="button" class="st-tool" data-sstool="arrow">Arrow</button><button type="button" class="st-tool" data-sstool="text">Text</button><button type="button" class="st-tool" data-sstool="highlight">Highlight box</button><button type="button" class="st-tool" data-sstool="blur">Blur region</button><button type="button" class="st-tool" data-sstool="pixelate">Pixelate region</button></div><div class="st-grid"><div><label class="f" for="ss2Color">Mark colour</label><input type="color" id="ss2Color" value="#f2517c"></div><div><label class="f" for="ss2Text">Text (for the Text tool)</label><input type="text" id="ss2Text" value="Look here"></div></div><div class="st-bar"><button type="button" class="act2" id="ss2ClearMarks">Clear all marks</button></div><p class="st-note">Drag on the picture to place a mark. Blur and pixelate are burned into the export — hidden detail cannot be recovered.</p></div>'
+ +'<div class="st-panel" id="ss2Tab-export" hidden><div class="st-grid"><div><label class="f" for="ss2Ratio">Canvas size</label><select id="ss2Ratio"><option value="auto">Auto (fit framed shot)</option><option value="1">1 : 1 square</option><option value="1.7778">16 : 9</option><option value="1.3333">4 : 3</option><option value="0.8">4 : 5 portrait</option><option value="0.5625">9 : 16 story</option></select></div><div><label class="f" for="ss2Fmt">Export format</label><select id="ss2Fmt"><option value="image/png">PNG</option><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option></select></div></div><div id="ss2QualRow"></div><div class="st-bar"><button type="button" class="act" id="ss2Export">Export PNG / Image</button><button type="button" class="act2" id="ss2CopyPng">📋 Copy PNG</button></div><span class="st-note" id="ss2ExportInfo"></span></div>'
+ +'</div></div>'},
 {id:"social-image-maker",cat:"Social & Marketing",name:"Social Image Maker (Canvas Studio)",desc:"A canvas studio for social posts: pick a platform size, drop in a photo, and burn in a headline band — Open Graph, Instagram, X and YouTube sizes, exported as a ready-to-post PNG.",
  special:"image",imgMode:"socialmaker",sample:"",
  extras:'<div class="row"><div><label class="f" for="smSize">Canvas size</label><select id="smSize"><option value="1200x630">Open Graph / link preview — 1200×630</option><option value="1080x1080">Instagram square — 1080×1080</option><option value="1080x1350">Instagram portrait — 1080×1350</option><option value="1600x900">X / Twitter — 1600×900</option><option value="1280x720">YouTube thumbnail — 1280×720</option></select></div><div><label class="f" for="smPos">Headline band</label><select id="smPos"><option value="bottom">Bottom</option><option value="top">Top</option><option value="center">Centre</option><option value="none">No band — photo only</option></select></div></div><div class="row"><div><label class="f" for="smTitle">Headline</label><input type="text" id="smTitle" value="Ship it on Friday"></div><div><label class="f" for="smSub">Sub-line</label><input type="text" id="smSub" value="A field guide, in one picture"></div></div>'},
 {id:"device-mockup-studio",cat:"Design",name:"Device Mockup Studio (Multi-Device)",desc:"Drop a screenshot into a phone, tablet, laptop or browser frame — one studio, four devices, drawn on canvas with the hub's own frames (no stock photos, no upload).",
  special:"image",imgMode:"devicemock",sample:"",
  extras:'<label class="f" for="dmDevice">Device frame</label><select id="dmDevice"><option value="phone">Phone</option><option value="tablet">Tablet</option><option value="laptop">Laptop</option><option value="browser">Browser window</option></select><label class="f" for="dmUrl">Browser URL (browser frame only)</label><input type="text" id="dmUrl" value="your-site.com">'},
-{id:"image-redaction-studio",cat:"Images",name:"Image Redaction Studio",desc:"Hide a region of a photo properly: choose the area in percent of width/height and pixelate, blur or black it out. Pixelation and blackout destroy the underlying pixels in the export — the original detail cannot be recovered from the output file.",
- special:"image",imgMode:"redactstudio",sample:"",
- extras:'<div class="row"><div><label class="f" for="rsX">Region left (%)</label><input type="number" id="rsX" value="30" min="0" max="99"></div><div><label class="f" for="rsY">Region top (%)</label><input type="number" id="rsY" value="30" min="0" max="99"></div><div><label class="f" for="rsW">Region width (%)</label><input type="number" id="rsW" value="40" min="1" max="100"></div><div><label class="f" for="rsH">Region height (%)</label><input type="number" id="rsH" value="25" min="1" max="100"></div><div><label class="f" for="rsMode">Hide with</label><select id="rsMode"><option value="pixelate">Pixelate (destroys detail)</option><option value="black">Solid black (destroys detail)</option><option value="blur">Blur (weaker — edges can leak)</option></select></div><div><label class="f" for="rsPx">Pixel block size</label><select id="rsPx"><option value="10">10 px</option><option value="16" selected>16 px</option><option value="24">24 px</option></select></div></div>'},
+{id:"image-redaction-studio",cat:"Images",name:"Image Redaction Studio",desc:"Interactive visual redaction: click and drag directly on any photo or screenshot to draw multiple blackout, heavy blur, or pixelate boxes with live preview, Undo, Clear, and full-resolution PNG export. Underlying pixels are permanently destroyed in the exported file.",
+ sample:"",noInput:true,hideTextUI:true,widget:"redactstudio",
+ extras:'<div class="st-bar"><label class="f" for="rsFile" style="margin:0">Image</label><input type="file" id="rsFile" accept="image/*"><button type="button" class="act2" id="rsDemo">Try a demo receipt</button><button type="button" class="act2" id="rsUndo" title="Undo last box (Ctrl+Z)">↩ Undo box</button><button type="button" class="act2 btn-danger" id="rsClear">Clear all</button><span class="sp"></span><span class="st-note" id="rsInfo">Choose, drop, or paste an image — then click &amp; drag to redact.</span></div>'
+ +'<div class="studio-split"><div class="studio-stage">'
+ +'<div class="st-stage"><canvas id="rsCanvas" width="880" height="560" style="cursor:crosshair"></canvas></div>'
+ +'<div class="st-msg" id="rsMsg"></div>'
+ +'</div><div class="studio-insp">'
+ +'<label class="f" style="margin-top:0">Redaction style</label>'
+ +'<div class="st-tools" id="rsModes"><button type="button" class="st-tool on" data-rsmode="black">■ Blackout</button><button type="button" class="st-tool" data-rsmode="blur">◌ Heavy Blur</button><button type="button" class="st-tool" data-rsmode="pixelate">▦ Pixelate</button></div>'
+ +'<div id="rsStrengthRow"></div>'
+ +'<p class="st-note" id="rsCount">0 redaction box(es) drawn. Drag directly on the canvas to mask sensitive areas.</p>'
+ +'<div class="st-bar"><button type="button" class="act" id="rsExport">Export Redacted PNG</button><button type="button" class="act2" id="rsCopy">📋 Copy PNG</button></div>'
+ +'<p class="st-note">Blackout, blur and pixelate are permanently burned into the exported PNG pixels — the original data cannot be recovered.</p>'
+ +'</div></div>'},
 {id:"batch-image",cat:"Images",name:"Batch Image Processor (Multi-File ZIP)",desc:"Process many images at once: resize to a max width, convert format and re-compress, then download everything as one ZIP. All decoding and zipping happens locally via canvas + JSZip.",
  special:"batchimg",fileMultiple:true,fileAccept:"image/*",sample:"",
  fileOpts:'<div class="row"><div><label class="f" for="biWidth">Max width (px, blank = original)</label><input type="number" id="biWidth" placeholder="1600"></div><div><label class="f" for="biFormat">Convert to</label><select id="biFormat"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option><option value="">Keep format</option></select></div><div><label class="f" for="biQuality">Quality (%)</label><input type="number" id="biQuality" value="82" min="10" max="100"></div></div>'},
-{id:"csv-studio",cat:"Data & Formats",name:"CSV Studio (Spreadsheet Workspace)",desc:"A real CSV workbench: open a file or paste CSV, edit cells in the grid, filter and sort, profile every column (type, stats, distribution, outliers), clean (trim, dedupe, drop empty rows, rename, split a column, fill blanks), chart it (bar, line, histogram, scatter, pie) and export as CSV, JSON or SQL INSERTs — the preview updates the moment an option changes. Large files stay responsive: the grid shows the first 2,000 rows while profiling, cleaning, charting and export always use the full data.",
+{id:"csv-studio",cat:"Data & Formats",name:"CSV Studio (Spreadsheet Workspace)",desc:"A real CSV workbench: open a file or paste CSV, edit cells in the grid, filter and sort, profile every column (type, stats, distribution, outliers), clean (trim, dedupe, drop empty rows, rename, split a column, fill blanks), chart it (bar, line, histogram, scatter, pie) and export as CSV, JSON or SQL INSERTs — all in one uncluttered studio.",
  sample:"region,product,units,revenue\nNorth,Widgets,120,24000\nSouth,Widgets,95,19000\nNorth,Gadgets,40,12000\nEast,Gadgets,61,18300\nSouth,Gadgets,77,23100\nEast,Widgets,88,17600",
- widget:"csvstudio",
- extras:'<div class="st-bar"><label class="f" for="csvFile" style="margin:0">Open a CSV file</label><input type="file" id="csvFile" accept=".csv,text/csv,text/plain"><span class="st-note" id="csvInfo"></span></div>'
+ noInput:true,hideTextUI:true,widget:"csvstudio",
+ extras:'<div class="st-bar"><label class="f" for="csvFile" style="margin:0">Open CSV</label><input type="file" id="csvFile" accept=".csv,text/csv,text/plain"><button type="button" class="act2" id="csvPasteToggle">Paste CSV</button><button type="button" class="act2" id="csvSampleBtn">Load sample</button><span class="sp"></span><span class="st-note" id="csvInfo"></span></div>'
+ +'<div id="csvPasteWrap" hidden style="margin:8px 0;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel-2)"><textarea id="csvPasteBox" style="min-height:110px" placeholder="Paste CSV rows here (first row = header)…"></textarea><div class="st-bar" style="margin-bottom:0"><button type="button" class="act" id="csvPasteLoad">Load CSV into grid</button><button type="button" class="act2" id="csvPasteClose">Close</button></div></div>'
  +'<div class="st-bar"><b style="font-size:.9rem">Filter</b><select id="csvFCol" aria-label="Filter column"></select><select id="csvFOp" aria-label="Filter operator"><option value="contains">contains</option><option value="equals">equals</option><option value="starts">starts with</option><option value="gt">&gt;</option><option value="gte">≥</option><option value="lt">&lt;</option><option value="lte">≤</option><option value="empty">is empty</option><option value="notempty">is not empty</option></select><input type="text" id="csvFVal" placeholder="value" style="flex:1;min-width:110px"><button type="button" class="act2" id="csvFApply">Apply filter</button><button type="button" class="act2" id="csvFClear">Clear</button></div>'
  +'<div class="st-bar"><b style="font-size:.9rem">Clean</b><button type="button" class="act2" id="csvTrim">Trim spaces</button><button type="button" class="act2" id="csvDedupe">Remove duplicate rows</button><button type="button" class="act2" id="csvDropEmpty">Drop empty rows</button><button type="button" class="act2" id="csvFill">Fill blanks with…</button><input type="text" id="csvFillVal" placeholder="value" style="width:100px"><button type="button" class="act2" id="csvUndo">↩ Undo</button></div>'
- +'<div class="st-bar"><b style="font-size:.9rem">Column</b><select id="csvCCol" aria-label="Column for column operations"></select><input type="text" id="csvCName" placeholder="new name" style="width:130px"><button type="button" class="act2" id="csvRename">Rename</button><input type="text" id="csvCDelim" placeholder="split on…" style="width:90px"><button type="button" class="act2" id="csvSplit">Split column</button><button type="button" class="act2" id="csvDropCol">Drop column</button><span class="st-note">Click a column header in the grid to sort by it.</span></div>'
- +'<div class="csv-wrap"><table id="csvGrid"></table></div><div class="w-row"><button type="button" class="act2" id="csvAddRow">+ Add row</button><button type="button" class="act2" id="csvAddCol">+ Add column</button><button type="button" class="act2" id="csvExport">Export grid to output ↓</button></div>'
- +'<h4 style="margin:16px 0 2px">Column profile</h4><div class="st-prof" id="csvProfile"><p class="st-note" style="padding:10px">Run the tool to profile every column.</p></div>'
+ +'<div class="st-bar"><b style="font-size:.9rem">Column</b><select id="csvCCol" aria-label="Column for column operations"></select><input type="text" id="csvCName" placeholder="new name" style="width:130px"><button type="button" class="act2" id="csvRename">Rename</button><input type="text" id="csvCDelim" placeholder="split on…" style="width:90px"><button type="button" class="act2" id="csvSplit">Split column</button><button type="button" class="act2" id="csvDropCol">Drop column</button><span class="st-note">Click a column header to sort.</span></div>'
+ +'<div class="csv-wrap"><table id="csvGrid"></table></div><div class="w-row"><button type="button" class="act2" id="csvAddRow">+ Add row</button><button type="button" class="act2" id="csvAddCol">+ Add column</button><button type="button" class="act2" id="csvCopyOut">📋 Copy CSV</button></div>'
+ +'<div class="st-msg" id="csvMsg"></div>'
+ +'<h4 style="margin:16px 0 2px">Column profile</h4><div class="st-prof" id="csvProfile"><p class="st-note" style="padding:10px">Load or paste CSV to profile every column.</p></div>'
  +'<h4 style="margin:16px 0 2px">Chart</h4><div class="st-bar"><select id="csvChartType"><option value="bar">Bar</option><option value="line">Line</option><option value="histogram">Histogram</option><option value="scatter">Scatter</option><option value="pie">Pie</option></select><select id="csvChartX" aria-label="Chart X column"></select><select id="csvChartY" aria-label="Chart Y column"></select><button type="button" class="act2" id="csvChartBtn">Draw chart</button></div><div class="st-chart" id="csvChart" hidden></div>'
- +'<h4 style="margin:16px 0 2px">Export</h4><div class="st-bar"><button type="button" class="act2" id="csvDlCsv">Download CSV</button><button type="button" class="act2" id="csvDlJson">Download JSON</button><button type="button" class="act2" id="csvDlSql">Download SQL INSERTs</button><input type="text" id="csvTableName" value="my_table" aria-label="SQL table name" style="width:130px"></div>',
+ +'<h4 style="margin:16px 0 2px">Export</h4><div class="st-bar"><button type="button" class="act" id="csvDlCsv">Download CSV</button><button type="button" class="act2" id="csvDlJson">Download JSON</button><button type="button" class="act2" id="csvDlSql">Download SQL INSERTs</button><input type="text" id="csvTableName" value="my_table" aria-label="SQL table name" style="width:130px"></div>',
  run:function(inp){
    var rows=parseCsvText(inp);
    if(!rows.length)throw new Error("Paste some CSV first (first row = header), or open a CSV file above.");
    csvStudioSetData(rows,null);
-   return "CSV Studio — "+(rows.length-1)+" data row(s) × "+rows[0].length+" column(s) loaded. Edit the grid, filter, clean, profile and chart above; the Export buttons download the full (possibly filtered) data.";
+   return "CSV Studio — "+(rows.length-1)+" data row(s) × "+rows[0].length+" column(s) loaded.";
  }},
-{id:"json-studio",cat:"Data & Formats",name:"JSON Studio (Full Workspace)",desc:"The full JSON workbench: validate with the error's exact line and column, beautify or minify, explore a collapsible tree with search, query with JSONPath, generate a JSON Schema, and convert to YAML, CSV, TypeScript interfaces or SQL — all live, all local.",
+{id:"json-studio",cat:"Data & Formats",name:"JSON Studio (Full Workspace)",desc:"The full split-pane JSON workbench: validate live with exact line and column, beautify or minify, explore a searchable collapsible tree, query with JSONPath, generate JSON Schema, and convert to YAML, CSV, TypeScript or SQL — all local.",
  sample:'{"pipeline":"nightly_etl","owner":{"team":"data","oncall":"asha"},"steps":[{"name":"extract","rows":1200},{"name":"load","rows":1180}],"active":true}',
- widget:"jsonstudio",
- extras:'<div class="st-bar"><button type="button" class="act2" id="jsBeautify">Beautify</button><button type="button" class="act2" id="jsMinify">Minify</button><button type="button" class="act2" id="jsSortKeys">Sort keys</button><button type="button" class="act2" id="jsSchema">Generate JSON Schema</button><span class="sp"></span><span class="st-note" id="jsValid"></span></div>'
- +'<div class="st-tree-tools"><input type="text" id="jsPath" placeholder="JSONPath — e.g. $.steps[*].name or $.owner.team" aria-label="JSONPath query"><button type="button" class="act2" id="jsPathBtn">Query</button><input type="text" id="jsSearch" placeholder="Search keys &amp; values in the tree…" aria-label="Search the tree"><button type="button" class="act2" id="jsExpand">Expand all</button><button type="button" class="act2" id="jsCollapse">Collapse all</button></div>'
- +'<div id="jsonTree" class="md-preview" style="max-height:380px"><p style="margin:0;color:var(--ink-2)">The collapsible tree appears here when you run the tool.</p></div>'
- +'<div class="st-bar"><b style="font-size:.9rem">Convert to</b><button type="button" class="act2" id="jsToYaml">YAML</button><button type="button" class="act2" id="jsToCsv">CSV (array of objects)</button><button type="button" class="act2" id="jsToTs">TypeScript interfaces</button><button type="button" class="act2" id="jsToSql">SQL (table + inserts)</button><span class="st-note">Conversions land in the Output box below.</span></div>',
+ noInput:true,hideTextUI:true,widget:"jsonstudio",
+ extras:'<div class="st-bar"><label class="f" for="jsFile" style="margin:0">Open JSON</label><input type="file" id="jsFile" accept=".json,application/json,text/plain"><button type="button" class="act2" id="jsBeautify">Beautify</button><button type="button" class="act2" id="jsMinify">Minify</button><button type="button" class="act2" id="jsSortKeys">Sort keys</button><button type="button" class="act2" id="jsSchema">JSON Schema</button><button type="button" class="act2" id="jsSampleBtn">Sample</button><span class="sp"></span><span class="st-note" id="jsValid" style="font-weight:700"></span></div>'
+ +'<div class="studio-split"><div class="studio-stage">'
+ +'<label class="f" for="jsInput" style="margin-top:0">JSON Editor (live validation)</label>'
+ +'<textarea id="jsInput" spellcheck="false" style="min-height:240px"></textarea>'
+ +'<div class="st-bar"><b style="font-size:.86rem">Convert:</b><button type="button" class="act2" id="jsToYaml">YAML</button><button type="button" class="act2" id="jsToCsv">CSV</button><button type="button" class="act2" id="jsToTs">TypeScript</button><button type="button" class="act2" id="jsToSql">SQL</button><span class="sp"></span><button type="button" class="act2" id="jsCopyOut">📋 Copy result</button><button type="button" class="act2" id="jsDlOut">⬇ Download</button></div>'
+ +'<div id="jsOutWrap" hidden><label class="f" for="jsOutput" id="jsOutLabel">Result</label><textarea id="jsOutput" class="out" readonly spellcheck="false" style="min-height:170px"></textarea></div>'
+ +'<div class="st-msg" id="jsMsg"></div>'
+ +'</div><div class="studio-insp">'
+ +'<label class="f" style="margin-top:0">Tree &amp; JSONPath Explorer</label>'
+ +'<div class="st-tree-tools"><input type="text" id="jsPath" placeholder="JSONPath — $.steps[*].name" aria-label="JSONPath query"><button type="button" class="act2" id="jsPathBtn">Query</button></div>'
+ +'<div class="st-tree-tools"><input type="text" id="jsSearch" placeholder="Search keys &amp; values…" aria-label="Search tree"><button type="button" class="act2" id="jsExpand">Expand</button><button type="button" class="act2" id="jsCollapse">Collapse</button></div>'
+ +'<div id="jsonTree" class="md-preview" style="max-height:480px"><p style="margin:0;color:var(--ink-2)">Collapsible tree updates live as you edit.</p></div>'
+ +'</div></div>',
  run:function(inp){
    var obj;
    try{obj=JSON.parse(inp);}
    catch(e){var info=jsonErrorInfo(inp,e);throw new Error("Invalid JSON — "+info.message+" (line "+info.line+", column "+info.col+").");}
-   var stats={keys:0,depth:0,types:{}};
-   (function walk(o,d){stats.depth=Math.max(stats.depth,d);var t=Array.isArray(o)?"array":(o===null?"null":typeof o);stats.types[t]=(stats.types[t]||0)+1;if(o&&typeof o==="object"){Object.keys(o).forEach(function(k){stats.keys++;walk(o[k],d+1);});}})(obj,1);
    var tree=$("jsonTree");if(tree)tree.innerHTML=jsonTreeHtml(obj);
-   var v=$("jsValid");if(v)v.textContent="✓ Valid JSON";
-   var lines=["JSON Studio — valid JSON.","Keys: "+stats.keys+" · Max depth: "+stats.depth+" · Size: "+inp.length+" chars ("+(new Blob([inp]).size/1024).toFixed(2)+" KB)","Value types: "+Object.keys(stats.types).map(function(k){return k+" ×"+stats.types[k];}).join(" · "),"","Formatted:",""];
-   return lines.join("\n")+JSON.stringify(obj,null,2);
+   return JSON.stringify(obj,null,2);
  }},
 {id:"latex-editor",cat:"Text",name:"LaTeX Editor (Live Preview)",desc:"Write LaTeX with a live typeset preview: sections, paragraphs and maths ($…$ and \\[…\\]) render as you type via KaTeX, and the .tex source downloads for a full compile. Honest scope: the preview covers structure and maths — a print-perfect PDF still needs a TeX engine (the BusyTeX WASM build is ~100 MB+, so it is not bundled); your .tex is the real deliverable.",
  sample:"\\section{Quarterly Notes}\nWarehouse spend rose in March. The identity $E = mc^2$ is not the cause.\n\n\\subsection{Costs}\nTotal cost follows \\[ C = \\sum_{i=1}^{n} c_i \\cdot h_i \\] where $c_i$ is the credit price.",
@@ -5678,15 +5859,40 @@ var TOOLS=[
 {id:"pdf-editor",cat:"PDF",name:"PDF Editor (Page-Level Suite)",desc:"A page-level editor suite in one pass: stamp overlay text on chosen pages (header, footer note, draft mark) and optionally delete pages — then download the edited PDF. This is the honest client-side counterpart of a full PDF Text Editor: text already inside a PDF is stored as positioned glyphs, not editable words, so true in-place retyping of existing text needs a server-grade editor and is deferred rather than faked; this suite covers the page-level edits that can be done honestly.",
  special:"pdf",pdfMode:"editor",fileAccept:"application/pdf",sample:"",
  fileOpts:'<div class="row"><div><label class="f" for="fpText">Overlay text</label><input type="text" id="fpText" value="DRAFT — internal"></div><div><label class="f" for="fpPages">Overlay on pages (e.g. all, 1, 1-3)</label><input type="text" id="fpPages" value="all"></div><div><label class="f" for="fpPos">Position</label><select id="fpPos"><option value="top">Top centre</option><option value="bottom">Bottom centre</option><option value="diag">Diagonal (watermark-style)</option></select></div><div><label class="f" for="fpSize">Font size (pt)</label><input type="number" id="fpSize" value="11" min="6" max="72"></div><div><label class="f" for="fpDel">Also delete pages (optional, e.g. 2,4-5)</label><input type="text" id="fpDel" placeholder="leave blank to keep all"></div></div>'},
-{id:"pdf-studio",cat:"PDF",name:"PDF Studio (Combined Workspace)",desc:"The all-in-one PDF workspace: combine PDFs and images into one document, reorder pages by dragging (or Alt+Arrow keys), rotate, duplicate, delete, insert blank pages and extract selected pages to their own PDF. Open any page to annotate it — text, highlight, underline, strikethrough, boxes, ellipses, lines, arrows, freehand drawing, image stamps, white-out and a drawn or typed signature — then stamp a watermark with its own size, angle, colour and opacity, and download one finished PDF. Everything runs locally with the bundled pdf-lib and PDF.js; your documents never leave the device.",
+{id:"pdf-studio",cat:"PDF",name:"PDF Studio (Combined Workspace)",desc:"The all-in-one Pro PDF workspace: organize pages (combine PDFs & images, reorder, rotate, duplicate, extract), edit & annotate in split-pane with Zoom, Visual Text Replacement, AcroForm filling, signatures & stamps, plus selective per-page Secure Redact (burns redactions at 2× only on redacted pages while keeping other pages crisp vector) and IndexedDB session recovery — 100% local.",
  sample:"",noInput:true,hideTextUI:true,widget:"pdfstudio",
- extras:'<div class="st-bar"><label class="f" for="psFile" style="margin:0">Add PDFs or images</label><input type="file" id="psFile" accept="application/pdf,image/*" multiple><button type="button" class="act2" id="psBlank">+ Blank page</button><button type="button" class="act2" id="psDemo">Try a demo PDF</button><span class="sp"></span><span class="st-note" id="psInfo">No pages yet — add a PDF or images to begin.</span></div>'
+ extras:'<div class="ps-draft-banner" id="psDraftBanner" hidden><span id="psDraftText">Previous PDF Studio session found.</span><span class="sp"></span><button type="button" class="act" id="psDraftResume">Resume session</button><button type="button" class="act2" id="psDraftDiscard">Discard</button></div>'
+ +'<div class="st-bar"><label class="f" for="psFile" style="margin:0">Add PDFs / images</label><input type="file" id="psFile" accept="application/pdf,image/*" multiple><button type="button" class="act2" id="psBlank">+ Blank page</button><button type="button" class="act2" id="psDemo">Try a demo PDF</button><span class="sp"></span><button type="button" class="act" id="psDownload">Download finished PDF</button></div>'
+ +'<div class="st-bar" style="margin-top:0"><div class="st-tabs" role="tablist" style="margin:0"><button type="button" class="st-tab on" data-pstab="organize">1. Organize Pages</button><button type="button" class="st-tab" data-pstab="edit">2. Edit &amp; Annotate</button><button type="button" class="st-tab" data-pstab="redact">3. Secure Redact</button></div><span class="sp"></span><span class="st-note" id="psInfo" style="margin:0">No pages yet — add a PDF or click Try a demo PDF.</span></div>'
  +'<div class="st-msg" id="psMsg"></div>'
+ +'<div id="psTab-organize">'
  +'<div class="st-pages" id="psPages"></div>'
- +'<div class="st-bar"><button type="button" class="act" id="psExtract">Extract selected pages → new PDF</button><button type="button" class="act2" id="psSelectAll">Select all</button><button type="button" class="act2" id="psSelectNone">Select none</button><button type="button" class="act2 btn-danger" id="psClear">Remove all pages</button></div>'
- +'<div id="psEditor" hidden><h4 style="margin:14px 0 4px">Annotate page <span id="psEdPage"></span></h4><div class="st-tools" id="psTools"><button type="button" class="st-tool" data-pstool="text">Text</button><button type="button" class="st-tool" data-pstool="highlight">Highlight</button><button type="button" class="st-tool" data-pstool="underline">Underline</button><button type="button" class="st-tool" data-pstool="strike">Strikethrough</button><button type="button" class="st-tool" data-pstool="rect">Rectangle</button><button type="button" class="st-tool" data-pstool="ellipse">Ellipse</button><button type="button" class="st-tool" data-pstool="line">Line</button><button type="button" class="st-tool" data-pstool="arrow">Arrow</button><button type="button" class="st-tool" data-pstool="draw">Freehand</button><button type="button" class="st-tool" data-pstool="whiteout">White-out</button><button type="button" class="st-tool" data-pstool="image">Image stamp</button><button type="button" class="st-tool" data-pstool="sign">Signature</button></div><div class="st-grid"><div><label class="f" for="psColor">Colour</label><input type="color" id="psColor" value="#f2517c"></div><div><label class="f" for="psText">Text / signature name</label><input type="text" id="psText" value="Approved"></div><div><label class="f" for="psStampFile">Stamp image</label><input type="file" id="psStampFile" accept="image/*"></div></div><div id="psAnnSliders"></div><div class="st-stage"><canvas id="psCanvas"></canvas></div><div id="psSigPad" hidden><label class="f">Draw your signature</label><div class="st-stage"><canvas id="psSigCanvas" width="520" height="180" class="st-plain"></canvas></div><div class="st-bar"><button type="button" class="act2" id="psSigClear">Clear signature</button><button type="button" class="act2" id="psSigUse">Use this signature</button><span class="st-note">Then pick the Signature tool and click on the page to place it. Or type a name above and place it as a typed signature.</span></div></div><div class="st-bar"><button type="button" class="act2" id="psUndoAnn">↩ Undo annotation</button><button type="button" class="act2" id="psClearAnn">Clear page annotations</button><button type="button" class="act2" id="psCloseEd">Done annotating</button></div></div>'
- +'<h4 style="margin:16px 0 4px">Watermark (optional, all pages)</h4><div class="st-grid"><div><label class="f" for="psWmText">Watermark text</label><input type="text" id="psWmText" placeholder="e.g. DRAFT"></div><div><label class="f" for="psWmColor">Colour</label><input type="color" id="psWmColor" value="#c22e4d"></div></div><div id="psWmSliders"></div>'
- +'<div class="st-bar"><button type="button" class="act" id="psDownload">Download finished PDF</button><span class="st-note" id="psDlInfo"></span></div>'},
+ +'<div class="st-bar"><button type="button" class="act2" id="psExtract">Extract selected → new PDF</button><button type="button" class="act2" id="psSelectAll">Select all</button><button type="button" class="act2" id="psSelectNone">Select none</button><button type="button" class="act2 btn-danger" id="psClear">Remove all pages</button><span class="sp"></span><span class="st-note" id="psDlInfo"></span></div>'
+ +'<div id="psFormOrgBox" class="ps-form-box" hidden><h5>Detected AcroForm Fields (<span id="psFormCount">0</span>)</h5><div id="psFormFields"></div></div>'
+ +'<h4 style="margin:14px 0 4px">Watermark (optional, all pages)</h4><div class="st-grid"><div><label class="f" for="psWmText">Watermark text</label><input type="text" id="psWmText" placeholder="e.g. DRAFT"></div><div><label class="f" for="psWmColor">Colour</label><input type="color" id="psWmColor" value="#c22e4d"></div></div><div id="psWmSliders"></div>'
+ +'</div>'
+ +'<div id="psTab-edit" hidden><div class="studio-split"><div class="studio-stage">'
+ +'<div class="st-zoom-bar"><button type="button" id="psPrevPage" title="Previous page">‹ Prev</button><span class="st-zoom-val" id="psEdPage">Page 1 / 1</span><button type="button" id="psNextPage" title="Next page">Next ›</button><span class="sp"></span><button type="button" id="psZoomOut" title="Zoom out">−</button><button type="button" id="psZoom100">100%</button><button type="button" id="psZoomFit" class="on">Fit</button><button type="button" id="psZoomIn" title="Zoom in">+</button><span class="st-zoom-val" id="psZoomVal">Fit</span></div>'
+ +'<div class="st-stage" id="psEdStage"><canvas id="psCanvas"></canvas></div>'
+ +'</div><div class="studio-insp">'
+ +'<div class="st-tools" id="psTools"><button type="button" class="st-tool on" data-pstool="text">Text</button><button type="button" class="st-tool" data-pstool="replace">Replace Text</button><button type="button" class="st-tool" data-pstool="highlight">Highlight</button><button type="button" class="st-tool" data-pstool="underline">Underline</button><button type="button" class="st-tool" data-pstool="strike">Strikethrough</button><button type="button" class="st-tool" data-pstool="rect">Rectangle</button><button type="button" class="st-tool" data-pstool="ellipse">Ellipse</button><button type="button" class="st-tool" data-pstool="line">Line</button><button type="button" class="st-tool" data-pstool="arrow">Arrow</button><button type="button" class="st-tool" data-pstool="draw">Freehand</button><button type="button" class="st-tool" data-pstool="whiteout">White-out</button><button type="button" class="st-tool" data-pstool="image">Image stamp</button><button type="button" class="st-tool" data-pstool="sign">Signature</button></div>'
+ +'<div id="psReplaceBar" hidden style="border:1.5px solid var(--accent);border-radius:12px;padding:10px;background:var(--accent-soft);margin:6px 0"><label class="f" for="psReplaceTxt" style="margin-top:0">Replacement text (click a highlighted text block on the page, or drag over text)</label><input type="text" id="psReplaceTxt" value="Updated text"><div class="st-bar" style="margin-bottom:0"><label class="check" style="padding:2px"><input type="checkbox" id="psReplaceSampleBg" checked> Match page background</label><button type="button" class="act2" id="psReplaceApply" disabled>Apply to selected block</button></div></div>'
+ +'<div class="st-grid"><div><label class="f" for="psColor">Colour</label><input type="color" id="psColor" value="#26190e"></div><div><label class="f" for="psText">Text / signature name</label><input type="text" id="psText" value="Approved"></div><div><label class="f" for="psStampFile">Stamp image</label><input type="file" id="psStampFile" accept="image/*"></div></div>'
+ +'<div id="psAnnSliders"></div>'
+ +'<div id="psSigPad" hidden><label class="f">Draw your signature</label><div class="st-stage"><canvas id="psSigCanvas" width="320" height="130" class="st-plain"></canvas></div><div class="st-bar"><button type="button" class="act2" id="psSigClear">Clear</button><button type="button" class="act2" id="psSigUse">Use signature</button></div></div>'
+ +'<div class="st-bar"><button type="button" class="act2" id="psUndoAnn">↩ Undo</button><button type="button" class="act2 btn-danger" id="psClearAnn">Clear page marks</button></div>'
+ +'<div id="psFormEdBox" class="ps-form-box" hidden><h5>AcroForm Fields</h5><div id="psFormFieldsEd"></div></div>'
+ +'</div></div></div>'
+ +'<div id="psTab-redact" hidden><div class="studio-split"><div class="studio-stage">'
+ +'<div class="st-zoom-bar"><button type="button" id="psRPrev" title="Previous page">‹ Prev</button><span class="st-zoom-val" id="psRPage">Page 1 / 1</span><button type="button" id="psRNext" title="Next page">Next ›</button><span class="sp"></span><span class="st-note" style="margin:0">Drag on the page to draw permanent black redaction boxes</span></div>'
+ +'<div class="st-stage" id="psRStage"><canvas id="psRCanvas" style="cursor:crosshair"></canvas></div>'
+ +'</div><div class="studio-insp">'
+ +'<label class="f" for="psRedactQuery" style="margin-top:0">Search &amp; auto-mark text across all pages</label>'
+ +'<div class="st-bar" style="margin-top:4px"><input type="text" id="psRedactQuery" placeholder="e.g. Revenue, SSN, email…" style="flex:1"><button type="button" class="act" id="psRedactFind">Find &amp; Mark</button></div>'
+ +'<p class="st-note" id="psRedactSummary">0 redaction box(es). Only pages with redactions are rasterized at 2× on export; unredacted pages stay crisp vector PDFs.</p>'
+ +'<div class="st-bar"><button type="button" class="act2" id="psRedactUndo">↩ Undo box</button><button type="button" class="act2" id="psRedactClearPg">Clear page</button><button type="button" class="act2 btn-danger" id="psRedactClearAll">Clear all</button></div>'
+ +'<div class="st-bar"><button type="button" class="act" id="psRedactExport">Export Securely Redacted PDF</button></div>'
+ +'</div></div></div>'},
 {id:"pdf-annotator",cat:"PDF",name:"PDF Annotator (Highlight / Note / Box)",desc:"Annotate a PDF page: a translucent highlight band, an outline box, or a margin note at the position you give (points, from the bottom-left; A4 is 595×842). Drawn with pdf-lib, saved as a new file.",
  special:"pdf",pdfMode:"annotator",fileAccept:"application/pdf",sample:"",
  fileOpts:'<div class="row"><div><label class="f" for="fpKind">Annotation</label><select id="fpKind"><option value="highlight">Highlight band</option><option value="box">Outline box</option><option value="note">Margin note (text)</option></select></div><div><label class="f" for="fpPage">Page (1-based)</label><input type="number" id="fpPage" value="1" min="1"></div><div><label class="f" for="fpX">X (pt)</label><input type="number" id="fpX" value="48"></div><div><label class="f" for="fpY">Y (pt, from bottom)</label><input type="number" id="fpY" value="700"></div><div><label class="f" for="fpW">Width (pt)</label><input type="number" id="fpW" value="300"></div><div><label class="f" for="fpH">Height (pt)</label><input type="number" id="fpH" value="16"></div><div><label class="f" for="fpText">Note text (note only)</label><input type="text" id="fpText" value="Check this figure"></div></div>'},
@@ -5779,6 +5985,23 @@ var TOOLS=[
 ];
 </script>
 
+<div class="cmd-backdrop" id="cmdBackdrop" hidden role="dialog" aria-modal="true" aria-label="Command Palette">
+      <div class="cmd-palette">
+        <div class="cmd-head">
+          <span aria-hidden="true" style="font-size:1.1rem;color:var(--ink-2)">⌕</span>
+          <input type="search" id="cmdInput" placeholder="Search tools or actions… (try “shrink pdf”, “blur”, “word”, “bill”)" autocomplete="off" spellcheck="false" />
+          <kbd>Esc</kbd>
+        </div>
+        <div class="cmd-body" id="cmdBody"></div>
+        <div class="cmd-foot">
+          <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+          <span><kbd>↵</kbd> Open</span>
+          <span><kbd>Esc</kbd> Close</span>
+          <span style="margin-left:auto" id="cmdCount"></span>
+        </div>
+      </div>
+    </div>
+
 <script src="assets/js/app-part-01.js"></script>
 <script src="assets/js/app-part-02.js"></script>
 <script src="assets/js/app-part-03.js"></script>
@@ -5797,5 +6020,7 @@ var TOOLS=[
 <script src="assets/js/app-part-16.js"></script>
 <script src="assets/js/app-part-17.js"></script>
 <script src="assets/js/app-02.js"></script>
+<script src="assets/js/lang-extra.js"></script>
+<script src="assets/js/studios-pro.js"></script>
   </body>
 </html>

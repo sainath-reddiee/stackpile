@@ -12,6 +12,10 @@ Live domain (to be connected): **lovetools.site**
 Open `index.html` in a browser (double-click works). No build step, no
 server, no install.
 
+After pulling PDF fixes, hard-refresh (Ctrl+F5) so `assets/js/app-part-10.js`
+and `app-part-12.js` are not cached. See `scripts/pdf-tool-smoke.md` for a
+quick PDF regression checklist.
+
 You need internet for the CDN libraries it loads (jsDelivr, Hugging Face
 model files on first use). The hub itself is static files.
 
