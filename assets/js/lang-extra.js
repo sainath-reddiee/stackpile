@@ -21,7 +21,7 @@
   add("ja","日本語","Japanese",{navDisc:"発見",navBlog:"ブログ",compressTo:"写真をこのサイズに圧縮",footNote:"すべてのツールはこの端末で動きます。アカウントもアップロードもありません。",footFind:"ツールを探す",footAbout:"概要",footPrivacy:"プライバシー",footSecurity:"セキュリティ",footContact:"連絡先"});
   function shell(o){
     return Object.assign({
-      tagline:o.tagline,pageTitle:"Data Stack Tools Hub",navHome:o.home,categories:o.cats,navDisc:o.disc,navBlog:o.blog,navDir:o.dir,navSettings:o.settings,
+      tagline:o.tagline,pageTitle:"Love Tools",navHome:o.home,categories:o.cats,navDisc:o.disc,navBlog:o.blog,navDir:o.dir,navSettings:o.settings,
       searchPh:o.search,heroH:o.hero,universalDrop:o.dropK,dropTitle:o.dropT,dropSub:o.dropS,chooseFile:o.file,pasteBtn:o.paste,localNote:o.local,
       quickActions:o.quick,mostUsed:o.most,commonTasks:o.common,privacyH:o.priv,faqH:o.faq,
       langLabel:o.lang,langModalTitle:o.langTitle,langSearchPh:o.langSearch,langModalNote:o.langNote,

@@ -185,7 +185,7 @@ TOOLS.push(
   if(!title||!start||!end)throw new Error("Title, start and end are required.");
   var now=new Date(),stamp=now.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
   var uid="stackpile-"+now.getTime()+"@stackpile";
-  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Stackpile//ICS Generator//EN","BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+stamp,"DTSTART:"+dt(start),"DTEND:"+dt(end),"SUMMARY:"+xe(title),g("icsLoc")?"LOCATION:"+xe(g("icsLoc")):"",g("icsDesc")?"DESCRIPTION:"+xe(g("icsDesc")):"","END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n")+"\n\nSave this as event.ics (Download output does it) and open it — your calendar app imports the event. Times are written as local floating times, exactly as entered.";
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Love Tools//ICS Generator//EN","BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+stamp,"DTSTART:"+dt(start),"DTEND:"+dt(end),"SUMMARY:"+xe(title),g("icsLoc")?"LOCATION:"+xe(g("icsLoc")):"",g("icsDesc")?"DESCRIPTION:"+xe(g("icsDesc")):"","END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n")+"\n\nSave this as event.ics (Download output does it) and open it — your calendar app imports the event. Times are written as local floating times, exactly as entered.";
  }},
 {id:"vcard-gen",cat:"Utilities",name:"vCard Contact Generator",desc:"Turn a name, phone, email and organisation into a vCard (.vcf) — the universal contact format phones import directly. Save the output as a .vcf, or paste it into a QR generator to make a scan-my-contact code.",
  noInput:true,
@@ -2124,7 +2124,7 @@ TOOLS.push(
    if(!err&&state==="blockcomment")err="Unterminated block comment";
    if(!err&&stack.length)err="Unclosed '"+stack[stack.length-1].ch+"' from line "+stack[stack.length-1].line;
    report.push(err?("✗ Balance: "+err):"✓ Balance: brackets, quotes and comments all close cleanly");
-   report.push("Note: this is a static pass — Stackpile never executes pasted code to validate it, so runtime-only errors can't be seen here.");
+   report.push("Note: this is a static pass — Love Tools never executes pasted code to validate it, so runtime-only errors can't be seen here.");
    var warnings=[];
    if(/\beval\s*\(/.test(inp))warnings.push("Uses eval() — a security and tooling red flag.");
    if(/\bdebugger\b/.test(inp))warnings.push("Contains a debugger statement — remove before shipping.");
@@ -2885,7 +2885,7 @@ TOOLS.push(
    dlBlob(new Blob([bytes],{type:mime}),name);
    return "Decoded "+bytes.length.toLocaleString()+" byte(s) from "+s.length.toLocaleString()+" Base64 characters.\n\n"+name+" is staged on the green Download bar below — tap it to save the file.";
  }},
-{id:"dns-lookup",cat:"Developer",name:"DNS Lookup (over HTTPS)",desc:"Real DNS answers for any domain — A, AAAA, MX, TXT, NS, CNAME, SOA, CAA, SRV — fetched live from a public resolver over HTTPS (DNS-over-HTTPS). This is the one lookup tool in the hub that talks to the network: your query goes to Cloudflare's public resolver (1.1.1.1), with Google's resolver as fallback, exactly as it would from any DNS tool. The rest of Stackpile still makes no network calls with your data.",
+{id:"dns-lookup",cat:"Developer",name:"DNS Lookup (over HTTPS)",desc:"Real DNS answers for any domain — A, AAAA, MX, TXT, NS, CNAME, SOA, CAA, SRV — fetched live from a public resolver over HTTPS (DNS-over-HTTPS). This is the one lookup tool in the hub that talks to the network: your query goes to Cloudflare's public resolver (1.1.1.1), with Google's resolver as fallback, exactly as it would from any DNS tool. The rest of Love Tools still makes no network calls with your data.",
  sample:"dataengineerhub.blog",
  extras:'<label class="f" for="dnsType">Record type</label><select id="dnsType"><option value="A">A — IPv4 addresses</option><option value="AAAA">AAAA — IPv6 addresses</option><option value="MX">MX — mail servers</option><option value="TXT">TXT — text / verification records</option><option value="NS">NS — nameservers</option><option value="CNAME">CNAME — alias target</option><option value="SOA">SOA — zone authority</option><option value="CAA">CAA — certificate authorities allowed</option><option value="SRV">SRV — service records</option><option value="ANY">All common types</option></select>',
  run:function(inp){
@@ -2930,7 +2930,7 @@ TOOLS.push(
 {id:"dns-deferred",cat:"Developer",name:"DNS & IP Lookup Tools",desc:"Partly shipped, partly impossible — read carefully. DNS record lookups now WORK: use the DNS Lookup (over HTTPS) tool in this category, the one tool here that talks to a public resolver. What remains impossible in any web page — and is therefore not faked here — is raw port scanning and direct socket checks: browsers expose no such API, so a port 'checker' in a page would be theatre. Offline, this hub offers the Subnet / CIDR Calculator, IP Address Converter, IP Range tools and IPv6 tools.",
  sample:"",noInput:true,
  run:function(){
-   return "Deferred, on purpose:\n\n• DNS / MX / Nameserver Lookup — needs a live resolver query.\n• Hostname → IP and Website → IP — needs live DNS.\n• Open Port Checker — browsers cannot open raw TCP probes; any in-page version would be fake.\n• My IP — needs a server to see your address; this page has none.\n\nEverything Stackpile does offer runs 100% on this device. The offline IP tools (Subnet / CIDR, IP Converter, IP Range → CIDR, IPv6) are in this same Developer list.";
+   return "Deferred, on purpose:\n\n• DNS / MX / Nameserver Lookup — needs a live resolver query.\n• Hostname → IP and Website → IP — needs live DNS.\n• Open Port Checker — browsers cannot open raw TCP probes; any in-page version would be fake.\n• My IP — needs a server to see your address; this page has none.\n\nEverything Love Tools does offer runs 100% on this device. The offline IP tools (Subnet / CIDR, IP Converter, IP Range → CIDR, IPv6) are in this same Developer list.";
  }},
 {id:"responsive-deferred",cat:"Developer",name:"Responsive Website Tester",desc:"Honestly deferred — not a working tool. Testing how an arbitrary website looks at phone / tablet / desktop widths means loading that site inside frames at several sizes and screenshotting it. Most real sites refuse to be framed (X-Frame-Options / CSP frame-ancestors), and a static page cannot screenshot cross-origin content at all — so an in-page version would show blank boxes for exactly the sites you would test. Your browser's own device toolbar (DevTools → Toggle device toolbar) does this job properly, locally, today.",
  sample:"",noInput:true,
@@ -3925,7 +3925,7 @@ TOOLS.push(
 {id:"pdf-to-docx",cat:"PDF",name:"PDF → DOCX (Real .docx)",desc:"Convert a PDF into a genuine Word .docx file (not the .doc workaround): the text layer becomes real Word paragraphs, one page-section after another, in a standards-shaped package Word and Google Docs open natively. The honest limit stands: PDF stores positioned glyphs, not paragraphs — layout, tables and columns do not survive. For faithful layout conversion you still need a server engine.",
  special:"pdf",pdfMode:"todocx",fileAccept:"application/pdf",sample:""},
 {id:"pdf-bgcolor",cat:"PDF",name:"PDF Background Colour",desc:"Put a colour behind every page of a PDF — a soft cream for reading, a brand tint for handouts, or black for an inverted look. Page content is embedded untouched on top of the colour (text stays selectable); pages that were transparent get the full tint, and white page backgrounds painted by the source may cover it — the tool says which happened.",
- special:"pdf",pdfMode:"bgcolor",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Background</label><select id="fpText"><option value="fff6e9">Warm cream</option><option value="eef4ff">Pale blue</option><option value="eafaf1">Pale green</option><option value="111111">Near black</option><option value="f2517c">Stackpile pink</option></select>',sample:""},
+ special:"pdf",pdfMode:"bgcolor",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Background</label><select id="fpText"><option value="fff6e9">Warm cream</option><option value="eef4ff">Pale blue</option><option value="eafaf1">Pale green</option><option value="111111">Near black</option><option value="f2517c">Love Tools pink</option></select>',sample:""},
 {id:"pdf-stamp",cat:"PDF",name:"Add a Stamp to a PDF",desc:"Stamp a word or short phrase — APPROVED, PAID, DRAFT, RECEIVED — diagonally across every page in a bordered stamp, the way a rubber stamp lands on paper. For workflow states on internal documents; it is a visible mark, not a digital signature (the Sign tool covers signatures, and certified signing stays server-side by design).",
  special:"pdf",pdfMode:"stamp",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Stamp text</label><input type="text" id="fpText" value="APPROVED">',sample:""},
 {id:"pdf-toc",cat:"PDF",name:"Add a Table of Contents Page",desc:"Prepend a contents page to a PDF from your own list — one entry per line, 'Title — page' (the page numbers refer to the ORIGINAL document; the contents page itself becomes page 1, and the tool says so on the page it adds). For reports assembled from parts, scanned bundles and course packs.",
@@ -4786,7 +4786,7 @@ function runAppIcons(f){
     Promise.all(jobs).then(function(){
       var manifest={name:"App",short_name:"App",icons:sizes.filter(function(s){return s[0]===192||s[0]===512;}).map(function(s){return {src:s[1],sizes:s[0]+"x"+s[0],type:"image/png"};}),display:"standalone"};
       zip.file("manifest.webmanifest",JSON.stringify(manifest,null,2));
-      zip.file("README.txt","App icon set generated locally by Stackpile.\n\n"+sizes.map(function(s){return s[1]+" — "+s[2];}).join("\n")+"\n\nThe source image was centre-cropped to a square ("+side+"×"+side+" from "+im.width+"×"+im.height+").");
+      zip.file("README.txt","App icon set generated locally by Love Tools.\n\n"+sizes.map(function(s){return s[1]+" — "+s[2];}).join("\n")+"\n\nThe source image was centre-cropped to a square ("+side+"×"+side+" from "+im.width+"×"+im.height+").");
       return zip.generateAsync({type:"blob"});
     }).then(function(blob){
       dlBlob(blob,"app-icons.zip");

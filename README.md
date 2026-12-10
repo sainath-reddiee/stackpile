@@ -1,4 +1,4 @@
-# Stackpile — LoveTools
+# Love Tools — LoveTools
 
 Every tool in your data stack, one pile. A client-side tools hub: 911 tools
 (PDF, images, media, data engineering, SQL, developer, text, security,

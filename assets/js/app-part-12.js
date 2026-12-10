@@ -206,7 +206,7 @@ async function runPdfTool(mode,files){
         var pdocA=await loadPdfForEdit(files[0]);
         if(infoA.Title)pdocA.setTitle(String(infoA.Title));
         if(infoA.Author)pdocA.setAuthor(String(infoA.Author));
-        pdocA.setProducer("Stackpile PDF/A prep (not a certified conversion)");
+        pdocA.setProducer("Love Tools PDF/A prep (not a certified conversion)");
         var xmpA='<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>\n<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/"><pdfaid:part>2</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance></rdf:Description></rdf:RDF></x:xmpmeta>\n<?xpacket end="w"?>';
         var xsA=pdocA.context.flateStream(xmpA,{Type:PDFLib.PDFName.of("Metadata"),Subtype:PDFLib.PDFName.of("XML")});
         pdocA.catalog.set(PDFLib.PDFName.of("Metadata"),pdocA.context.register(xsA));
@@ -1119,7 +1119,7 @@ async function runPdfTool(mode,files){
       fileMsg("Done — metadata cleared — tap the green Download button below to save the file.",true); return;
     }
     var title2=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim()); if(!title2)throw new Error("Enter a new title first.");
-    doc.setTitle(title2); doc.setCreator("Data Stack Tools Hub"); doc.setProducer("Data Stack Tools Hub"); doc.setModificationDate(new Date());
+    doc.setTitle(title2); doc.setCreator("Love Tools"); doc.setProducer("Love Tools"); doc.setModificationDate(new Date());
     await saveDoc(doc,"metadata-updated.pdf"); return;
   }
   if(mode==="editor"){
@@ -1177,7 +1177,7 @@ async function runPdfTool(mode,files){
   if(mode==="studio"){
     var ndSt=await PDFLib.PDFDocument.create(),allSt=doc.getPageIndices(),cpsSt=await ndSt.copyPages(doc,allSt);cpsSt.forEach(function(p){ndSt.addPage(p);});
     ndSt.setTitle(doc.getTitle()||files[0].name.replace(/\.pdf$/i,""));
-    ndSt.setCreator("Data Stack Tools Hub — PDF Studio"); ndSt.setProducer("Data Stack Tools Hub — PDF Studio"); ndSt.setModificationDate(new Date());
+    ndSt.setCreator("Love Tools — PDF Studio"); ndSt.setProducer("Love Tools — PDF Studio"); ndSt.setModificationDate(new Date());
     var sizesSt=ndSt.getPages().map(function(p,i2){var s2=p.getSize();return "  Page "+(i2+1)+": "+Math.round(s2.width)+" × "+Math.round(s2.height)+" pts · rotation "+p.getRotation().angle+"°";});
     var bytesSt=await ndSt.save();
     var reportSt=["PDF Studio report — "+files[0].name,"Pages: "+ndSt.getPageCount(),"Original size: "+(files[0].size/1024).toFixed(1)+" KB · Studio copy: "+(bytesSt.length/1024).toFixed(1)+" KB","Title: "+(doc.getTitle()||"—")+" · Author: "+(doc.getAuthor()||"—"),"Creator: "+(doc.getCreator()||"—")+" · Producer: "+(doc.getProducer()||"—"),"Keywords: "+(doc.getKeywords()||"—"),"Encrypted (opened with ignoreEncryption): "+(doc.isEncrypted?"yes — the studio copy is a re-save; use Protect/Unlock for password work":"no"),"","Page sizes:"].concat(sizesSt).concat(["","Studio copy is ready as studio.pdf in the green bar below — pages copied into a fresh document, metadata normalised."]);
