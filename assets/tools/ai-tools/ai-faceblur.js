@@ -1,0 +1,3 @@
+/* Stackpile tool: ai-faceblur (AI Tools). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("ai-faceblur",{id:"ai-faceblur",cat:"AI Tools",name:"AI Face Detection & Blur (UltraFace)",desc:"First use downloads a 1.3 MB model (UltraFace RFB-320 from the ONNX Model Zoo, MIT); detection then runs fully on your device via ONNX Runtime Web and every face found is pixel-blurred — the photo is never uploaded. BlazeFace itself ships only as a TFLite model, so this hub uses the ONNX-native UltraFace for the same job.",special:"aiimg",aiMode:"faceblur",fileAccept:"image/*",sample:""});

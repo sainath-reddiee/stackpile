@@ -1,0 +1,4 @@
+/* Stackpile tool: whatsapp-fmt (Social & Marketing). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("whatsapp-fmt",{id:"whatsapp-fmt",cat:"Social & Marketing",name:"WhatsApp Formatter (Markdown → WhatsApp)",desc:"Convert Markdown emphasis into WhatsApp's own markup: **bold** → *bold*, ~~strike~~ → ~strike~, `code` → triple-backtick code — paste-ready for WhatsApp, which does not speak Markdown.",sample:"**Hello** team, the ~~old~~ new deploy is `live` now",
+ run:function(inp){var out=inp;out=out.replace(/\*\*([^*]+)\*\*/g,"$1");out=out.replace(/__([^_]+)__/g,"$1");out=out.replace(/~~([^~]+)~~/g,"~$1~");out=out.replace(/`([^`\n]+)`/g,"```$1```");out=out.replace(/(^|\W)\*([^*\n]+)\*/g,"$1_$2_");out=out.replace(//g,"*").replace(//g,"*");return out+"\n\nWhatsApp markup: *bold* · _italic_ · ~strikethrough~ · ```monospace```";}});

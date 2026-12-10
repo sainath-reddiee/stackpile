@@ -1,0 +1,6 @@
+/* Stackpile tool: salary-convert (Business & Finance). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("salary-convert",{id:"salary-convert",cat:"Business & Finance",name:"Hourly ↔ Annual Salary Converter",desc:"Convert pay between hourly, weekly, monthly and annual — for offers, contracts and rate negotiations.",sample:"",
+ extras:'<div class="row"><div><label class="f" for="scAmt">Amount (₹)</label><input type="number" id="scAmt" value="1500"></div><div><label class="f" for="scBasis">Per</label><select id="scBasis"><option value="hour">Hour</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option></select></div><div><label class="f" for="scHrs">Hours per week</label><input type="number" id="scHrs" value="40"></div></div>',
+ noInput:true,
+ run:function(){var amt=parseFloat($("scAmt").value)||0,basis=$("scBasis").value,hrs=parseFloat($("scHrs").value)||40;var annual=basis==="hour"?amt*hrs*52:basis==="week"?amt*52:basis==="month"?amt*12:amt;function inr(x){return "₹"+Math.round(x).toLocaleString("en-IN");}return ["Hourly: "+inr(annual/(hrs*52)),"Weekly: "+inr(annual/52),"Monthly: "+inr(annual/12),"Annual: "+inr(annual),"Assumes "+hrs+" hours/week, 52 weeks — no leave, bonus or benefits included."].join("\n");}});

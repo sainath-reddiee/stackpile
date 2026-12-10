@@ -1,0 +1,4 @@
+/* Stackpile tool: ratio-calc (Utilities). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("ratio-calc",{id:"ratio-calc",cat:"Utilities",name:"Ratio Calculator",desc:"Simplify a ratio to lowest terms, and see it as a decimal, a percentage split and scaled versions.",sample:"1920 x 1080",
+ run:function(inp){var nums=(inp.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);if(nums.length<2)throw new Error("Enter two numbers, e.g. 1920 x 1080 or 4:6.");var a=nums[0],b=nums[1];function gcd(x,y){x=Math.abs(x);y=Math.abs(y);while(y){var t=y;y=x%y;x=t;}return x||1;}var ints=(a%1===0&&b%1===0),g=ints?gcd(a,b):1;var sa=ints?a/g:a,sb=ints?b/g:b;var tot=a+b;return ["Simplified: "+sa+" : "+sb,"Decimal (a ÷ b): "+(b?(a/b).toFixed(4):"—"),"Split: "+(tot?(a/tot*100).toFixed(1):"—")+"% / "+(tot?(b/tot*100).toFixed(1):"—")+"%","Scaled ×2: "+(sa*2)+" : "+(sb*2)+" · ×5: "+(sa*5)+" : "+(sb*5)+" · ×10: "+(sa*10)+" : "+(sb*10)].join("\n");}});

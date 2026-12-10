@@ -1,0 +1,5 @@
+/* Stackpile tool: regex-extract (Developer). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("regex-extract",{id:"regex-extract",cat:"Developer",name:"Regex Match Extractor",desc:"Pull every match of a pattern out of a text — order numbers, codes, amounts — one per line, with a count.",sample:"Orders ORD-1023 and ORD-2049 shipped; invoice INV-88 pending.",
+ extras:'<div class="row"><div><label class="f" for="rexPat">Pattern</label><input type="text" id="rexPat" value="[A-Z]{3}-\\d+"></div><div><label class="f" for="rexFlags">Flags</label><input type="text" id="rexFlags" value="g"></div></div>',
+ run:function(inp){var pat=$("rexPat").value,flags=$("rexFlags").value||"g";if(flags.indexOf("g")<0)flags+="g";var re;try{re=new RegExp(pat,flags);}catch(e){throw new Error("Invalid regex: "+e.message);}var m,out=[];var guard=0;while((m=re.exec(inp))!==null&&guard++<10000){out.push(m[0]);if(m[0]==="")re.lastIndex++;}return out.length?out.length+" match(es):\n"+out.join("\n"):"No matches.";}});

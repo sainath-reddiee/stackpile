@@ -1,0 +1,5 @@
+/* Stackpile tool: audio-pitch (Media). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("audio-pitch",{id:"audio-pitch",cat:"Media",name:"Audio Pitch Changer",desc:"Shift an audio file's pitch by semitones while keeping its duration: resample by the pitch ratio, then overlap-add time-stretch back to the original length (WebAudio, local). Formants shift with pitch — the chipmunk/baritone effect is real physics, not a bug.",
+ special:"audiotool",audioMode:"pitch",fileAccept:"audio/*",sample:"",
+ fileOpts:'<label class="f" for="apSemi">Pitch shift</label><select id="apSemi"><option value="-12">−12 semitones (octave down)</option><option value="-7">−7</option><option value="-5">−5</option><option value="-3">−3</option><option value="-2">−2</option><option value="-1">−1</option><option value="1">+1</option><option value="2" selected>+2</option><option value="3">+3</option><option value="5">+5</option><option value="7">+7</option><option value="12">+12 semitones (octave up)</option></select>'});

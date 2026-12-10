@@ -1,0 +1,4 @@
+/* Stackpile tool: pdf-posterize (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("pdf-posterize",{id:"pdf-posterize",cat:"PDF",name:"Posterize PDF (Poster Tiles)",desc:"Blow each page up into a grid of tiles — 2×2, 3×3 or 4×4 sheets at the original page size — so a big poster, chart or map spans several normal pages and tapes together. Tile order is row by row, left to right, top to bottom; each tile is labelled in the result so assembly is not guesswork.",
+ special:"pdf",pdfMode:"posterize",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Tiles per page</label><select id="fpText"><option value="2">2 × 2 (4 sheets per page)</option><option value="3">3 × 3 (9 sheets per page)</option><option value="4">4 × 4 (16 sheets per page)</option></select>',sample:""});

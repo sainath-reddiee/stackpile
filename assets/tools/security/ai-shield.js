@@ -1,0 +1,5 @@
+/* Stackpile tool: ai-shield (Security). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("ai-shield",{id:"ai-shield",cat:"Security",name:"AI Prompt Shield (Mask PII for LLMs)",desc:"Mask emails, phones, cards and IDs with reversible tokens BEFORE pasting data into any AI chat — UnblockDevs-style AI safety, local only.",
+ sample:"Customer asha@example.com paid with 4111111111111111, call 9876543210",
+ run:function(inp){var map={},n=0;function tok(kind){n++;var t="["+kind+"_"+n+"]";return t;}var out=inp.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,function(m){var t=tok("EMAIL");map[t]=m;return t;}).replace(/\b\d{12,19}\b/g,function(m){var t=tok("CARD");map[t]=m;return t;}).replace(/\b[6-9]\d{9}\b/g,function(m){var t=tok("PHONE");map[t]=m;return t;}).replace(/\b[A-Z]{5}[0-9]{4}[A-Z]\b/g,function(m){var t=tok("PAN");map[t]=m;return t;});var keys=Object.keys(map);return ["MASKED TEXT (safe to paste into an AI tool):","",out,"","RESTORE MAP — keep this locally, never paste it into the AI tool:",keys.length?keys.map(function(k){return k+" = "+map[k];}).join("\n"):"(nothing sensitive was found)"].join("\n");}});

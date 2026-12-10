@@ -1,0 +1,12 @@
+/* Stackpile tool: kotlin-format (Developer). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("kotlin-format",{id:"kotlin-format",cat:"Developer",name:"Kotlin Formatter (ktfmt)",desc:"Real Kotlin formatting with ktfmt — Meta's Kotlin formatter, compiled to WebAssembly (the @scalar/kotlin-fmt build; ktfmt is Apache-2.0) — in its three house styles: Meta (the ktfmt default, 100-column, 4-space continuation), Google (the android kotlin style) and Kotlinlang (the kotlinlang.org style), with trailing-comma management and unused-import removal as real ktfmt options. The engine (~880 KB) ships inside the hub and loads on the first Run; after that it runs entirely in this tab.",
+ sample:"fun totalByTeam(rows: List<Pair<String, Int>>): Map<String, Int> { val out = mutableMapOf<String, Int>()\nfor ((team, credits) in rows) { out[team] = (out[team] ?: 0) + credits }\nreturn out }",
+ engineDl:"ktfmt engine (~880 KB)",
+ extras:'<div class="row"><div><label class="f" for="ktStyle">Style</label><select id="ktStyle"><option value="0">Meta (ktfmt default)</option><option value="1">Google</option><option value="2">Kotlinlang</option></select></div><div><label class="f" for="ktWidth">Max width (blank = style default)</label><input type="number" id="ktWidth" min="40" max="200" placeholder="style default"></div><div><label class="f" for="ktTrailing">Trailing commas</label><select id="ktTrailing"><option value="-1">Style default</option><option value="0">Remove</option><option value="1">Add where they fit</option><option value="2">Complete (match declarations)</option></select></div><div><label class="f" for="ktIndent">Block indent (blank = style default)</label><input type="number" id="ktIndent" min="1" max="8" placeholder="style default"></div></div><label class="check"><input type="checkbox" id="ktRmImports"> Remove unused imports</label>',
+ run:function(inp){
+   if(!inp.trim())throw new Error("Paste some Kotlin first.");
+   function num(id){var v=($(id)&&$(id).value||"").trim();if(!v)return -1;var n=parseInt(v,10);return isNaN(n)?-1:n;}
+   var o={style:parseInt(($("ktStyle")&&$("ktStyle").value)||"0",10),maxWidth:num("ktWidth"),blockIndent:num("ktIndent"),continuationIndent:-1,trailingCommas:parseInt(($("ktTrailing")&&$("ktTrailing").value)||"-1",10),removeUnusedImports:($("ktRmImports")&&$("ktRmImports").checked)?1:-1,preserveLambdaBreaks:-1};
+   return fmtKotlinRun(inp,o);
+ }});

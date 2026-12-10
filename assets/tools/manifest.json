@@ -1,0 +1,4127 @@
+{
+ "json-format": {
+  "cat": "Data & Formats",
+  "name": "JSON Formatter",
+  "file": "data-and-formats/json-format.js"
+ },
+ "json-csv": {
+  "cat": "Data & Formats",
+  "name": "JSON → CSV",
+  "file": "data-and-formats/json-csv.js"
+ },
+ "csv-json": {
+  "cat": "Data & Formats",
+  "name": "CSV → JSON",
+  "file": "data-and-formats/csv-json.js"
+ },
+ "csv-sql": {
+  "cat": "Data & Formats",
+  "name": "CSV → SQL INSERT",
+  "file": "data-and-formats/csv-sql.js"
+ },
+ "json-sql": {
+  "cat": "Data & Formats",
+  "name": "JSON → SQL",
+  "file": "data-and-formats/json-sql.js"
+ },
+ "json-yaml": {
+  "cat": "Data & Formats",
+  "name": "JSON → YAML",
+  "file": "data-and-formats/json-yaml.js"
+ },
+ "xml-format": {
+  "cat": "Data & Formats",
+  "name": "XML Formatter",
+  "file": "data-and-formats/xml-format.js"
+ },
+ "sql-format": {
+  "cat": "SQL & Databases",
+  "name": "SQL Formatter",
+  "file": "sql-and-databases/sql-format.js"
+ },
+ "sql-in": {
+  "cat": "SQL & Databases",
+  "name": "SQL IN-List Builder",
+  "file": "sql-and-databases/sql-in.js"
+ },
+ "cron": {
+  "cat": "Developer",
+  "name": "Cron Explainer & Next Runs",
+  "file": "developer/cron.js"
+ },
+ "regex": {
+  "cat": "Developer",
+  "name": "Regex Tester",
+  "file": "developer/regex.js"
+ },
+ "jwt": {
+  "cat": "Developer",
+  "name": "JWT Decoder & Verifier",
+  "file": "developer/jwt.js"
+ },
+ "base64": {
+  "cat": "Developer",
+  "name": "Base64 Encode / Decode",
+  "file": "developer/base64.js"
+ },
+ "url-codec": {
+  "cat": "Developer",
+  "name": "URL Encode / Decode",
+  "file": "developer/url-codec.js"
+ },
+ "uuid": {
+  "cat": "Developer",
+  "name": "UUID Generator",
+  "file": "developer/uuid.js"
+ },
+ "timestamp": {
+  "cat": "Developer",
+  "name": "Timestamp Converter",
+  "file": "developer/timestamp.js"
+ },
+ "hash": {
+  "cat": "Developer",
+  "name": "Hash Generator",
+  "file": "developer/hash.js"
+ },
+ "case": {
+  "cat": "Text",
+  "name": "Case Converter",
+  "file": "text/case.js"
+ },
+ "diff": {
+  "cat": "Text",
+  "name": "Text Diff",
+  "file": "text/diff.js"
+ },
+ "snowflake-cost": {
+  "cat": "Data Engineering",
+  "name": "Snowflake Cost Calculator",
+  "file": "data-engineering/snowflake-cost.js"
+ },
+ "image-compress": {
+  "cat": "Images",
+  "name": "Image Compressor",
+  "file": "images/image-compress.js"
+ },
+ "text-pdf": {
+  "cat": "PDF",
+  "name": "Text → PDF",
+  "file": "pdf/text-pdf.js"
+ },
+ "password": {
+  "cat": "Security",
+  "name": "Password Generator",
+  "file": "security/password.js"
+ },
+ "aspect": {
+  "cat": "Design",
+  "name": "Aspect Ratio Calculator",
+  "file": "design/aspect.js"
+ },
+ "utm": {
+  "cat": "Social & Marketing",
+  "name": "UTM Link Builder",
+  "file": "social-and-marketing/utm.js"
+ },
+ "post-counter": {
+  "cat": "Social & Marketing",
+  "name": "Post Length Checker",
+  "file": "social-and-marketing/post-counter.js"
+ },
+ "percentage": {
+  "cat": "Business & Finance",
+  "name": "Percentage Calculator",
+  "file": "business-and-finance/percentage.js"
+ },
+ "emi": {
+  "cat": "Business & Finance",
+  "name": "Loan EMI Calculator",
+  "file": "business-and-finance/emi.js"
+ },
+ "slug": {
+  "cat": "Text",
+  "name": "Slug Generator",
+  "file": "text/slug.js"
+ },
+ "lorem": {
+  "cat": "Text",
+  "name": "Lorem Ipsum Generator",
+  "file": "text/lorem.js"
+ },
+ "bytes": {
+  "cat": "Utilities",
+  "name": "File Size Converter",
+  "file": "utilities/bytes.js"
+ },
+ "random-num": {
+  "cat": "Utilities",
+  "name": "Random Number Generator",
+  "file": "utilities/random-num.js"
+ },
+ "json-schema": {
+  "cat": "Data & Formats",
+  "name": "JSON Schema Generator",
+  "file": "data-and-formats/json-schema.js"
+ },
+ "csv-profile": {
+  "cat": "Data & Formats",
+  "name": "CSV Profiler",
+  "file": "data-and-formats/csv-profile.js"
+ },
+ "csv-dedupe": {
+  "cat": "Data & Formats",
+  "name": "CSV Dedupe & Clean",
+  "file": "data-and-formats/csv-dedupe.js"
+ },
+ "data-mask": {
+  "cat": "Data Engineering",
+  "name": "Data Masker (PII)",
+  "file": "data-engineering/data-mask.js"
+ },
+ "dbt-model": {
+  "cat": "Data Engineering",
+  "name": "dbt Model Generator",
+  "file": "data-engineering/dbt-model.js"
+ },
+ "dbt-schema": {
+  "cat": "Data Engineering",
+  "name": "dbt Schema YAML Generator",
+  "file": "data-engineering/dbt-schema.js"
+ },
+ "soda-gen": {
+  "cat": "Data Engineering",
+  "name": "SodaCL Checks Generator",
+  "file": "data-engineering/soda-gen.js"
+ },
+ "airflow-dag": {
+  "cat": "Data Engineering",
+  "name": "Airflow DAG Generator",
+  "file": "data-engineering/airflow-dag.js"
+ },
+ "api-pipeline": {
+  "cat": "Data Engineering",
+  "name": "API → Pipeline Generator (Python)",
+  "file": "data-engineering/api-pipeline.js"
+ },
+ "pyspark-template": {
+  "cat": "Data Engineering",
+  "name": "PySpark Job Template",
+  "file": "data-engineering/pyspark-template.js"
+ },
+ "kafka-config": {
+  "cat": "Data Engineering",
+  "name": "Kafka / Debezium CDC Config",
+  "file": "data-engineering/kafka-config.js"
+ },
+ "iceberg-table": {
+  "cat": "Data Engineering",
+  "name": "Iceberg / Lakehouse DDL",
+  "file": "data-engineering/iceberg-table.js"
+ },
+ "snowflake-merge": {
+  "cat": "Data Engineering",
+  "name": "Snowflake MERGE Generator",
+  "file": "data-engineering/snowflake-merge.js"
+ },
+ "sql-dedupe": {
+  "cat": "SQL & Databases",
+  "name": "SQL Dedupe Query (ROW_NUMBER)",
+  "file": "sql-and-databases/sql-dedupe.js"
+ },
+ "terraform-gen": {
+  "cat": "Data Engineering",
+  "name": "Terraform — Snowflake Generator",
+  "file": "data-engineering/terraform-gen.js"
+ },
+ "cron-builder": {
+  "cat": "Developer",
+  "name": "Cron Builder",
+  "file": "developer/cron-builder.js"
+ },
+ "md-html": {
+  "cat": "Text",
+  "name": "Markdown → HTML",
+  "file": "text/md-html.js"
+ },
+ "sql-to-csv-head": {
+  "cat": "SQL & Databases",
+  "name": "Connection String Builder",
+  "file": "sql-and-databases/sql-to-csv-head.js"
+ },
+ "pdf-merge": {
+  "cat": "PDF",
+  "name": "Merge PDF",
+  "file": "pdf/pdf-merge.js"
+ },
+ "pdf-split": {
+  "cat": "PDF",
+  "name": "Split PDF",
+  "file": "pdf/pdf-split.js"
+ },
+ "pdf-compress": {
+  "cat": "PDF",
+  "name": "Compress PDF",
+  "file": "pdf/pdf-compress.js"
+ },
+ "pdf-rotate": {
+  "cat": "PDF",
+  "name": "Rotate PDF",
+  "file": "pdf/pdf-rotate.js"
+ },
+ "pdf-watermark": {
+  "cat": "PDF",
+  "name": "Watermark PDF",
+  "file": "pdf/pdf-watermark.js"
+ },
+ "pdf-pagenum": {
+  "cat": "PDF",
+  "name": "Add Page Numbers to PDF",
+  "file": "pdf/pdf-pagenum.js"
+ },
+ "pdf-sign": {
+  "cat": "PDF",
+  "name": "Sign PDF",
+  "file": "pdf/pdf-sign.js"
+ },
+ "pdf-text": {
+  "cat": "PDF",
+  "name": "PDF to Text",
+  "file": "pdf/pdf-text.js"
+ },
+ "pdf-jpg": {
+  "cat": "PDF",
+  "name": "PDF to Image (JPG · PNG · WebP)",
+  "file": "pdf/pdf-jpg.js"
+ },
+ "jpg-pdf": {
+  "cat": "PDF",
+  "name": "Image to PDF",
+  "file": "pdf/jpg-pdf.js"
+ },
+ "pdf-info": {
+  "cat": "PDF",
+  "name": "PDF Info & Metadata",
+  "file": "pdf/pdf-info.js"
+ },
+ "gst-invoice": {
+  "cat": "Business & Finance",
+  "name": "GST Invoice Generator",
+  "file": "business-and-finance/gst-invoice.js"
+ },
+ "gst-calc": {
+  "cat": "Business & Finance",
+  "name": "GST Calculator",
+  "file": "business-and-finance/gst-calc.js"
+ },
+ "aadhaar-pan": {
+  "cat": "Security",
+  "name": "Aadhaar / PAN Privacy Scanner & Redact",
+  "file": "security/aadhaar-pan.js"
+ },
+ "image-base64": {
+  "cat": "Images",
+  "name": "Image to Base64",
+  "file": "images/image-base64.js"
+ },
+ "image-convert": {
+  "cat": "Images",
+  "name": "Image Converter (PNG · JPG · WebP)",
+  "file": "images/image-convert.js"
+ },
+ "file-info": {
+  "cat": "Files",
+  "name": "File Info & SHA-256 Hash",
+  "file": "files/file-info.js"
+ },
+ "tts": {
+  "cat": "Media",
+  "name": "Text to Speech (Browser Voice)",
+  "file": "media/tts.js"
+ },
+ "csv-md": {
+  "cat": "Data & Formats",
+  "name": "CSV → Markdown Table",
+  "file": "data-and-formats/csv-md.js"
+ },
+ "csv-html": {
+  "cat": "Data & Formats",
+  "name": "CSV → HTML Table",
+  "file": "data-and-formats/csv-html.js"
+ },
+ "json-xml": {
+  "cat": "Data & Formats",
+  "name": "JSON → XML",
+  "file": "data-and-formats/json-xml.js"
+ },
+ "url-parse": {
+  "cat": "Developer",
+  "name": "URL Parser",
+  "file": "developer/url-parse.js"
+ },
+ "css-min": {
+  "cat": "Developer",
+  "name": "CSS Minifier",
+  "file": "developer/css-min.js"
+ },
+ "js-min": {
+  "cat": "Developer",
+  "name": "JavaScript Minifier (Basic)",
+  "file": "developer/js-min.js"
+ },
+ "html-entities": {
+  "cat": "Developer",
+  "name": "HTML Encode / Decode",
+  "file": "developer/html-entities.js"
+ },
+ "dedupe-lines": {
+  "cat": "Text",
+  "name": "Remove Duplicate Lines",
+  "file": "text/dedupe-lines.js"
+ },
+ "sort-lines": {
+  "cat": "Text",
+  "name": "Sort Lines",
+  "file": "text/sort-lines.js"
+ },
+ "find-replace": {
+  "cat": "Text",
+  "name": "Find & Replace",
+  "file": "text/find-replace.js"
+ },
+ "hex-text": {
+  "cat": "Text",
+  "name": "Text ⇄ Hex",
+  "file": "text/hex-text.js"
+ },
+ "contrast": {
+  "cat": "Design",
+  "name": "Contrast Checker (WCAG)",
+  "file": "design/contrast.js"
+ },
+ "gradient": {
+  "cat": "Design",
+  "name": "CSS Gradient Generator",
+  "file": "design/gradient.js"
+ },
+ "margin-calc": {
+  "cat": "Business & Finance",
+  "name": "Margin & Markup Calculator",
+  "file": "business-and-finance/margin-calc.js"
+ },
+ "hashtags": {
+  "cat": "Social & Marketing",
+  "name": "Hashtag Generator",
+  "file": "social-and-marketing/hashtags.js"
+ },
+ "pw-strength": {
+  "cat": "Security",
+  "name": "Password Strength Checker",
+  "file": "security/pw-strength.js"
+ },
+ "age-calc": {
+  "cat": "Utilities",
+  "name": "Age Calculator",
+  "file": "utilities/age-calc.js"
+ },
+ "temp-convert": {
+  "cat": "Utilities",
+  "name": "Temperature Converter",
+  "file": "utilities/temp-convert.js"
+ },
+ "pdf-delete": {
+  "cat": "PDF",
+  "name": "Delete PDF Pages",
+  "file": "pdf/pdf-delete.js"
+ },
+ "pdf-bates": {
+  "cat": "PDF",
+  "name": "Bates Numbering",
+  "file": "pdf/pdf-bates.js"
+ },
+ "pdf-header-footer": {
+  "cat": "PDF",
+  "name": "PDF Header & Footer",
+  "file": "pdf/pdf-header-footer.js"
+ },
+ "pdf-metadata": {
+  "cat": "PDF",
+  "name": "PDF Metadata — Edit or Clear",
+  "file": "pdf/pdf-metadata.js"
+ },
+ "image-resize": {
+  "cat": "Images",
+  "name": "Image Resizer",
+  "file": "images/image-resize.js"
+ },
+ "image-grayscale": {
+  "cat": "Images",
+  "name": "Image to Greyscale",
+  "file": "images/image-grayscale.js"
+ },
+ "image-rotate": {
+  "cat": "Images",
+  "name": "Rotate Image 90°",
+  "file": "images/image-rotate.js"
+ },
+ "image-flip": {
+  "cat": "Images",
+  "name": "Flip Image",
+  "file": "images/image-flip.js"
+ },
+ "json-validate": {
+  "cat": "Data & Formats",
+  "name": "JSON Validator",
+  "file": "data-and-formats/json-validate.js"
+ },
+ "json-diff": {
+  "cat": "Data & Formats",
+  "name": "JSON Diff",
+  "file": "data-and-formats/json-diff.js"
+ },
+ "json-flatten": {
+  "cat": "Data & Formats",
+  "name": "JSON Flatten / Unflatten",
+  "file": "data-and-formats/json-flatten.js"
+ },
+ "stats-calc": {
+  "cat": "Utilities",
+  "name": "Statistics Calculator",
+  "file": "utilities/stats-calc.js"
+ },
+ "yaml-json": {
+  "cat": "Data & Formats",
+  "name": "YAML → JSON",
+  "file": "data-and-formats/yaml-json.js"
+ },
+ "tsv-convert": {
+  "cat": "Data & Formats",
+  "name": "TSV ⇄ CSV Converter",
+  "file": "data-and-formats/tsv-convert.js"
+ },
+ "csv-sort": {
+  "cat": "Data & Formats",
+  "name": "CSV Sort & Filter",
+  "file": "data-and-formats/csv-sort.js"
+ },
+ "mock-data": {
+  "cat": "Data & Formats",
+  "name": "Mock Data Generator",
+  "file": "data-and-formats/mock-data.js"
+ },
+ "sql-minify": {
+  "cat": "SQL & Databases",
+  "name": "SQL Minifier",
+  "file": "sql-and-databases/sql-minify.js"
+ },
+ "html-format": {
+  "cat": "Developer",
+  "name": "HTML Formatter",
+  "file": "developer/html-format.js"
+ },
+ "css-format": {
+  "cat": "Developer",
+  "name": "CSS Formatter",
+  "file": "developer/css-format.js"
+ },
+ "morse": {
+  "cat": "Text",
+  "name": "Morse Code Translator",
+  "file": "text/morse.js"
+ },
+ "lang-detect": {
+  "cat": "Text",
+  "name": "Language Detector",
+  "file": "text/lang-detect.js"
+ },
+ "text-binary": {
+  "cat": "Developer",
+  "name": "Text ⇄ Binary / Octal",
+  "file": "developer/text-binary.js"
+ },
+ "number-base": {
+  "cat": "Developer",
+  "name": "Number Base Converter",
+  "file": "developer/number-base.js"
+ },
+ "subnet": {
+  "cat": "Developer",
+  "name": "Subnet / CIDR Calculator",
+  "file": "developer/subnet.js"
+ },
+ "chmod": {
+  "cat": "Developer",
+  "name": "chmod Calculator",
+  "file": "developer/chmod.js"
+ },
+ "semver": {
+  "cat": "Developer",
+  "name": "SemVer Calculator",
+  "file": "developer/semver.js"
+ },
+ "nanoid": {
+  "cat": "Developer",
+  "name": "Nano ID / Random String Generator",
+  "file": "developer/nanoid.js"
+ },
+ "totp": {
+  "cat": "Security",
+  "name": "2FA Code Generator (TOTP)",
+  "file": "security/totp.js"
+ },
+ "curl-fetch": {
+  "cat": "Developer",
+  "name": "cURL → fetch() Converter",
+  "file": "developer/curl-fetch.js"
+ },
+ "text-cleaner": {
+  "cat": "Text",
+  "name": "Text Cleaner",
+  "file": "text/text-cleaner.js"
+ },
+ "extract-contacts": {
+  "cat": "Text",
+  "name": "Extract Emails, URLs, Phones & Hashtags",
+  "file": "text/extract-contacts.js"
+ },
+ "reverse-text": {
+  "cat": "Text",
+  "name": "Reverse Text & Lines",
+  "file": "text/reverse-text.js"
+ },
+ "shuffle-lines": {
+  "cat": "Text",
+  "name": "Shuffle Lines",
+  "file": "text/shuffle-lines.js"
+ },
+ "fancy-text": {
+  "cat": "Text",
+  "name": "Fancy Text Generator",
+  "file": "text/fancy-text.js"
+ },
+ "md-toc": {
+  "cat": "Text",
+  "name": "Markdown TOC Generator",
+  "file": "text/md-toc.js"
+ },
+ "remove-empty": {
+  "cat": "Text",
+  "name": "Remove Empty Lines",
+  "file": "text/remove-empty.js"
+ },
+ "text-analyzer": {
+  "cat": "Text",
+  "name": "Text Analyzer",
+  "file": "text/text-analyzer.js"
+ },
+ "palette-gen": {
+  "cat": "Design",
+  "name": "Colour Palette Generator",
+  "file": "design/palette-gen.js"
+ },
+ "shadow-gen": {
+  "cat": "Design",
+  "name": "CSS Shadow Generator",
+  "file": "design/shadow-gen.js"
+ },
+ "radius-gen": {
+  "cat": "Design",
+  "name": "Border Radius Generator",
+  "file": "design/radius-gen.js"
+ },
+ "unit-convert": {
+  "cat": "Utilities",
+  "name": "Unit Converter",
+  "file": "utilities/unit-convert.js"
+ },
+ "compound-interest": {
+  "cat": "Business & Finance",
+  "name": "Compound Interest Calculator",
+  "file": "business-and-finance/compound-interest.js"
+ },
+ "sip-calc": {
+  "cat": "Business & Finance",
+  "name": "SIP Calculator",
+  "file": "business-and-finance/sip-calc.js"
+ },
+ "discount-calc": {
+  "cat": "Utilities",
+  "name": "Discount Calculator",
+  "file": "utilities/discount-calc.js"
+ },
+ "date-diff": {
+  "cat": "Utilities",
+  "name": "Date Difference Calculator",
+  "file": "utilities/date-diff.js"
+ },
+ "bmi": {
+  "cat": "Utilities",
+  "name": "BMI Calculator",
+  "file": "utilities/bmi.js"
+ },
+ "roman": {
+  "cat": "Utilities",
+  "name": "Roman Numeral Converter",
+  "file": "utilities/roman.js"
+ },
+ "dice": {
+  "cat": "Utilities",
+  "name": "Dice Roller & Coin Flip",
+  "file": "utilities/dice.js"
+ },
+ "qr-code": {
+  "cat": "Utilities",
+  "name": "QR Code Generator",
+  "file": "utilities/qr-code.js"
+ },
+ "invoice-gen": {
+  "cat": "Business & Finance",
+  "name": "Invoice Generator",
+  "file": "business-and-finance/invoice-gen.js"
+ },
+ "receipt-gen": {
+  "cat": "Business & Finance",
+  "name": "Receipt Generator",
+  "file": "business-and-finance/receipt-gen.js"
+ },
+ "breakeven": {
+  "cat": "Business & Finance",
+  "name": "Break-even Calculator",
+  "file": "business-and-finance/breakeven.js"
+ },
+ "roi-calc": {
+  "cat": "Business & Finance",
+  "name": "ROI Calculator",
+  "file": "business-and-finance/roi-calc.js"
+ },
+ "passphrase": {
+  "cat": "Security",
+  "name": "Passphrase Generator",
+  "file": "security/passphrase.js"
+ },
+ "pin-gen": {
+  "cat": "Security",
+  "name": "PIN Generator",
+  "file": "security/pin-gen.js"
+ },
+ "encrypt-text": {
+  "cat": "Security",
+  "name": "Encrypt / Decrypt Text (AES-GCM)",
+  "file": "security/encrypt-text.js"
+ },
+ "zip-creator": {
+  "cat": "Files",
+  "name": "ZIP Creator",
+  "file": "files/zip-creator.js"
+ },
+ "sql-dialect": {
+  "cat": "SQL & Databases",
+  "name": "SQL Dialect Converter",
+  "file": "sql-and-databases/sql-dialect.js"
+ },
+ "schema-diff": {
+  "cat": "Data Engineering",
+  "name": "Schema Diff & Migration Generator",
+  "file": "data-engineering/schema-diff.js"
+ },
+ "warehouse-compare": {
+  "cat": "Data Engineering",
+  "name": "Warehouse Cost Comparison",
+  "file": "data-engineering/warehouse-compare.js"
+ },
+ "freshness-sla": {
+  "cat": "Data Engineering",
+  "name": "Data Freshness SLA Calculator",
+  "file": "data-engineering/freshness-sla.js"
+ },
+ "avro-schema": {
+  "cat": "Data Engineering",
+  "name": "Avro Schema Generator",
+  "file": "data-engineering/avro-schema.js"
+ },
+ "sql-validator": {
+  "cat": "SQL & Databases",
+  "name": "SQL Validator & Lint",
+  "file": "sql-and-databases/sql-validator.js"
+ },
+ "srt-shift": {
+  "cat": "Media",
+  "name": "Subtitle (SRT) Time Shifter",
+  "file": "media/srt-shift.js"
+ },
+ "thread-splitter": {
+  "cat": "Social & Marketing",
+  "name": "Thread Splitter",
+  "file": "social-and-marketing/thread-splitter.js"
+ },
+ "pdf-inspect": {
+  "cat": "PDF",
+  "name": "PDF Inspector (Structure & Version)",
+  "file": "pdf/pdf-inspect.js"
+ },
+ "pdf-flatten": {
+  "cat": "PDF",
+  "name": "Flatten PDF",
+  "file": "pdf/pdf-flatten.js"
+ },
+ "pdf-odd-even": {
+  "cat": "PDF",
+  "name": "Extract Odd / Even Pages",
+  "file": "pdf/pdf-odd-even.js"
+ },
+ "pdf-split-half": {
+  "cat": "PDF",
+  "name": "Split PDF in Half",
+  "file": "pdf/pdf-split-half.js"
+ },
+ "pos-bill": {
+  "cat": "Business & Finance",
+  "name": "POS Bill Generator",
+  "file": "business-and-finance/pos-bill.js"
+ },
+ "gst-filing": {
+  "cat": "Business & Finance",
+  "name": "GST Filing Prep (GSTR-1 Summary)",
+  "file": "business-and-finance/gst-filing.js"
+ },
+ "thumbmark": {
+  "cat": "Business & Finance",
+  "name": "Thumbmark Maker (SVG Sheet)",
+  "file": "business-and-finance/thumbmark.js"
+ },
+ "ascii-art": {
+  "cat": "Text",
+  "name": "ASCII Banner Generator",
+  "file": "text/ascii-art.js"
+ },
+ "social-sizer": {
+  "cat": "Social & Marketing",
+  "name": "Social Platform Sizer",
+  "file": "social-and-marketing/social-sizer.js"
+ },
+ "print-size": {
+  "cat": "Images",
+  "name": "Image DPI & Paper Size Calculator",
+  "file": "images/print-size.js"
+ },
+ "svg-optimizer": {
+  "cat": "Design",
+  "name": "SVG Optimizer (Basic)",
+  "file": "design/svg-optimizer.js"
+ },
+ "audio-size": {
+  "cat": "Media",
+  "name": "Audio File Size Calculator",
+  "file": "media/audio-size.js"
+ },
+ "video-size": {
+  "cat": "Media",
+  "name": "Video File Size Calculator",
+  "file": "media/video-size.js"
+ },
+ "srt-vtt": {
+  "cat": "Media",
+  "name": "Subtitle Converter (SRT ⇄ VTT)",
+  "file": "media/srt-vtt.js"
+ },
+ "podcast-chapters": {
+  "cat": "Media",
+  "name": "Podcast Chapter Formatter",
+  "file": "media/podcast-chapters.js"
+ },
+ "api-key-gen": {
+  "cat": "Security",
+  "name": "API Key Generator",
+  "file": "security/api-key-gen.js"
+ },
+ "hmac-gen": {
+  "cat": "Security",
+  "name": "HMAC Signature Generator",
+  "file": "security/hmac-gen.js"
+ },
+ "jwt-gen": {
+  "cat": "Security",
+  "name": "JWT Generator & Signer (HS256 / 384 / 512)",
+  "file": "security/jwt-gen.js"
+ },
+ "gitignore-gen": {
+  "cat": "Developer",
+  "name": ".gitignore Generator",
+  "file": "developer/gitignore-gen.js"
+ },
+ "git-builder": {
+  "cat": "Developer",
+  "name": "Git Command Builder",
+  "file": "developer/git-builder.js"
+ },
+ "html-md": {
+  "cat": "Developer",
+  "name": "HTML → Markdown",
+  "file": "developer/html-md.js"
+ },
+ "json-ts": {
+  "cat": "Developer",
+  "name": "JSON → TypeScript Interface",
+  "file": "developer/json-ts.js"
+ },
+ "json-python": {
+  "cat": "Developer",
+  "name": "JSON → Python Dataclass",
+  "file": "developer/json-python.js"
+ },
+ "json-go": {
+  "cat": "Developer",
+  "name": "JSON → Go Struct",
+  "file": "developer/json-go.js"
+ },
+ "base32": {
+  "cat": "Developer",
+  "name": "Base32 Encode / Decode",
+  "file": "developer/base32.js"
+ },
+ "ipv6-tool": {
+  "cat": "Developer",
+  "name": "IPv6 Expander / Compressor",
+  "file": "developer/ipv6-tool.js"
+ },
+ "http-status": {
+  "cat": "Developer",
+  "name": "HTTP Status Code Lookup",
+  "file": "developer/http-status.js"
+ },
+ "ua-parser": {
+  "cat": "Developer",
+  "name": "User-Agent Parser",
+  "file": "developer/ua-parser.js"
+ },
+ "mime-lookup": {
+  "cat": "Developer",
+  "name": "MIME Type Lookup",
+  "file": "developer/mime-lookup.js"
+ },
+ "recipe-chainer": {
+  "cat": "Developer",
+  "name": "Recipe Chainer (CyberChef-style)",
+  "file": "developer/recipe-chainer.js"
+ },
+ "ai-shield": {
+  "cat": "Security",
+  "name": "AI Prompt Shield (Mask PII for LLMs)",
+  "file": "security/ai-shield.js"
+ },
+ "token-counter": {
+  "cat": "AI Tools",
+  "name": "LLM Token Counter (Estimate)",
+  "file": "ai-tools/token-counter.js"
+ },
+ "tweet-mockup": {
+  "cat": "Social & Marketing",
+  "name": "Tweet / Post Mockup Generator",
+  "file": "social-and-marketing/tweet-mockup.js"
+ },
+ "linkedin-fmt": {
+  "cat": "Social & Marketing",
+  "name": "LinkedIn Post Formatter",
+  "file": "social-and-marketing/linkedin-fmt.js"
+ },
+ "yt-title": {
+  "cat": "Social & Marketing",
+  "name": "YouTube Title & Description Checker",
+  "file": "social-and-marketing/yt-title.js"
+ },
+ "dbt-lineage": {
+  "cat": "Data Engineering",
+  "name": "dbt Lineage Generator (Text Graph)",
+  "file": "data-engineering/dbt-lineage.js"
+ },
+ "data-contract": {
+  "cat": "Data Engineering",
+  "name": "Data Contract Generator (YAML)",
+  "file": "data-engineering/data-contract.js"
+ },
+ "kafka-partitions": {
+  "cat": "Data Engineering",
+  "name": "Kafka Partition Calculator",
+  "file": "data-engineering/kafka-partitions.js"
+ },
+ "snowflake-sizer": {
+  "cat": "Data Engineering",
+  "name": "Snowflake Warehouse Sizer",
+  "file": "data-engineering/snowflake-sizer.js"
+ },
+ "parquet-designer": {
+  "cat": "Data Engineering",
+  "name": "Parquet / Partition Designer",
+  "file": "data-engineering/parquet-designer.js"
+ },
+ "ge-generator": {
+  "cat": "Data Engineering",
+  "name": "Great Expectations Snippet Generator",
+  "file": "data-engineering/ge-generator.js"
+ },
+ "incremental-gen": {
+  "cat": "Data Engineering",
+  "name": "dbt Incremental Model Generator",
+  "file": "data-engineering/incremental-gen.js"
+ },
+ "pii-classifier": {
+  "cat": "Data Engineering",
+  "name": "PII Column Classifier",
+  "file": "data-engineering/pii-classifier.js"
+ },
+ "avro-jsonschema": {
+  "cat": "Data Engineering",
+  "name": "Avro ⇄ JSON Schema Converter",
+  "file": "data-engineering/avro-jsonschema.js"
+ },
+ "cost-per-query": {
+  "cat": "Data Engineering",
+  "name": "Cost-per-Query Calculator",
+  "file": "data-engineering/cost-per-query.js"
+ },
+ "json-types": {
+  "cat": "Developer",
+  "name": "JSON → Types — All Languages",
+  "file": "developer/json-types.js"
+ },
+ "sql-to-orm": {
+  "cat": "SQL & Databases",
+  "name": "SQL DDL → Prisma / Drizzle / TypeScript",
+  "file": "sql-and-databases/sql-to-orm.js"
+ },
+ "curl-to-code": {
+  "cat": "Developer",
+  "name": "cURL → Code (11 Languages)",
+  "file": "developer/curl-to-code.js"
+ },
+ "cron-dialects": {
+  "cat": "Developer",
+  "name": "Cron Translator (Quartz · AWS · Airflow · Kubernetes)",
+  "file": "developer/cron-dialects.js"
+ },
+ "env-example": {
+  "cat": "Developer",
+  "name": ".env → .env.example Generator",
+  "file": "developer/env-example.js"
+ },
+ "gha-ci": {
+  "cat": "Developer",
+  "name": "GitHub Actions CI Generator",
+  "file": "developer/gha-ci.js"
+ },
+ "dq-rule-gen": {
+  "cat": "Data Engineering",
+  "name": "Data Quality Rule Generator (SodaCL · GX · dbt · SQL)",
+  "file": "data-engineering/dq-rule-gen.js"
+ },
+ "odcs-contract": {
+  "cat": "Data Engineering",
+  "name": "Data Contract Generator (ODCS v3)",
+  "file": "data-engineering/odcs-contract.js"
+ },
+ "pii-scan-mask": {
+  "cat": "Data Engineering",
+  "name": "PII Detector & Masking Studio",
+  "file": "data-engineering/pii-scan-mask.js"
+ },
+ "schema-converter": {
+  "cat": "Data Engineering",
+  "name": "Schema Converter (JSON → DDL, Avro, Glue, JSON Schema)",
+  "file": "data-engineering/schema-converter.js"
+ },
+ "caesar": {
+  "cat": "Text",
+  "name": "Caesar / ROT Cipher",
+  "file": "text/caesar.js"
+ },
+ "nato": {
+  "cat": "Text",
+  "name": "NATO Phonetic Alphabet",
+  "file": "text/nato.js"
+ },
+ "palindrome": {
+  "cat": "Text",
+  "name": "Palindrome & Anagram Checker",
+  "file": "text/palindrome.js"
+ },
+ "tz-convert": {
+  "cat": "Utilities",
+  "name": "Timezone Converter",
+  "file": "utilities/tz-convert.js"
+ },
+ "business-days": {
+  "cat": "Utilities",
+  "name": "Business Days Adder",
+  "file": "utilities/business-days.js"
+ },
+ "image-palette": {
+  "cat": "Images",
+  "name": "Image Colour Palette Extractor",
+  "file": "images/image-palette.js"
+ },
+ "ocr": {
+  "cat": "Media",
+  "name": "OCR — Text from Image / PDF",
+  "file": "media/ocr.js"
+ },
+ "docx-text": {
+  "cat": "Files",
+  "name": "Word (DOCX) → Text",
+  "file": "files/docx-text.js"
+ },
+ "xlsx-csv": {
+  "cat": "Files",
+  "name": "Excel (XLSX) → CSV",
+  "file": "files/xlsx-csv.js"
+ },
+ "pdf-word": {
+  "cat": "PDF",
+  "name": "PDF → Word (.docx)",
+  "file": "pdf/pdf-word.js"
+ },
+ "docx-pdf": {
+  "cat": "PDF",
+  "name": "Word (DOCX) → PDF",
+  "file": "pdf/docx-pdf.js"
+ },
+ "xlsx-pdf": {
+  "cat": "PDF",
+  "name": "Excel (XLSX) → PDF",
+  "file": "pdf/xlsx-pdf.js"
+ },
+ "pdf-split-text": {
+  "cat": "PDF",
+  "name": "Split PDF by Text Search",
+  "file": "pdf/pdf-split-text.js"
+ },
+ "video-frame": {
+  "cat": "Media",
+  "name": "Video Frame Extractor",
+  "file": "media/video-frame.js"
+ },
+ "summarizer": {
+  "cat": "Text",
+  "name": "Extractive Summarizer (not AI)",
+  "file": "text/summarizer.js"
+ },
+ "pdf-nup": {
+  "cat": "PDF",
+  "name": "PDF N-up (2 or 4 pages per sheet)",
+  "file": "pdf/pdf-nup.js"
+ },
+ "pdf-crop": {
+  "cat": "PDF",
+  "name": "Crop PDF Margins",
+  "file": "pdf/pdf-crop.js"
+ },
+ "pdf-chunks": {
+  "cat": "PDF",
+  "name": "Split PDF into Chunks",
+  "file": "pdf/pdf-chunks.js"
+ },
+ "pdf-extractimg": {
+  "cat": "PDF",
+  "name": "Extract Images from PDF",
+  "file": "pdf/pdf-extractimg.js"
+ },
+ "pdf-reorder": {
+  "cat": "PDF",
+  "name": "Reorder PDF Pages (Organize)",
+  "file": "pdf/pdf-reorder.js"
+ },
+ "pdf-reverse": {
+  "cat": "PDF",
+  "name": "Reverse PDF Pages",
+  "file": "pdf/pdf-reverse.js"
+ },
+ "pdf-duplicate": {
+  "cat": "PDF",
+  "name": "Duplicate PDF Pages",
+  "file": "pdf/pdf-duplicate.js"
+ },
+ "pdf-margins": {
+  "cat": "PDF",
+  "name": "Add Margins to PDF",
+  "file": "pdf/pdf-margins.js"
+ },
+ "pdf-resize": {
+  "cat": "PDF",
+  "name": "Resize PDF Pages",
+  "file": "pdf/pdf-resize.js"
+ },
+ "pdf-datestamp": {
+  "cat": "PDF",
+  "name": "Date Stamp a PDF",
+  "file": "pdf/pdf-datestamp.js"
+ },
+ "pdf-wordcount": {
+  "cat": "PDF",
+  "name": "PDF Word Count",
+  "file": "pdf/pdf-wordcount.js"
+ },
+ "pdf-viewer": {
+  "cat": "PDF",
+  "name": "PDF Viewer + Presentation Mode",
+  "file": "pdf/pdf-viewer.js"
+ },
+ "pdf-html": {
+  "cat": "PDF",
+  "name": "PDF to HTML",
+  "file": "pdf/pdf-html.js"
+ },
+ "pdf-markdown": {
+  "cat": "PDF",
+  "name": "PDF to Markdown",
+  "file": "pdf/pdf-markdown.js"
+ },
+ "pdf-interleave": {
+  "cat": "PDF",
+  "name": "Interleave Front/Back Scans",
+  "file": "pdf/pdf-interleave.js"
+ },
+ "pdf-booklet": {
+  "cat": "PDF",
+  "name": "PDF Booklet (Imposition)",
+  "file": "pdf/pdf-booklet.js"
+ },
+ "pdf-formfill": {
+  "cat": "PDF",
+  "name": "Fill PDF Form",
+  "file": "pdf/pdf-formfill.js"
+ },
+ "pdf-attachments": {
+  "cat": "PDF",
+  "name": "PDF Attachments",
+  "file": "pdf/pdf-attachments.js"
+ },
+ "pdf-compare": {
+  "cat": "PDF",
+  "name": "Compare Two PDFs",
+  "file": "pdf/pdf-compare.js"
+ },
+ "pdf-redact": {
+  "cat": "PDF",
+  "name": "Black Out Text in PDF (visual)",
+  "file": "pdf/pdf-redact.js"
+ },
+ "pdf-repair": {
+  "cat": "PDF",
+  "name": "Repair PDF (basic)",
+  "file": "pdf/pdf-repair.js"
+ },
+ "pdf-unlock": {
+  "cat": "PDF",
+  "name": "Unlock PDF (remove known password)",
+  "file": "pdf/pdf-unlock.js"
+ },
+ "zip-extract": {
+  "cat": "Files",
+  "name": "ZIP Extractor",
+  "file": "files/zip-extract.js"
+ },
+ "image-cropsquare": {
+  "cat": "Images",
+  "name": "Crop Image to Square",
+  "file": "images/image-cropsquare.js"
+ },
+ "image-invert": {
+  "cat": "Images",
+  "name": "Invert Image Colours",
+  "file": "images/image-invert.js"
+ },
+ "jwt-verify": {
+  "cat": "Developer",
+  "name": "JWT Verifier (HS256)",
+  "file": "developer/jwt-verify.js"
+ },
+ "base58": {
+  "cat": "Developer",
+  "name": "Base58 Encode / Decode",
+  "file": "developer/base58.js"
+ },
+ "json-sql-insert": {
+  "cat": "Data & Formats",
+  "name": "JSON → SQL INSERT",
+  "file": "data-and-formats/json-sql-insert.js"
+ },
+ "yaml-toml": {
+  "cat": "Data & Formats",
+  "name": "YAML → TOML",
+  "file": "data-and-formats/yaml-toml.js"
+ },
+ "env-check": {
+  "cat": "Developer",
+  "name": ".env File Validator",
+  "file": "developer/env-check.js"
+ },
+ "ulid": {
+  "cat": "Developer",
+  "name": "ULID Generator",
+  "file": "developer/ulid.js"
+ },
+ "jsonpath": {
+  "cat": "Developer",
+  "name": "JSONPath Tester (subset)",
+  "file": "developer/jsonpath.js"
+ },
+ "ddl-json": {
+  "cat": "SQL & Databases",
+  "name": "CREATE TABLE → JSON Schema",
+  "file": "sql-and-databases/ddl-json.js"
+ },
+ "commit-builder": {
+  "cat": "Developer",
+  "name": "Conventional Commit Builder",
+  "file": "developer/commit-builder.js"
+ },
+ "json-escape": {
+  "cat": "Text",
+  "name": "JSON String Escape / Unescape",
+  "file": "text/json-escape.js"
+ },
+ "dbt-tests": {
+  "cat": "Data Engineering",
+  "name": "dbt Tests Generator (schema.yml)",
+  "file": "data-engineering/dbt-tests.js"
+ },
+ "copy-into": {
+  "cat": "Data Engineering",
+  "name": "Snowflake COPY INTO Generator",
+  "file": "data-engineering/copy-into.js"
+ },
+ "sql-join-gen": {
+  "cat": "SQL & Databases",
+  "name": "SQL JOIN Builder",
+  "file": "sql-and-databases/sql-join-gen.js"
+ },
+ "mermaid-erd": {
+  "cat": "Data Engineering",
+  "name": "Mermaid ERD Generator",
+  "file": "data-engineering/mermaid-erd.js"
+ },
+ "dq-sql-gen": {
+  "cat": "Data Engineering",
+  "name": "Data Quality SQL Generator",
+  "file": "data-engineering/dq-sql-gen.js"
+ },
+ "kafka-lag": {
+  "cat": "Data Engineering",
+  "name": "Kafka Consumer Lag Calculator",
+  "file": "data-engineering/kafka-lag.js"
+ },
+ "partition-advisor": {
+  "cat": "Data Engineering",
+  "name": "Table Partitioning Advisor",
+  "file": "data-engineering/partition-advisor.js"
+ },
+ "cron-airflow": {
+  "cat": "Data Engineering",
+  "name": "Cron → Airflow Schedule",
+  "file": "data-engineering/cron-airflow.js"
+ },
+ "scd2-merge": {
+  "cat": "Data Engineering",
+  "name": "SCD Type 2 MERGE Generator",
+  "file": "data-engineering/scd2-merge.js"
+ },
+ "star-schema": {
+  "cat": "Data Engineering",
+  "name": "Star Schema Generator",
+  "file": "data-engineering/star-schema.js"
+ },
+ "json-ddl": {
+  "cat": "Data Engineering",
+  "name": "JSON → SQL DDL Generator",
+  "file": "data-engineering/json-ddl.js"
+ },
+ "snowflake-rbac": {
+  "cat": "Data Engineering",
+  "name": "Snowflake RBAC Grants Generator",
+  "file": "data-engineering/snowflake-rbac.js"
+ },
+ "kafka-topic": {
+  "cat": "Data Engineering",
+  "name": "Kafka Topic Config Generator",
+  "file": "data-engineering/kafka-topic.js"
+ },
+ "spark-sizing": {
+  "cat": "Data Engineering",
+  "name": "Spark Executor Sizing Calculator",
+  "file": "data-engineering/spark-sizing.js"
+ },
+ "backfill-planner": {
+  "cat": "Data Engineering",
+  "name": "Backfill Planner (Date Chunker)",
+  "file": "data-engineering/backfill-planner.js"
+ },
+ "dbt-ci": {
+  "cat": "Data Engineering",
+  "name": "dbt CI Pipeline Generator (GitHub Actions)",
+  "file": "data-engineering/dbt-ci.js"
+ },
+ "docker-stack": {
+  "cat": "Data Engineering",
+  "name": "Docker Compose Data Stack Generator",
+  "file": "data-engineering/docker-stack.js"
+ },
+ "iceberg-maint": {
+  "cat": "Data Engineering",
+  "name": "Iceberg & Delta Maintenance Generator",
+  "file": "data-engineering/iceberg-maint.js"
+ },
+ "fact-designer": {
+  "cat": "Data Engineering",
+  "name": "Fact Table Designer (Grain & Measures)",
+  "file": "data-engineering/fact-designer.js"
+ },
+ "surrogate-key": {
+  "cat": "Data Engineering",
+  "name": "Surrogate Key SQL Generator",
+  "file": "data-engineering/surrogate-key.js"
+ },
+ "spark-partition": {
+  "cat": "Data Engineering",
+  "name": "Spark Partition & Shuffle Planner",
+  "file": "data-engineering/spark-partition.js"
+ },
+ "precommit-data": {
+  "cat": "Data Engineering",
+  "name": "Pre-commit Config Generator (Data Projects)",
+  "file": "data-engineering/precommit-data.js"
+ },
+ "readability": {
+  "cat": "Text",
+  "name": "Readability Score (Flesch)",
+  "file": "text/readability.js"
+ },
+ "word-frequency": {
+  "cat": "Text",
+  "name": "Word Frequency Counter",
+  "file": "text/word-frequency.js"
+ },
+ "number-words": {
+  "cat": "Utilities",
+  "name": "Number → Words (Indian & International)",
+  "file": "utilities/number-words.js"
+ },
+ "fd-calc": {
+  "cat": "Business & Finance",
+  "name": "FD Calculator (Fixed Deposit)",
+  "file": "business-and-finance/fd-calc.js"
+ },
+ "ppf-calc": {
+  "cat": "Business & Finance",
+  "name": "PPF Calculator",
+  "file": "business-and-finance/ppf-calc.js"
+ },
+ "text-splitter": {
+  "cat": "Files",
+  "name": "Text File Splitter (by size)",
+  "file": "files/text-splitter.js"
+ },
+ "secret-scanner": {
+  "cat": "Security",
+  "name": "Secret Scanner (paste text)",
+  "file": "security/secret-scanner.js"
+ },
+ "srt-cps": {
+  "cat": "Media",
+  "name": "Subtitle Readability Checker (CPS)",
+  "file": "media/srt-cps.js"
+ },
+ "og-tags": {
+  "cat": "Social & Marketing",
+  "name": "Open Graph / Social Meta Tag Generator",
+  "file": "social-and-marketing/og-tags.js"
+ },
+ "px-rem": {
+  "cat": "Design",
+  "name": "px → rem Converter",
+  "file": "design/px-rem.js"
+ },
+ "grid-gen": {
+  "cat": "Design",
+  "name": "CSS Grid Generator",
+  "file": "design/grid-gen.js"
+ },
+ "ai-sentiment": {
+  "cat": "AI Tools",
+  "name": "AI Sentiment Analysis (DistilBERT)",
+  "file": "ai-tools/ai-sentiment.js"
+ },
+ "ai-semantic": {
+  "cat": "AI Tools",
+  "name": "AI Semantic Search (MiniLM)",
+  "file": "ai-tools/ai-semantic.js"
+ },
+ "ai-ner": {
+  "cat": "AI Tools",
+  "name": "AI Named-Entity Finder & Redactor (NER)",
+  "file": "ai-tools/ai-ner.js"
+ },
+ "ai-qa": {
+  "cat": "AI Tools",
+  "name": "Ask a Document — Extractive QA",
+  "file": "ai-tools/ai-qa.js"
+ },
+ "ai-detect": {
+  "cat": "AI Tools",
+  "name": "AI Object Detection (YOLOS-tiny)",
+  "file": "ai-tools/ai-detect.js"
+ },
+ "ai-faceblur": {
+  "cat": "AI Tools",
+  "name": "AI Face Detection & Blur (UltraFace)",
+  "file": "ai-tools/ai-faceblur.js"
+ },
+ "ai-bgremove": {
+  "cat": "AI Tools",
+  "name": "AI Background Removal (U²-Net-lite)",
+  "file": "ai-tools/ai-bgremove.js"
+ },
+ "ai-personseg": {
+  "cat": "AI Tools",
+  "name": "AI Person Segmentation — Blur / Replace Background",
+  "file": "ai-tools/ai-personseg.js"
+ },
+ "ai-upscale": {
+  "cat": "AI Tools",
+  "name": "AI Image Upscaling 4× (Real-ESRGAN)",
+  "file": "ai-tools/ai-upscale.js"
+ },
+ "ai-caption": {
+  "cat": "AI Tools",
+  "name": "AI Image Captioning (ViT-GPT2)",
+  "file": "ai-tools/ai-caption.js"
+ },
+ "ai-clip": {
+  "cat": "AI Tools",
+  "name": "AI Image Classification — Your Own Labels (CLIP)",
+  "file": "ai-tools/ai-clip.js"
+ },
+ "ai-zeroshot": {
+  "cat": "AI Tools",
+  "name": "AI Zero-Shot Text Classification (MobileBERT)",
+  "file": "ai-tools/ai-zeroshot.js"
+ },
+ "ai-translate": {
+  "cat": "AI Tools",
+  "name": "AI Translation (OPUS-MT, offline)",
+  "file": "ai-tools/ai-translate.js"
+ },
+ "ai-summarize": {
+  "cat": "AI Tools",
+  "name": "AI Summarisation (DistilBART)",
+  "file": "ai-tools/ai-summarize.js"
+ },
+ "ai-whisper": {
+  "cat": "AI Tools",
+  "name": "AI Speech to Text (Whisper-tiny)",
+  "file": "ai-tools/ai-whisper.js"
+ },
+ "ai-audioclass": {
+  "cat": "AI Tools",
+  "name": "AI Audio Classification (AST)",
+  "file": "ai-tools/ai-audioclass.js"
+ },
+ "ai-chatpdf": {
+  "cat": "AI Tools",
+  "name": "Chat with PDF — Generative (Qwen2.5)",
+  "file": "ai-tools/ai-chatpdf.js"
+ },
+ "ai-chat": {
+  "cat": "AI Tools",
+  "name": "AI Local Chat (Qwen2.5-0.5B, desktop-first)",
+  "file": "ai-tools/ai-chat.js"
+ },
+ "ai-code": {
+  "cat": "AI Tools",
+  "name": "AI Code Helper (Qwen2.5-Coder-0.5B, desktop-first)",
+  "file": "ai-tools/ai-code.js"
+ },
+ "json-sortkeys": {
+  "cat": "Data & Formats",
+  "name": "JSON Sort Keys",
+  "file": "data-and-formats/json-sortkeys.js"
+ },
+ "csv-split-col": {
+  "cat": "Data & Formats",
+  "name": "CSV Column Splitter",
+  "file": "data-and-formats/csv-split-col.js"
+ },
+ "csv-merge-cols": {
+  "cat": "Data & Formats",
+  "name": "CSV Column Merger",
+  "file": "data-and-formats/csv-merge-cols.js"
+ },
+ "csv-validate": {
+  "cat": "Data & Formats",
+  "name": "CSV Validator",
+  "file": "data-and-formats/csv-validate.js"
+ },
+ "csv-format": {
+  "cat": "Data & Formats",
+  "name": "CSV Formatter / Delimiter Converter",
+  "file": "data-and-formats/csv-format.js"
+ },
+ "percentile": {
+  "cat": "Utilities",
+  "name": "Percentile & Quartiles Calculator",
+  "file": "utilities/percentile.js"
+ },
+ "regex-escape": {
+  "cat": "Developer",
+  "name": "Regex Escape",
+  "file": "developer/regex-escape.js"
+ },
+ "regex-extract": {
+  "cat": "Developer",
+  "name": "Regex Match Extractor",
+  "file": "developer/regex-extract.js"
+ },
+ "url-clean": {
+  "cat": "Developer",
+  "name": "URL Cleaner (strip tracking params)",
+  "file": "developer/url-clean.js"
+ },
+ "qs-build": {
+  "cat": "Developer",
+  "name": "Query String Builder",
+  "file": "developer/qs-build.js"
+ },
+ "gh-parse": {
+  "cat": "Developer",
+  "name": "GitHub URL Parser",
+  "file": "developer/gh-parse.js"
+ },
+ "browser-info": {
+  "cat": "Developer",
+  "name": "Browser Info",
+  "file": "developer/browser-info.js"
+ },
+ "subnet-split": {
+  "cat": "Developer",
+  "name": "Subnet Splitter",
+  "file": "developer/subnet-split.js"
+ },
+ "ip-range-cidr": {
+  "cat": "Developer",
+  "name": "IP Range to CIDR",
+  "file": "developer/ip-range-cidr.js"
+ },
+ "ip-convert": {
+  "cat": "Developer",
+  "name": "IP Address Converter",
+  "file": "developer/ip-convert.js"
+ },
+ "random-string": {
+  "cat": "Security",
+  "name": "Random String Generator",
+  "file": "security/random-string.js"
+ },
+ "ascii-codes": {
+  "cat": "Developer",
+  "name": "Text to ASCII / Unicode Codes",
+  "file": "developer/ascii-codes.js"
+ },
+ "line-numbers": {
+  "cat": "Text",
+  "name": "Add Line Numbers",
+  "file": "text/line-numbers.js"
+ },
+ "whitespace-viz": {
+  "cat": "Text",
+  "name": "Whitespace Visualizer",
+  "file": "text/whitespace-viz.js"
+ },
+ "strip-html": {
+  "cat": "Text",
+  "name": "Strip HTML Tags",
+  "file": "text/strip-html.js"
+ },
+ "smart-quotes": {
+  "cat": "Text",
+  "name": "Smart Quotes to Straight Quotes",
+  "file": "text/smart-quotes.js"
+ },
+ "extract-numbers": {
+  "cat": "Text",
+  "name": "Extract Numbers",
+  "file": "text/extract-numbers.js"
+ },
+ "text-counters": {
+  "cat": "Text",
+  "name": "Word & Text Counter — Full Count",
+  "file": "text/text-counters.js"
+ },
+ "md-links": {
+  "cat": "Text",
+  "name": "Markdown Link Extractor",
+  "file": "text/md-links.js"
+ },
+ "ratio-calc": {
+  "cat": "Utilities",
+  "name": "Ratio Calculator",
+  "file": "utilities/ratio-calc.js"
+ },
+ "cagr": {
+  "cat": "Business & Finance",
+  "name": "CAGR Calculator",
+  "file": "business-and-finance/cagr.js"
+ },
+ "simple-interest": {
+  "cat": "Business & Finance",
+  "name": "Simple Interest Calculator",
+  "file": "business-and-finance/simple-interest.js"
+ },
+ "inflation-calc": {
+  "cat": "Business & Finance",
+  "name": "Inflation Calculator",
+  "file": "business-and-finance/inflation-calc.js"
+ },
+ "savings-goal": {
+  "cat": "Business & Finance",
+  "name": "Savings Goal Calculator",
+  "file": "business-and-finance/savings-goal.js"
+ },
+ "rule72": {
+  "cat": "Business & Finance",
+  "name": "Rule of 72 Calculator",
+  "file": "business-and-finance/rule72.js"
+ },
+ "unit-price": {
+  "cat": "Utilities",
+  "name": "Unit Price Comparison",
+  "file": "utilities/unit-price.js"
+ },
+ "weighted-avg": {
+  "cat": "Utilities",
+  "name": "Weighted Average Calculator",
+  "file": "utilities/weighted-avg.js"
+ },
+ "prime-check": {
+  "cat": "Utilities",
+  "name": "Prime Number Checker",
+  "file": "utilities/prime-check.js"
+ },
+ "gcd-lcm": {
+  "cat": "Utilities",
+  "name": "GCD & LCM Calculator",
+  "file": "utilities/gcd-lcm.js"
+ },
+ "quadratic": {
+  "cat": "Utilities",
+  "name": "Quadratic Equation Solver",
+  "file": "utilities/quadratic.js"
+ },
+ "fractions": {
+  "cat": "Utilities",
+  "name": "Fraction Calculator",
+  "file": "utilities/fractions.js"
+ },
+ "proportion": {
+  "cat": "Utilities",
+  "name": "Proportion Calculator",
+  "file": "utilities/proportion.js"
+ },
+ "date-add": {
+  "cat": "Utilities",
+  "name": "Add / Subtract Days",
+  "file": "utilities/date-add.js"
+ },
+ "countdown": {
+  "cat": "Utilities",
+  "name": "Countdown Calculator",
+  "file": "utilities/countdown.js"
+ },
+ "relative-time": {
+  "cat": "Utilities",
+  "name": "Relative Time Converter",
+  "file": "utilities/relative-time.js"
+ },
+ "week-num": {
+  "cat": "Utilities",
+  "name": "ISO Week Number",
+  "file": "utilities/week-num.js"
+ },
+ "world-clock": {
+  "cat": "Utilities",
+  "name": "World Clock",
+  "file": "utilities/world-clock.js"
+ },
+ "random-picker": {
+  "cat": "Utilities",
+  "name": "Random Picker",
+  "file": "utilities/random-picker.js"
+ },
+ "name-gen": {
+  "cat": "Utilities",
+  "name": "Random Name Generator",
+  "file": "utilities/name-gen.js"
+ },
+ "random-color": {
+  "cat": "Design",
+  "name": "Random Color Generator",
+  "file": "design/random-color.js"
+ },
+ "tdee": {
+  "cat": "Utilities",
+  "name": "Calorie (TDEE) Calculator",
+  "file": "utilities/tdee.js"
+ },
+ "fuel-cost": {
+  "cat": "Utilities",
+  "name": "Fuel Cost Calculator",
+  "file": "utilities/fuel-cost.js"
+ },
+ "electricity-cost": {
+  "cat": "Utilities",
+  "name": "Electricity Cost Calculator",
+  "file": "utilities/electricity-cost.js"
+ },
+ "pace-calc": {
+  "cat": "Utilities",
+  "name": "Running Pace Calculator",
+  "file": "utilities/pace-calc.js"
+ },
+ "salary-convert": {
+  "cat": "Business & Finance",
+  "name": "Hourly ↔ Annual Salary Converter",
+  "file": "business-and-finance/salary-convert.js"
+ },
+ "freelance-rate": {
+  "cat": "Business & Finance",
+  "name": "Freelance Rate Calculator",
+  "file": "business-and-finance/freelance-rate.js"
+ },
+ "quote-gen": {
+  "cat": "Business & Finance",
+  "name": "Quote / Estimate Generator",
+  "file": "business-and-finance/quote-gen.js"
+ },
+ "expense-report": {
+  "cat": "Business & Finance",
+  "name": "Expense Report Builder",
+  "file": "business-and-finance/expense-report.js"
+ },
+ "packing-slip": {
+  "cat": "Business & Finance",
+  "name": "Packing Slip Generator",
+  "file": "business-and-finance/packing-slip.js"
+ },
+ "commission-calc": {
+  "cat": "Business & Finance",
+  "name": "Commission Calculator",
+  "file": "business-and-finance/commission-calc.js"
+ },
+ "ad-metrics": {
+  "cat": "Business & Finance",
+  "name": "Ad Metrics Calculator (CTR · CPC · CPM · ROAS)",
+  "file": "business-and-finance/ad-metrics.js"
+ },
+ "timesheet-invoice": {
+  "cat": "Business & Finance",
+  "name": "Timesheet to Invoice",
+  "file": "business-and-finance/timesheet-invoice.js"
+ },
+ "credit-note": {
+  "cat": "Business & Finance",
+  "name": "Credit Note Generator",
+  "file": "business-and-finance/credit-note.js"
+ },
+ "type-scale": {
+  "cat": "Design",
+  "name": "Type Scale Generator",
+  "file": "design/type-scale.js"
+ },
+ "glass-css": {
+  "cat": "Design",
+  "name": "Glassmorphism CSS Generator",
+  "file": "design/glass-css.js"
+ },
+ "button-css": {
+  "cat": "Design",
+  "name": "CSS Button Generator",
+  "file": "design/button-css.js"
+ },
+ "blob-css": {
+  "cat": "Design",
+  "name": "CSS Blob Generator",
+  "file": "design/blob-css.js"
+ },
+ "text-shadow-gen": {
+  "cat": "Design",
+  "name": "Text Shadow Generator",
+  "file": "design/text-shadow-gen.js"
+ },
+ "clamp-gen": {
+  "cat": "Design",
+  "name": "CSS clamp() Generator",
+  "file": "design/clamp-gen.js"
+ },
+ "viewport-units": {
+  "cat": "Design",
+  "name": "Viewport Unit Calculator",
+  "file": "design/viewport-units.js"
+ },
+ "golden-ratio": {
+  "cat": "Design",
+  "name": "Golden Ratio Calculator",
+  "file": "design/golden-ratio.js"
+ },
+ "wifi-qr": {
+  "cat": "Utilities",
+  "name": "Wi-Fi QR Code Generator",
+  "file": "utilities/wifi-qr.js"
+ },
+ "barcode-gen": {
+  "cat": "Business & Finance",
+  "name": "Barcode Generator (EAN-13 / UPC / Code 128)",
+  "file": "business-and-finance/barcode-gen.js"
+ },
+ "rsa-gen": {
+  "cat": "Security",
+  "name": "RSA Key Pair Generator",
+  "file": "security/rsa-gen.js"
+ },
+ "file-type": {
+  "cat": "Files",
+  "name": "File Type Detector (magic bytes)",
+  "file": "files/file-type.js"
+ },
+ "file-compare": {
+  "cat": "Files",
+  "name": "File Compare (hash)",
+  "file": "files/file-compare.js"
+ },
+ "dup-finder": {
+  "cat": "Files",
+  "name": "Duplicate File Finder",
+  "file": "files/dup-finder.js"
+ },
+ "hex-view": {
+  "cat": "Files",
+  "name": "Hex Viewer",
+  "file": "files/hex-view.js"
+ },
+ "pdf-protect": {
+  "cat": "PDF",
+  "name": "Protect PDF (Encrypt with Password)",
+  "file": "pdf/pdf-protect.js"
+ },
+ "pdf-changepw": {
+  "cat": "PDF",
+  "name": "Change PDF Password",
+  "file": "pdf/pdf-changepw.js"
+ },
+ "pdf-restrict": {
+  "cat": "PDF",
+  "name": "Restrict PDF Permissions",
+  "file": "pdf/pdf-restrict.js"
+ },
+ "file-encrypt": {
+  "cat": "Files",
+  "name": "Encrypt File (AES-256-GCM)",
+  "file": "files/file-encrypt.js"
+ },
+ "file-decrypt": {
+  "cat": "Files",
+  "name": "Decrypt File",
+  "file": "files/file-decrypt.js"
+ },
+ "exif-viewer": {
+  "cat": "Files",
+  "name": "EXIF Viewer (JPEG)",
+  "file": "files/exif-viewer.js"
+ },
+ "crc32": {
+  "cat": "Developer",
+  "name": "CRC-32 Checksum",
+  "file": "developer/crc32.js"
+ },
+ "base85": {
+  "cat": "Developer",
+  "name": "Base85 (Ascii85) Encode / Decode",
+  "file": "developer/base85.js"
+ },
+ "classical-ciphers": {
+  "cat": "Security",
+  "name": "Classical Ciphers (Vigenère · Atbash · ROT47)",
+  "file": "security/classical-ciphers.js"
+ },
+ "mongo-objectid": {
+  "cat": "Developer",
+  "name": "MongoDB ObjectId Generator",
+  "file": "developer/mongo-objectid.js"
+ },
+ "uuid7": {
+  "cat": "Developer",
+  "name": "UUID v7 Generator",
+  "file": "developer/uuid7.js"
+ },
+ "mac-address": {
+  "cat": "Developer",
+  "name": "MAC Address Generator & Validator",
+  "file": "developer/mac-address.js"
+ },
+ "sri-hash": {
+  "cat": "Security",
+  "name": "SRI Hash Generator",
+  "file": "security/sri-hash.js"
+ },
+ "htpasswd": {
+  "cat": "Security",
+  "name": ".htpasswd Entry Generator",
+  "file": "security/htpasswd.js"
+ },
+ "isbn-check": {
+  "cat": "Utilities",
+  "name": "ISBN Validator & Converter",
+  "file": "utilities/isbn-check.js"
+ },
+ "ini-json": {
+  "cat": "Data & Formats",
+  "name": "INI → JSON Converter",
+  "file": "data-and-formats/ini-json.js"
+ },
+ "xml-json": {
+  "cat": "Data & Formats",
+  "name": "XML → JSON Converter",
+  "file": "data-and-formats/xml-json.js"
+ },
+ "dockerfile-gen": {
+  "cat": "Developer",
+  "name": "Dockerfile Generator",
+  "file": "developer/dockerfile-gen.js"
+ },
+ "compose-gen": {
+  "cat": "Developer",
+  "name": "Docker Compose Generator",
+  "file": "developer/compose-gen.js"
+ },
+ "k8s-gen": {
+  "cat": "Developer",
+  "name": "Kubernetes Manifest Generator",
+  "file": "developer/k8s-gen.js"
+ },
+ "license-gen": {
+  "cat": "Developer",
+  "name": "Open-Source License Generator",
+  "file": "developer/license-gen.js"
+ },
+ "readme-gen": {
+  "cat": "Developer",
+  "name": "README Generator",
+  "file": "developer/readme-gen.js"
+ },
+ "changelog-gen": {
+  "cat": "Developer",
+  "name": "Changelog Generator (from Conventional Commits)",
+  "file": "developer/changelog-gen.js"
+ },
+ "robots-gen": {
+  "cat": "Developer",
+  "name": "robots.txt Generator",
+  "file": "developer/robots-gen.js"
+ },
+ "sitemap-gen": {
+  "cat": "Developer",
+  "name": "XML Sitemap Generator",
+  "file": "developer/sitemap-gen.js"
+ },
+ "leet": {
+  "cat": "Text",
+  "name": "Leetspeak Converter",
+  "file": "text/leet.js"
+ },
+ "pig-latin": {
+  "cat": "Text",
+  "name": "Pig Latin Translator",
+  "file": "text/pig-latin.js"
+ },
+ "text-repeater": {
+  "cat": "Text",
+  "name": "Text Repeater",
+  "file": "text/text-repeater.js"
+ },
+ "acronym": {
+  "cat": "Text",
+  "name": "Acronym Generator",
+  "file": "text/acronym.js"
+ },
+ "pangram-check": {
+  "cat": "Text",
+  "name": "Pangram & Isogram Checker",
+  "file": "text/pangram-check.js"
+ },
+ "scrabble": {
+  "cat": "Text",
+  "name": "Scrabble Score Calculator",
+  "file": "text/scrabble.js"
+ },
+ "whatsapp-fmt": {
+  "cat": "Social & Marketing",
+  "name": "WhatsApp Formatter (Markdown → WhatsApp)",
+  "file": "social-and-marketing/whatsapp-fmt.js"
+ },
+ "yt-tags": {
+  "cat": "Social & Marketing",
+  "name": "YouTube Tags & Hashtag Extractor",
+  "file": "social-and-marketing/yt-tags.js"
+ },
+ "citation-gen": {
+  "cat": "Text",
+  "name": "Citation Generator (APA · MLA · Chicago)",
+  "file": "text/citation-gen.js"
+ },
+ "email-signature": {
+  "cat": "Business & Finance",
+  "name": "Email Signature Generator",
+  "file": "business-and-finance/email-signature.js"
+ },
+ "tip-calc": {
+  "cat": "Business & Finance",
+  "name": "Tip Calculator & Bill Splitter",
+  "file": "business-and-finance/tip-calc.js"
+ },
+ "vat-calc": {
+  "cat": "Business & Finance",
+  "name": "VAT / GST Add & Remove Calculator",
+  "file": "business-and-finance/vat-calc.js"
+ },
+ "amortization": {
+  "cat": "Business & Finance",
+  "name": "Loan Amortization Schedule",
+  "file": "business-and-finance/amortization.js"
+ },
+ "pet-age": {
+  "cat": "Utilities",
+  "name": "Pet Age Calculator (Dog & Cat)",
+  "file": "utilities/pet-age.js"
+ },
+ "zodiac": {
+  "cat": "Utilities",
+  "name": "Zodiac Sign Finder",
+  "file": "utilities/zodiac.js"
+ },
+ "sleep-calc": {
+  "cat": "Utilities",
+  "name": "Sleep Cycle Calculator",
+  "file": "utilities/sleep-calc.js"
+ },
+ "due-date": {
+  "cat": "Utilities",
+  "name": "Pregnancy Due Date Calculator",
+  "file": "utilities/due-date.js"
+ },
+ "time-calc": {
+  "cat": "Utilities",
+  "name": "Time Duration Calculator",
+  "file": "utilities/time-calc.js"
+ },
+ "coin-flip": {
+  "cat": "Utilities",
+  "name": "Coin Flip Simulator",
+  "file": "utilities/coin-flip.js"
+ },
+ "hydration": {
+  "cat": "Utilities",
+  "name": "Water Intake Calculator",
+  "file": "utilities/hydration.js"
+ },
+ "macros": {
+  "cat": "Utilities",
+  "name": "Macro Split Calculator",
+  "file": "utilities/macros.js"
+ },
+ "kokoro-tts": {
+  "cat": "AI Tools",
+  "name": "Kokoro Neural Text to Speech (on-device)",
+  "file": "ai-tools/kokoro-tts.js"
+ },
+ "audio-trim": {
+  "cat": "Media",
+  "name": "Audio Trimmer",
+  "file": "media/audio-trim.js"
+ },
+ "audio-reverse": {
+  "cat": "Media",
+  "name": "Audio Reverser",
+  "file": "media/audio-reverse.js"
+ },
+ "audio-speed": {
+  "cat": "Media",
+  "name": "Audio Speed Changer",
+  "file": "media/audio-speed.js"
+ },
+ "audio-volume": {
+  "cat": "Media",
+  "name": "Audio Volume & Fade",
+  "file": "media/audio-volume.js"
+ },
+ "audio-merge": {
+  "cat": "Media",
+  "name": "Audio Merger (join files)",
+  "file": "media/audio-merge.js"
+ },
+ "voice-recorder": {
+  "cat": "Media",
+  "name": "Voice Recorder",
+  "file": "media/voice-recorder.js"
+ },
+ "screen-recorder": {
+  "cat": "Media",
+  "name": "Screen Recorder",
+  "file": "media/screen-recorder.js"
+ },
+ "tone-generator": {
+  "cat": "Media",
+  "name": "Tone Generator",
+  "file": "media/tone-generator.js"
+ },
+ "stopwatch": {
+  "cat": "Utilities",
+  "name": "Stopwatch",
+  "file": "utilities/stopwatch.js"
+ },
+ "countdown-timer": {
+  "cat": "Utilities",
+  "name": "Countdown Timer",
+  "file": "utilities/countdown-timer.js"
+ },
+ "pomodoro-timer": {
+  "cat": "Utilities",
+  "name": "Pomodoro Timer",
+  "file": "utilities/pomodoro-timer.js"
+ },
+ "metronome": {
+  "cat": "Utilities",
+  "name": "Metronome",
+  "file": "utilities/metronome.js"
+ },
+ "markdown-editor": {
+  "cat": "Developer",
+  "name": "Markdown Editor & Preview",
+  "file": "developer/markdown-editor.js"
+ },
+ "html-playground": {
+  "cat": "Developer",
+  "name": "HTML / CSS / JS Playground",
+  "file": "developer/html-playground.js"
+ },
+ "whatsapp-mockup": {
+  "cat": "Social & Marketing",
+  "name": "WhatsApp Chat Mockup",
+  "file": "social-and-marketing/whatsapp-mockup.js"
+ },
+ "meme-generator": {
+  "cat": "Images",
+  "name": "Meme Generator",
+  "file": "images/meme-generator.js"
+ },
+ "curl-axios": {
+  "cat": "Developer",
+  "name": "cURL → Axios Converter",
+  "file": "developer/curl-axios.js"
+ },
+ "curl-python": {
+  "cat": "Developer",
+  "name": "cURL → Python Requests Converter",
+  "file": "developer/curl-python.js"
+ },
+ "curl-httpie": {
+  "cat": "Developer",
+  "name": "cURL → HTTPie Converter",
+  "file": "developer/curl-httpie.js"
+ },
+ "ecdsa-gen": {
+  "cat": "Security",
+  "name": "ECDSA Key Pair Generator (P-256)",
+  "file": "security/ecdsa-gen.js"
+ },
+ "ssh-inspector": {
+  "cat": "Security",
+  "name": "SSH Public Key Inspector",
+  "file": "security/ssh-inspector.js"
+ },
+ "regex-library": {
+  "cat": "Developer",
+  "name": "Regex Library — Common Patterns",
+  "file": "developer/regex-library.js"
+ },
+ "csv-pivot": {
+  "cat": "Data & Formats",
+  "name": "CSV Pivot Table Generator",
+  "file": "data-and-formats/csv-pivot.js"
+ },
+ "json-schema-validate": {
+  "cat": "Data & Formats",
+  "name": "JSON Schema Validator (basic)",
+  "file": "data-and-formats/json-schema-validate.js"
+ },
+ "csv-chart-config": {
+  "cat": "Data & Formats",
+  "name": "CSV → Chart.js Config Generator",
+  "file": "data-and-formats/csv-chart-config.js"
+ },
+ "batch-slug": {
+  "cat": "Text",
+  "name": "Batch Slug Generator",
+  "file": "text/batch-slug.js"
+ },
+ "text-truncator": {
+  "cat": "Text",
+  "name": "Text Truncator & Preview Maker",
+  "file": "text/text-truncator.js"
+ },
+ "md-table-template": {
+  "cat": "Text",
+  "name": "Markdown Table Template Generator",
+  "file": "text/md-table-template.js"
+ },
+ "color-full": {
+  "cat": "Design",
+  "name": "Colour Converter — Full (CMYK · OKLCH · HSL)",
+  "file": "design/color-full.js"
+ },
+ "colorblind-sim": {
+  "cat": "Design",
+  "name": "Colour Blindness Simulator (HEX)",
+  "file": "design/colorblind-sim.js"
+ },
+ "font-stack": {
+  "cat": "Design",
+  "name": "CSS Font Stack Generator",
+  "file": "design/font-stack.js"
+ },
+ "clip-path-gen": {
+  "cat": "Design",
+  "name": "CSS Clip-Path Generator",
+  "file": "design/clip-path-gen.js"
+ },
+ "mortgage-calc": {
+  "cat": "Business & Finance",
+  "name": "Mortgage Calculator (with down payment)",
+  "file": "business-and-finance/mortgage-calc.js"
+ },
+ "scientific-calc": {
+  "cat": "Utilities",
+  "name": "Scientific Calculator (expression)",
+  "file": "utilities/scientific-calc.js"
+ },
+ "proforma-invoice": {
+  "cat": "Business & Finance",
+  "name": "Proforma Invoice Generator",
+  "file": "business-and-finance/proforma-invoice.js"
+ },
+ "purchase-order": {
+  "cat": "Business & Finance",
+  "name": "Purchase Order Generator",
+  "file": "business-and-finance/purchase-order.js"
+ },
+ "batch-renamer": {
+  "cat": "Files",
+  "name": "Batch File Renamer — Rename Plan",
+  "file": "files/batch-renamer.js"
+ },
+ "srt-generator": {
+  "cat": "Media",
+  "name": "SRT Subtitle Generator (from timed lines)",
+  "file": "media/srt-generator.js"
+ },
+ "audio-tempo": {
+  "cat": "Media",
+  "name": "Pitch & Tempo Calculator",
+  "file": "media/audio-tempo.js"
+ },
+ "favicon-svg": {
+  "cat": "Design",
+  "name": "Favicon SVG Generator",
+  "file": "design/favicon-svg.js"
+ },
+ "social-size-check": {
+  "cat": "Social & Marketing",
+  "name": "Social Image Size Checker",
+  "file": "social-and-marketing/social-size-check.js"
+ },
+ "latex-escape": {
+  "cat": "Text",
+  "name": "LaTeX Escaper & Symbol Lookup",
+  "file": "text/latex-escape.js"
+ },
+ "dtmf-chart": {
+  "cat": "Media",
+  "name": "DTMF Tone Chart",
+  "file": "media/dtmf-chart.js"
+ },
+ "resume-keyword-check": {
+  "cat": "Business & Finance",
+  "name": "Résumé Keyword Checker (JD match)",
+  "file": "business-and-finance/resume-keyword-check.js"
+ },
+ "photo-editor": {
+  "cat": "Images",
+  "name": "Photo Editor",
+  "file": "images/photo-editor.js"
+ },
+ "screenshot-studio": {
+  "cat": "Images",
+  "name": "Screenshot Studio (Advanced)",
+  "file": "images/screenshot-studio.js"
+ },
+ "social-image-maker": {
+  "cat": "Social & Marketing",
+  "name": "Social Image Maker (Canvas Studio)",
+  "file": "social-and-marketing/social-image-maker.js"
+ },
+ "device-mockup-studio": {
+  "cat": "Design",
+  "name": "Device Mockup Studio (Multi-Device)",
+  "file": "design/device-mockup-studio.js"
+ },
+ "image-redaction-studio": {
+  "cat": "Images",
+  "name": "Image Redaction Studio",
+  "file": "images/image-redaction-studio.js"
+ },
+ "batch-image": {
+  "cat": "Images",
+  "name": "Batch Image Processor (Multi-File ZIP)",
+  "file": "images/batch-image.js"
+ },
+ "csv-studio": {
+  "cat": "Data & Formats",
+  "name": "CSV Studio (Spreadsheet Workspace)",
+  "file": "data-and-formats/csv-studio.js"
+ },
+ "json-studio": {
+  "cat": "Data & Formats",
+  "name": "JSON Studio (Full Workspace)",
+  "file": "data-and-formats/json-studio.js"
+ },
+ "latex-editor": {
+  "cat": "Text",
+  "name": "LaTeX Editor (Live Preview)",
+  "file": "text/latex-editor.js"
+ },
+ "resume-builder": {
+  "cat": "Business & Finance",
+  "name": "Résumé Builder (Layout Studio)",
+  "file": "business-and-finance/resume-builder.js"
+ },
+ "pdf-editor": {
+  "cat": "PDF",
+  "name": "PDF Editor (Page-Level Suite)",
+  "file": "pdf/pdf-editor.js"
+ },
+ "pdf-studio": {
+  "cat": "PDF",
+  "name": "PDF Studio (Combined Workspace)",
+  "file": "pdf/pdf-studio.js"
+ },
+ "pdf-annotator": {
+  "cat": "PDF",
+  "name": "PDF Annotator (Highlight / Note / Box)",
+  "file": "pdf/pdf-annotator.js"
+ },
+ "pdf-secure-redact": {
+  "cat": "PDF",
+  "name": "Secure PDF Redaction (Rasterise Rebuild)",
+  "file": "pdf/pdf-secure-redact.js"
+ },
+ "pdf-pptx": {
+  "cat": "PDF",
+  "name": "PDF to PPTX (Text Slides)",
+  "file": "pdf/pdf-pptx.js"
+ },
+ "video-gif": {
+  "cat": "Media",
+  "name": "Video to GIF",
+  "file": "media/video-gif.js"
+ },
+ "gif-editor": {
+  "cat": "Media",
+  "name": "GIF Editor (Resize / Speed / Split)",
+  "file": "media/gif-editor.js"
+ },
+ "video-compress": {
+  "cat": "Media",
+  "name": "Video Compressor",
+  "file": "media/video-compress.js"
+ },
+ "video-convert": {
+  "cat": "Media",
+  "name": "Video Converter (WebM / MP4)",
+  "file": "media/video-convert.js"
+ },
+ "video-trim": {
+  "cat": "Media",
+  "name": "Video Trimmer",
+  "file": "media/video-trim.js"
+ },
+ "audio-pitch": {
+  "cat": "Media",
+  "name": "Audio Pitch Changer",
+  "file": "media/audio-pitch.js"
+ },
+ "audio-normalize": {
+  "cat": "Media",
+  "name": "Audio Normaliser",
+  "file": "media/audio-normalize.js"
+ },
+ "spectrogram": {
+  "cat": "Media",
+  "name": "Spectrogram Viewer",
+  "file": "media/spectrogram.js"
+ },
+ "ai-colorize": {
+  "cat": "AI Tools",
+  "name": "AI Colourize Photo (On-Device, Partial)",
+  "file": "ai-tools/ai-colorize.js"
+ },
+ "basic-auth": {
+  "cat": "Developer",
+  "name": "Basic Auth Header Generator",
+  "file": "developer/basic-auth.js"
+ },
+ "json-to-env": {
+  "cat": "Developer",
+  "name": "JSON → .env Converter",
+  "file": "developer/json-to-env.js"
+ },
+ "column-extract": {
+  "cat": "Text",
+  "name": "Column Extractor (Text to Columns)",
+  "file": "text/column-extract.js"
+ },
+ "color-picker": {
+  "cat": "Design",
+  "name": "Color Picker",
+  "file": "design/color-picker.js"
+ },
+ "python-format": {
+  "cat": "Developer",
+  "name": "Python Formatter & Linter (Ruff)",
+  "file": "developer/python-format.js"
+ },
+ "go-format": {
+  "cat": "Developer",
+  "name": "Go Formatter (gofmt)",
+  "file": "developer/go-format.js"
+ },
+ "bash-format": {
+  "cat": "Developer",
+  "name": "Bash & Shell Formatter (shfmt)",
+  "file": "developer/bash-format.js"
+ },
+ "sql-format-lib": {
+  "cat": "SQL & Databases",
+  "name": "SQL Formatter — sql-formatter Library (16 Dialects)",
+  "file": "sql-and-databases/sql-format-lib.js"
+ },
+ "php-format": {
+  "cat": "Developer",
+  "name": "PHP Formatter (Prettier)",
+  "file": "developer/php-format.js"
+ },
+ "java-format": {
+  "cat": "Developer",
+  "name": "Java Formatter (clang-format)",
+  "file": "developer/java-format.js"
+ },
+ "csharp-format": {
+  "cat": "Developer",
+  "name": "C# Formatter (clang-format)",
+  "file": "developer/csharp-format.js"
+ },
+ "cpp-format": {
+  "cat": "Developer",
+  "name": "C / C++ Formatter (clang-format)",
+  "file": "developer/cpp-format.js"
+ },
+ "rust-format": {
+  "cat": "Developer",
+  "name": "Rust Formatter (rustfmt)",
+  "file": "developer/rust-format.js"
+ },
+ "kotlin-format": {
+  "cat": "Developer",
+  "name": "Kotlin Formatter (ktfmt)",
+  "file": "developer/kotlin-format.js"
+ },
+ "swift-format": {
+  "cat": "Developer",
+  "name": "Swift Formatter (swift-format)",
+  "file": "developer/swift-format.js"
+ },
+ "data-vault-gen": {
+  "cat": "Data Engineering",
+  "name": "Data Vault 2.0 Generator (Hubs, Links, Satellites)",
+  "file": "data-engineering/data-vault-gen.js"
+ },
+ "debezium-gen": {
+  "cat": "Data Engineering",
+  "name": "CDC / Debezium Connector Generator",
+  "file": "data-engineering/debezium-gen.js"
+ },
+ "streaming-gen": {
+  "cat": "Data Engineering",
+  "name": "Streaming Skeleton Generator (Flink SQL · Spark Structured Streaming)",
+  "file": "data-engineering/streaming-gen.js"
+ },
+ "airflow-validator": {
+  "cat": "Data Engineering",
+  "name": "Airflow DAG Validator (Static)",
+  "file": "data-engineering/airflow-validator.js"
+ },
+ "sql-explainer": {
+  "cat": "SQL & Databases",
+  "name": "SQL Explainer & Anti-Pattern Check",
+  "file": "sql-and-databases/sql-explainer.js"
+ },
+ "access-log-parser": {
+  "cat": "Developer",
+  "name": "Access Log Parser (Apache / Nginx)",
+  "file": "developer/access-log-parser.js"
+ },
+ "json-log-filter": {
+  "cat": "Developer",
+  "name": "JSON Log Filter (JSONL)",
+  "file": "developer/json-log-filter.js"
+ },
+ "parity-runner": {
+  "cat": "Data & Formats",
+  "name": "Parity / Reconciliation Runner",
+  "file": "data-and-formats/parity-runner.js"
+ },
+ "seeded-test-data": {
+  "cat": "Data Engineering",
+  "name": "Seeded Test-Data Generator (from CREATE TABLE)",
+  "file": "data-engineering/seeded-test-data.js"
+ },
+ "er-diagrammer": {
+  "cat": "Data Engineering",
+  "name": "ER Diagrammer & Data Dictionary",
+  "file": "data-engineering/er-diagrammer.js"
+ },
+ "sql-lineage": {
+  "cat": "Data Engineering",
+  "name": "Lineage Diagrammer (SQL & dbt)",
+  "file": "data-engineering/sql-lineage.js"
+ },
+ "parquet-viewer": {
+  "cat": "Data & Formats",
+  "name": "Parquet / Avro / Feather Viewer & Profiler",
+  "file": "data-and-formats/parquet-viewer.js"
+ },
+ "sql-playground": {
+  "cat": "SQL & Databases",
+  "name": "SQL Playground on Your Files",
+  "file": "sql-and-databases/sql-playground.js"
+ },
+ "python-playground": {
+  "cat": "Developer",
+  "name": "Python Playground (Pyodide)",
+  "file": "developer/python-playground.js"
+ },
+ "js-playground-packages": {
+  "cat": "Developer",
+  "name": "JavaScript Playground — Package Imports (esm.sh)",
+  "file": "developer/js-playground-packages.js"
+ },
+ "file-cost-analysis": {
+  "cat": "Data Engineering",
+  "name": "Warehouse Cost Analysis (from ACCOUNT_USAGE Export)",
+  "file": "data-engineering/file-cost-analysis.js"
+ },
+ "dbt-manifest-lineage": {
+  "cat": "Data Engineering",
+  "name": "dbt Manifest Lineage (from manifest.json)",
+  "file": "data-engineering/dbt-manifest-lineage.js"
+ },
+ "explain-visualizer": {
+  "cat": "SQL & Databases",
+  "name": "EXPLAIN Plan Visualizer (from EXPLAIN JSON)",
+  "file": "sql-and-databases/explain-visualizer.js"
+ },
+ "latex-busytex": {
+  "cat": "Text",
+  "name": "LaTeX Compiler (BusyTeX — Real TeX Live, ~130 MB)",
+  "file": "text/latex-busytex.js"
+ },
+ "transfer-time": {
+  "cat": "Data Engineering",
+  "name": "Data Transfer Time Calculator",
+  "file": "data-engineering/transfer-time.js"
+ },
+ "agent-personas": {
+  "cat": "Agent Skills",
+  "name": "Agent Personas — Review Lenses",
+  "file": "agent-skills/agent-personas.js"
+ },
+ "agent-skills-lifecycle": {
+  "cat": "Agent Skills",
+  "name": "Agent Skill Lifecycle — /spec to /ship",
+  "file": "agent-skills/agent-skills-lifecycle.js"
+ },
+ "agent-skills-starter-packs": {
+  "cat": "Agent Skills",
+  "name": "Agent Skill Starter Packs",
+  "file": "agent-skills/agent-skills-starter-packs.js"
+ },
+ "agent-skills-mcp-templates": {
+  "cat": "Agent Skills",
+  "name": "MCP Config Templates (Agent Skills Pack)",
+  "file": "agent-skills/agent-skills-mcp-templates.js"
+ },
+ "agent-skills-templates": {
+  "cat": "Agent Skills",
+  "name": "Agent Skill Templates — Contracts & Plans",
+  "file": "agent-skills/agent-skills-templates.js"
+ },
+ "agent-skills-explorer": {
+  "cat": "Agent Skills",
+  "name": "Agent Skills Explorer & Bundle Builder",
+  "file": "agent-skills/agent-skills-explorer.js"
+ },
+ "med-cm-lookup": {
+  "cat": "Medical Coding",
+  "name": "ICD-10-CM Lookup (FY2027)",
+  "file": "medical-coding/med-cm-lookup.js"
+ },
+ "med-validator": {
+  "cat": "Medical Coding",
+  "name": "Code Validator (ICD-10-CM)",
+  "file": "medical-coding/med-validator.js"
+ },
+ "med-pcs-builder": {
+  "cat": "Medical Coding",
+  "name": "ICD-10-PCS Builder (FY2027)",
+  "file": "medical-coding/med-pcs-builder.js"
+ },
+ "med-hcpcs-lookup": {
+  "cat": "Medical Coding",
+  "name": "HCPCS Level II Lookup (Jan 2027)",
+  "file": "medical-coding/med-hcpcs-lookup.js"
+ },
+ "med-modifier-guide": {
+  "cat": "Medical Coding",
+  "name": "Modifier Guide",
+  "file": "medical-coding/med-modifier-guide.js"
+ },
+ "med-em-calc": {
+  "cat": "Medical Coding",
+  "name": "E/M + MDM Calculator",
+  "file": "medical-coding/med-em-calc.js"
+ },
+ "med-checklists": {
+  "cat": "Medical Coding",
+  "name": "Documentation Checklists",
+  "file": "medical-coding/med-checklists.js"
+ },
+ "med-cpt": {
+  "cat": "Medical Coding",
+  "name": "CPT — Link-out & Your Licensed File",
+  "file": "medical-coding/med-cpt.js"
+ },
+ "pptx-text": {
+  "cat": "Files",
+  "name": "PowerPoint (PPTX) → Text",
+  "file": "files/pptx-text.js"
+ },
+ "scan-pdf": {
+  "cat": "PDF",
+  "name": "Scan to PDF",
+  "file": "pdf/scan-pdf.js"
+ },
+ "med-code-compare": {
+  "cat": "Medical Coding",
+  "name": "Code Compare (ICD-10-CM)",
+  "file": "medical-coding/med-code-compare.js"
+ },
+ "med-denial-decoder": {
+  "cat": "Medical Coding",
+  "name": "Denial Decoder (CARC / RARC)",
+  "file": "medical-coding/med-denial-decoder.js"
+ },
+ "med-pos-lookup": {
+  "cat": "Medical Coding",
+  "name": "Place of Service (POS) Lookup",
+  "file": "medical-coding/med-pos-lookup.js"
+ },
+ "med-7th-char": {
+  "cat": "Medical Coding",
+  "name": "7th Character Explainer",
+  "file": "medical-coding/med-7th-char.js"
+ },
+ "med-drug-units": {
+  "cat": "Medical Coding",
+  "name": "HCPCS Drug Units Calculator",
+  "file": "medical-coding/med-drug-units.js"
+ },
+ "iban-check": {
+  "cat": "Business & Finance",
+  "name": "IBAN Validator",
+  "file": "business-and-finance/iban-check.js"
+ },
+ "luhn-check": {
+  "cat": "Developer",
+  "name": "Card Number Checker (Luhn)",
+  "file": "developer/luhn-check.js"
+ },
+ "csv-xml": {
+  "cat": "Data & Formats",
+  "name": "CSV → XML",
+  "file": "data-and-formats/csv-xml.js"
+ },
+ "md-csv": {
+  "cat": "Data & Formats",
+  "name": "Markdown Table → CSV",
+  "file": "data-and-formats/md-csv.js"
+ },
+ "json-rust": {
+  "cat": "Developer",
+  "name": "JSON → Rust Structs",
+  "file": "developer/json-rust.js"
+ },
+ "braille": {
+  "cat": "Text",
+  "name": "Braille Translator",
+  "file": "text/braille.js"
+ },
+ "heat-index": {
+  "cat": "Utilities",
+  "name": "Heat Index Calculator",
+  "file": "utilities/heat-index.js"
+ },
+ "wind-chill": {
+  "cat": "Utilities",
+  "name": "Wind Chill Calculator",
+  "file": "utilities/wind-chill.js"
+ },
+ "dew-point": {
+  "cat": "Utilities",
+  "name": "Dew Point Calculator",
+  "file": "utilities/dew-point.js"
+ },
+ "ppi-calc": {
+  "cat": "Design",
+  "name": "Screen PPI Calculator",
+  "file": "design/ppi-calc.js"
+ },
+ "paint-calc": {
+  "cat": "Utilities",
+  "name": "Paint Calculator",
+  "file": "utilities/paint-calc.js"
+ },
+ "ics-gen": {
+  "cat": "Utilities",
+  "name": "Calendar Event (.ics) Generator",
+  "file": "utilities/ics-gen.js"
+ },
+ "vcard-gen": {
+  "cat": "Utilities",
+  "name": "vCard Contact Generator",
+  "file": "utilities/vcard-gen.js"
+ },
+ "docker-run-compose": {
+  "cat": "Developer",
+  "name": "Docker Run → Compose Converter",
+  "file": "developer/docker-run-compose.js"
+ },
+ "og-preview": {
+  "cat": "Social & Marketing",
+  "name": "Open Graph Preview Checker",
+  "file": "social-and-marketing/og-preview.js"
+ },
+ "gpa-calc": {
+  "cat": "Utilities",
+  "name": "GPA Calculator",
+  "file": "utilities/gpa-calc.js"
+ },
+ "matrix-calc": {
+  "cat": "Utilities",
+  "name": "Matrix Calculator",
+  "file": "utilities/matrix-calc.js"
+ },
+ "ohms-law": {
+  "cat": "Utilities",
+  "name": "Ohm's Law & Power Calculator",
+  "file": "utilities/ohms-law.js"
+ },
+ "resistor-code": {
+  "cat": "Utilities",
+  "name": "Resistor Colour Code Calculator",
+  "file": "utilities/resistor-code.js"
+ },
+ "api-tester": {
+  "cat": "Developer",
+  "name": "API Tester",
+  "file": "developer/api-tester.js"
+ },
+ "bionic-reading": {
+  "cat": "Text",
+  "name": "Bionic Reading Converter",
+  "file": "text/bionic-reading.js"
+ },
+ "team-generator": {
+  "cat": "Utilities",
+  "name": "Random Team Generator",
+  "file": "utilities/team-generator.js"
+ },
+ "whatsapp-link": {
+  "cat": "Social & Marketing",
+  "name": "WhatsApp Click-to-Chat Link Builder",
+  "file": "social-and-marketing/whatsapp-link.js"
+ },
+ "pdf-sig-check": {
+  "cat": "PDF",
+  "name": "PDF Signature Checker",
+  "file": "pdf/pdf-sig-check.js"
+ },
+ "barcode-scanner": {
+  "cat": "Utilities",
+  "name": "Barcode & QR Scanner",
+  "file": "utilities/barcode-scanner.js"
+ },
+ "passport-photo": {
+  "cat": "Images",
+  "name": "Passport Photo Maker",
+  "file": "images/passport-photo.js"
+ },
+ "svg-png": {
+  "cat": "Images",
+  "name": "SVG → PNG Converter",
+  "file": "images/svg-png.js"
+ },
+ "whiteboard": {
+  "cat": "Design",
+  "name": "Whiteboard",
+  "file": "design/whiteboard.js"
+ },
+ "bip39": {
+  "cat": "Security",
+  "name": "BIP39 Mnemonic Generator & Validator",
+  "file": "security/bip39.js"
+ },
+ "pdf-split-bookmark": {
+  "cat": "PDF",
+  "name": "Split PDF by Bookmarks",
+  "file": "pdf/pdf-split-bookmark.js"
+ },
+ "pdfa-check": {
+  "cat": "PDF",
+  "name": "PDF/A Readiness Checker (Basic)",
+  "file": "pdf/pdfa-check.js"
+ },
+ "med-global-days": {
+  "cat": "Medical Coding",
+  "name": "Global Period & Multiple-Procedure Calculator",
+  "file": "medical-coding/med-global-days.js"
+ },
+ "med-productivity": {
+  "cat": "Medical Coding",
+  "name": "Coder Productivity Tracker",
+  "file": "medical-coding/med-productivity.js"
+ },
+ "final-grade": {
+  "cat": "Utilities",
+  "name": "Final Grade Calculator",
+  "file": "utilities/final-grade.js"
+ },
+ "voltage-drop": {
+  "cat": "Utilities",
+  "name": "Voltage Drop Calculator",
+  "file": "utilities/voltage-drop.js"
+ },
+ "awg-converter": {
+  "cat": "Utilities",
+  "name": "AWG Wire Gauge Converter",
+  "file": "utilities/awg-converter.js"
+ },
+ "sql-insert-convert": {
+  "cat": "Data & Formats",
+  "name": "SQL INSERT → JSON / CSV",
+  "file": "data-and-formats/sql-insert-convert.js"
+ },
+ "jsonl-convert": {
+  "cat": "Data & Formats",
+  "name": "JSON Lines ⇄ JSON Array",
+  "file": "data-and-formats/jsonl-convert.js"
+ },
+ "toml-json": {
+  "cat": "Data & Formats",
+  "name": "TOML → JSON (Basic)",
+  "file": "data-and-formats/toml-json.js"
+ },
+ "env-json": {
+  "cat": "Developer",
+  "name": ".env → JSON",
+  "file": "developer/env-json.js"
+ },
+ "cover-letter": {
+  "cat": "Business & Finance",
+  "name": "Cover Letter Generator",
+  "file": "business-and-finance/cover-letter.js"
+ },
+ "privacy-policy-gen": {
+  "cat": "Business & Finance",
+  "name": "Privacy Policy Generator",
+  "file": "business-and-finance/privacy-policy-gen.js"
+ },
+ "terms-gen": {
+  "cat": "Business & Finance",
+  "name": "Terms of Service Generator",
+  "file": "business-and-finance/terms-gen.js"
+ },
+ "nda-gen": {
+  "cat": "Business & Finance",
+  "name": "NDA Template Generator",
+  "file": "business-and-finance/nda-gen.js"
+ },
+ "retirement-plan": {
+  "cat": "Business & Finance",
+  "name": "Retirement Planner",
+  "file": "business-and-finance/retirement-plan.js"
+ },
+ "dca-calc": {
+  "cat": "Business & Finance",
+  "name": "DCA Calculator (Dollar-Cost Averaging)",
+  "file": "business-and-finance/dca-calc.js"
+ },
+ "loan-payoff": {
+  "cat": "Business & Finance",
+  "name": "Loan Payoff with Extra Payments",
+  "file": "business-and-finance/loan-payoff.js"
+ },
+ "amps-kw": {
+  "cat": "Utilities",
+  "name": "Amps ⇄ kW Calculator",
+  "file": "utilities/amps-kw.js"
+ },
+ "projectile": {
+  "cat": "Utilities",
+  "name": "Projectile Motion Calculator",
+  "file": "utilities/projectile.js"
+ },
+ "ph-calc": {
+  "cat": "Utilities",
+  "name": "pH Calculator",
+  "file": "utilities/ph-calc.js"
+ },
+ "molar-mass": {
+  "cat": "Utilities",
+  "name": "Molar Mass Calculator",
+  "file": "utilities/molar-mass.js"
+ },
+ "cubic-bezier": {
+  "cat": "Design",
+  "name": "CSS Cubic-Bézier Generator",
+  "file": "design/cubic-bezier.js"
+ },
+ "css-triangle": {
+  "cat": "Design",
+  "name": "CSS Triangle Generator",
+  "file": "design/css-triangle.js"
+ },
+ "svg-pattern": {
+  "cat": "Design",
+  "name": "SVG Pattern Generator",
+  "file": "design/svg-pattern.js"
+ },
+ "flashcard-maker": {
+  "cat": "Utilities",
+  "name": "Flashcard & Anki Card Maker",
+  "file": "utilities/flashcard-maker.js"
+ },
+ "meeting-planner": {
+  "cat": "Utilities",
+  "name": "Meeting Planner (from a UTC time)",
+  "file": "utilities/meeting-planner.js"
+ },
+ "bingo-card": {
+  "cat": "Utilities",
+  "name": "Bingo Card Generator",
+  "file": "utilities/bingo-card.js"
+ },
+ "dead-pixel": {
+  "cat": "Utilities",
+  "name": "Dead Pixel Test",
+  "file": "utilities/dead-pixel.js"
+ },
+ "base64-image": {
+  "cat": "Images",
+  "name": "Base64 → Image",
+  "file": "images/base64-image.js"
+ },
+ "image-watermark": {
+  "cat": "Images",
+  "name": "Image Watermark",
+  "file": "images/image-watermark.js"
+ },
+ "favicon-set": {
+  "cat": "Images",
+  "name": "Favicon Set Generator",
+  "file": "images/favicon-set.js"
+ },
+ "pdf-json": {
+  "cat": "PDF",
+  "name": "PDF → JSON",
+  "file": "pdf/pdf-json.js"
+ },
+ "pdf-split-size": {
+  "cat": "PDF",
+  "name": "Split PDF by File Size",
+  "file": "pdf/pdf-split-size.js"
+ },
+ "ocr-search-pdf": {
+  "cat": "Media",
+  "name": "OCR → Searchable PDF",
+  "file": "media/ocr-search-pdf.js"
+ },
+ "pdf-form-creator": {
+  "cat": "PDF",
+  "name": "Fillable PDF Form Creator",
+  "file": "pdf/pdf-form-creator.js"
+ },
+ "file-splitter": {
+  "cat": "Files",
+  "name": "File Splitter (ZIP of Parts)",
+  "file": "files/file-splitter.js"
+ },
+ "file-joiner": {
+  "cat": "Files",
+  "name": "File Joiner",
+  "file": "files/file-joiner.js"
+ },
+ "pdf-sanitize": {
+  "cat": "PDF",
+  "name": "Sanitize PDF",
+  "file": "pdf/pdf-sanitize.js"
+ },
+ "pdf-remove-annotations": {
+  "cat": "PDF",
+  "name": "Remove PDF Annotations",
+  "file": "pdf/pdf-remove-annotations.js"
+ },
+ "pdf-insert-pages": {
+  "cat": "PDF",
+  "name": "Insert Pages into PDF",
+  "file": "pdf/pdf-insert-pages.js"
+ },
+ "pdf-add-image": {
+  "cat": "PDF",
+  "name": "Add Image to PDF",
+  "file": "pdf/pdf-add-image.js"
+ },
+ "pdf-grayscale": {
+  "cat": "PDF",
+  "name": "Convert PDF to Grayscale",
+  "file": "pdf/pdf-grayscale.js"
+ },
+ "pdf-remove-blank": {
+  "cat": "PDF",
+  "name": "Remove Blank Pages from PDF",
+  "file": "pdf/pdf-remove-blank.js"
+ },
+ "pdf-to-xml": {
+  "cat": "PDF",
+  "name": "PDF to XML",
+  "file": "pdf/pdf-to-xml.js"
+ },
+ "xml-diff": {
+  "cat": "Data & Formats",
+  "name": "XML Diff",
+  "file": "data-and-formats/xml-diff.js"
+ },
+ "xml-minify": {
+  "cat": "Data & Formats",
+  "name": "XML Minifier",
+  "file": "data-and-formats/xml-minify.js"
+ },
+ "yaml-format": {
+  "cat": "Data & Formats",
+  "name": "YAML Formatter & Validator",
+  "file": "data-and-formats/yaml-format.js"
+ },
+ "opml-viewer": {
+  "cat": "Data & Formats",
+  "name": "OPML Viewer",
+  "file": "data-and-formats/opml-viewer.js"
+ },
+ "html-minify": {
+  "cat": "Developer",
+  "name": "HTML Minifier",
+  "file": "developer/html-minify.js"
+ },
+ "graphql-format": {
+  "cat": "Developer",
+  "name": "GraphQL Formatter",
+  "file": "developer/graphql-format.js"
+ },
+ "string-escape-multi": {
+  "cat": "Developer",
+  "name": "String Escape / Unescape — JS · Java · C# · SQL · CSV · XML",
+  "file": "developer/string-escape-multi.js"
+ },
+ "css-unit-convert": {
+  "cat": "Developer",
+  "name": "CSS Unit Converter (px · rem · em · % · pt · in · cm · mm)",
+  "file": "developer/css-unit-convert.js"
+ },
+ "code-format-multi": {
+  "cat": "Developer",
+  "name": "Code Formatter — Java · C · C++ · C# · PHP · TypeScript",
+  "file": "developer/code-format-multi.js"
+ },
+ "scss-format": {
+  "cat": "Developer",
+  "name": "SCSS / LESS Formatter",
+  "file": "developer/scss-format.js"
+ },
+ "python-format-basic": {
+  "cat": "Developer",
+  "name": "Python Formatter (Basic — Whitespace Only)",
+  "file": "developer/python-format-basic.js"
+ },
+ "sha3-hash": {
+  "cat": "Developer",
+  "name": "SHA-3 & SHAKE Hash Generator",
+  "file": "developer/sha3-hash.js"
+ },
+ "legacy-hash": {
+  "cat": "Developer",
+  "name": "Legacy Hashes — MD5 · MD4 · NTLM · CRC-16",
+  "file": "developer/legacy-hash.js"
+ },
+ "wordpress-hash": {
+  "cat": "Security",
+  "name": "WordPress Password Hash (phpass)",
+  "file": "security/wordpress-hash.js"
+ },
+ "gzip-tool": {
+  "cat": "Developer",
+  "name": "Gzip / Zlib — Compress & Decompress",
+  "file": "developer/gzip-tool.js"
+ },
+ "punycode-conv": {
+  "cat": "Developer",
+  "name": "Punycode Converter",
+  "file": "developer/punycode-conv.js"
+ },
+ "js-beautify": {
+  "cat": "Developer",
+  "name": "JavaScript Beautifier",
+  "file": "developer/js-beautify.js"
+ },
+ "js-validate": {
+  "cat": "Developer",
+  "name": "JavaScript Validator",
+  "file": "developer/js-validate.js"
+ },
+ "js-obfuscate": {
+  "cat": "Developer",
+  "name": "JavaScript Obfuscator (Basic)",
+  "file": "developer/js-obfuscate.js"
+ },
+ "css-validate": {
+  "cat": "Developer",
+  "name": "CSS Validator",
+  "file": "developer/css-validate.js"
+ },
+ "less-compiler": {
+  "cat": "Developer",
+  "name": "LESS → CSS Compiler",
+  "file": "developer/less-compiler.js"
+ },
+ "cheat-sheets": {
+  "cat": "Developer",
+  "name": "Cheat Sheets — Vim · CSS · JavaScript · JSON · YAML",
+  "file": "developer/cheat-sheets.js"
+ },
+ "html-gen": {
+  "cat": "Developer",
+  "name": "HTML Element & Form Generator",
+  "file": "developer/html-gen.js"
+ },
+ "html-table-data": {
+  "cat": "Developer",
+  "name": "HTML Table → Data (CSV · JSON · TSV · Markdown)",
+  "file": "developer/html-table-data.js"
+ },
+ "html-pug-jsx": {
+  "cat": "Developer",
+  "name": "HTML → Pug / JSX Converter",
+  "file": "developer/html-pug-jsx.js"
+ },
+ "bbcode-convert": {
+  "cat": "Developer",
+  "name": "BBCode ⇄ HTML Converter",
+  "file": "developer/bbcode-convert.js"
+ },
+ "text-to-html": {
+  "cat": "Developer",
+  "name": "Text → HTML",
+  "file": "developer/text-to-html.js"
+ },
+ "html-symbols": {
+  "cat": "Developer",
+  "name": "HTML Symbols & Entities Chart",
+  "file": "developer/html-symbols.js"
+ },
+ "md-formatter": {
+  "cat": "Developer",
+  "name": "Markdown Formatter",
+  "file": "developer/md-formatter.js"
+ },
+ "lua-minifier": {
+  "cat": "Developer",
+  "name": "Lua Minifier",
+  "file": "developer/lua-minifier.js"
+ },
+ "bitwise-calc": {
+  "cat": "Developer",
+  "name": "Bitwise Calculator",
+  "file": "developer/bitwise-calc.js"
+ },
+ "reverse-hex": {
+  "cat": "Developer",
+  "name": "Reverse Hex (Endian Swap)",
+  "file": "developer/reverse-hex.js"
+ },
+ "utf8-converter": {
+  "cat": "Developer",
+  "name": "UTF-8 Converter & Decoder",
+  "file": "developer/utf8-converter.js"
+ },
+ "ungoogle-link": {
+  "cat": "Developer",
+  "name": "Un-Google a Link",
+  "file": "developer/ungoogle-link.js"
+ },
+ "regex-random": {
+  "cat": "Developer",
+  "name": "Random Data from a Regex",
+  "file": "developer/regex-random.js"
+ },
+ "code-highlight": {
+  "cat": "Developer",
+  "name": "Syntax Highlighter — Code to HTML",
+  "file": "developer/code-highlight.js"
+ },
+ "base64-to-file": {
+  "cat": "Developer",
+  "name": "Base64 → File",
+  "file": "developer/base64-to-file.js"
+ },
+ "dns-lookup": {
+  "cat": "Developer",
+  "name": "DNS Lookup (over HTTPS)",
+  "file": "developer/dns-lookup.js"
+ },
+ "dns-deferred": {
+  "cat": "Developer",
+  "name": "DNS & IP Lookup Tools",
+  "file": "developer/dns-deferred.js"
+ },
+ "responsive-deferred": {
+  "cat": "Developer",
+  "name": "Responsive Website Tester",
+  "file": "developer/responsive-deferred.js"
+ },
+ "json5-tool": {
+  "cat": "Data & Formats",
+  "name": "JSON5 Validator & Converter",
+  "file": "data-and-formats/json5-tool.js"
+ },
+ "json-fixer": {
+  "cat": "Data & Formats",
+  "name": "JSON Fixer",
+  "file": "data-and-formats/json-fixer.js"
+ },
+ "json-cleaner": {
+  "cat": "Data & Formats",
+  "name": "JSON Cleaner",
+  "file": "data-and-formats/json-cleaner.js"
+ },
+ "json-proto": {
+  "cat": "Data & Formats",
+  "name": "JSON → Protobuf Schema",
+  "file": "data-and-formats/json-proto.js"
+ },
+ "json-php": {
+  "cat": "Data & Formats",
+  "name": "JSON → PHP Array",
+  "file": "data-and-formats/json-php.js"
+ },
+ "json-codegen": {
+  "cat": "Data & Formats",
+  "name": "JSON → Code — Java · C# · Dart · Objective-C · JavaScript",
+  "file": "data-and-formats/json-codegen.js"
+ },
+ "xml-codegen": {
+  "cat": "Data & Formats",
+  "name": "XML → Code — 9 Languages",
+  "file": "data-and-formats/xml-codegen.js"
+ },
+ "yaml-codegen": {
+  "cat": "Data & Formats",
+  "name": "YAML → Code — 9 Languages",
+  "file": "data-and-formats/yaml-codegen.js"
+ },
+ "xml-xpath": {
+  "cat": "Data & Formats",
+  "name": "XPath Tester & XML Text Extractor",
+  "file": "data-and-formats/xml-xpath.js"
+ },
+ "xml-xslt": {
+  "cat": "Data & Formats",
+  "name": "XSLT Transformer",
+  "file": "data-and-formats/xml-xslt.js"
+ },
+ "xml-validator": {
+  "cat": "Data & Formats",
+  "name": "XML Validator",
+  "file": "data-and-formats/xml-validator.js"
+ },
+ "yaml-xml": {
+  "cat": "Data & Formats",
+  "name": "YAML → XML",
+  "file": "data-and-formats/yaml-xml.js"
+ },
+ "yaml-csv": {
+  "cat": "Data & Formats",
+  "name": "YAML → CSV",
+  "file": "data-and-formats/yaml-csv.js"
+ },
+ "toml-validator": {
+  "cat": "Data & Formats",
+  "name": "TOML Validator",
+  "file": "data-and-formats/toml-validator.js"
+ },
+ "csv-multiline": {
+  "cat": "Data & Formats",
+  "name": "CSV → Multiline Records",
+  "file": "data-and-formats/csv-multiline.js"
+ },
+ "csv-escape": {
+  "cat": "Data & Formats",
+  "name": "CSV Escape / Unescape",
+  "file": "data-and-formats/csv-escape.js"
+ },
+ "tsv-converter": {
+  "cat": "Data & Formats",
+  "name": "TSV Converter — JSON · XML · HTML · CSV",
+  "file": "data-and-formats/tsv-converter.js"
+ },
+ "random-xml": {
+  "cat": "Data & Formats",
+  "name": "Random XML Generator",
+  "file": "data-and-formats/random-xml.js"
+ },
+ "rtf-text": {
+  "cat": "Data & Formats",
+  "name": "RTF → Plain Text",
+  "file": "data-and-formats/rtf-text.js"
+ },
+ "color-ops": {
+  "cat": "Design",
+  "name": "Colour Tints, Shades, Invert & Desaturate",
+  "file": "design/color-ops.js"
+ },
+ "css-bg-gen": {
+  "cat": "Design",
+  "name": "CSS Background Generator",
+  "file": "design/css-bg-gen.js"
+ },
+ "css-border-gen": {
+  "cat": "Design",
+  "name": "CSS Border & Resize Generator",
+  "file": "design/css-border-gen.js"
+ },
+ "glitch-text": {
+  "cat": "Text",
+  "name": "Glitch / Cursed Text Generator",
+  "file": "text/glitch-text.js"
+ },
+ "text-scrub": {
+  "cat": "Text",
+  "name": "Remove Punctuation & Accents",
+  "file": "text/text-scrub.js"
+ },
+ "lines-filter": {
+  "cat": "Text",
+  "name": "Keep / Remove Lines Containing…",
+  "file": "text/lines-filter.js"
+ },
+ "word-sorter": {
+  "cat": "Text",
+  "name": "Word Sorter",
+  "file": "text/word-sorter.js"
+ },
+ "bytes-text": {
+  "cat": "Text",
+  "name": "Bytes ⇄ Text (Decimal Bytes)",
+  "file": "text/bytes-text.js"
+ },
+ "vertical-text": {
+  "cat": "Text",
+  "name": "Vertical Text Generator",
+  "file": "text/vertical-text.js"
+ },
+ "shuffle-letters": {
+  "cat": "Text",
+  "name": "Shuffle Letters in Each Word",
+  "file": "text/shuffle-letters.js"
+ },
+ "number-sorter": {
+  "cat": "Utilities",
+  "name": "Number Sorter & Range Generator",
+  "file": "utilities/number-sorter.js"
+ },
+ "random-values": {
+  "cat": "Utilities",
+  "name": "Random Value Generator — Hex · IP · Date · Prime & More",
+  "file": "utilities/random-values.js"
+ },
+ "random-generator": {
+  "cat": "Utilities",
+  "name": "Random Generator — Usernames · Business · Teams · Fantasy & More",
+  "file": "utilities/random-generator.js"
+ },
+ "chinese-zodiac": {
+  "cat": "Utilities",
+  "name": "Chinese Zodiac Finder",
+  "file": "utilities/chinese-zodiac.js"
+ },
+ "ielts-clb": {
+  "cat": "Utilities",
+  "name": "IELTS ⇄ CLB Converter",
+  "file": "utilities/ielts-clb.js"
+ },
+ "multi-url-opener": {
+  "cat": "Utilities",
+  "name": "Multiple URL Opener",
+  "file": "utilities/multi-url-opener.js"
+ },
+ "json-to-pdf": {
+  "cat": "PDF",
+  "name": "JSON → PDF",
+  "file": "pdf/json-to-pdf.js"
+ },
+ "youtube-deferred": {
+  "cat": "Social & Marketing",
+  "name": "YouTube Thumbnail Grabber & Looper",
+  "file": "social-and-marketing/youtube-deferred.js"
+ },
+ "pdf-exotic-deferred": {
+  "cat": "PDF",
+  "name": "PSD · XPS · MOBI · DjVu → PDF",
+  "file": "pdf/pdf-exotic-deferred.js"
+ },
+ "pdf-deskew-deferred": {
+  "cat": "PDF",
+  "name": "PDF Deskew & Layer (OCG) Tools",
+  "file": "pdf/pdf-deskew-deferred.js"
+ },
+ "file-base64": {
+  "cat": "Files",
+  "name": "File → Base64 (Any File)",
+  "file": "files/file-base64.js"
+ },
+ "image-ascii": {
+  "cat": "Images",
+  "name": "Image to ASCII Art",
+  "file": "images/image-ascii.js"
+ },
+ "image-blur": {
+  "cat": "Images",
+  "name": "Blur Image",
+  "file": "images/image-blur.js"
+ },
+ "image-pixelate": {
+  "cat": "Images",
+  "name": "Pixelate / Censor Image",
+  "file": "images/image-pixelate.js"
+ },
+ "image-sharpen": {
+  "cat": "Images",
+  "name": "Sharpen Image",
+  "file": "images/image-sharpen.js"
+ },
+ "image-round-corners": {
+  "cat": "Images",
+  "name": "Round Image Corners",
+  "file": "images/image-round-corners.js"
+ },
+ "image-to-bmp": {
+  "cat": "Images",
+  "name": "Image → BMP",
+  "file": "images/image-to-bmp.js"
+ },
+ "image-splitter": {
+  "cat": "Images",
+  "name": "Image Splitter (Grid → ZIP)",
+  "file": "images/image-splitter.js"
+ },
+ "pdf-anyimg": {
+  "cat": "PDF",
+  "name": "Any Image → PDF (WebP · SVG · BMP · GIF)",
+  "file": "pdf/pdf-anyimg.js"
+ },
+ "pdf-cbz": {
+  "cat": "PDF",
+  "name": "CBZ Comic → PDF",
+  "file": "pdf/pdf-cbz.js"
+ },
+ "pdf-eml": {
+  "cat": "PDF",
+  "name": "Email (.eml) → PDF",
+  "file": "pdf/pdf-eml.js"
+ },
+ "pdf-epub": {
+  "cat": "PDF",
+  "name": "EPUB → PDF (Text)",
+  "file": "pdf/pdf-epub.js"
+ },
+ "pdf-rotate-custom": {
+  "cat": "PDF",
+  "name": "Rotate PDF by Custom Degrees",
+  "file": "pdf/pdf-rotate-custom.js"
+ },
+ "pdf-divide": {
+  "cat": "PDF",
+  "name": "Divide PDF Pages",
+  "file": "pdf/pdf-divide.js"
+ },
+ "pdf-combine-single": {
+  "cat": "PDF",
+  "name": "Combine PDF into a Single Page",
+  "file": "pdf/pdf-combine-single.js"
+ },
+ "pdf-altmerge": {
+  "cat": "PDF",
+  "name": "Alternate Merge (Interleave Two PDFs)",
+  "file": "pdf/pdf-altmerge.js"
+ },
+ "pdf-to-zip": {
+  "cat": "PDF",
+  "name": "PDF → ZIP (One PDF per Page)",
+  "file": "pdf/pdf-to-zip.js"
+ },
+ "pdf-posterize": {
+  "cat": "PDF",
+  "name": "Posterize PDF (Poster Tiles)",
+  "file": "pdf/pdf-posterize.js"
+ },
+ "pdf-invert": {
+  "cat": "PDF",
+  "name": "Invert PDF Colours",
+  "file": "pdf/pdf-invert.js"
+ },
+ "pdf-to-bmp": {
+  "cat": "PDF",
+  "name": "PDF → BMP Images",
+  "file": "pdf/pdf-to-bmp.js"
+ },
+ "pdf-tables": {
+  "cat": "PDF",
+  "name": "Extract Tables from PDF (CSV)",
+  "file": "pdf/pdf-tables.js"
+ },
+ "pdf-rasterize": {
+  "cat": "PDF",
+  "name": "Rasterize PDF",
+  "file": "pdf/pdf-rasterize.js"
+ },
+ "pdf-to-docx": {
+  "cat": "PDF",
+  "name": "PDF → DOCX (Real .docx)",
+  "file": "pdf/pdf-to-docx.js"
+ },
+ "pdf-bgcolor": {
+  "cat": "PDF",
+  "name": "PDF Background Colour",
+  "file": "pdf/pdf-bgcolor.js"
+ },
+ "pdf-stamp": {
+  "cat": "PDF",
+  "name": "Add a Stamp to a PDF",
+  "file": "pdf/pdf-stamp.js"
+ },
+ "pdf-toc": {
+  "cat": "PDF",
+  "name": "Add a Table of Contents Page",
+  "file": "pdf/pdf-toc.js"
+ },
+ "pdf-bookmarks": {
+  "cat": "PDF",
+  "name": "PDF Bookmarks — View & Edit",
+  "file": "pdf/pdf-bookmarks.js"
+ },
+ "qs-parse": {
+  "cat": "Developer",
+  "name": "Query String Parser",
+  "file": "developer/qs-parse.js"
+ },
+ "curl-builder": {
+  "cat": "Developer",
+  "name": "cURL Generator",
+  "file": "developer/curl-builder.js"
+ },
+ "http-headers-ref": {
+  "cat": "Developer",
+  "name": "HTTP Headers Reference",
+  "file": "developer/http-headers-ref.js"
+ },
+ "git-ref": {
+  "cat": "Developer",
+  "name": "Git Command Reference",
+  "file": "developer/git-ref.js"
+ },
+ "git-branch-gen": {
+  "cat": "Developer",
+  "name": "Git Branch Name Generator",
+  "file": "developer/git-branch-gen.js"
+ },
+ "regex-split": {
+  "cat": "Developer",
+  "name": "Regex Splitter",
+  "file": "developer/regex-split.js"
+ },
+ "jwt-sign": {
+  "cat": "Developer",
+  "name": "JWT Generator / Signer",
+  "file": "developer/jwt-sign.js"
+ },
+ "secret-key-gen": {
+  "cat": "Developer",
+  "name": "Secret Key Generator",
+  "file": "developer/secret-key-gen.js"
+ },
+ "ascii-table": {
+  "cat": "Developer",
+  "name": "ASCII Table",
+  "file": "developer/ascii-table.js"
+ },
+ "kb-shortcuts": {
+  "cat": "Developer",
+  "name": "Keyboard Shortcuts Reference",
+  "file": "developer/kb-shortcuts.js"
+ },
+ "grid-8px": {
+  "cat": "Developer",
+  "name": "8px Grid Calculator",
+  "file": "developer/grid-8px.js"
+ },
+ "mock-json": {
+  "cat": "Developer",
+  "name": "Mock JSON Generator",
+  "file": "developer/mock-json.js"
+ },
+ "semver-parse": {
+  "cat": "Developer",
+  "name": "SemVer Parser & Comparator",
+  "file": "developer/semver-parse.js"
+ },
+ "unicode-inspector": {
+  "cat": "Developer",
+  "name": "Unicode Character Inspector",
+  "file": "developer/unicode-inspector.js"
+ },
+ "unicode-escape": {
+  "cat": "Developer",
+  "name": "Unicode Escape Converter",
+  "file": "developer/unicode-escape.js"
+ },
+ "graphql-builder": {
+  "cat": "Developer",
+  "name": "GraphQL Query Builder",
+  "file": "developer/graphql-builder.js"
+ },
+ "openapi-viewer": {
+  "cat": "Developer",
+  "name": "OpenAPI / Swagger Viewer",
+  "file": "developer/openapi-viewer.js"
+ },
+ "ssh-keygen": {
+  "cat": "Developer",
+  "name": "SSH Key Generator",
+  "file": "developer/ssh-keygen.js"
+ },
+ "html-to-pdf": {
+  "cat": "Developer",
+  "name": "HTML to PDF",
+  "file": "developer/html-to-pdf.js"
+ },
+ "keyboard-inspector": {
+  "cat": "Developer",
+  "name": "Keyboard Inspector",
+  "file": "developer/keyboard-inspector.js"
+ },
+ "css-playground": {
+  "cat": "Developer",
+  "name": "CSS Playground",
+  "file": "developer/css-playground.js"
+ },
+ "js-playground": {
+  "cat": "Developer",
+  "name": "JavaScript Playground",
+  "file": "developer/js-playground.js"
+ },
+ "code-to-image": {
+  "cat": "Developer",
+  "name": "Code to Image",
+  "file": "developer/code-to-image.js"
+ },
+ "og-image-gen": {
+  "cat": "Developer",
+  "name": "Open Graph Image Generator",
+  "file": "developer/og-image-gen.js"
+ },
+ "placeholder-image": {
+  "cat": "Developer",
+  "name": "Placeholder Image Generator",
+  "file": "developer/placeholder-image.js"
+ },
+ "websocket-tester": {
+  "cat": "Developer",
+  "name": "WebSocket Tester",
+  "file": "developer/websocket-tester.js"
+ },
+ "file-hash": {
+  "cat": "Developer",
+  "name": "File Hash / Checksum",
+  "file": "developer/file-hash.js"
+ },
+ "sprite-sheet": {
+  "cat": "Developer",
+  "name": "Image Sprite Sheet Generator",
+  "file": "developer/sprite-sheet.js"
+ },
+ "app-icon-gen": {
+  "cat": "Developer",
+  "name": "App Icon Generator",
+  "file": "developer/app-icon-gen.js"
+ },
+ "img-crop": {
+  "cat": "Images",
+  "name": "Image Cropper (Any Ratio)",
+  "file": "images/img-crop.js"
+ },
+ "img-stripmeta": {
+  "cat": "Images",
+  "name": "Remove Image Metadata (EXIF Stripper)",
+  "file": "images/img-stripmeta.js"
+ },
+ "img-effects": {
+  "cat": "Images",
+  "name": "Image Effects Studio",
+  "file": "images/img-effects.js"
+ },
+ "img-cbsim": {
+  "cat": "Images",
+  "name": "Colour Blindness Simulator (Image)",
+  "file": "images/img-cbsim.js"
+ },
+ "img-circle": {
+  "cat": "Images",
+  "name": "Circle Crop",
+  "file": "images/img-circle.js"
+ },
+ "img-border": {
+  "cat": "Images",
+  "name": "Add Border & Frame",
+  "file": "images/img-border.js"
+ },
+ "img-caption": {
+  "cat": "Images",
+  "name": "Add Caption Bar to Image",
+  "file": "images/img-caption.js"
+ },
+ "img-bgremove": {
+  "cat": "Images",
+  "name": "Background Remover (Colour Key)",
+  "file": "images/img-bgremove.js"
+ },
+ "img-sigextract": {
+  "cat": "Images",
+  "name": "Signature Extractor",
+  "file": "images/img-sigextract.js"
+ },
+ "img-winframe": {
+  "cat": "Images",
+  "name": "Window Frame Mockup (macOS · Windows)",
+  "file": "images/img-winframe.js"
+ },
+ "img-viewer": {
+  "cat": "Images",
+  "name": "Image Viewer",
+  "file": "images/img-viewer.js"
+ },
+ "img-dimensions": {
+  "cat": "Images",
+  "name": "Image Dimensions & Details",
+  "file": "images/img-dimensions.js"
+ },
+ "img-compare": {
+  "cat": "Images",
+  "name": "Image Compare (Difference View)",
+  "file": "images/img-compare.js"
+ },
+ "img-combine": {
+  "cat": "Images",
+  "name": "Image Combiner & Stitcher",
+  "file": "images/img-combine.js"
+ },
+ "contact-sheet": {
+  "cat": "Images",
+  "name": "Contact Sheet Maker",
+  "file": "images/contact-sheet.js"
+ },
+ "batch-transform": {
+  "cat": "Images",
+  "name": "Batch Rotate, Flip & Crop",
+  "file": "images/batch-transform.js"
+ },
+ "gif-maker": {
+  "cat": "Images",
+  "name": "GIF Maker (Images → GIF)",
+  "file": "images/gif-maker.js"
+ },
+ "wallpaper-gen": {
+  "cat": "Images",
+  "name": "Wallpaper & Background Generator",
+  "file": "images/wallpaper-gen.js"
+ },
+ "audio-inspect": {
+  "cat": "Media",
+  "name": "Audio Inspector",
+  "file": "media/audio-inspect.js"
+ },
+ "audio-waveform": {
+  "cat": "Media",
+  "name": "Waveform Viewer",
+  "file": "media/audio-waveform.js"
+ },
+ "audio-tempo-change": {
+  "cat": "Media",
+  "name": "Change Tempo (Keep Pitch)",
+  "file": "media/audio-tempo-change.js"
+ },
+ "audio-silence": {
+  "cat": "Media",
+  "name": "Remove Silence",
+  "file": "media/audio-silence.js"
+ },
+ "audio-channels": {
+  "cat": "Media",
+  "name": "Stereo ↔ Mono Converter",
+  "file": "media/audio-channels.js"
+ },
+ "audio-towav": {
+  "cat": "Media",
+  "name": "Audio to WAV Converter",
+  "file": "media/audio-towav.js"
+ },
+ "video-metadata": {
+  "cat": "Media",
+  "name": "Video Metadata & Preview Frame",
+  "file": "media/video-metadata.js"
+ },
+ "video-thumbs": {
+  "cat": "Media",
+  "name": "Video Thumbnails Grid",
+  "file": "media/video-thumbs.js"
+ },
+ "video-crop": {
+  "cat": "Media",
+  "name": "Crop Video",
+  "file": "media/video-crop.js"
+ },
+ "video-rotate": {
+  "cat": "Media",
+  "name": "Rotate / Flip Video",
+  "file": "media/video-rotate.js"
+ },
+ "video-speed": {
+  "cat": "Media",
+  "name": "Change Video Speed",
+  "file": "media/video-speed.js"
+ },
+ "video-mute": {
+  "cat": "Media",
+  "name": "Remove Audio from Video",
+  "file": "media/video-mute.js"
+ },
+ "video-extract-audio": {
+  "cat": "Media",
+  "name": "Extract Audio from Video",
+  "file": "media/video-extract-audio.js"
+ },
+ "webcam-photo": {
+  "cat": "Media",
+  "name": "Webcam Photo",
+  "file": "media/webcam-photo.js"
+ },
+ "webcam-recorder": {
+  "cat": "Media",
+  "name": "Webcam Recorder",
+  "file": "media/webcam-recorder.js"
+ },
+ "freq-sweep": {
+  "cat": "Media",
+  "name": "Frequency Sweep Generator",
+  "file": "media/freq-sweep.js"
+ },
+ "dtmf-audio": {
+  "cat": "Media",
+  "name": "DTMF Tone Generator (Audio)",
+  "file": "media/dtmf-audio.js"
+ },
+ "pdf-pagesizes": {
+  "cat": "PDF",
+  "name": "PDF Page Size & Orientation",
+  "file": "pdf/pdf-pagesizes.js"
+ },
+ "pdf-size-analyzer": {
+  "cat": "PDF",
+  "name": "PDF Size Analyzer",
+  "file": "pdf/pdf-size-analyzer.js"
+ },
+ "pdf-font-inspector": {
+  "cat": "PDF",
+  "name": "PDF Font Inspector",
+  "file": "pdf/pdf-font-inspector.js"
+ },
+ "pdf-colorspace": {
+  "cat": "PDF",
+  "name": "PDF Colour Space Inspector",
+  "file": "pdf/pdf-colorspace.js"
+ },
+ "pdf-screenshot": {
+  "cat": "PDF",
+  "name": "PDF Page Screenshot (Region Capture)",
+  "file": "pdf/pdf-screenshot.js"
+ },
+ "pptx-pdf": {
+  "cat": "PDF",
+  "name": "PowerPoint (PPTX) → PDF",
+  "file": "pdf/pptx-pdf.js"
+ },
+ "csv-charts": {
+  "cat": "Data & Formats",
+  "name": "CSV Charts",
+  "file": "data-and-formats/csv-charts.js"
+ },
+ "http-codegen": {
+  "cat": "Developer",
+  "name": "HTTP Request Code Generator (fetch · Axios · HTTPie · cURL)",
+  "file": "developer/http-codegen.js"
+ },
+ "dup-words": {
+  "cat": "Text",
+  "name": "Duplicate Word Finder",
+  "file": "text/dup-words.js"
+ },
+ "repeat-phrases": {
+  "cat": "Text",
+  "name": "Repeated Phrase Finder",
+  "file": "text/repeat-phrases.js"
+ },
+ "fancy-plain": {
+  "cat": "Text",
+  "name": "Fancy Text to Plain Text",
+  "file": "text/fancy-plain.js"
+ },
+ "font-pairing": {
+  "cat": "Design",
+  "name": "Font Pairing Guide & CSS",
+  "file": "design/font-pairing.js"
+ },
+ "font-preview": {
+  "cat": "Design",
+  "name": "Font Preview & Specimen",
+  "file": "design/font-preview.js"
+ },
+ "svg-viewer": {
+  "cat": "Design",
+  "name": "SVG Viewer & Inspector",
+  "file": "design/svg-viewer.js"
+ },
+ "neumorphism": {
+  "cat": "Design",
+  "name": "Neumorphism CSS Generator",
+  "file": "design/neumorphism.js"
+ },
+ "neobrutalism": {
+  "cat": "Design",
+  "name": "Neo-Brutalism CSS Generator",
+  "file": "design/neobrutalism.js"
+ },
+ "css-noise": {
+  "cat": "Design",
+  "name": "CSS Noise Generator",
+  "file": "design/css-noise.js"
+ },
+ "folder-analyzer": {
+  "cat": "Files",
+  "name": "Folder Overview & Size Analyzer",
+  "file": "files/folder-analyzer.js"
+ },
+ "batch-rename-zip": {
+  "cat": "Files",
+  "name": "Batch Rename (Real Files → ZIP)",
+  "file": "files/batch-rename-zip.js"
+ },
+ "resolution-calc": {
+  "cat": "Utilities",
+  "name": "Resolution Calculator",
+  "file": "utilities/resolution-calc.js"
+ },
+ "factorial-calc": {
+  "cat": "Utilities",
+  "name": "Factorial Calculator (Exact)",
+  "file": "utilities/factorial-calc.js"
+ },
+ "log-calc": {
+  "cat": "Utilities",
+  "name": "Logarithm Calculator",
+  "file": "utilities/log-calc.js"
+ },
+ "modulo-calc": {
+  "cat": "Utilities",
+  "name": "Modulo Calculator",
+  "file": "utilities/modulo-calc.js"
+ },
+ "working-days": {
+  "cat": "Utilities",
+  "name": "Working Days Calculator",
+  "file": "utilities/working-days.js"
+ },
+ "noise-gen": {
+  "cat": "Utilities",
+  "name": "Noise Generator (White · Pink · Brown)",
+  "file": "utilities/noise-gen.js"
+ },
+ "revenue-calc": {
+  "cat": "Business & Finance",
+  "name": "Revenue Calculator",
+  "file": "business-and-finance/revenue-calc.js"
+ },
+ "conversion-rate": {
+  "cat": "Business & Finance",
+  "name": "Conversion Rate Calculator",
+  "file": "business-and-finance/conversion-rate.js"
+ },
+ "social-canvas": {
+  "cat": "Social & Marketing",
+  "name": "Social Post Canvas (All Platform Sizes)",
+  "file": "social-and-marketing/social-canvas.js"
+ },
+ "caption-formatter": {
+  "cat": "Social & Marketing",
+  "name": "Caption Formatter (Line Breaks & Hashtags)",
+  "file": "social-and-marketing/caption-formatter.js"
+ }
+}

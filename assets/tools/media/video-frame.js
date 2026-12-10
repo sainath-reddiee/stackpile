@@ -1,0 +1,3 @@
+/* Stackpile tool: video-frame (Media). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("video-frame",{id:"video-frame",cat:"Media",name:"Video Frame Extractor",desc:"Grab one frame of a video as a JPG at a chosen second — thumbnails and evidence stills without uploading the video anywhere. Full video re-encoding is not offered: ffmpeg.wasm is ~31 MB and slow, so this hub does frame capture only, honestly.",special:"video",fileAccept:"video/*",fileOpts:'<label class="f" for="fpSecs">Second to capture</label><input type="number" id="fpSecs" value="1" min="0" step="0.5">',sample:""});

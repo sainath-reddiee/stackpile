@@ -1,0 +1,3 @@
+/* Stackpile tool: pdf-sign (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("pdf-sign",{id:"pdf-sign",cat:"PDF",name:"Sign PDF",desc:"Add a typed signature to the last page of a PDF — for quick internal approvals. Certificate-based e-signing and certified PDFs (Stirling's Certify / eSign) are deliberately NOT offered here: they need a private key and certificate chain that a static page must never hold or ask for — that job belongs to a server or a desktop signer.",special:"pdf",pdfMode:"sign",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Your name (signature)</label><input type="text" id="fpText" value="">',sample:""});

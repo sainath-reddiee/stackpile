@@ -1,0 +1,102 @@
+"use strict";
+/* Guides for the revenue-integrity Medical Coding tools in assets/js/med-ri-c.js. */
+var TOOL_DOCS=window.TOOL_DOCS||{};
+
+TOOL_DOCS["med-multisheet-lookup"]={
+ lead:"Look a code up across all of your spreadsheets at once. Drop the CDM, fee schedules, payer rules, NCCI or MUE tables and crosswalks, paste your codes, and get one card per code showing every match, every disagreement and every gap.",
+ steps:["Drop several xlsx, xls or csv files at once. Every sheet is read in this tab and indexed together. Press Load synthetic sample first to see how the cards look.","Check the sheet list. The header row and the code column are detected for you. If a sheet picked the wrong column, change it in the Code column(s) menu, or tick All code-like columns for pair tables such as NCCI.","Paste codes, one per line or separated by commas or spaces. Ranges (99213-99215), wildcards (E11*), modifiers (99213-25) and unformatted codes (E119, 0123) all work. Press Look up.","Read each card: rows with file, sheet and row number, values that disagree highlighted in amber, the sheets where the code is missing, and a not-found list at the top. Use the fuzzy search box to find a code from words in a description.","Export results CSV for a flat file with one row per match, the disagreement text and the missing-from list."],
+ tips:["The row number shown is the row in the original spreadsheet, so you can jump straight to it in Excel.","Leading zeros and decimal points are ignored when matching: 0450 finds 450, E11.9 finds E119, 99213.0 finds 99213.","Modifier rows are compared separately. A 99213 price and a 99213-25 price in a fee schedule are not reported as a disagreement.","Prices are compared only when the column headers match (Price against Price). Tick Also compare differently named price columns when you want a CDM price checked against a rate column too.","Use Only show codes with a problem to turn a long list into a short review queue."],
+ traps:["Nothing is bundled. The tool only knows what is in the files you drop, so a code that is not found has not been found in your files, not proven invalid.","Three digit numbers are shared between DRG tables and revenue code lists. A lookup of 470 shows every sheet that holds 470, so read the sheet name.","Descriptions are treated as agreeing when one is the start of the other, so a short description does not disagree with its long form.","A title row above the headers is skipped, but a sheet with merged or multi-line headers may need the header toggle or a manual code column.","Do not load files that contain patient identifiers. Everything stays in this tab and is cleared when you close it."],
+ cheat:[
+  {t:"What you can type",c:["Entry","Meaning"],r:[["99213","One code"],["99213-25","Code with a modifier; rows with that modifier are listed first"],["99213-99215 or 99213 to 99215","Every loaded code in the range"],["E11.0-E11.9","ICD-10 range, matched on the code without its decimal"],["E11*","Every loaded code starting with E11"],["J1?00","A single wildcard character"],["0123 or 123","Same code, leading zeros ignored"]]},
+  {t:"Card flags",c:["Flag","Meaning"],r:[["Disagreement","Same code, different value for the same kind of column across rows or sheets"],["Missing from","The code is in other sheets but not in this one"],["Not found","No loaded sheet has the code"],["Consistent","Found, and no disagreement or gap"]]}
+ ],
+ faq:[["Is my file uploaded?","No. Files are read by script in this tab and kept in memory only. Reloading or closing the tab clears them."],["How big can the files be?","About 200,000 rows in total indexes in a few seconds on a normal laptop. Very large workbooks take longer to read, because the browser has to open them."],["Why was a sheet skipped?","A sheet with no code-like column is not indexed. Pick its code column by hand, or untick Use to leave it out on purpose."]],
+ related:["med-charge-capture-audit","med-modifier-check","med-cm-lookup","med-code-list-cleaner"]
+};
+
+TOOL_DOCS["med-charge-capture-audit"]={
+ lead:"Reconcile charge lines against your own CDM or expected-charge list. It flags missing CDM codes, price mismatches, zero charges, duplicates, units outliers, orphan modifiers and missing revenue codes, and totals the dollars.",
+ steps:["Drop or paste the charge lines (encounter, date, department, code, modifier, units, charge, revenue code). Columns are mapped from the headers and can be changed.","Drop or paste your CDM or expected price list: code, price, and optionally revenue code and modifier.","Set the checks: price tolerance in dollars or percent, whether the charge column is a line total or a per-unit price, and how to find units outliers.","Read the cards, the table by finding type and the table by department. Filter the findings and export them as CSV, or export every line with its flags."],
+ tips:["The three dollar roll-ups are possible under-recovery (zero charges and undercharges), possible over-billing exposure (overcharges, duplicates and units outliers) and charges not in the CDM.","For units outliers choose a fixed limit, or a percentile per code. The percentile uses nearest rank on the lines you loaded and needs a minimum number of lines per code.","Dates are normalised before the duplicate check, so 2026-01-05 and 01/05/2026 count as the same day.","If the CDM carries a modifier column, a code with that modifier is priced from its own row first."],
+ traps:["A duplicate here means same encounter, code, modifier and date. Repeated services can be legitimate, so review before removing a charge.","Companion modifier lines (25, 59, XE, XS, XP, XU by default) are a workflow check on an editable list, not a payer rule.","Without an encounter column the duplicate and companion checks are skipped, and the tool says so.","Do not load patient names or identifiers. Use account or encounter keys your team already uses."],
+ cheat:[
+  {t:"Finding types",c:["Finding","How it is found","Dollar impact"],r:[["Not in CDM","Code absent from your CDM list","The charge on the line"],["Price mismatch","Charge differs from CDM price times units beyond tolerance","Charge minus expected, over positive and under negative"],["Zero charge","Charge blank or 0","CDM price times units, if the code is in the CDM"],["Duplicate","Same encounter, code, modifier and date as an earlier row","The duplicate charge"],["Units outlier","Units above your limit or percentile","Excess units at the CDM or line unit price"],["Orphan modifier","Modifier with no code, malformed, or alone on its encounter","None"],["No or different revenue code","Blank, or not the CDM revenue code","None"]]}
+ ],
+ faq:[["Does it ship a price list?","No. Both inputs come from you, and nothing is stored."],["What if the charge column is per unit?","Choose The price per unit in the charge setting. The expected amount is then compared with the charge directly and the impact is multiplied by units."],["Can I audit without a CDM?","Yes. Zero charges, duplicates, units outliers, modifiers and revenue code gaps still run, and the CDM checks are skipped."]],
+ related:["med-multisheet-lookup","med-modifier-check","med-denial-decoder","med-global-days"]
+};
+
+TOOL_DOCS["med-modifier-check"]={
+ lead:"Check an encounter against edit tables you supply. Load an NCCI or PTP style edit file and an MUE file, paste the line items, and see pair conflicts, MUE exceedance, duplicate lines and modifier candidates to review. Assistive only.",
+ steps:["Drop your edit table (column 1, column 2, modifier indicator, optional effective and deletion dates) and your MUE table (code, MUE, adjudication indicator). Use the synthetic sample buttons to practise.","Type the date of service if you want edits filtered by effective and deletion date. Otherwise today is used.","Paste the encounter, one line per service: code, then modifiers, then units, for example 99214-25 or 36415 x3.","Press Check encounter. Conflicts, items to review and information are listed. Export the results as CSV."],
+ tips:["Wording follows the indicator in your table and points to the CMS definition rather than restating payer policy.","The bypass modifier list is editable. The default list is a starting point to confirm against current CMS NCCI policy.","Suggestions about 25, 59, XE, XS, XP and XU are prompts to review documentation. They are not recommendations to add a modifier.","A line with units of 10 or more should be typed as x10, because a bare two-digit number is read as a modifier."],
+ traps:["This is assistive only. It does not replace the CMS NCCI policy manual, payer policy or coder judgment.","Only the tables you load are applied. A pair missing from a stale table will not be reported.","An indicator 1 pair with a modifier is shown as information. It still needs documentation that supports a separate service.","MUE adjudication indicators change how units are counted. The tool applies line or date-of-service totals as it can read them and says see CMS definition where it cannot."],
+ cheat:[
+  {t:"How the tool reads your table",c:["Indicator in your table","Shown as"],r:[["0","Conflict. A modifier does not bypass this edit (see CMS definition)"],["1","Review when no bypass-list modifier is present, information when one is"],["9","Information. Not applicable (see CMS definition)"],["Anything else","Review. See CMS definition"]]},
+  {t:"Line format",c:["You type","Read as"],r:[["99214-25","Code 99214, modifier 25, 1 unit"],["36415 x3","Code 36415, 3 units"],["93000 59 2","Code 93000, modifier 59, 2 units"],["J1100 x12","Code J1100, 12 units"]]}
+ ],
+ faq:[["Are NCCI edits included?","No. Nothing from CMS is bundled. Download the current tables yourself and drop them in."],["Is anything uploaded?","No. The tables and the encounter stay in this tab."],["Why is an old pair not reported?","Its deletion date is before the date of service, or its effective date is after it."]],
+ related:["med-modifier-guide","med-multisheet-lookup","med-charge-capture-audit","med-em-level-helper"]
+};
+
+TOOL_DOCS["med-em-level-helper"]={
+ lead:"Tick the problems, data and risk elements documented for an office or outpatient visit and see the MDM level and E/M code for 2021 and later, with time thresholds you can edit and confirm. Short paraphrase only, not AMA text.",
+ steps:["Pick new or established patient.","Tick what the note supports under Problems addressed and Risk, and enter the counts and tick the boxes under Data.","Read the three element levels, the MDM level and the code, with a sentence showing which two elements carry the level.","Enter total minutes on the date of the encounter to see the time-based code, and edit the minimum minutes if your reference differs."],
+ tips:["Two of the three elements must reach a level for that level to count. The tool shows which two.","Each unique test counts once for data, whether it is ordered, reviewed or both.","Either MDM or total time may be used to choose the level. The tool shows both so you can compare."],
+ traps:["The defaults are labelled: confirm against the current AMA CPT book and your payer. Rules and wording change.","Nothing ticked counts as the lowest level. Ticking is only as good as the documentation behind it.","Code 99211 is not selected by MDM and prolonged services follow separate rules. Neither is calculated here.","Do not type patient details into this tool. It does not need them."],
+ cheat:[
+  {t:"MDM level to code",c:["MDM level","Established","New"],r:[["Straightforward","99212","99202"],["Low","99213","99203"],["Moderate","99214","99204"],["High","99215","99205"]]},
+  {t:"Default minimum minutes (editable, confirm against current AMA CPT)",c:["Established","Minutes","New","Minutes"],r:[["99212","10","99202","15"],["99213","20","99203","30"],["99214","30","99204","45"],["99215","40","99205","60"]]}
+ ],
+ faq:[["Does this reproduce the AMA table?","No. The wording is a short paraphrase for orientation. Use the CPT book for the exact definitions."],["Why does a High risk alone not give 99215?","Two of the three elements must reach High. One high element only counts as a second element if another reaches the same level."]],
+ related:["med-em-calc","med-modifier-guide","med-modifier-check","med-cpt"]
+};
+
+TOOL_DOCS["med-drg-weight-calc"]={
+ lead:"Work out expected payment and case mix index from your own DRG weights. Drop a table of DRG, weight and GMLOS, enter your base rate, paste encounters, and see LOS variance and outlier flags from thresholds you set.",
+ steps:["Drop or paste your DRG table with weight and GMLOS columns. Check the column mapping.","Drop or paste encounters with DRG, length of stay and charges. An encounter id and a paid amount are optional.","Enter your base rate, and any thresholds you want flagged. A blank threshold is off.","Read the cards, the encounter table and the by-DRG table. Export either to CSV."],
+ tips:["Case mix index is total weight divided by the encounters that matched a DRG in your table.","Leading zeros are ignored, so DRG 1 and 001 are the same.","Add a paid column to see paid minus expected for each encounter.","Switch on Show flagged only to review just the outliers and the unmatched DRGs."],
+ traps:["Expected payment is weight times base rate only. Teaching, disproportionate share, outlier, transfer and post-acute adjustments are not calculated.","Encounters whose DRG is not in your table are listed and left out of CMI and expected payment.","LOS flags depend on thresholds you type. They are screening aids, not payer outlier rules."],
+ cheat:[
+  {t:"Calculations",c:["Result","Formula"],r:[["Expected payment","Relative weight x base rate"],["Case mix index","Sum of weights / matched encounters"],["LOS variance","LOS minus GMLOS, in days"],["LOS multiple flag","LOS above threshold x GMLOS"],["Short stay flag","LOS below threshold x GMLOS"],["Charge flags","Charges above N x expected payment, or above a dollar amount"]]}
+ ],
+ faq:[["Is a weight table included?","No. Bring your own, from the source your organization uses."],["Why is my expected total lower than payments?","Add-on payments are outside this tool."]],
+ related:["med-multisheet-lookup","med-charge-capture-audit","med-checklists","med-denial-decoder"]
+};
+
+TOOL_DOCS["med-rev-worklist"]={
+ lead:"Build and work a revenue integrity worklist in your browser. Paste or drop accounts with any columns, tag category, priority, owner, status and notes, filter, watch aging colours and daily counts, then export for Zoho or Excel.",
+ steps:["Paste or drop an account list (CSV or xlsx), choose default category, priority and owner for new rows if you like, and press Add to worklist.","Pick the date column used for aging, and set the amber and red day limits.","Tag accounts in the table, or tick rows and apply a category, priority, owner or status to all selected or all filtered rows.","Filter by category, priority, owner, status, age or text. The cards and the daily counts follow your work.","Press Export CSV or Export XLSX for Zoho or Excel, and Download backup to keep your progress."],
+ tips:["Rows that are identical to an existing row are skipped when you add a second file.","A new file with extra columns adds them to the list. Older rows keep blank cells for them.","Marking an account Resolved or Closed stamps a closed date and turns the row grey. Reopening clears it.","Restore from backup reloads a file you downloaded earlier."],
+ traps:["The list is in memory only. Closing or reloading the tab loses it, and nothing is saved to the browser. Download a backup before you leave.","Do not paste patient names or identifiers. Use account numbers or your own work keys.","Age comes from the date column you choose, or the date added if there is none."],
+ cheat:[
+  {t:"Fields added to each row",c:["Field","Values"],r:[["Category","Charge capture, Coding query, Denial, Underpayment, Other"],["Priority","High, Medium, Low"],["Owner","Free text"],["Status","Open, In progress, Waiting on payer or provider, Resolved, Closed, no action"],["Notes","Free text"],["Aging","Green under the amber limit, amber from the amber limit, red from the red limit"]]}
+ ],
+ faq:[["Can the list be saved in the browser?","Not by this tool. That is deliberate, so account rows never persist on a shared machine. Use Download backup."],["Does export keep my original columns?","Yes. Your columns come first, then the tags, notes, dates, age and age band."]],
+ related:["med-charge-capture-audit","med-multisheet-lookup","med-denial-decoder","med-checklists"]
+};
+
+TOOL_DOCS["med-query-templates"]={
+ lead:"Start a compliant physician query from a template. Pick the documentation gap, add the clinical indicators from the record, edit the options, and copy a formatted, non-leading query. Original wording that never mentions payment.",
+ steps:["Choose the documentation gap from the list, for example heart failure, sepsis or present on admission.","Fill in who it is to and from, the item being clarified and the date. Add the clinical indicators from the record, one per line, with date and source.","Edit the response options if the clinical picture calls for different choices. Other and unable to determine are always added.","Press Copy query or Download .txt and paste it into your query workflow."],
+ tips:["Indicators come first and must come from the record. Add values, dates and sources.","Offer more than one clinically supported option, in a neutral order.","The tool warns if your text mentions payment, DRG, CC or MCC, quality scores or similar, or if indicators or options are missing."],
+ traps:["These are starting points. Follow your organization query policy and current ACDIS and AHIMA guidance.","A query must not suggest an answer or its effect on payment or severity.","Do not paste patient identifiers into the query text. Link it to the chart by your facility process.","The templates state no clinical thresholds. Diagnostic criteria belong to the provider and your clinical validation policy."],
+ cheat:[
+  {t:"Parts of a compliant query",c:["Part","Purpose"],r:[["Clinical indicators","Facts from the record that prompt the question"],["Question","Open, or multiple choice with clinically supported options"],["Other","Lets the provider answer in their own words"],["Unable to determine","Lets the provider decline to choose"],["Neutral closing","States that no particular answer is expected"]]}
+ ],
+ faq:[["Does the tool keep my text?","No. Nothing is saved or uploaded."],["Can I add my own template?","Not yet. Edit the options and indicators for each query as needed."]],
+ related:["med-cm-lookup","med-checklists","med-em-level-helper","med-validator"]
+};
+
+TOOL_DOCS["med-code-list-cleaner"]={
+ lead:"Clean a pasted code list in one step. Normalise case and decimals, remove duplicates, sort, and check the format only. Counts by code family are shown, and invalid entries are listed separately.",
+ steps:["Paste the codes in any mix of new lines, commas, spaces, semicolons and tabs.","Choose ICD-10 with or without the decimal point, the sort order, and the output separator.","Read the counts, the invalid entries and the family table.","Copy the cleaned list or download it as a text file."],
+ tips:["Modifiers stay attached: 99213-25 stays a separate entry from 99213.","Duplicates are found after normalising, so E11.9, e119 and E119 count once.","Sort by code family to group CPT E/M, surgery, radiology, laboratory and medicine ranges together."],
+ traps:["Format only. A code can look right and still not exist or not be current. Check it in a lookup.","A letter followed by four digits without a decimal is read as an HCPCS code. An undotted ICD-10 code of that shape needs its decimal.","Three digit numbers are labelled DRG or revenue code because the shape is the same."],
+ cheat:[
+  {t:"Formats recognised",c:["Type","Shape"],r:[["CPT","5 digits, or 4 digits and F, T or U"],["HCPCS Level II","One letter A to V and 4 digits"],["ICD-10-CM","Letter, digit, letter or digit, then up to 4 more characters, with or without a decimal"],["ICD-10-PCS","7 characters starting with a digit"],["Revenue code","4 digits"],["DRG or revenue code","3 digits"]]}
+ ],
+ faq:[["Does it check that codes are valid?","No. It checks shape only."],["Is the list kept?","No. Nothing is saved or uploaded."]],
+ related:["med-multisheet-lookup","med-validator","med-code-compare","med-cm-lookup"]
+};

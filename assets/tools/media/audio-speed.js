@@ -1,0 +1,3 @@
+/* Stackpile tool: audio-speed (Media). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("audio-speed",{id:"audio-speed",cat:"Media",name:"Audio Speed Changer",desc:"Speed an audio file up or slow it down by resampling — pitch shifts with speed, like tape. Exported as WAV, processed locally.",special:"audiotool",audioMode:"speed",fileAccept:"audio/*",fileOpts:'<label class="f" for="asRate">Speed</label><select id="asRate"><option value="0.5">0.5× — half speed</option><option value="0.75">0.75×</option><option value="1.25" selected>1.25×</option><option value="1.5">1.5×</option><option value="2">2× — double speed</option></select>',sample:""});

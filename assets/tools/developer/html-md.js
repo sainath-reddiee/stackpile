@@ -1,0 +1,5 @@
+/* Stackpile tool: html-md (Developer). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("html-md",{id:"html-md",cat:"Developer",name:"HTML → Markdown",desc:"Convert basic HTML (headings, paragraphs, lists, links, bold, code) back to Markdown — docs migrations and README rescues.",
+ sample:"<h1>Report</h1><p>All <b>pipelines</b> passed.</p><ul><li>dbt</li><li>Airflow</li></ul><p>See <a href=\"https://example.com\">the hub</a></p>",
+ run:function(inp){var out=inp.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi,"# $1\n\n").replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi,"## $1\n\n").replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi,"### $1\n\n").replace(/<li[^>]*>([\s\S]*?)<\/li>/gi,"- $1\n").replace(/<\/?ul[^>]*>/gi,"\n").replace(/<a[^>]*href=\"([^\"]+)\"[^>]*>([\s\S]*?)<\/a>/gi,"[$2]($1)").replace(/<(b|strong)>([\s\S]*?)<\/\1>/gi,"**$2**").replace(/<(i|em)>([\s\S]*?)<\/\1>/gi,"*$2*").replace(/<code>([\s\S]*?)<\/code>/gi,"`$1`").replace(/<p[^>]*>([\s\S]*?)<\/p>/gi,"$1\n\n").replace(/<[^>]+>/g,"").replace(/\n{3,}/g,"\n\n").trim();return out;}});

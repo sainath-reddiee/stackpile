@@ -1,0 +1,6 @@
+/* Stackpile tool: time-calc (Utilities). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("time-calc",{id:"time-calc",cat:"Utilities",name:"Time Duration Calculator",desc:"Add or subtract clock times, or find the duration between two — shift maths, timesheet checks and video-edit timing without counting on your fingers.",sample:"",
+ extras:'<div class="row"><div><label class="f" for="tcMode">Operation</label><select id="tcMode"><option value="add">Add</option><option value="sub">Subtract</option><option value="diff">Duration between</option></select></div><div><label class="f" for="tcA">First time (HH:MM)</label><input type="text" id="tcA" value="01:30"></div><div><label class="f" for="tcB">Second time (HH:MM)</label><input type="text" id="tcB" value="02:45"></div></div>',noInput:true,
+ run:function(){function parse(id){var v=(($(id)&&$(id).value)||"").trim().match(/^(\d{1,3}):(\d{2})$/);if(!v)throw new Error("Enter times as HH:MM.");return (+v[1])*60+(+v[2]);}var a=parse("tcA"),b=parse("tcB"),mode=($("tcMode")&&$("tcMode").value)||"add";function fmt(mins){var sign=mins<0?"−":"";var x=Math.abs(mins);return sign+Math.floor(x/60)+":"+((x%60)<10?"0":"")+(x%60)+" ("+sign+(x/60).toFixed(2)+" hours)";}
+ if(mode==="add")return "Sum: "+fmt(a+b);if(mode==="sub")return "Difference: "+fmt(a-b);return "Duration: "+fmt(Math.abs(a-b));}});

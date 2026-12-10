@@ -1,0 +1,5 @@
+/* Stackpile tool: countdown-timer (Utilities). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("countdown-timer",{id:"countdown-timer",cat:"Utilities",name:"Countdown Timer",desc:"Set a duration in minutes and count down to zero with a progress bar and a beep at the end — presentations, breaks, exam practice.",noInput:true,widget:"countdown",
+ extras:'<div class="row"><div><label class="f" for="wMins">Minutes</label><input type="number" id="wMins" value="5" min="0.1" step="0.5"></div></div><div class="w-display" id="wDisp">00:00.00<small>set a duration and press Start</small></div><div class="w-bar"><i id="wBarFill"></i></div><div class="w-row"><button type="button" class="act" id="wMain">Start</button><button type="button" class="act2" id="wReset">Reset</button></div>',
+ run:function(){return "The timer is above. It beeps twice at zero — keep this tab audible. Browsers may throttle timers in background tabs, so for anything critical, glance back near the end.";}});

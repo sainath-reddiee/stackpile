@@ -1,0 +1,5 @@
+/* Stackpile tool: contrast (Design). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("contrast",{id:"contrast",cat:"Design",name:"Contrast Checker (WCAG)",desc:"Check a foreground/background colour pair against WCAG AA and AAA — dashboards and docs included.",
+ sample:"#161616, #FAF8F1",
+ run:function(inp){var parts=inp.split(/[,\s]+/).filter(Boolean);if(parts.length<2)throw new Error("Enter two HEX colours, e.g. #161616, #FAF8F1");function lum(hex){hex=hex.replace("#","");var c=[0,2,4].map(function(i){var v=parseInt(hex.substr(i,2),16)/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}var l1=lum(parts[0]),l2=lum(parts[1]),ratio=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);return ["Contrast ratio: "+ratio.toFixed(2)+" : 1","","WCAG AA — normal text (needs 4.5):  "+(ratio>=4.5?"PASS":"FAIL"),"WCAG AA — large text (needs 3.0):   "+(ratio>=3?"PASS":"FAIL"),"WCAG AAA — normal text (needs 7.0): "+(ratio>=7?"PASS":"FAIL")].join("\n");}});

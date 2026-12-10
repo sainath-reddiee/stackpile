@@ -1,0 +1,5 @@
+/* Stackpile tool: curl-httpie (Developer). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("curl-httpie",{id:"curl-httpie",cat:"Developer",name:"cURL → HTTPie Converter",desc:"Turn a cURL command into a clean HTTPie (http) command.",
+ sample:'curl -X POST https://api.example.com/orders -H "Authorization: Bearer TOKEN" -d \'{"item":"book","qty":2}\'',
+ run:function(inp){var url=(inp.match(/https?:\/\/[^\s'"]+/)||[""])[0];var mm=inp.match(/-X\s+([A-Z]+)/i);var method=mm?mm[1]:"POST";var dm=inp.match(/-d\s+'([^']*)'|-d\s+"([^"]*)"/);var data=dm?(dm[1]||dm[2]||""):"";var parts=["http",method,url];var re=/-H\s+"([^"]+)"|-H\s+'([^']+)'/g,m;while((m=re.exec(inp))){parts.push("'"+(m[1]||m[2])+"'");}if(data){try{var o=JSON.parse(data);Object.keys(o).forEach(function(k){parts.push(k+"="+ (typeof o[k]==="string"?o[k]:JSON.stringify(o[k])));});}catch(e){parts.push(data);}}return parts.join(" ")+"\n\n# HTTPie: https://httpie.io — headers as 'Name:Value', JSON fields as key=value (strings) or key:=value (raw JSON).";}});

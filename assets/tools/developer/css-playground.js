@@ -1,0 +1,6 @@
+/* Stackpile tool: css-playground (Developer). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("css-playground",{id:"css-playground",cat:"Developer",name:"CSS Playground",desc:"A focused CSS sandbox: edit the stylesheet and watch a set of sample elements restyle live. Selectors are auto-scoped to the preview, so your experiments cannot leak into the hub's own styles.",
+ noInput:true,widget:"cssplay",
+ extras:'<label class="f" for="cpCss">CSS (applied to the preview below, scoped automatically)</label><textarea id="cpCss" spellcheck="false" style="min-height:150px">.demo-card { background: #fdebd5; border: 2px solid #26190e; border-radius: 16px; padding: 16px; }\n.demo-card h4 { margin: 0 0 6px; color: #0e7a5f; }\n.demo-btn { background: #26190e; color: #fff; border: 0; padding: 9px 18px; border-radius: 999px; cursor: pointer; }\n.demo-btn:hover { background: #f2517c; }\n.demo-note { color: #7d6c57; font-size: 0.9rem; }</textarea>'
+ +'<label class="f">Live preview</label><div class="wbox" id="cpPrev"><div class="demo-card"><h4>Quarterly warehouse report</h4><p class="demo-note">Credits used this month, by team and warehouse size.</p><button type="button" class="demo-btn">Download CSV</button></div><p class="demo-note" style="margin-top:10px">A plain note outside the card — notice which rules reach it.</p></div>'});

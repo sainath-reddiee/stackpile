@@ -1,0 +1,7 @@
+/* Stackpile tool: isbn-check (Utilities). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("isbn-check",{id:"isbn-check",cat:"Utilities",name:"ISBN Validator & Converter",desc:"Validate ISBN-10 and ISBN-13 check digits and convert ISBN-10 → ISBN-13 — for book lists, catalogues and reading logs.",sample:"978-0-306-40615-7",
+ run:function(inp){var s=inp.replace(/[^0-9Xx]/g,"").toUpperCase();function isbn13Check(first12){var sum=0;for(var i=0;i<12;i++)sum+=(+first12[i])*(i%2?3:1);return (10-(sum%10))%10;}
+ if(s.length===13){if(!/^\d{13}$/.test(s))throw new Error("ISBN-13 must be 13 digits.");var ok13=(+s[12])===isbn13Check(s);return ["ISBN-13: "+s,"Check digit: expected "+isbn13Check(s)+", found "+s[12]+" → "+(ok13?"VALID":"INVALID"),s.indexOf("978")===0?"ISBN-10 equivalent: "+s.slice(3,12)+"-"+(function(){var b=s.slice(3,12),sm=0;for(var i=0;i<9;i++)sm+=(+b[i])*(10-i);var c=(11-(sm%11))%11;return c===10?"X":c;})():"(979-prefix ISBNs have no ISBN-10 equivalent.)"].join("\n");}
+ if(s.length===10){var sum=0;for(var i=0;i<10;i++){var d=s[i]==="X"?10:+s[i];sum+=d*(10-i);}var ok10=sum%11===0;var base="978"+s.slice(0,9);return ["ISBN-10: "+s,"Check: weighted sum "+sum+" → "+(ok10?"VALID (divisible by 11)":"INVALID"),"ISBN-13 equivalent: "+base+isbn13Check(base)].join("\n");}
+ throw new Error("Enter an ISBN-10 (10 chars) or ISBN-13 (13 digits), hyphens optional.");}});

@@ -1,0 +1,5 @@
+/* Stackpile tool: video-compress (Media). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("video-compress",{id:"video-compress",cat:"Media",name:"Video Compressor",desc:"Partial — compress a video by re-encoding it in real time through MediaRecorder at a lower resolution/bitrate. Exact limit: browser codecs only (WebM/VP9 or VP8; MP4 only where the browser itself offers it), the capture takes as long as the clip plays, and quality is one generation down from the source.",
+ special:"videotool",videoMode:"compress",fileAccept:"video/*",sample:"",
+ fileOpts:'<div class="row"><div><label class="f" for="vcRes">Max height</label><select id="vcRes"><option value="0">Original</option><option value="720">720p</option><option value="480" selected>480p</option><option value="360">360p</option></select></div><div><label class="f" for="vcBitrate">Video bitrate</label><select id="vcBitrate"><option value="2500000">2.5 Mbps — gentler</option><option value="1000000" selected>1 Mbps</option><option value="500000">500 kbps</option><option value="250000">250 kbps — smallest</option></select></div></div>'});

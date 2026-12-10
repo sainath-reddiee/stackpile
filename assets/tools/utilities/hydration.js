@@ -1,0 +1,5 @@
+/* Stackpile tool: hydration (Utilities). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("hydration",{id:"hydration",cat:"Utilities",name:"Water Intake Calculator",desc:"Daily water target from body weight (≈35 ml per kg) plus exercise replacement (≈12 ml per minute of workout) — the standard sports-medicine rule of thumb.",sample:"",
+ extras:'<div class="row"><div><label class="f" for="hyW">Weight (kg)</label><input type="number" id="hyW" value="70" step="0.1"></div><div><label class="f" for="hyEx">Exercise (minutes/day)</label><input type="number" id="hyEx" value="0"></div></div>',noInput:true,
+ run:function(){var w=parseFloat(($("hyW")&&$("hyW").value))||0,ex=parseFloat(($("hyEx")&&$("hyEx").value))||0;if(!(w>0))throw new Error("Enter your weight.");var ml=w*35+ex*12;return ["Daily target: "+(ml/1000).toFixed(2)+" litres ("+Math.round(ml)+" ml)","Base (35 ml × "+w+" kg): "+Math.round(w*35)+" ml"+(ex?" · Exercise: +"+Math.round(ex*12)+" ml":""),"In 250 ml glasses: ≈ "+Math.round(ml/250),"Hot weather and illness raise real needs; thirst plus pale-yellow urine beats any formula."].join("\n");}});

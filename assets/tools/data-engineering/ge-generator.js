@@ -1,0 +1,5 @@
+/* Stackpile tool: ge-generator (Data Engineering). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("ge-generator",{id:"ge-generator",cat:"Data Engineering",name:"Great Expectations Snippet Generator",desc:"Generate Great Expectations Python expectations for a table — row count, nulls, uniqueness, value ranges.",
+ sample:"orders: order_id, total, placed_on",
+ run:function(inp){var m=inp.trim().match(/^([^:]+):\s*(.+)$/);if(!m)throw new Error("Use: table: col1, col2, col3");var cols=m[2].split(",").map(function(c){return c.trim();});var lines=["import great_expectations as gx","","validator = batch.get_validator()  # your batch / datasource here","validator.expect_table_row_count_to_be_between(min_value=1)"];cols.forEach(function(c){lines.push('validator.expect_column_values_to_not_be_null("'+c+'")');});lines.push('validator.expect_column_values_to_be_unique("'+cols[0]+'")');lines.push("validator.save_expectation_suite(discard_failed_expectations=False)");return lines.join("\n");}});

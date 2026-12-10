@@ -1095,7 +1095,7 @@ function initDocStudio(){
   $("docTemplates").innerHTML=DOC_TEMPLATES.map(function(t){return '<button type="button" data-doctpl="'+t[0]+'">'+t[1]+"</button>";}).join("");
   $("docCur").innerHTML=CURRENCIES.map(function(c){return '<option value="'+c[0]+'">'+c[1].trim()+" "+c[0]+"</option>";}).join("");
   var today=new Date(),due=new Date(Date.now()+14*86400000);
-  function iso(d){return d.toISOString().slice(0,10);} 
+  function iso(d){return localISO(d);}
   $("docDate").value=iso(today);$("docDue").value=iso(due);
   var box=$("docItems");
   [{desc:"Brand identity sprint",qty:1,price:85000,disc:0},{desc:"Stationery print run",qty:250,price:45,disc:10}].forEach(function(it){box.appendChild(docItemRow(it));});

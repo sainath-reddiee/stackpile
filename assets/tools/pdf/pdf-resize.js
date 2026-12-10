@@ -1,0 +1,3 @@
+/* Stackpile tool: pdf-resize (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("pdf-resize",{id:"pdf-resize",cat:"PDF",name:"Resize PDF Pages",desc:"Re-page a PDF onto a standard paper size (A4, Letter, A3, A5, Legal), each page scaled to fit and centred — the content is scaled, never cropped.",special:"pdf",pdfMode:"resize",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Page size</label><select id="fpText"><option value="595x842">A4 (595 × 842 pt)</option><option value="612x792">US Letter (612 × 792 pt)</option><option value="842x1191">A3 (842 × 1191 pt)</option><option value="420x595">A5 (420 × 595 pt)</option><option value="612x1008">US Legal (612 × 1008 pt)</option></select>',sample:""});

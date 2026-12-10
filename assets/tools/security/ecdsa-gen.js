@@ -1,0 +1,4 @@
+/* Stackpile tool: ecdsa-gen (Security). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("ecdsa-gen",{id:"ecdsa-gen",cat:"Security",name:"ECDSA Key Pair Generator (P-256)",desc:"Generate a real ECDSA P-256 key pair in the browser (Web Crypto) and export it as JWK — for learning and test systems.",sample:"",noInput:true,
+ run:function(){return crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]).then(function(pair){return Promise.all([crypto.subtle.exportKey("jwk",pair.publicKey),crypto.subtle.exportKey("jwk",pair.privateKey)]);}).then(function(j){return "PUBLIC KEY (JWK)\n"+JSON.stringify(j[0],null,2)+"\n\nPRIVATE KEY (JWK) — keep secret, test use only\n"+JSON.stringify(j[1],null,2);}).catch(function(e){return "Key generation failed in this browser: "+e.message;});}});

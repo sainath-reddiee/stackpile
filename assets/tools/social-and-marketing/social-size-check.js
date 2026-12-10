@@ -1,0 +1,5 @@
+/* Stackpile tool: social-size-check (Social & Marketing). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("social-size-check",{id:"social-size-check",cat:"Social & Marketing",name:"Social Image Size Checker",desc:"Paste image dimensions (e.g. 1200x628) and get the fit verdict for X, LinkedIn, Instagram and YouTube.",
+ sample:"1200x628",
+ run:function(inp){var m=inp.trim().match(/(\d+)\s*[x×]\s*(\d+)/i);if(!m)throw new Error("Enter dimensions like 1200x628.");var w=parseInt(m[1],10),h=parseInt(m[2],10),ratio=w/h;function verdict(name,tw,th){var tr=tw/th;var ok=Math.abs(ratio-tr)<0.06&&w>=tw*0.8;return name+" ("+tw+"×"+th+"): "+(ok?"✓ good fit":"≈ usable — recommended ratio "+tr.toFixed(2)+", yours "+ratio.toFixed(2)+(w<tw?" · image is smaller than recommended":""));}return [w+"×"+h+" — ratio "+ratio.toFixed(2)+":1","",verdict("X / Twitter post",1600,900),verdict("LinkedIn post",1200,627),verdict("Instagram square",1080,1080),verdict("Instagram portrait",1080,1350),verdict("YouTube thumbnail",1280,720),verdict("Open Graph (link preview)",1200,630)].join("\n");}});

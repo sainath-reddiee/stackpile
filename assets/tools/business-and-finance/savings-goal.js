@@ -1,0 +1,6 @@
+/* Stackpile tool: savings-goal (Business & Finance). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("savings-goal",{id:"savings-goal",cat:"Business & Finance",name:"Savings Goal Calculator",desc:"How long a monthly deposit takes to reach a goal, with interest — emergency fund, gadget, deposit on a flat.",sample:"",
+ extras:'<div class="row"><div><label class="f" for="sgG">Goal (₹)</label><input type="number" id="sgG" value="500000"></div><div><label class="f" for="sgM">Monthly deposit (₹)</label><input type="number" id="sgM" value="15000"></div><div><label class="f" for="sgR">Return (% / year)</label><input type="number" id="sgR" value="8" step="0.1"></div></div>',
+ noInput:true,
+ run:function(){var G=parseFloat($("sgG").value)||0,M=parseFloat($("sgM").value)||0,r=(parseFloat($("sgR").value)||0)/100/12;if(!(G>0&&M>0))throw new Error("Goal and monthly deposit must be positive.");var bal=0,months=0;while(bal<G&&months<1200){bal=bal*(1+r)+M;months++;}if(months>=1200)return "At ₹"+M.toLocaleString("en-IN")+"/month this goal takes over 100 years — raise the deposit or the return.";function inr(x){return "₹"+Math.round(x).toLocaleString("en-IN");}return ["Time to goal: "+months+" months ("+(months/12).toFixed(1)+" years)","You deposit: "+inr(M*months),"Interest adds: "+inr(bal-M*months),"Final balance: "+inr(bal)].join("\n");}});

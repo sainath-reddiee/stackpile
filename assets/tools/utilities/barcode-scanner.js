@@ -1,0 +1,5 @@
+/* Stackpile tool: barcode-scanner (Utilities). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("barcode-scanner",{id:"barcode-scanner",cat:"Utilities",name:"Barcode & QR Scanner",desc:"Scan a QR code, EAN, UPC or Code 128 with the camera, or from an image file — decoded by your browser's own BarcodeDetector, so the image never leaves the device. Needs Chrome, Edge or Android Chrome; the tool says so plainly on browsers without a detector.",
+ widget:"bcscan",
+ extras:'<video id="wBcVideo" playsinline muted hidden style="width:100%;max-width:420px;border-radius:12px;background:#000"></video><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn btn-black" id="wBcStart">Start camera</button><label class="btn btn-line" style="cursor:pointer">Scan an image<input type="file" id="wBcFile" accept="image/*" hidden></label></div><div id="wBcOut" style="margin-top:10px"></div><p id="wBcMsg" class="dz-status" style="margin-top:8px"></p>',sample:""});

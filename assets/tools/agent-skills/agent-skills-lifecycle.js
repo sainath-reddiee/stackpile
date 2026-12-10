@@ -1,0 +1,31 @@
+/* Stackpile tool: agent-skills-lifecycle (Agent Skills). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("agent-skills-lifecycle",{id:"agent-skills-lifecycle",cat:"Agent Skills",name:"Agent Skill Lifecycle — /spec to /ship",desc:"The seven lifecycle commands the data-engineering agent-skills pack is organised around — /spec, /plan, /build, /validate, /review, /backfill, /ship — the principle behind each, and the skills each command loads.",noInput:true,
+ run:function(){return [
+ "THE LIFECYCLE — /spec TO /ship",
+ "Seven stages, each with one principle and a small set of skills. Every skill named below has its own entry in this category — open it here and work through its checklist.",
+ "",
+ "/spec — Define the data product",
+ "  Principle: contract, SLA, lineage, schema, retention, ownership",
+ "  Skills: Data Specification",
+ "/plan — Plan the work",
+ "  Principle: small, atomic, verifiable tasks",
+ "  Skills: Pipeline Planning and Task Breakdown",
+ "/build — Build incrementally",
+ "  Principle: safe slices over big rewrites",
+ "  Skills: the matching execution skill for the job, plus one platform preset",
+ "/validate — Prove publish safety",
+ "  Principle: quality, contract compliance, and reconciliation are proof",
+ "  Skills: Data Quality and Contract Testing · Data Reconciliation and Financial Controls · Schema Evolution and Contract Migrations · Data Resiliency Testing and Failure Injection",
+ "/review — Review the change",
+ "  Principle: reliability, governance, cost, and operability",
+ "  Skills: Incident Triage and Pipeline Recovery · Data Observability and SLA Management · and the reviewer personas (see the Agent Personas entry)",
+ "/backfill — Replay or cut over safely",
+ "  Principle: backfills, reruns, and cutovers need explicit guardrails",
+ "  Skills: Safe Backfill and Replay Orchestration · Orchestration and Backfills · Data Migration and Platform Cutover · Data Reconciliation and Financial Controls",
+ "/ship — Ship and operate",
+ "  Principle: safe rollout, observability, and rollback paths",
+ "  Skills: Data Platform CI/CD and Release Management · Data Sharing and Publishing Contracts · Data Observability and SLA Management",
+ "",
+ SK_CREDIT
+ ].join("\n");}});

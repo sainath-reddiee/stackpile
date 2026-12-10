@@ -1,0 +1,4 @@
+/* Stackpile tool: url-clean (Developer). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("url-clean",{id:"url-clean",cat:"Developer",name:"URL Cleaner (strip tracking params)",desc:"Remove utm_*, fbclid, gclid and 20+ other tracking parameters from URLs — one per line — keeping the parameters that actually matter.",sample:"https://example.com/page?utm_source=newsletter&id=42&fbclid=abc123&ref=tw",
+ run:function(inp){var strip={fbclid:1,gclid:1,dclid:1,msclkid:1,igshid:1,mc_cid:1,mc_eid:1,_ga:1,spm:1,ref:1,ref_src:1,si:1,feature:1};return inp.split(/\n/).map(function(line){var s=line.trim();if(!s)return s;try{var u=new URL(s);var del=[];u.searchParams.forEach(function(v,k){if(k.toLowerCase().indexOf("utm_")===0||strip[k.toLowerCase()])del.push(k);});del.forEach(function(k){u.searchParams.delete(k);});return u.toString();}catch(e){return s+"  (not a valid URL — left unchanged)";}}).join("\n");}});

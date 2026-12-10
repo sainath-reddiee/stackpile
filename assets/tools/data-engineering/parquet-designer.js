@@ -1,0 +1,5 @@
+/* Stackpile tool: parquet-designer (Data Engineering). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("parquet-designer",{id:"parquet-designer",cat:"Data Engineering",name:"Parquet / Partition Designer",desc:"Recommend partition columns and file-size targets from table size and query pattern — fewer small files, faster scans.",
+ sample:"orders | 500 GB | date, region",
+ run:function(inp){var p=inp.split("|").map(function(x){return x.trim();});if(p.length<3)throw new Error("Use: table | size (e.g. 500 GB) | filter columns (comma list)");var gb=parseFloat(p[1])||0;var files128=Math.ceil(gb*1024/256);return ["Table: "+p[0]+" ("+p[1]+")","Partition on (in order): "+p[2]+" — most selective / most filtered first","Target file size: 128–512 MB (256 MB default) → ~"+files128.toLocaleString()+" files at 256 MB","Row group: ~100k–1M rows · Encoding: dictionary for low-cardinality strings · Compression: zstd (or snappy for CPU-bound reads)","","Anti-patterns: partitioning on a high-cardinality ID, one file per hour for small tables, and sorting by a column nobody filters on."].join("\n");}});

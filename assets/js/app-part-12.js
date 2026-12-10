@@ -1306,7 +1306,7 @@ async function runPdfTool(mode,files){
   if(mode==="datestamp"){
     var fmtD=(($("fpText")&&$("fpText").value)||"locale");
     var nowD=new Date();
-    var dateStrD=pdfSafeText(fmtD==="iso"?nowD.toISOString().slice(0,10):nowD.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}));
+    var dateStrD=pdfSafeText(fmtD==="iso"?localISO(nowD):nowD.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}));
     var fontD=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
     doc.getPages().forEach(function(p){var s=p.getSize();var wD=fontD.widthOfTextAtSize(dateStrD,9);p.drawText(dateStrD,{x:(s.width-wD)/2,y:18,size:9,font:fontD,color:PDFLib.rgb(0.35,0.35,0.35)});});
     await saveDoc(doc,"date-stamped.pdf"); return;

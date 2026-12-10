@@ -1,0 +1,14 @@
+/* Stackpile tool: soda-gen (Data Engineering). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("soda-gen",{id:"soda-gen",cat:"Data Engineering",name:"SodaCL Checks Generator",desc:"Generate SodaCL data-quality checks (row count, missing, duplicate, freshness) for a table — the DQ Store pattern, in-house.",
+ sample:"orders: order_id, customer_id, total, placed_on",
+ run:function(inp){
+   var m=inp.trim().match(/^([^:]+):\s*(.+)$/); if(!m)throw new Error("Use: table_name: col1, col2, col3");
+   var t=m[1].trim(),cols=m[2].split(",").map(function(c){return c.trim();}).filter(Boolean);
+   var lines=["checks for "+t+":","  - row_count > 0","  - duplicate_count("+cols[0]+") = 0:"];
+   lines.push("      name: No duplicate "+cols[0]);
+   cols.forEach(function(c){lines.push("  - missing_count("+c+") = 0:");lines.push("      name: No nulls in "+c);});
+   var dateCol=cols.filter(function(c){/date|_on$|_at$|timestamp/i.test(c);})[0];
+   if(dateCol){lines.push("  - freshness("+dateCol+") < 26h:");lines.push("      name: Landed in the last 26 hours");}
+   return lines.join("\n");
+ }});

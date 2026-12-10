@@ -1,0 +1,5 @@
+/* Stackpile tool: sri-hash (Security). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("sri-hash",{id:"sri-hash",cat:"Security",name:"SRI Hash Generator",desc:"Subresource Integrity hashes for script/style tags — paste file content, get the integrity attribute browsers verify before running a CDN file. SHA-384 by default, the usual recommendation.",sample:"console.log('hello');",
+ extras:'<label class="f" for="sriAlg">Algorithm</label><select id="sriAlg"><option value="SHA-256">SHA-256</option><option value="SHA-384" selected>SHA-384</option><option value="SHA-512">SHA-512</option></select>',
+ run:function(inp){var alg=(($("sriAlg")&&$("sriAlg").value)||"SHA-384");return crypto.subtle.digest(alg,new TextEncoder().encode(inp)).then(function(buf){var bytes=new Uint8Array(buf),s="";for(var i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));var b64=btoa(s);var label=alg.toLowerCase().replace("-","");return ["integrity=\""+label+"-"+b64+"\"","","<script src=\"https://cdn.example.com/file.js\" integrity=\""+label+"-"+b64+"\" crossorigin=\"anonymous\"><\/script>"].join("\n");});}});

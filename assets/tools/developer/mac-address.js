@@ -1,0 +1,6 @@
+/* Stackpile tool: mac-address (Developer). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("mac-address",{id:"mac-address",cat:"Developer",name:"MAC Address Generator & Validator",desc:"Generate locally-administered unicast MAC addresses for VMs, containers and test rigs — or validate and normalise one you paste (any separator, any case).",sample:"",
+ extras:'<div class="row"><div><label class="f" for="macN">How many</label><input type="number" id="macN" value="5"></div></div>',
+ run:function(inp){var paste=inp.trim();if(paste){var hex=paste.replace(/[:.\-]/g,"");if(!/^[0-9a-fA-F]{12}$/.test(hex))throw new Error("That is not a 48-bit MAC address.");var first=parseInt(hex.slice(0,2),16);return ["Normalised: "+hex.toUpperCase().match(/../g).join(":"),"Type: "+((first&1)?"Multicast":"Unicast")+" · Scope: "+((first&2)?"Locally administered":"Globally unique (vendor OUI)")].join("\n");}
+ var n=Math.min(100,Math.max(1,parseInt(($("macN")&&$("macN").value),10)||5));var out=[];for(var i=0;i<n;i++){var b=new Uint8Array(6);crypto.getRandomValues(b);b[0]=(b[0]&0xFE)|0x02;out.push(Array.from(b).map(function(x){return x.toString(16).padStart(2,"0").toUpperCase();}).join(":"));}return out.join("\n");}});

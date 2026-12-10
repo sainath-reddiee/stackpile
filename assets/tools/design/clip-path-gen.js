@@ -1,0 +1,5 @@
+/* Stackpile tool: clip-path-gen (Design). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("clip-path-gen",{id:"clip-path-gen",cat:"Design",name:"CSS Clip-Path Generator",desc:"Get clip-path CSS for common shapes — circle, ellipse, triangle, diamond, hexagon, star and more.",
+ sample:"hexagon",
+ run:function(inp){var shapes={circle:"circle(50% at 50% 50%)",ellipse:"ellipse(60% 40% at 50% 50%)",triangle:"polygon(50% 0%, 0% 100%, 100% 100%)",diamond:"polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)",hexagon:"polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)",pentagon:"polygon(50% 0%, 100% 38%, 81% 100%, 19% 100%, 0% 38%)",star:"polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)",chevron:"polygon(75% 0%, 100% 50%, 75% 100%, 0% 100%, 25% 50%, 0% 0%)"};var k=inp.trim().toLowerCase();if(!shapes[k])return "Shapes: "+Object.keys(shapes).join(", ")+"\n\n"+Object.keys(shapes).map(function(x){return x+": clip-path: "+shapes[x]+";";}).join("\n");return ".element {\n  clip-path: "+shapes[k]+";\n}\n\nShape: "+k+" — clip-path clips the element's rendering; the layout box stays rectangular.";}});

@@ -1,0 +1,5 @@
+/* Stackpile tool: img-cbsim (Images). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("img-cbsim",{id:"img-cbsim",cat:"Images",name:"Colour Blindness Simulator (Image)",desc:"See a photo, screenshot or chart as a reader with a colour-vision deficiency does: protanopia, deuteranopia, tritanopia, achromatopsia and the two common -anomaly forms, simulated with the standard Brettel / Machado-style matrices on a local canvas. For palette colours, the HEX simulator in Design does the same job per swatch.",
+ special:"image",imgMode:"cbsim",sample:"",
+ extras:'<label class="f" for="cbType">Simulate</label><select id="cbType"><option value="protanopia">Protanopia (no red)</option><option value="deuteranopia">Deuteranopia (no green)</option><option value="tritanopia">Tritanopia (no blue)</option><option value="achromatopsia">Achromatopsia (no colour)</option><option value="protanomaly">Protanomaly (weak red)</option><option value="deuteranomaly">Deuteranomaly (weak green)</option></select>'});

@@ -1,0 +1,4 @@
+/* Stackpile tool: countdown (Utilities). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("countdown",{id:"countdown",cat:"Utilities",name:"Countdown Calculator",desc:"Exact time from now until a date — or since it, if it already passed.",sample:"2027-02-01",
+ run:function(inp){var t=new Date(inp.trim().replace(" ","T"));if(isNaN(t))throw new Error("Enter a date like 2027-02-01 (or 2027-02-01 09:30).");var diff=t-new Date(),past=diff<0;diff=Math.abs(diff);var sec=Math.floor(diff/1000),dd=Math.floor(sec/86400),hh=Math.floor(sec%86400/3600),mm=Math.floor(sec%3600/60),ss=sec%60;var days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];return [t.toLocaleString()+" ("+days[t.getDay()]+") is "+(past?"in the past":"from now")+":","  "+dd+" days, "+hh+" hours, "+mm+" minutes, "+ss+" seconds","  Total: "+(diff/86400000).toFixed(2)+" days · "+Math.floor(diff/3600000).toLocaleString()+" hours"].join("\n");}});

@@ -1,0 +1,5 @@
+/* Stackpile tool: batch-image (Images). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("batch-image",{id:"batch-image",cat:"Images",name:"Batch Image Processor (Multi-File ZIP)",desc:"Process many images at once: resize to a max width, convert format and re-compress, then download everything as one ZIP. All decoding and zipping happens locally via canvas + JSZip.",
+ special:"batchimg",fileMultiple:true,fileAccept:"image/*",sample:"",
+ fileOpts:'<div class="row"><div><label class="f" for="biWidth">Max width (px, blank = original)</label><input type="number" id="biWidth" placeholder="1600"></div><div><label class="f" for="biFormat">Convert to</label><select id="biFormat"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option><option value="">Keep format</option></select></div><div><label class="f" for="biQuality">Quality (%)</label><input type="number" id="biQuality" value="82" min="10" max="100"></div></div>'});

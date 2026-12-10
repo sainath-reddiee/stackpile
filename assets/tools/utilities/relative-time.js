@@ -1,0 +1,4 @@
+/* Stackpile tool: relative-time (Utilities). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("relative-time",{id:"relative-time",cat:"Utilities",name:"Relative Time Converter",desc:"Turn a date into “3 days ago” / “in 2 months” — and get the exact distance in every unit.",sample:"2026-11-29",
+ run:function(inp){var t=new Date(inp.trim().replace(" ","T"));if(isNaN(t))throw new Error("Enter a date like 2026-11-29.");var diff=(new Date())-t,past=diff>=0;diff=Math.abs(diff);var sec=diff/1000;function u(v,name){return Math.floor(v)+" "+name+(Math.floor(v)===1?"":"s");}var rel=sec<60?u(sec,"second"):sec<3600?u(sec/60,"minute"):sec<86400?u(sec/3600,"hour"):sec<2592000?u(sec/86400,"day"):sec<31557600?u(sec/2592000,"month"):u(sec/31557600,"year");return [past?rel+" ago":"in "+rel,"Exact: "+u(sec/86400,"day")+", "+u(sec/3600,"hour")+", "+u(sec/60,"minute")].join("\n");}});

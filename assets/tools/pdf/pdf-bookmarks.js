@@ -1,0 +1,4 @@
+/* Stackpile tool: pdf-bookmarks (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("pdf-bookmarks",{id:"pdf-bookmarks",cat:"PDF",name:"PDF Bookmarks — View & Edit",desc:"See a PDF's bookmark outline (the sidebar table of contents), or replace it with your own: leave the box empty and press Run to LIST the current bookmarks; type entries as 'Title — page' (indent with two spaces per level for nesting) to WRITE a new outline. pdf-lib has no outline API, so this tool writes the outline objects directly — verified round-trip: what it writes, it can read back.",
+ special:"pdf",pdfMode:"bookmarks",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">New outline (blank = just list the current one). One per line: Title — page; indent with 2 spaces per level</label><textarea id="fpText" rows="5" style="width:100%" placeholder="Chapter 1 — 1&#10;  Section 1.1 — 2&#10;Chapter 2 — 5"></textarea>',sample:""});

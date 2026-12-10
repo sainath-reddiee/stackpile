@@ -1,0 +1,5 @@
+/* Stackpile tool: csv-split-col (Data & Formats). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("csv-split-col",{id:"csv-split-col",cat:"Data & Formats",name:"CSV Column Splitter",desc:"Split one CSV column into two at a separator (Name → First/Last, City;PIN → two columns).",sample:"name,full_location\nAsha,Hyderabad;500081\nRavi,Bengaluru;560001",
+ extras:'<div class="row"><div><label class="f" for="cscCol">Column number (1-based)</label><input type="number" id="cscCol" value="2"></div><div><label class="f" for="cscSep">Separator inside the column</label><input type="text" id="cscSep" value=";"></div></div>',
+ run:function(inp){var rows=parseCSV(inp);if(!rows.length)throw new Error("Paste CSV first.");var ci=(parseInt($("cscCol").value,10)||1)-1,sep=$("cscSep").value||";";return rows.map(function(r){var v=(r[ci]===undefined?"":String(r[ci])),ix=v.indexOf(sep),a=ix<0?v:v.slice(0,ix),b=ix<0?"":v.slice(ix+sep.length);var out=r.slice();out.splice(ci,1,a,b);return out.map(function(c){c=String(c===undefined?"":c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(",");}).join("\n");}});

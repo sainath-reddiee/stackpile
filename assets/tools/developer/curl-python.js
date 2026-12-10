@@ -1,0 +1,5 @@
+/* Stackpile tool: curl-python (Developer). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("curl-python",{id:"curl-python",cat:"Developer",name:"cURL → Python Requests Converter",desc:"Turn a cURL command into Python requests code — headers and JSON body included.",
+ sample:'curl -X POST https://api.example.com/orders -H "Content-Type: application/json" -d \'{"item":"book","qty":2}\'',
+ run:function(inp){var url=(inp.match(/https?:\/\/[^\s'"]+/)||[""])[0];var mm=inp.match(/-X\s+([A-Z]+)/i);var dm=inp.match(/-d\s+'([^']*)'|-d\s+"([^"]*)"/);var data=dm?(dm[1]||dm[2]||""):"";var method=(mm?mm[1]:"POST").toLowerCase();var heads=[];var re=/-H\s+"([^"]+)"|-H\s+'([^']+)'/g,m;while((m=re.exec(inp))){heads.push(m[1]||m[2]);}var out=["import requests","","headers = {"];heads.forEach(function(h){var i=h.indexOf(":");out.push("    \""+h.slice(0,i).trim()+"\": \""+h.slice(i+1).trim()+"\",");});out.push("}","", "response = requests."+method+"(\""+url+"\""+(heads.length?", headers=headers":"")+(data?", json="+data:"")+")","print(response.json())");return out.join("\n");}});

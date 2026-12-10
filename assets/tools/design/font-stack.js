@@ -1,0 +1,5 @@
+/* Stackpile tool: font-stack (Design). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("font-stack",{id:"font-stack",cat:"Design",name:"CSS Font Stack Generator",desc:"Pick a style word — sans, serif, mono, rounded, system, editorial — and get production font stacks with CSS.",
+ sample:"rounded",
+ run:function(inp){var stacks={sans:"Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",serif:"Georgia, 'Times New Roman', Times, serif",mono:"'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace",rounded:"Nunito, 'Trebuchet MS', Verdana, sans-serif",system:"system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",editorial:"'Playfair Display', Georgia, 'Times New Roman', serif"};var k=inp.trim().toLowerCase();var f=stacks[k];if(!f)return "Try: "+Object.keys(stacks).join(", ")+"\n\n"+Object.keys(stacks).map(function(x){return x+": font-family: "+stacks[x]+";";}).join("\n");return "font-family: "+f+";\n\n/* Usage */\nbody { font-family: "+f+"; }\n\nSystem stacks need no download and never block rendering; webfont stacks should self-host or use font-display: swap.";}});

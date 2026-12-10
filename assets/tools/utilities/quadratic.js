@@ -1,0 +1,6 @@
+/* Stackpile tool: quadratic (Utilities). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("quadratic",{id:"quadratic",cat:"Utilities",name:"Quadratic Equation Solver",desc:"Solve ax² + bx + c = 0 — real or complex roots, discriminant and vertex.",sample:"",
+ extras:'<div class="row"><div><label class="f" for="qdA">a</label><input type="number" id="qdA" value="1"></div><div><label class="f" for="qdB">b</label><input type="number" id="qdB" value="-5"></div><div><label class="f" for="qdC">c</label><input type="number" id="qdC" value="6"></div></div>',
+ noInput:true,
+ run:function(){var a=parseFloat($("qdA").value),b=parseFloat($("qdB").value),c=parseFloat($("qdC").value);if(!a)throw new Error("a cannot be 0 (that is a linear equation).");var d=b*b-4*a*c;var out=["Discriminant: "+d];function f(x){return Math.round(x*10000)/10000;}if(d>0){out.push("Two real roots:","  x₁ = "+f((-b+Math.sqrt(d))/(2*a)),"  x₂ = "+f((-b-Math.sqrt(d))/(2*a)));}else if(d===0){out.push("One repeated root: x = "+f(-b/(2*a)));}else{var re=-b/(2*a),im=Math.sqrt(-d)/(2*a);out.push("Two complex roots:","  x₁ = "+f(re)+" + "+f(Math.abs(im))+"i","  x₂ = "+f(re)+" − "+f(Math.abs(im))+"i");}var vx=-b/(2*a);out.push("Vertex: ("+f(vx)+", "+f(a*vx*vx+b*vx+c)+") — "+(a>0?"minimum":"maximum"));return out.join("\n");}});

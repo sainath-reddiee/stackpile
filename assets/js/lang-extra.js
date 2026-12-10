@@ -10,6 +10,8 @@
   var extraEn={
     navDisc:"Discovery",navBlog:"Blog",compressTo:"Compress a photo to",
     footNote:"Every tool runs on this device. No account, no upload.",
+    footNote2:"Your files and text stay on this device and there is no account. Most tools work offline once loaded. A few download a library, engine or model on first use (public CDNs or Hugging Face), the page loads Google Fonts, and DNS Lookup asks a public resolver. Nothing you enter is sent to a Stackpile server.",
+    footExplore:"Explore",footBrowse:"Browse all tools",footCredits:"Open-source libraries and licences",footKbd:"opens search from any page.",
     footFind:"Find a tool",footAbout:"About",footPrivacy:"Privacy",footSecurity:"Security",footContact:"Contact"
   };
   add("en","English","English",extraEn);

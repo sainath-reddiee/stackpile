@@ -1,5 +1,6 @@
-
 "use strict";
+/* YYYY-MM-DD of a Date in the visitor's own time zone (toISOString would give the UTC day, which is off by one for most of the world). */
+function localISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 /* ---------- Batch 24: interface language, in depth ----------
    Language lives in the header (the language button next to search,
    opening the language modal) and in the Settings view (#langSel);
@@ -55,7 +56,7 @@ function applyLang(code){
   if(typeof refreshDropzones==="function")refreshDropzones();
   if(typeof renderCatView==="function"&&CATVIEW.cat)renderCatView();
   var lb=document.getElementById("langBtn");
-  if(lb){var L=LANGS.filter(function(x){return x.code===CUR_LANG;})[0]||LANGS[0];lb.setAttribute("aria-label","Language — "+L.native);lb.textContent=(CUR_LANG||"en").toUpperCase();}
+  if(lb){var L=LANGS.filter(function(x){return x.code===CUR_LANG;})[0]||LANGS[0];lb.setAttribute("aria-label","Language — "+L.native);lb.title="Language: "+L.native;}
   var ls=document.getElementById("langSel");if(ls)ls.value=CUR_LANG;
 }
 /* ================= DEPTH PROGRAMME — studio workbenches =================
@@ -2074,7 +2075,7 @@ function csvDrawChart(){
     });
     svg.push('<text x="'+(PL+iw/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12" fill="var(--ink-2)">'+escT(head[xi])+" → x, "+escT(head[yi])+" → y ("+pts.length+" points)</text>");
   }else if(type==="pie"){
-    var freq={};body.forEach(function(r){var k=(r[xi]||"(empty)").trim()||"(empty)";freq[k]=(freq[k]||0)+1;});
+    var freq=Object.create(null);body.forEach(function(r){var k=(r[xi]||"(empty)").trim()||"(empty)";freq[k]=(freq[k]||0)+1;});
     var keys=Object.keys(freq).sort(function(a,b){return freq[b]-freq[a];}).slice(0,8);
     var tot=keys.reduce(function(a,k){return a+freq[k];},0),cx=W/2,cy=H/2-8,R=Math.min(W,H)/2-46,ang=-Math.PI/2;
     keys.forEach(function(k,i){
@@ -2900,15 +2901,7 @@ function initRegexLive(){
    Pick on the saturation/value square and the hue strip (or type any
    format), and every other format follows: HEX, RGB, HSL, HSV, CMYK,
    CSS notations, harmonies and WCAG contrast — all computed locally. */
-TOOLS.push({id:"color-picker",cat:"Design",name:"Color Picker",desc:"A visual colour workbench: drag on the saturation/value square and hue strip, or type HEX, RGB or HSL, and every format updates together — HEX, RGB, HSL, HSV, CMYK and ready-to-paste CSS, plus colour harmonies (complementary, analogous, triadic, shades and tints) and WCAG contrast ratios against black and white. Tap any harmony swatch to load it, and copy any format with one tap.",
- sample:"",noInput:true,hideTextUI:true,widget:"colorpicker",
- extras:'<div style="display:flex;gap:10px;align-items:stretch"><canvas id="cpSV" width="560" height="340" style="flex:1 1 auto;width:100%;min-width:0;height:250px;border:2px solid var(--ink);border-radius:12px;cursor:crosshair;touch-action:none"></canvas><canvas id="cpHue" width="48" height="340" style="flex:0 0 34px;height:250px;border:2px solid var(--ink);border-radius:12px;cursor:pointer;touch-action:none"></canvas></div>'
- +'<div class="st-bar" style="margin-top:10px"><span id="cpSwatch" style="display:inline-block;width:52px;height:52px;border:2px solid var(--ink);border-radius:12px;background:#2f6fd0"></span><span><b id="cpHexBig" style="font-size:1.15rem">#2F6FD0</b><br><span class="st-note" id="cpName">Pick a colour above, or type any format below.</span></span><span class="sp"></span><label class="f" for="cpNative" style="margin:0">System picker</label><input type="color" id="cpNative" value="#2f6fd0"><button type="button" class="act2" id="cpRandom">Random colour</button></div>'
- +'<div class="st-grid"><div><label class="f" for="cpHex">HEX</label><input type="text" id="cpHex" value="#2F6FD0" spellcheck="false"></div><div><label class="f" for="cpR">Red (0–255)</label><input type="number" id="cpR" min="0" max="255" value="47"></div><div><label class="f" for="cpG">Green (0–255)</label><input type="number" id="cpG" min="0" max="255" value="111"></div><div><label class="f" for="cpB">Blue (0–255)</label><input type="number" id="cpB" min="0" max="255" value="208"></div><div><label class="f" for="cpH">Hue (0–360)</label><input type="number" id="cpH" min="0" max="360" value="212"></div><div><label class="f" for="cpS">Saturation % (HSL)</label><input type="number" id="cpS" min="0" max="100" value="64"></div><div><label class="f" for="cpL">Lightness % (HSL)</label><input type="number" id="cpL" min="0" max="100" value="50"></div></div>'
- +'<h4 style="margin:14px 0 4px">Every format — tap to copy</h4><div id="cpFormats"></div>'
- +'<h4 style="margin:14px 0 4px">Harmonies — tap a swatch to load it</h4><div id="cpHarmonies"></div>'
- +'<h4 style="margin:14px 0 4px">Contrast (WCAG)</h4><p id="cpContrast" style="margin:0"></p>'
- +'<div class="st-msg" id="cpMsg"></div>'});
+TOOLS.push(__lt("design/color-picker",{id:"color-picker",cat:"Design",name:"Color Picker",desc:"A visual colour workbench: drag on the saturation/value square and hue strip, or type HEX, RGB or HSL, and every format updates together — HEX, RGB, HSL, HSV, CMYK and ready-to-paste CSS, plus colour harmonies (complementary, analogous, triadic, shades and tints) and WCAG contrast ratios against black and white. Tap any harmony swatch to load it, and copy any format with one tap."},["sample","noInput","hideTextUI","widget","extras"]));
 
 function initColorPicker(){
   var d={h:216.2,s:77.4,v:81.6}; /* HSV master state — exactly #2F6FD0 */
@@ -3259,105 +3252,13 @@ function fmtClangRun(src,filename,style){
   });
 }
 TOOLS.push(
-{id:"python-format",cat:"Developer",name:"Python Formatter & Linter (Ruff)",desc:"The real Ruff formatter and linter — Ruff 0.17.6 (MIT, by Astral) compiled to WebAssembly — not a whitespace tidy-up: it re-wraps long lines, normalises quotes, sorts out spacing and blank lines exactly like the Ruff on your machine, and its Check mode runs Ruff's linter over your code too. The first Run downloads the engine (~10 MB) from the jsDelivr CDN; after that it runs entirely in this tab and your code never leaves the device. For a no-download tidy of tabs and trailing spaces, the basic Python Formatter below stays instant.",
- sample:"import os,sys\n\ndef fetch_rows( conn, table ):\n    query = f'select * from {table}'\n    rows = conn.execute( query ).fetchall()\n    return [ dict(r) for r in rows ]\n\n\nprint( fetch_rows )",
- engineDl:"Ruff engine (~10 MB)",
- extras:'<div class="row"><div><label class="f" for="rfMode">Mode</label><select id="rfMode"><option value="format">Format only</option><option value="lint">Format + lint report</option></select></div><div><label class="f" for="rfLineLen">Line length</label><select id="rfLineLen"><option value="79">79 (PEP 8)</option><option value="88" selected>88 (Ruff default)</option><option value="100">100</option><option value="120">120</option></select></div><div><label class="f" for="rfQuote">Quote style</label><select id="rfQuote"><option value="double">Double quotes</option><option value="single">Single quotes</option><option value="preserve">Preserve</option></select></div><div><label class="f" for="rfIndent">Indent width</label><select id="rfIndent"><option value="2">2 spaces</option><option value="4" selected>4 spaces</option><option value="8">8 spaces</option></select></div></div>',
- run:function(inp){
-   if(!inp.trim())throw new Error("Paste some Python first.");
-   var mode=($("rfMode")&&$("rfMode").value)||"format";
-   var ll=parseInt(($("rfLineLen")&&$("rfLineLen").value)||"88",10);
-   var iw=parseInt(($("rfIndent")&&$("rfIndent").value)||"4",10);
-   var q=($("rfQuote")&&$("rfQuote").value)||"double";
-   return fmtRuff().then(function(R){
-     var ws=new R.Workspace({"line-length":ll,"indent-width":iw,format:{"quote-style":q}},R.PositionEncoding.Utf16);
-     var out;
-     try{out=ws.format(inp);}
-     catch(e){throw new Error("Ruff could not parse this Python — "+(e&&e.message?e.message:e));}
-     if(mode==="lint"){
-       var diags=[];
-       try{diags=ws.check(inp)||[];}catch(e2){diags=[];}
-       var lines=["","# --- Ruff check on your original input: "+(diags.length?diags.length+" finding"+(diags.length===1?"":"s"):"no findings")+" ---"];
-       diags.slice(0,50).forEach(function(d){
-         var loc=(d.start_location?d.start_location.row+":"+d.start_location.column:"?");
-         lines.push("# "+(d.code?d.code+" ":"")+loc+" — "+String(d.message||"").replace(/\n/g," "));
-       });
-       if(diags.length>50)lines.push("# …and "+(diags.length-50)+" more findings (first 50 shown).");
-       out=out.replace(/\s+$/,"")+"\n"+lines.join("\n")+"\n";
-     }
-     if(ws.free)ws.free();
-     return out;
-   });
- }},
-{id:"go-format",cat:"Developer",name:"Go Formatter (gofmt)",desc:"The real gofmt — Go's own formatter compiled to WebAssembly (the @wasm-fmt build of Go's format package, MIT) — so the output is byte-for-byte what gofmt on your machine produces, tabs and all. gofmt has no style options by design: one canonical format. Parse errors come back with gofmt's own line and column. The first Run downloads the engine (~270 KB) from the jsDelivr CDN; after that it runs entirely in this tab.",
- sample:"package main\n\nimport \"fmt\"\n\nfunc add(a int,b int)int{return a+b}\nfunc main(){\nresult:=add(2,3)\nfmt.Println(\"total:\",result)\n}",
- engineDl:"gofmt engine (~270 KB)",
- run:function(inp){
-   if(!inp.trim())throw new Error("Paste some Go first.");
-   return fmtGoRun(inp);
- }},
-{id:"bash-format",cat:"Developer",name:"Bash & Shell Formatter (shfmt)",desc:"The real shfmt — mvdan/sh compiled to WebAssembly (@wasm-fmt build, MIT) — the same parser and printer as the shfmt command: it re-indents if/for/while/case blocks, normalises spacing and can simplify or minify, and it reports genuine shell parse errors with positions. Options mirror shfmt's own flags. The first Run downloads the engine (~400 KB) from the jsDelivr CDN; after that it runs entirely in this tab.",
- sample:"#!/bin/bash\n# nightly extract\nif [ -f \"$1\" ];then\necho \"found: $1\"\nfi\nfor f in *.log;do\necho \"processing $f\"\ndone",
- engineDl:"shfmt engine (~400 KB)",
- extras:'<div class="row"><div><label class="f" for="shIndent">Indent</label><select id="shIndent"><option value="0">Tabs (shfmt default)</option><option value="2">2 spaces</option><option value="4">4 spaces</option></select></div><div><label class="f" for="shBinNext">Binary ops start the line</label><select id="shBinNext"><option value="no">No</option><option value="yes">Yes (-bn)</option></select></div><div><label class="f" for="shCaseInd">Indent case bodies</label><select id="shCaseInd"><option value="no">No</option><option value="yes">Yes (-ci)</option></select></div><div><label class="f" for="shSpaceRedir">Space after redirects</label><select id="shSpaceRedir"><option value="no">No</option><option value="yes">Yes (-sr)</option></select></div><div><label class="f" for="shMinify">Minify</label><select id="shMinify"><option value="no">No</option><option value="yes">Yes (-mn)</option></select></div></div>',
- run:function(inp){
-   if(!inp.trim())throw new Error("Paste a shell script first.");
-   function yn(id){return ($(id)&&$(id).value)==="yes";}
-   var opts={indent:parseInt(($("shIndent")&&$("shIndent").value)||"0",10),binaryNextLine:yn("shBinNext"),switchCaseIndent:yn("shCaseInd"),spaceRedirects:yn("shSpaceRedir"),minify:yn("shMinify")};
-   return fmtShRun(inp,opts);
- }},
-{id:"sql-format-lib",cat:"SQL & Databases",name:"SQL Formatter — sql-formatter Library (16 Dialects)",desc:"The widely-used sql-formatter JavaScript library itself (v12.2.0, MIT), loaded from the jsDelivr CDN on first Run — a second, independent SQL formatter alongside the hub's in-house one, with the dialect breadth the library is known for: Standard SQL, BigQuery, PostgreSQL, MySQL, MariaDB, Snowflake, Trino, Spark, Hive, SQLite, PL/SQL (Oracle), Transact-SQL, Db2, Redshift, N1QL (Couchbase) and SingleStoreDB. Keyword casing, indent width and standard/tabular indent styles are the library's own options. Parse errors are the library's own messages.",
- sample:"select c.id, c.name, count(o.id) as orders, sum(o.total) as revenue from customers c left join orders o on o.customer_id = c.id where c.active = 1 group by c.id, c.name having count(o.id) > 0 order by revenue desc limit 10",
- engineDl:"sql-formatter library (~230 KB)",
- extras:'<div class="row"><div><label class="f" for="sqDialect">Dialect</label><select id="sqDialect"><option value="sql">Standard SQL</option><option value="bigquery">BigQuery</option><option value="postgresql">PostgreSQL</option><option value="mysql">MySQL</option><option value="mariadb">MariaDB</option><option value="snowflake" selected>Snowflake</option><option value="trino">Trino / Presto</option><option value="spark">Spark SQL</option><option value="hive">Hive</option><option value="sqlite">SQLite</option><option value="plsql">PL/SQL (Oracle)</option><option value="transactsql">Transact-SQL (SQL Server)</option><option value="db2">Db2</option><option value="redshift">Redshift</option><option value="n1ql">N1QL (Couchbase)</option><option value="singlestoredb">SingleStoreDB</option></select></div><div><label class="f" for="sqKwCase">Keyword case</label><select id="sqKwCase"><option value="upper">UPPERCASE</option><option value="lower">lowercase</option><option value="preserve">Preserve</option></select></div><div><label class="f" for="sqIndentStyle">Indent style</label><select id="sqIndentStyle"><option value="standard">Standard</option><option value="tabular">Tabular</option></select></div><div><label class="f" for="sqIndent">Indent</label><select id="sqIndent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tabs</option></select></div></div>',
- run:function(inp){
-   if(!inp.trim())throw new Error("Paste some SQL first.");
-   var dialect=($("sqDialect")&&$("sqDialect").value)||"sql";
-   var kw=($("sqKwCase")&&$("sqKwCase").value)||"upper";
-   var style=($("sqIndentStyle")&&$("sqIndentStyle").value)||"standard";
-   var ind=($("sqIndent")&&$("sqIndent").value)||"2";
-   return fmtSqlLib().then(function(sf){
-     var opts={language:dialect,keywordCase:kw,indentStyle:style};
-     if(ind==="tab")opts.useTabs=true;else opts.tabWidth=parseInt(ind,10);
-     try{return sf.format(inp,opts);}
-     catch(e){throw new Error("sql-formatter — "+(e&&e.message?e.message:e));}
-   });
- }},
-{id:"php-format",cat:"Developer",name:"PHP Formatter (Prettier)",desc:"Real PHP formatting with Prettier and its official PHP plugin (@prettier/plugin-php 0.19.7, MIT) — the same engine editors run: it re-flows arrays, aligns method chains, normalises quotes and brace style (PSR-2 or 1TBS), and reports parse errors with the line, column and the offending line. The first Run downloads Prettier and the plugin (~630 KB together) from the jsDelivr CDN; after that it runs entirely in this tab.",
- sample:"<?php\nfunction greet( $name ) { if( $name ) { echo 'Hello ' . $name; } else { echo 'Hello, guest'; } }\n$users = array( 'Asha', 'Ravi', 'Meera' );\nforeach( $users as $user ) { greet( $user ); }",
- engineDl:"Prettier + PHP plugin (~630 KB)",
- extras:'<div class="row"><div><label class="f" for="phpWidth">Print width</label><select id="phpWidth"><option value="80">80</option><option value="100">100</option><option value="120">120</option></select></div><div><label class="f" for="phpBrace">Brace style</label><select id="phpBrace"><option value="psr-2">PSR-2 (braces on their own line)</option><option value="1tbs">1TBS (braces on the same line)</option></select></div><div><label class="f" for="phpQuote">Quotes</label><select id="phpQuote"><option value="double">Double (plugin default)</option><option value="single">Single</option></select></div></div>',
- run:function(inp){
-   if(!inp.trim())throw new Error("Paste some PHP first.");
-   var w=parseInt(($("phpWidth")&&$("phpWidth").value)||"80",10);
-   var brace=($("phpBrace")&&$("phpBrace").value)||"psr-2";
-   var single=($("phpQuote")&&$("phpQuote").value)==="single";
-   return fmtPhpLib().then(function(){
-     try{
-       return window.prettier.format(inp,{parser:"php",plugins:[window.prettierPlugins.php],printWidth:w,braceStyle:brace,singleQuote:single});
-     }catch(e){throw new Error("Prettier PHP — "+(e&&e.message?e.message:e));}
-   });
- }},
-{id:"java-format",cat:"Developer",name:"Java Formatter (clang-format)",desc:"Real Java formatting with clang-format 23.1.6 — the LLVM formatter compiled to WebAssembly (@wasm-fmt build; clang-format is Apache-2.0 with the LLVM exception) — with its Google, LLVM, Chromium, Mozilla and WebKit style presets and your choice of indent width. Honest scope: clang-format is a genuine Java formatter, but it is not google-java-format — if your project pins google-java-format's exact output, treat this as a close, fast approximation. The first Run downloads the engine (~2.6 MB) from the jsDelivr CDN; after that it runs entirely in this tab.",
- sample:"public class InvoiceTotal {\npublic static double total(double[] items) {\ndouble sum = 0;\nfor (double item : items) { sum += item; }\nreturn sum;\n}\n}",
- engineDl:"clang-format engine (~2.6 MB)",
- extras:'<div class="row"><div><label class="f" for="jvStyle">Base style</label><select id="jvStyle"><option value="Google">Google</option><option value="LLVM">LLVM</option><option value="Chromium">Chromium</option><option value="Mozilla">Mozilla</option><option value="WebKit">WebKit</option></select></div><div><label class="f" for="jvIndent">Indent width</label><select id="jvIndent"><option value="2">2 spaces</option><option value="3">3 spaces</option><option value="4">4 spaces</option><option value="8">8 spaces</option></select></div></div>',
- run:function(inp){
-   if(!inp.trim())throw new Error("Paste some Java first.");
-   var base=($("jvStyle")&&$("jvStyle").value)||"Google";
-   var iw=($("jvIndent")&&$("jvIndent").value)||"2";
-   return fmtClangRun(inp,"Main.java","{BasedOnStyle: "+base+", IndentWidth: "+iw+"}");
- }},
-{id:"csharp-format",cat:"Developer",name:"C# Formatter (clang-format)",desc:"Real C# formatting with clang-format 23.1.6 — the LLVM formatter compiled to WebAssembly (@wasm-fmt build; clang-format is Apache-2.0 with the LLVM exception) — with the Microsoft style preset (Allman braces, the Visual Studio look) or LLVM/Google bases, and your choice of indent width. Honest scope: clang-format genuinely parses and formats C#, but it is not CSharpier — a project pinned to CSharpier's exact output should treat this as a close approximation. The first Run downloads the engine (~2.6 MB, shared with the Java Formatter) from the jsDelivr CDN; after that it runs entirely in this tab.",
- sample:"using System;\nclass Program {\nstatic void Main() {\ndouble total = 0;\ndouble[] items = { 10.5, 20.0, 3.25 };\nforeach (double item in items) { total += item; }\nConsole.WriteLine(total);\n}\n}",
- engineDl:"clang-format engine (~2.6 MB)",
- extras:'<div class="row"><div><label class="f" for="csStyle">Base style</label><select id="csStyle"><option value="Microsoft">Microsoft (Allman braces)</option><option value="LLVM">LLVM</option><option value="Google">Google</option></select></div><div><label class="f" for="csIndent">Indent width</label><select id="csIndent"><option value="4">4 spaces</option><option value="2">2 spaces</option><option value="8">8 spaces</option></select></div></div>',
- run:function(inp){
-   if(!inp.trim())throw new Error("Paste some C# first.");
-   var base=($("csStyle")&&$("csStyle").value)||"Microsoft";
-   var iw=($("csIndent")&&$("csIndent").value)||"4";
-   return fmtClangRun(inp,"Program.cs","{BasedOnStyle: "+base+", IndentWidth: "+iw+"}");
- }}
+__lt("developer/python-format",{id:"python-format",cat:"Developer",name:"Python Formatter & Linter (Ruff)",desc:"The real Ruff formatter and linter — Ruff 0.17.6 (MIT, by Astral) compiled to WebAssembly — not a whitespace tidy-up: it re-wraps long lines, normalises quotes, sorts out spacing and blank lines exactly like the Ruff on your machine, and its Check mode runs Ruff's linter over your code too. The first Run downloads the engine (~10 MB) from the jsDelivr CDN; after that it runs entirely in this tab and your code never leaves the device. For a no-download tidy of tabs and trailing spaces, the basic Python Formatter below stays instant."},["sample","engineDl","extras","run"]),
+__lt("developer/go-format",{id:"go-format",cat:"Developer",name:"Go Formatter (gofmt)",desc:"The real gofmt — Go's own formatter compiled to WebAssembly (the @wasm-fmt build of Go's format package, MIT) — so the output is byte-for-byte what gofmt on your machine produces, tabs and all. gofmt has no style options by design: one canonical format. Parse errors come back with gofmt's own line and column. The first Run downloads the engine (~270 KB) from the jsDelivr CDN; after that it runs entirely in this tab."},["sample","engineDl","run"]),
+__lt("developer/bash-format",{id:"bash-format",cat:"Developer",name:"Bash & Shell Formatter (shfmt)",desc:"The real shfmt — mvdan/sh compiled to WebAssembly (@wasm-fmt build, MIT) — the same parser and printer as the shfmt command: it re-indents if/for/while/case blocks, normalises spacing and can simplify or minify, and it reports genuine shell parse errors with positions. Options mirror shfmt's own flags. The first Run downloads the engine (~400 KB) from the jsDelivr CDN; after that it runs entirely in this tab."},["sample","engineDl","extras","run"]),
+__lt("sql-and-databases/sql-format-lib",{id:"sql-format-lib",cat:"SQL & Databases",name:"SQL Formatter — sql-formatter Library (16 Dialects)",desc:"The widely-used sql-formatter JavaScript library itself (v12.2.0, MIT), loaded from the jsDelivr CDN on first Run — a second, independent SQL formatter alongside the hub's in-house one, with the dialect breadth the library is known for: Standard SQL, BigQuery, PostgreSQL, MySQL, MariaDB, Snowflake, Trino, Spark, Hive, SQLite, PL/SQL (Oracle), Transact-SQL, Db2, Redshift, N1QL (Couchbase) and SingleStoreDB. Keyword casing, indent width and standard/tabular indent styles are the library's own options. Parse errors are the library's own messages."},["sample","engineDl","extras","run"]),
+__lt("developer/php-format",{id:"php-format",cat:"Developer",name:"PHP Formatter (Prettier)",desc:"Real PHP formatting with Prettier and its official PHP plugin (@prettier/plugin-php 0.19.7, MIT) — the same engine editors run: it re-flows arrays, aligns method chains, normalises quotes and brace style (PSR-2 or 1TBS), and reports parse errors with the line, column and the offending line. The first Run downloads Prettier and the plugin (~630 KB together) from the jsDelivr CDN; after that it runs entirely in this tab."},["sample","engineDl","extras","run"]),
+__lt("developer/java-format",{id:"java-format",cat:"Developer",name:"Java Formatter (clang-format)",desc:"Real Java formatting with clang-format 23.1.6 — the LLVM formatter compiled to WebAssembly (@wasm-fmt build; clang-format is Apache-2.0 with the LLVM exception) — with its Google, LLVM, Chromium, Mozilla and WebKit style presets and your choice of indent width. Honest scope: clang-format is a genuine Java formatter, but it is not google-java-format — if your project pins google-java-format's exact output, treat this as a close, fast approximation. The first Run downloads the engine (~2.6 MB) from the jsDelivr CDN; after that it runs entirely in this tab."},["sample","engineDl","extras","run"]),
+__lt("developer/csharp-format",{id:"csharp-format",cat:"Developer",name:"C# Formatter (clang-format)",desc:"Real C# formatting with clang-format 23.1.6 — the LLVM formatter compiled to WebAssembly (@wasm-fmt build; clang-format is Apache-2.0 with the LLVM exception) — with the Microsoft style preset (Allman braces, the Visual Studio look) or LLVM/Google bases, and your choice of indent width. Honest scope: clang-format genuinely parses and formats C#, but it is not CSharpier — a project pinned to CSharpier's exact output should treat this as a close approximation. The first Run downloads the engine (~2.6 MB, shared with the Java Formatter) from the jsDelivr CDN; after that it runs entirely in this tab."},["sample","engineDl","extras","run"])
 );
 
 
@@ -3503,46 +3404,10 @@ function fmtKotlinRun(src,o){
   });
 }
 TOOLS.push(
-{id:"cpp-format",cat:"Developer",name:"C / C++ Formatter (clang-format)",desc:"Real C and C++ formatting with clang-format 23.1.6 — the LLVM formatter compiled to WebAssembly (@wasm-fmt build; clang-format is Apache-2.0 with the LLVM exception) — the same engine the Java and C# formatters here already run, pointed at C/C++ with its LLVM, Google, Chromium, Mozilla and WebKit presets, your indent width, and a column limit you can set or switch off. The first Run downloads the engine (~2.6 MB, shared with the Java and C# formatters) from the jsDelivr CDN; after that it runs entirely in this tab.",
- sample:"#include <vector>\n#include <numeric>\nint total(const std::vector<int>& xs) {\nint sum = 0;\nfor (int x : xs) { sum += x; }\nreturn sum;\n}",
- engineDl:"clang-format engine (~2.6 MB)",
- extras:'<div class="row"><div><label class="f" for="cppStyle">Base style</label><select id="cppStyle"><option value="LLVM">LLVM</option><option value="Google">Google</option><option value="Chromium">Chromium</option><option value="Mozilla">Mozilla</option><option value="WebKit">WebKit</option></select></div><div><label class="f" for="cppIndent">Indent width</label><select id="cppIndent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="8">8 spaces</option></select></div><div><label class="f" for="cppWidth">Column limit (0 = off)</label><input type="number" id="cppWidth" value="80" min="0" max="200"></div></div>',
- run:function(inp){
-   if(!inp.trim())throw new Error("Paste some C or C++ first.");
-   var base=($("cppStyle")&&$("cppStyle").value)||"LLVM";
-   var iw=($("cppIndent")&&$("cppIndent").value)||"2";
-   var w=parseInt(($("cppWidth")&&$("cppWidth").value)||"80",10);if(isNaN(w))w=80;
-   return fmtClangRun(inp,"main.cpp","{BasedOnStyle: "+base+", IndentWidth: "+iw+", ColumnLimit: "+w+"}");
- }},
-{id:"rust-format",cat:"Developer",name:"Rust Formatter (rustfmt)",desc:"The real rustfmt — Rust's own formatter compiled to WebAssembly (the @scalar/rust-fmt build of rustfmt; rustfmt is Apache-2.0 / MIT) — so the output is what `cargo fmt` would produce, not an approximation: it re-flows chains, normalises generics spacing and applies your max_width and edition exactly like a rustfmt.toml. The first Run downloads the compressed engine (~1.4 MB from the jsDelivr CDN, ~6.5 MB expanded in-tab); after that it runs entirely in this tab and your code never leaves the device.",
- sample:"pub fn total(rows: &[(String,i64)]) -> i64 { rows.iter().map(|r| r.1).sum() }\nfn main() { let data = vec![(\"etl\".to_string(), 120), (\"bi\".to_string(), 98)]; println!(\"total: {}\", total(&data)); }",
- engineDl:"rustfmt engine (~1.4 MB download)",
- extras:'<div class="row"><div><label class="f" for="rsWidth">Max width</label><select id="rsWidth"><option value="80">80</option><option value="100" selected>100 (rustfmt default)</option><option value="120">120</option></select></div><div><label class="f" for="rsEdition">Edition</label><select id="rsEdition"><option value="2015">2015</option><option value="2018">2018</option><option value="2021" selected>2021</option><option value="2024">2024</option></select></div><div><label class="f" for="rsTabs">Indentation</label><select id="rsTabs"><option value="spaces">4 spaces (rustfmt default)</option><option value="tabs">Hard tabs</option></select></div></div>',
- run:function(inp){
-   if(!inp.trim())throw new Error("Paste some Rust first.");
-   var cfg={max_width:parseInt(($("rsWidth")&&$("rsWidth").value)||"100",10),edition:(($("rsEdition")&&$("rsEdition").value)||"2021"),hard_tabs:(($("rsTabs")&&$("rsTabs").value)==="tabs")};
-   if(isNaN(cfg.max_width))cfg.max_width=100;
-   return fmtRustRun(inp,cfg);
- }},
-{id:"kotlin-format",cat:"Developer",name:"Kotlin Formatter (ktfmt)",desc:"Real Kotlin formatting with ktfmt — Meta's Kotlin formatter, compiled to WebAssembly (the @scalar/kotlin-fmt build; ktfmt is Apache-2.0) — in its three house styles: Meta (the ktfmt default, 100-column, 4-space continuation), Google (the android kotlin style) and Kotlinlang (the kotlinlang.org style), with trailing-comma management and unused-import removal as real ktfmt options. The engine (~880 KB) ships inside the hub and loads on the first Run; after that it runs entirely in this tab.",
- sample:"fun totalByTeam(rows: List<Pair<String, Int>>): Map<String, Int> { val out = mutableMapOf<String, Int>()\nfor ((team, credits) in rows) { out[team] = (out[team] ?: 0) + credits }\nreturn out }",
- engineDl:"ktfmt engine (~880 KB)",
- extras:'<div class="row"><div><label class="f" for="ktStyle">Style</label><select id="ktStyle"><option value="0">Meta (ktfmt default)</option><option value="1">Google</option><option value="2">Kotlinlang</option></select></div><div><label class="f" for="ktWidth">Max width (blank = style default)</label><input type="number" id="ktWidth" min="40" max="200" placeholder="style default"></div><div><label class="f" for="ktTrailing">Trailing commas</label><select id="ktTrailing"><option value="-1">Style default</option><option value="0">Remove</option><option value="1">Add where they fit</option><option value="2">Complete (match declarations)</option></select></div><div><label class="f" for="ktIndent">Block indent (blank = style default)</label><input type="number" id="ktIndent" min="1" max="8" placeholder="style default"></div></div><label class="check"><input type="checkbox" id="ktRmImports"> Remove unused imports</label>',
- run:function(inp){
-   if(!inp.trim())throw new Error("Paste some Kotlin first.");
-   function num(id){var v=($(id)&&$(id).value||"").trim();if(!v)return -1;var n=parseInt(v,10);return isNaN(n)?-1:n;}
-   var o={style:parseInt(($("ktStyle")&&$("ktStyle").value)||"0",10),maxWidth:num("ktWidth"),blockIndent:num("ktIndent"),continuationIndent:-1,trailingCommas:parseInt(($("ktTrailing")&&$("ktTrailing").value)||"-1",10),removeUnusedImports:($("ktRmImports")&&$("ktRmImports").checked)?1:-1,preserveLambdaBreaks:-1};
-   return fmtKotlinRun(inp,o);
- }},
-{id:"swift-format",cat:"Developer",name:"Swift Formatter (swift-format)",desc:"The real swift-format — Apple's Swift formatter compiled to WebAssembly (the @scalar/swift-fmt build; swift-format is Apache-2.0) — with its own Configuration: line length, space indentation and switch-case label indentation behave exactly as a .swift-format file drives them. Be aware before the first Run: this engine is the full Swift toolchain runtime — a ~13 MB download from the jsDelivr CDN that expands to ~52 MB in memory — so it is happiest on a desktop browser; on a phone it can be slow or the browser may refuse it. After the download it runs entirely in this tab.",
- sample:"func totalByTeam(_ rows: [(String, Int)]) -> [String: Int] { var out: [String: Int] = [:]\nfor (team, credits) in rows { out[team, default: 0] += credits }\nreturn out }",
- engineDl:"swift-format engine (~13 MB download, ~52 MB in memory)",
- extras:'<div class="row"><div><label class="f" for="swLen">Line length</label><select id="swLen"><option value="80">80</option><option value="100" selected>100 (swift-format default)</option><option value="120">120</option></select></div><div><label class="f" for="swIndent">Indentation</label><select id="swIndent"><option value="2">2 spaces (swift-format default)</option><option value="4">4 spaces</option></select></div><div><label class="f" for="swCase">Switch cases</label><select id="swCase"><option value="no">Case labels flush with switch (default)</option><option value="yes">Indent case labels</option></select></div></div>',
- run:function(inp){
-   if(!inp.trim())throw new Error("Paste some Swift first.");
-   var cfg={lineLength:parseInt(($("swLen")&&$("swLen").value)||"100",10),indentation:{spaces:parseInt(($("swIndent")&&$("swIndent").value)||"2",10)},indentSwitchCaseLabels:($("swCase")&&$("swCase").value)==="yes"};
-   return fmtSwiftRun(inp,cfg);
- }}
+__lt("developer/cpp-format",{id:"cpp-format",cat:"Developer",name:"C / C++ Formatter (clang-format)",desc:"Real C and C++ formatting with clang-format 23.1.6 — the LLVM formatter compiled to WebAssembly (@wasm-fmt build; clang-format is Apache-2.0 with the LLVM exception) — the same engine the Java and C# formatters here already run, pointed at C/C++ with its LLVM, Google, Chromium, Mozilla and WebKit presets, your indent width, and a column limit you can set or switch off. The first Run downloads the engine (~2.6 MB, shared with the Java and C# formatters) from the jsDelivr CDN; after that it runs entirely in this tab."},["sample","engineDl","extras","run"]),
+__lt("developer/rust-format",{id:"rust-format",cat:"Developer",name:"Rust Formatter (rustfmt)",desc:"The real rustfmt — Rust's own formatter compiled to WebAssembly (the @scalar/rust-fmt build of rustfmt; rustfmt is Apache-2.0 / MIT) — so the output is what `cargo fmt` would produce, not an approximation: it re-flows chains, normalises generics spacing and applies your max_width and edition exactly like a rustfmt.toml. The first Run downloads the compressed engine (~1.4 MB from the jsDelivr CDN, ~6.5 MB expanded in-tab); after that it runs entirely in this tab and your code never leaves the device."},["sample","engineDl","extras","run"]),
+__lt("developer/kotlin-format",{id:"kotlin-format",cat:"Developer",name:"Kotlin Formatter (ktfmt)",desc:"Real Kotlin formatting with ktfmt — Meta's Kotlin formatter, compiled to WebAssembly (the @scalar/kotlin-fmt build; ktfmt is Apache-2.0) — in its three house styles: Meta (the ktfmt default, 100-column, 4-space continuation), Google (the android kotlin style) and Kotlinlang (the kotlinlang.org style), with trailing-comma management and unused-import removal as real ktfmt options. The engine (~880 KB) ships inside the hub and loads on the first Run; after that it runs entirely in this tab."},["sample","engineDl","extras","run"]),
+__lt("developer/swift-format",{id:"swift-format",cat:"Developer",name:"Swift Formatter (swift-format)",desc:"The real swift-format — Apple's Swift formatter compiled to WebAssembly (the @scalar/swift-fmt build; swift-format is Apache-2.0) — with its own Configuration: line length, space indentation and switch-case label indentation behave exactly as a .swift-format file drives them. Be aware before the first Run: this engine is the full Swift toolchain runtime — a ~13 MB download from the jsDelivr CDN that expands to ~52 MB in memory — so it is happiest on a desktop browser; on a phone it can be slow or the browser may refuse it. After the download it runs entirely in this tab."},["sample","engineDl","extras","run"])
 );
 
 
@@ -3718,654 +3583,18 @@ function p1TopoOrder(model){
   return done;
 }
 TOOLS.push(
-{id:"data-vault-gen",cat:"Data Engineering",name:"Data Vault 2.0 Generator (Hubs, Links, Satellites)",desc:"Design a Data Vault 2.0 model in plain lines — hubs with their business keys, links joining hubs, satellites with their attributes — and get the full DDL: hash keys, hashdiffs, load timestamps and record sources, plus the load patterns that keep a vault honest (hub inserts that never duplicate a business key, satellite inserts that only fire when the hashdiff changes). Dialect and hash function are yours to pick; the generated SQL follows the Data Vault 2.0 standard's shapes, not any vendor's template.",
- sample:"hub customer: customer_id\nhub product: product_sku\nlink order_line: order_id | customer, product\nsat customer: name, email, region\nsat product: title, list_price",
- extras:'<div class="row"><div><label class="f" for="dvDialect">Dialect</label><select id="dvDialect"><option value="snowflake">Snowflake</option><option value="postgres">PostgreSQL</option><option value="bigquery">BigQuery</option></select></div><div><label class="f" for="dvHash">Hash function</label><select id="dvHash"><option value="sha256">SHA-256</option><option value="md5">MD5 (classic Data Vault)</option></select></div></div>',
- run:function(inp){
-   var dialect=($("dvDialect")&&$("dvDialect").value)||"snowflake";
-   var hashFn=($("dvHash")&&$("dvHash").value)||"sha256";
-   var hubs={},links={},sats=[],order=[];
-   inp.split("\n").forEach(function(line){
-     var L=line.trim();if(!L||/^#/.test(L))return;
-     var m=/^(hub|link|sat(?:ellite)?)\s+([\w]+)\s*:\s*(.+)$/i.exec(L);
-     if(!m)throw new Error("Could not read the line: “"+L+"” — use: hub name: key_cols · link name: own_cols | hub, hub · sat name: attr_cols");
-     var kind=m[1].toLowerCase(),name=m[2].toLowerCase(),rest=m[3];
-     if(kind==="hub"){hubs[name]={name:name,keys:rest.split(",").map(function(x){return x.trim();}).filter(Boolean)};order.push("hub:"+name);}
-     else if(kind==="link"){
-       var parts=rest.split("|"),own=parts.length>1?parts[0].split(",").map(function(x){return x.trim();}).filter(Boolean):[];
-       var parents=(parts.length>1?parts[1]:parts[0]).split(",").map(function(x){return x.trim().toLowerCase();}).filter(Boolean);
-       links[name]={name:name,own:own,parents:parents};order.push("link:"+name);
-     }else sats.push({name:name,attrs:rest.split(",").map(function(x){return x.trim();}).filter(Boolean)});
-   });
-   if(!Object.keys(hubs).length)throw new Error("Declare at least one hub, e.g.  hub customer: customer_id");
-   sats.forEach(function(s){
-     var parent=hubs[s.name]?"hub":links[s.name]?"link":null;
-     if(!parent){Object.keys(hubs).concat(Object.keys(links)).forEach(function(pn){if(s.name.indexOf(pn+"_")===0)parent=hubs[pn]?"hub":"link",s.parentName=pn;});}
-     if(!parent)throw new Error("Satellite “"+s.name+"” does not match any hub or link — name it after its parent (sat customer: … for hub customer).");
-     s.parent=parent;s.parentName=s.parentName||s.name;
-   });
-   function hashExpr(cols){
-     var casted=cols.map(function(c){return "coalesce(cast("+c+" as "+(dialect==="bigquery"?"string":"varchar")+"), '~')";});
-     var joined=dialect==="bigquery"?"concat("+casted.join(", '|', ")+")":"concat_ws('|', "+casted.join(", ")+")";
-     if(dialect==="snowflake")return hashFn==="md5"?"md5("+joined+")":"sha2("+joined+", 256)";
-     if(dialect==="postgres")return hashFn==="md5"?"md5("+joined+")":"encode(sha256("+joined+"::bytea), 'hex')";
-     return hashFn==="md5"?"to_hex(md5("+joined+"))":"to_hex(sha256("+joined+"))";
-   }
-   var T=dialect==="bigquery"?"STRING":dialect==="postgres"?"TEXT":"VARCHAR";
-   var TS=dialect==="bigquery"?"TIMESTAMP":"TIMESTAMP_NTZ";
-   if(dialect==="postgres")TS="TIMESTAMPTZ";
-   var out=["-- Data Vault 2.0 — generated model","-- Hash: "+(hashFn==="md5"?"MD5":"SHA-256")+" · Dialect: "+dialect,"-- Rules baked in: business keys are never updated; satellites are insert-only;","-- every row carries load_dts + record_source so any value can be traced to its feed.",""];
-   order.forEach(function(k){
-     if(k.indexOf("hub:")===0){
-       var h=hubs[k.slice(4)];
-       out.push("CREATE TABLE hub_"+h.name+" (");
-       out.push("  "+h.name+"_hk "+T+" NOT NULL,  -- "+hashExpr(h.keys));
-       h.keys.forEach(function(bk){out.push("  "+bk+" "+T+",");});
-       out.push("  load_dts "+TS+" NOT NULL,");
-       out.push("  record_source "+T+" NOT NULL,");
-       out.push("  PRIMARY KEY ("+h.name+"_hk)");
-       out.push(");","");
-     }else{
-       var l=links[k.slice(5)];
-       out.push("CREATE TABLE link_"+l.name+" (");
-       var hkCols=l.parents.map(function(p){return p+"_hk";}).concat(l.own);
-       out.push("  "+l.name+"_hk "+T+" NOT NULL,  -- "+hashExpr(hkCols));
-       l.parents.forEach(function(p){out.push("  "+p+"_hk "+T+" NOT NULL,");});
-       l.own.forEach(function(c){out.push("  "+c+" "+T+",");});
-       out.push("  load_dts "+TS+" NOT NULL,");
-       out.push("  record_source "+T+" NOT NULL,");
-       out.push("  PRIMARY KEY ("+l.name+"_hk)");
-       out.push(");","");
-     }
-   });
-   sats.forEach(function(s){
-     out.push("CREATE TABLE sat_"+s.name+" (");
-     out.push("  "+s.parentName+"_hk "+T+" NOT NULL,");
-     out.push("  hashdiff "+T+" NOT NULL,  -- "+hashExpr(s.attrs));
-     s.attrs.forEach(function(a){out.push("  "+a+" "+T+",");});
-     out.push("  load_dts "+TS+" NOT NULL,");
-     out.push("  load_end_dts "+TS+",");
-     out.push("  record_source "+T+" NOT NULL,");
-     out.push("  PRIMARY KEY ("+s.parentName+"_hk, load_dts)");
-     out.push(");","");
-   });
-   out.push("-- Load patterns (adapt the staging names to your feeds):","");
-   Object.keys(hubs).forEach(function(hn){
-     var h=hubs[hn];
-     out.push("-- hub_"+hn+": insert business keys that are not already there — a hub row is born once.");
-     out.push("INSERT INTO hub_"+hn+" ("+hn+"_hk, "+h.keys.join(", ")+", load_dts, record_source)");
-     out.push("SELECT DISTINCT "+hashExpr(h.keys)+", "+h.keys.join(", ")+", current_timestamp, 'SRC'");
-     out.push("FROM stg_"+hn+" s");
-     out.push("WHERE NOT EXISTS (SELECT 1 FROM hub_"+hn+" h WHERE h."+hn+"_hk = "+hashExpr(h.keys)+");","");
-   });
-   sats.slice(0,2).forEach(function(s){
-     out.push("-- sat_"+s.name+": insert only when the descriptive attributes actually changed.");
-     out.push("INSERT INTO sat_"+s.name+" ("+s.parentName+"_hk, hashdiff, "+s.attrs.join(", ")+", load_dts, record_source)");
-     out.push("SELECT "+s.parentName+"_hk, "+hashExpr(s.attrs)+", "+s.attrs.join(", ")+", current_timestamp, 'SRC'");
-     out.push("FROM stg_"+s.name+" s");
-     out.push("WHERE NOT EXISTS (SELECT 1 FROM (SELECT * FROM sat_"+s.name+" QUALIFY row_number() OVER (PARTITION BY "+s.parentName+"_hk ORDER BY load_dts DESC) = 1) cur");
-     out.push("  WHERE cur."+s.parentName+"_hk = s."+s.parentName+"_hk AND cur.hashdiff = "+hashExpr(s.attrs)+");","");
-   });
-   out.push("-- Next steps a reviewer will ask about: PIT and bridge tables for as-of joins,");
-   out.push("-- an effectivity satellite on each link that can end-date relationships, and");
-   out.push("-- record_source values that name the real feed, not the word SRC.");
-   return out.join("\n");
- }},
-{id:"debezium-gen",cat:"Data Engineering",name:"CDC / Debezium Connector Generator",desc:"Generate a ready-to-review Debezium connector for Kafka Connect — PostgreSQL, MySQL or SQL Server — with the snapshot mode, decimal handling and heartbeat set deliberately, the source-database settings the connector silently assumes, and a schema-registry compatibility note. Add the outbox pattern and the connector emits the outbox table DDL plus the Event Router SMT that turns it into clean domain events. Generation only: nothing here connects to a database.",
- sample:"db.internal:5432 | orders_db | public.orders, public.customers | orders_server",
- extras:'<div class="row"><div><label class="f" for="dbzSource">Source database</label><select id="dbzSource"><option value="postgres">PostgreSQL</option><option value="mysql">MySQL</option><option value="sqlserver">SQL Server</option></select></div><div><label class="f" for="dbzSnap">Snapshot mode</label><select id="dbzSnap"><option value="initial">initial — snapshot then stream</option><option value="when_needed">when_needed — snapshot only if offsets are lost</option><option value="never">never — stream only (tables must be caught up)</option><option value="schema_only">schema_only — schemas, no data</option></select></div><div><label class="f" for="dbzRegistry">Schema registry</label><select id="dbzRegistry"><option value="confluent">Confluent / Apicurio (Avro)</option><option value="json">JSON Schema</option><option value="none">None — plain JSON</option></select></div></div><label class="check"><input type="checkbox" id="dbzOutbox"> Include the outbox pattern (table + Event Router SMT)</label><label class="check"><input type="checkbox" id="dbzTomb" checked> Emit tombstones on delete</label><label class="check"><input type="checkbox" id="dbzHeart" checked> Heartbeat every 10s (keeps low-traffic slots alive)</label>',
- run:function(inp){
-   var p=inp.split("|").map(function(x){return x.trim();});
-   if(p.length<4)throw new Error("Use: host:port | database | schema.table, schema.table | server name");
-   var hp=p[0].split(":"),host=hp[0],port=hp[1]||"",db=p[1],tables=p[2].split(",").map(function(x){return x.trim();}).filter(Boolean),server=p[3];
-   var src=($("dbzSource")&&$("dbzSource").value)||"postgres";
-   var snap=($("dbzSnap")&&$("dbzSnap").value)||"initial";
-   var reg=($("dbzRegistry")&&$("dbzRegistry").value)||"confluent";
-   var outbox=$("dbzOutbox")&&$("dbzOutbox").checked,tomb=$("dbzTomb")&&$("dbzTomb").checked,heart=$("dbzHeart")&&$("dbzHeart").checked;
-   var cfg={name:server+"-connector",config:{}};
-   var c=cfg.config;
-   if(src==="postgres"){c["connector.class"]="io.debezium.connector.postgresql.PostgresConnector";c["plugin.name"]="pgoutput";c["slot.name"]=server.replace(/\W/g,"_")+"_slot";if(!port)port="5432";}
-   else if(src==="mysql"){c["connector.class"]="io.debezium.connector.mysql.MySqlConnector";c["database.server.id"]="85744";if(!port)port="3306";}
-   else{c["connector.class"]="io.debezium.connector.sqlserver.SqlServerConnector";if(!port)port="1433";}
-   c["database.hostname"]=host;c["database.port"]=port;c["database.user"]="${file:/secrets/connect.properties:db_user}";c["database.password"]="${file:/secrets/connect.properties:db_password}";c["database.dbname"]=db;
-   c["topic.prefix"]=server;
-   c["table.include.list"]=tables.join(",");
-   c["snapshot.mode"]=snap;
-   c["decimal.handling.mode"]="string";
-   c["tombstones.on.delete"]=tomb?"true":"false";
-   if(heart)c["heartbeat.interval.ms"]="10000";
-   c["max.batch.size"]="2048";c["max.queue.size"]="8192";c["poll.interval.ms"]="500";
-   if(reg==="confluent"){c["key.converter"]="io.confluent.connect.avro.AvroConverter";c["value.converter"]="io.confluent.connect.avro.AvroConverter";c["key.converter.schema.registry.url"]="http://schema-registry:8081";c["value.converter.schema.registry.url"]="http://schema-registry:8081";}
-   else if(reg==="json"){c["key.converter"]="org.apache.kafka.connect.json.JsonConverter";c["value.converter"]="org.apache.kafka.connect.json.JsonConverter";c["key.converter.schemas.enable"]="false";c["value.converter.schemas.enable"]="false";}
-   else{c["key.converter"]="org.apache.kafka.connect.storage.StringConverter";c["value.converter"]="org.apache.kafka.connect.json.JsonConverter";c["value.converter.schemas.enable"]="false";}
-   if(outbox){
-     c["transforms"]="outbox";
-     c["transforms.outbox.type"]="io.debezium.transforms.outbox.EventRouter";
-     c["transforms.outbox.route.topic.replacement"]="${routedByValue}.events";
-     c["transforms.outbox.table.field.event.key"]="aggregateid";
-     c["transforms.outbox.table.field.event.type"]="type";
-     c["transforms.outbox.table.field.event.payload"]="payload";
-     c["transforms.outbox.route.by.field"]="aggregatetype";
-   }
-   var out=["// "+server+"-connector.json — register with:  POST /connectors (Kafka Connect REST)","// Secrets are referenced, never inlined: keep db_user/db_password in the secrets file.","",JSON.stringify(cfg,null,2),""];
-   out.push("// ---- Source database settings this connector assumes ----");
-   if(src==="postgres")out.push("// · wal_level = logical (requires a restart) and a replication slot per connector.","// · The connecting role needs REPLICATION + SELECT on every included table.","// · REPLICA IDENTITY FULL on tables whose updates must carry the before-image.","// · Watch slot lag: an idle connector with no heartbeat lets WAL pile up on the source.");
-   else if(src==="mysql")out.push("// · binlog_format = ROW and binlog_row_image = FULL, GTIDs on (gtid_mode=ON, enforce_gtid_consistency=ON).","// · The connecting user needs SELECT, RELOAD, SHOW DATABASES, REPLICATION SLAVE, REPLICATION CLIENT.","// · Set binlog retention longer than your longest planned connector outage — expired binlogs force a re-snapshot.");
-   else out.push("// · CDC must be enabled per database (sys.sp_cdc_enable_db) and per table (sys.sp_cdc_enable_table).","// · The SQL Server Agent must be running — CDC capture jobs live there.","// · Poll interval vs change volume: busy tables want a smaller poll.interval.ms and bigger batches.");
-   out.push("","// ---- Schema registry compatibility ----");
-   if(reg==="confluent")out.push("// Subjects default to BACKWARD compatibility: new fields need defaults, removed fields must","// have had defaults, and type promotions are limited (int → long is fine, string → int is not).","// Debezium's envelope (before/after/op/source) is stable; the row schemas are what evolve.","// Pin value.subject.name.strategy if several tables ever share one topic.");
-   else out.push("// No registry: consumers must treat every field as optional and unknown fields as ignorable,","// or the first additive change breaks them. A registry is cheap insurance — add one before consumers multiply.");
-   if(outbox){
-     out.push("","-- ---- Outbox table (write events in the SAME transaction as the business change) ----");
-     out.push("CREATE TABLE outbox (");
-     out.push("  id "+(src==="mysql"?"CHAR(36)":"UUID")+" PRIMARY KEY,");
-     out.push("  aggregatetype VARCHAR(255) NOT NULL,");
-     out.push("  aggregateid VARCHAR(255) NOT NULL,");
-     out.push("  type VARCHAR(255) NOT NULL,");
-     out.push("  payload "+(src==="postgres"?"JSONB":"JSON")+",");
-     out.push("  timestamp "+(src==="sqlserver"?"DATETIME2":"TIMESTAMP")+" NOT NULL DEFAULT CURRENT_TIMESTAMP");
-     out.push(");");
-     out.push("-- Add the outbox table to table.include.list, and let the Event Router SMT above route it.");
-     out.push("-- Consumers must be idempotent: delivery is at-least-once, the event id is their dedupe key.");
-   }
-   out.push("","// Generation only — validate against a staging database before this touches production data.");
-   return out.join("\n");
- }},
-{id:"streaming-gen",cat:"Data Engineering",name:"Streaming Skeleton Generator (Flink SQL · Spark Structured Streaming)",desc:"A streaming job skeleton that is honest about the parts tutorials skip: watermark, checkpointing, state backend, and a sink that is not the console (unless you ask for the console). Give it the event schema once and pick Flink SQL or Spark Structured Streaming (PySpark or Scala) — the skeleton wires the Kafka source to your schema, applies the watermark, and leaves business logic in one clearly-marked place.",
- sample:"event_id: string\ncustomer_id: bigint\ntotal: decimal(10,2)\nevent_ts: timestamp",
- extras:'<div class="row"><div><label class="f" for="stEngine">Engine</label><select id="stEngine"><option value="flink">Flink SQL</option><option value="pyspark">Spark Structured Streaming (PySpark)</option><option value="scala">Spark Structured Streaming (Scala)</option></select></div><div><label class="f" for="stTopic">Kafka topic</label><input type="text" id="stTopic" value="orders.events"></div><div><label class="f" for="stFormat">Payload format</label><select id="stFormat"><option value="json">JSON</option><option value="csv">CSV</option><option value="avro">Avro (schema registry)</option></select></div><div><label class="f" for="stSink">Sink</label><select id="stSink"><option value="console">Console (debugging)</option><option value="kafka">Kafka topic</option><option value="iceberg">Iceberg table</option><option value="files">Parquet files</option></select></div><div><label class="f" for="stWmCol">Watermark column</label><input type="text" id="stWmCol" value="event_ts"></div><div><label class="f" for="stWmDelay">Watermark delay</label><input type="text" id="stWmDelay" value="10 minutes"></div></div>',
- run:function(inp){
-   var cols=inp.split("\n").map(function(l){var m=/^\s*([\w]+)\s*:\s*(.+?)\s*$/.exec(l);return m?{name:m[1],type:m[2]}:null;}).filter(Boolean);
-   if(!cols.length)throw new Error("List the event schema, one 'column: type' per line.");
-   var eng=($("stEngine")&&$("stEngine").value)||"flink",topic=($("stTopic")&&$("stTopic").value.trim())||"orders.events",fmt=($("stFormat")&&$("stFormat").value)||"json",sink=($("stSink")&&$("stSink").value)||"console",wm=($("stWmCol")&&$("stWmCol").value.trim())||"event_ts",delay=($("stWmDelay")&&$("stWmDelay").value.trim())||"10 minutes";
-   function flinkType(t){t=t.toLowerCase();if(/^(string|varchar|text)/.test(t))return "STRING";if(/bigint|long/.test(t))return "BIGINT";if(/^(int|integer|smallint)/.test(t))return "INT";if(/decimal|numeric/.test(t))return t.toUpperCase();if(/double|float/.test(t))return "DOUBLE";if(/bool/.test(t))return "BOOLEAN";if(/timestamp/.test(t))return "TIMESTAMP(3)";if(/date/.test(t))return "DATE";return "STRING";}
-   function sparkType(t){t=t.toLowerCase();if(/^(string|varchar|text)/.test(t))return "StringType()";if(/bigint|long/.test(t))return "LongType()";if(/^(int|integer|smallint)/.test(t))return "IntegerType()";if(/decimal\((\d+),(\d+)\)/.test(t)){var m2=/decimal\((\d+),(\d+)\)/.exec(t);return "DecimalType("+m2[1]+","+m2[2]+")";}if(/decimal|numeric|double/.test(t))return "DoubleType()";if(/float/.test(t))return "FloatType()";if(/bool/.test(t))return "BooleanType()";if(/timestamp/.test(t))return "TimestampType()";if(/date/.test(t))return "DateType()";return "StringType()";}
-   var out=[];
-   if(eng==="flink"){
-     out.push("-- Flink SQL — "+topic+" ("+fmt+") → "+sink);
-     out.push("-- Run order matters: execution config first, source, view, sink, statement set.");
-     out.push("SET 'execution.checkpointing.interval' = '60 s';");
-     out.push("SET 'execution.checkpointing.mode' = 'EXACTLY_ONCE';");
-     out.push("SET 'state.backend' = 'rocksdb';  -- embedded state that can outgrow heap; hashmap is the small-state alternative");
-     out.push("");
-     out.push("CREATE TABLE source_events (");
-     cols.forEach(function(c,i){out.push("  "+c.name+" "+flinkType(c.type)+(i<cols.length-1?",":""));});
-     out.push("  , WATERMARK FOR "+wm+" AS "+wm+" - INTERVAL '"+delay.replace(/s$/,"").replace(/minute/,"MINUTE").replace(/hour/,"HOUR").replace(/second/,"SECOND")+"' ");
-     out.push(") WITH (");
-     out.push("  'connector' = 'kafka',");
-     out.push("  'topic' = '"+topic+"',");
-     out.push("  'properties.bootstrap.servers' = 'kafka:9092',");
-     out.push("  'properties.group.id' = '"+topic.replace(/\W/g,"_")+"_flink',");
-     out.push("  'scan.startup.mode' = 'earliest-offset',  -- change to latest-offset for a fresh deploy that must not replay history");
-     out.push(fmt==="avro"?"  'format' = 'avro-confluent',\n  'avro-confluent.url' = 'http://schema-registry:8081'":"  'format' = '"+fmt+"'");
-     out.push(");");
-     out.push("");
-     out.push("-- ============ YOUR BUSINESS LOGIC LIVES HERE ============");
-     out.push("CREATE VIEW enriched AS");
-     out.push("SELECT * FROM source_events");
-     out.push("WHERE "+cols[0].name+" IS NOT NULL;  -- replace with the real transformation");
-     out.push("");
-     if(sink==="console"){out.push("CREATE TABLE print_sink LIKE source_events (EXCLUDING ALL) WITH ('connector' = 'print');","INSERT INTO print_sink SELECT * FROM enriched;");}
-     else if(sink==="kafka"){out.push("CREATE TABLE sink_events LIKE source_events (EXCLUDING ALL) WITH (","  'connector' = 'kafka',","  'topic' = '"+topic+".enriched',","  'properties.bootstrap.servers' = 'kafka:9092',","  'format' = '"+(fmt==="avro"?"avro-confluent":"json")+"' ",");","INSERT INTO sink_events SELECT * FROM enriched;");}
-     else if(sink==="iceberg"){out.push("CREATE CATALOG lake WITH ('type' = 'iceberg', 'catalog-type' = 'hadoop', 'warehouse' = 's3://warehouse');","CREATE TABLE lake.db."+topic.replace(/\W/g,"_")+" LIKE source_events (EXCLUDING ALL);","INSERT INTO lake.db."+topic.replace(/\W/g,"_")+" SELECT * FROM enriched;");}
-     else{out.push("CREATE TABLE file_sink LIKE source_events (EXCLUDING ALL) WITH (","  'connector' = 'filesystem',","  'path' = 's3://lake/"+topic+"',","  'format' = 'parquet',","  'sink.partition-commit.policy.kind' = 'success-file' ",");","INSERT INTO file_sink SELECT * FROM enriched;");}
-     out.push("","-- Exactly-once is a property of source + checkpointing + sink together: Kafka and Iceberg");
-     out.push("-- sinks above can honour it; the print and file sinks are debugging aids, not guarantees.");
-   }else{
-     var py=eng==="pyspark";
-     out.push(py?"# PySpark Structured Streaming — "+topic+" ("+fmt+") → "+sink:"// Spark Structured Streaming (Scala) — "+topic+" ("+fmt+") → "+sink);
-     out.push(py?"# Checkpoint location is the job's memory: never delete it casually, never share it between jobs.":"// Checkpoint location is the job's memory: never delete it casually, never share it between jobs.");
-     out.push("");
-     if(py){
-       out.push("from pyspark.sql import SparkSession, functions as F");
-       out.push("from pyspark.sql.types import StructType, StructField, "+cols.map(function(c){return sparkType(c.type).replace(/\(\)/,"");}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(", "));
-       out.push("");
-       out.push("spark = (SparkSession.builder.appName(\""+topic.replace(/\W/g,"_")+"\")");
-       out.push("         .config(\"spark.sql.shuffle.partitions\", \"200\")  # size this to the stream's real parallelism");
-       out.push("         .getOrCreate())");
-       out.push("");
-       out.push("schema = StructType([");
-       cols.forEach(function(c,i){out.push("    StructField(\""+c.name+"\", "+sparkType(c.type)+", True)"+(i<cols.length-1?",":""));});
-       out.push("])");
-       out.push("");
-       out.push("raw = (spark.readStream.format(\"kafka\")");
-       out.push("       .option(\"kafka.bootstrap.servers\", \"kafka:9092\")");
-       out.push("       .option(\"subscribe\", \""+topic+"\")");
-       out.push("       .option(\"startingOffsets\", \"earliest\")  # a fresh deploy that must not replay history uses 'latest'");
-       out.push("       .load())");
-       out.push("");
-       out.push(fmt==="json"?"events = raw.select(F.from_json(F.col(\"value\").cast(\"string\"), schema).alias(\"e\")).select(\"e.*\")":"events = raw.select(F.col(\"value\").cast(\"string\").alias(\"value\"))  # TODO: parse the "+fmt+" payload into the schema — from_json only covers JSON");
-       out.push("events = events.withWatermark(\""+wm+"\", \""+delay+"\")");
-       out.push("");
-       out.push("# ============ YOUR BUSINESS LOGIC LIVES HERE ============");
-       out.push("enriched = events  # replace with the real transformation");
-       out.push("");
-       var sinkPy={console:"query = (enriched.writeStream.format(\"console\").option(\"truncate\", \"false\"))",kafka:"query = (enriched.select(F.to_json(F.struct(\"*\")).alias(\"value\")).writeStream.format(\"kafka\").option(\"kafka.bootstrap.servers\", \"kafka:9092\").option(\"topic\", \""+topic+".enriched\"))",iceberg:"query = (enriched.writeStream.format(\"iceberg\").outputMode(\"append\").option(\"fanout-enabled\", \"true\"))",files:"query = (enriched.writeStream.format(\"parquet\").outputMode(\"append\").option(\"path\", \"s3://lake/"+topic+"\"))"}[sink];
-       out.push(sinkPy);
-       out.push("         .option(\"checkpointLocation\", \"s3://checkpoints/"+topic.replace(/\W/g,"_")+"\")");
-       out.push("         .trigger(processingTime=\"1 minute\")");
-       out.push("         .start())");
-       out.push("query.awaitTermination()");
-     }else{
-       out.push("import org.apache.spark.sql.SparkSession");
-       out.push("import org.apache.spark.sql.functions._");
-       out.push("import org.apache.spark.sql.types._");
-       out.push("");
-       out.push("val spark = SparkSession.builder.appName(\""+topic.replace(/\W/g,"_")+"\").getOrCreate()");
-       out.push("import spark.implicits._");
-       out.push("");
-       out.push("val schema = StructType(Seq(");
-       cols.forEach(function(c,i){out.push("  StructField(\""+c.name+"\", "+sparkType(c.type)+", nullable = true)"+(i<cols.length-1?",":""));});
-       out.push("))");
-       out.push("");
-       out.push("val raw = spark.readStream.format(\"kafka\")");
-       out.push("  .option(\"kafka.bootstrap.servers\", \"kafka:9092\")");
-       out.push("  .option(\"subscribe\", \""+topic+"\")");
-       out.push("  .option(\"startingOffsets\", \"earliest\")");
-       out.push("  .load()");
-       out.push("");
-       out.push(fmt==="json"?"val events = raw.select(from_json($\"value\".cast(\"string\"), schema).as(\"e\")).select(\"e.*\")":"val events = raw  // TODO: parse the "+fmt+" payload into the schema — from_json only covers JSON");
-       out.push("  .withWatermark(\""+wm+"\", \""+delay+"\")");
-       out.push("");
-       out.push("// ============ YOUR BUSINESS LOGIC LIVES HERE ============");
-       out.push("val enriched = events");
-       out.push("");
-       var sinkSc={console:"val query = enriched.writeStream.format(\"console\").option(\"truncate\", \"false\")",kafka:"val query = enriched.select(to_json(struct($\"*\")).as(\"value\")).writeStream.format(\"kafka\").option(\"kafka.bootstrap.servers\", \"kafka:9092\").option(\"topic\", \""+topic+".enriched\")",iceberg:"val query = enriched.writeStream.format(\"iceberg\").outputMode(\"append\").option(\"fanout-enabled\", \"true\")",files:"val query = enriched.writeStream.format(\"parquet\").outputMode(\"append\").option(\"path\", \"s3://lake/"+topic+"\")"}[sink];
-       out.push(sinkSc);
-       out.push("  .option(\"checkpointLocation\", \"s3://checkpoints/"+topic.replace(/\W/g,"_")+"\")");
-       out.push("  .trigger(org.apache.spark.sql.streaming.Trigger.ProcessingTime(\"1 minute\"))");
-       out.push("  .start()");
-       out.push("query.awaitTermination()");
-     }
-     out.push("","-- Watermark honesty: events later than the watermark are dropped (Flink) or handled per","-- the engine's late-data rules (Spark) — the delay above is a data-quality decision, not a default.");
-   }
-   return out.join("\n");
- }}
+__lt("data-engineering/data-vault-gen",{id:"data-vault-gen",cat:"Data Engineering",name:"Data Vault 2.0 Generator (Hubs, Links, Satellites)",desc:"Design a Data Vault 2.0 model in plain lines — hubs with their business keys, links joining hubs, satellites with their attributes — and get the full DDL: hash keys, hashdiffs, load timestamps and record sources, plus the load patterns that keep a vault honest (hub inserts that never duplicate a business key, satellite inserts that only fire when the hashdiff changes). Dialect and hash function are yours to pick; the generated SQL follows the Data Vault 2.0 standard's shapes, not any vendor's template."},["sample","extras","run"]),
+__lt("data-engineering/debezium-gen",{id:"debezium-gen",cat:"Data Engineering",name:"CDC / Debezium Connector Generator",desc:"Generate a ready-to-review Debezium connector for Kafka Connect — PostgreSQL, MySQL or SQL Server — with the snapshot mode, decimal handling and heartbeat set deliberately, the source-database settings the connector silently assumes, and a schema-registry compatibility note. Add the outbox pattern and the connector emits the outbox table DDL plus the Event Router SMT that turns it into clean domain events. Generation only: nothing here connects to a database."},["sample","extras","run"]),
+__lt("data-engineering/streaming-gen",{id:"streaming-gen",cat:"Data Engineering",name:"Streaming Skeleton Generator (Flink SQL · Spark Structured Streaming)",desc:"A streaming job skeleton that is honest about the parts tutorials skip: watermark, checkpointing, state backend, and a sink that is not the console (unless you ask for the console). Give it the event schema once and pick Flink SQL or Spark Structured Streaming (PySpark or Scala) — the skeleton wires the Kafka source to your schema, applies the watermark, and leaves business logic in one clearly-marked place."},["sample","extras","run"])
 );
 
 TOOLS.push(
-{id:"airflow-validator",cat:"Data Engineering",name:"Airflow DAG Validator (Static)",desc:"Paste a DAG file and get the review a senior engineer gives it — statically, without running Airflow: dependency cycles found by walking every >>, <<, set_upstream and chain(), catchup traps with an estimated backfill count, missing start_date, non-deterministic datetime.now() start dates, absent SLAs, retries and tags, and tasks that are defined but never wired in. Static means it reads the code's shape: dynamic task generation (loops, TaskFlow calls whose results feed >>) is reported as far as the text allows, and the report says where it stopped being sure.",
- sample:"from airflow import DAG\nfrom airflow.operators.python import PythonOperator\nfrom airflow.operators.bash import BashOperator\nfrom datetime import datetime, timedelta\n\ndefault_args = {\"owner\": \"data\", \"retries\": 1}\n\nwith DAG(\"nightly_orders\", default_args=default_args, start_date=datetime(2026, 1, 1), schedule_interval=\"@daily\", catchup=True) as dag:\n    extract = PythonOperator(task_id=\"extract\", python_callable=lambda: print(\"x\"))\n    transform = BashOperator(task_id=\"transform\", bash_command=\"dbt run\")\n    load = BashOperator(task_id=\"load\", bash_command=\"echo done\")\n    orphan = BashOperator(task_id=\"orphan\", bash_command=\"echo never wired\")\n    extract >> transform >> load",
- extras:'<div class="row"><div><label class="f" for="avVer">Airflow version</label><select id="avVer"><option value="2">Airflow 2.x</option><option value="3">Airflow 3.x</option></select></div></div>',
- run:function(inp){
-   if(!inp.trim())throw new Error("Paste an Airflow DAG file (Python) first.");
-   var ver=($("avVer")&&$("avVer").value)||"2";
-   var lines=inp.split("\n");
-   var findings=[];function add(sev,msg,line){findings.push({sev:sev,msg:msg,line:line});}
-   function lineOf(re){for(var i=0;i<lines.length;i++)if(re.test(lines[i]))return i+1;return 0;}
-   var dagCall=/\bDAG\s*\(|@dag\s*\(/.test(inp);
-   if(!dagCall)add("ERROR","No DAG( … ) or @dag definition found — this does not look like a DAG file.",0);
-   var dagKw="";
-   var dm=/\b(?:DAG|dag)\s*\(/.exec(inp);
-   if(dm){var bal=p1Balanced(inp,inp.indexOf("(",dm.index),"(",")");dagKw=bal.body;}
-   var defArgs="";
-   var dam=/default_args\s*=\s*\{/.exec(inp);
-   if(dam){var db=p1Balanced(inp,inp.indexOf("{",dam.index),"{","}");defArgs=db.body;}
-   var both=dagKw+"\n"+defArgs;
-   /* schedule */
-   var schedM=/schedule(?:_interval)?\s*=\s*("[^"]*"|'[^']*'|@\w+|timedelta\([^)]*\))/.exec(both);
-   if(!schedM&&dagCall)add("WARN","No schedule found on the DAG — it will only run when triggered manually. If that is deliberate, schedule=None makes the intent explicit.",lineOf(/DAG\s*\(|@dag/));
-   if(/schedule_interval/.test(both)&&ver==="3")add("ERROR","schedule_interval was removed in Airflow 3 — use schedule=. This DAG will fail to import on Airflow 3.",lineOf(/schedule_interval/));
-   if(/schedule_interval/.test(both)&&ver==="2")add("INFO","schedule_interval is the Airflow 2 spelling; schedule= works in 2.4+ and is the only spelling in Airflow 3.",lineOf(/schedule_interval/));
-   /* start_date */
-   var sdM=/start_date\s*=\s*([^,)\n]+)/.exec(both);
-   if(!sdM&&dagCall)add("ERROR","No start_date on the DAG or in default_args — the DAG will fail to load (Airflow requires one).",lineOf(/DAG\s*\(|@dag/));
-   if(sdM&&/datetime\.now|datetime\.today|date\.today/.test(sdM[1]))add("ERROR","start_date uses "+sdM[1].trim()+" — it moves every time the scheduler parses the file, so scheduling becomes non-deterministic. Pin a fixed datetime.",lineOf(/start_date/));
-   /* catchup + backfill estimate */
-   var catchup=/catchup\s*=\s*True/.test(both);
-   var sdDate=/datetime\(\s*(\d{4})\s*,\s*(\d{1,2})\s*,\s*(\d{1,2})/.exec(both);
-   if(catchup){
-     var est="";
-     if(sdDate){
-       var start=new Date(Date.UTC(+sdDate[1],+sdDate[2]-1,+sdDate[3]));
-       var days=Math.max(0,Math.floor((Date.now()-start.getTime())/86400000));
-       var perDay=/@daily|schedule\s*=\s*"0 0|schedule_interval\s*=\s*"0 0/.test(both)?1:/@hourly/.test(both)?24:0;
-       if(perDay)est=" At this schedule that is roughly "+(days*perDay).toLocaleString()+" backfill runs waiting to fire the moment the DAG is unpaused.";
-       else est=" The start_date is "+days+" days in the past.";
-     }
-     add("WARN","catchup=True — every missed interval since start_date becomes a run."+est+" Set catchup=False unless a backfill is genuinely wanted (then bound it with max_active_runs and an end_date).",lineOf(/catchup/));
-   }else if(dagCall&&!/catchup\s*=/.test(both)){
-     add("INFO","catchup is not set — it defaults to True in Airflow's config in most installs, which surprises everyone exactly once. Set it explicitly.",lineOf(/DAG\s*\(|@dag/));
-   }
-   if(catchup&&!/max_active_runs/.test(both))add("WARN","catchup=True without max_active_runs — a backfill can consume the whole worker pool and starve today's runs.",0);
-   /* SLA / retries / tags / owner */
-   if(!/\bsla\s*=/.test(both))add("WARN","No sla= anywhere — nothing will page anyone when a run overruns. Add sla=timedelta(…) plus an sla_miss_callback if freshness matters.",0);
-   if(!/sla_miss_callback/.test(inp)&&/\bsla\s*=/.test(both))add("INFO","sla= is set but no sla_miss_callback — misses are only recorded in the logs and the UI.",0);
-   if(!/retries\s*=/.test(both))add("WARN","No retries in default_args or on the DAG — the first transient failure fails the run. retries=2 with retry_delay is the usual floor.",0);
-   if(!/execution_timeout/.test(inp))add("INFO","No execution_timeout on any task — a hung task holds its slot until something external kills it.",0);
-   if(!/tags\s*=/.test(both))add("INFO","No tags= on the DAG — tags are how a 200-DAG deployment stays searchable; add team and domain at minimum.",0);
-   if(!/owner/.test(both))add("INFO","No owner in default_args — when this pages at 3 AM, the UI should say whose it is.",0);
-   if(/provide_context\s*=\s*True/.test(inp))add("INFO","provide_context=True is a no-op since Airflow 2 (context is always provided) — the line can go.",lineOf(/provide_context/));
-   if(/depends_on_past\s*=\s*True/.test(both))add("WARN","depends_on_past=True — one failed run blocks every later run until it is manually cleared. Powerful for stateful loads, a footgun for everything else.",lineOf(/depends_on_past/));
-   /* tasks */
-   var taskVars={},taskIds={};
-   var assignRe=/^\s*(\w+)\s*=\s*([A-Za-z_][\w.]*?(?:Operator|Sensor|Task))\s*\(/gm,am;
-   while((am=assignRe.exec(inp))!==null){
-     var seg=inp.slice(am.index,am.index+600);
-     var tid=/task_id\s*=\s*"([^"]+)"/.exec(seg)||/task_id\s*=\s*'([^']+)'/.exec(seg);
-     taskVars[am[1]]={op:am[2],task_id:tid?tid[1]:am[1],line:inp.slice(0,am.index).split("\n").length};
-     if(tid)taskIds[tid[1]]=am[1];
-   }
-   var taskFnRe=/@task(?:\s*\([^)]*\))?\s*\n\s*def\s+(\w+)\s*\(/g,tm;
-   while((tm=taskFnRe.exec(inp))!==null){taskVars[tm[1]]={op:"@task",task_id:tm[1],line:inp.slice(0,tm.index).split("\n").length};}
-   var taskNames=Object.keys(taskVars);
-   /* dependencies */
-   var edges={};taskNames.forEach(function(n){edges[n]={};});
-   function addEdge(a,b){if(edges[a]&&taskVars[b])edges[a][b]=1;}
-   lines.forEach(function(L,li){
-     var t=L.replace(/#.*$/,"");
-     if(/>>|<</.test(t)){
-       var parts=t.split(/(>>|<<)/);
-       var seq=[];
-       parts.forEach(function(p){
-         if(p===">>"||p==="<<"){seq.push(p);return;}
-         var namesInPart=[];
-         var listM=/\[([^\]]*)\]/.exec(p);
-         if(listM){listM[1].split(",").forEach(function(x){var nm=x.trim().match(/^(\w+)/);if(nm&&taskVars[nm[1]])namesInPart.push(nm[1]);});}
-         else{var callM=/^\s*(?:return\s+)?(\w+)\s*(?:\(|$)/.exec(p.trim());var chain=p.trim().match(/\b(\w+)\b/g)||[];
-           chain.forEach(function(nm){if(taskVars[nm]&&namesInPart.indexOf(nm)<0)namesInPart.push(nm);});
-           if(!namesInPart.length&&callM&&taskVars[callM[1]])namesInPart.push(callM[1]);}
-         seq.push(namesInPart);
-       });
-       for(var i=0;i+2<seq.length;i+=2){
-         var left=seq[i],op=seq[i+1],right=seq[i+2];
-         if(!Array.isArray(left)||!Array.isArray(right))continue;
-         left.forEach(function(a){right.forEach(function(b){if(op===">>")addEdge(a,b);else addEdge(b,a);});});
-       }
-     }
-     var su=/(\w+)\.set_upstream\((\w+)\)/.exec(t);if(su)addEdge(su[2],su[1]);
-     var sd=/(\w+)\.set_downstream\((\w+)\)/.exec(t);if(sd)addEdge(sd[1],sd[2]);
-   });
-   var wired={};Object.keys(edges).forEach(function(a){Object.keys(edges[a]).forEach(function(b){wired[a]=1;wired[b]=1;});});
-   /* cycle detection */
-   var WHITE=0,GREY=1,BLACK=2,color={},cyclePath=null,stack=[];
-   taskNames.forEach(function(n){color[n]=WHITE;});
-   function dfs(n){
-     color[n]=GREY;stack.push(n);
-     for(var nb in edges[n]){
-       if(cyclePath)return;
-       if(color[nb]===GREY){cyclePath=stack.slice(stack.indexOf(nb)).concat(nb);return;}
-       if(color[nb]===WHITE)dfs(nb);
-     }
-     stack.pop();color[n]=BLACK;
-   }
-   taskNames.forEach(function(n){if(color[n]===WHITE&&!cyclePath)dfs(n);});
-   if(cyclePath)add("ERROR","Dependency cycle: "+cyclePath.join(" → ")+" — Airflow will refuse to load this DAG.",0);
-   taskNames.forEach(function(n){
-     if(!wired[n]&&taskNames.length>1)add("WARN","Task “"+taskVars[n].task_id+"” (variable "+n+", line "+taskVars[n].line+") is defined but never wired into the dependency graph — it runs in parallel with everything, or was forgotten.",taskVars[n].line);
-   });
-   /* topological order */
-   var topo=null;
-   if(!cyclePath&&taskNames.length){
-     var indeg={};taskNames.forEach(function(n){indeg[n]=0;});
-     Object.keys(edges).forEach(function(a){Object.keys(edges[a]).forEach(function(b){indeg[b]++;});});
-     var queue=taskNames.filter(function(n){return indeg[n]===0;}),ord=[];
-     while(queue.length){var n2=queue.shift();ord.push(n2);Object.keys(edges[n2]).forEach(function(b){if(--indeg[b]===0)queue.push(b);});}
-     if(ord.length===taskNames.length)topo=ord;
-   }
-   var sevRank={ERROR:0,WARN:1,INFO:2};
-   findings.sort(function(a,b){return sevRank[a.sev]-sevRank[b.sev]||a.line-b.line;});
-   var counts={ERROR:0,WARN:0,INFO:0};findings.forEach(function(f){counts[f.sev]++;});
-   var out=["Airflow DAG static review — "+counts.ERROR+" error(s), "+counts.WARN+" warning(s), "+counts.INFO+" note(s) · Airflow "+ver+".x rules","Tasks found: "+(taskNames.length?taskNames.map(function(n){return taskVars[n].task_id;}).join(", "):"none recognised"),""];
-   if(!findings.length)out.push("✓ No findings — this DAG passes every static check this tool runs.");
-   findings.forEach(function(f){out.push((f.sev==="ERROR"?"✗":f.sev==="WARN"?"⚠":"·")+" ["+f.sev+"]"+(f.line?" (line "+f.line+")":"")+" "+f.msg);});
-   if(topo)out.push("","Execution order (topological): "+topo.map(function(n){return taskVars[n].task_id;}).join(" → "));
-   out.push("","Static limits: this reads the code's shape without importing it. Dynamically generated tasks","(loops over configs, factory functions, TaskFlow calls feeding >>) are followed only as far as","the text shows them — run `airflow dags list-import-errors` and a DagBag test in CI for the ground truth.");
-   return out.join("\n");
- }},
-{id:"sql-explainer",cat:"SQL & Databases",name:"SQL Explainer & Anti-Pattern Check",desc:"Paste a query and get two readings of it: a plain-English walk through what each clause does, and an anti-pattern pass that flags the habits that make queries slow or wrong — SELECT *, leading-wildcard LIKE, functions wrapped around filtered columns, NOT IN against a nullable column, JOINs with no ON, DISTINCT used as a dedupe band-aid, ORDER BY with no LIMIT, and writes with no WHERE. Static reading of the SQL text: it explains the query's shape and risks, never your data.",
- sample:"select * from orders o join customers c on c.id = o.customer_id where lower(c.email) like '%@gmail.com' and o.status not in (select status from excluded_statuses) order by o.placed_at desc",
- run:function(inp){
-   var s=(inp||"").trim();
-   if(!s)throw new Error("Paste a SQL query first.");
-   var base=sqlExplainText(s);
-   var flags=[];
-   if(/\bselect\s+\*/i.test(s))flags.push("SELECT * — pulls every column (cost, and a schema change upstream silently changes your result shape). Name the columns the query actually needs.");
-   if(/\blike\s+'%/i.test(s))flags.push("LIKE '%…' with a leading wildcard — no index or clustering can prune that; the engine scans and tests every value. If this is a contains-search, it belongs in a search index, not a WHERE clause.");
-   if(/\bwhere\b[\s\S]*?\b(lower|upper|trim|cast|date_trunc|date|to_char|substr|substring|coalesce|ifnull|nvl|abs|round)\s*\(\s*[\w."]+\s*\)/i.test(s))flags.push("A function wraps a column inside WHERE — the predicate is no longer sargable, so partition pruning / index seeks usually stop applying. Rewrite as a range on the raw column where you can (or precompute the transformed value).");
-   if(/\bnot\s+in\s*\(\s*select/i.test(s))flags.push("NOT IN (SELECT …) — if the subquery can return even one NULL, the whole predicate is UNKNOWN and you get zero rows, silently. NOT EXISTS is the safe spelling.");
-   if(/\bjoin\b(?![\s\S]{0,200}?\bon\b)/i.test(s)&&/\bjoin\b/i.test(s))flags.push("A JOIN with no ON nearby — that is a cross join (cartesian product) unless the ON is further away than usual. Check the row count math before running it on anything big.");
-   if(/\bselect\s+distinct\b/i.test(s))flags.push("SELECT DISTINCT — often a band-aid over a join that fans out. If duplicates appear, the honest fix is usually the join condition or an aggregation, not DISTINCT.");
-   if(/\border\s+by\b/i.test(s)&&!/\blimit\b|\bfetch\s+first\b|\btop\s+\d/i.test(s))flags.push("ORDER BY with no LIMIT — the engine must sort the entire result before returning row one. Add a LIMIT if only the top rows matter.");
-   if(/\b(update|delete\s+from)\b/i.test(s)&&!/\bwhere\b/i.test(s))flags.push("A write with no WHERE — it touches every row in the table. If that is not the intent, stop.");
-   if(/\binsert\s+into\b/i.test(s)&&!/\binsert\s+into\s+[\w."]+\s*\(/i.test(s))flags.push("INSERT without a column list — it breaks the day someone adds a column to the target table. Name the columns.");
-   if((s.match(/\bselect\b/gi)||[]).length>1&&(s.match(/\bexists\s*\(\s*select/gi)||[]).length===0&&/\bwhere\b[\s\S]*?\(\s*select/i.test(s))flags.push("A subquery inside WHERE — fine at small scale; at large scale a JOIN or CTE is usually easier for the optimiser (and the reader) to handle.");
-   if(/\bgroup\s+by\s+\d+\s*(,|\b)/i.test(s))flags.push("GROUP BY ordinal (GROUP BY 1, 2) — compact, but reordering the SELECT list silently regroups the query. Name the columns in anything that ships.");
-   var out=[base,"","—— Anti-pattern pass ——"];
-   if(!flags.length)out.push("✓ None of the patterns this check looks for were found. That is a statement about these specific habits, not a promise the query is fast — cost lives in your data and your warehouse's plan.");
-   flags.forEach(function(f,i){out.push((i+1)+". "+f);});
-   return out.join("\n");
- }},
-{id:"access-log-parser",cat:"Developer",name:"Access Log Parser (Apache / Nginx)",desc:"Turn raw access-log lines into answers: requests by status class, the top paths and IPs, methods, bytes served, the busiest minutes, and the lines that did not parse — or export every line as JSON or CSV records for your own analysis. Common and combined log formats are recognised; the request line is split into method, path and protocol for you.",
- sample:'127.0.0.1 - - [09/Dec/2026:10:15:01 +0530] "GET /api/orders HTTP/1.1" 200 2314 "-" "Mozilla/5.0"\n10.0.0.8 - asha [09/Dec/2026:10:15:03 +0530] "POST /api/orders HTTP/1.1" 201 512 "https://app.example.com/cart" "Mozilla/5.0"\n10.0.0.9 - - [09/Dec/2026:10:15:20 +0530] "GET /api/orders/991 HTTP/1.1" 404 153 "-" "curl/8.0"\n127.0.0.1 - - [09/Dec/2026:10:16:02 +0530] "GET /health HTTP/1.1" 200 12 "-" "kube-probe/1.28"\n10.0.0.8 - asha [09/Dec/2026:10:16:40 +0530] "GET /api/orders HTTP/1.1" 500 0 "-" "Mozilla/5.0"',
- extras:'<label class="f" for="alpMode">Output</label><select id="alpMode"><option value="summary">Summary report</option><option value="json">JSON records</option><option value="csv">CSV records</option></select>',
- run:function(inp){
-   var mode=($("alpMode")&&$("alpMode").value)||"summary";
-   var re=/^(\S+)\s+(\S+)\s+(\S+)\s+\[([^\]]+)\]\s+"([^"]*)"\s+(\d{3})\s+(\S+)(?:\s+"([^"]*)"\s+"([^"]*)")?/;
-   var recs=[],bad=[];
-   inp.split("\n").forEach(function(line,idx){
-     var L=line.trim();if(!L)return;
-     var m=re.exec(L);
-     if(!m){bad.push(idx+1);return;}
-     var req=m[5].split(/\s+/);
-     recs.push({ip:m[1],user:m[3]==="-"?null:m[3],time:m[4],method:req[0]||null,path:req[1]||null,protocol:req[2]||null,status:+m[6],bytes:m[7]==="-"?0:(parseInt(m[7],10)||0),referer:m[8]||null,agent:m[9]||null});
-   });
-   if(!recs.length)throw new Error("No lines parsed as access-log entries — expected the common/combined format: host ident user [time] \"request\" status bytes.");
-   if(mode==="json")return JSON.stringify(recs,null,2);
-   if(mode==="csv"){
-     var keys=["ip","user","time","method","path","protocol","status","bytes","referer","agent"];
-     return [keys.join(",")].concat(recs.map(function(r){return keys.map(function(k){return csvEscape(r[k]===null?"":r[k]);}).join(",");})).join("\n");
-   }
-   function top(map,n){return Object.keys(map).map(function(k){return [k,map[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,n);}
-   var byStatus={},byClass={},byPath={},byIp={},byMethod={},byMinute={},bytes=0;
-   recs.forEach(function(r){
-     byStatus[r.status]=(byStatus[r.status]||0)+1;
-     var cls=Math.floor(r.status/100)+"xx";byClass[cls]=(byClass[cls]||0)+1;
-     if(r.path)byPath[r.path]=(byPath[r.path]||0)+1;
-     byIp[r.ip]=(byIp[r.ip]||0)+1;
-     if(r.method)byMethod[r.method]=(byMethod[r.method]||0)+1;
-     var min=r.time.slice(0,17);byMinute[min]=(byMinute[min]||0)+1;
-     bytes+=r.bytes;
-   });
-   var errRate=((byClass["4xx"]||0)+(byClass["5xx"]||0))/recs.length*100;
-   var out=["Requests parsed: "+recs.length+" · Bytes served: "+bytes.toLocaleString()+" · Error rate (4xx+5xx): "+errRate.toFixed(1)+"%"];
-   if(bad.length)out.push("Unparsed lines: "+bad.length+" (lines "+bad.slice(0,10).join(", ")+(bad.length>10?", …":"")+") — a custom log_format is the usual cause.");
-   out.push("","By status class: "+Object.keys(byClass).sort().map(function(k){return k+" "+byClass[k];}).join(" · "));
-   out.push("By status: "+Object.keys(byStatus).sort().map(function(k){return k+" ×"+byStatus[k];}).join(" · "));
-   out.push("By method: "+Object.keys(byMethod).map(function(k){return k+" "+byMethod[k];}).join(" · "));
-   out.push("","Top paths:");
-   top(byPath,10).forEach(function(p){out.push("  "+p[1]+"×  "+p[0]);});
-   out.push("","Top client IPs:");
-   top(byIp,10).forEach(function(p){out.push("  "+p[1]+"×  "+p[0]);});
-   var mins=top(byMinute,5);
-   if(mins.length){out.push("","Busiest minutes:");mins.forEach(function(p){out.push("  "+p[1]+"×  "+p[0]);});}
-   out.push("","Time span: "+recs[0].time+" → "+recs[recs.length-1].time);
-   return out.join("\n");
- }},
-{id:"json-log-filter",cat:"Developer",name:"JSON Log Filter (JSONL)",desc:"Filter a JSON-lines log the way you actually triage one: by level, by a field value, and by free text — and get the matching lines back as readable JSON plus the counts that tell you whether the filter is the story (400 ERRORs) or a footnote (2). Non-JSON lines are counted, not silently dropped.",
- sample:'{"ts":"2026-12-09T10:15:01Z","level":"INFO","service":"etl","msg":"run started","run_id":"r-118"}\n{"ts":"2026-12-09T10:15:04Z","level":"ERROR","service":"etl","msg":"orders extract failed: timeout","run_id":"r-118"}\n{"ts":"2026-12-09T10:15:05Z","level":"WARN","service":"etl","msg":"retrying extract","run_id":"r-118"}\n{"ts":"2026-12-09T10:15:09Z","level":"ERROR","service":"billing","msg":"invoice job failed: timeout","run_id":"r-119"}\nnot json at all\n{"ts":"2026-12-09T10:16:01Z","level":"INFO","service":"etl","msg":"run finished","run_id":"r-118"}',
- extras:'<div class="row"><div><label class="f" for="jlfField">Level field name</label><input type="text" id="jlfField" value="level"></div><div><label class="f" for="jlfLevel">Level equals (blank = any)</label><input type="text" id="jlfLevel" value="ERROR"></div><div><label class="f" for="jlfContains">Line contains</label><input type="text" id="jlfContains" placeholder="e.g. timeout"></div><div><label class="f" for="jlfKeyVal">Field = value (e.g. service=etl)</label><input type="text" id="jlfKeyVal" placeholder="optional"></div></div>',
- run:function(inp){
-   var lf=($("jlfField")&&$("jlfField").value.trim())||"level";
-   var lv=($("jlfLevel")&&$("jlfLevel").value.trim())||"";
-   var contains=($("jlfContains")&&$("jlfContains").value)||"";
-   var kv=($("jlfKeyVal")&&$("jlfKeyVal").value.trim())||"";
-   var kvK=null,kvV=null;
-   if(kv){var ix=kv.indexOf("=");if(ix<1)throw new Error("Field filter must look like service=etl");kvK=kv.slice(0,ix).trim();kvV=kv.slice(ix+1).trim();}
-   var total=0,bad=0,matched=[],byLevel={};
-   inp.split("\n").forEach(function(line){
-     var L=line.trim();if(!L)return;total++;
-     var o;try{o=JSON.parse(L);}catch(e){bad++;return;}
-     var lvl=o[lf]!==undefined?String(o[lf]):"(no "+lf+")";
-     byLevel[lvl]=(byLevel[lvl]||0)+1;
-     if(lv&&lvl.toLowerCase()!==lv.toLowerCase())return;
-     if(contains&&L.indexOf(contains)<0)return;
-     if(kvK&&String(o[kvK])!==kvV)return;
-     matched.push(o);
-   });
-   if(!total)throw new Error("Paste some JSON-lines first (one JSON object per line).");
-   var head=["Lines: "+total+" · Parsed: "+(total-bad)+" · Not JSON: "+bad+" · Matched: "+matched.length,
-     "By "+lf+": "+Object.keys(byLevel).map(function(k){return k+" "+byLevel[k];}).join(" · "),
-     ""];
-   var body=matched.slice(0,200).map(function(o){return JSON.stringify(o,null,1).replace(/\n/g," ");});
-   if(matched.length>200)body.push("… and "+(matched.length-200)+" more matches (first 200 shown) — narrow the filter to see the rest.");
-   if(!matched.length)body.push("No lines matched — loosen one filter at a time; the counts above show what the log actually contains.");
-   return head.concat(body).join("\n");
- }},
-{id:"parity-runner",cat:"Data & Formats",name:"Parity / Reconciliation Runner",desc:"The migration sign-off tool: two exports of what should be the same table — CSV or JSON — matched on your key columns, and every disagreement listed: rows only in A, rows only in B, and rows whose values differ, column by column with both values shown. Numbers can be compared with a tolerance, housekeeping columns can be ignored, and the report ends with a SHA-256 fingerprint of each side so the sign-off names exactly what was compared.",
- sample:"id,customer,total,status\n1,Asha,249.50,paid\n2,Ravi,80.00,paid\n3,Meera,120.25,pending\n4,Kiran,60.00,paid",
- extras:'<label class="f" for="parB">Dataset B (the other side of the comparison)</label><textarea id="parB" style="min-height:110px">id,customer,total,status\n1,Asha,249.5,paid\n2,Ravi,80.00,shipped\n3,Meera,120.25,pending\n5,Divya,310.00,paid</textarea><div class="row"><div><label class="f" for="parKeys">Key columns (comma list)</label><input type="text" id="parKeys" value="id"></div><div><label class="f" for="parTol">Numeric tolerance (blank = exact)</label><input type="text" id="parTol" placeholder="e.g. 0.01"></div><div><label class="f" for="parIgnore">Ignore columns (comma list)</label><input type="text" id="parIgnore" placeholder="e.g. loaded_at, etl_run_id"></div></div><label class="check"><input type="checkbox" id="parCase"> Case-insensitive text comparison</label>',
- run:function(inp){
-   function parseData(text,label){
-     var t=(text||"").trim();
-     if(!t)throw new Error(label+" is empty.");
-     if(t.charAt(0)==="["||t.charAt(0)==="{"){
-       var data;
-       try{data=JSON.parse(t);}catch(e){
-         data=t.split("\n").map(function(l){return l.trim();}).filter(Boolean).map(function(l){return JSON.parse(l);});
-       }
-       if(!Array.isArray(data))data=[data];
-       return data.map(function(r){var o={};Object.keys(r).forEach(function(k){o[k]=r[k]===null||r[k]===undefined?"":String(r[k]);});return o;});
-     }
-     var rows=parseCSV(t);
-     if(rows.length<2)throw new Error(label+" needs a header row plus data rows (CSV) or a JSON array.");
-     var head=rows[0];
-     return rows.slice(1).map(function(r){var o={};head.forEach(function(h,j){o[h]=r[j]===undefined?"":r[j];});return o;});
-   }
-   var A=parseData(inp,"Dataset A"),B=parseData(($("parB")&&$("parB").value)||"","Dataset B");
-   var keys=(($("parKeys")&&$("parKeys").value)||"").split(",").map(function(x){return x.trim();}).filter(Boolean);
-   if(!keys.length)throw new Error("Name at least one key column.");
-   var tolV=($("parTol")&&$("parTol").value.trim())||"";var tol=tolV===""?null:parseFloat(tolV);
-   var ignore={};(($("parIgnore")&&$("parIgnore").value)||"").split(",").forEach(function(x){if(x.trim())ignore[x.trim()]=1;});
-   var ci=$("parCase")&&$("parCase").checked;
-   function keyOf(r){return keys.map(function(k){if(!(k in r))throw new Error("Key column “"+k+"” is missing from one of the datasets.");return r[k];}).join(" | ");}
-   function index(rows,label){
-     var map={},dups=0;
-     rows.forEach(function(r){var k=keyOf(r);if(map[k])dups++;map[k]=r;});
-     if(dups)throw new Error(label+" has "+dups+" duplicate key(s) — parity needs unique keys; dedupe or extend the key.");
-     return map;
-   }
-   var ma=index(A,"Dataset A"),mb=index(B,"Dataset B");
-   var colsA={},colsB={};
-   A.forEach(function(r){Object.keys(r).forEach(function(k){colsA[k]=1;});});
-   B.forEach(function(r){Object.keys(r).forEach(function(k){colsB[k]=1;});});
-   var allCols=Object.keys(colsA).concat(Object.keys(colsB).filter(function(k){return !colsA[k];}));
-   var cmpCols=allCols.filter(function(k){return keys.indexOf(k)<0&&!ignore[k];});
-   function eq(a,b){
-     if(a===b)return true;
-     if(tol!==null&&a!==""&&b!==""){var na=parseFloat(a),nb=parseFloat(b);if(!isNaN(na)&&!isNaN(nb))return Math.abs(na-nb)<=tol;}
-     if(ci)return String(a).toLowerCase()===String(b).toLowerCase();
-     return false;
-   }
-   var onlyA=[],onlyB=[],changed=[];
-   Object.keys(ma).forEach(function(k){if(!mb[k])onlyA.push(k);});
-   Object.keys(mb).forEach(function(k){if(!ma[k])onlyB.push(k);});
-   Object.keys(ma).forEach(function(k){
-     if(!mb[k])return;
-     var diffs=[];
-     cmpCols.forEach(function(c){
-       var va=ma[k][c]===undefined?"(missing)":ma[k][c],vb=mb[k][c]===undefined?"(missing)":mb[k][c];
-       if(!eq(va,vb))diffs.push(c+": A="+va+" → B="+vb);
-     });
-     if(diffs.length)changed.push({key:k,diffs:diffs});
-   });
-   function canon(rows){
-     var ks=Object.keys(index(rows,"x"));
-     return rows.map(function(r){return allCols.map(function(c){return r[c]===undefined?"":r[c];}).join("");}).sort().join("");
-   }
-   function sha(txt){
-     return crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt)).then(function(buf){
-       return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
-     });
-   }
-   return Promise.all([sha(canon(A)),sha(canon(B))]).then(function(hashes){
-     var identical=!onlyA.length&&!onlyB.length&&!changed.length;
-     var out=["PARITY REPORT — key: "+keys.join(", ")+(tol!==null?" · numeric tolerance "+tol:"")+(ci?" · case-insensitive":""),
-       "Dataset A: "+A.length+" rows · Dataset B: "+B.length+" rows · Columns compared: "+cmpCols.length+" ("+cmpCols.join(", ")+")",
-       "Verdict: "+(identical?"✓ IDENTICAL — every key matched and every compared value agrees.":"✗ DIFFERENCES FOUND — see below."),
-       "",
-       "Rows only in A: "+onlyA.length+(onlyA.length?" ("+onlyA.slice(0,50).join("; ")+(onlyA.length>50?"; …":"")+")":""),
-       "Rows only in B: "+onlyB.length+(onlyB.length?" ("+onlyB.slice(0,50).join("; ")+(onlyB.length>50?"; …":"")+")":""),
-       "Rows with different values: "+changed.length];
-     changed.slice(0,100).forEach(function(ch){out.push("  key "+ch.key+" — "+ch.diffs.join(" · "));});
-     if(changed.length>100)out.push("  … and "+(changed.length-100)+" more changed rows (first 100 shown).");
-     out.push("",
-       "Sign-off fingerprints (SHA-256 of the canonicalised datasets):",
-       "  A: "+hashes[0],
-       "  B: "+hashes[1],
-       identical?"  The fingerprints match because the content matches — quote them in the migration sign-off.":"  The fingerprints differ, as the diff above says they should. Re-run after fixes and compare fingerprints, not vibes.");
-     return out.join("\n");
-   });
- }},
-{id:"seeded-test-data",cat:"Data Engineering",name:"Seeded Test-Data Generator (from CREATE TABLE)",desc:"Paste a CREATE TABLE and get test rows that are reproducible — the same seed always makes the same data, so a failing test fails the same way tomorrow — with an edge-case mode that deliberately adds the rows that break pipelines: apostrophes, emoji and RTL text, maximum-length strings, NULLs in nullable columns, leap-day and year-boundary dates, and numeric extremes. Output as INSERT statements for your dialect or as CSV.",
- sample:"CREATE TABLE orders (\n  order_id BIGINT PRIMARY KEY,\n  customer_name VARCHAR(80) NOT NULL,\n  email VARCHAR(120),\n  total DECIMAL(10,2) NOT NULL,\n  quantity INT,\n  is_paid BOOLEAN,\n  placed_on DATE,\n  created_at TIMESTAMP\n);",
- extras:'<div class="row"><div><label class="f" for="tdRows">Rows</label><input type="number" id="tdRows" value="10" min="1" max="500"></div><div><label class="f" for="tdSeed">Seed</label><input type="text" id="tdSeed" value="stackpile-42"></div><div><label class="f" for="tdOut">Output</label><select id="tdOut"><option value="insert">INSERT statements</option><option value="csv">CSV</option></select></div><div><label class="f" for="tdDialect">Dialect (INSERT quoting)</label><select id="tdDialect"><option value="ansi">ANSI / Snowflake / Postgres</option><option value="mysql">MySQL (backticks)</option><option value="bigquery">BigQuery</option></select></div></div><label class="check"><input type="checkbox" id="tdEdge" checked> Include edge-case rows (apostrophes, emoji, extremes, NULLs, leap days)</label>',
- run:function(inp){
-   var model=p1ParseSchemaText(inp,"sql");
-   var t=model.tables[0];
-   var n=Math.min(500,Math.max(1,parseInt(($("tdRows")&&$("tdRows").value)||"10",10)||10));
-   var seedStr=($("tdSeed")&&$("tdSeed").value)||"seed";
-   var outFmt=($("tdOut")&&$("tdOut").value)||"insert";
-   var dialect=($("tdDialect")&&$("tdDialect").value)||"ansi";
-   var edge=$("tdEdge")&&$("tdEdge").checked;
-   var h=2166136261;for(var si=0;si<seedStr.length;si++){h^=seedStr.charCodeAt(si);h=Math.imul(h,16777619);}
-   var state=h>>>0;
-   function rnd(){state|=0;state=state+0x6D2B79F5|0;var x=Math.imul(state^state>>>15,1|state);x=x+Math.imul(x^x>>>7,61|x)^x;return ((x^x>>>14)>>>0)/4294967296;}
-   function ri(a,b){return a+Math.floor(rnd()*(b-a+1));}
-   function pick(arr){return arr[Math.floor(rnd()*arr.length)];}
-   var firstNames=["Asha","Ravi","Meera","Kiran","Divya","Arjun","Priya","Vikram","Sneha","Rahul","Liam","Noah","Emma","Yuki","Fatima","Olga","Chen","Zara"];
-   var lastNames=["Reddy","Sharma","Iyer","Khan","Patel","Nair","Gupta","Rao","Smith","Tanaka","Haddad","Novak","Wei","Ali"];
-   var words=["orders","pipeline","warehouse","nightly","extract","transform","load","quality","report","billing","etl","mart","staging","delta","snapshot","audit"];
-   var cities=["Hyderabad","Bengaluru","Chennai","Pune","Mumbai","Delhi","Austin","Berlin","Oslo","Toronto"];
-   function varcharLen(type){var m=/\((\d+)\)/.exec(type);return m?Math.min(+m[1],200):40;}
-   function genValue(col,rowIdx,isEdge){
-     var type=(col.type||"").toLowerCase(),name=col.name.toLowerCase();
-     if(isEdge&&!col.notNull&&!col.pk&&rowIdx%3===0)return null;
-     if(/bool/.test(type))return rnd()<0.7;
-     if(/^(big)?int|integer|smallint|tinyint|serial/.test(type)){
-       if(isEdge)return pick([0,-1,2147483647,1]);
-       if(/id$|_id/.test(name))return 1000+rowIdx;
-       return ri(1,1000);
-     }
-     if(/decimal|numeric/.test(type)){var dm=/\((\d+),\s*(\d+)\)/.exec(type);var sc=dm?+dm[2]:2;if(isEdge)return pick([0,-0.01,99999999.99,0.01]);return Math.round((rnd()*990+10)*Math.pow(10,sc))/Math.pow(10,sc);}
-     if(/double|float|real|number/.test(type)){if(isEdge)return pick([0,-1.5,3.4028235e38,1e-9]);return Math.round(rnd()*100000)/100;}
-     if(/timestamp|datetime/.test(type)){if(isEdge)return pick(["2024-02-29 23:59:59","2026-01-01 00:00:00","2026-12-31 23:59:59","1970-01-01 00:00:00"]);var d=new Date(Date.UTC(2026,ri(0,11),ri(1,28),ri(0,23),ri(0,59),ri(0,59)));return d.toISOString().replace("T"," ").replace(/\..*/,"");}
-     if(/^date/.test(type)){if(isEdge)return pick(["2024-02-29","2026-01-01","2026-12-31","2000-02-29"]);var d2=new Date(Date.UTC(2026,ri(0,11),ri(1,28)));return d2.toISOString().slice(0,10);}
-     if(/uuid/.test(type)||/uuid/.test(name))return "00000000-0000-4000-8000-"+String(100000000000+rowIdx).slice(-12);
-     if(/json|variant|object|array/.test(type))return JSON.stringify({seed:seedStr,row:rowIdx});
-     var maxLen=varcharLen(type);
-     if(/email/.test(name)){var fn=pick(firstNames).toLowerCase(),ln=pick(lastNames).toLowerCase();return fn+"."+ln+rowIdx+"@example.com";}
-     if(/phone|mobile/.test(name))return "+91 98"+String(10000000+ri(0,89999999));
-     if(/city/.test(name))return pick(cities);
-     if(/country/.test(name))return pick(["IN","US","DE","JP","BR","GB"]);
-     if(/status/.test(name))return pick(["paid","pending","shipped","failed","refunded"]);
-     if(/name/.test(name)){if(isEdge)return pick(["O'Brien","Zoë 🚀","naïve café","Москва","line\nbreak".replace("\n"," "),"A".repeat(Math.min(maxLen,60))]);return pick(firstNames)+" "+pick(lastNames);}
-     if(/code$|_code/.test(name))return (pick(words).slice(0,3).toUpperCase())+"-"+ri(100,999);
-     if(isEdge)return pick(["O'Brien's \"quoted\" value","emoji 🚀 test","ünïcödé","trailing space ","  leading space","%s %d {0}"]);
-     var w=pick(words)+" "+pick(words);return w.length>maxLen?w.slice(0,maxLen):w;
-   }
-   var rowsOut=[];
-   for(var r=0;r<n;r++){
-     var isEdge=edge&&(r===n-1||(n>=5&&r===n-2));
-     var row=t.cols.map(function(c){return genValue(c,r,isEdge);});
-     rowsOut.push(row);
-   }
-   function lit(v,col){
-     if(v===null)return "NULL";
-     if(typeof v==="boolean")return dialect==="mysql"?(v?"1":"0"):(v?"TRUE":"FALSE");
-     if(typeof v==="number")return String(v);
-     return "'"+String(v).replace(/'/g,"''")+"'";
-   }
-   var q=dialect==="mysql"?"`":"\"";
-   if(outFmt==="csv"){
-     var lines=[t.cols.map(function(c){return csvEscape(c.name);}).join(",")];
-     rowsOut.forEach(function(row){lines.push(row.map(function(v){return v===null?"":csvEscape(typeof v==="boolean"?(v?"true":"false"):v);}).join(","));});
-     return lines.join("\n")+"\n\n-- "+n+" rows · seed “"+seedStr+"” · table "+t.name+(edge?" · last rows carry the edge cases":"");
-   }
-   var colList=t.cols.map(function(c){return q+c.name+q;}).join(", ");
-   var stmts=rowsOut.map(function(row){return "INSERT INTO "+q+t.name+q+" ("+colList+") VALUES ("+row.map(function(v,i){return lit(v,t.cols[i]);}).join(", ")+");";});
-   return stmts.join("\n")+"\n\n-- "+n+" rows · seed “"+seedStr+"” — rerun with the same seed for identical data."+(edge?"\n-- The final rows are deliberate edge cases (extremes, unicode, NULLs where nullable, leap days).":"");
- }}
+__lt("data-engineering/airflow-validator",{id:"airflow-validator",cat:"Data Engineering",name:"Airflow DAG Validator (Static)",desc:"Paste a DAG file and get the review a senior engineer gives it — statically, without running Airflow: dependency cycles found by walking every >>, <<, set_upstream and chain(), catchup traps with an estimated backfill count, missing start_date, non-deterministic datetime.now() start dates, absent SLAs, retries and tags, and tasks that are defined but never wired in. Static means it reads the code's shape: dynamic task generation (loops, TaskFlow calls whose results feed >>) is reported as far as the text allows, and the report says where it stopped being sure."},["sample","extras","run"]),
+__lt("sql-and-databases/sql-explainer",{id:"sql-explainer",cat:"SQL & Databases",name:"SQL Explainer & Anti-Pattern Check",desc:"Paste a query and get two readings of it: a plain-English walk through what each clause does, and an anti-pattern pass that flags the habits that make queries slow or wrong — SELECT *, leading-wildcard LIKE, functions wrapped around filtered columns, NOT IN against a nullable column, JOINs with no ON, DISTINCT used as a dedupe band-aid, ORDER BY with no LIMIT, and writes with no WHERE. Static reading of the SQL text: it explains the query's shape and risks, never your data."},["sample","run"]),
+__lt("developer/access-log-parser",{id:"access-log-parser",cat:"Developer",name:"Access Log Parser (Apache / Nginx)",desc:"Turn raw access-log lines into answers: requests by status class, the top paths and IPs, methods, bytes served, the busiest minutes, and the lines that did not parse — or export every line as JSON or CSV records for your own analysis. Common and combined log formats are recognised; the request line is split into method, path and protocol for you."},["sample","extras","run"]),
+__lt("developer/json-log-filter",{id:"json-log-filter",cat:"Developer",name:"JSON Log Filter (JSONL)",desc:"Filter a JSON-lines log the way you actually triage one: by level, by a field value, and by free text — and get the matching lines back as readable JSON plus the counts that tell you whether the filter is the story (400 ERRORs) or a footnote (2). Non-JSON lines are counted, not silently dropped."},["sample","extras","run"]),
+__lt("data-and-formats/parity-runner",{id:"parity-runner",cat:"Data & Formats",name:"Parity / Reconciliation Runner",desc:"The migration sign-off tool: two exports of what should be the same table — CSV or JSON — matched on your key columns, and every disagreement listed: rows only in A, rows only in B, and rows whose values differ, column by column with both values shown. Numbers can be compared with a tolerance, housekeeping columns can be ignored, and the report ends with a SHA-256 fingerprint of each side so the sign-off names exactly what was compared."},["sample","extras","run"]),
+__lt("data-engineering/seeded-test-data",{id:"seeded-test-data",cat:"Data Engineering",name:"Seeded Test-Data Generator (from CREATE TABLE)",desc:"Paste a CREATE TABLE and get test rows that are reproducible — the same seed always makes the same data, so a failing test fails the same way tomorrow — with an edge-case mode that deliberately adds the rows that break pipelines: apostrophes, emoji and RTL text, maximum-length strings, NULLs in nullable columns, leap-day and year-boundary dates, and numeric extremes. Output as INSERT statements for your dialect or as CSV."},["sample","extras","run"])
 );
 
 
@@ -4562,17 +3791,7 @@ function p1ModelDictionary(model){
   return out.join("\n");
 }
 TOOLS.push(
-{id:"er-diagrammer",cat:"Data Engineering",name:"ER Diagrammer & Data Dictionary",desc:"Paste a schema as DBML, SQL CREATE TABLE statements or Prisma models and get the whole modelling workbench: a drawn ER diagram (download as SVG or PNG), the data dictionary as Markdown, and exports as Mermaid, DBML or DDL for five dialects. Paste a second, newer schema and it also writes the migration between the two — ALTER statements up and down, with lock warnings. Parsed and drawn entirely in this tab; the notation handling is written in-house from the public DBML spec, not lifted from any diagram tool.",
- noInput:true,widget:"erdstudio",
- extras:'<label class="f" for="erdIn">Schema — DBML, SQL DDL or Prisma</label><textarea id="erdIn" spellcheck="false" style="min-height:170px">Table customers {\n  id bigint [pk]\n  name varchar(120) [not null]\n  email varchar(160) [unique]\n  region varchar(40)\n}\n\nTable orders {\n  id bigint [pk]\n  customer_id bigint [not null, ref: > customers.id]\n  total decimal(10,2) [not null]\n  status varchar(20)\n  placed_on date\n}\n\nTable order_items {\n  order_id bigint [ref: > orders.id]\n  product_id bigint [ref: > products.id]\n  qty int [not null]\n}\n\nTable products {\n  id bigint [pk]\n  sku varchar(40) [not null, unique]\n  title varchar(200)\n  price decimal(10,2)\n}</textarea>'
- +'<div class="sf-row"><div><label class="f" for="erdFmt">Input format</label><select id="erdFmt"><option value="auto">Auto-detect</option><option value="dbml">DBML</option><option value="sql">SQL CREATE TABLE</option><option value="prisma">Prisma</option></select></div><div><label class="f" for="erdDialect">DDL / migration dialect</label><select id="erdDialect"><option value="postgres">PostgreSQL</option><option value="snowflake">Snowflake</option><option value="bigquery">BigQuery</option><option value="mysql">MySQL</option><option value="sqlite">SQLite</option></select></div></div>'
- +'<div class="actions"><button type="button" class="act" id="erdRender">Draw diagram</button><button type="button" class="act2" id="erdSvg">Download SVG</button><button type="button" class="act2" id="erdPng">Download PNG</button></div>'
- +'<div class="wbox" id="erdCanvas" style="overflow:auto;max-height:560px"></div>'
- +'<div class="st-bar"><span style="font-weight:700;font-size:.85rem">Export:</span><button type="button" class="act2" data-erd-exp="dictionary">Data dictionary (Markdown)</button><button type="button" class="act2" data-erd-exp="mermaid">Mermaid</button><button type="button" class="act2" data-erd-exp="dbml">DBML</button><button type="button" class="act2" data-erd-exp="ddl">DDL</button></div>'
- +'<label class="f" for="erdIn2">Newer schema (optional — for the migration diff)</label><textarea id="erdIn2" spellcheck="false" style="min-height:110px" placeholder="Paste the target schema here, then use Export → Migration diff."></textarea>'
- +'<div class="st-bar"><button type="button" class="act2" data-erd-exp="diff">Migration diff (up / down + lock warnings)</button></div>'
- +'<label class="f" for="erdOut">Export output</label><textarea id="erdOut" class="out" readonly spellcheck="false" style="min-height:170px" placeholder="Exports and the migration diff land here."></textarea>'
- +'<p class="msg" id="erdMsg"></p>'}
+__lt("data-engineering/er-diagrammer",{id:"er-diagrammer",cat:"Data Engineering",name:"ER Diagrammer & Data Dictionary",desc:"Paste a schema as DBML, SQL CREATE TABLE statements or Prisma models and get the whole modelling workbench: a drawn ER diagram (download as SVG or PNG), the data dictionary as Markdown, and exports as Mermaid, DBML or DDL for five dialects. Paste a second, newer schema and it also writes the migration between the two — ALTER statements up and down, with lock warnings. Parsed and drawn entirely in this tab; the notation handling is written in-house from the public DBML spec, not lifted from any diagram tool."},["noInput","widget","extras"])
 );
 function erdLayout(model){
   var byName={};model.tables.forEach(function(t){byName[t.name]=t;});
@@ -4698,14 +3917,7 @@ function initErdStudio(){
 }
 
 TOOLS.push(
-{id:"sql-lineage",cat:"Data Engineering",name:"Lineage Diagrammer (SQL & dbt)",desc:"Paste the SQL of a small pipeline — CREATE TABLE AS, INSERT INTO … SELECT, views, dbt ref() and source() calls included — and get the lineage a catalog would draw: the table graph, column-level lineage (which source column feeds which target column), the safe execution order, a what-if impact analysis for any table, and a PII trace showing where sensitive columns flow. Parsed statically in this tab: no dbt run, no warehouse, no manifest file needed.",
- noInput:true,widget:"lineage",
- extras:'<label class="f" for="linIn">Pipeline SQL — one or more statements</label><textarea id="linIn" spellcheck="false" style="min-height:190px">CREATE TABLE stg_orders AS\nSELECT o.order_id, o.customer_id, o.total, c.email AS customer_email\nFROM raw_orders o\nJOIN raw_customers c ON c.id = o.customer_id;\n\nCREATE TABLE stg_customers AS\nSELECT id AS customer_id, name, email, region FROM raw_customers;\n\nINSERT INTO fct_orders (order_id, customer_id, total, customer_email)\nSELECT order_id, customer_id, total, customer_email FROM stg_orders;\n\nCREATE TABLE mart_customer_value AS\nSELECT f.customer_id, s.email, SUM(f.total) AS lifetime_value\nFROM fct_orders f\nJOIN stg_customers s ON s.customer_id = f.customer_id\nGROUP BY f.customer_id, s.email;</textarea>'
- +'<div class="actions"><button type="button" class="act" id="linRun">Build lineage</button></div>'
- +'<div class="wbox" id="linGraph" style="overflow:auto;max-height:480px"></div>'
- +'<div class="sf-row"><div style="flex:1;min-width:220px"><label class="f" for="linImpact">What-if: this table changes or breaks — what is downstream?</label><select id="linImpact"></select></div><div><label class="f">&nbsp;</label><button type="button" class="act2" id="linImpactBtn">Analyse impact</button></div></div>'
- +'<label class="f" for="linOut">Lineage report</label><textarea id="linOut" class="out" readonly spellcheck="false" style="min-height:220px" placeholder="Execution order, column lineage, PII trace and impact analysis land here."></textarea>'
- +'<p class="msg" id="linMsg"></p>'}
+__lt("data-engineering/sql-lineage",{id:"sql-lineage",cat:"Data Engineering",name:"Lineage Diagrammer (SQL & dbt)",desc:"Paste the SQL of a small pipeline — CREATE TABLE AS, INSERT INTO … SELECT, views, dbt ref() and source() calls included — and get the lineage a catalog would draw: the table graph, column-level lineage (which source column feeds which target column), the safe execution order, a what-if impact analysis for any table, and a PII trace showing where sensitive columns flow. Parsed statically in this tab: no dbt run, no warehouse, no manifest file needed."},["noInput","widget","extras"])
 );
 function p1ParseLineage(sql){
   var stmts=p1SplitTop(sql.replace(/--.*$/gm," "),";").map(function(x){return x.trim();}).filter(Boolean);
@@ -5517,15 +4729,7 @@ function p1KindFromAvro(t){
 }
 
 TOOLS.push(
-{id:"parquet-viewer",cat:"Data & Formats",name:"Parquet / Avro / Feather Viewer & Profiler",desc:"Open a .parquet, .avro or .feather file — or an .avsc Avro schema — and actually see inside it: the schema, per-column profile (nulls, distinct values, min/max), a preview of the real rows, and CREATE TABLE DDL for ten targets (Postgres, Snowflake, BigQuery, MySQL, SQL Server, DuckDB, SQLite, Spark, Redshift, ClickHouse). The readers are written in-house from the public format specs — Parquet footer + data pages (PLAIN and dictionary encodings; UNCOMPRESSED, SNAPPY and GZIP pages), Avro OCF (null, deflate and snappy codecs), Arrow IPC — and the file never leaves your device. Nested Parquet schemas and compressed Arrow batches show their complete schema and statistics even where row preview steps back, and the tool says so.",
- noInput:true,widget:"parquetview",
- extras:'<label class="f" for="pvFile">File (.parquet, .avro, .avsc, .feather, .arrow)</label><input type="file" id="pvFile" accept=".parquet,.avro,.avsc,.feather,.arrow">'
- +'<p class="msg" id="pvMsg">Pick a file — it is read locally; nothing is uploaded. A small orders table in any of the three formats makes a good first try.</p>'
- +'<div class="wbox" id="pvSummary" hidden></div>'
- +'<div id="pvProfile"></div>'
- +'<div id="pvPreview" style="overflow:auto"></div>'
- +'<div class="sf-row"><div><label class="f" for="pvDialect">DDL dialect</label><select id="pvDialect"><option value="postgres">PostgreSQL</option><option value="snowflake">Snowflake</option><option value="bigquery">BigQuery</option><option value="mysql">MySQL</option><option value="sqlserver">SQL Server</option><option value="duckdb">DuckDB</option><option value="sqlite">SQLite</option><option value="spark">Spark SQL</option><option value="redshift">Redshift</option><option value="clickhouse">ClickHouse</option></select></div><div><label class="f">&nbsp;</label><button type="button" class="act2" id="pvCsvBtn">Download preview as CSV</button></div></div>'
- +'<label class="f" for="pvOut">CREATE TABLE for the chosen dialect</label><textarea id="pvOut" class="out" readonly spellcheck="false" style="min-height:130px" placeholder="DDL appears here once a file is open."></textarea>'}
+__lt("data-and-formats/parquet-viewer",{id:"parquet-viewer",cat:"Data & Formats",name:"Parquet / Avro / Feather Viewer & Profiler",desc:"Open a .parquet, .avro or .feather file — or an .avsc Avro schema — and actually see inside it: the schema, per-column profile (nulls, distinct values, min/max), a preview of the real rows, and CREATE TABLE DDL for ten targets (Postgres, Snowflake, BigQuery, MySQL, SQL Server, DuckDB, SQLite, Spark, Redshift, ClickHouse). The readers are written in-house from the public format specs — Parquet footer + data pages (PLAIN and dictionary encodings; UNCOMPRESSED, SNAPPY and GZIP pages), Avro OCF (null, deflate and snappy codecs), Arrow IPC — and the file never leaves your device. Nested Parquet schemas and compressed Arrow batches show their complete schema and statistics even where row preview steps back, and the tool says so."},["noInput","widget","extras"])
 );
 function pvTableHTML(cols,rows){
   if(!rows.length)return "";
@@ -5676,15 +4880,7 @@ function initParquetView(){
   });
 }
 TOOLS.push(
-{id:"sql-playground",cat:"SQL & Databases",name:"SQL Playground on Your Files",desc:"Drop CSV or JSON files in, get real tables, and run real SQL over them — joins, window functions, aggregations — with the results as a table you can download. The engine is SQLite compiled to WebAssembly (sql.js, MIT; the engine ships inside the hub, ~660 KB, and loads on first use). Why not DuckDB-WASM, which the plan named? It ships as an ES-module-plus-worker bundle that this hub's classic-script page cannot load; SQLite is the honest equivalent that runs today — mind the dialect differences (no QUALIFY, date functions differ) and the tool says so rather than pretending otherwise.",
- noInput:true,widget:"sqlplay",
- extras:'<p class="msg" id="sqlpMsg">The engine loads the first time you load data or run a query. A sample orders table is loaded for you so the first query just works.</p>'
- +'<div class="sf-row"><div><label class="f" for="sqlpFile">Load files (CSV or JSON, one table per file)</label><input type="file" id="sqlpFile" accept=".csv,.json" multiple></div><div><label class="f" for="sqlpTableName">Table name for pasted data</label><input type="text" id="sqlpTableName" value="pasted_data"></div></div>'
- +'<label class="f" for="sqlpPaste">…or paste CSV / JSON here</label><textarea id="sqlpPaste" spellcheck="false" style="min-height:80px" placeholder="id,name,total&#10;1,Asha,249.5"></textarea>'
- +'<div class="st-bar"><button type="button" class="act2" id="sqlpLoadPaste">Load pasted data as a table</button><span id="sqlpTables" style="font-size:.85rem"></span></div>'
- +'<label class="f" for="sqlpSql">SQL (SQLite dialect)</label><textarea id="sqlpSql" spellcheck="false" style="min-height:110px">SELECT customer, COUNT(*) AS orders, ROUND(SUM(total), 2) AS revenue\nFROM orders\nGROUP BY customer\nORDER BY revenue DESC;</textarea>'
- +'<div class="actions"><button type="button" class="act" id="sqlpRun">Run query</button><button type="button" class="act2" id="sqlpCsvBtn">Download result as CSV</button></div>'
- +'<div id="sqlpResult" style="overflow:auto"></div>'}
+__lt("sql-and-databases/sql-playground",{id:"sql-playground",cat:"SQL & Databases",name:"SQL Playground on Your Files",desc:"Drop CSV or JSON files in, get real tables, and run real SQL over them — joins, window functions, aggregations — with the results as a table you can download. The engine is SQLite compiled to WebAssembly (sql.js, MIT; the engine ships inside the hub, ~660 KB, and loads on first use). Why not DuckDB-WASM, which the plan named? It ships as an ES-module-plus-worker bundle that this hub's classic-script page cannot load; SQLite is the honest equivalent that runs today — mind the dialect differences (no QUALIFY, date functions differ) and the tool says so rather than pretending otherwise."},["noInput","widget","extras"])
 );
 function initSqlPlay(){
   var d={db:null,ready:null,lastResult:null};WIDGET.data.sqlp=d;
@@ -5801,13 +4997,7 @@ function initSqlPlay(){
 }
 
 TOOLS.push(
-{id:"python-playground",cat:"Developer",name:"Python Playground (Pyodide)",desc:"A real CPython interpreter in your tab — Pyodide (CPython compiled to WebAssembly, MPL-2.0) — with the standard library, a captured console, an AST view of your code (the same ast.dump a Ruff-style tool starts from), and optional micropip installs of pure-Python packages from PyPI. First Run downloads the interpreter (~15 MB) from the jsDelivr CDN; after that everything executes locally and your code never leaves the device. Two honest limits: packages with compiled extensions cannot install (micropip will say so), and mypy is not offered — it ships as compiled wheels with no browser build, and a fake type-checker would be worse than none; the Ruff linter in the Python Formatter is the static check that runs here.",
- noInput:true,widget:"pyplay",
- extras:'<p class="msg" id="ppMsg">Nothing runs until you press Run — the first Run downloads Pyodide (~15 MB) from jsDelivr, then the interpreter lives in this tab.</p>'
- +'<label class="f" for="ppCode">Python</label><textarea id="ppCode" spellcheck="false" style="min-height:150px">rows = [\n    {"team": "data", "credits": 120.5},\n    {"team": "platform", "credits": 98.25},\n    {"team": "data", "credits": 30.0},\n]\nby_team = {}\nfor r in rows:\n    by_team[r["team"]] = by_team.get(r["team"], 0) + r["credits"]\nfor team, total in sorted(by_team.items()):\n    print(f"{team}: {total:.2f} credits")</textarea>'
- +'<div class="sf-row"><div style="flex:1;min-width:220px"><label class="f" for="ppPkg">Also install a package first (micropip, pure-Python only)</label><input type="text" id="ppPkg" placeholder="e.g. python-dateutil — blank for none"></div></div>'
- +'<div class="actions"><button type="button" class="act" id="ppRun">Run</button><button type="button" class="act2" id="ppAst">Show AST</button><button type="button" class="act2" id="ppClear">Clear console</button></div>'
- +'<label class="f">Console</label><pre class="console-out" id="ppOut" style="min-height:150px;white-space:pre-wrap"></pre>'}
+__lt("developer/python-playground",{id:"python-playground",cat:"Developer",name:"Python Playground (Pyodide)",desc:"A real CPython interpreter in your tab — Pyodide (CPython compiled to WebAssembly, MPL-2.0) — with the standard library, a captured console, an AST view of your code (the same ast.dump a Ruff-style tool starts from), and optional micropip installs of pure-Python packages from PyPI. First Run downloads the interpreter (~15 MB) from the jsDelivr CDN; after that everything executes locally and your code never leaves the device. Two honest limits: packages with compiled extensions cannot install (micropip will say so), and mypy is not offered — it ships as compiled wheels with no browser build, and a fake type-checker would be worse than none; the Ruff linter in the Python Formatter is the static check that runs here."},["noInput","widget","extras"])
 );
 function initPyPlay(){
   var d={py:null,ready:null};WIDGET.data.pp=d;
@@ -5863,12 +5053,7 @@ function initPyPlay(){
   $("ppClear").addEventListener("click",function(){$("ppOut").textContent="";});
 }
 TOOLS.push(
-{id:"js-playground-packages",cat:"Developer",name:"JavaScript Playground — Package Imports (esm.sh)",desc:"The JavaScript playground, with real npm packages: write ordinary import statements and bare specifiers (lodash, dayjs, zod, uuid…) are rewritten to the esm.sh CDN and loaded as ES modules inside a sandboxed frame that cannot touch this page. Console output and errors are captured beside the code. Packages load from esm.sh on every Run — that is a network call to a public CDN, named here plainly; nothing is installed and nothing is cached by the hub. TypeScript syntax is not stripped or type-checked — this runs JavaScript modules.",
- noInput:true,widget:"jspkg",
- extras:'<label class="f" for="jpkCode">JavaScript (ES modules — bare imports are served by esm.sh)</label><textarea id="jpkCode" spellcheck="false" style="min-height:150px">import _ from "lodash";\nimport dayjs from "dayjs";\n\nconst rows = [\n  { team: "data", credits: 120.5 },\n  { team: "platform", credits: 98.25 },\n  { team: "data", credits: 30 }\n];\nconst byTeam = _.mapValues(_.groupBy(rows, "team"), rs => _.sumBy(rs, "credits"));\nconsole.log("credits by team:", byTeam);\nconsole.log("today:", dayjs().format("YYYY-MM-DD"));</textarea>'
- +'<div class="actions"><button type="button" class="act" id="jpkRun">Run</button></div>'
- +'<label class="f">Console</label><iframe class="play-frame" id="jpkFrame" sandbox="allow-scripts" title="JavaScript package playground output" style="min-height:180px"></iframe>'
- +'<p class="msg">Runs in a sandboxed frame (no access to this page, its storage or your other tabs). Package code comes from esm.sh at run time — pin versions in the import (lodash@4.17.21) when a result must be reproducible.</p>'}
+__lt("developer/js-playground-packages",{id:"js-playground-packages",cat:"Developer",name:"JavaScript Playground — Package Imports (esm.sh)",desc:"The JavaScript playground, with real npm packages: write ordinary import statements and bare specifiers (lodash, dayjs, zod, uuid…) are rewritten to the esm.sh CDN and loaded as ES modules inside a sandboxed frame that cannot touch this page. Console output and errors are captured beside the code. Packages load from esm.sh on every Run — that is a network call to a public CDN, named here plainly; nothing is installed and nothing is cached by the hub. TypeScript syntax is not stripped or type-checked — this runs JavaScript modules."},["noInput","widget","extras"])
 );
 function initJsPkg(){
   var btn=$("jpkRun"),frame=$("jpkFrame"),ta=$("jpkCode");
@@ -5981,14 +5166,7 @@ function appendToolGuide(box,t,kind){
 
 /* ---------- 1) Bring-a-file warehouse cost analysis ---------- */
 TOOLS.push(
-{id:"file-cost-analysis",cat:"Data Engineering",name:"Warehouse Cost Analysis (from ACCOUNT_USAGE Export)",desc:"Drop a Snowflake ACCOUNT_USAGE export — QUERY_HISTORY or WAREHOUSE_METERING_HISTORY as CSV or JSON — or a BigQuery / Databricks job-history export, and get the cost breakdown a live connection would give you: totals, cost by warehouse, by user and by day, the most expensive queries, and waste flags. If the export carries credits (metering history) the money is exact at your credit price; if it carries only query timings (query history) the tool attributes cost by each query's share of warehouse busy time at the warehouse size you pick, and labels the result an estimate with the method printed. The file never leaves your device — there is no warehouse connection behind this tool.",noInput:true,hideTextUI:true,widget:"filecost",
- extras:'<label class="f" for="fcFile">Export file (.csv, .tsv or .json) — or paste the export in the box below</label><input type="file" id="fcFile" accept=".csv,.tsv,.txt,.json">'
- +'<div class="sf-row"><div><label class="f" for="fcKind">Export type</label><select id="fcKind"><option value="auto">Auto-detect from the columns</option><option value="metering">Snowflake WAREHOUSE_METERING_HISTORY (has credits)</option><option value="query">Snowflake QUERY_HISTORY (timings, no credits)</option><option value="bigquery">BigQuery job history (bytes billed)</option><option value="generic">Generic (any credits / bytes / duration columns)</option></select></div><div><label class="f" for="fcSize">Warehouse size (query-history estimate)</label><select id="fcSize"><option value="1">X-Small — 1 credit/hr</option><option value="2">Small — 2 credits/hr</option><option value="4" selected>Medium — 4 credits/hr</option><option value="8">Large — 8 credits/hr</option><option value="16">X-Large — 16 credits/hr</option><option value="32">2X-Large — 32 credits/hr</option></select></div><div><label class="f" for="fcPrice">Price — $ per credit (or $ per TB billed)</label><input type="number" id="fcPrice" value="3.00" step="0.05" min="0"></div></div>'
- +'<label class="f" for="fcIn">Export contents</label><textarea id="fcIn" spellcheck="false" style="min-height:150px" placeholder="Paste CSV or JSON here, or pick the file above."></textarea>'
- +'<div class="actions"><button type="button" class="act" id="fcRun">Analyse cost</button><button type="button" class="act2" id="fcSample">Load sample QUERY_HISTORY</button><button type="button" class="act2" id="fcCsv">Download breakdown (CSV)</button></div>'
- +'<p class="msg" id="fcMsg">Nothing is uploaded and nothing connects to a warehouse — the export is parsed locally.</p>'
- +'<div class="wbox" id="fcSummary" hidden></div><div id="fcTables"></div>'
- +'<label class="f" for="fcOut">Cost report</label><textarea id="fcOut" class="out" readonly spellcheck="false" style="min-height:200px" placeholder="The full report lands here."></textarea>'}
+__lt("data-engineering/file-cost-analysis",{id:"file-cost-analysis",cat:"Data Engineering",name:"Warehouse Cost Analysis (from ACCOUNT_USAGE Export)",desc:"Drop a Snowflake ACCOUNT_USAGE export — QUERY_HISTORY or WAREHOUSE_METERING_HISTORY as CSV or JSON — or a BigQuery / Databricks job-history export, and get the cost breakdown a live connection would give you: totals, cost by warehouse, by user and by day, the most expensive queries, and waste flags. If the export carries credits (metering history) the money is exact at your credit price; if it carries only query timings (query history) the tool attributes cost by each query's share of warehouse busy time at the warehouse size you pick, and labels the result an estimate with the method printed. The file never leaves your device — there is no warehouse connection behind this tool."},["noInput","hideTextUI","widget","extras"])
 );
 var FC_SAMPLE="QUERY_ID,USER_NAME,ROLE_NAME,WAREHOUSE_NAME,START_TIME,EXECUTION_TIME,BYTES_SCANNED,ROWS_PRODUCED,QUERY_TYPE\n"
 +"01b2c3d4-0001,ASHA,DATA_ENGINEER,ETL_WH,2026-12-01 02:00:04,842000,6442450944,182000000,INSERT\n"
@@ -6134,14 +5312,7 @@ function initFileCost(){
 
 /* ---------- 2) dbt manifest-driven lineage ---------- */
 TOOLS.push(
-{id:"dbt-manifest-lineage",cat:"Data Engineering",name:"dbt Manifest Lineage (from manifest.json)",desc:"Drop a dbt manifest.json — the file dbt writes to target/manifest.json on every run — and get the lineage a live catalog would draw, without connecting to one: the drawn model graph (download as SVG), the safe build order, per-model upstream and downstream, test coverage per model, orphan and most-relied-on models, an impact analysis for any model, and the columns each model declares. Parsed entirely in this tab from the manifest you provide; no dbt run, no warehouse, no catalog.",noInput:true,hideTextUI:true,widget:"dbtmanifest",
- extras:'<label class="f" for="mfFile">manifest.json file — or paste its contents below</label><input type="file" id="mfFile" accept=".json,application/json">'
- +'<label class="f" for="mfIn">manifest.json contents</label><textarea id="mfIn" spellcheck="false" style="min-height:130px" placeholder="Paste the manifest JSON here, or pick the file above."></textarea>'
- +'<div class="actions"><button type="button" class="act" id="mfRun">Draw lineage</button><button type="button" class="act2" id="mfSample">Load sample manifest</button><button type="button" class="act2" id="mfSvg">Download SVG</button><button type="button" class="act2" id="mfCsv">Download edges (CSV)</button></div>'
- +'<p class="msg" id="mfMsg">The manifest is parsed locally — no catalog or warehouse is contacted.</p>'
- +'<div class="wbox" id="mfGraph" style="overflow:auto;max-height:520px"></div>'
- +'<div class="sf-row"><div style="flex:1;min-width:220px"><label class="f" for="mfImpact">Impact: if this model changes or breaks, what is downstream?</label><select id="mfImpact"></select></div><div><label class="f">&nbsp;</label><button type="button" class="act2" id="mfImpactBtn">Analyse impact</button></div></div>'
- +'<label class="f" for="mfOut">Lineage report</label><textarea id="mfOut" class="out" readonly spellcheck="false" style="min-height:220px" placeholder="Build order, per-model lineage, test coverage and impact analysis land here."></textarea>'}
+__lt("data-engineering/dbt-manifest-lineage",{id:"dbt-manifest-lineage",cat:"Data Engineering",name:"dbt Manifest Lineage (from manifest.json)",desc:"Drop a dbt manifest.json — the file dbt writes to target/manifest.json on every run — and get the lineage a live catalog would draw, without connecting to one: the drawn model graph (download as SVG), the safe build order, per-model upstream and downstream, test coverage per model, orphan and most-relied-on models, an impact analysis for any model, and the columns each model declares. Parsed entirely in this tab from the manifest you provide; no dbt run, no warehouse, no catalog."},["noInput","hideTextUI","widget","extras"])
 );
 var MF_SAMPLE_OBJ={metadata:{dbt_version:"1.9.0",adapter_type:"snowflake",project_name:"analytics"},
  nodes:{
@@ -6259,12 +5430,7 @@ function initDbtManifest(){
 }
 /* ---------- 3) EXPLAIN plan visualizer ---------- */
 TOOLS.push(
-{id:"explain-visualizer",cat:"SQL & Databases",name:"EXPLAIN Plan Visualizer (from EXPLAIN JSON)",desc:"Paste the JSON output of EXPLAIN (FORMAT JSON) — or EXPLAIN ANALYZE — and get the plan as a drawn tree with cost hotspots, instead of running the query anywhere: every operator with its share of total cost, the expensive nodes flagged, sequential scans on big tables, misestimated row counts, external-merge sorts and nested-loop blowups called out. Postgres JSON plans are read in full (costs, rows, widths, buffers and actual times where present); other engines' JSON gets the generic tree and cost ranking. The query itself is never executed — this reads the plan text you paste.",noInput:true,hideTextUI:true,widget:"explainviz",
- extras:'<label class="f" for="exIn">EXPLAIN JSON output</label><textarea id="exIn" spellcheck="false" style="min-height:170px" placeholder="Paste EXPLAIN (FORMAT JSON) or EXPLAIN ANALYZE JSON here."></textarea>'
- +'<div class="actions"><button type="button" class="act" id="exRun">Visualize plan</button><button type="button" class="act2" id="exSample">Load sample plan</button></div>'
- +'<p class="msg" id="exMsg">The plan is parsed locally; no query is run.</p>'
- +'<div class="wbox" id="exTree" style="overflow:auto;max-height:560px"></div>'
- +'<label class="f" for="exOut">Hotspots &amp; plan table</label><textarea id="exOut" class="out" readonly spellcheck="false" style="min-height:200px" placeholder="Cost hotspots and the operator table land here."></textarea>'}
+__lt("sql-and-databases/explain-visualizer",{id:"explain-visualizer",cat:"SQL & Databases",name:"EXPLAIN Plan Visualizer (from EXPLAIN JSON)",desc:"Paste the JSON output of EXPLAIN (FORMAT JSON) — or EXPLAIN ANALYZE — and get the plan as a drawn tree with cost hotspots, instead of running the query anywhere: every operator with its share of total cost, the expensive nodes flagged, sequential scans on big tables, misestimated row counts, external-merge sorts and nested-loop blowups called out. Postgres JSON plans are read in full (costs, rows, widths, buffers and actual times where present); other engines' JSON gets the generic tree and cost ranking. The query itself is never executed — this reads the plan text you paste."},["noInput","hideTextUI","widget","extras"])
 );
 var EX_SAMPLE={Plan:{"Node Type":"Nested Loop","Total Cost":9821.44,"Plan Rows":4200,"Plan Width":68,"Actual Total Time":812.4,"Actual Rows":3980,"Plans":[
  {"Node Type":"Seq Scan","Relation Name":"orders","Total Cost":6120.10,"Plan Rows":1820000,"Plan Width":40,"Actual Total Time":402.2,"Actual Rows":1820000,"Filter":"(status = 'open')","Rows Removed by Filter":1210000},
@@ -6359,15 +5525,7 @@ function initExplainViz(){
 
 /* ---------- 4) LaTeX via BusyTeX WASM (real TeX Live compile) ---------- */
 TOOLS.push(
-{id:"latex-busytex",cat:"Text",name:"LaTeX Compiler (BusyTeX — Real TeX Live, ~130 MB)",desc:"Compile LaTeX to a real PDF with a genuine TeX Live engine — BusyTeX (XeTeX + BibTeX + dvipdfmx, WebAssembly build of the public BusyTeX project) running entirely in your tab. The honest cost, stated up front: the first compile downloads ~130 MB (the WASM engine plus the TeX Live package set) from the BusyTeX project's public hosting, once — your browser caches it, later compiles download nothing, and your document is compiled on your device, never uploaded to a typesetting server. Desktop recommended; the download and compile are heavy for a phone. For a light no-download preview, the LaTeX Editor (Live Preview) renders structure and maths via KaTeX instead.",noInput:true,hideTextUI:true,widget:"busytex",
- extras:'<p class="msg" style="border:2px solid var(--ink);border-radius:10px;padding:8px 10px">First-compile download: <b>~130 MB</b> (BusyTeX WASM engine + TeX Live packages), fetched once from busytex.github.io and cached by your browser. Nothing downloads until you press Compile, and your .tex never leaves this device.</p>'
- +'<label class="f" for="btTex">Document (main.tex)</label><textarea id="btTex" spellcheck="false" style="min-height:190px">\\documentclass[11pt]{article}\n\\usepackage{amsmath}\n\\title{Warehouse Cost Notes}\n\\author{Data Team}\n\\date{\\today}\n\\begin{document}\n\\maketitle\n\\section{Summary}\nMonthly spend follows \\( C = \\sum_i c_i \\cdot h_i \\), where \\(c_i\\) is the credit price and \\(h_i\\) the hours run.\n\\begin{itemize}\n\\item Metering history carries real credits.\n\\item Query history needs time-share attribution.\n\\end{itemize}\n\\[ E_{\\text{total}} = \\int_0^T P(t)\\,dt \\]\n\\end{document}</textarea>'
- +'<label class="f" for="btBib">Bibliography (optional, main.bib)</label><textarea id="btBib" spellcheck="false" style="min-height:64px" placeholder="Leave empty if the document has no \\bibliography."></textarea>'
- +'<div class="sf-row"><div><label class="f" for="btDriver">Pipeline</label><select id="btDriver"><option value="xetex_bibtex8_dvipdfmx">XeTeX + bibtex8 + dvipdfmx</option><option value="pdftex_bibtex8">PdfTeX + bibtex8</option></select></div><div><label class="f" for="btBibOn">Bibliography pass</label><select id="btBibOn"><option value="auto">Auto (on if .bib given)</option><option value="on">On</option><option value="off">Off</option></select></div></div>'
- +'<div class="actions"><button type="button" class="act" id="btRun">Compile to PDF (~130 MB first time)</button><button type="button" class="act2" id="btStop">Stop engine</button></div>'
- +'<p class="msg" id="btMsg">Idle — nothing has been downloaded yet.</p>'
- +'<div id="btPrevWrap" hidden><label class="f">Compiled PDF</label><iframe id="btPrev" title="Compiled PDF preview" style="width:100%;height:520px;border:2px solid var(--ink);border-radius:12px;background:#fff"></iframe></div>'
- +'<label class="f" for="btLog">Engine log</label><textarea id="btLog" class="out" readonly spellcheck="false" style="min-height:150px" placeholder="BusyTeX output lands here."></textarea>'}
+__lt("text/latex-busytex",{id:"latex-busytex",cat:"Text",name:"LaTeX Compiler (BusyTeX — Real TeX Live, ~130 MB)",desc:"Compile LaTeX to a real PDF with a genuine TeX Live engine — BusyTeX (XeTeX + BibTeX + dvipdfmx, WebAssembly build of the public BusyTeX project) running entirely in your tab. The honest cost, stated up front: the first compile downloads ~130 MB (the WASM engine plus the TeX Live package set) from the BusyTeX project's public hosting, once — your browser caches it, later compiles download nothing, and your document is compiled on your device, never uploaded to a typesetting server. Desktop recommended; the download and compile are heavy for a phone. For a light no-download preview, the LaTeX Editor (Live Preview) renders structure and maths via KaTeX instead."},["noInput","hideTextUI","widget","extras"])
 );
 function initBusyTex(){
   var BASE="https://busytex.github.io/dist/";
@@ -6728,146 +5886,13 @@ SK_PRESETS.forEach(function(p){
     run:(function(sl,ds){return function(){return skPresetPage(sl,ds);};})(p[0],p[1])});
 });
 TOOLS.push(
-{id:"transfer-time",cat:"Data Engineering",name:"Data Transfer Time Calculator",desc:"How long a copy, migration or replication job actually takes: enter the data size — or rows × average row size — and the real link speed, allow for protocol overhead, and see the transfer time plus the same job priced across common bandwidths.",
- sample:"",noInput:true,
- extras:'<div class="row"><div><label class="f" for="dtMode">Size given as</label><select id="dtMode"><option value="size" selected>Total data size</option><option value="rows">Rows × average row size</option></select></div>'
- +'<div><label class="f" for="dtEff">Efficiency % (100 = raw line rate; 70–85 is realistic once protocol overhead, TLS and small files bite)</label><input type="number" id="dtEff" value="80" min="1" max="100"></div></div>'
- +'<div class="row"><div><label class="f" for="dtSize">Data size</label><input type="number" id="dtSize" value="500" min="0" step="any"></div>'
- +'<div><label class="f" for="dtSizeUnit">Size unit</label><select id="dtSizeUnit"><option value="1000000">MB</option><option value="1000000000" selected>GB</option><option value="1000000000000">TB</option><option value="1000000000000000">PB</option></select></div></div>'
- +'<div class="row"><div><label class="f" for="dtRows">Rows</label><input type="number" id="dtRows" value="100000000" min="0" step="any"></div>'
- +'<div><label class="f" for="dtRowBytes">Average row size (bytes)</label><input type="number" id="dtRowBytes" value="1024" min="0" step="any"></div></div>'
- +'<div class="row"><div><label class="f" for="dtBw">Link speed</label><input type="number" id="dtBw" value="100" min="0" step="any"></div>'
- +'<div><label class="f" for="dtBwUnit">Speed unit</label><select id="dtBwUnit"><option value="1000000" selected>Mbps</option><option value="1000000000">Gbps</option><option value="8000000">MB/s</option><option value="8000000000">GB/s</option></select></div></div>',
- run:function(){
-   function num(id,def){var el=$(id);var v=el?parseFloat(el.value):NaN;return isFinite(v)?v:def;}
-   function fmtDur(sec){if(!isFinite(sec))return "—";if(sec<1)return sec.toFixed(2)+" seconds";var d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=Math.floor(sec%60);var parts=[];if(d)parts.push(d+"d");if(h)parts.push(h+"h");if(m)parts.push(m+"m");if(s||!parts.length)parts.push(s+"s");return parts.join(" ")+"  ("+Math.round(sec).toLocaleString("en-US")+" seconds)";}
-   function fmtBytes(b){var u=["B","KB","MB","GB","TB","PB"],i=0;while(b>=1000&&i<u.length-1){b/=1000;i++;}return b.toLocaleString("en-US",{maximumFractionDigits:2})+" "+u[i];}
-   var mode=($("dtMode")&&$("dtMode").value)||"size";
-   var eff=num("dtEff",80);if(eff<=0||eff>100)throw new Error("Efficiency must be between 1 and 100%.");
-   var bytes,rows=num("dtRows",0),rowBytes=num("dtRowBytes",0);
-   if(mode==="rows"){if(rows<=0||rowBytes<=0)throw new Error("Enter the row count and the average row size in bytes.");bytes=rows*rowBytes;}
-   else{var sz=num("dtSize",0),su=num("dtSizeUnit",1000000000);if(sz<=0)throw new Error("Enter the data size.");bytes=sz*su;}
-   var bw=num("dtBw",0),bu=num("dtBwUnit",1000000);if(bw<=0)throw new Error("Enter the link speed.");
-   var bwLabels={"1000000":"Mbps","1000000000":"Gbps","8000000":"MB/s","8000000000":"GB/s"};
-   var bps=bw*bu,bits=bytes*8,raw=bits/bps,real=raw/(eff/100);
-   var done=new Date(Date.now()+real*1000);
-   var out=["Data to move: "+fmtBytes(bytes)+(mode==="rows"?"  ("+rows.toLocaleString("en-US")+" rows × "+rowBytes.toLocaleString("en-US")+" B each)":""),
-   "Link: "+bw.toLocaleString("en-US")+" "+(bwLabels[String(bu)]||"bps")+" at "+eff+"% efficiency → effective "+fmtBytes(bps*(eff/100)/8)+"/s",
-   "",
-   "At raw line rate (100%):  "+fmtDur(raw),
-   "At "+eff+"% efficiency:      "+fmtDur(real),
-   "Starting now, it finishes around: "+done.toLocaleString("en-US",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})];
-   if(mode==="rows")out.push("Effective rate: "+Math.round(rows/real).toLocaleString("en-US")+" rows/second");
-   out.push("","The same job at "+eff+"% efficiency on other links:");
-   [[10,"10 Mbps"],[50,"50 Mbps"],[100,"100 Mbps"],[500,"500 Mbps"],[1000,"1 Gbps"],[2500,"2.5 Gbps"],[5000,"5 Gbps"],[10000,"10 Gbps"],[25000,"25 Gbps"],[40000,"40 Gbps"],[100000,"100 Gbps"]].forEach(function(r){
-     out.push("  "+r[1]+":  "+fmtDur(bits/(r[0]*1000000)/(eff/100)));
-   });
-   out.push("","Sizes and speeds use decimal units (1 GB = 1,000 MB, 1 Gbps = 1,000 Mbps), the way storage vendors and networks quote them. Parallel streams, compression and per-file overhead move the real number — that is what the efficiency setting is for.");
-   return out.join("\n");
- }});
+__lt("data-engineering/transfer-time",{id:"transfer-time",cat:"Data Engineering",name:"Data Transfer Time Calculator",desc:"How long a copy, migration or replication job actually takes: enter the data size — or rows × average row size — and the real link speed, allow for protocol overhead, and see the transfer time plus the same job priced across common bandwidths."},["sample","noInput","extras","run"]));
 TOOLS.push(
-{id:"agent-personas",cat:"Agent Skills",name:"Agent Personas — Review Lenses",desc:"The five specialist reviewer personas from the data-engineering agent-skills pack — architecture, analytics engineering, reliability, infrastructure, and security & compliance — and what each one is best used for in /review, /validate and /ship.",noInput:true,
- run:function(){return [
- "AGENT PERSONAS — FIVE REVIEW LENSES",
- "Use a persona for /review, /validate and /ship when you want one focused lens on the current change. In this hub: open the skill you are working on, run it, then re-read its checklist through the persona's lens below — each lens names what that reviewer hunts for and what they block on.",
- "",
- "• data-architect — Architecture reviewer",
- "  Best for: platform shape, contracts, ownership, replay, and recovery design",
- "• analytics-engineer-reviewer — Analytics reviewer",
- "  Best for: dbt, marts, semantic consistency, and model grain",
- "• data-platform-reliability-reviewer — Reliability reviewer",
- "  Best for: SLAs, incidents, backfills, replay safety, and operational readiness",
- "• data-platform-infrastructure-reviewer — Infrastructure reviewer",
- "  Best for: Terraform, environment boundaries, secrets, and access controls",
- "• data-security-and-compliance-auditor — Security and compliance reviewer",
- "  Best for: PII, PCI, HIPAA, lineage, audit evidence, retention, and publish controls",
- "",
- "HOW TO RUN A PERSONA REVIEW IN THIS HUB",
- "1. Pick the one lens that matches the risk of the change — not all five.",
- "2. Walk the skill's checklist asking the persona's 'best for' questions out loud.",
- "3. Anything the persona would block on becomes a checklist item to close before /ship.",
- "",
- SK_CREDIT
- ].join("\n");}},
-{id:"agent-skills-lifecycle",cat:"Agent Skills",name:"Agent Skill Lifecycle — /spec to /ship",desc:"The seven lifecycle commands the data-engineering agent-skills pack is organised around — /spec, /plan, /build, /validate, /review, /backfill, /ship — the principle behind each, and the skills each command loads.",noInput:true,
- run:function(){return [
- "THE LIFECYCLE — /spec TO /ship",
- "Seven stages, each with one principle and a small set of skills. Every skill named below has its own entry in this category — open it here and work through its checklist.",
- "",
- "/spec — Define the data product",
- "  Principle: contract, SLA, lineage, schema, retention, ownership",
- "  Skills: Data Specification",
- "/plan — Plan the work",
- "  Principle: small, atomic, verifiable tasks",
- "  Skills: Pipeline Planning and Task Breakdown",
- "/build — Build incrementally",
- "  Principle: safe slices over big rewrites",
- "  Skills: the matching execution skill for the job, plus one platform preset",
- "/validate — Prove publish safety",
- "  Principle: quality, contract compliance, and reconciliation are proof",
- "  Skills: Data Quality and Contract Testing · Data Reconciliation and Financial Controls · Schema Evolution and Contract Migrations · Data Resiliency Testing and Failure Injection",
- "/review — Review the change",
- "  Principle: reliability, governance, cost, and operability",
- "  Skills: Incident Triage and Pipeline Recovery · Data Observability and SLA Management · and the reviewer personas (see the Agent Personas entry)",
- "/backfill — Replay or cut over safely",
- "  Principle: backfills, reruns, and cutovers need explicit guardrails",
- "  Skills: Safe Backfill and Replay Orchestration · Orchestration and Backfills · Data Migration and Platform Cutover · Data Reconciliation and Financial Controls",
- "/ship — Ship and operate",
- "  Principle: safe rollout, observability, and rollback paths",
- "  Skills: Data Platform CI/CD and Release Management · Data Sharing and Publishing Contracts · Data Observability and SLA Management",
- "",
- SK_CREDIT
- ].join("\n");}},
-{id:"agent-skills-starter-packs",cat:"Agent Skills",name:"Agent Skill Starter Packs",desc:"Thirteen ready-made skill combinations by problem area — AWS lakehouse, Databricks medallion, streaming reliability, regulated-data compliance, production reliability and more. Each pack pairs one platform preset with the skills that solve that problem; the Agent Skills Explorer loads the same combinations interactively.",noInput:true,
- run:function(){
-  var packs=[
-  ["AWS Lakehouse Starter Pack","AWS lakehouse adoption: lake zones, table formats, Spark and Airflow skills with the AWS preset."],
-  ["Databricks Medallion Starter Pack","Databricks medallion adoption: Delta, dbt and observability with the Databricks preset."],
-  ["Warehouse Analytics Starter Pack","Warehouse analytics: schema design, dbt and the semantic layer — the combination dbt projects start from."],
-  ["Streaming Reliability Starter Pack","Streaming reliability: messaging, Kafka resilience, backfills and incident recovery."],
-  ["Privacy & Governance Starter Pack","Privacy and governance adoption pack."],
-  ["Regulated-Data Compliance Starter Pack","Regulated-data compliance: security, lineage and PII, retention and publishing contracts on the multi-cloud preset."],
-  ["Data Platform CI/CD & Release Starter Pack","Platform CI/CD and progressive release pack."],
-  ["Validation & Security Review Starter Pack","Validation and security review: contract testing, reconciliation and regulated-data controls."],
-  ["Regional Compliance & ESG Reporting Starter Pack","Regional compliance and ESG reporting pack."],
-  ["Test Data & Lower Environments Starter Pack","Test data and lower environments: synthetic data plus masking, on the multi-cloud preset."],
-  ["Enterprise ETL Modernization Starter Pack","Enterprise ETL modernization pack, for Informatica and Talend estates."],
-  ["Resiliency Testing Starter Pack","Resiliency testing: failure drills, observability and incident recovery."],
-  ["Production Reliability Starter Pack","Production reliability and failure recovery: safe backfill, serverless Spark and Kafka reliability, MCP observability, reconciliation."]
-  ];
-  var out=["STARTER PACKS — READY-MADE SKILL COMBINATIONS","Opinionated bundles by problem area: one platform preset plus the skills that solve it. The Agent Skills Explorer in this category loads the same combinations interactively — or open any named skill here and work through its checklist.",""];
-  packs.forEach(function(p){out.push("• "+p[0],"  "+p[1]);});
-  out.push("",SK_CREDIT);
-  return out.join("\n");}},
-{id:"agent-skills-mcp-templates",cat:"Agent Skills",name:"MCP Config Templates (Agent Skills Pack)",desc:"MCP server starter configurations for the systems a data platform actually connects to — GitHub, Postgres, Snowflake, BigQuery, Databricks, dbt Cloud, Airflow, Kafka, Spark, Terraform, and Slack/Jira incident flows — what each one is for, and the setup cautions to honour before connecting anything live.",noInput:true,
- run:function(){return [
- "MCP CONFIG TEMPLATES — CONNECT YOUR AGENT TO THE PLATFORM",
- "An MCP server gives your coding agent a governed doorway into a live system: read schemas, check pipeline state, query run history. Starter configurations exist for:",
- "",
- "• GitHub — pull requests, issues and CI state for the repo under change","• Postgres — schemas and read queries against operational stores","• Snowflake — warehouse schemas, query history and cost signals","• BigQuery — datasets, jobs and slot usage","• Databricks — jobs, clusters and Unity Catalog metadata","• dbt Cloud — run status and model/test results","• Airflow — DAG state, task failures and backfill control","• Kafka — topics, consumer groups and lag","• Spark — application and stage metrics","• Terraform — plan and state inspection","• Slack and Jira incident flows — page the owner, open the ticket, link the evidence",
- "",
- "Each configuration is a starting point only. Before connecting a live system: put credentials in environment variables (never in the config file), scope the server account to read-only until you trust the flow, and check that server's own setup notes — warehouse and orchestration servers differ in what they expose by default.",
- "",
- "Companion templates — Source Contract, Dataset Contract, Metric Contract, Compliance Controls, Backfill Plan, Schema-Change Plan, Release-Gate Evidence and the Incident Runbook — are presented in the Agent Skill Templates entry in this category.",
- "",
- SK_CREDIT
- ].join("\n");}},
-{id:"agent-skills-templates",cat:"Agent Skills",name:"Agent Skill Templates — Contracts & Plans",desc:"Eight working templates, presented as documents you fill in: source, dataset and metric contracts, compliance controls, a backfill plan, a schema-change plan, release-gate evidence and an incident runbook — what each one captures and the fields that matter.",noInput:true,
- run:function(){
-  var t=[
-  ["Source Contract","What a source promises its consumers: owner, schema, freshness, volume expectations and change notice. Fill it in with the ODCS Data Contract Generator in this hub."],
-  ["Dataset Contract","The contract a dataset is checked against: schema, grain, quality rules and SLA. A contract only proves something when it is validated against actual data — validating the blank template alone errors by design, and that is the point."],
-  ["Metric Contract","One governed definition per metric: formula, grain, owner and the hand-checked total it was verified against."],
-  ["Compliance Controls","The controls a regulated dataset must evidence: classification, access, masking, retention and audit — one row per control, with its evidence."],
-  ["Backfill Plan","A replay written down before it runs: exact range, chunking, idempotency proof, expected counts and the sign-off. The Backfill Planner in this hub generates the commands for it."],
-  ["Schema-Change Plan","A schema change with its blast radius: compatibility class, affected consumers, migration order and rollback. Pair it with the Schema Diff & Migration Generator in this hub."],
-  ["Release-Gate Evidence","The proof a /ship decision stands on: tests passed, reconciliation totals, approvals and the rollback path — linked, not asserted."],
-  ["Incident Runbook","The pipeline-failure runbook: symptoms, first checks, containment, recovery, escalation and the timeline template."]
-  ];
-  var out=["WORKING TEMPLATES — CONTRACTS, PLANS AND EVIDENCE","Each template below is a document you fill in at the matching lifecycle stage. Several have a generator in this hub that produces the filled-in version.",""];
-  t.forEach(function(x){out.push("• "+x[0],"  "+x[1]);});
-  out.push("",SK_CREDIT);
-  return out.join("\n");}}
+__lt("agent-skills/agent-personas",{id:"agent-personas",cat:"Agent Skills",name:"Agent Personas — Review Lenses",desc:"The five specialist reviewer personas from the data-engineering agent-skills pack — architecture, analytics engineering, reliability, infrastructure, and security & compliance — and what each one is best used for in /review, /validate and /ship."},["noInput","run"]),
+__lt("agent-skills/agent-skills-lifecycle",{id:"agent-skills-lifecycle",cat:"Agent Skills",name:"Agent Skill Lifecycle — /spec to /ship",desc:"The seven lifecycle commands the data-engineering agent-skills pack is organised around — /spec, /plan, /build, /validate, /review, /backfill, /ship — the principle behind each, and the skills each command loads."},["noInput","run"]),
+__lt("agent-skills/agent-skills-starter-packs",{id:"agent-skills-starter-packs",cat:"Agent Skills",name:"Agent Skill Starter Packs",desc:"Thirteen ready-made skill combinations by problem area — AWS lakehouse, Databricks medallion, streaming reliability, regulated-data compliance, production reliability and more. Each pack pairs one platform preset with the skills that solve that problem; the Agent Skills Explorer loads the same combinations interactively."},["noInput","run"]),
+__lt("agent-skills/agent-skills-mcp-templates",{id:"agent-skills-mcp-templates",cat:"Agent Skills",name:"MCP Config Templates (Agent Skills Pack)",desc:"MCP server starter configurations for the systems a data platform actually connects to — GitHub, Postgres, Snowflake, BigQuery, Databricks, dbt Cloud, Airflow, Kafka, Spark, Terraform, and Slack/Jira incident flows — what each one is for, and the setup cautions to honour before connecting anything live."},["noInput","run"]),
+__lt("agent-skills/agent-skills-templates",{id:"agent-skills-templates",cat:"Agent Skills",name:"Agent Skill Templates — Contracts & Plans",desc:"Eight working templates, presented as documents you fill in: source, dataset and metric contracts, compliance controls, a backfill plan, a schema-change plan, release-gate evidence and an incident runbook — what each one captures and the fields that matter."},["noInput","run"])
 );
 var SK_BUNDLES={
 "AWS Lakehouse":{preset:"aws-data-engineering",skills:["data-lake-and-zone-architecture","lakehouse-table-format-engineering","spark-and-distributed-processing","airflow-and-workflow-orchestration"]},
@@ -6884,15 +5909,7 @@ var SK_BUNDLES={
 "Local Development":{preset:"",skills:["duckdb-local-analytics-and-dev","warehouse-and-schema-design","data-quality-and-contract-testing"]}
 };
 TOOLS.push(
-{id:"agent-skills-explorer",cat:"Agent Skills",name:"Agent Skills Explorer & Bundle Builder",desc:"Browse the whole data-engineering agent-skills pack — 73 workflow skills and 14 platform presets — filter by lifecycle stage, open any skill's full in-hub page from its own entry in this category, and, when you want the pack inside your own coding agent, select skills here (or start from a ready-made bundle) to assemble an install bundle for Claude, Cursor, Copilot, Gemini, Kiro, Windsurf, OpenCode or Codex.",noInput:true,hideTextUI:true,widget:"skillsexp",
- extras:'<p class="st-note" style="margin-top:0">Browse the pack as skills: every skill and preset below also has its own entry in this category with its full workflow and checklist. Select the ones you want and this explorer assembles an install bundle — for running the pack inside your own coding agent — locally in this tab.</p>'
- +'<div class="sf-row"><div><label class="f" for="skSearch">Search skills &amp; presets</label><input type="text" id="skSearch" placeholder="kafka, backfill, governance, snowflake…"></div><div><label class="f" for="skGroup">Lifecycle group</label><select id="skGroup"><option value="">All groups</option><option>Start Here</option><option>Define And Plan</option><option>Build And Model</option><option>Govern And Protect</option><option>Operate And Recover</option><option>Platform And Infrastructure</option><option>Platform Presets</option></select></div><div><label class="f" for="skBundle">Start from a ready-made bundle</label><select id="skBundle"><option value="">Choose a bundle…</option></select></div></div>'
- +'<div class="sf-row"><div><label class="f" for="skSurface">Install surface</label><select id="skSurface"><option value="claude">Claude</option><option value="cursor">Cursor</option><option value="copilot">Copilot</option><option value="gemini">Gemini</option><option value="kiro">Kiro</option><option value="windsurf">Windsurf</option><option value="opencode">OpenCode</option><option value="codex">Codex</option><option value="all">All surfaces</option></select></div><div><label class="f" for="skTarget">Target project path</label><input type="text" id="skTarget" value="/path/to/project"></div></div>'
- +'<div class="st-bar"><button type="button" class="act2" id="skAll">Select all</button><button type="button" class="act2" id="skNone">Clear selection</button><span class="sk-count" id="skCount" style="margin:0"></span></div>'
- +'<div id="skList"></div>'
- +'<label class="f" for="skOut">Your install bundle</label><textarea id="skOut" class="out" readonly spellcheck="false" style="min-height:230px"></textarea>'
- +'<div class="actions"><button type="button" class="act" id="skCopy">Copy bundle</button><button type="button" class="act2" id="skDl">Download bundle (.md)</button></div>'
- +'<p class="msg" id="skMsg"></p>'}
+__lt("agent-skills/agent-skills-explorer",{id:"agent-skills-explorer",cat:"Agent Skills",name:"Agent Skills Explorer & Bundle Builder",desc:"Browse the whole data-engineering agent-skills pack — 73 workflow skills and 14 platform presets — filter by lifecycle stage, open any skill's full in-hub page from its own entry in this category, and, when you want the pack inside your own coding agent, select skills here (or start from a ready-made bundle) to assemble an install bundle for Claude, Cursor, Copilot, Gemini, Kiro, Windsurf, OpenCode or Codex."},["noInput","hideTextUI","widget","extras"])
 );
 function initSkillsExp(){
   var d={sel:{"using-data-engineering-agent-skills":1}};WIDGET.data.sk=d;

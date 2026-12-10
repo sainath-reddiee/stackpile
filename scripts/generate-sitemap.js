@@ -20,6 +20,10 @@ const STATIC_PATHS = [
   "/favorites",
   "/page/privacy",
   "/page/security",
+  "/page/about",
+  "/page/bug",
+  "/page/feature",
+  "/page/terms",
   "/page/contact",
   "/page/coffee",
   "/page/sponsors",
@@ -44,6 +48,7 @@ const CAT_SLUGS = [
   "business-finance",
   "social-marketing",
   "utilities",
+  "office",
 ];
 
 function scanIdsFromText(text, ids) {
@@ -58,12 +63,23 @@ function collectToolIds() {
     if (
       !/^app-part-\d+\.js$/.test(name) &&
       name !== "app-02.js" &&
-      name !== "studios-pro.js"
+      name !== "studios-pro.js" &&
+      name !== "pdf-extras.js" &&
+      !/^office-(sheet|doc|slides-ui|convert)\.js$/.test(name)
     )
       continue;
     scanIdsFromText(fs.readFileSync(path.join(JS_DIR, name), "utf8"), ids);
   }
   scanIdsFromText(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), ids);
+  /* tools split into assets/tools/*.js are listed in the manifest */
+  try {
+    Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "assets", "tools", "manifest.json"), "utf8"))).forEach((id) => ids.add(id));
+  } catch (e) {}
+  /* one-pair converters are rows in a table: ["csv","xlsx","Title","desc"] */
+  const conv = fs.readFileSync(path.join(JS_DIR, "office-convert.js"), "utf8");
+  const pr = /\["([a-z]+)","([a-z]+)","[^"]+","/g;
+  let pm;
+  while ((pm = pr.exec(conv))) ids.add("oc-" + pm[1] + "-" + pm[2]);
   return [...ids].sort();
 }
 

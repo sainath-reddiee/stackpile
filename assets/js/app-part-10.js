@@ -138,7 +138,7 @@ var MU_WHY={
 "gradient":"Build a CSS gradient and copy the code",
 "regex":"Test a pattern against real text before it ships"};
 var MU_I18N={
-en:{note:"Ranked by real use on this device — every open and every run is counted in this tab only, and nothing is ever sent anywhere. Tools you haven’t used yet keep their starting place.",
+en:{note:"Ranked by real use on this device — every open and every run is counted and remembered in this browser only, and nothing is ever sent anywhere. Tools you haven’t used yet keep their starting place.",
 opened:"Opened {n}×",run:"run {n}×",device:"on this device"},
 es:{note:"Ordenado por el uso real en este dispositivo: cada apertura y cada ejecución se cuentan solo en esta pestaña, y nunca se envía nada a ningún sitio. Las herramientas que aún no has usado mantienen su lugar inicial.",
 opened:"Abierta {n}×",run:"ejecutada {n}×",device:"en este dispositivo"},
@@ -154,6 +154,20 @@ ja:{note:"このデバイスでの実際の使用回数で並べています —
 opened:"{n}回開いた",run:"{n}回実行",device:"このデバイスで"}};
 function muStr(k){var d=MU_I18N[CUR_LANG]||MU_I18N.en;return d[k]||MU_I18N.en[k]||k;}
 var USAGE={};
+var MU_KEY="stackpile_usage_v1";
+/* Counts now persist across visits (this browser only). */
+try{
+  var _mu=JSON.parse(localStorage.getItem(MU_KEY)||"{}");
+  Object.keys(_mu||{}).slice(0,400).forEach(function(k){
+    var v=_mu[k];
+    if(v&&typeof v==="object"&&isFinite(v.o)&&isFinite(v.r))USAGE[k]={o:Math.max(0,v.o|0),r:Math.max(0,v.r|0)};
+  });
+}catch(e){}
+var _muTimer=0;
+function saveUsage(){
+  clearTimeout(_muTimer);
+  _muTimer=setTimeout(function(){try{localStorage.setItem(MU_KEY,JSON.stringify(USAGE));}catch(e){}},400);
+}
 var MU_CLEARED=false;
 var usageArmed=false;
 document.addEventListener("pointerdown",function(){usageArmed=true;},true);
@@ -162,6 +176,7 @@ function bumpUsage(id,kind){
   if(!usageArmed||!id)return;
   var u=USAGE[id]||(USAGE[id]={o:0,r:0});
   if(kind==="run")u.r++;else u.o++;
+  saveUsage();
 }
 function muScore(id){var u=USAGE[id];return u?(u.o+2*u.r):0;}
 function renderMostUsed(){
@@ -170,8 +185,10 @@ function renderMostUsed(){
   Object.keys(USAGE).forEach(function(id){if(muScore(id)>0&&ids.indexOf(id)<0)ids.push(id);});
   if(MU_CLEARED&&!ids.length){
     mu.innerHTML='<p class="mu-note">'+esc(muStr("note"))+'</p><div class="empty">Nothing here yet — tools you open and run will appear here, ranked by your own use.</div>';
+    if(window.StackpileHome&&StackpileHome.afterMostUsed)StackpileHome.afterMostUsed();
     return;
   }
+  if(typeof HOMEF!=="undefined"&&HOMEF.tags&&HOMEF.tags.length&&typeof toolsWithTags==="function"){var okIds={};toolsWithTags(TOOLS,HOMEF.tags).forEach(function(t){okIds[t.id]=1;});ids=ids.filter(function(id){return okIds[id];});}
   ids.sort(function(a,b){
     var d=muScore(b)-muScore(a);if(d)return d;
     var ia=MOST_USED.indexOf(a),ib=MOST_USED.indexOf(b);
@@ -186,13 +203,14 @@ function renderMostUsed(){
        unchanged (real opens/runs on this device, runs weigh double). */
     return '<button type="button" class="mu-row" data-mu-goto="'+t.id+'">'
       +'<span class="mu-rank" aria-hidden="true">'+(i+1)+'</span>'
-      +'<span class="mu-name">'+esc(tName(t))+'</span>'
+      +'<span class="mu-name">'+esc(tName(t))+'</span>'+(muScore(t.id)>0?'<span class="mu-n" title="Opens plus runs on this device">'+(USAGE[t.id].o+USAGE[t.id].r)+'\u00d7</span>':'')
       +'<span class="mu-cat" style="background:'+catColor(t.cat)+'">'+esc(tCat(t.cat))+'</span></button>';
   }).join("");
   mu.innerHTML=h;
   Array.prototype.forEach.call(mu.querySelectorAll("[data-mu-goto]"),function(b){
     b.addEventListener("click",function(){gotoTool(b.getAttribute("data-mu-goto"));});
   });
+  if(window.StackpileHome&&StackpileHome.afterMostUsed)StackpileHome.afterMostUsed();
 }
 function toast(msg){
   var t=$("toast");if(!t)return;
@@ -200,8 +218,13 @@ function toast(msg){
   clearTimeout(toast._h);
   toast._h=setTimeout(function(){t.hidden=true;},2600);
 }
+/* Language codes that have an assets/i18n-<code>.js file in the deploy. None ship yet.
+   Requesting a missing file hits the SPA fallback (index.html served as text/html),
+   which the browser rejects with a MIME error, so only listed codes are requested.
+   Add a code here when its file is added; tool names then translate for that language. */
+var TOOL_I18N_FILES=[];
 function loadToolI18n(code,done){
-  if(code==="en"||TOOL_I18N[code]){done();return;}
+  if(code==="en"||TOOL_I18N[code]||TOOL_I18N_FILES.indexOf(code)<0){done();return;}
   var s=document.createElement("script");
   s.src="assets/i18n-"+code+".js";
   s.onload=function(){done();};
@@ -1427,7 +1450,7 @@ $("fileRun").addEventListener("click",function(e){
   if(typeof PDFLib==="undefined"&&mode!=="text"&&mode!=="jpg"&&mode!=="word"){fileMsg("The PDF library didn't load — check your connection and reload the page.",false);return;}
   fileMsg(tStr("dzWorking"),true);
   fileBusy(true);
-  runPdfTool(mode,files).then(function(){fileBusy(false);if(mode!=="text"&&mode!=="jpg"&&mode!=="png"&&mode!=="webp"&&mode!=="info"&&mode!=="inspect"&&mode!=="word"&&mode!=="extractimg"&&mode!=="wordcount"&&mode!=="html"&&mode!=="markdown"&&mode!=="json"&&mode!=="attachments"&&mode!=="compare"&&mode!=="viewer"&&mode!=="formfill"&&mode!=="removemeta"&&mode!=="metadata"&&mode!=="repair"&&mode!=="unlock"&&mode!=="bookmarks"&&mode!=="pagesizes"&&mode!=="sizeanalyze"&&mode!=="colorspace"&&mode!=="fontinspect"&&mode!=="screenshot")fileMsg("Done — your file is ready: tap the green Download button below to save it.",true);}).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
+  runPdfTool(mode,files).then(function(){fileBusy(false);if(mode!=="text"&&mode!=="jpg"&&mode!=="png"&&mode!=="webp"&&mode!=="info"&&mode!=="inspect"&&mode!=="word"&&mode!=="extractimg"&&mode!=="wordcount"&&mode!=="html"&&mode!=="markdown"&&mode!=="json"&&mode!=="attachments"&&mode!=="compare"&&mode!=="viewer"&&mode!=="formfill"&&mode!=="removemeta"&&mode!=="metadata"&&mode!=="repair"&&mode!=="unlock"&&mode!=="bookmarks"&&mode!=="pagesizes"&&mode!=="sizeanalyze"&&mode!=="colorspace"&&mode!=="fontinspect"&&mode!=="screenshot"&&!(window.PDFX&&window.PDFX.noDone&&window.PDFX.noDone[mode]))fileMsg("Done — your file is ready: tap the green Download button below to save it.",true);}).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 });
 window.__FQ=null;
 function fqRender(){
@@ -1484,7 +1507,7 @@ var SQL_KW_BASE=("SELECT FROM WHERE GROUP ORDER BY HAVING LIMIT OFFSET FETCH FIR
 "CAST COUNT SUM AVG MIN MAX COALESCE NULLIF LENGTH SUBSTRING TRIM UPPER LOWER NOW CURRENT_DATE CURRENT_TIMESTAMP DATEADD DATEDIFF "+
 "ROW_NUMBER RANK DENSE_RANK LAG LEAD NTILE OVER PARTITION WINDOW QUALIFY RETURNING RECURSIVE TEMP TEMPORARY IF REPLACE "+
 "INT INTEGER BIGINT SMALLINT TINYINT DECIMAL NUMERIC FLOAT DOUBLE REAL VARCHAR CHAR NVARCHAR TEXT DATE TIME TIMESTAMP DATETIME BOOLEAN BOOL "+
-"GENERATED IDENTITY AUTOINCREMENT SERIAL BIGSERIAL TRUE FALSE UNKNOWN").split(" ");
+"GENERATED IDENTITY AUTOINCREMENT SERIAL BIGSERIAL TRUE FALSE UNKNOWN LATERAL OF NOWAIT UNBOUNDED PRECEDING FOLLOWING CURRENT ROW RANGE").split(" ");
 var SQL_KW_DIALECT={
   snowflake:"QUALIFY ILIKE WITHIN CLUSTER CLONE PIVOT UNPIVOT SAMPLE TABLESAMPLE TRY_CAST LISTAGG OBJECT_CONSTRUCT ARRAY_AGG FLATTEN LATERAL SEMI AT BEFORE CHANGES STREAM TASK STAGE PIPE COPY".split(" "),
   tsql:"TOP PERCENT TIES NOCOUNT XACT_ABORT IDENTITY_INSERT ROWGUIDCOL OUTPUT APPLY OPENJSON STRING_AGG AT TIME ZONE THROW RAISERROR TRY CATCH TRAN NOEXPAND".split(" "),
@@ -1498,7 +1521,11 @@ function sqlKwSet(dialect){
   (SQL_KW_DIALECT[dialect]||[]).forEach(function(k){s[k]=1;});
   return s;
 }
-var SQL_PHRASES=["GROUP BY","ORDER BY","LEFT OUTER JOIN","RIGHT OUTER JOIN","FULL OUTER JOIN","LEFT JOIN","RIGHT JOIN","FULL JOIN","INNER JOIN","CROSS JOIN","UNION ALL","UNION DISTINCT","INSERT INTO","DELETE FROM","CREATE TABLE","CREATE OR REPLACE TABLE","IS NOT NULL","IS NULL","NOT IN","NOT EXISTS","NOT BETWEEN","NOT LIKE","NOT ILIKE","PRIMARY KEY","FOREIGN KEY","ORDER BY","WHEN MATCHED","WHEN NOT MATCHED","GROUP BY ALL"];
+var SQL_PHRASES=["GROUP BY","ORDER BY","LEFT OUTER JOIN","RIGHT OUTER JOIN","FULL OUTER JOIN","LEFT JOIN","RIGHT JOIN","FULL JOIN","INNER JOIN","CROSS JOIN","UNION ALL","UNION DISTINCT","INSERT INTO","DELETE FROM","CREATE TABLE","CREATE OR REPLACE TABLE","IS NOT NULL","IS NULL","NOT IN","NOT EXISTS","NOT BETWEEN","NOT LIKE","NOT ILIKE","PRIMARY KEY","FOREIGN KEY","ORDER BY","WHEN MATCHED","WHEN NOT MATCHED","GROUP BY ALL","INTERSECT ALL","EXCEPT ALL","INTERSECT DISTINCT","EXCEPT DISTINCT","ON CONFLICT","ON DUPLICATE KEY UPDATE","FOR UPDATE","FOR NO KEY UPDATE","FOR SHARE","FOR KEY SHARE","DO NOTHING","DO UPDATE","SKIP LOCKED","IS DISTINCT FROM","IS NOT DISTINCT FROM"];
+SQL_PHRASES.sort(function(a,b){return b.split(" ").length-a.split(" ").length;});
+var SQL_BREAK_PHRASES={"ON CONFLICT":1,"ON DUPLICATE KEY UPDATE":1,"FOR UPDATE":1,"FOR NO KEY UPDATE":1,"FOR SHARE":1,"FOR KEY SHARE":1};
+var SQL_INLINE_PHRASES={"DO NOTHING":1,"DO UPDATE":1,"SKIP LOCKED":1,"IS DISTINCT FROM":1,"IS NOT DISTINCT FROM":1};
+var SQL_SET_OPS={"UNION":1,"UNION ALL":1,"UNION DISTINCT":1,"EXCEPT":1,"EXCEPT ALL":1,"EXCEPT DISTINCT":1,"INTERSECT":1,"INTERSECT ALL":1,"INTERSECT DISTINCT":1,"MINUS":1};
 var SQL_CLAUSES={SELECT:1,FROM:1,WHERE:1,HAVING:1,LIMIT:1,OFFSET:1,VALUES:1,SET:1,UPDATE:1,DELETE:1,INSERT:1,MERGE:1,RETURNING:1,QUALIFY:1,WINDOW:1,FETCH:1};
 var SQL_JOINS={JOIN:1,"LEFT JOIN":1,"RIGHT JOIN":1,"FULL JOIN":1,"LEFT OUTER JOIN":1,"RIGHT OUTER JOIN":1,"FULL OUTER JOIN":1,"INNER JOIN":1,"CROSS JOIN":1};
 function sqlTokenize(sql,dialect){
@@ -1613,6 +1640,10 @@ function sqlFormat(sql,opts){
     if(t.t==="sym"&&t.v==="(")depth++;
     if(t.t==="sym"&&t.v===")")depth--;
     if(t.t==="sym"&&t.v===";"&&depth===0){cur.push(t);stmts.push(cur);cur=[];return;}
+    if(t.t==="com"&&!cur.length&&stmts.length){
+      var lastSt=stmts[stmts.length-1],lt=lastSt[lastSt.length-1];
+      if(lt&&lt.line===t.line){lastSt.push(t);return;}
+    }
     cur.push(t);
   });
   if(cur.length)stmts.push(cur);
@@ -1633,12 +1664,13 @@ function sqlFormatStatement(toks,opts,indentUnit,maxW,rng,dialect){
   var lines=[],cur={ind:0,txt:""};
   var depth=0;             /* paren depth */
   var caseStack=[];        /* indents of open CASE expressions */
-  var betweenPending=false;
+  var betweenPending=-1;     /* paren depth of the BETWEEN awaiting its AND, -1 if none */
   var region="start";      /* start | select | from | where | other */
   var prev=null;
   var parenStack=[];       /* {type:'sub'|'list'|'in'|'func'|'create', ind} */
   function indStr(n){return n;}
   function newline(ind){lines.push(cur);cur={ind:ind,txt:""};}
+  function brk(ind){if(cur.txt)newline(ind);else cur.ind=ind;}
   function curLen(){return cur.ind*indentUnit.length+cur.txt.length;}
   function kwText(t){return t.sub?t.v:sqlKwCase(t.v,opts,rng);}
   function isKw(t,word){return t&&(t.t==="kw"||t.t==="word")&&t.v.toUpperCase()===word;}
@@ -1654,7 +1686,7 @@ function sqlFormatStatement(toks,opts,indentUnit,maxW,rng,dialect){
     if(t.t==="sym"&&t.v==="("){
       /* function call / type size: no space (COUNT(, VARCHAR().
          Space only after the few keywords that introduce a list: IN (…, EXISTS (… */
-      if(p.t==="kw")return {IN:1,EXISTS:1,ANY:1,SOME:1,ALL:1,VALUES:1,AS:1,OVER:1}[p.v.toUpperCase()]?true:false;
+      if(p.t==="kw")return {IN:1,EXISTS:1,ANY:1,SOME:1,ALL:1,VALUES:1,AS:1,OVER:1,FROM:1,JOIN:1,"LEFT JOIN":1,"RIGHT JOIN":1,"FULL JOIN":1,"INNER JOIN":1,"CROSS JOIN":1,"LEFT OUTER JOIN":1,"RIGHT OUTER JOIN":1,"FULL OUTER JOIN":1,LATERAL:1,WHERE:1,AND:1,OR:1,NOT:1,ON:1,USING:1,SELECT:1,DISTINCT:1,HAVING:1,WHEN:1,THEN:1,ELSE:1,CASE:1,SET:1,INSERT:1,UNION:1,"UNION ALL":1,INTERSECT:1,EXCEPT:1,MINUS:1,GROUP:1,BY:1,"ORDER BY":1,"GROUP BY":1,"ON CONFLICT":1,RETURNING:1,QUALIFY:1,WINDOW:1,"NOT IN":1,"NOT EXISTS":1}[p.v.toUpperCase()]?true:false;
       if(p.t==="word")return false;
       return true;
     }
@@ -1684,52 +1716,57 @@ function sqlFormatStatement(toks,opts,indentUnit,maxW,rng,dialect){
       if(t.v.indexOf("--")===0||t.v.indexOf("#")===0)newline(cur.ind);
       i++;continue;
     }
+    /* inline phrases (DO NOTHING, IS DISTINCT FROM ...): upper-cased, never break a line */
+    if(phrase&&SQL_INLINE_PHRASES[phrase]){
+      append(t,sqlKwCase(phrase,opts,rng));i+=phrase.split(" ").length;prev={t:"kw",v:phrase};continue;
+    }
     /* statement-level clause breaks */
-    if(depth===0&&phrase||(depth===0&&t.t==="kw"&&SQL_CLAUSES[t.v.toUpperCase()])){
+    if(depth===0&&phrase||(depth===0&&t.t==="kw"&&(SQL_CLAUSES[t.v.toUpperCase()]||SQL_SET_OPS[t.v.toUpperCase()]))){
       var word=phrase||t.v.toUpperCase();
       if(SQL_JOINS[word]||word==="JOIN"){
-        if(opts.clauseBreaks&&cur.txt)newline(0);
+        if(opts.clauseBreaks)brk(0);
         append(t,sqlKwCase(word,opts,rng));i+=word.split(" ").length;region="from";prev={t:"kw",v:word};
         continue;
       }
+      if(word==="VALUES"&&prev&&prev.t==="sym"&&prev.v!==")"){append(t);i++;continue;}  /* VALUES(col) as a function, e.g. ON DUPLICATE KEY UPDATE a=VALUES(a) */
+      if(word==="SELECT"||word==="INSERT INTO"||word==="INSERT")createParenUsed=true;
       if(inMerge&&(word==="UPDATE"||word==="SET"||word==="INSERT INTO"||word==="INSERT"||word==="VALUES"||word==="DELETE")){
         /* inside MERGE, the WHEN..THEN actions stay on their lines */
       }
-      else if(word==="WHEN MATCHED"||word==="WHEN NOT MATCHED"){
-        if(opts.clauseBreaks&&cur.txt)newline(0);
-        append(t,sqlKwCase(word,opts,rng));i+=word.split(" ").length;prev={t:"kw",v:word};
+      else if((word==="WHEN MATCHED"||word==="WHEN NOT MATCHED")&&!caseStack.length){
+        if(opts.clauseBreaks)brk(0);
+        append(t,sqlKwCase(word,opts,rng));i+=word.split(" ").length;prev={t:"kw",v:word};region="other";
         continue;
       }
-      else if(word==="GROUP BY"||word==="ORDER BY"||SQL_CLAUSES[word]||word==="INSERT INTO"){
-        if(opts.clauseBreaks&&cur.txt)newline(0);
+      else if(word==="GROUP BY"||word==="ORDER BY"||SQL_CLAUSES[word]||word==="INSERT INTO"||word==="DELETE FROM"||SQL_BREAK_PHRASES[word]){
+        if(opts.clauseBreaks)brk(0);
         append(t,sqlKwCase(word,opts,rng));i+=word.split(" ").length;
         region=(word==="SELECT")?"select":(word==="FROM")?"from":(word==="WHERE")?"where":"other";
         prev={t:"kw",v:word};
         continue;
       }
-      if(word==="UNION ALL"||word==="UNION"||word==="EXCEPT"||word==="INTERSECT"){
-        if(cur.txt)newline(0);
+      if(SQL_SET_OPS[word]){
+        brk(0);
         append(t,sqlKwCase(word,opts,rng));i+=word.split(" ").length;region="start";prev={t:"kw",v:word};
         continue;
       }
     }
     if(depth===0&&t.t==="kw"){
       var u=t.v.toUpperCase();
-      if((u==="UNION"||u==="EXCEPT"||u==="INTERSECT")&&cur.txt){newline(0);append(t);i++;region="start";continue;}
-      if(u==="JOIN"&&opts.clauseBreaks){if(cur.txt)newline(0);append(t);i++;region="from";continue;}
-      if(u==="ON"&&region==="from"&&opts.breakJoinOn){if(cur.txt)newline(1);append(t);i++;continue;}
-      if(u==="SELECT"&&cur.txt&&region!=="select"){/* CTE body etc. handled by parens */}
+      if(inMerge&&u==="USING"){if(opts.clauseBreaks)brk(0);append(t);i++;region="from";continue;}
+      if(u==="JOIN"&&opts.clauseBreaks){brk(0);append(t);i++;region="from";continue;}
+      if(u==="ON"&&region==="from"&&opts.breakJoinOn){brk(1);append(t);i++;continue;}
     }
     /* CASE expressions */
     if(isKw(t,"CASE")&&opts.expandCase){
       append(t);caseStack.push({ind:cur.ind,depth:depth});i++;continue;
     }
     if(isKw(t,"WHEN")&&opts.expandCase&&caseStack.length&&caseStack[caseStack.length-1].depth===depth){
-      if(cur.txt)newline(caseStack[caseStack.length-1].ind+1);
+      brk(caseStack[caseStack.length-1].ind+1);
       append(t);i++;continue;
     }
     if(isKw(t,"ELSE")&&opts.expandCase&&caseStack.length&&caseStack[caseStack.length-1].depth===depth){
-      if(cur.txt)newline(caseStack[caseStack.length-1].ind+1);
+      brk(caseStack[caseStack.length-1].ind+1);
       append(t);i++;continue;
     }
     if(isKw(t,"END")&&caseStack.length&&caseStack[caseStack.length-1].depth===depth){
@@ -1737,19 +1774,18 @@ function sqlFormatStatement(toks,opts,indentUnit,maxW,rng,dialect){
       append(t);caseStack.pop();i++;continue;
     }
     /* boolean breaks */
-    if(depth===0&&(isKw(t,"AND")||isKw(t,"OR"))&&(region==="where"||region==="from")){
-      if(betweenPending&&isKw(t,"AND")){
-        betweenPending=false;
-        if(opts.expandBetween){if(cur.txt)newline(1);}
-        append(t);i++;continue;
-      }
-      if(opts.expandBool||(maxW&&curLen()>maxW)){if(cur.txt)newline(1);append(t);i++;continue;}
+    if(isKw(t,"AND")&&betweenPending===depth){
+      betweenPending=-1;
+      if(depth===0&&opts.expandBetween&&(region==="where"||region==="from"))brk(1);
+      append(t);i++;continue;
     }
-    if(isKw(t,"BETWEEN")){betweenPending=true;append(t);i++;continue;}
-    if(isKw(t,"AND")===false&&betweenPending&&!(t.t==="kw"))betweenPending=betweenPending;
+    if(depth===0&&(isKw(t,"AND")||isKw(t,"OR"))&&(region==="where"||region==="from")){
+      if(opts.expandBool||(maxW&&curLen()>maxW)){brk(1);append(t);i++;continue;}
+    }
+    if(isKw(t,"BETWEEN")){betweenPending=depth;append(t);i++;continue;}
     /* parentheses */
     if(t.t==="sym"&&t.v==="("){
-      if(isCreateTable&&!createParenUsed&&depth===0&&opts.expandCommas){
+      if(isCreateTable&&!createParenUsed&&depth===0&&opts.expandCommas&&!(toks[i+1]&&(isKw(toks[i+1],"SELECT")||isKw(toks[i+1],"WITH")))){
         createParenUsed=true;
         var dC=1,jC=i+1,innerC=[];
         while(jC<toks.length&&dC>0){var tC=toks[jC];if(tC.t==="sym"&&tC.v==="(")dC++;if(tC.t==="sym"&&tC.v===")"){dC--;if(dC===0)break;}innerC.push(tC);jC++;}
@@ -1817,7 +1853,12 @@ function sqlFormatStatement(toks,opts,indentUnit,maxW,rng,dialect){
       var inSelectList=depth===0&&region==="select";
       var inCte=depth===0&&prev&&prev.t==="sym"&&prev.v===")";
       if((inSelectList&&opts.expandCommas)||(inSelectList&&maxW&&curLen()>maxW)){
-        if(opts.trailingCommas){append(t);newline(1);}
+        if(opts.trailingCommas){
+          append(t);
+          var jx=i+1;
+          while(toks[jx]&&toks[jx].t==="com"&&toks[jx].line===t.line){cur.txt+=" "+toks[jx].v;prev=toks[jx];jx++;}
+          newline(1);i=jx;continue;
+        }
         else{newline(1);cur.txt+=",";prev=t;}
         i++;continue;
       }
@@ -1838,7 +1879,7 @@ function sqlFormatStatement(toks,opts,indentUnit,maxW,rng,dialect){
 }
 function sqlApplyCommaSpacing(text,opts){
   if(opts.spaceAfterComma)return text;
-  return text.replace(/, (?=[^\n])/g,",");
+  return text.replace(/('(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|--[^\n]*|\/\*[\s\S]*?\*\/)|, (?=[^\n])/g,function(m,keep){return keep||",";});
 }
 function sqlMinify(sql,opts){
   opts=opts||{};
@@ -1922,7 +1963,9 @@ function sqlValidate(sql,dialect){
     }
   }
   if(stack.length){var f=stack[0];out.push("✗ Line "+f.line+", col "+f.col+": opening parenthesis here is never closed ("+stack.length+" unclosed).");}
-  var upper=sql.toUpperCase();
+  /* keyword checks look at code only: strings, comments and quoted identifiers are skipped, and the UPDATE of ON CONFLICT DO UPDATE / ON DUPLICATE KEY UPDATE / FOR UPDATE is not a statement */
+  var upper=toks.filter(function(t){return t.t==="kw"||t.t==="num"||t.t==="sym"||(t.t==="word"&&/^[A-Za-z_@:?$]/.test(t.v));}).map(function(t){return t.v;}).join(" ").toUpperCase()
+    .replace(/\bDO UPDATE\b|\bKEY UPDATE\b|\bFOR (?:NO KEY )?UPDATE\b/g,"DO_SET");
   if(!toks.length)out.push("✗ Nothing to validate — the input is empty.");
   if(/\bSELECT\s+\*/.test(upper))out.push("⚠ SELECT * — name your columns; it breaks silently when the table changes.");
   if(/\b(UPDATE|DELETE)\b/.test(upper)&&!/\bWHERE\b/.test(upper))out.push("⚠ UPDATE / DELETE without WHERE — this touches every row in the table.");

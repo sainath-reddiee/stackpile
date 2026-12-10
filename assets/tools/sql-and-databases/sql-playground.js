@@ -1,0 +1,11 @@
+/* Stackpile tool: sql-playground (SQL & Databases). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("sql-playground",{id:"sql-playground",cat:"SQL & Databases",name:"SQL Playground on Your Files",desc:"Drop CSV or JSON files in, get real tables, and run real SQL over them — joins, window functions, aggregations — with the results as a table you can download. The engine is SQLite compiled to WebAssembly (sql.js, MIT; the engine ships inside the hub, ~660 KB, and loads on first use). Why not DuckDB-WASM, which the plan named? It ships as an ES-module-plus-worker bundle that this hub's classic-script page cannot load; SQLite is the honest equivalent that runs today — mind the dialect differences (no QUALIFY, date functions differ) and the tool says so rather than pretending otherwise.",
+ noInput:true,widget:"sqlplay",
+ extras:'<p class="msg" id="sqlpMsg">The engine loads the first time you load data or run a query. A sample orders table is loaded for you so the first query just works.</p>'
+ +'<div class="sf-row"><div><label class="f" for="sqlpFile">Load files (CSV or JSON, one table per file)</label><input type="file" id="sqlpFile" accept=".csv,.json" multiple></div><div><label class="f" for="sqlpTableName">Table name for pasted data</label><input type="text" id="sqlpTableName" value="pasted_data"></div></div>'
+ +'<label class="f" for="sqlpPaste">…or paste CSV / JSON here</label><textarea id="sqlpPaste" spellcheck="false" style="min-height:80px" placeholder="id,name,total&#10;1,Asha,249.5"></textarea>'
+ +'<div class="st-bar"><button type="button" class="act2" id="sqlpLoadPaste">Load pasted data as a table</button><span id="sqlpTables" style="font-size:.85rem"></span></div>'
+ +'<label class="f" for="sqlpSql">SQL (SQLite dialect)</label><textarea id="sqlpSql" spellcheck="false" style="min-height:110px">SELECT customer, COUNT(*) AS orders, ROUND(SUM(total), 2) AS revenue\nFROM orders\nGROUP BY customer\nORDER BY revenue DESC;</textarea>'
+ +'<div class="actions"><button type="button" class="act" id="sqlpRun">Run query</button><button type="button" class="act2" id="sqlpCsvBtn">Download result as CSV</button></div>'
+ +'<div id="sqlpResult" style="overflow:auto"></div>'});

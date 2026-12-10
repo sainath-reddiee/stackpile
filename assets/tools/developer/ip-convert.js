@@ -1,0 +1,4 @@
+/* Stackpile tool: ip-convert (Developer). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("ip-convert",{id:"ip-convert",cat:"Developer",name:"IP Address Converter",desc:"IPv4 ↔ integer, hex and binary — and back (paste a plain integer to get the IPv4 address).",sample:"192.168.1.1",
+ run:function(inp){var s=inp.trim();function fmt(n){return [Math.floor(n/16777216)%256,Math.floor(n/65536)%256,Math.floor(n/256)%256,n%256].join(".");}var m=s.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);if(m){var n=(+m[1])*16777216+(+m[2])*65536+(+m[3])*256+(+m[4]);return ["IPv4: "+s,"Integer: "+n,"Hex: 0x"+n.toString(16).toUpperCase().padStart(8,"0"),"Binary: "+s.split(".").map(function(o){return (+o).toString(2).padStart(8,"0");}).join(".")].join("\n");}if(/^\d+$/.test(s)){var v=parseInt(s,10);if(v>4294967295)throw new Error("Integer too large for IPv4.");return "Integer "+v+" = IPv4 "+fmt(v);}throw new Error("Enter an IPv4 address or an integer.");}});

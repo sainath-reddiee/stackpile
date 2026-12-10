@@ -1,0 +1,5 @@
+/* Stackpile tool: latex-escape (Text). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("latex-escape",{id:"latex-escape",cat:"Text",name:"LaTeX Escaper & Symbol Lookup",desc:"Escape plain text for LaTeX (& % $ # _ { } ~ ^), or type a symbol name like alpha, sum, infty for its command.",
+ sample:"Costs rose 5% & profits hit $1M in Q3_2026",
+ run:function(inp){var sym={alpha:"\\alpha",beta:"\\beta",pi:"\\pi",sum:"\\sum",infty:"\\infty",leq:"\\leq",geq:"\\geq",neq:"\\neq",times:"\\times",rightarrow:"\\rightarrow",checkmark:"\\checkmark"};var k=inp.trim().toLowerCase();if(sym[k])return k+" → "+sym[k];var esc=inp.replace(/\\/g,"\\textbackslash{}").replace(/&/g,"\\&").replace(/%/g,"\\%").replace(/\$/g,"\\$").replace(/#/g,"\\#").replace(/_/g,"\\_").replace(/\{/g,"\\{").replace(/\}/g,"\\}").replace(/~/g,"\\textasciitilde{}").replace(/\^/g,"\\textasciicircum{}");return esc+"\n\nSymbols available by name: "+Object.keys(sym).join(", ")+"\n(Type just the name, e.g. 'alpha', to look one up.)";}});

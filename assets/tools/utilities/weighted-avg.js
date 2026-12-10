@@ -1,0 +1,4 @@
+/* Stackpile tool: weighted-avg (Utilities). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("weighted-avg",{id:"weighted-avg",cat:"Utilities",name:"Weighted Average Calculator",desc:"Paste value,weight lines — exam marks with credits, portfolio returns with amounts, ratings with counts.",sample:"85, 4\n72, 3\n90, 2",
+ run:function(inp){var rows=inp.split(/\n/).map(function(l){var n=(l.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);return n.length>=2?[n[0],n[1]]:null;}).filter(Boolean);if(!rows.length)throw new Error("Paste lines like: 85, 4 (value, weight).");var sw=rows.reduce(function(a,r){return a+r[1];},0),sv=rows.reduce(function(a,r){return a+r[0]*r[1];},0),plain=rows.reduce(function(a,r){return a+r[0];},0)/rows.length;return ["Weighted average: "+(sw?(sv/sw).toFixed(3):"—"),"Plain average (ignoring weights): "+plain.toFixed(3),"Total weight: "+sw,"Entries: "+rows.length].join("\n");}});

@@ -1,0 +1,6 @@
+/* Stackpile tool: cost-per-query (Data Engineering). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("cost-per-query",{id:"cost-per-query",cat:"Data Engineering",name:"Cost-per-Query Calculator",desc:"What does one dashboard refresh or one dbt run actually cost? Warehouse credits in, cost per query out.",
+ sample:"",
+ extras:'<div class="row"><div><label class="f" for="cpqCredits">Credits used (period)</label><input type="number" id="cpqCredits" value="1200"></div><div><label class="f" for="cpqQueries">Queries in period</label><input type="number" id="cpqQueries" value="45000"></div><div><label class="f" for="cpqPrice">$ per credit</label><input type="number" id="cpqPrice" value="2.5" step="0.1"></div></div>',
+ noInput:true,run:function(){var cr=parseFloat($("cpqCredits").value)||0,q=parseFloat($("cpqQueries").value)||0,p=parseFloat($("cpqPrice").value)||0;if(!q)throw new Error("Enter the query count.");var total=cr*p,per=total/q;return ["Period cost: $"+total.toLocaleString(undefined,{maximumFractionDigits:2}),"Cost per query: $"+per.toFixed(4),"Queries per $1: "+Math.floor(q/Math.max(total,0.01)).toLocaleString(),"","Use ACCOUNT_USAGE.QUERY_HISTORY credits (Snowflake) or jobs bytes billed (BigQuery) for the real numerator — averages hide the 10 queries that cost 80%."].join("\n");}});

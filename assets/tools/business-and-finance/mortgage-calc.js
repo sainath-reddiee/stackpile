@@ -1,0 +1,5 @@
+/* Stackpile tool: mortgage-calc (Business & Finance). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("mortgage-calc",{id:"mortgage-calc",cat:"Business & Finance",name:"Mortgage Calculator (with down payment)",desc:"Home price, down payment %, rate and years (comma-separated) → loan, monthly payment and total interest.",
+ sample:"5000000, 20, 8.5, 20",
+ run:function(inp){var n=inp.split(/[,\n]/).map(function(x){return parseFloat(x);}).filter(function(x){return !isNaN(x);});if(n.length<4)throw new Error("Enter: home price, down payment %, annual rate %, years — e.g. 5000000, 20, 8.5, 20");var price=n[0],down=price*n[1]/100,loan=price-down,r=n[2]/1200,mo=Math.round(n[3]*12);var pmt=r>0?loan*r*Math.pow(1+r,mo)/(Math.pow(1+r,mo)-1):loan/mo;function f(x){return "₹"+Math.round(x).toLocaleString("en-IN");}return ["Home price:     "+f(price),"Down payment:   "+f(down)+" ("+n[1]+"%)","Loan amount:    "+f(loan),"Monthly payment: "+f(pmt),"Total paid:     "+f(down+pmt*mo),"Total interest: "+f(pmt*mo-loan),"","Principal & interest only — add property tax, insurance and maintenance for the true monthly cost."].join("\n");}});

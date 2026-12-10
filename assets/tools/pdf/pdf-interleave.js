@@ -1,0 +1,3 @@
+/* Stackpile tool: pdf-interleave (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("pdf-interleave",{id:"pdf-interleave",cat:"PDF",name:"Interleave Front/Back Scans",desc:"Merge two PDFs page-by-page — fronts 1, backs 1, fronts 2, backs 2… — for single-sided scanners. If the backs came off the stack in reverse order, choose that option.",special:"pdf",pdfMode:"interleave",fileAccept:"application/pdf",fileMultiple:true,fileOpts:'<label class="f" for="fpText">Backs order</label><select id="fpText"><option value="asis">As scanned (1, 2, 3…)</option><option value="reversed">Reversed (…3, 2, 1)</option></select>',sample:""});

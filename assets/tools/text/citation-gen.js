@@ -1,0 +1,8 @@
+/* Stackpile tool: citation-gen (Text). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("citation-gen",{id:"citation-gen",cat:"Text",name:"Citation Generator (APA · MLA · Chicago)",desc:"A formatted reference-list entry from the five fields that matter. Simplified house styles — always check your institution's exact guide before submitting graded work.",sample:"",
+ extras:'<div class="row"><div><label class="f" for="ctStyle">Style</label><select id="ctStyle"><option value="apa">APA 7</option><option value="mla">MLA 9</option><option value="chi">Chicago 17</option></select></div><div><label class="f" for="ctSur">Author surname</label><input type="text" id="ctSur" value="Celko"></div><div><label class="f" for="ctFirst">Author first name</label><input type="text" id="ctFirst" value="Joe"></div><div><label class="f" for="ctYear">Year</label><input type="number" id="ctYear" value="2012"></div><div><label class="f" for="ctTitle">Title</label><input type="text" id="ctTitle" value="SQL for Smarties"></div><div><label class="f" for="ctSrc">Publisher / source</label><input type="text" id="ctSrc" value="Morgan Kaufmann"></div></div>',noInput:true,
+ run:function(){function v(id){var e=$(id);return e?e.value.trim():"";}var sur=v("ctSur"),first=v("ctFirst"),year=v("ctYear"),title=v("ctTitle"),src=v("ctSrc");if(!sur||!title)throw new Error("Surname and title are required.");var style=($("ctStyle")&&$("ctStyle").value)||"apa";var initial=first?first[0].toUpperCase()+".":"";
+ if(style==="mla")return sur+", "+first+". "+title+". "+src+", "+year+".";
+ if(style==="chi")return sur+", "+first+". "+year+". "+title+". "+src+".";
+ return sur+", "+initial+" ("+year+"). "+title+". "+src+".";}});

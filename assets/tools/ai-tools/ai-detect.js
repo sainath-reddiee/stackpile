@@ -1,0 +1,3 @@
+/* Stackpile tool: ai-detect (AI Tools). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("ai-detect",{id:"ai-detect",cat:"AI Tools",name:"AI Object Detection (YOLOS-tiny)",desc:"First use downloads the YOLOS-tiny model (~10 MB quantised, Apache-2.0) from Hugging Face's CDN; detection then runs fully on your device via ONNX Runtime Web — the image is never uploaded. Finds and boxes everyday objects (people, cars, animals, furniture…). The AGPL-licensed YOLO26-nano is smaller (2.85 MB) but deliberately not used — its licence would force this hub's source open.",special:"aiimg",fileAccept:"image/*",sample:""});

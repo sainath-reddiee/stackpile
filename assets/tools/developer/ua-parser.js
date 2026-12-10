@@ -1,0 +1,5 @@
+/* Stackpile tool: ua-parser (Developer). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("ua-parser",{id:"ua-parser",cat:"Developer",name:"User-Agent Parser",desc:"Break a User-Agent string into browser, engine, OS and device signals — log analysis without a lookup service.",
+ sample:"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+ run:function(inp){function has(s){return inp.indexOf(s)>=0;}var browser=has("Edg/")?"Microsoft Edge":has("Chrome/")?"Chrome":has("Firefox/")?"Firefox":has("Safari/")?"Safari":"Unknown";var os=has("Windows NT 10")?"Windows 10/11":has("Windows")?"Windows":has("Mac OS X")?"macOS":has("Android")?"Android":has("iPhone")||has("iPad")?"iOS":has("Linux")?"Linux":"Unknown";var device=has("Mobile")?"Mobile":has("Tablet")||has("iPad")?"Tablet":"Desktop (assumed)";var bot=/bot|crawler|spider|curl|wget|python-requests/i.test(inp)?"Likely a bot / script":"Likely a real browser";return ["Browser: "+browser,"OS:      "+os,"Device:  "+device,"Signal:  "+bot].join("\n");}});

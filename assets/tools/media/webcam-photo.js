@@ -1,0 +1,6 @@
+/* Stackpile tool: webcam-photo (Media). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("webcam-photo",{id:"webcam-photo",cat:"Media",name:"Webcam Photo",desc:"Take a photo with your camera, with an optional 3- or 5-second countdown — the frame is captured on this device and downloaded as a PNG; nothing is streamed or uploaded anywhere. The browser will ask for camera permission.",
+ sample:"",noInput:true,widget:"webcam",
+ extras:'<video id="wCamVideo" playsinline muted style="width:100%;border-radius:14px;border:2px solid var(--ink);background:#171310" hidden></video><div class="w-row"><button type="button" class="act2" id="wCamOpen">Open camera</button><label class="f" for="wCamDelay" style="margin:0">Countdown</label><select id="wCamDelay"><option value="0">None</option><option value="3">3 s</option><option value="5">5 s</option></select><button type="button" class="act" id="wCamSnap" disabled>Take photo</button></div><p class="mono" id="wCamMsg" style="font-size:.88rem">Camera is off. Open it when you are ready — the photo never leaves this device.</p><div id="wCamShot"></div>',
+ run:function(){return "The webcam studio is above: open the camera, optionally pick a countdown, and take the photo — it downloads as a PNG from this device only.";}});

@@ -1,0 +1,3 @@
+/* Stackpile tool: pdf-redact (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("pdf-redact",{id:"pdf-redact",cat:"PDF",name:"Black Out Text in PDF (visual)",desc:"Draw black boxes over every occurrence of a word or phrase. WARNING: this is a visual blackout only — the original text stays inside the file and can be recovered. Never use it for legal or sensitive redaction; true redaction needs a server-grade editor.",special:"pdf",pdfMode:"redact",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Text to black out</label><input type="text" id="fpText" placeholder="e.g. account number">',sample:""});

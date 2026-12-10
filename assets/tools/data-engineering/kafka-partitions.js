@@ -1,0 +1,6 @@
+/* Stackpile tool: kafka-partitions (Data Engineering). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("kafka-partitions",{id:"kafka-partitions",cat:"Data Engineering",name:"Kafka Partition Calculator",desc:"Estimate partitions from throughput and per-partition limits — the sizing conversation, with numbers.",
+ sample:"",
+ extras:'<div class="row"><div><label class="f" for="kpMBs">Target throughput (MB/s)</label><input type="number" id="kpMBs" value="50"></div><div><label class="f" for="kpPer">Per-partition throughput (MB/s)</label><input type="number" id="kpPer" value="10"></div><div><label class="f" for="kpCons">Consumer parallelism needed</label><input type="number" id="kpCons" value="12"></div></div>',
+ noInput:true,run:function(){var t=parseFloat($("kpMBs").value)||0,per=parseFloat($("kpPer").value)||10,cons=parseFloat($("kpCons").value)||0;var byT=Math.ceil(t/per),rec=Math.max(byT,cons);return ["Partitions for throughput: "+byT+" ("+t+" MB/s ÷ "+per+" MB/s)","Partitions for consumer parallelism: "+cons,"Recommended starting point: "+rec+" partitions","","Partitions can only increase later (never decrease) and re-keying reshuffles ordering — start at the recommendation, not at 100. Ordering is per-partition, per-key only."].join("\n");}});

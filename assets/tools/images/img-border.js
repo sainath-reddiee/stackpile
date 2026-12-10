@@ -1,0 +1,5 @@
+/* Stackpile tool: img-border (Images). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("img-border",{id:"img-border",cat:"Images",name:"Add Border & Frame",desc:"Put a photo in a frame: padding in a background colour, a solid border line, and an optional soft shadow — the clean bordered look for posts, listings and print. Drawn locally; exported as PNG.",
+ special:"image",imgMode:"borderframe",sample:"",
+ extras:'<div class="row"><div><label class="f" for="bfPad">Padding (% of width)</label><input type="number" id="bfPad" value="6" min="0" max="30"></div><div><label class="f" for="bfBorder">Border width (px)</label><input type="number" id="bfBorder" value="6" min="0" max="60"></div><div><label class="f" for="bfBg">Background colour</label><input type="color" id="bfBg" value="#ffffff"></div><div><label class="f" for="bfBorderColor">Border colour</label><input type="color" id="bfBorderColor" value="#26190e"></div></div><label class="check"><input type="checkbox" id="bfShadow" checked> Soft drop shadow under the photo</label>'});

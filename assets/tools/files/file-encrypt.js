@@ -1,0 +1,3 @@
+/* Stackpile tool: file-encrypt (Files). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("file-encrypt",{id:"file-encrypt",cat:"Files",name:"Encrypt File (AES-256-GCM)",desc:"Lock any file with a password: AES-256-GCM with a PBKDF2-SHA-256 key (210,000 rounds), entirely on this device via Web Crypto. Downloads a .enc file only Decrypt File (below) with the same password can open. The password itself is never stored or sent anywhere — forget it and the file is gone.",special:"filecrypt",fileAccept:"",fileOpts:'<label class="f" for="fcPw">Password</label><input type="password" id="fcPw" placeholder="Choose a strong password">',sample:""});

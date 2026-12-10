@@ -1,0 +1,3 @@
+/* Stackpile tool: pdf-metadata (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("pdf-metadata",{id:"pdf-metadata",cat:"PDF",name:"PDF Metadata — Edit or Clear",desc:"One metadata tool, both jobs: set a PDF's title, or clear ALL of its metadata (title, author, subject, keywords, creator, producer and the XMP stream) before sharing. Pair with PDF Info to verify.",special:"pdf",pdfMode:"metadata",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpMetaMode">Action</label><select id="fpMetaMode"><option value="set">Set the title</option><option value="clear">Clear ALL metadata</option></select><label class="f" for="fpText">New title (Set mode)</label><input type="text" id="fpText" value="Quarterly Report">',sample:""});

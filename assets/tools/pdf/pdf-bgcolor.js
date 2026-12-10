@@ -1,0 +1,4 @@
+/* Stackpile tool: pdf-bgcolor (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("pdf-bgcolor",{id:"pdf-bgcolor",cat:"PDF",name:"PDF Background Colour",desc:"Put a colour behind every page of a PDF — a soft cream for reading, a brand tint for handouts, or black for an inverted look. Page content is embedded untouched on top of the colour (text stays selectable); pages that were transparent get the full tint, and white page backgrounds painted by the source may cover it — the tool says which happened.",
+ special:"pdf",pdfMode:"bgcolor",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Background</label><select id="fpText"><option value="fff6e9">Warm cream</option><option value="eef4ff">Pale blue</option><option value="eafaf1">Pale green</option><option value="111111">Near black</option><option value="f2517c">Stackpile pink</option></select>',sample:""});

@@ -1,0 +1,177 @@
+"use strict";
+/* Tool docs layer: Guide, Cheatsheet, Recipes, FAQ and Related tabs under every tool.
+   Data comes from window.TOOL_DOCS (assets/js/docs/*.js). A tool with no entry still gets
+   a generated Related strip. Loaded last, it wraps selectTool the same way studios-pro.js does. */
+(function(){
+  var host=null,curId="";
+
+  function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+  function docsFor(t){return (window.TOOL_DOCS&&window.TOOL_DOCS[t.id])||null;}
+
+  function relatedFor(t,d){
+    var out=[],seen={};seen[t.id]=1;
+    function add(x){if(x&&!seen[x.id]&&out.length<8){seen[x.id]=1;out.push(x);}}
+    if(d&&d.related)d.related.forEach(function(id){add(toolById(id));});
+    var tags=toolTags(t);
+    var scored=TOOLS.filter(function(x){return x.cat===t.cat&&!seen[x.id];}).map(function(x){
+      var s=toolTags(x).filter(function(g){return tags.indexOf(g)>=0;}).length;
+      return {x:x,s:s};
+    }).sort(function(a,b){return b.s-a.s;});
+    scored.forEach(function(r){add(r.x);});
+    return out;
+  }
+
+  function relatedHtml(list){
+    if(!list.length)return "";
+    return '<div class="td-rel">'+list.map(function(x){
+      return '<button type="button" class="td-rel-card" data-td-goto="'+esc(x.id)+'" style="--cc:'+esc(catColor(x.cat))+'"><b>'+esc(tName(x))+'</b><span>'+esc(x.desc.length>92?x.desc.slice(0,90).replace(/\s+\S*$/,"")+"…":x.desc)+'</span></button>';
+    }).join("")+'</div>';
+  }
+
+  function list(items,cls){return '<ul class="'+cls+'">'+items.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ul>";}
+
+  function guideHtml(t,d,basics){
+    var h='<p class="td-lead">'+esc(d.lead)+'</p>';
+    if(d.steps)h+='<h5>How to use it</h5><ol class="td-steps">'+d.steps.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ol>";
+    if(d.tips)h+='<div class="td-two"><div class="td-box td-tip"><h5>Good habits</h5>'+list(d.tips,"td-list")+"</div>"+(d.traps?'<div class="td-box td-trap"><h5>Watch out for</h5>'+list(d.traps,"td-list")+"</div>":"")+"</div>";
+    else if(d.traps)h+='<div class="td-box td-trap"><h5>Watch out for</h5>'+list(d.traps,"td-list")+"</div>";
+    if(basics)h+='<details class="td-basics"><summary>Basics for this kind of tool</summary>'+basics+"</details>";
+    return h;
+  }
+
+  function cheatHtml(d){
+    var h='<div class="td-cs-bar"><input type="search" class="td-cs-q" placeholder="Filter this cheatsheet…" aria-label="Filter cheatsheet"><span class="td-cs-hint">Click a first column cell to copy it</span></div>';
+    d.cheat.forEach(function(sec){
+      h+='<section class="td-cs-sec"><h5>'+esc(sec.t)+'</h5><table class="td-table"><thead><tr>'+sec.c.map(function(c){return "<th>"+esc(c)+"</th>";}).join("")+"</tr></thead><tbody>"
+        +sec.r.map(function(r){return "<tr>"+r.map(function(c,i){return "<td"+(i===0?' class="td-copy mono" tabindex="0" title="Copy" data-copy="'+esc(c)+'"':"")+">"+esc(c)+"</td>";}).join("")+"</tr>";}).join("")
+        +"</tbody></table></section>";
+    });
+    return h+'<p class="td-empty" hidden>No rows match that filter.</p>';
+  }
+
+  function recipesHtml(d){
+    return '<div class="td-recipes">'+d.recipes.map(function(r,i){
+      var prev=(r.input==="@sample")?"The tool's own sample":(r.input||(r.set?Object.keys(r.set).map(function(k){return k+": "+r.set[k];}).join(", "):""));
+      return '<article class="td-recipe"><h5>'+esc(r.t)+'</h5>'+(r.note?"<p>"+esc(r.note)+"</p>":"")
+        +(prev?'<code class="td-pre">'+esc(prev.length>110?prev.slice(0,108)+"…":prev)+"</code>":"")
+        +'<button type="button" class="act2 td-try" data-td-recipe="'+i+'">Try it</button></article>';
+    }).join("")+"</div>";
+  }
+
+  function faqHtml(d){
+    return d.faq.map(function(q){return '<details class="faq"><summary>'+esc(q[0])+"</summary><p>"+esc(q[1])+"</p></details>";}).join("");
+  }
+
+  function applyRecipe(t,r){
+    var inp=$("toolInput");
+    if(r.set)Object.keys(r.set).forEach(function(id){
+      var c=$(id);if(!c)return;var v=r.set[id];
+      if(c.type==="checkbox")c.checked=!!v;else c.value=v;
+      c.dispatchEvent(new Event("input",{bubbles:true}));c.dispatchEvent(new Event("change",{bubbles:true}));
+    });
+    if(r.input!=null&&inp){
+      inp.value=(r.input==="@sample")?(t.sample||""):r.input;
+      inp.dispatchEvent(new Event("input",{bubbles:true}));
+    }
+    var rb=$("runBtn");
+    if(r.run!==false&&rb&&rb.style.display!=="none")rb.click();
+    var nm=$("toolName");if(nm&&nm.scrollIntoView)nm.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  function copyText(txt){
+    var done=function(){if(typeof toast==="function")toast("Copied: "+txt);};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done();});
+    else{fallbackCopy(txt);done();}
+  }
+
+  var TABS=[["guide","Guide"],["cheat","Cheatsheet"],["recipes","Recipes"],["faq","FAQ"],["related","Related"]];
+
+  function render(){
+    var t=activeTool;if(!t)return;
+    var panel=document.querySelector("#workbench .panel");if(!panel)return;
+    if(!host||host.parentNode!==panel){host=el("section","tdocs");host.id="toolDocs";host.setAttribute("aria-label","Tool documentation");panel.appendChild(host);}
+    curId=t.id;
+    var d=docsFor(t),howto=$("howTo"),rel=relatedFor(t,d);
+    headMeta(rel.length>0);
+    host.style.setProperty("--cc",catColor(t.cat));
+    if(!d){
+      if(howto)howto.style.display="";
+      host.className="tdocs tdocs-lite";
+      host.innerHTML=rel.length?'<h4 class="td-lite-h">Related tools</h4>'+relatedHtml(rel):"";
+      host.hidden=!rel.length;
+      return;
+    }
+    host.hidden=false;host.className="tdocs";
+    var basics=howto?howto.innerHTML:"";
+    if(howto)howto.style.display="none";
+    var avail={guide:1,cheat:!!(d.cheat&&d.cheat.length),recipes:!!(d.recipes&&d.recipes.length),faq:!!(d.faq&&d.faq.length),related:rel.length>0};
+    var tabs=TABS.filter(function(x){return avail[x[0]];});
+    var h='<div class="td-tabs" role="tablist" aria-label="'+esc(tName(t))+' documentation">'+tabs.map(function(x,i){
+      return '<button type="button" role="tab" class="td-tab td-t-'+x[0]+(i===0?" on":"")+'" id="tdt-'+x[0]+'" aria-controls="tdp-'+x[0]+'" aria-selected="'+(i===0)+'" tabindex="'+(i===0?0:-1)+'" data-td-tab="'+x[0]+'">'+x[1]+(x[0]==="recipes"?' <i>'+d.recipes.length+"</i>":"")+"</button>";
+    }).join("")+"</div>";
+    var bodies={guide:guideHtml(t,d,basics),cheat:avail.cheat?cheatHtml(d):"",recipes:avail.recipes?recipesHtml(d):"",faq:avail.faq?faqHtml(d):"",related:relatedHtml(rel)};
+    h+=tabs.map(function(x,i){return '<div class="td-panel td-p-'+x[0]+'" role="tabpanel" id="tdp-'+x[0]+'" aria-labelledby="tdt-'+x[0]+'"'+(i===0?"":" hidden")+">"+bodies[x[0]]+"</div>";}).join("");
+    host.innerHTML=h;
+  }
+
+  /* Local badge + Related shortcut under the tool title. */
+  function headMeta(hasRel){
+    var title=$("toolName");if(!title||!title.parentNode)return;
+    var m=title.parentNode.querySelector(".td-meta");
+    if(!m){
+      m=el("div","td-meta");
+      m.innerHTML='<span class="td-local" title="This tool runs in your browser. Your input is not uploaded."><i aria-hidden="true"></i>Local</span><button type="button" class="td-relbtn" data-td-related>Related</button>';
+      title.parentNode.insertBefore(m,title.nextSibling);
+    }
+    var b=m.querySelector("[data-td-related]");if(b)b.hidden=!hasRel;
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest&&e.target.closest("[data-td-related]");if(!b||!host)return;
+    if(host.querySelector("#tdt-related"))showTab("related");
+    host.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
+  function showTab(name){
+    if(!host)return;
+    Array.prototype.forEach.call(host.querySelectorAll(".td-tab"),function(b){var on=b.getAttribute("data-td-tab")===name;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});
+    Array.prototype.forEach.call(host.querySelectorAll(".td-panel"),function(p){p.hidden=(p.id!=="tdp-"+name);});
+  }
+
+  document.addEventListener("click",function(e){
+    var n=e.target&&e.target.closest?e.target:null;if(!n||!host||!host.contains(n))return;
+    var tab=n.closest("[data-td-tab]");if(tab){showTab(tab.getAttribute("data-td-tab"));return;}
+    var g=n.closest("[data-td-goto]");if(g){gotoTool(g.getAttribute("data-td-goto"));return;}
+    var c=n.closest("[data-copy]");if(c){copyText(c.getAttribute("data-copy"));return;}
+    var r=n.closest("[data-td-recipe]");if(r){var d=docsFor(activeTool);if(d&&d.recipes)applyRecipe(activeTool,d.recipes[+r.getAttribute("data-td-recipe")]);}
+  });
+  document.addEventListener("keydown",function(e){
+    var n=e.target;if(!n||!host||!host.contains(n))return;
+    if(n.classList.contains("td-copy")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();copyText(n.getAttribute("data-copy"));return;}
+    if(n.classList.contains("td-tab")&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){
+      var tabs=Array.prototype.slice.call(host.querySelectorAll(".td-tab")),i=tabs.indexOf(n);
+      var nx=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];showTab(nx.getAttribute("data-td-tab"));nx.focus();e.preventDefault();
+    }
+  });
+  document.addEventListener("input",function(e){
+    var q=e.target;if(!q||!q.classList||!q.classList.contains("td-cs-q"))return;
+    var v=q.value.toLowerCase(),any=false;
+    Array.prototype.forEach.call(host.querySelectorAll(".td-cs-sec"),function(sec){
+      var shown=0;
+      Array.prototype.forEach.call(sec.querySelectorAll("tbody tr"),function(tr){var m=!v||tr.textContent.toLowerCase().indexOf(v)>=0;tr.hidden=!m;if(m)shown++;});
+      sec.hidden=!shown;if(shown)any=true;
+    });
+    var em=host.querySelector(".td-empty");if(em)em.hidden=any;
+  });
+
+  if(typeof selectTool==="function"){
+    var prev=selectTool;
+    selectTool=function(id){
+      var same=!!(activeTool&&activeTool.id===id&&curId===id&&host&&host.firstChild);
+      var r=prev.apply(this,arguments);
+      if(same)return r;
+      try{render();}catch(err){if(typeof console!=="undefined")console.error("tool-docs failed:",err);}
+      return r;
+    };
+  }
+  try{if(activeTool)render();}catch(err){}
+})();

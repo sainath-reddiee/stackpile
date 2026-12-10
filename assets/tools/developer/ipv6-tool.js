@@ -1,0 +1,5 @@
+/* Stackpile tool: ipv6-tool (Developer). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("ipv6-tool",{id:"ipv6-tool",cat:"Developer",name:"IPv6 Expander / Compressor",desc:"Expand a compressed IPv6 address to full form, or compress a full address with :: — network debugging.",
+ sample:"2001:db8::1",
+ run:function(inp){var v=inp.trim().toLowerCase();if(v.indexOf("::")>=0){var parts=v.split("::");var left=parts[0]?parts[0].split(":"):[],right=parts[1]?parts[1].split(":"):[];var missing=8-left.length-right.length;var mid=[];for(var i=0;i<missing;i++)mid.push("0000");var full=left.map(function(x){return x.padStart(4,"0");}).concat(mid,right.map(function(x){return x.padStart(4,"0");}));return "Expanded: "+full.join(":")+"\nGroups:   "+full.length;}var groups=v.split(":");if(groups.length!==8)throw new Error("Enter a valid IPv6 address (compressed with :: or full 8 groups).");var comp=groups.map(function(g){return g.replace(/^0+/,"")||"0";}).join(":").replace(/(:0)+:/,"::");return "Compressed: "+comp+"\nExpanded:   "+groups.map(function(g){return g.padStart(4,"0");}).join(":");}});

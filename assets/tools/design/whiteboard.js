@@ -1,0 +1,5 @@
+/* Stackpile tool: whiteboard (Design). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("whiteboard",{id:"whiteboard",cat:"Design",name:"Whiteboard",desc:"A plain sketch pad in the browser — pen, colours, eraser, and a PNG export for the quick diagram, the maths working, the idea you need to show someone. Deliberately simple; nothing is saved or uploaded.",
+ widget:"whiteboard",
+ extras:'<canvas id="wWbCanvas" width="1000" height="560" style="width:100%;border:2px solid var(--ink);border-radius:8px;background:#fff;touch-action:none;cursor:crosshair"></canvas><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><label>Colour <input type="color" id="wWbColor" value="#26190e"></label><label>Pen <input type="range" id="wWbSize" min="1" max="20" value="4" style="width:110px"></label><button type="button" class="btn btn-line" id="wWbErase">Eraser</button><button type="button" class="btn btn-line" id="wWbClear">Clear</button><button type="button" class="btn btn-black" id="wWbDl">Download PNG</button></div>',sample:""});

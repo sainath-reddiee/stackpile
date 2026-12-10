@@ -1,0 +1,5 @@
+/* Stackpile tool: video-gif (Media). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("video-gif",{id:"video-gif",cat:"Media",name:"Video to GIF",desc:"Turn a short clip into an animated GIF, encoded locally: frames are sampled from the video and packed with a built-in GIF89a encoder (256-colour palette). Best for clips up to ~10 seconds — GIFs balloon fast beyond that.",
+ special:"videotool",videoMode:"togif",fileAccept:"video/*",sample:"",
+ fileOpts:'<div class="row"><div><label class="f" for="vgFps">Frames per second</label><select id="vgFps"><option value="5">5 fps</option><option value="8" selected>8 fps</option><option value="10">10 fps</option></select></div><div><label class="f" for="vgWidth">Width (px)</label><select id="vgWidth"><option value="320">320</option><option value="480" selected>480</option><option value="640">640</option></select></div><div><label class="f" for="vgSecs">Max seconds</label><input type="number" id="vgSecs" value="6" min="1" max="15"></div></div>'});

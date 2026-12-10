@@ -1,0 +1,3 @@
+/* Stackpile tool: ai-bgremove (AI Tools). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("ai-bgremove",{id:"ai-bgremove",cat:"AI Tools",name:"AI Background Removal (U²-Net-lite)",desc:"First use downloads a 4.6 MB model (U²-Netp, Apache-2.0 — byte-identical to the official rembg release); the cut-out then happens fully on your device via ONNX Runtime Web and downloads as a transparent PNG. The photo is never uploaded. The popular @imgly/background-removal library is AGPL-3.0 and is deliberately not used.",special:"aiimg",aiMode:"bgremove",fileAccept:"image/*",sample:""});

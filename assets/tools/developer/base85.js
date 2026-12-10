@@ -1,0 +1,7 @@
+/* Stackpile tool: base85 (Developer). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("base85",{id:"base85",cat:"Developer",name:"Base85 (Ascii85) Encode / Decode",desc:"Ascii85 encoding — the compact text encoding PDFs use — with the standard btoa alphabet. Toggle decode to turn an Ascii85 string back into text.",sample:"Man sure",
+ extras:'<label class="check"><input type="checkbox" id="b85Dec"> Decode instead</label>',
+ run:function(inp){function enc(str){var b=new TextEncoder().encode(str),out="";for(var i=0;i<b.length;i+=4){var chunk=b.slice(i,i+4),pad=4-chunk.length;var v=0;for(var j=0;j<4;j++)v=v*256+(chunk[j]||0);if(v===0&&pad===0){out+="z";continue;}var s="";for(var k=0;k<5;k++){s=String.fromCharCode(v%85+33)+s;v=Math.floor(v/85);}out+=pad?s.slice(0,5-pad):s;}return out;}
+ function dec(str){var s=str.replace(/\s+/g,""),out=[];for(var i=0;i<s.length;){if(s[i]==="z"){out.push(0,0,0,0);i++;continue;}var grp=s.slice(i,i+5);var take=grp.length;while(grp.length<5)grp+="u";var v=0;for(var j=0;j<5;j++){var code=grp.charCodeAt(j)-33;if(code<0||code>84)throw new Error("Invalid Ascii85 character: "+grp[j]);v=v*85+code;}for(var k=3;k>=0;k--){out.push(Math.floor(v/Math.pow(256,k))%256);}if(take<5)out.splice(out.length-(5-take));i+=5;}return new TextDecoder().decode(new Uint8Array(out));}
+ return ($("b85Dec")&&$("b85Dec").checked)?dec(inp.trim()):enc(inp);}});

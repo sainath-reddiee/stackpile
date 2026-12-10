@@ -1,0 +1,6 @@
+/* Stackpile tool: text-shadow-gen (Design). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("text-shadow-gen",{id:"text-shadow-gen",cat:"Design",name:"Text Shadow Generator",desc:"A text-shadow with your offsets — plus the classic layered presets (retro, neon, long shadow) computed from one colour.",sample:"",
+ extras:'<div class="row"><div><label class="f" for="txX">X offset (px)</label><input type="number" id="txX" value="2"></div><div><label class="f" for="txY">Y offset (px)</label><input type="number" id="txY" value="3"></div><div><label class="f" for="txB">Blur (px)</label><input type="number" id="txB" value="4"></div><div><label class="f" for="txC">Colour</label><input type="text" id="txC" value="#1e3a8a"></div></div>',
+ noInput:true,
+ run:function(){var x=parseFloat($("txX").value)||0,y=parseFloat($("txY").value)||0,b=parseFloat($("txB").value)||0,c=($("txC").value||"#000000").trim();var long=[];for(var i=1;i<=8;i++)long.push(i+"px "+i+"px 0 "+c);return ["Yours:  text-shadow: "+x+"px "+y+"px "+b+"px "+c+";","","Retro:  text-shadow: 3px 3px 0 "+c+";","Soft:   text-shadow: 0 2px 12px "+c+";","Neon:   text-shadow: 0 0 6px "+c+", 0 0 18px "+c+", 0 0 42px "+c+";","Long:   text-shadow: "+long.join(", ")+";"].join("\n");}});

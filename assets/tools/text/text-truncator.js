@@ -1,0 +1,5 @@
+/* Stackpile tool: text-truncator (Text). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("text-truncator",{id:"text-truncator",cat:"Text",name:"Text Truncator & Preview Maker",desc:"See your text cut to common limits — meta description (160), social post (280), 100 chars and 25 words — with clean word-boundary cuts.",
+ sample:"Data engineering is mostly plumbing: moving rows from systems that do not agree with each other into a warehouse, cleaning them on the way, and proving the numbers are right before anyone builds a dashboard on top of them.",
+ run:function(inp){var t=inp.trim().replace(/\s+/g," ");function cut(s,n){if(s.length<=n)return s;var c=s.slice(0,n-1);var sp=c.lastIndexOf(" ");if(sp>20)c=c.slice(0,sp);return c.trim()+"…";}var words=t.split(" ");var w25=words.slice(0,25).join(" ")+(words.length>25?"…":"");return ["160 chars (meta description):",cut(t,160),"","280 chars (social post):",cut(t,280),"","100 chars:",cut(t,100),"","25 words:",w25,"","Full length: "+t.length+" chars · "+words.length+" words"].join("\n");}});

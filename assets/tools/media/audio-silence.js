@@ -1,0 +1,5 @@
+/* Stackpile tool: audio-silence (Media). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("audio-silence",{id:"audio-silence",cat:"Media",name:"Remove Silence",desc:"Cut the dead air out of a recording: silences below a threshold that last longer than a minimum are removed, keeping a little padding at each cut so words are not clipped. Lectures, podcasts and voice notes, tightened locally and exported as WAV.",
+ special:"audiotool",audioMode:"silence",fileAccept:"audio/*",
+ fileOpts:'<div class="row"><div><label class="f" for="asThresh">Silence threshold</label><select id="asThresh"><option value="-35">-35 dB — roomy (catches quiet rooms)</option><option value="-45" selected>-45 dB — typical speech</option><option value="-55">-55 dB — strict (only true gaps)</option></select></div><div><label class="f" for="asMinSil">Minimum silence (seconds)</label><input type="number" id="asMinSil" value="0.6" min="0.1" step="0.1"></div><div><label class="f" for="asPad">Padding kept at cuts (seconds)</label><input type="number" id="asPad" value="0.1" min="0" step="0.05"></div></div>',sample:""});

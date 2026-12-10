@@ -1,0 +1,3 @@
+/* Stackpile tool: pdf-jpg (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("pdf-jpg",{id:"pdf-jpg",cat:"PDF",name:"PDF to Image (JPG · PNG · WebP)",desc:"Render the first pages of a PDF as downloadable images — one tool, three formats: JPG for smallest files, PNG for lossless crisp text, WebP for the web.",special:"pdf",pdfMode:"jpg",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Image format</label><select id="fpText"><option value="jpg">JPG — smallest files</option><option value="png">PNG — lossless, crisp text</option><option value="webp">WebP — web-friendly</option></select>',sample:""});

@@ -1,0 +1,5 @@
+/* Stackpile tool: coin-flip (Utilities). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("coin-flip",{id:"coin-flip",cat:"Utilities",name:"Coin Flip Simulator",desc:"Flip a fair coin N times with cryptographic randomness — sequence stats, longest streaks and the heads share, for demos and probability classes.",sample:"",
+ extras:'<div class="row"><div><label class="f" for="cfN">Flips</label><input type="number" id="cfN" value="100"></div></div>',noInput:true,
+ run:function(){var n=Math.min(100000,Math.max(1,parseInt(($("cfN")&&$("cfN").value),10)||100));var bytes=new Uint8Array(Math.ceil(n/8));crypto.getRandomValues(bytes);var heads=0,cur=0,longest=0,curSide=-1;for(var i=0;i<n;i++){var bit=(bytes[i>>3]>>(i&7))&1;if(bit)heads++;if(bit===curSide){cur++;}else{curSide=bit;cur=1;}if(cur>longest)longest=cur;}return ["Flips: "+n,"Heads: "+heads+" ("+(heads/n*100).toFixed(1)+"%) · Tails: "+(n-heads),"Longest streak (either side): "+longest,"Expected heads share is 50% — small samples wander; that wandering is the lesson."].join("\n");}});

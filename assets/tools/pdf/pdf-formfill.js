@@ -1,0 +1,3 @@
+/* Stackpile tool: pdf-formfill (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("pdf-formfill",{id:"pdf-formfill",cat:"PDF",name:"Fill PDF Form",desc:"List a PDF's fillable (AcroForm) fields and fill text fields and checkboxes with name=value lines — the client-side core of Smallpdf's Form Filler. Run once with an empty box to see the field names.",special:"pdf",pdfMode:"formfill",fileAccept:"application/pdf",fileOpts:'<label class="f" for="fpText">Fill values — one field-name=value per line (leave empty to just list fields)</label><textarea id="fpText" rows="3" placeholder="full_name=Sainath Reddy"></textarea>',sample:""});

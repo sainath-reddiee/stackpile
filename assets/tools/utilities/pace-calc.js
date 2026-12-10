@@ -1,0 +1,6 @@
+/* Stackpile tool: pace-calc (Utilities). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("pace-calc",{id:"pace-calc",cat:"Utilities",name:"Running Pace Calculator",desc:"Pace and speed from a distance and finish time — plus predicted times for 5K, 10K, half and full marathon at the same pace.",sample:"",
+ extras:'<div class="row"><div><label class="f" for="pcD">Distance (km)</label><input type="number" id="pcD" value="10" step="0.01"></div><div><label class="f" for="pcT">Time (hh:mm:ss or mm:ss)</label><input type="text" id="pcT" value="52:30"></div></div>',
+ noInput:true,
+ run:function(){var d=parseFloat($("pcD").value)||0;var parts=($("pcT").value||"").split(":").map(Number);if(!d||parts.some(isNaN))throw new Error("Enter a distance and a time like 52:30 or 1:45:20.");var sec=parts.reduce(function(a,p){return a*60+p;},0);var pace=sec/d;function fmt(s){var m=Math.floor(s/60),ss=Math.round(s%60);return m+":"+(ss<10?"0":"")+ss;}function fmtH(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=Math.round(s%60);return (h?h+"h ":"")+m+"m "+ss+"s";}return ["Pace: "+fmt(pace)+" per km ("+fmt(pace/1.60934)+" per mile)","Speed: "+(sec?(d/(sec/3600)).toFixed(2):"—")+" km/h","At this pace: 5K in "+fmtH(pace*5)+" · 10K in "+fmtH(pace*10)+" · Half (21.1K) in "+fmtH(pace*21.0975)+" · Marathon (42.2K) in "+fmtH(pace*42.195)].join("\n");}});

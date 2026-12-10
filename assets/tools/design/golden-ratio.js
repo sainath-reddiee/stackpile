@@ -1,0 +1,4 @@
+/* Stackpile tool: golden-ratio (Design). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("golden-ratio",{id:"golden-ratio",cat:"Design",name:"Golden Ratio Calculator",desc:"Split any length in the golden ratio (1.618) — layout widths, image crops and type sizes that just look right.",sample:"1200",
+ run:function(inp){var v=parseFloat(inp);if(!(v>0))throw new Error("Enter a positive number (e.g. a layout width in px).");var phi=1.6180339887;var big=v/phi,small=v-big;function f(x){return (Math.round(x*10)/10).toLocaleString();}return ["Whole: "+f(v),"Larger part (÷ φ): "+f(big),"Smaller part: "+f(small),"If "+f(v)+" is the width, the golden height is "+f(big)+"; if it is the height, the golden width is "+f(v*phi)+".","Type pairing: "+f(v)+" → "+f(big)+" → "+f(big/phi)+" → "+f(big/phi/phi)].join("\n");}});

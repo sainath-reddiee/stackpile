@@ -1,0 +1,3 @@
+/* Stackpile tool: xlsx-pdf (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("xlsx-pdf",{id:"xlsx-pdf",cat:"PDF",name:"Excel (XLSX) → PDF",desc:"Turn the first worksheet of an .xlsx into a real PDF table on-device: values are read with JSZip (shared strings resolved, formulas shown as their cached values) and drawn with pdf-lib. The iLovePDF / Smallpdf Excel-to-PDF job, rebuilt locally. Honest limit: values only — no formatting, charts or merged cells, and long cell text is truncated to fit the page.",special:"xlsx",fileAccept:".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",sample:""});

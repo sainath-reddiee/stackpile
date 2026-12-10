@@ -1,0 +1,3 @@
+/* Stackpile tool: docx-pdf (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("docx-pdf",{id:"docx-pdf",cat:"PDF",name:"Word (DOCX) → PDF",desc:"Turn a .docx into a real PDF on-device: the document's paragraphs are extracted with JSZip and laid out with pdf-lib (Helvetica, A4). The iLovePDF / Smallpdf Word-to-PDF job, rebuilt locally. Honest limit: text only — fonts, tables, images and exact layout are NOT preserved, and characters outside Latin-1 are dropped.",special:"docx",fileAccept:".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",sample:""});

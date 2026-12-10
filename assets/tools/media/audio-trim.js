@@ -1,0 +1,3 @@
+/* Stackpile tool: audio-trim (Media). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("audio-trim",{id:"audio-trim",cat:"Media",name:"Audio Trimmer",desc:"Cut a section out of an audio file — set start and end in seconds, get that slice back as a WAV. Decoded and cut locally with WebAudio; nothing is uploaded.",special:"audiotool",audioMode:"trim",fileAccept:"audio/*",fileOpts:'<div class="row"><div><label class="f" for="atStart">Start (seconds)</label><input type="number" id="atStart" value="0" min="0" step="0.1"></div><div><label class="f" for="atEnd">End (seconds — blank = to the end)</label><input type="number" id="atEnd" step="0.1" placeholder="end"></div></div>',sample:""});

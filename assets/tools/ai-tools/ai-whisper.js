@@ -1,0 +1,3 @@
+/* Stackpile tool: ai-whisper (AI Tools). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("ai-whisper",{id:"ai-whisper",cat:"AI Tools",name:"AI Speech to Text (Whisper-tiny)",desc:"First use downloads ~39 MB of models (Whisper-tiny.en, MIT); transcription then runs fully on your device via ONNX Runtime Web — your audio is never uploaded, and the Web Speech API (which streams audio to Google) is deliberately not used. English only in this build; clips are transcribed in 30-second windows (first window only).",special:"aiaudio",aiMode:"whisper",fileAccept:"audio/*",sample:""});
