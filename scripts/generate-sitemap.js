@@ -1,0 +1,116 @@
+/**
+ * Build sitemap.xml from tool ids in assets/js/app-part-*.js and static routes.
+ * Run: node scripts/generate-sitemap.js
+ */
+const fs = require("fs");
+const path = require("path");
+
+const ORIGIN = process.env.SITE_ORIGIN || "https://stackpile.pages.dev";
+const ROOT = path.join(__dirname, "..");
+const JS_DIR = path.join(ROOT, "assets", "js");
+
+const STATIC_PATHS = [
+  "/",
+  "/categories",
+  "/blog",
+  "/discovery",
+  "/directory",
+  "/search",
+  "/recent",
+  "/favorites",
+  "/page/privacy",
+  "/page/security",
+  "/page/contact",
+  "/page/coffee",
+  "/page/sponsors",
+  "/page/audit",
+];
+
+const CAT_SLUGS = [
+  "data-formats",
+  "sql-databases",
+  "data-engineering",
+  "developer",
+  "ai-tools",
+  "agent-skills",
+  "medical-coding",
+  "pdf",
+  "images",
+  "media",
+  "files",
+  "text",
+  "security",
+  "design",
+  "business-finance",
+  "social-marketing",
+  "utilities",
+];
+
+function scanIdsFromText(text, ids) {
+  const re = /\{id:"([^"]+)"/g;
+  let m;
+  while ((m = re.exec(text))) ids.add(m[1]);
+}
+
+function collectToolIds() {
+  const ids = new Set();
+  for (const name of fs.readdirSync(JS_DIR)) {
+    if (
+      !/^app-part-\d+\.js$/.test(name) &&
+      name !== "app-02.js" &&
+      name !== "studios-pro.js"
+    )
+      continue;
+    scanIdsFromText(fs.readFileSync(path.join(JS_DIR, name), "utf8"), ids);
+  }
+  scanIdsFromText(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), ids);
+  return [...ids].sort();
+}
+
+function collectArticleSlugs() {
+  const part13 = fs.readFileSync(path.join(JS_DIR, "app-part-13.js"), "utf8");
+  const slugs = new Set();
+  const re = /\{slug:"([^"]+)"/g;
+  let m;
+  while ((m = re.exec(part13))) slugs.add(m[1]);
+  return slugs;
+}
+
+function xmlEscape(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function loc(pathname) {
+  return xmlEscape(ORIGIN + pathname);
+}
+
+function urlEntry(pathname, priority, changefreq) {
+  const lastmod = new Date().toISOString().slice(0, 10);
+  let x = "  <url>\n    <loc>" + loc(pathname) + "</loc>\n    <lastmod>" + lastmod + "</lastmod>\n";
+  if (changefreq) x += "    <changefreq>" + changefreq + "</changefreq>\n";
+  if (priority) x += "    <priority>" + priority + "</priority>\n";
+  x += "  </url>\n";
+  return x;
+}
+
+const toolIds = collectToolIds();
+const manualSlugs = collectArticleSlugs();
+const urls = [];
+
+STATIC_PATHS.forEach((p) => urls.push(urlEntry(p, p === "/" ? "1.0" : "0.7", "weekly")));
+CAT_SLUGS.forEach((s) => urls.push(urlEntry("/" + s, "0.8", "weekly")));
+toolIds.forEach((id) => urls.push(urlEntry("/tool/" + id, "0.6", "monthly")));
+manualSlugs.forEach((slug) => urls.push(urlEntry("/blog/" + slug, "0.7", "monthly")));
+toolIds.forEach((id) => {
+  if (!manualSlugs.has(id)) urls.push(urlEntry("/blog/" + id, "0.5", "monthly"));
+});
+
+const body =
+  '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  urls.join("") +
+  "</urlset>\n";
+
+const out = path.join(ROOT, "sitemap.xml");
+fs.writeFileSync(out, body, "utf8");
+console.log("Wrote", out, "—", urls.length, "URLs,", toolIds.length, "tools");

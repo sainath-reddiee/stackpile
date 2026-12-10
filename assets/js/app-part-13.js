@@ -246,14 +246,22 @@ function renderDiscovery(){
   if(db&&!db.getAttribute("data-wired")){db.setAttribute("data-wired","1");db.addEventListener("click",function(){openDirectory();});}
 }
 function openLibrary(which){
-  pushNav();exitFocus();closeSettings();clearViews();
-  document.body.classList.add("library");
+  which=(which==="fav"||which==="favorites"||which==="favourites")?"fav":"recent";
+  pushNav();
+  navLib=which;
+  exitFocus();closeSettings();clearViews();
+  document.body.classList.remove("lib-recent","lib-fav");
+  document.body.classList.add("library",which==="fav"?"lib-fav":"lib-recent");
   renderLibrary();
-  var h=$(which==="fav"?"libFavHead":"libRecentHead");
-  if(h)setTimeout(function(){h.scrollIntoView({behavior:"smooth",block:"start"});},60);
-  else window.scrollTo({top:0,behavior:"smooth"});
+  var title=$("libViewTitle");
+  if(title){
+    var key=which==="fav"?"favH":"recentH";
+    title.setAttribute("data-i18n",key);
+    title.textContent=typeof tStr==="function"?tStr(key):(which==="fav"?"Favorites":"Recent");
+  }
+  window.scrollTo(0,0);
 }
-function closeLibrary(){document.body.classList.remove("library");}
+function closeLibrary(){document.body.classList.remove("library","lib-recent","lib-fav");}
 function clearViews(){document.body.classList.remove("wb","dirv","catv","blogv","pagev","catsv","discv");}
 function openWorkbench(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("wb");window.scrollTo({top:0,behavior:"smooth"});}
 function openSearch(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();if(ROUTEQ){SEARCHF.tags=ROUTEQ.tags||[];if(ROUTEQ.sort)SEARCHF.sort=ROUTEQ.sort;ROUTEQ=null;renderToolList();}document.body.classList.add("wb");window.scrollTo({top:0,behavior:"smooth"});setTimeout(function(){var s=$("topSearch");if(s){s.focus();try{s.setSelectionRange(s.value.length,s.value.length);}catch(e){}}},70);if(typeof syncNav==="function")syncNav();}
@@ -276,19 +284,37 @@ function renderPage(key){
   pageFrom="home";
   $("pageBody").innerHTML='<h3 style="font-size:1.5rem;margin:0 0 6px">'+esc(p.title)+'</h3>'+p.body;
 }
-function renderArticle(slug){
+function articleBySlug(slug){
+  if(typeof articleIndex==="function"){var ix=articleIndex();if(ix[slug])return ix[slug];}
   var a=null;ARTICLES.forEach(function(x){if(x.slug===slug)a=x;});
+  return a;
+}
+function renderArticle(slug){
+  var a=articleBySlug(slug);
   if(!a){openBlog();return;}
   pageFrom="blog";
   CURPAGE={v:"page",article:slug};
   var t=toolById(a.tool);
   $("pageBody").innerHTML='<p class="art-meta">Blog · '+esc(a.cat||"Data Engineering")+' · 9 Dec 2026 · '+a.mins+' min read</p><h3 style="font-size:1.5rem;margin:0 0 6px">'+esc(a.title)+'</h3><div class="art-body">'+a.body+(t?'<div class="art-cta"><button type="button" class="act" data-open-tool="'+t.id+'">Open the '+esc(t.name)+' →</button></div>':"")+'</div>';
 }
+var BLOG_FILTER="";
 function renderBlog(){
   var wrap=$("blogList");if(!wrap)return;
-  wrap.innerHTML='<div class="blog-grid">'+ARTICLES.map(function(a,i){
-    return '<button type="button" class="blog-card'+(i===0?" feat":"")+'" data-article="'+a.slug+'"><span class="bc-tag">'+esc(a.cat||"Data Engineering")+'</span><b>'+esc(a.title)+'</b><span class="bc-ex">'+esc(a.excerpt)+'</span><span class="bc-meta">9 Dec 2026 · '+a.mins+' min read</span></button>';
+  var all=getAllArticles();
+  var q=(BLOG_FILTER||"").toLowerCase().trim();
+  var list=q?all.filter(function(a){
+    var hay=(a.title+" "+(a.excerpt||"")+" "+(a.cat||"")+" "+a.slug).toLowerCase();
+    return hay.indexOf(q)>=0;
+  }):all;
+  var bc=$("blogCount");if(bc)bc.textContent=list.length+" guide"+(list.length===1?"":"s");
+  wrap.innerHTML='<div class="blog-grid">'+list.map(function(a,i){
+    return '<button type="button" class="blog-card'+(i===0&&!q?" feat":"")+'" data-article="'+a.slug+'"><span class="bc-tag">'+esc(a.cat||"Data Engineering")+'</span><b>'+esc(a.title)+'</b><span class="bc-ex">'+esc(a.excerpt)+'</span><span class="bc-meta">'+(a.auto?"Guide · ":"")+a.mins+' min read</span></button>';
   }).join("")+'</div>';
+  var bf=$("blogFilter");
+  if(bf&&!bf.getAttribute("data-wired")){
+    bf.setAttribute("data-wired","1");
+    bf.addEventListener("input",function(){BLOG_FILTER=bf.value;renderBlog();});
+  }
 }
 document.addEventListener("click",function(e){
   if(!e.target||typeof e.target.closest!=="function")return;
@@ -300,8 +326,8 @@ document.addEventListener("click",function(e){
   else if(a.hasAttribute("data-nav-view")){var w=a.getAttribute("data-nav-view");
     if(w==="dir")openDirectory();
     else if(w==="settings")openSettings();
-    else if(w==="fav"){navLib="fav";openLibrary("fav");}
-    else if(w==="recent"){navLib="recent";openLibrary("recent");}
+    else if(w==="fav")openLibrary("fav");
+    else if(w==="recent")openLibrary("recent");
     syncNav();}
 });
 $("pageBack").addEventListener("click",function(){goBack();});
@@ -376,6 +402,67 @@ finArticle("roi-calc","ROI without a time period is just a number","35% sounds s
 finArticle("cagr","CAGR: a smoothed fiction, useful exactly once","CAGR answers one question well: at what steady yearly rate would this start have become this end? ₹1 lakh to ₹2.5 lakh in 5 years is 20.11% — a fair way to compare a 3-year run against a 5-year one. What it hides is the path: five flat years and one spectacular one produce the same CAGR as steady growth.","Use it to compare growth across different period lengths — revenue, portfolio, traffic — and always alongside the absolute numbers.","Check the endpoints before believing a quoted CAGR: a depressed start or a one-off spike at the end manufactures growth. Shift the window by a year and see whether the story survives."),
 finArticle("percentage","Percentages: every error is a wrong-base error","250 is 25% of 1,000, but the change from 250 to 1,000 is +300% — measured against the starting value, as all changes are. Nearly every percentage mistake in reports, invoices and dashboards is a denominator mistake, and the three-formula calculator exists to make the right base the easy choice.","Use it for quick percentage questions, and as a checker when a spreadsheet's percentage column smells wrong.","Percentage points are not percent: 10% → 12% is +2 points and +20 percent. Reports that blur the two mislead everyone who reads them.")
 ];
+var SITE_ORIGIN="https://stackpile.pages.dev";
+var _ARTICLE_INDEX=null;
+function autoToolArticle(t){
+  var cat=t.cat||"Utilities",name=t.name||t.id,desc=t.desc||"",fn=typeof tName==="function"?tName(t):name,fd=typeof tDesc==="function"?tDesc(t):desc;
+  var excerpt=fd.length>200?fd.slice(0,197)+"…":fd;
+  var fileHint=(t.special==="image"||t.special==="file"||t.imgMode)?"<li>Upload your file (or keep the sample). Downloads are generated in-browser.</li>":"<li>Replace the sample with your own text or data.</li>";
+  return {slug:t.id,tool:t.id,cat:cat,title:fn+": how to use it",excerpt:excerpt,mins:2,auto:1,body:
+   "<p>"+esc(fd)+"</p><h3>Runs on your device</h3><p>Stackpile is static — this tool has no server. Files and text stay in your tab unless you download a result.</p><h3>Steps</h3><ul><li>Open the tool with the button below.</li><li>Run the built-in sample first so you see the output format.</li>"+fileHint+"<li>Copy or download the result.</li></ul><h3>Tip</h3><p>If something looks stale after an update, hard-refresh (Ctrl+F5). Heavy tools (PDF studio, on-device AI) may take a few seconds on first use while WebAssembly loads.</p>"};
+}
+function articleIndex(){
+  if(_ARTICLE_INDEX)return _ARTICLE_INDEX;
+  _ARTICLE_INDEX={};
+  ARTICLES.forEach(function(a){_ARTICLE_INDEX[a.slug]=a;});
+  if(typeof TOOLS!=="undefined")TOOLS.forEach(function(t){if(!_ARTICLE_INDEX[t.id])_ARTICLE_INDEX[t.id]=autoToolArticle(t);});
+  return _ARTICLE_INDEX;
+}
+function getAllArticles(){
+  var manual={};ARTICLES.forEach(function(a){manual[a.slug]=1;});
+  var out=ARTICLES.slice();
+  if(typeof TOOLS!=="undefined"){
+    var ix=articleIndex(),auto=[];
+    TOOLS.forEach(function(t){if(manual[t.id])return;auto.push(ix[t.id]);});
+    auto.sort(function(a,b){return String(a.title).localeCompare(String(b.title));});
+    out=out.concat(auto);
+  }
+  return out;
+}
+function ensureHeadMeta(attr,key,val){
+  var sel="meta["+attr+'="'+key+'"]',el=document.querySelector(sel);
+  if(!el){el=document.createElement("meta");el.setAttribute(attr,key);document.head.appendChild(el);}
+  el.setAttribute("content",val);
+}
+function updateSiteMeta(){
+  var title="Stackpile — browser-local tools";
+  var desc="911+ free tools for PDF, images, data engineering, SQL, and developers. No account, no upload.";
+  var url=SITE_ORIGIN+"/";
+  if(document.body.classList.contains("focus")&&activeTool){
+    title=(typeof tName==="function"?tName(activeTool):activeTool.name)+" — Stackpile";
+    desc=(typeof tDesc==="function"?tDesc(activeTool):activeTool.desc||"").slice(0,155);
+    url=SITE_ORIGIN+"/tool/"+activeTool.id;
+  }else if(document.body.classList.contains("pagev")&&typeof CURPAGE!=="undefined"&&CURPAGE&&CURPAGE.article){
+    var ar=articleBySlug(CURPAGE.article);
+    if(ar){title=ar.title+" — Stackpile Blog";desc=(ar.excerpt||"").slice(0,155);url=SITE_ORIGIN+"/blog/"+ar.slug;}
+  }else if(document.body.classList.contains("blogv")){title="Tool guides — Stackpile Blog";desc="How-to guides for every Stackpile tool.";url=SITE_ORIGIN+"/blog";}
+  else if(document.body.classList.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat){title=CATVIEW.cat+" tools — Stackpile";desc="Browse "+CATVIEW.cat+" tools on Stackpile.";url=SITE_ORIGIN+"/"+catSlug(CATVIEW.cat);}
+  else if(document.body.classList.contains("pagev")&&typeof CURPAGE!=="undefined"&&CURPAGE&&CURPAGE.key){url=SITE_ORIGIN+"/page/"+CURPAGE.key;}
+  if(typeof currentRoute==="function"){
+    var canon=(currentRoute()||"/").split("?")[0]||"/";
+    if(canon.charAt(0)!=="/")canon="/"+canon;
+    url=SITE_ORIGIN+canon;
+  }
+  document.title=title;
+  ensureHeadMeta("name","description",desc);
+  ensureHeadMeta("property","og:title",title);
+  ensureHeadMeta("property","og:description",desc);
+  ensureHeadMeta("property","og:url",url);
+  var link=document.querySelector('link[rel="canonical"]');
+  if(!link){link=document.createElement("link");link.setAttribute("rel","canonical");document.head.appendChild(link);}
+  link.setAttribute("href",url);
+  ensureHeadMeta("name","twitter:url",url);
+}
 function openWorkbenchCat(cat){openCategory(cat);}
 $("favBtn").addEventListener("click",function(){
   if(!activeTool)return;
@@ -451,7 +538,7 @@ function renderChrome(){
     return '<button type="button" class="quick" data-goto="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><b>'+esc(tName(t))+'</b></button>';}).join("");
   /* Studios: the five flagship workbenches, one tap from Home. Each card
      names its category so the path Home → category → card is visible, and
-     opens the same workbench as the hash route #/tool/<id>. */
+     opens the same workbench as the path /tool/<id>. */
   var studioIds=[
     ["photo-editor","14 live adjustment sliders, one-tap filters, crop and straighten, text, shapes and layers, frames — and a full-resolution export."],
     ["pdf-studio","Combine PDFs and images, drag pages to reorder, annotate any page, sign, watermark, and download one finished PDF."],
@@ -565,7 +652,12 @@ $("topSearch").addEventListener("input",function(){
     var synBoost={};
     if(q){
       CMD_SYNONYMS.forEach(function(pair){
-        var matched=pair[0].some(function(k){return q.indexOf(k)>=0||k.indexOf(q)>=0;});
+        var matched=pair[0].some(function(k){
+          if(q===k)return true;
+          if(q.length<3)return false;
+          if(k.indexOf(q)===0||q.indexOf(k)===0)return true;
+          return typeof fieldHasQuery==="function"&&(fieldHasQuery(k,q,true)||fieldHasQuery(q,k,true));
+        });
         if(matched)pair[1].forEach(function(tid,idx){synBoost[tid]=Math.max(synBoost[tid]||0,140-idx*12);});
       });
     }
@@ -581,7 +673,7 @@ $("topSearch").addEventListener("input",function(){
       }
       var nameL=(t.name||"").toLowerCase(),idL=(t.id||"").toLowerCase(),catL=(t.cat||"").toLowerCase(),descL=(t.desc||"").toLowerCase();
       s+=fuzzyScore(q,idL)*1.2+fuzzyScore(q,nameL)*1.1+fuzzyScore(q,catL)*0.5;
-      if(descL.indexOf(q)>=0)s+=22;
+      if(typeof fieldHasQuery==="function"?fieldHasQuery(descL,q,true):descL.indexOf(q)>=0)s+=22;
       if(tokens.length>1){
         var allHit=true,tokSum=0;
         tokens.forEach(function(tk){
@@ -3257,6 +3349,7 @@ var navLib="recent";
 function syncNav(){
   var c=document.body.classList,on=function(id,v){var b=$(id);if(b)b.classList.toggle("active",!!v);};
   if(typeof syncRoute==="function")syncRoute();
+  if(typeof updateSiteMeta==="function")updateSiteMeta();
   on("navHome",!c.contains("wb")&&!c.contains("focus")&&!c.contains("dirv")&&!c.contains("settings")&&!c.contains("library")&&!c.contains("blogv")&&!c.contains("pagev")&&!c.contains("catv")&&!c.contains("catsv")&&!c.contains("discv"));
   on("navDisc",c.contains("discv"));
   on("navAll",c.contains("catsv")||c.contains("catv")||c.contains("focus"));
@@ -3280,12 +3373,15 @@ if($("logoHome"))$("logoHome").addEventListener("click",function(){goHome();sync
 $("navAll").addEventListener("click",function(){openCategories();syncNav();});
 var _nsEl=$("navSearch");
 if(_nsEl)_nsEl.addEventListener("click",function(){openSearch();syncNav();});
-$("navDisc").addEventListener("click",function(){openDiscovery();syncNav();});
+/* Discovery left the header. An unguarded lookup threw here and skipped
+   every listener below it — Blog, Recent, Favorites, and the mobile dock. */
+var _ndEl=$("navDisc");
+if(_ndEl)_ndEl.addEventListener("click",function(){openDiscovery();syncNav();});
 var _dtb=$("discTeaserBtn");
 if(_dtb)_dtb.addEventListener("click",function(){openDiscovery();syncNav();});
 $("navBlog").addEventListener("click",function(){openBlog();syncNav();});
-if($("navRecent"))$("navRecent").addEventListener("click",function(){navLib="recent";openLibrary("recent");syncNav();});
-if($("navFav"))$("navFav").addEventListener("click",function(){navLib="fav";openLibrary("fav");syncNav();});
+if($("navRecent"))$("navRecent").addEventListener("click",function(){openLibrary("recent");syncNav();});
+if($("navFav"))$("navFav").addEventListener("click",function(){openLibrary("fav");syncNav();});
 document.addEventListener("click",function(e){
   var t=e.target&&e.target.closest&&e.target.closest("[data-mob]");
   if(!t)return;
@@ -3293,8 +3389,8 @@ document.addEventListener("click",function(e){
   if(k==="home")goHome();
   else if(k==="cats")openCategories();
   else if(k==="blog")openBlog();
-  else if(k==="recent"){navLib="recent";openLibrary("recent");}
-  else if(k==="fav"){navLib="fav";openLibrary("fav");}
+  else if(k==="recent")openLibrary("recent");
+  else if(k==="fav")openLibrary("fav");
   syncNav();
 });
 document.addEventListener("change",function(e){

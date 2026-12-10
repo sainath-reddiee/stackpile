@@ -1659,7 +1659,7 @@ function boot(){
     if(typeof CATVIEW!=="undefined"&&CATVIEW.cat&&typeof renderCatView==="function")renderCatView();
     /* Deep links are applied before this script loads; re-apply so a link
        straight to one of the new studios lands on it instead of Home. */
-    if(location.hash&&location.hash!=="#"&&location.hash!=="#/"&&typeof applyRoute==="function")applyRoute();
+    if(typeof routeNeedsApply==="function"&&routeNeedsApply()&&typeof applyRoute==="function")applyRoute(true);
   }catch(e){}
 }
 

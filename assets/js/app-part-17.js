@@ -4799,23 +4799,51 @@ function runAppIcons(f){
 }
 var SLUG2CAT={};
 toolCats().forEach(function(c){SLUG2CAT[catSlug(c[0])]=c[0];});
+/* First path segments that are never category slugs. Category slugs come
+   from catSlug(CATORDER): data-formats, sql-databases, data-engineering,
+   developer, ai-tools, agent-skills, medical-coding, pdf, images, media,
+   files, text, security, design, business-finance, social-marketing, utilities. */
+var RESERVED_ROUTE={tool:1,blog:1,categories:1,discovery:1,directory:1,search:1,settings:1,library:1,recent:1,favorites:1,favourites:1,page:1,assets:1};
+function readRouteRaw(){
+  var hash=location.hash||"";
+  if(hash.indexOf("#/")===0&&hash!=="#/")return hash.slice(2);
+  if(location.protocol==="file:")return "";
+  var path=location.pathname||"/";
+  path=path.replace(/\/index\.html$/i,"/");
+  if(path.length>1&&path.charAt(path.length-1)==="/")path=path.slice(0,-1);
+  var rel=(!path||path==="/")?"":path.replace(/^\//,"");
+  var search=(location.search||"").replace(/^\?/,"");
+  if(!search)return rel;
+  return rel?rel+"?"+search:"?"+search;
+}
+function routeNeedsApply(){
+  var raw=readRouteRaw();
+  return !!(raw&&raw!=="/");
+}
+function locKey(){
+  var path=location.pathname||"/";
+  path=path.replace(/\/index\.html$/i,"/");
+  if(path.length>1&&path.charAt(path.length-1)==="/")path=path.slice(0,-1);
+  if(!path)path="/";
+  return path+(location.search||"");
+}
 function currentRoute(){
-  var cl=document.body.classList;
-  if(cl.contains("focus")&&activeTool)return "#/tool/"+activeTool.id;
-  if(cl.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat)return "#/"+catSlug(CATVIEW.cat)+routeQuery();
-  if(cl.contains("blogv"))return "#/blog";
+  var cl=document.body.classList,q=typeof routeQuery==="function"?routeQuery():"";
+  if(cl.contains("focus")&&activeTool)return "/tool/"+activeTool.id;
+  if(cl.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat)return "/"+catSlug(CATVIEW.cat)+q;
+  if(cl.contains("blogv"))return "/blog";
   if(cl.contains("pagev")&&typeof CURPAGE!=="undefined"&&CURPAGE){
-    if(CURPAGE.article)return "#/blog/"+CURPAGE.article;
-    if(CURPAGE.key)return "#/page/"+CURPAGE.key;
-    return "#/blog";
+    if(CURPAGE.article)return "/blog/"+CURPAGE.article;
+    if(CURPAGE.key)return "/page/"+CURPAGE.key;
+    return "/blog";
   }
-  if(cl.contains("discv"))return "#/discovery";
-  if(cl.contains("dirv"))return "#/directory";
-  if(cl.contains("catsv"))return "#/categories";
-  if(cl.contains("wb"))return "#/search"+routeQuery();
-  if(cl.contains("settings"))return "#/settings";
-  if(cl.contains("library"))return "#/library";
-  return "#/"+routeQuery();
+  if(cl.contains("discv"))return "/discovery";
+  if(cl.contains("dirv"))return "/directory";
+  if(cl.contains("catsv"))return "/categories";
+  if(cl.contains("wb"))return "/search"+q;
+  if(cl.contains("settings"))return "/settings";
+  if(cl.contains("library"))return (typeof navLib!=="undefined"&&navLib==="fav")?"/favorites":"/recent";
+  return "/"+q;
 }
 TOOLS.push(
 {id:"img-crop",cat:"Images",name:"Image Cropper (Any Ratio)",desc:"Crop an image to any aspect ratio or a free region: pick a ratio (1:1, 4:5, 3:2, 16:9, 9:16) for a centred crop, or set the region yourself in percent of width and height. Drawn locally on a canvas; the original file is untouched.",
@@ -6137,35 +6165,61 @@ function initWebcam(){
   });
   if(recStop)recStop.addEventListener("click",function(){if(d.rec&&d.rec.state!=="inactive")d.rec.stop();});
 }
+var ROUTE_SYNCING=false;
 function syncRoute(){
+  /* file:// has no server to resolve /tool/<id>. Keep the local file URL. */
+  if(location.protocol==="file:")return;
   var r=currentRoute();
-  if(location.hash!==r){try{history.replaceState(null,"",r);}catch(e){}}
+  var hashLeft=location.hash&&location.hash.indexOf("#/")===0&&location.hash!=="#/";
+  if(locKey()===r&&!hashLeft)return;
+  ROUTE_SYNCING=true;
+  try{history.replaceState({sp:1},"",r);}catch(e){}
+  ROUTE_SYNCING=false;
 }
-function applyRoute(){
-  var h=(location.hash||"").replace(/^#\/?/,"");
-  var qpos=h.indexOf("?");
-  if(qpos>=0){ROUTEQ=parseRouteQuery(h.slice(qpos+1));h=h.slice(0,qpos);}
+function applyRoute(finalPass){
+  var raw=readRouteRaw();
+  var qpos=raw.indexOf("?");
+  var h=raw;
+  if(qpos>=0){ROUTEQ=parseRouteQuery(raw.slice(qpos+1));h=raw.slice(0,qpos);}
   var parts=h.split("/").filter(function(x){return x.length;});
+  /* Tools and auto-articles registered by later scripts are not in TOOLS yet.
+     Hold the URL so the next boot pass can open them instead of rewriting Home. */
+  var holdUrl=false;
   NAVRESTORING=true;
   try{
     if(!parts.length)goHome();
-    else if(parts[0]==="tool"&&parts[1]&&toolById(parts[1]))gotoTool(parts[1]);
+    else if(parts[0]==="tool"&&parts[1]){
+      if(typeof toolById==="function"&&toolById(parts[1]))gotoTool(parts[1]);
+      else if(finalPass)goHome();
+      else holdUrl=true;
+    }
     else if(parts[0]==="categories")openCategories();
-    else if(parts[0]==="blog"&&parts[1])openArticle(parts[1]);
+    else if(parts[0]==="blog"&&parts[1]){
+      if(typeof articleBySlug==="function"&&articleBySlug(parts[1]))openArticle(parts[1]);
+      else if(finalPass)openArticle(parts[1]);
+      else holdUrl=true;
+    }
     else if(parts[0]==="blog")openBlog();
     else if(parts[0]==="discovery")openDiscovery();
     else if(parts[0]==="directory")openDirectory();
     else if(parts[0]==="search")openSearch();
     else if(parts[0]==="settings")openSettings();
-    else if(parts[0]==="library")openLibrary("recent");
+    else if(parts[0]==="recent")openLibrary("recent");
+    else if(parts[0]==="favorites"||parts[0]==="favourites")openLibrary("fav");
+    else if(parts[0]==="library")openLibrary(parts[1]==="fav"||parts[1]==="favorites"||parts[1]==="favourites"?"fav":"recent");
     else if(parts[0]==="page"&&parts[1]&&typeof PAGES!=="undefined"&&PAGES[parts[1]])openPage(parts[1]);
-    else if(SLUG2CAT[parts[0]])openCategory(SLUG2CAT[parts[0]]);
+    else if(parts[0]&&!RESERVED_ROUTE[parts[0]]&&parts[0].indexOf(".")<0&&typeof SLUG2CAT!=="undefined"&&SLUG2CAT[parts[0]])openCategory(SLUG2CAT[parts[0]]);
     else goHome();
   }finally{NAVRESTORING=false;}
-  if(typeof syncNav==="function")syncNav();
+  if(!holdUrl&&typeof syncNav==="function")syncNav();
 }
+window.addEventListener("popstate",function(){
+  if(ROUTE_SYNCING)return;
+  applyRoute(true);
+});
 window.addEventListener("hashchange",function(){
-  if(currentRoute()!==location.hash)applyRoute();
+  if(ROUTE_SYNCING)return;
+  if(location.hash.indexOf("#/")===0)applyRoute(true);
 });
 document.addEventListener("click",function(e){
   if(!SHARE_FILES_OK)return;
@@ -6199,7 +6253,8 @@ renderDir();
 renderChrome();
 buildDropzones();
 wireHomeDrop();
-if(location.hash&&location.hash!=="#"&&location.hash!=="#/")applyRoute();
+if(routeNeedsApply())applyRoute(false);
+else if(typeof updateSiteMeta==="function")updateSiteMeta();
 if($("statTools4"))$("statTools4").textContent=TOOLS.length;
 if($("statTools5"))$("statTools5").textContent=TOOLS.length;
 if($("mTools"))$("mTools").textContent=TOOLS.length;

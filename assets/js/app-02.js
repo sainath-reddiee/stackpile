@@ -7004,12 +7004,12 @@ function initSkillsExp(){
      and the Home sections (quick actions, Studios, Most used, Pile
      Deck) from the registry as it stood then, and had already applied
      the opening hash route. Those 27 tools therefore existed as code
-     and direct hash routes but never appeared in Home, category or
+     and direct links but never appeared in Home, category or
      search listings, and every count read 783 instead of 810.
      Every render reads the live TOOLS array at call time, so re-run
      the boot's own renders now that the registry is complete, and
      re-apply the opening route so a deep link to one of the late
-     tools (e.g. #/tool/er-diagrammer) lands on the tool, not Home. */
+     tools (e.g. /tool/er-diagrammer) lands on the tool, not Home. */
   if($("statTools"))$("statTools").textContent=TOOLS.length;
   if($("statTools2"))$("statTools2").textContent=TOOLS.length;
   if($("statTools3"))$("statTools3").textContent=TOOLS.length;
@@ -7021,5 +7021,5 @@ function initSkillsExp(){
   renderToolList();
   renderChrome();
   if(typeof CATVIEW!=="undefined"&&CATVIEW.cat&&typeof renderCatView==="function")renderCatView();
-  if(location.hash&&location.hash!=="#"&&location.hash!=="#/")applyRoute();
+  if(typeof routeNeedsApply==="function"&&routeNeedsApply())applyRoute(false);
 })();

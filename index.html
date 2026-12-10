@@ -3,9 +3,30 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      /* A clean path such as /tool/json-format would resolve assets/js relative to /tool/.
+         On http(s) pin the base to the site root so scripts, icons and i18n files load.
+         file:// is left alone so a double-clicked index.html still finds the files beside it. */
+      (function(){
+        if(location.protocol==="file:")return;
+        var b=document.createElement("base");
+        b.href=location.origin+"/";
+        document.head.insertBefore(b,document.head.firstChild);
+      })();
+    </script>
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>Stackpile</title>
+    <title>Stackpile — browser-local tools</title>
+    <meta name="description" content="911+ free tools for PDF, images, data engineering, SQL, and developers — everything runs in your browser. No account, no upload." />
+    <link rel="canonical" href="https://stackpile.pages.dev/" />
+    <meta property="og:title" content="Stackpile — tools that stay on your device" />
+    <meta property="og:description" content="Merge PDFs, compress images, format SQL, build pipelines — 911+ tools with zero uploads." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://stackpile.pages.dev/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Stackpile" />
+    <meta name="twitter:description" content="911+ browser-local tools — PDF, images, data engineering, SQL, and more." />
+    <meta name="twitter:url" content="https://stackpile.pages.dev/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -510,6 +531,8 @@
       #libraryView{display:none}
       body.library .content>*{display:none}
       body.library .content>#libraryView{display:block}
+      body.library.lib-recent #libFavBlock,body.library.lib-fav #libRecentBlock{display:none}
+      body.library #libRecentHead,body.library #libFavHead{display:none}
       .lib-h{font-family:"Nunito","Inter",sans-serif;font-size:1.05rem;font-weight:900;margin:20px 0 6px}
       .lib-empty{color:var(--ink-2);font-size:.92rem;margin:4px 0 10px}
       @media (max-width:880px){.feat-grid{grid-template-columns:1fr}}
@@ -1726,14 +1749,18 @@
             <div class="panel">
               <div class="panel-head">
                 <div>
-                  <h3 data-i18n="libTitle">Your library</h3>
+                  <h3 id="libViewTitle" data-i18n="libTitle">Your library</h3>
                   <p class="desc" data-i18n="libDesc">Tools you opened recently and tools you pinned — kept in this tab only, nothing is stored after you close it.</p>
                 </div>
               </div>
-              <h4 class="lib-h" id="libRecentHead" data-i18n="recentH">Recent</h4>
-              <div id="libRecent"></div>
-              <h4 class="lib-h" id="libFavHead" data-i18n="favH">Favorites</h4>
-              <div id="libFav"></div>
+              <div id="libRecentBlock">
+                <h4 class="lib-h" id="libRecentHead" data-i18n="recentH">Recent</h4>
+                <div id="libRecent"></div>
+              </div>
+              <div id="libFavBlock">
+                <h4 class="lib-h" id="libFavHead" data-i18n="favH">Favorites</h4>
+                <div id="libFav"></div>
+              </div>
               <div class="actions">
                 <button type="button" class="act" id="libBack" data-i18n="back">← Back</button>
               </div>
@@ -1822,20 +1849,14 @@
           </section>
 
           <section id="blogView" aria-label="Blog">
-            <div class="sec-head"><button type="button" class="act2 view-back" data-back>← Back</button><h2>Blog</h2><span class="rule"></span><span class="all">One guide per tool — what it does, when to use it, and the mistakes it saves you from</span></div>
+            <div class="sec-head"><button type="button" class="act2 view-back" data-back>← Back</button><h2>Blog</h2><span class="rule"></span><span class="all" id="blogSub">Guides for every tool — deep dives for the data-engineering and finance bench, quick how-tos for everything else</span></div>
+            <div class="row" style="margin:0 0 14px;align-items:center;gap:12px;flex-wrap:wrap">
+              <input type="search" id="blogFilter" class="tsearch-input" placeholder="Filter guides by name or category…" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px;max-width:420px" />
+              <span id="blogCount" class="tpill" style="margin:0"></span>
+            </div>
             <div id="blogList"></div>
-            <div class="sec-head"><h2>The plan</h2><span class="rule"></span></div>
-            <div class="page-body">
-              <p>Every tool in the pile gets its own article. The first series — all 33 Data Engineering tools, led by the Snowflake Cost Calculator — is published below, and so is the Business &amp; Finance calculator series: one article per major calculator, matching the guide that sits alongside each calculator in the hub. The rest are written and published in batches, in this order:</p>
-              <ul>
-                <li><strong>Medical Coding series</strong> — the 8 coder tools (ICD-10-CM Lookup, Code Validator, PCS Builder, HCPCS Lookup, Modifier Guide, E/M + MDM, checklists, CPT pattern), written for working coders. Planned.</li>
-                <li><strong>SQL &amp; Databases series</strong> — formatters, converters and connection-string builders. Planned.</li>
-                <li><strong>PDF series</strong> — merge, split, convert, protect and the rest of the PDF bench. Planned.</li>
-                <li><strong>Images &amp; Media series</strong> — compression, conversion and the on-device media tools. Planned.</li>
-                <li><strong>Developer &amp; Text series</strong> — encoders, testers, generators and text utilities. Planned.</li>
-                <li><strong>AI Tools series</strong> — how each on-device model works and what it costs in download size. Planned.</li>
-                <li><strong>Business &amp; Finance calculator series</strong> — EMI, mortgage, SIP, compound interest, FD, PPF, GST, margin &amp; markup, break-even, ROI, CAGR and percentage. <strong>Published</strong> — the remaining Business &amp; Finance tools, and the Design, Security, Social, Files &amp; Utilities series, are planned.</li>
-              </ul>
+            <div class="page-body" style="margin-top:20px">
+              <p><strong>Data Engineering</strong> and <strong>Business &amp; Finance</strong> tools include long-form guides (cost maths, pipeline patterns, loan terminology). Every other tool has a short on-site guide with steps and a direct link to open the tool. Search above, or open any tool and use the guide from the Blog tab in the nav.</p>
             </div>
           </section>
 

@@ -634,12 +634,38 @@ function wireHomeDrop(){
   var pb=$("pasteBtn");
   if(pb){var pclone=pb.cloneNode(true);pb.parentNode.replaceChild(pclone,pb);pclone.addEventListener("click",function(){homePaste();});}
 }
+function reEscapeQuery(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+/* "word" must not match "words" or "password". Names and ids match on a
+   token prefix (so "pdf" finds "PDF Merge" and "word" finds "Word Sorter").
+   Descriptions match a whole word only, so a mention of "words" in the
+   ICD-10 lookup does not win the search. */
+function fieldHasQuery(field,q,wholeWord){
+  if(!field||!q)return false;
+  var src=String(field).toLowerCase();
+  var body=reEscapeQuery(q);
+  var re=wholeWord?new RegExp("(?:^|[^a-z0-9])"+body+"(?![a-z0-9])"):new RegExp("(?:^|[^a-z0-9])"+body);
+  return re.test(src);
+}
+function toolSearchRank(t,q){
+  if(!q)return 1;
+  var name=(t.name||"")+(typeof tName==="function"?" "+tName(t):"");
+  var id=t.id||"";
+  var cat=(t.cat||"")+(typeof tCat==="function"?" "+tCat(t.cat):"");
+  var desc=typeof tDesc==="function"?tDesc(t):(t.desc||"");
+  var s=0;
+  if(fieldHasQuery(name,q,false))s+=100;
+  if(fieldHasQuery(id,q,false))s+=80;
+  if(fieldHasQuery(cat,q,true))s+=30;
+  if(fieldHasQuery(desc,q,true))s+=15;
+  if(String(t.name||"").toLowerCase().indexOf(q)===0)s+=40;
+  return s;
+}
 function renderToolList(){
-  var q=(toolQuery||"").toLowerCase(),html="";
+  var q=(toolQuery||"").toLowerCase().trim(),html="";
   /* Batch 41: Search results carry the same tag chips + sort as everywhere else. */
   var sChips=$("searchTagChips");
   if(sChips){
-    var scope=TOOLS.filter(function(t){return !q||t.name.toLowerCase().indexOf(q)>=0||t.cat.toLowerCase().indexOf(q)>=0||tName(t).toLowerCase().indexOf(q)>=0||tDesc(t).toLowerCase().indexOf(q)>=0;});
+    var scope=TOOLS.filter(function(t){return toolSearchRank(t,q)>0;});
     sChips.innerHTML=tagChipsHTML(scope,SEARCHF.tags);
     wireTagChips(sChips,SEARCHF.tags,function(){renderToolList();});
     var sMeta=$("searchFilterMeta"),sSort=$("searchSort");
@@ -652,10 +678,17 @@ function renderToolList(){
       if(scb)scb.addEventListener("click",function(){SEARCHF.tags=[];renderToolList();if(typeof syncRoute==="function")syncRoute();});
     }
   }
-  toolCats().forEach(function(c){
-    var inCat=TOOLS.filter(function(t){return t.cat===c[0]&&(!q||t.name.toLowerCase().indexOf(q)>=0||t.cat.toLowerCase().indexOf(q)>=0||tName(t).toLowerCase().indexOf(q)>=0||tCat(t.cat).toLowerCase().indexOf(q)>=0||tDesc(t).toLowerCase().indexOf(q)>=0);});
+  var catRows=toolCats().map(function(c){
+    var inCat=TOOLS.filter(function(t){return t.cat===c[0]&&toolSearchRank(t,q)>0;});
     inCat=toolsWithTags(inCat,SEARCHF.tags);
-    inCat=sortToolsBy(inCat,SEARCHF.sort);
+    if(q&&(!SEARCHF.sort||SEARCHF.sort==="rec"))inCat.sort(function(a,b){return toolSearchRank(b,q)-toolSearchRank(a,q)||a.name.localeCompare(b.name);});
+    else inCat=sortToolsBy(inCat,SEARCHF.sort);
+    var best=0;inCat.forEach(function(t){var r=toolSearchRank(t,q);if(r>best)best=r;});
+    return {cat:c[0],tools:inCat,best:best};
+  }).filter(function(row){return row.tools.length;});
+  if(q&&(!SEARCHF.sort||SEARCHF.sort==="rec"))catRows.sort(function(a,b){return b.best-a.best||a.cat.localeCompare(b.cat);});
+  catRows.forEach(function(row){
+    var c=[row.cat],inCat=row.tools;
     if(!inCat.length)return;
     /* Batch 32: the category header is a button — tapping the category
        name opens that category page; tapping a tool opens the tool. */
