@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>Love Tools</title>
+    <title>Stackpile</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -617,7 +617,7 @@
       .page-body table.audit-tbl tr.audit-tot td{font-weight:800;background:var(--panel-2)}
       .sf-line{font-size:.88rem;font-weight:700;background:var(--accent-soft);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0 2px}
       .sf-note{font-size:.8rem;color:var(--ink-2);line-height:1.45;margin:6px 0 2px}
-      /* Tool rows in Love Tools's own card style: thick dark border, big radius,
+      /* Tool rows in Stackpile's own card style: thick dark border, big radius,
          hard offset shadow — the SaaS look, not plain text rows. */
       .trows{border-top:0;display:flex;flex-direction:column;gap:8px}
       .trow{background:var(--panel);border:var(--border);border-radius:14px;padding:12px 14px;box-shadow:3px 3px 0 rgba(38,25,14,.10)}
@@ -669,7 +669,7 @@
       .lang-tools .act2{flex:1 1 auto;min-height:40px;font-size:.82rem;padding:8px}
 
       /* ===== Batch 21: ONE navigation, much simpler shell.
-         The header holds ONLY the Love Tools logo and the one search.
+         The header holds ONLY the Stackpile logo and the one search.
          Directly under it sits the single navigation bar with all seven
          destinations — Home, All tools, Directory, Research, Settings,
          Favorites, Recent — one set of buttons, nowhere else. The fixed
@@ -714,7 +714,7 @@
       html[data-theme="dark"] .main-nav .nav-item.active{background:var(--accent);color:#fff}
       .lang-block{margin-top:0;padding-top:0;border-top:0;min-width:min(320px,100%)}
       .lang-block .lang-tools{margin-top:8px}
-      /* ===== Batch 22: the Pile Tongue — Love Tools's own language switch,
+      /* ===== Batch 22: the Pile Tongue — Stackpile's own language switch,
          on the home screen itself, under the drop card. A chunky bordered
          card in the hero (not a top-bar pill): pick a tongue and the whole
          interface re-labels instantly, in all 7 hub languages. It stays in
@@ -1058,7 +1058,7 @@
       /* ===== Cream style restoration: the Batch 35 tightening pass
          (flat hero, 1px borders, soft shadows, one-row nav, grey
          file-type line) is REMOVED at the user's direction. The look
-         is the original Love Tools cream style underneath it: warm
+         is the original Stackpile cream style underneath it: warm
          cream page, peach hero card with the headline on its own
          inner cream card, thick dark-brown borders, hard offset
          shadows, labelled nav pills with Home as the big dark pill,
@@ -1446,25 +1446,27 @@
          header was stretching it to the window and parking the chips on
          the taskbar, with the page starting underneath. */
       .layout{min-height:0!important}
-      .top-shell{flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;justify-content:flex-start!important;align-items:stretch!important}
-      .site-head{flex:0 0 auto!important;height:auto!important;min-height:0!important}
-      .head-nav{flex:0 0 auto!important;margin:0!important;position:static!important}
+      .head-local{display:none!important}
+      .top-shell{flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;justify-content:flex-start!important;align-items:stretch!important;background:var(--bg);border-bottom:1.5px solid var(--line)}
+      .site-head{flex:0 0 auto!important;height:auto!important;min-height:0!important;max-width:1180px;margin:0 auto;width:100%}
+      .site-head .side-search{flex:1 1 auto;max-width:520px}
+      .head-nav{flex:0 0 auto!important;margin:0 auto!important;position:static!important;max-width:1180px;width:100%;padding-top:0}
+      .content{padding-top:22px}
     </style>
   </head>
     <body>
     <div class="layout">
       <div class="top-shell">
         <header class="site-head">
-          <button type="button" class="logo logo-btn" id="logoHome" aria-label="Love Tools home">
+          <button type="button" class="logo logo-btn" id="logoHome" aria-label="Stackpile home">
             <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22" fill="none" aria-hidden="true"><rect x="3.5" y="22" width="25" height="6" rx="3" fill="#241a10"/><rect x="6" y="14.5" width="20" height="6" rx="3" fill="#fb8b24"/><rect x="8.5" y="7" width="15" height="6" rx="3" fill="#0e7a5f"/><circle cx="25.4" cy="10" r="2.2" fill="#f2517c"/></svg></span>
-            <span><b>Love Tools</b><small data-i18n="tagline">Data-stack toolkit</small></span>
+            <span><b>Stackpile</b><small data-i18n="tagline">Data-stack toolkit</small></span>
           </button>
           <label class="side-search">
             <span aria-hidden="true">⌕</span>
             <input type="search" id="topSearch" placeholder="Search the pile…" aria-label="Search the pile" data-i18n-ph="searchPh" />
             <kbd id="cmdKbd" role="button" tabindex="0" title="Open Command Palette (Ctrl+K)">⌘K</kbd>
           </label>
-          <span class="head-local"><i aria-hidden="true"></i><span data-i18n="localNote">Runs on this device</span></span>
           <div class="head-actions">
             <button class="head-text" id="langBtn" type="button" aria-haspopup="dialog" aria-label="Language">EN</button>
             <button class="head-text" id="setBtn" type="button" data-i18n="navSettings">Settings</button>
@@ -1561,9 +1563,9 @@
 
           <div class="sec-head"><h2 data-i18n="faqH">Questions</h2><span class="rule"></span></div>
           <div class="faq-list">
-            <details class="faq"><summary data-i18n="faq1q">Is Love Tools really free?</summary><p data-i18n="faq1a">Yes. Every tool runs in your browser, so there is no server bill to pass on — no account, no watermark, no per-file limits.</p></details>
+            <details class="faq"><summary data-i18n="faq1q">Is Stackpile really free?</summary><p data-i18n="faq1a">Yes. Every tool runs in your browser, so there is no server bill to pass on — no account, no watermark, no per-file limits.</p></details>
             <details class="faq"><summary data-i18n="faq3q">Why do some AI tools download a model first?</summary><p data-i18n="faq3a">The AI tools run open models on your device. The first run downloads the model — its size is stated on the tool — and after that it works in the tab, offline.</p></details>
-            <details class="faq"><summary data-i18n="faq4q">Can I use Love Tools offline?</summary><p data-i18n="faq4a">Once the page has loaded, most tools keep working without a connection, because everything runs locally. AI tools also need their one-time model download first.</p></details>
+            <details class="faq"><summary data-i18n="faq4q">Can I use Stackpile offline?</summary><p data-i18n="faq4a">Once the page has loaded, most tools keep working without a connection, because everything runs locally. AI tools also need their one-time model download first.</p></details>
             <details class="faq"><summary data-i18n="faq5q">Which tools are partial?</summary><p data-i18n="faq5a">A few say “Partial” on the tool itself — video conversion re-encodes in real time, and PDF to PPTX keeps the text, not the layout. Each tool is labelled on its own page where a limit applies.</p></details>
           </div>
 
@@ -1747,7 +1749,7 @@
                 </div>
               </div>
               <div class="set-row">
-                <div><b data-i18n="setThemeH">Theme</b><span data-i18n="setThemeSub">Cream is the classic Love Tools look; Dark rests your eyes at night.</span></div>
+                <div><b data-i18n="setThemeH">Theme</b><span data-i18n="setThemeSub">Cream is the classic Stackpile look; Dark rests your eyes at night.</span></div>
                 <div class="seg" role="group" aria-label="Theme">
                   <button type="button" id="setThemeCream" class="seg-btn on" data-i18n="themeCream">Cream</button>
                   <button type="button" id="setThemeDark" class="seg-btn" data-i18n="themeDark">Dark</button>
@@ -1801,11 +1803,11 @@
                 <button type="button" class="act2" id="setClearRecent" data-i18n="clearRecentBtn">Clear recent</button>
               </div>
               <div class="set-row">
-                <div><b>Clear data</b><span>Wipe everything Love Tools keeps in this browser and return to the defaults: Most Used history, favorites, recent tools and files, saved tool inputs, language, theme and filter choices.</span></div>
+                <div><b>Clear data</b><span>Wipe everything Stackpile keeps in this browser and return to the defaults: Most Used history, favorites, recent tools and files, saved tool inputs, language, theme and filter choices.</span></div>
                 <button type="button" class="act2" id="setClearData">Clear data</button>
               </div>
               <div class="set-row" id="clearDataConfirm" hidden>
-                <div><b>Clear all Love Tools data?</b><span>This clears your history, favourites, saved inputs and settings on this device. It cannot be undone.</span></div>
+                <div><b>Clear all Stackpile data?</b><span>This clears your history, favourites, saved inputs and settings on this device. It cannot be undone.</span></div>
                 <div class="actions" style="margin:0">
                   <button type="button" class="act" id="setClearDataYes">Yes, clear everything</button>
                   <button type="button" class="act2" id="setClearDataNo">Cancel</button>
@@ -1848,7 +1850,7 @@
 
           <footer class="site-foot">
             <div class="foot-brand">
-              <b>Love Tools</b>
+              <b>Stackpile</b>
               <span class="foot-note" data-i18n="footNote">Every tool runs on this device. No account, no upload.</span>
             </div>
             <nav class="foot-links" aria-label="About">
@@ -3115,7 +3117,7 @@ var TOOLS=[
  }},
 {id:"totp",cat:"Security",name:"2FA Code Generator (TOTP)",desc:"Generate the current 6-digit TOTP code for a base32 secret — the same algorithm authenticator apps use — plus the otpauth URL and a scannable QR for adding the secret to an authenticator app. The secret never leaves the tab.",
  sample:"JBSWY3DPEHPK3PXP",
- extras:'<div class="row"><div><label class="f" for="totpAcct">Account (for the QR code)</label><input type="text" id="totpAcct" value="you@example.com"></div><div><label class="f" for="totpIss">Issuer</label><input type="text" id="totpIss" value="Love Tools"></div></div>',
+ extras:'<div class="row"><div><label class="f" for="totpAcct">Account (for the QR code)</label><input type="text" id="totpAcct" value="you@example.com"></div><div><label class="f" for="totpIss">Issuer</label><input type="text" id="totpIss" value="Stackpile"></div></div>',
  run:function(inp){
    var secret=inp.trim().replace(/\s+/g,"").toUpperCase();if(!secret)throw new Error("Enter a base32 secret.");
    var alpha="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",bits="",bytes=[];
