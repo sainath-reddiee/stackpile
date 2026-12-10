@@ -1,0 +1,3148 @@
+"use strict";
+var dirState={cat:"",q:"",price:""};
+function dirCats(){var counts={};DIR.forEach(function(d){counts[d[1]]=(counts[d[1]]||0)+1;});return CATORDER.filter(function(c){return counts[c];}).map(function(c){return [c,counts[c]];});}
+function renderChips(){
+  var html='<button type="button" class="chip'+(dirState.cat===""?" active":"")+'" data-cat="">'+esc(tStr("allCats"))+" · "+DIR.length+'</button>';
+  dirCats().forEach(function(c){html+='<button type="button" class="chip'+(dirState.cat===c[0]?" active":"")+'" data-cat="'+esc(c[0])+'">'+esc(tCat(c[0]))+" · "+c[1]+"</button>";});
+  $("catChips").innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cat]"),function(b){
+    b.addEventListener("click",function(){dirState.cat=b.getAttribute("data-cat");renderChips();renderDir();});
+  });
+}
+var pgTool=null;
+function stackTemplate(d,obj,cols,dest){
+  var name=d[0],cat=d[1],colList=cols.join(", ");
+  var head="# "+name+" — in-house starter\n# Category: "+cat+"  ·  Object: "+obj+"  ·  Destination: "+dest+"\n# Generated in your browser. Replace secrets with env vars / your vault.\n\n";
+  if(name==="dbt")return head+"-- models/"+obj+".sql\n{{ config(materialized='table') }}\nselect "+colList+"\nfrom {{ source('raw', '"+obj+"') }}\n\n-- schema.yml: add not_null + unique on "+cols[0];
+  if(name==="Apache Airflow")return head+"# DAG for "+obj+"\nfrom airflow import DAG\nfrom airflow.operators.python import PythonOperator\nfrom datetime import datetime, timedelta\n\nwith DAG('"+obj+"_daily', schedule='0 2 * * *', start_date=datetime(2026,1,1), catchup=False, default_args={'retries':2,'retry_delay':timedelta(minutes=5)}) as dag:\n    PythonOperator(task_id='load_"+obj+"', python_callable=lambda **c: print(c['ds']))";
+  if(name==="Snowflake")return head+"-- Run in Snowflake\nCREATE OR REPLACE TABLE "+dest+"."+obj+" (\n  "+cols.map(function(c){return c+" VARCHAR";}).join(",\n  ")+"\n);\n-- Start small, auto-suspend = 60s\nCREATE WAREHOUSE IF NOT EXISTS COMPUTE_WH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE;";
+  if(name==="Apache Kafka"||name==="Debezium"||name==="Kafka Connect")return head+"{\n  \"name\": \""+obj+"-cdc\",\n  \"config\": {\n    \"connector.class\": \"io.debezium.connector.postgresql.PostgresConnector\",\n    \"topic.prefix\": \""+obj+"\",\n    \"table.include.list\": \"public."+obj+"\",\n    \"plugin.name\": \"pgoutput\",\n    \"snapshot.mode\": \"initial\"\n  }\n}\n-- Columns flowing: "+colList;
+  if(name==="Apache Spark")return head+"from pyspark.sql import SparkSession\nspark = SparkSession.builder.appName('"+obj+"').getOrCreate()\ndf = spark.read.parquet('s3://lake/raw/"+obj+"')\ndf.select("+cols.map(function(c){return "'"+c+"'";}).join(", ")+").write.mode('overwrite').partitionBy('"+cols[cols.length-1]+"').parquet('"+dest+"/"+obj+"')";
+  if(name==="Terraform")return head+"resource \"snowflake_table\" \""+obj+"\" {\n  database = \""+dest.split('.')[0].toUpperCase()+"\"\n  name     = \""+obj.toUpperCase()+"\"\n"+cols.map(function(c){return "  column { name = \""+c.toUpperCase()+"\" type = \"VARCHAR\" }";}).join("\n")+"\n}";
+  if(name==="Docker")return head+"# docker-compose.yml — local "+obj+" stack\nservices:\n  "+obj+":\n    image: postgres:16\n    environment: {POSTGRES_DB: analytics}\n    ports: ['5432:5432']\n    volumes: ['./data:/var/lib/postgresql/data']";
+  if(cat==="Data Engineering")return head+"# "+name+" pipeline — "+obj+"\nsource: "+obj+"  # columns: "+colList+"\ndestination: "+dest+"\nschedule: '0 2 * * *'\nmode: incremental  # watermark on "+cols[cols.length-1]+"\nretries: 3\ntasks:\n  - extract_"+obj+"\n  - transform_"+obj+"\n  - load_to: "+dest+"\n# Next: map this config into "+name+", add a Soda / dbt test on "+cols[0]+", and alert on row_count = 0.";
+  if(cat==="SQL & Databases")return head+"-- "+name+" starter\nCREATE TABLE IF NOT EXISTS "+dest+"."+obj+" (\n  "+cols.map(function(c){return c+" VARCHAR";}).join(",\n  ")+"\n);\nSELECT "+colList+" FROM "+dest+"."+obj+" LIMIT 100;";
+  if(cat==="Business & Finance")return head+"-- Paste into "+name+" (SQL / dataset query)\nSELECT "+colList+", COUNT(*) AS rows_\nFROM "+dest+"."+obj+"\nGROUP BY "+colList+"\nORDER BY rows_ DESC\nLIMIT 100;\n-- Chart first: trend on "+cols[cols.length-1]+", breakdown by "+(cols[1]||cols[0]);
+  if(cat==="AI Tools")return head+"# "+name+" starter — RAG / feature prep for "+obj+"\nimport os\n# 1) Load "+colList+" from "+dest+"."+obj+"\n# 2) Chunk / embed text columns, store vectors with "+cols[0]+" as the key\n# 3) Evaluate on a held-out set before shipping\nprint('pipeline scaffold for "+obj+" via "+name+"')";
+  if(cat==="Developer")return head+"# "+name+" scaffold for "+obj+"\n# Object: "+obj+" → "+dest+"\n# Columns / fields: "+colList+"\n# Next steps: put this in Git, add CI (sqlfluff + tests), deploy dev → prod with the same file.";
+  if(cat==="Data & Formats")return head+"-- "+name+" table / layout for "+obj+"\nCREATE TABLE "+dest+"."+obj+" (\n  "+cols.map(function(c){return c+" VARCHAR";}).join(",\n  ")+"\n)"+(name.indexOf("Iceberg")>=0||name.indexOf("Delta")>=0||name.indexOf("Hudi")>=0?"\nPARTITIONED BY ("+cols[cols.length-1]+")":"")+"\n-- Keep Parquet files 128MB–1GB, partition on "+cols[cols.length-1];
+  if(cat==="Files")return head+"# "+name+" storage layout for "+obj+"\nbucket: "+dest.replace(/\./g,"/")+"\nprefix: "+obj+"/  # objects land here, partitioned by "+cols[cols.length-1]+"\n# Columns / fields carried per object: "+colList+"\n# Next: set a lifecycle rule, version the bucket, and log access.";
+  return head+"# "+name+" starter for "+obj+"\nobject: "+obj+"\ndestination: "+dest+"\ncolumns: ["+colList+"]\n# What it does: "+d[4]+"\n# Best for: "+d[5];
+}
+var PG_TOOL_LINKS={"dbt":["dbt-model","dbt-schema","dbt-tests","dbt-lineage"],"Apache Airflow":["airflow-dag","cron-airflow"],"Snowflake":["snowflake-cost","snowflake-merge","snowflake-sizer","cost-per-query"],"Apache Kafka":["kafka-config","kafka-partitions","kafka-lag"],"Debezium":["kafka-config","api-pipeline"],"Kafka Connect":["kafka-config","api-pipeline"],"Apache Spark":["pyspark-template"],"Soda":["soda-gen","dq-sql-gen"],"Terraform":["terraform-gen"],"Apache Iceberg":["iceberg-table","parquet-designer"],"Apache Avro":["avro-schema","avro-jsonschema"],"Fivetran":["api-pipeline","copy-into"],"Airbyte":["api-pipeline"],"dlt":["api-pipeline"],"DuckDB":["csv-profile","sql-format"],"Great Expectations":["ge-generator","dq-sql-gen"],"dbt Cloud":["dbt-model","dbt-tests"]};
+function openPlayground(idx){
+  var d=DIR[idx]; if(!d)return; pgTool=d;
+  $("stackPlayground").hidden=false;
+  $("pgName").textContent=d[0]+" — in-house";
+  $("pgDesc").textContent=d[4]+" Best for: "+d[5];
+  $("pgMeta").innerHTML='<span class="badge">'+esc(tCat(d[1]))+'</span> <span class="badge">'+esc(d[2])+'</span> <span class="badge">Runs in this hub — nothing is linked out</span>';
+  var links=PG_TOOL_LINKS[d[0]]||[];
+  var real=links.map(function(id){return toolById(id);}).filter(Boolean);
+  $("pgTools").innerHTML=real.length?'<div style="font-weight:700;font-size:.9rem;margin-bottom:6px">Full working tools for '+esc(d[0])+' — open one and run it here:</div><div class="row">'+real.map(function(t){return '<div><button type="button" class="act2" style="width:100%" data-pg-tool="'+t.id+'">'+esc(t.name)+'</button></div>';}).join("")+"</div>":"";
+  Array.prototype.forEach.call($("pgTools").querySelectorAll("[data-pg-tool]"),function(b){b.addEventListener("click",function(){gotoTool(b.getAttribute("data-pg-tool"));});});
+  $("pgOutput").value=""; $("pgMsg").textContent="";
+  document.getElementById("stackPlayground").scrollIntoView({behavior:"smooth",block:"start"});
+  generatePlayground();
+}
+function generatePlayground(){
+  if(!pgTool)return;
+  var obj=($("pgObject").value||"orders").trim().replace(/\s+/g,"_")||"orders";
+  var dest=($("pgDest").value||"analytics.public").trim()||"analytics.public";
+  var cols=($("pgCols").value||"").split(",").map(function(c){return c.trim();}).filter(Boolean);
+  if(!cols.length)cols=["id","created_at"];
+  $("pgOutput").value=stackTemplate(pgTool,obj,cols,dest);
+  $("pgMsg").textContent="Generated locally for "+pgTool[0]+"."; $("pgMsg").className="msg ok";
+}
+function renderDir(){
+  var q=dirState.q.toLowerCase(),shown=0,html="";
+  DIR.forEach(function(d,idx){
+    if(dirState.cat&&d[1]!==dirState.cat)return;
+    if(dirState.price&&d[2]!==dirState.price)return;
+    if(q&&(d[0]+" "+d[1]+" "+tCat(d[1])+" "+d[2]+" "+d[4]+" "+d[5]+" "+d[6]).toLowerCase().indexOf(q)<0)return;
+    shown++;
+    var free=(d[2]==="Open source"||d[2]==="Free tier")?" free":"";
+    html+='<article class="card"><div class="top"><div class="title-wrap"><span class="ticon" style="background:'+catColor(d[1])+'">'+initials(d[0])+'</span><h3>'+esc(d[0])+'</h3></div><span class="badge'+free+'">'+esc(d[2])+'</span></div>'
+      +'<p>'+esc(d[4])+'</p><p class="best"><b>'+esc(tStr("bestFor"))+'</b> '+esc(d[5])+'</p>'
+      +'<p class="verdict">'+esc(d[6])+'</p>'
+      +'<button type="button" class="use-btn" data-use="'+idx+'">'+esc(tStr("useInHouse"))+'</button>'
+      +'<div class="meta"><span class="cat">'+esc(tCat(d[1]))+'</span><a class="visit" href="'+d[3]+'" target="_blank" rel="noopener">Official site ↗</a></div></article>';
+  });
+  $("dirGrid").innerHTML=html;
+  $("dirEmpty").hidden=shown>0;$("dirEmpty").textContent=tStr("dirEmptyT");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-use]"),function(b){
+    b.addEventListener("click",function(){openPlayground(parseInt(b.getAttribute("data-use"),10));});
+  });
+}
+$("priceFilter").addEventListener("change",function(){dirState.price=$("priceFilter").value;renderDir();});
+$("pgRun").addEventListener("click",generatePlayground);
+$("pgClose").addEventListener("click",function(){$("stackPlayground").hidden=true;});
+$("pgCopy").addEventListener("click",function(){
+  var v=$("pgOutput").value; if(!v){$("pgMsg").textContent="Generate the starter first.";$("pgMsg").className="msg err";return;}
+  function done(){$("pgMsg").textContent="Copied.";$("pgMsg").className="msg ok";}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,function(){$("pgOutput").select();document.execCommand("copy");done();});}
+  else{$("pgOutput").select();document.execCommand("copy");done();}
+});
+var CATCOLORS={"Data & Formats":"#d9f99d","Data Engineering":"#a5f3fc","SQL & Databases":"#bfdbfe","Developer":"#ddd6fe","Text":"#fde68a","Images":"#a7f3d0","Media":"#fda4af","Files":"#d6d3cd","PDF":"#fecaca","Security":"#99f6e4","Design":"#fbcfe8","Social & Marketing":"#f9a8d4","Business & Finance":"#e7d8bd","Utilities":"#ffedd5","Medical Coding":"#bbf7d0","AI Tools":"#ddd6fe","Agent Skills":"#fcd34d"};
+var CATGLYPHS={"Data & Formats":"{}","Data Engineering":"DE","SQL & Databases":"SQL","Developer":"</>","Text":"T","Images":"IMG","Media":"\u25b6","Files":"\u25a3","PDF":"PDF","Security":"*","Design":"\u25d0","Social & Marketing":"@","Business & Finance":"%","Utilities":"\u2261","Medical Coding":"MC","AI Tools":"AI","Agent Skills":"SK"};
+function catColor(c){return CATCOLORS[c]||"#e7e2d2";}
+function catGlyph(c){return CATGLYPHS[c]||initials(c);}
+function initials(n){var w=String(n).replace(/^(Apache|The)\s+/,"").split(/\s+/);return (w.length>1?(w[0][0]+w[1][0]):w[0].slice(0,2)).toUpperCase();}
+function toolById(id){var f=null;TOOLS.forEach(function(t){if(t.id===id)f=t;});return f;}
+function gotoTool(id){if(!NAVRESTORING&&!(document.body.classList.contains("focus")&&activeTool&&activeTool.id===id))pushNav();selectTool(id);enterFocus();if(typeof syncRoute==="function")syncRoute();}
+function toolCats(){var seen=[],counts={};TOOLS.forEach(function(t){if(!counts[t.cat]){counts[t.cat]=0;seen.push(t.cat);}counts[t.cat]++;});var ordered=CATORDER.filter(function(c){return counts[c];});seen.forEach(function(c){if(ordered.indexOf(c)<0)ordered.push(c);});return ordered.map(function(c){return [c,counts[c]];});}
+var favorites=[];
+var recentIds=[];
+function syncFavBtn(){var b=$("favBtn");if(!b||!activeTool)return;var on=favorites.indexOf(activeTool.id)>=0;b.classList.toggle("on",on);b.textContent=on?"\u2605":"\u2606";}
+function libRow(t,star){
+  return '<button type="button" class="trow" data-lib-tool="'+t.id+'"><b>'+(star?"\u2605 ":"")+esc(t.name)+'</b><span>'+esc(t.cat)+'</span></button>';
+}
+function renderLibrary(){
+  var r=$("libRecent"),f=$("libFav");if(!r||!f)return;
+  r.innerHTML=recentIds.length?recentIds.map(function(id){var t=toolById(id);return t?libRow(t,false):"";}).join(""):'<p class="lib-empty">'+esc(tStr("libEmptyRecent"))+'</p>';
+  f.innerHTML=favorites.length?favorites.map(function(id){var t=toolById(id);return t?libRow(t,true):"";}).join(""):'<p class="lib-empty">'+esc(tStr("libEmptyFav"))+'</p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-lib-tool]"),function(b){
+    b.addEventListener("click",function(){gotoTool(b.getAttribute("data-lib-tool"));});
+  });
+}
+function renderFavs(){renderLibrary();}
+function trackRecent(id){
+  if(!id)return;
+  var i=recentIds.indexOf(id);if(i>=0)recentIds.splice(i,1);
+  recentIds.unshift(id);if(recentIds.length>12)recentIds.length=12;
+  renderLibrary();
+}
+function noteRecent(name){
+  if(activeTool)trackRecent(activeTool.id);
+}
+var NAVHIST=[],NAVRESTORING=false,CURPAGE=null;
+function viewSnapshot(){
+  var cl=document.body.classList;
+  if(cl.contains("focus")&&activeTool)return {v:"tool",id:activeTool.id};
+  if(cl.contains("settings"))return {v:"settings"};
+  if(cl.contains("library"))return {v:"library",which:(typeof navLib!=="undefined"?navLib:"recent")};
+  if(cl.contains("pagev")&&CURPAGE)return CURPAGE;
+  if(cl.contains("blogv"))return {v:"blog"};
+  if(cl.contains("catv")&&CATVIEW.cat)return {v:"cat",cat:CATVIEW.cat};
+  if(cl.contains("catsv"))return {v:"cats"};
+  if(cl.contains("discv"))return {v:"disc"};
+  if(cl.contains("dirv"))return {v:"dir"};
+  if(cl.contains("wb"))return {v:"wb"};
+  return {v:"home"};
+}
+function pushNav(){
+  if(NAVRESTORING)return;
+  var s=viewSnapshot(),l=NAVHIST[NAVHIST.length-1];
+  if(l&&JSON.stringify(l)===JSON.stringify(s))return;
+  NAVHIST.push(s);if(NAVHIST.length>50)NAVHIST.shift();
+}
+function openSnapshot(s){
+  NAVRESTORING=true;
+  try{
+    if(!s||s.v==="home")goHome();
+    else if(s.v==="tool")gotoTool(s.id);
+    else if(s.v==="cat")openCategory(s.cat);
+    else if(s.v==="wb")openWorkbench();
+    else if(s.v==="cats")openCategories();
+    else if(s.v==="disc")openDiscovery();
+    else if(s.v==="dir")openDirectory();
+    else if(s.v==="blog")openBlog();
+    else if(s.v==="page"&&s.article)openArticle(s.article);
+    else if(s.v==="page")openPage(s.key);
+    else if(s.v==="settings")openSettings();
+    else if(s.v==="library")openLibrary(s.which||"recent");
+    else goHome();
+  }finally{NAVRESTORING=false;}
+  if(typeof syncNav==="function")syncNav();
+}
+function goBack(){
+  var s=NAVHIST.pop();
+  if(!s){goHome();if(typeof syncNav==="function")syncNav();return;}
+  openSnapshot(s);
+}
+document.addEventListener("click",function(e){
+  if(e.target&&typeof e.target.closest==="function"&&e.target.closest("[data-back]")){e.preventDefault();goBack();}
+});
+function openCategories(){
+  pushNav();exitFocus();closeSettings();closeLibrary();clearViews();
+  /* Batch 32: mark the state so the Categories pill — not Home — is
+     the highlighted tab while the deck is the destination. */
+  document.body.classList.add("catsv");
+  if(typeof renderMostUsed==="function")renderMostUsed();
+  if(typeof syncNav==="function")syncNav();
+  setTimeout(function(){var d=$("pileDeck");if(d)d.scrollIntoView({behavior:"smooth",block:"start"});},80);
+}
+var DISC_PICKS=["snowflake-cost","dbt-model","airflow-dag","soda-gen","kafka-partitions","api-pipeline"];
+var DISC_THEMES=[
+  ["Getting data in","APIs, files and change data capture from production databases.",["api","cdc","debezium","ingest","pipeline","copy into","webhook"]],
+  ["Streaming & events","Kafka and event pipelines: partitions, lag, schemas and throughput.",["kafka","stream","lag","partition","avro"]],
+  ["Transformation & modeling","dbt, SQL and Spark: models, schemas, tests and merges.",["dbt","pyspark","spark","merge","model","schema y"]],
+  ["Orchestration & workflow","Airflow DAGs, cron schedules and the calendars pipelines run on.",["airflow","dag","cron","schedul"]],
+  ["Warehouses & lakehouses","Snowflake and Iceberg: cost, sizing and table design.",["snowflake","iceberg","warehouse","cost"]],
+  ["Data quality & testing","SodaCL checks and generated DQ SQL — catch bad data before dashboards do.",["soda","quality","dq ","test"]],
+  ["Dimensional modeling","Star schemas, surrogate keys and slowly changing dimensions — warehouse history done right.",["scd","slowly changing","star schema","dimensional","surrogate"]],
+  ["DataOps & local stacks","CI for dbt, local Docker stacks and chunked backfills — the unglamorous work that keeps pipelines trustworthy.",["docker","compose","github actions","backfill"]],
+  ["Access & governance","Roles, grants, contracts and PII tagging — least-privilege access and catalog hygiene.",["grant","privilege","contract","masking","catalog"]],
+  ["Spark & batch compute","Executor sizing and batch plumbing — Spark jobs that fit the cluster they run on.",["spark","executor"]]
+];
+function openDiscovery(){
+  pushNav();exitFocus();closeSettings();closeLibrary();clearViews();
+  document.body.classList.add("discv");renderDiscovery();
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(typeof syncNav==="function")syncNav();
+}
+function renderDiscovery(){
+  var picks=$("discPicks");
+  if(picks){picks.innerHTML=DISC_PICKS.map(function(id){var x=toolById(id);return x?catCardHTML(x):"";}).join("");}
+  var used={},tw=$("discThemes");
+  if(tw){
+    tw.innerHTML=DISC_THEMES.map(function(th){
+      var scored=[];
+      TOOLS.forEach(function(x){
+        if(used[x.id])return;
+        if(["Data Engineering","SQL & Databases","Data & Formats"].indexOf(x.cat)<0)return;
+        var hay=(x.name+" "+x.desc+" "+x.id).toLowerCase(),score=0;
+        th[2].forEach(function(k){if(hay.indexOf(k)>=0)score++;});
+        if(score)scored.push([score,x]);
+      });
+      scored.sort(function(a,b){return b[0]-a[0];});
+      var top=scored.slice(0,4).map(function(s){used[s[1].id]=1;return s[1];});
+      if(top.length<3){
+        /* Batch 31: a theme never renders as a stub. Cross-theme dedup
+           starved the later themes (Spark showed 2 cards) even though
+           more matching tools exist — top the theme up to 3 with its
+           best remaining matches; a tool may appear in two themes
+           rather than a theme showing one or two cards. */
+        var inTop={};top.forEach(function(x){inTop[x.id]=1;});
+        var rest=[];
+        TOOLS.forEach(function(x){
+          if(inTop[x.id])return;
+          if(["Data Engineering","SQL & Databases","Data & Formats"].indexOf(x.cat)<0)return;
+          var hay=(x.name+" "+x.desc+" "+x.id).toLowerCase(),score=0;
+          th[2].forEach(function(k){if(hay.indexOf(k)>=0)score++;});
+          if(score)rest.push([score,x]);
+        });
+        rest.sort(function(a,b){return b[0]-a[0];});
+        rest.slice(0,3-top.length).forEach(function(s){top.push(s[1]);});
+      }
+      if(!top.length)return "";
+      return '<div class="disc-theme"><h3>'+esc(th[0])+'</h3><p>'+esc(th[1])+'</p><div class="feat-grid">'+top.map(catCardHTML).join("")+'</div></div>';
+    }).join("");
+  }
+  var g=$("discGuides");
+  if(g&&typeof ARTICLES!=="undefined"){
+    var arts=ARTICLES.filter(function(a){return !a.cat||a.cat==="Data Engineering";}).slice(0,6);
+    g.innerHTML='<div class="blog-grid">'+arts.map(function(a){
+      return '<button type="button" class="blog-card" data-article="'+a.slug+'"><span class="bc-tag">Guide</span><b>'+esc(a.title)+'</b><span class="bc-ex">'+esc(a.excerpt)+'</span><span class="bc-meta">'+a.mins+' min read</span></button>';
+    }).join("")+'</div>';
+  }
+  var dv=$("discView");if(dv)wireDeckLinks(dv);
+  var db=$("discDirBtn");
+  if(db&&!db.getAttribute("data-wired")){db.setAttribute("data-wired","1");db.addEventListener("click",function(){openDirectory();});}
+}
+function openLibrary(which){
+  pushNav();exitFocus();closeSettings();clearViews();
+  document.body.classList.add("library");
+  renderLibrary();
+  var h=$(which==="fav"?"libFavHead":"libRecentHead");
+  if(h)setTimeout(function(){h.scrollIntoView({behavior:"smooth",block:"start"});},60);
+  else window.scrollTo({top:0,behavior:"smooth"});
+}
+function closeLibrary(){document.body.classList.remove("library");}
+function clearViews(){document.body.classList.remove("wb","dirv","catv","blogv","pagev","catsv","discv");}
+function openWorkbench(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("wb");window.scrollTo({top:0,behavior:"smooth"});}
+function openSearch(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();if(ROUTEQ){SEARCHF.tags=ROUTEQ.tags||[];if(ROUTEQ.sort)SEARCHF.sort=ROUTEQ.sort;ROUTEQ=null;renderToolList();}document.body.classList.add("wb");window.scrollTo({top:0,behavior:"smooth"});setTimeout(function(){var s=$("topSearch");if(s){s.focus();try{s.setSelectionRange(s.value.length,s.value.length);}catch(e){}}},70);if(typeof syncNav==="function")syncNav();}
+function openDirectory(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("dirv");window.scrollTo({top:0,behavior:"smooth"});}
+var pageFrom="home";
+function openBlog(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("blogv");renderBlog();window.scrollTo({top:0,behavior:"smooth"});}
+function openPage(key){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("pagev");renderPage(key);window.scrollTo({top:0,behavior:"smooth"});}
+function openArticle(slug){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("pagev");renderArticle(slug);window.scrollTo({top:0,behavior:"smooth"});}
+var PAGES={
+privacy:{title:"Privacy",body:'<p>Stackpile is a static page of tools that run in your browser. There is no Stackpile server, no account system and no database behind it — and that architecture is the privacy policy.</p><h3>What we collect</h3><p>Nothing. The hub sets no cookies, runs no analytics and has no sign-up. Nothing you type, paste or open in a tool is transmitted anywhere, because the tools have nowhere to transmit it to.</p><h3>Your files and text</h3><p>Files and text are processed on your device, in this tab. Favourites, recents and the Most Used counts live in this tab&rsquo;s memory only and are gone when you close it. Downloads a tool produces are generated locally and saved by your browser like any other download.</p><h3>AI tools</h3><p>The AI tools run open models on your device. The first time one runs, it downloads its model file from Hugging Face&rsquo;s CDN — that is a download of the model only; your content is never sent. After the download, the tool works offline. Each AI tool states its model size before it runs.</p><h3>Medical coding tools</h3><p>The Medical Coding category bundles public CMS/CDC datasets (ICD-10-CM, ICD-10-PCS, HCPCS) into the page. Lookups happen locally against those files. Never enter patient-identifiable information into any tool here — the category is a coding reference, not a system of record, and it is not connected to any EHR or billing system.</p><h3>Links out</h3><p>The Directory keeps a small official-site link per tool for documentation and sign-up. Following one leaves the hub, and that site&rsquo;s own privacy policy applies.</p><h3>Changes and questions</h3><p>If this page ever changes, the change will be visible here with the build that shipped it. Questions about privacy go through the <button type="button" data-nav-page="contact" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Contact page</button>.</p>'},
+security:{title:"Security",body:'<p>Stackpile&rsquo;s security model follows from its architecture: a static page, no server, no accounts, no stored data. Most of the usual risks of an online tool — uploads sitting on someone else&rsquo;s disk, a breached user database — do not exist here because the data never leaves your device.</p><h3>How processing works</h3><ul><li>Every tool runs in your browser tab. File parsers and generators execute locally; there is no upload endpoint.</li><li>The heavy libraries ship inside the hub itself: pdf-lib, PDF.js and JSZip are bundled with the page. A few specialist libraries (QR/barcode rendering, OCR, KaTeX) load from the jsDelivr CDN, and AI models download from Hugging Face&rsquo;s CDN on first use — code and models come in, your data never goes out.</li><li>Session state (favourites, recents, settings, language) is kept in tab memory only. Closing the tab ends the session.</li></ul><h3>What never happens here</h3><ul><li>No passwords or accounts exist, so none can be stored or leaked.</li><li>No tool asks for credentials, API keys for your warehouse, or patient data — and you should never paste them into any browser tool, including this one.</li><li>Generated code (SQL, Python, Terraform, connector configs) is a starting point: read it before you run it, the same as code from anywhere else.</li></ul><h3>Medical coding tools</h3><p>The coding datasets are the public CMS/CDC releases, version-stamped on every result. The tools are reference aids, not coding or payment advice, and CPT is never bundled — it is AMA-copyrighted, so the CPT tool works by link-out or with your own licensed file, held in memory for the session only.</p><h3>Reporting a problem</h3><p>Found something that looks wrong — a tool mishandling a file, a wrong price, a dataset out of date? Email <a href="mailto:psainath123@gmail.com">psainath123@gmail.com</a> with the tool name and what happened. Please do not include real patient data, production secrets or anyone&rsquo;s credentials in the report.</p>'},
+contact:{title:"Contact",body:'<p>Stackpile is built and maintained by one person — Sainath, a data engineer — alongside the Data Engineer Hub blog. The fastest way to reach me is email.</p><h3>Email</h3><p><a href="mailto:psainath123@gmail.com">psainath123@gmail.com</a></p><p>Useful things to send: a tool that produced a wrong result (tool name, your input shape, what you expected), a price or dataset that has gone stale, a tool you wish existed, or an article you want written. Screenshots help; real patient data, production secrets and credentials never do — please keep those out of email too.</p><h3>Elsewhere</h3><ul><li>The blog: <a href="https://dataengineerhub.blog" target="_blank" rel="noopener">dataengineerhub.blog</a> — longer-form data engineering writing.</li><li>Sponsorship and advertising: the <button type="button" data-nav-page="sponsors" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Sponsors page</button> has the slots and the rules.</li><li>Supporting the hub: the <button type="button" data-nav-page="coffee" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Buy me a coffee page</button>.</li></ul><p>There is no support desk and no response-time promise — I read everything and reply when I can, usually within a few days.</p>'},
+coffee:{title:"Buy me a coffee",body:'<p>Every tool in the pile is free — no account, no watermark, no per-file limits, and no ads ranked above the tools. The hub costs time to build and maintain, and a little hosting. If it saved you time today, this is how you can say thanks.</p><h3>The Data Engineer Kit</h3><p>The working way to support Stackpile today is the <a href="https://sainath34.gumroad.com/l/dataengineer_kit" target="_blank" rel="noopener">Data Engineer Kit on Gumroad</a> — my data-engineering reference kit, priced at $20+ on a pay-what-you-want basis. Buying it funds the next batch of tools and articles, and you get a kit worth having in return. Think of the amount above $20 as the coffee.</p><h3>For companies</h3><p>If your team uses the hub and your company wants to support it — or reach the data engineers and medical coders who read here — the <button type="button" data-nav-page="sponsors" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Sponsors page</button> has labelled slots and the rules I hold them to.</p><p>Either way: thank you. The tools stay free regardless.</p>'},
+sponsors:{title:"Sponsors",body:'<p>Stackpile is read by data engineers, analysts and medical coders who come to get a job done. Sponsorship is a labelled slot on this page — a logo, a one-line description and a link. Nothing else is for sale: sponsors never influence tool rankings (Most Used is measured on your own device), never get user data (there is none to give), and are always labelled as sponsors.</p><div class="slot-grid"><div class="slot"><b>Slot 1 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div><div class="slot"><b>Slot 2 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div><div class="slot"><b>Slot 3 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div><div class="slot"><b>Slot 4 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div></div><h3>Rates and booking</h3><p>Rates are quoted per slot per month and depend on placement and term — email <a href="mailto:psainath123@gmail.com?subject=Stackpile%20sponsorship">psainath123@gmail.com</a> with &ldquo;Stackpile sponsorship&rdquo; in the subject and I will send the current rate card. Slots are sold first-come, and a slot is never sold to a product I would not list in the Directory.</p>'},
+audit:{title:"Full-Hub Audit",body:'<p class="art-meta">Audit run: 9 December 2026 · Node harness driving the hub&rsquo;s own code · This page is the report that pass produced</p><p>Every tool in the hub was exercised by an automated harness that loads the hub&rsquo;s real code and drives each tool the way a visitor would: the sample input is run, empty input and invalid input are fed in, and every option variant is tried. Nothing here is a claim made from reading code — a tool is only marked passed where a run actually behaved correctly. Where the harness environment could not run a tool at all (no network, no real browser APIs), the tool is listed below as <b>not verified</b>, with the reason, instead of being waved through.</p><h3>The headline numbers</h3><ul><li><b>911 tools</b> in the hub today, <b>0 duplicate ids</b>.</li><li><b>910 tools exercised</b> in this pass — the 911th was added during the fix pass that followed (see Fixed in this pass).</li><li><b>843 passed</b> clean.</li><li><b>67 flagged</b>: 31 blocked by the test environment, 17 stub-only and still needing a live-browser probe, 19 weak notes from real runs. Every one of the 67 is named below.</li></ul><h3>How this pass ran</h3><ul><li><b>669 text tools</b> — sample run, empty input, invalid input, and every option variant (each select value, each toggle).</li><li><b>50 widget tools</b> — initialised against their real panel markup.</li><li><b>159 file tools and 32 image tools</b> — opened and kind-checked: panel, file picker and accepted file kind verified. They were <b>not</b> run end-to-end on real files in this pass, and this page does not claim they were.</li><li>The <b>15 Medical Coding tools</b> ran against the real bundled FY2027 datasets (ICD-10-CM, ICD-10-PCS, HCPCS).</li></ul><h3>Results by category</h3><table class="audit-tbl"><thead><tr><th>Category</th><th>Exercised</th><th>Passed</th><th>Flagged</th></tr></thead><tbody><tr><td>AI Tools</td><td>22</td><td>12</td><td>10</td></tr><tr><td>Agent Skills</td><td>93</td><td>93</td><td>0</td></tr><tr><td>Business & Finance</td><td>50</td><td>50</td><td>0</td></tr><tr><td>Data & Formats</td><td>65</td><td>58</td><td>7</td></tr><tr><td>Data Engineering</td><td>60</td><td>60</td><td>0</td></tr><tr><td>Design</td><td>39</td><td>38</td><td>1</td></tr><tr><td>Developer</td><td>160</td><td>136</td><td>24</td></tr><tr><td>Files</td><td>20</td><td>7</td><td>13</td></tr><tr><td>Images</td><td>45</td><td>45</td><td>0</td></tr><tr><td>Media</td><td>46</td><td>43</td><td>3</td></tr><tr><td>Medical Coding</td><td>15</td><td>11</td><td>4</td></tr><tr><td>PDF</td><td>96</td><td>95</td><td>1</td></tr><tr><td>SQL & Databases</td><td>14</td><td>13</td><td>1</td></tr><tr><td>Security</td><td>21</td><td>21</td><td>0</td></tr><tr><td>Social & Marketing</td><td>19</td><td>19</td><td>0</td></tr><tr><td>Text</td><td>60</td><td>59</td><td>1</td></tr><tr><td>Utilities</td><td>85</td><td>83</td><td>2</td></tr><tr class="audit-tot"><td>Total</td><td>910</td><td>843</td><td>67</td></tr></tbody></table><p>For the Files and Images categories, &ldquo;passed&rdquo; means the kind-check above — panel opened, picker and file kind verified — not a run on a real file.</p><h3>Blocked by the test environment — not verified (31)</h3><p>These tools could not complete a run because the harness has no network access and cannot download engines or models. Each one surfaced its own honest error or loading state — none produced fake output — but an honest error is not a pass, so all 31 stay unverified until a live run.</p><p><b>On-device AI models (10)</b> — the run timed out waiting for the model download:</p><ul><li><b>AI Sentiment Analysis (DistilBERT)</b></li><li><b>AI Semantic Search (MiniLM)</b></li><li><b>AI Named-Entity Finder &amp; Redactor (NER)</b></li><li><b>Ask a Document — Extractive QA</b></li><li><b>AI Zero-Shot Text Classification (MobileBERT)</b></li><li><b>AI Translation (OPUS-MT, offline)</b></li><li><b>AI Summarisation (DistilBART)</b></li><li><b>AI Local Chat (Qwen2.5-0.5B, desktop-first)</b></li><li><b>AI Code Helper (Qwen2.5-Coder-0.5B, desktop-first)</b></li><li><b>Kokoro Neural Text to Speech (on-device)</b></li></ul><p><b>Formatter engines fetched from a CDN (11)</b> — the engine download was blocked; each tool showed its own &ldquo;engine could not be downloaded&rdquo; message:</p><ul><li><b>Python Formatter &amp; Linter (Ruff)</b></li><li><b>Go Formatter (gofmt)</b></li><li><b>Bash &amp; Shell Formatter (shfmt)</b></li><li><b>SQL Formatter — sql-formatter Library (16 Dialects)</b></li><li><b>PHP Formatter (Prettier)</b></li><li><b>Java Formatter (clang-format)</b></li><li><b>C# Formatter (clang-format)</b></li><li><b>C / C++ Formatter (clang-format)</b></li><li><b>Rust Formatter (rustfmt)</b></li><li><b>Kotlin Formatter (ktfmt)</b></li><li><b>Swift Formatter (swift-format)</b></li></ul><ul><li><b>LESS → CSS Compiler</b> (Developer) — the Less compiler loads from a CDN; the run timed out in the harness.</li><li><b>DNS Lookup (over HTTPS)</b> (Developer) — both public resolvers were unreachable from the harness; the tool reported exactly that.</li><li><b>JSON → PDF</b> (PDF) and <b>HTML to PDF</b> (Developer) — the PDF library loads from a CDN and did not load in the harness; both tools reported it instead of failing silently.</li><li><b>Gzip / Zlib — Compress &amp; Decompress</b> (Developer) — the Compression Streams API does not exist in the harness; the tool detected that and said so.</li><li><b>XSLT Transformer</b> (Data &amp; Formats) — the harness has no XSLT processor; the tool detected that and said so.</li></ul><p><b>Medical dataset lookups (4)</b> — timed out in the harness while loading the bundled multi-megabyte datasets. The other 11 Medical Coding tools passed on the same datasets:</p><ul><li><b>ICD-10-CM Lookup (FY2027)</b></li><li><b>Code Validator (ICD-10-CM)</b></li><li><b>ICD-10-PCS Builder (FY2027)</b></li><li><b>HCPCS Level II Lookup (Jan 2027)</b></li></ul><h3>Stub-only — needs a live-browser probe (17)</h3><p>These tools depend on real browser APIs that the harness replaces with stubs. The stub could not do the job, so the run says nothing about the tool itself — each is marked not verified in this pass.</p><ul><li><b>XML Validator</b>, <b>XML Minifier</b>, <b>XML Diff</b>, <b>XML → Code — 9 Languages</b>, <b>XPath Tester &amp; XML Text Extractor</b>, <b>OPML Viewer</b> (all Data &amp; Formats) — the DOMParser/XML family. The stub DOM has no real DOMParser, so parsing crashed inside the harness (<code>doc.getElementsByTagName is not a function</code>), before the tools&rsquo; own logic ran.</li><li><b>HTML → Pug / JSX Converter</b> (Developer) — crashed reading the stub parse tree (<code>childNodes</code> of undefined).</li><li><b>BBCode ⇄ HTML Converter</b> (Developer) — the HTML → BBCode direction crashed on the stub DOM the same way; the BBCode → HTML direction passed.</li><li><b>HTML Table → Data</b> (Developer) — the stub DOM reported no <code>&lt;table&gt;</code> in the sample HTML.</li><li><b>SVG Viewer &amp; Inspector</b> (Design) — the sample SVG &ldquo;did not parse&rdquo; against the stub DOM.</li><li><b>Frequency Sweep Generator</b>, <b>DTMF Tone Generator (Audio)</b> (Media) and <b>Noise Generator (White · Pink · Brown)</b> (Utilities) — <code>OfflineAudioContext</code> does not exist in the harness.</li><li><b>Text to Speech (Browser Voice)</b> (Media) — <code>SpeechSynthesis</code> does not exist in the harness.</li><li><b>Strip HTML Tags</b> (Text) — decodes entities through a textarea element; the stub textarea does not decode, so the sample run came back empty.</li><li><b>Meeting Planner (from a UTC time)</b> (Utilities) — reads the selected options of a multi-select (<code>select.selectedOptions</code>); the stub reported none selected, so the run stopped at &ldquo;Select at least one time zone.&rdquo;</li><li><b>Query String Parser</b> (Developer) — <code>URLSearchParams</code> does not exist in the harness stub; every shipping browser has it.</li></ul><h3>Weak notes from real runs (19)</h3><p><b>No accept filter on the file picker (14)</b> — the run observed that these tools&rsquo; pickers declare no <code>accept</code> filter, so any file type can be picked. For most of them that is the point of the tool — a hasher or hex viewer should not refuse a file — but it is recorded as observed. Like all file tools in this pass, they were kind-checked, not run end-to-end on real files:</p><ul><li><b>File Info &amp; SHA-256 Hash</b></li><li><b>ZIP Creator</b></li><li><b>File Type Detector (magic bytes)</b></li><li><b>File Compare (hash)</b></li><li><b>Duplicate File Finder</b></li><li><b>Hex Viewer</b></li><li><b>Encrypt File (AES-256-GCM)</b></li><li><b>Decrypt File</b></li><li><b>File Splitter (ZIP of Parts)</b></li><li><b>File Joiner</b></li><li><b>File → Base64 (Any File)</b></li><li><b>File Hash / Checksum</b></li><li><b>Folder Overview &amp; Size Analyzer</b></li><li><b>Batch Rename (Real Files → ZIP)</b></li></ul><p><b>No sample to run (5)</b> — these tools define no sample input, so the sample run had nothing to exercise; they generate or reference on open:</p><ul><li><b>MongoDB ObjectId Generator</b> (Developer)</li><li><b>UUID v7 Generator</b> (Developer)</li><li><b>MAC Address Generator &amp; Validator</b> (Developer)</li><li><b>Keyboard Shortcuts Reference</b> (Developer)</li><li><b>Mock JSON Generator</b> (Developer) — fixed in this pass to open already run, like the other pure generators (see below).</li></ul><h3>Fixed in this pass</h3><ul><li><b>Multi-file workbench queue</b> (Merge PDF and the other multi-file tools): the tiny icon-only ↑ / ↓ / ✕ queue buttons are now labelled &ldquo;↑ Earlier&rdquo;, &ldquo;↓ Later&rdquo; and &ldquo;✕ Remove&rdquo; at the full 44px touch height, with Remove in the shared red danger style.</li><li><b>Sub-44px touch targets raised</b> to a uniform 2.75rem (44px): studio toolbars, tabs and presets, the file-type filter buttons, studio layer-row buttons, and the PDF Studio page-card buttons and select chip at every width.</li><li><b>Base64 Decode</b> now tolerates line breaks and spaces in pasted input, and answers bad input with a plain-words error instead of a raw &ldquo;Invalid character&rdquo;; <b>URL Decode</b> does the same for bad percent-encoding.</li><li><b>Mock JSON Generator</b> now opens and auto-runs, like the other pure generators.</li><li><b>New tool: Data Transfer Time Calculator</b> (Data Engineering) — a data size, or rows × row size, against a link speed with an efficiency allowance, with the same job priced from 10 Mbps to 100 Gbps. It was added during this fix pass, after the harness run, so it is the one tool of the 911 not exercised above; its arithmetic was checked by hand instead (500 GB at 100 Mbps = 40,000 seconds of raw transfer).</li></ul><h3>What is still not verified</h3><ul><li>The <b>48 tools</b> in the two sections above (31 environment-blocked + 17 stub-only) need a live-browser run before anyone calls them passed.</li><li>File and image tools were kind-checked in this pass, not run end-to-end on real files.</li><li>Everything else — the 843 — passed the runs described at the top of this page.</li></ul>'}
+};
+function renderPage(key){
+  var p=PAGES[key];if(!p)return;
+  CURPAGE={v:"page",key:key};
+  pageFrom="home";
+  $("pageBody").innerHTML='<h3 style="font-size:1.5rem;margin:0 0 6px">'+esc(p.title)+'</h3>'+p.body;
+}
+function renderArticle(slug){
+  var a=null;ARTICLES.forEach(function(x){if(x.slug===slug)a=x;});
+  if(!a){openBlog();return;}
+  pageFrom="blog";
+  CURPAGE={v:"page",article:slug};
+  var t=toolById(a.tool);
+  $("pageBody").innerHTML='<p class="art-meta">Blog · '+esc(a.cat||"Data Engineering")+' · 9 Dec 2026 · '+a.mins+' min read</p><h3 style="font-size:1.5rem;margin:0 0 6px">'+esc(a.title)+'</h3><div class="art-body">'+a.body+(t?'<div class="art-cta"><button type="button" class="act" data-open-tool="'+t.id+'">Open the '+esc(t.name)+' →</button></div>':"")+'</div>';
+}
+function renderBlog(){
+  var wrap=$("blogList");if(!wrap)return;
+  wrap.innerHTML='<div class="blog-grid">'+ARTICLES.map(function(a,i){
+    return '<button type="button" class="blog-card'+(i===0?" feat":"")+'" data-article="'+a.slug+'"><span class="bc-tag">'+esc(a.cat||"Data Engineering")+'</span><b>'+esc(a.title)+'</b><span class="bc-ex">'+esc(a.excerpt)+'</span><span class="bc-meta">9 Dec 2026 · '+a.mins+' min read</span></button>';
+  }).join("")+'</div>';
+}
+document.addEventListener("click",function(e){
+  if(!e.target||typeof e.target.closest!=="function")return;
+  var a=e.target.closest("[data-article],[data-open-tool],[data-nav-page],[data-nav-view]");
+  if(!a)return;
+  if(a.hasAttribute("data-article"))openArticle(a.getAttribute("data-article"));
+  else if(a.hasAttribute("data-open-tool"))gotoTool(a.getAttribute("data-open-tool"));
+  else if(a.hasAttribute("data-nav-page")){var k=a.getAttribute("data-nav-page");if(k==="blog")openBlog();else openPage(k);syncNav();}
+  else if(a.hasAttribute("data-nav-view")){var w=a.getAttribute("data-nav-view");
+    if(w==="dir")openDirectory();
+    else if(w==="settings")openSettings();
+    else if(w==="fav"){navLib="fav";openLibrary("fav");}
+    else if(w==="recent"){navLib="recent";openLibrary("recent");}
+    syncNav();}
+});
+$("pageBack").addEventListener("click",function(){goBack();});
+function deArticle(toolId,title,intro,use,tip,mins){
+  var t=toolById(toolId);
+  return {slug:toolId,tool:toolId,title:title,excerpt:intro,mins:mins||3,body:
+   "<p>"+intro+"</p><h3>What it does</h3><p>"+esc(t?t.desc:"")+'</p><h3>When to use it</h3><p>'+use+'</p><h3>How to use it</h3><ul><li>Open the tool — the built-in sample runs immediately, so you can see the exact shape of the output before touching anything.</li><li>Replace the sample with your own table names, columns or numbers.</li><li>Copy the output, or download it as a file, and drop it straight into your project.</li></ul><h3>Good to know</h3><p>'+tip+"</p>"};
+}
+function finArticle(toolId,title,intro,use,tip,mins){
+  var t=toolById(toolId);
+  return {slug:toolId,tool:toolId,cat:"Business & Finance",title:title,excerpt:intro,mins:mins||3,body:
+   "<p>"+intro+"</p><h3>What it does</h3><p>"+esc(t?t.desc:"")+'</p><h3>When to use it</h3><p>'+use+'</p><h3>How to use it</h3><ul><li>Open the calculator — it runs once with sensible defaults, so the shape of the answer is visible before you change anything.</li><li>Replace the defaults with your own amount, rate and period.</li><li>Read the guide under the calculator: it explains every input in plain words, works a full example with real numbers, and shows what drives the result.</li></ul><h3>Good to know</h3><p>'+tip+"</p>"};
+}
+var ARTICLES=[
+{slug:"snowflake-cost",tool:"snowflake-cost",title:"Snowflake pricing, explained: editions, regions, warehouse sizes and the costs nobody lists",excerpt:"A credit is not a credit everywhere. What Standard, Enterprise, Business Critical and VPS actually cost per credit in each region, how Gen2 changed warehouse maths, and the serverless line items that surprise people on their first real bill.",mins:8,body:'<p>Every Snowflake estimate starts with one multiplication — credits times the price of a credit — and almost every wrong estimate gets one of the two factors wrong. The price of a credit is set by your <strong>edition</strong> and your <strong>region</strong>; the credits are set by your warehouse size, its generation, and how long it actually runs. This guide walks through both sides, using Snowflake’s own Service Consumption Table, effective December 7, 2026.</p><h3>The edition ladder</h3><p>In every US commercial region, on demand, one Platform Credit costs <strong>$2.00 on Standard, $3.00 on Enterprise, $4.00 on Business Critical and $6.00 on Virtual Private Snowflake (VPS)</strong>. The edition reprices <em>every</em> credit in the account — warehouse, serverless and cloud-services credits alike — so upgrading editions for one feature raises the price of everything. Enterprise adds multi-cluster warehouses, Time Travel up to 90 days, materialized views, search optimization and query acceleration. Business Critical adds customer-managed keys, private connectivity and failover. VPS isolates the deployment entirely and carries a separate annual fee on top.</p><h3>Region moves the price up to 62%</h3><p>The same Standard credit is $2.00 in US East and Mumbai, $2.60 across most of Europe, $2.70 in London, $2.85 in Tokyo, $3.10 in São Paulo and $3.25 in GCP’s Dammam region — the most expensive credit on the table. Storage moves too: $23 per TB per month in AWS US East, $20 on GCP US Central 1, and $40.50 in São Paulo. Region is usually chosen for latency or data residency, so treat it as fixed — but price it once, before the edition debate.</p><h3>Warehouse sizes — and the Gen2 catch</h3><p>Credits per hour double with each size: X-Small 1, Small 2, Medium 4, Large 8, up to 512 for a 6X-Large. The catch: <strong>Gen2 warehouses — the default for new warehouses — bill 1.35x the Gen1 credits on AWS and Google Cloud, and 1.25x on Azure</strong>, up to 4X-Large. A calculator using Gen1 rates understates a modern account by 25–35%. Billing is per second with a 60-second minimum each time a warehouse starts, and auto-suspend defaults to 600 seconds — idle time until suspend is billed time.</p><h3>Worked examples</h3><ul><li>A Medium warehouse on Enterprise, 8 hours a day for 22 days: Gen1 is 4 credits/hr × 176 hr × $3.00 = <strong>$2,112/month</strong>. The same warehouse as Gen2: 5.4 × 176 × $3.00 = <strong>$2,851/month</strong>.</li><li>An X-Small on Enterprise that never suspends: 1 × 730 hr × $3.00 = <strong>$2,190/month</strong> — more than the Medium that only works office hours. Runtime pattern beats size.</li><li>10 TB of storage in AWS US East: 10 × $23 = <strong>$230/month</strong>.</li></ul><h3>The costs that are not in the warehouse list</h3><ul><li><strong>Cloud services</strong> (compilation, metadata, logins) bill at 4.4 credits per hour of use — but only the part above 10% of that day’s warehouse credits. Most accounts never pay it; accounts with many tiny queries can.</li><li><strong>Serverless features</strong> bill credits with no warehouse attached: automatic clustering, materialized-view upkeep, search optimization and replication at 2x a compute-hour; query acceleration at 1x; serverless tasks at 0.9x (Flex 0.5x); Snowpipe at 0.0037 credits per GB loaded. Resource monitors cannot see this spend.</li><li><strong>Data transfer out</strong> is billed in dollars, not credits: free in the same region, $20/TB to another region on the same cloud and $90/TB to another cloud or the internet from AWS US East.</li><li><strong>AI features</strong> bill in a separate currency — AI Credits at $2.00 each (global) or $2.20 (regional routing) — and capacity discounts do not apply to them.</li></ul><h3>On-demand vs capacity</h3><p>On-demand has no minimum charge. Capacity contracts start around $25,000 a year and typically cut credit prices 20–30%, but the exact discount is negotiated and unpublished — which is why the calculator takes a discount percentage instead of pretending to know yours. Every figure here is an on-demand list price, before tax: treat it as an upper bound, and re-check the Consumption Table before budgeting, because Snowflake reissues it every few weeks.</p>'},
+deArticle("data-mask","Data Masker: share the log, not the PII","Every debugging session eventually needs a log line, a sample row or a screenshot — and every one of them eventually contains an email address, an account number or a name that should never have left the building. The Data Masker scrubs pasted text locally, so you can share the shape of the problem without sharing the person in it.","Reach for it before pasting logs into a ticket, rows into a chat, or samples into documentation — any moment you catch yourself about to share raw production text with a wider audience than it was meant for.","Masking happens entirely in the tab: the original text never leaves your device, which is the whole point. Hashing is consistent, so the same email masks to the same token — joins and counts in your sample still line up after masking."),
+deArticle("dbt-model","dbt Model Generator: a clean model file in seconds","Every dbt model starts the same way — a config block, a source CTE, an explicit column list — and typing it by hand for the fortieth table is how small inconsistencies creep into a project. The generator produces that standard shape from a table name and its columns, every time.","Use it when scaffolding a new model, especially in a project where models are expected to look identical: same config, same CTE layout, same column discipline. It is also the fastest way to show a new hire what your project’s models are supposed to look like.","Generate the file, then rename columns and add your business logic in the final SELECT. The generator deliberately stops at scaffolding — a model that arrives with placeholder transformations invites people to ship them."),
+deArticle("dbt-schema","dbt Schema YAML Generator: tested docs without the typing","A schema.yml entry with not_null and unique tests is five minutes of typing per model, which is exactly why so many models never get one. Paste a model name and its columns and get the YAML with the standard tests already attached.","Use it right after generating or writing a model, while the column list is in front of you. It turns the step everyone skips — documenting and testing the model — into a paste.","The generated tests are a floor, not a ceiling: add accepted_values for status columns and relationships tests for foreign keys once the basics are in. A model with only generated tests is still far ahead of a model with none."),
+deArticle("soda-gen","SodaCL Checks Generator: data-quality checks for any table","Row counts, missing values, duplicates, freshness — the first checks every table needs are always the same four, and writing them in SodaCL by hand is pure repetition. The generator emits the standard check set for a table in the DQ Store pattern.","Use it when onboarding a new table to your quality monitoring, or when a table that has been loaded blind for months finally gets its first checks after an incident.","Start with the generated set and run it against history before alerting on it: a freshness check that fires every weekend teaches the team to ignore freshness checks. Tune thresholds to how the table actually behaves, then wire it into the pipeline."),
+deArticle("airflow-dag","Airflow DAG Generator: a production-shaped DAG from one line","Most DAGs found in the wild are copies of copies — catchup left on, retries missing, schedules nobody can read. The generator starts from the production shape instead: catchup off, sensible retries, a real task, a readable schedule.","Use it when starting a new pipeline, or when rescuing a DAG that grew by accretion. Starting from a known-good skeleton is faster than auditing a copied one.","Check the timezone before you schedule anything: Airflow runs in UTC by default, and a DAG that looks like 6 AM in the code may run at 11:30 AM local. The Cron to Airflow Schedule article covers the two traps in detail."),
+deArticle("api-pipeline","API to Pipeline Generator: production Python ingestion, written for you","API ingestion is where data engineers lose their weekends: pagination styles differ per vendor, retries are an afterthought, and the watermark logic is where duplicates are born. The generator writes the production pattern — pagination, retries with backoff, and a watermark — as a complete Python script.","Use it when a new REST source lands on your desk and the choice is between another hand-rolled script and a pattern you have already reviewed. It is the fastest honest starting point for a source you will maintain for years.","Fill in the auth exactly once, in the marked place, and keep the token in an environment variable — the generated script reads it from there. Never commit a filled-in copy with a real key in it."),
+deArticle("pyspark-template","PySpark Job Template: a batch job skeleton that starts right","A PySpark job has a predictable skeleton — SparkSession, read, dedupe on a key, partition, write — and getting the skeleton right is most of the reliability battle. The template generates it from a source and target so the interesting part, the transformation, is the only part you write.","Use it for new batch jobs and for standardising old ones. The dedupe-on-key step is the piece most often missing from hand-written jobs, and it is the piece that saves you when a job reruns.","Decide the partition column before you write any transformation code — it shapes the read pattern of everyone downstream. The Parquet and Partition Designer article goes deeper on choosing it."),
+deArticle("kafka-config","Kafka / Debezium CDC Config: a Postgres connector that just works","A Debezium connector JSON has a dozen fields that all have to be right at once — snapshot mode, the WAL decoding plugin, the table include list — and a wrong one fails quietly or loudly at 2 AM. The generator fills the standard Postgres CDC shape in for you.","Use it when standing up change data capture on a new Postgres source, or when documenting the connectors you already run so the next engineer is not reading raw JSON to understand them.","Snapshot mode is the decision to make deliberately: initial snapshots are safe and slow, and on a large table they are a real load event. Schedule first snapshots like migrations, not like config changes."),
+deArticle("iceberg-table","Iceberg Table DDL: partitioned CREATE TABLE for the lakehouse","An Iceberg table’s partition spec is a decision you make once and query against for years. The generator produces a CREATE TABLE with a sensible partitioning scheme from your column list, for Spark or Snowflake.","Use it when creating lakehouse tables where the query pattern is already known — event data by day, facts by month — and you want the partition design in the DDL from the start, not retrofitted.","Iceberg lets you evolve the partition spec later without rewriting the table, which is its great advantage over directory partitioning — but evolving is still a migration. Start with the column your queries actually filter on."),
+deArticle("snowflake-merge","Snowflake MERGE Generator: idempotent upserts, no duplicate loads","The duplicate-load incident is a rite of passage: a job reruns, the append lands twice, and every dashboard doubles. A MERGE keyed on the business key makes the same load safe to run any number of times. The generator writes that MERGE from your staging and target tables.","Use it anywhere a staging table lands repeatedly into a target — which is to say, nearly every ELT pipeline. Idempotency is not a nice-to-have; it is what makes retries safe.","Match the WHEN NOT MATCHED and WHEN MATCHED clauses to your real update semantics: some tables should never update a landed row, only insert new keys. The generator gives you the standard shape; the policy choice is yours."),
+deArticle("terraform-gen","Terraform for Snowflake: database, warehouse and role as code","Clicking a warehouse into existence takes a minute and documents nothing. The generator emits Terraform for the standard platform trio — database, warehouse, role — so the account’s shape lives in version control like everything else.","Use it when a new environment, project or team needs its Snowflake footprint, and whenever you catch yourself about to create platform objects by hand in the console.","Keep state discipline from the first apply: one workspace per environment, and never let two pipelines apply the same state. The generator’s resource names are deliberately boring — boring names are a feature in infrastructure."),
+deArticle("schema-diff","Schema Diff: see exactly what changed between two schemas","Two schema dumps and a deploy review — the diff between them is where breaking changes hide. Paste both schemas, one column per line, and get the added, removed and type-changed columns listed plainly.","Use it in deploy reviews, vendor upgrades and migration planning: anywhere someone says the schema barely changed and you would like that in writing.","A type change is not automatically breaking — widening a VARCHAR is safe, narrowing one is not, and an INT to DECIMAL change breaks some drivers and not others. The diff tells you where to look; the judgement is still the reviewer’s."),
+deArticle("warehouse-compare","Snowflake vs BigQuery vs Databricks: pricing the same workload","Every platform comparison goes wrong the same way: each vendor priced on its own favourite workload shape. This tool prices the same workload on all three, with the assumptions printed next to the numbers, using rates gathered in the December 2026 research.","Use it at the start of a platform evaluation, to find out whether the cost difference is even big enough to argue about — often the honest answer is that team skills and existing contracts matter more.","Treat the output as list-price arithmetic, not a quote: negotiated discounts routinely move real prices 20–30%, and they move them differently per vendor. The assumptions are printed precisely so you can challenge them."),
+deArticle("freshness-sla","Data Freshness SLA Calculator: is this table stale, and does it breach?","A stakeholder asks whether the dashboard data is fresh, and the honest answer needs two numbers: when the table last landed, and the SLA it is measured against. Paste both and get the verdict — current age, and breach or not.","Use it in incident triage and SLA reviews, and when setting SLAs in the first place: run it against a month of landing times before promising a number to the business.","An SLA a table breaches every Monday is not a data problem, it is a contract problem — either the pipeline gets faster or the SLA gets honest. The calculator’s job is to make that conversation numerical."),
+deArticle("avro-schema","Avro Schema Generator: infer a record schema from a JSON sample","Writing an Avro schema by hand for a nested JSON payload is slow and error-prone in exactly the fields you test least. Paste a JSON sample and get the record schema inferred from it, ready for the schema registry.","Use it when onboarding a Kafka producer or documenting an event contract — anywhere a JSON example exists and an Avro schema is owed.","Inference reads the sample you give it, so give it your most complete example: an optional field that never appears in the sample will not appear in the schema. Merge two or three real payloads before inferring if the event has variants."),
+deArticle("dbt-lineage","dbt Lineage Generator: a graph and build order from a list","You cannot fix a pipeline you cannot see. Paste model-and-upstream lines and get a readable lineage graph plus the order dbt would build in — the fastest way to answer what breaks if this model changes.","Use it when inheriting a project, planning a refactor, or writing the impact section of a change request. It works from a plain list, so it works even before you have the project running locally.","The build order doubles as a debugging tool: when a downstream model looks wrong, walk its ancestors in build order and check the first one whose output changed."),
+deArticle("data-contract","Data Contract Generator: owner, SLA, schema and quality rules in YAML","A data contract is an agreement written down: who owns this table, how fresh it promises to be, what its schema is, and which quality rules guard it. The generator produces that YAML from a table definition so the agreement has a file, not just a meeting.","Use it when a table graduates from internal plumbing to something other teams depend on — that is the moment its promises should become explicit and reviewable.","A contract nobody checks is documentation. Pair the generated quality rules with the SodaCL or Data Quality SQL generators so the promises in the YAML are the same checks that actually run."),
+deArticle("kafka-partitions","Kafka Partition Calculator: sizing partitions with real numbers","Partition count is Kafka’s one-way door: easy to raise later at some cost, painful to get wrong in either direction today. The calculator estimates partitions from your throughput and per-partition limits, so the sizing conversation happens with numbers on the table.","Use it when creating a topic that will carry real load, or when a consumer group falls behind and the question is whether partitions — or the consumers — are the bottleneck.","Partitions cap consumer parallelism: more partitions than consumers buys ordering headaches, not speed. Size for the throughput you can defend in a design review, not the peak you imagine at 3 AM."),
+deArticle("snowflake-sizer","Snowflake Warehouse Sizer: a defensible starting size","Warehouse sizing advice usually arrives as folklore. The sizer gives a rough recommendation from data volume and concurrency — explicitly a starting point for a load test, not a promise — so the first experiment begins from a reasoned guess.","Use it when a new workload lands and someone has to pick a size before the first run, or when a warehouse has been Large since 2023 for reasons nobody remembers.","Right-size with evidence afterwards: two weeks of query history beats any sizing tool. If the sizer and the incumbent disagree, run the load test — the Cost Calculator article shows what each size costs while you experiment."),
+deArticle("parquet-designer","Parquet & Partition Designer: fewer small files, faster scans","The small-files problem taxes every query a lakehouse table ever serves. The designer recommends partition columns and file-size targets from your table size and query pattern, so scans prune early and files land at a size engines like.","Use it when designing a new table layout, or when an existing table’s queries scan everything because the layout never matched the questions.","Partition on the filter column, not the calendar out of habit: a table queried by customer and month wants a different layout from one queried by day alone. File-size targets matter as much as the column choice — both are in the recommendation."),
+deArticle("ge-generator","Great Expectations Snippets: expectations for a table in one paste","Great Expectations earns its keep when the first suite exists; writing it is the slow part. The generator emits the standard expectation set — row counts, nulls, uniqueness, value ranges — for a table, ready to run.","Use it when adopting GE on an existing warehouse, one table at a time, starting with the tables whose failures hurt most.","Expectations encode what you believe about the data today. Generate them, run them against a month of history, and expect surprises — that first failing run is the tool working, not failing."),
+deArticle("incremental-gen","dbt Incremental Model Generator: unique_key and watermark done right","Full refreshes are how a model quietly becomes the most expensive line in the warehouse bill. The generator writes a proper incremental model — unique_key set, watermark filter in place — so only new and changed rows are processed.","Use it the moment a model’s table is big enough that a full refresh makes you wince, and before the first time it times out in production.","The watermark column is the contract: it must be a timestamp that changes when the row changes. If your source updates rows without touching any timestamp, incremental will silently miss them — know your source before you switch."),
+deArticle("pii-classifier","PII Column Classifier: first-pass sensitivity tags from column names","You cannot mask what you have not found. The classifier reads column names — no data needed — and tags likely PII sensitivity, giving catalog and masking work a first pass in minutes instead of a spreadsheet week.","Use it when scoping a masking project, auditing a new source system, or building the first version of a data catalog’s sensitivity column.","Names lie in both directions: a column called notes can hold anything, and customer_ref may be an opaque ID. Treat the output as triage — the classifier ranks where a human should look first, it does not certify a column safe."),
+deArticle("avro-jsonschema","Avro to JSON Schema Converter: where the two schema worlds meet","Kafka speaks Avro; APIs speak JSON Schema; the same event often has to exist in both. The converter maps an Avro record to JSON Schema and notes the reverse mapping, so the translation is explicit instead of hand-waved.","Use it when an event contract has to be published to an API team, or when validating that two systems’ views of the same payload actually agree.","Not every Avro construct survives the trip: logical types and unions with defaults need a decision, and the converter flags them rather than silently dropping them. Those flags are the valuable part — read them."),
+deArticle("cost-per-query","Cost-per-Query Calculator: what one dashboard refresh really costs","Warehouse credits in, cost per query out: the number that turns the dashboard is slow complaint and the warehouse is expensive complaint into the same conversation. Multiply by refreshes per day and you have the line item nobody was tracking.","Use it when a BI tool’s auto-refresh is under suspicion, when a dbt model runs every fifteen minutes, or when finance asks what a dashboard costs and deserves a real answer.","A refresh every 15 minutes is 96 runs a day — per-query cost is small until it is multiplied by a schedule. Often the cheapest optimisation is refreshing at the speed the business actually reads."),
+deArticle("dbt-tests","dbt Tests Generator: sensible starter tests from a column list","The dbt Schema YAML generator covers docs and basic tests; this one goes further on tests alone — unique and not_null on the primary key, not_null on foreign keys, accepted_values placeholders where a status column begs for them. Paste a column list, get a schema.yml with judgement applied.","Use it when a model matters enough to guard properly — marts, finance tables, anything with a stakeholder who will notice wrong numbers before you do.","The accepted_values placeholders are deliberate: the generator cannot know your status domain, and a test with the wrong domain is worse than a placeholder that makes you write the right one."),
+deArticle("copy-into","Snowflake COPY INTO Generator: loads that prove what landed","A COPY INTO that loads without error and loads the wrong thing is worse than one that fails. The generator writes the statement with the right FILE_FORMAT for CSV, JSON or Parquet, an explicit ON_ERROR policy, and the VALIDATE and COPY_HISTORY queries that prove what actually loaded.","Use it when setting up a recurring file load, and when inheriting one — run the history queries on any load you did not write before trusting its table.","ON_ERROR is a policy decision, not a default: SKIP_FILE hides bad files, ABORT_STATEMENT hides nothing and breaks loudly. Pick per load, in writing, and check COPY_HISTORY after the first real run either way."),
+deArticle("mermaid-erd","Mermaid ERD Generator: diagrams from table definitions","An ER diagram that lives in a wiki rots; one generated from table definitions can be regenerated whenever the schema changes. Paste table definitions and get a Mermaid erDiagram — relationships inferred from _id columns — ready for GitHub, Notion or dbt docs.","Use it when documenting a mart, onboarding a teammate, or preparing a design review where a picture settles arguments that paragraphs start.","Inference reads names, so it will occasionally draw a relationship that does not exist and miss one that does. Treat the output as a draft diagram: two minutes of editing beats two hours of drawing."),
+deArticle("dq-sql-gen","Data Quality SQL Generator: a runnable check suite as one query","Not every warehouse has a DQ framework, but every warehouse can run SQL. The generator builds a check suite — not-null, uniqueness, non-negative amounts, freshness — as a single UNION ALL query that returns failure counts, so the whole suite runs anywhere SQL runs.","Use it when you need checks today on a platform without Soda or Great Expectations, or as the portable reference implementation your framework checks are compared against.","A failure count of zero is the only passing grade — wire the query into your scheduler and alert on any non-zero row. A check suite that runs only when someone remembers it is a report, not a guard."),
+deArticle("kafka-lag","Kafka Consumer Lag Calculator: are your consumers keeping up?","Lag is the number that decides whether a streaming pipeline is healthy, and it is usually computed by eyeballing three offsets. Paste partition, current and end offsets and get per-partition and total lag, with the partitions breaching your threshold flagged.","Use it during consumer incidents — lag concentrated in one partition tells a different story from lag spread evenly — and when deciding whether a consumer group needs more parallelism or a faster handler.","Total lag hides the problem partition: one stuck partition can hold a tenth of your data hostage while the total looks fine. The per-partition view is the point of the tool."),
+deArticle("partition-advisor","Table Partitioning Advisor: the review questions, answered","Before a warehouse table design is approved, a good reviewer asks the same questions: how big, how queried, how often filtered on what. The advisor asks them in order and turns the answers into partitioning and clustering advice.","Use it in design reviews and when a table that was small when designed has quietly become the biggest thing you own.","Partitioning and clustering are not free — they cost maintenance compute and can hurt small tables. The advisor’s most valuable output is sometimes do nothing, said with reasons."),
+deArticle("cron-airflow","Cron to Airflow Schedule: presets and the two traps","A cron expression goes in; an Airflow schedule comes out — the preset if one exists, the expression if not. Simple, except for the two traps that bite everyone once: Airflow runs in UTC by default, and catchup can flood a fresh DAG with historical runs.","Use it when porting schedules from cron, crontab or a legacy scheduler into Airflow, and when reviewing a DAG whose run times surprise its owner.","If the business means 6 AM local, say so in the DAG with an explicit timezone rather than doing UTC arithmetic in your head twice a year at daylight-saving changes."),
+deArticle("scd2-merge","SCD Type 2 MERGE Generator: dimension history without the hand-written merge","A slowly changing dimension load is the same shape every time — hash the tracked columns, expire what changed, insert the new version — and hand-writing it per dimension is how subtle bugs (a missed coalesce, a forgotten expire step) get into production. The generator emits both steps from the target, key, tracked columns and source.","Use it when a dimension starts needing history: customer tier, product category, account status — any attribute whose past values a report might ask about.","Run the expire and insert steps in one transaction, and hash with coalesce on every tracked column: NULL versus empty string is the classic false-change that doubles a dimension overnight."),
+deArticle("star-schema","Star Schema Generator: dimensions and a fact, wired correctly","The star schema is simple to describe and tedious to type: every dimension gets a surrogate key, the fact references all of them, and the grain gets stated before anyone loads a row. The generator produces the DDL from the fact's measures and each dimension's attributes.","Use it at the start of a new mart, and when converting an operational schema into something a BI tool can survive.","Conformed dimensions — one shared dim_customer — beat per-mart copies every time. The generator's comment says it because it is the decision that decides whether two marts ever agree."),
+deArticle("json-ddl","JSON → SQL DDL Generator: from API payload to warehouse table","Every API ingestion starts with the same chore: look at one payload, guess the types, write the CREATE TABLE, discover the guess was wrong. The generator infers a first DDL from a single JSON object — dates and timestamps recognised, nested objects flagged as variant, arrays typed from their first element.","Use it when landing a new API or file feed, as the first draft of the raw table — before the modelling argument starts.","Types from one sample row are a draft, not a contract: check money fields (decimal beats double), ids near bigint limits, and nulls, whose real type the sample cannot tell you."),
+deArticle("snowflake-rbac","Snowflake RBAC Grants Generator: least privilege, generated","Snowflake access bugs are usually grant bugs: a role with everything because nobody wrote the boring least-privilege version. The generator emits the full set for a role — database and schema usage, table privileges on current and future tables, warehouse usage — from four inputs.","Use it when onboarding a new role or schema, and when an audit asks who can read what and the honest answer is a shrug.","Future grants are the line everyone forgets: without them, next month's new table is invisible to the role that needs it — or someone 'fixes' it with a broad grant that never gets cleaned up."),
+deArticle("kafka-topic","Kafka Topic Config Generator: the topic decisions, made up front","Partitions, retention and replication are cheap to choose at creation and painful to change later — partitions effectively never shrink, and retention surprises become data-loss tickets. The generator produces the kafka-topics command plus the safe producer and consumer defaults alongside it.","Use it when creating any new topic, and when reviewing a topic whose settings nobody remembers choosing.","acks=all without min.insync.replicas=2 is a promise the cluster cannot keep; the generator prints them together so the pair is decided together."),
+deArticle("spark-sizing","Spark Executor Sizing Calculator: the 5-core recipe, computed","Spark sizing advice is folklore until it is arithmetic: leave one core and a gigabyte per node for the OS, give each executor 5 cores, divide what remains. The calculator does that arithmetic for your nodes, cores and RAM and prints the spark-submit conf lines.","Use it when a job is slow and the cluster is blamed, and before any 'just add executors' change — the numbers usually say the shape, not the count, is wrong.","More cores per executor mostly buys garbage-collection pain: storage throughput peaks around five concurrent tasks. Treat the output as a ceiling on shared clusters, with dynamic allocation on."),
+deArticle("backfill-planner","Backfill Planner: history loads as idempotent chunks","A backfill run as one giant job fails at hour nine and restarts from zero; run as date chunks, it fails in one chunk and resumes. The planner turns a start date, end date and chunk size into the chunk list plus the delete-then-insert pattern that makes each chunk safe to rerun.","Use it for historical loads, late-data repairs, and reprocessing after a logic fix — anywhere 'just rerun the whole thing' is the current plan.","Idempotency is the whole game: a chunk that deletes its own date range before inserting can be rerun any number of times, by anyone, without a cleanup ticket."),
+deArticle("dbt-ci","dbt CI Pipeline Generator: slim CI for pull requests","Full dbt builds in CI are slow and expensive, so teams skip them — and merge broken models. Slim CI builds only what a PR changed, plus its children, against a deferred production manifest. The generator produces the GitHub Actions workflow with state selection wired in.","Use it when PR builds take long enough that people merge around them, and when a broken model reaches production that a two-minute build would have caught.","State selection is only as honest as the manifest it compares against: refresh the production manifest artifact on every merge to main, or slim CI quietly compares against a stale past."),
+deArticle("docker-stack","Docker Compose Data Stack Generator: a local stack in one file","Trying a tool should not start with an afternoon of YAML. Pick the services — Kafka, Postgres, MinIO, Airflow, Spark, Jupyter — and the generator writes a docker-compose.yml with sane ports, volumes and healthchecks that actually comes up.","Use it for learning, demos, pipeline development against local stand-ins, and reproducing a bug without touching shared infrastructure.","A local stack is a sketch, not a staging environment: versions, resource limits and auth are deliberately simple. Note what you changed to make a demo work before you trust it as evidence."),
+deArticle("iceberg-maint","Iceberg Maintenance Generator: the weekly routine, as CALL statements","Iceberg tables do not maintain themselves: small files accumulate, snapshots pile up, manifests bloat, and the table gets slower every week while looking identical. The generator emits the four-statement routine — rewrite data files, expire snapshots, rewrite manifests, remove orphans — for a table.","Use it as the weekly job for every production Iceberg table, and when a table's query times have crept up without any schema change to blame.","Run orphan-file cleanup last and only past the snapshot-expiry window: deleting files a retained snapshot still references is how a maintenance job becomes an incident."),
+deArticle("fact-designer","Fact Table Designer: grain first, measures classified","Most fact-table mistakes are made before any SQL: an undeclared grain, and measures nobody classified. A balance summed over time, a percentage stored instead of its components — both pass review and corrupt dashboards for quarters. The designer takes the grain statement and each measure's additivity and returns the DDL with the classification written into it.","Use it in design review for any new fact, and when auditing an old one whose numbers never quite reconcile.","Non-additive measures are the trap: store the numerator and denominator, compute the ratio at query time. The percentage you store today is wrong for every grouping except the one you stored it at."),
+deArticle("surrogate-key","Surrogate Key SQL Generator: hash keys that agree everywhere","Facts and dimensions agree on keys, or nothing joins. Deterministic hash keys — the same business key always hashing to the same surrogate — remove the lookup table from the load and make late-arriving dimensions a solvable problem. The generator writes the expression for Snowflake, BigQuery, Spark SQL and Postgres, plus the unknown-member row.","Use it when adopting hash keys in a dimensional model, and when two pipelines keep minting different keys for the same customer.","Coalesce and cast before you hash: NULL versus empty string, 42 versus '42' — unhandled, each pair becomes two dimension members for one business entity."),
+deArticle("spark-partition","Spark Partition & Shuffle Planner: partitions are the work","Spark jobs fail at the extremes: thousands of tiny partitions drowning in task overhead, or a handful of giant ones with one straggler holding the stage. The planner turns data size, row size and a target partition size into a count, the rows per partition, and the repartition / coalesce calls that get you there.","Use it alongside the executor sizing calculator when a job is slow: sizing sets the workers, this sets the work — and the mismatch between them is usually the problem.","spark.sql.shuffle.partitions is a separate knob from file partitions, and the default 200 fits almost nobody: set it from the data, not from habit."),
+deArticle("precommit-data","Pre-commit Config Generator: the same checks, locally and in CI","Checks that only run in CI are feedback at the slowest possible speed; checks that only run locally are optional. Pre-commit hooks run both — the generator assembles the config for a data project: SQLFluff for SQL, dbt-checkpoint for model descriptions and tests, and the standard hygiene hooks.","Use it when starting a data repo, and when a team's CI keeps failing on things a ten-second local hook would have caught.","Pin the hook revisions: an unpinned lint upgrade breaking every laptop on a Monday is how pre-commit gets uninstalled. Upgrade deliberately, in one PR."),
+finArticle("emi","Loan EMI, explained: why tenure quietly decides what a loan costs","An EMI is engineered to look small. The number that actually describes a loan is the total interest, and it is decided less by the rate than by the tenure you pick — the same ₹10 lakh at 9% costs ₹1.45 lakh of interest over 3 years and ₹3.51 lakh over 7.","Use it before signing any loan — home, car or personal — and whenever a lender offers to 'reduce your EMI', which almost always means lengthening the tenure and raising the total interest.","Compare offers on total interest plus fees, never on EMI alone. And model one prepayment a year before you sign: on long loans it is worth more than a small rate negotiation."),
+finArticle("mortgage-calc","Mortgage maths: when the interest costs more than the house loan","On a ₹40 lakh loan at 8.5% over 20 years, the interest is about ₹43.3 lakh — more than the amount borrowed. That is not a bank trick; it is what two decades of compounding against you looks like, and it is why down payment and tenure deserve more attention than the EMI.","Use it when comparing home-loan tenures or deciding how much down payment to stretch for. Run 15, 20 and 25 years side by side before you choose.","The monthly payment here is principal and interest only. Stamp duty, registration, interiors and maintenance are real costs of buying — budget them separately, not hopefully."),
+finArticle("sip-calc","SIP maths: time does the heavy lifting, not the amount","₹10,000 a month at 12% for 10 years builds about ₹23.2 lakh from ₹12 lakh invested. Stretch it to 15 years and the same SIP reaches about ₹50 lakh — the extra five years add more than the first ten produced. Compounding is back-loaded, and the SIP calculator makes that visible.","Use it when setting or reviewing a mutual-fund SIP, and when someone asks whether starting small is 'worth it' — the honest answer is that starting early beats starting big.","The return is an illustration, not a promise: equity returns arrive unevenly, and the projection is pre-tax. A step-up SIP (raising the amount yearly) beats a flat one at the same starting amount."),
+finArticle("compound-interest","Compound interest: the exponent is the whole story","₹1 lakh at 8% becomes ₹2,15,893 in 10 years — the interest out-earns the principal. Nothing about that required cleverness, only time: at a steady rate, each year multiplies rather than adds, and the Rule of 72 (72 ÷ rate) tells you the doubling time at a glance.","Use it to translate any 'X% per year' claim — a chit, a deposit, a pitch — into the final number a reader can actually judge.","Steady rates are a planning fiction; real returns wobble. Use the output to compare options on equal footing, and compare against inflation before calling anything 'growth'."),
+finArticle("fd-calc","Fixed deposits: the effective yield is the honest rate","Two banks can both advertise 7% and pay different amounts, because compounding frequency changes the effective annual yield: quarterly compounding turns 7.00% nominal into 7.19% effective. The FD calculator shows both, which is the only fair way to compare offers.","Use it when comparing FD offers across banks, or deciding a term — and check the senior-citizen rate if it applies, typically +0.50%.","Interest is taxed at your slab and TDS applies past the yearly threshold; the maturity figure is pre-tax. Premature withdrawal usually costs about 1% of rate — ladder maturities if you may need the money."),
+finArticle("ppf-calc","PPF: the boring account that quietly builds ₹40 lakh","Deposit the ₹1.5 lakh cap every year at 7.1% and 15 years later the account holds about ₹40.7 lakh — ₹22.5 lakh of deposits and ₹18.2 lakh of tax-free interest. PPF's real edge is EEE tax treatment plus a detail most people miss: deposit before 5 April, because interest counts the month's minimum balance after the 5th.","Use it when planning the debt side of a long-term portfolio, or deciding how much of the 80C limit PPF should absorb.","The rate is set by the government every quarter and has been 7.1% since April 2020 — a 15-year projection holds it steady, so treat the maturity as a plan, not a guarantee."),
+finArticle("gst-calc","GST arithmetic: the ₹1,800 that is actually ₹1,525","If ₹10,000 includes 18% GST, the tax inside it is ₹1,525.42 — not ₹1,800. Removing GST is division (amount ÷ 1.18), never subtraction, and getting it backwards overstates the tax on every inclusive invoice you touch. The calculator answers both readings of any amount, with the CGST/SGST split.","Use it when raising invoices, checking a vendor's bill, or reconciling the input tax credit a buyer will claim on your invoice.","Intra-state sales split the tax as CGST + SGST; inter-state sales charge IGST. The total is identical — the ledgers and the filing are not."),
+finArticle("margin-calc","Margin vs markup: the 5-point argument in every pricing meeting","Cost ₹800, price ₹1,000: the profit is ₹200, the margin is 20%, and the markup is 25% — one profit wearing two percentages. Teams that mix them up misprice products and then argue about a gap that does not exist. The calculator converts between all three views so everyone argues about the same number.","Use it when setting prices, checking a discount's real cost, or translating between a sales team's markup language and finance's margin language.","Discounts come out of margin at full force: a 20% discount on a 20%-margin product leaves exactly zero profit. Check before the sale season, not after."),
+finArticle("breakeven","Break-even: the unit count every product decision needs","Fixed costs of ₹5 lakh, a ₹500 price and ₹300 variable cost break even at exactly 2,500 units — ₹12.5 lakh of revenue before the first rupee of profit. The break-even calculator turns 'we need to sell more' into a number you can plan against, and shows how price and variable cost move it.","Use it when pricing a product, approving a fixed hire, or testing whether a discount still leaves the product above water.","Run it per product, not per company: a blended break-even hides the product that never covers its share of the fixed costs."),
+finArticle("roi-calc","ROI without a time period is just a number","35% sounds strong — until you ask over how long. Over 2 years it annualises to 16.19%; over 10 years, to 3.05%, which loses to inflation. The ROI calculator always shows both the headline and the annualised figure, because only the second one can be compared against anything.","Use it when evaluating a past investment honestly, or comparing two opportunities with different holding periods.","Include everything in 'invested' — fees, follow-on costs, your own additional deposits — or the ROI flatters the decision that produced it."),
+finArticle("cagr","CAGR: a smoothed fiction, useful exactly once","CAGR answers one question well: at what steady yearly rate would this start have become this end? ₹1 lakh to ₹2.5 lakh in 5 years is 20.11% — a fair way to compare a 3-year run against a 5-year one. What it hides is the path: five flat years and one spectacular one produce the same CAGR as steady growth.","Use it to compare growth across different period lengths — revenue, portfolio, traffic — and always alongside the absolute numbers.","Check the endpoints before believing a quoted CAGR: a depressed start or a one-off spike at the end manufactures growth. Shift the window by a year and see whether the story survives."),
+finArticle("percentage","Percentages: every error is a wrong-base error","250 is 25% of 1,000, but the change from 250 to 1,000 is +300% — measured against the starting value, as all changes are. Nearly every percentage mistake in reports, invoices and dashboards is a denominator mistake, and the three-formula calculator exists to make the right base the easy choice.","Use it for quick percentage questions, and as a checker when a spreadsheet's percentage column smells wrong.","Percentage points are not percent: 10% → 12% is +2 points and +20 percent. Reports that blur the two mislead everyone who reads them.")
+];
+function openWorkbenchCat(cat){openCategory(cat);}
+$("favBtn").addEventListener("click",function(){
+  if(!activeTool)return;
+  var i=favorites.indexOf(activeTool.id);
+  if(i>=0)favorites.splice(i,1);else favorites.push(activeTool.id);
+  syncFavBtn();renderFavs();
+});
+var CATPURPOSE={"Data & Formats":"Convert, clean, profile and inspect JSON, CSV, YAML and friends.","Data Engineering":"Generators and calculators for dbt, Airflow, SodaCL, PySpark, Kafka, Snowflake and the rest of the modern stack — pipelines only, nothing generic.","SQL & Databases":"Format, validate, convert and build SQL — plus the connection strings to run it against a real database.","Developer":"Everyday developer utilities — encode, decode, generate, test, schedule.","Text":"Count, clean, convert and compare text.","Images":"Compress, convert, resize and edit images in the browser.","Media":"Audio and video tools that never upload your files.","Files":"Inspect, convert and wrangle files of every kind.","PDF":"Merge, split, protect and transform PDFs — all on-device.","Security":"Hashes, passwords, tokens and encryption helpers.","Design":"Colours, gradients and CSS generators.","Social & Marketing":"Sizes, captions and assets for social posts.","Business & Finance":"Invoices, receipts and the money maths behind them — loans, interest, tax and returns.","Utilities":"Small tools that save small minutes, every day.","Medical Coding":"ICD-10-CM, ICD-10-PCS and HCPCS reference for working coders — official CMS/CDC data, version-stamped on every result, no patient data, ever.","AI Tools":"Open models running on-device — nothing you type leaves the tab.","Agent Skills":"Workflow skills for AI coding agents — the data-engineering pack (spec, plan, build, validate, backfill, ship) with its platform presets, personas and starter packs, browsable and bundleable here."};
+var CATORDER=["Data & Formats","SQL & Databases","Data Engineering","Developer","AI Tools","Agent Skills","Medical Coding","PDF","Images","Media","Files","Text","Security","Design","Business & Finance","Social & Marketing","Utilities"];
+function catSlug(c){return String(c).toLowerCase().replace(/[^a-z0-9]+/g,"-");}
+function shortDesc(t){return esc(tDesc(t));}
+var deckOpen=null;
+function wireDeckLinks(wrap){
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-goto]"),function(b){
+    if(b.hasAttribute("data-wired"))return;b.setAttribute("data-wired","1");
+    b.addEventListener("click",function(){gotoTool(b.getAttribute("data-goto"));});
+  });
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-cat-all]"),function(b){
+    if(b.hasAttribute("data-wired"))return;b.setAttribute("data-wired","1");
+    b.addEventListener("click",function(){openCategory(b.getAttribute("data-cat-all"));});
+  });
+}
+function renderHomeTagBar(){
+  var chipsEl=$("homeTagChips");if(!chipsEl)return;
+  chipsEl.innerHTML=tagChipsHTML(TOOLS,HOMEF.tags);
+  wireTagChips(chipsEl,HOMEF.tags,function(){renderPileDeck();});
+  var s=$("homeSort");
+  if(s&&!s.getAttribute("data-wired")){s.setAttribute("data-wired","1");s.addEventListener("change",function(){HOMEF.sort=s.value;renderPileDeck();if(typeof syncRoute==="function")syncRoute();});}
+  if(s)s.value=HOMEF.sort;
+  var meta=$("homeFilterMeta");
+  if(meta){
+    var n=toolsWithTags(TOOLS,HOMEF.tags).length;
+    meta.innerHTML=(HOMEF.tags.length||HOMEF.sort!=="rec")?("<span>"+n+" of "+TOOLS.length+" tools match</span>"+'<button type="button" class="fclear" id="homeClearFilters">Clear all filters</button>'):"";
+    var cb=$("homeClearFilters");
+    if(cb)cb.addEventListener("click",function(){HOMEF.tags=[];HOMEF.sort="rec";renderPileDeck();if(typeof syncRoute==="function")syncRoute();});
+  }
+}
+function renderPileDeck(){
+  var wrap=$("pileDeck");if(!wrap)return;
+  renderHomeTagBar();
+  var filtering=HOMEF.tags.length>0;
+  wrap.innerHTML=toolCats().map(function(c,i){
+    var cat=c[0],allInCat=TOOLS.filter(function(t){return t.cat===cat;});
+    var tools=sortToolsBy(toolsWithTags(allInCat,HOMEF.tags),HOMEF.sort);
+    if(filtering&&!tools.length)return "";
+    var open=filtering?true:(deckOpen===cat);
+    var h='<div class="deck-card'+(open?" open":"")+'" style="z-index:'+(i+1)+'">';
+    h+='<button type="button" class="deck-head" data-deck-toggle="'+esc(cat)+'" aria-expanded="'+(open?"true":"false")+'"><span class="cat-ico" style="background:'+catColor(cat)+'">'+catGlyph(cat)+'</span><span class="deck-name">'+esc(tCat(cat))+'</span><span class="deck-count'+(filtering?" filtered":"")+'">'+esc(filtering?(tools.length+" of "+c[1]+" tools"):tStr("toolsCount").replace("{n}",c[1]))+'</span><span class="deck-chev" aria-hidden="true">'+(open?"▾ Fan in":"▸ Fan out")+'</span></button>';
+    h+='<div class="deck-fan"><div class="deck-fan-clip"><div class="deck-fan-in">';
+    h+='<p class="cat-purpose">'+esc(tCatPurpose(cat))+'</p>';
+    h+='<div class="deck-tools">'+tools.map(function(t){return '<button type="button" class="deck-tool" data-goto="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span>'+esc(tName(t))+'</span></button>';}).join("")+'</div>';
+    h+='<button type="button" class="act2 cat-all" data-cat-all="'+esc(cat)+'">'+esc(tStr("allToolsN").replace("{n}",c[1]))+'</button>';
+    h+='</div></div></div></div>';
+    return h;
+  }).join("");
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-deck-toggle]"),function(b){
+    b.addEventListener("click",function(){
+      var cat=b.getAttribute("data-deck-toggle");
+      deckOpen=(deckOpen===cat)?null:cat;
+      renderPileDeck();
+      if(deckOpen){
+        var card=wrap.querySelector(".deck-card.open");
+        if(card)setTimeout(function(){card.scrollIntoView({behavior:"smooth",block:"start"});},70);
+      }
+    });
+  });
+  wireDeckLinks(wrap);
+}
+function renderChrome(){
+  /* quick actions */
+  var quickIds=["pdf-merge","json-format","sql-format","dbt-model","image-compress","pdf-text","csv-json","cron","snowflake-cost","gst-invoice","airflow-dag","image-convert","agent-skills-explorer","er-diagrammer"];
+  $("quickGrid").innerHTML=quickIds.map(function(id){var t=toolById(id);if(!t)return "";
+    return '<button type="button" class="quick" data-goto="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><b>'+esc(tName(t))+'</b></button>';}).join("");
+  /* Studios: the five flagship workbenches, one tap from Home. Each card
+     names its category so the path Home → category → card is visible, and
+     opens the same workbench as the hash route #/tool/<id>. */
+  var studioIds=[
+    ["photo-editor","14 live adjustment sliders, one-tap filters, crop and straighten, text, shapes and layers, frames — and a full-resolution export."],
+    ["pdf-studio","Combine PDFs and images, drag pages to reorder, annotate any page, sign, watermark, and download one finished PDF."],
+    ["csv-studio","Open a CSV and filter, sort, profile every column, clean it, chart it and export — the grid stays fast on big files."],
+    ["json-studio","Validate with the exact error line and column, walk the tree, query with JSONPath, generate a schema, convert anywhere."],
+    ["screenshot-studio","Dress a screenshot with backdrops, device frames, 3D tilt and privacy marks, then export a product-shot image."],
+    ["er-diagrammer","Paste DBML, SQL or Prisma and get the drawn ER diagram, the data dictionary, five-dialect DDL and the migration diff."],
+    ["sql-lineage","Table and column lineage from your SQL or dbt project — execution order, what-if impact and the PII trace."],
+    ["sql-playground","Drop CSV or JSON files in and run real SQL over them — joins, windows, aggregations — on a real SQLite engine."],
+    ["parquet-viewer","Open Parquet, Avro or Feather files and see the schema, the column profile, real rows and DDL for ten targets."],
+    ["python-playground","A real CPython interpreter in the tab — standard library, captured console, AST view and pip installs."],
+    ["agent-skills-explorer","The data-engineering agent-skills pack: browse 73 workflow skills and 14 presets, and assemble an install bundle for your agent."]
+  ];
+  var sg=$("studioGrid");
+  if(sg)sg.innerHTML=studioIds.map(function(pair){var t=toolById(pair[0]);if(!t)return "";
+    return '<button type="button" class="studio-card" data-goto="'+t.id+'"><span class="sc-top"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span><b>'+esc(tName(t))+'</b><br><span class="sc-cat">'+esc(t.cat)+'</span></span></span><p>'+esc(pair[1])+'</p><span class="sc-open">Open the studio →</span></button>';}).join("");
+  /* most used: ranked Top 20 by real on-device use — renderMostUsed */
+  renderMostUsed();
+  /* common tasks: conversion shortcuts */
+  var ct=$("commonTasks");
+  if(ct)ct.innerHTML=COMMON_TASKS.map(function(id){var t=toolById(id);if(!t)return "";
+    return '<button type="button" data-goto="'+t.id+'">'+esc(tName(t))+'</button>';}).join("");
+  /* Category strip: every category with its live count, one tap to the
+     category view — the breadth of the pile (generators, calculators,
+     playgrounds, skills) is visible before the first scroll, not just
+     the file tools the drop card leads with. */
+  var csEl=$("catStrip");
+  if(csEl)csEl.innerHTML=toolCats().map(function(c){return '<button type="button" class="cat-chip" data-cat-all="'+esc(c[0])+'"><span class="cat-ico" style="background:'+catColor(c[0])+'">'+catGlyph(c[0])+'</span><span>'+esc(tCat(c[0]))+'</span><span class="cc-n">'+c[1]+'</span></button>';}).join("");
+  /* Batch 27: the Pile Deck — stacked category cards that fan out into
+     their tools. It replaces the browse grid and the per-category
+     sample sections; the deck wires its own tool/category links
+     (marked data-wired), so the document-wide wiring below skips them. */
+  renderPileDeck();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cat-all]"),function(b){
+    if(b.hasAttribute("data-wired"))return;
+    b.addEventListener("click",function(){openCategory(b.getAttribute("data-cat-all"));});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"),function(b){
+    if(b.hasAttribute("data-wired"))return;
+    b.addEventListener("click",function(){gotoTool(b.getAttribute("data-goto"));});
+  });
+}
+$("topSearch").addEventListener("input",function(){
+  var v=$("topSearch").value;dirState.q=v;renderDir();
+  toolQuery=v;renderToolList();
+  /* Batch 32: typing in the header search moves you to the Search
+     (workbench) view from ANY view, so the results are always what
+     you see — except inside the Directory, where the same box keeps
+     filtering the directory you are standing in, and while a tool is
+     open, where the list updates behind the tool. */
+  var cl=document.body.classList;
+  if(v&&!cl.contains("wb")&&!cl.contains("focus")&&!cl.contains("dirv")){closeSettings();closeLibrary();clearViews();cl.add("wb");}
+});
+document.addEventListener("keydown",function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("topSearch").focus();}
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-goto-tool]"),function(b){
+  b.addEventListener("click",function(){gotoTool(b.getAttribute("data-goto-tool"));});
+});
+$("chooseFileBtn").addEventListener("click",function(){gotoTool("image-compress");setTimeout(function(){var f=$("imgFile");if(f)f.click();},350);});
+$("pasteBtn").addEventListener("click",function(){
+  gotoTool("json-format");
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(t){if(t)$("toolInput").value=t;},function(){});
+  }
+});
+var KOKORO_VOCAB={";":1, ":":2, ",":3, ".":4, "!":5, "?":6, "—":9, "…":10, "\"":11, "(":12, ")":13, "“":14, "”":15, " ":16, "̃":17, "ʣ":18, "ʥ":19, "ʦ":20, "ʨ":21, "ᵝ":22, "ꭧ":23, "A":24, "I":25, "O":31, "Q":33, "S":35, "T":36, "W":39, "Y":41, "ᵊ":42, "a":43, "b":44, "c":45, "d":46, "e":47, "f":48, "h":50, "i":51, "j":52, "k":53, "l":54, "m":55, "n":56, "o":57, "p":58, "q":59, "r":60, "s":61, "t":62, "u":63, "v":64, "w":65, "x":66, "y":67, "z":68, "ɑ":69, "ɐ":70, "ɒ":71, "æ":72, "β":75, "ɔ":76, "ɕ":77, "ç":78, "ɖ":80, "ð":81, "ʤ":82, "ə":83, "ɚ":85, "ɛ":86, "ɜ":87, "ɟ":90, "ɡ":92, "ɥ":99, "ɨ":101, "ɪ":102, "ʝ":103, "ɯ":110, "ɰ":111, "ŋ":112, "ɳ":113, "ɲ":114, "ɴ":115, "ø":116, "ɸ":118, "θ":119, "œ":120, "ɹ":123, "ɾ":125, "ɻ":126, "ʁ":128, "ɽ":129, "ʂ":130, "ʃ":131, "ʈ":132, "ʧ":133, "ʊ":135, "ʋ":136, "ʌ":138, "ɣ":139, "ɤ":140, "χ":142, "ʎ":143, "ʒ":147, "ʔ":148, "ˈ":156, "ˌ":157, "ː":158, "ʰ":162, "ʲ":164, "↓":169, "→":171, "↗":172, "↘":173, "ᵻ":177};
+var KOKORO_BASE="https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/";
+var G2P_BASE="https://huggingface.co/northlight-ai/gpl-free-multilingual-g2p-onnx/resolve/main/";
+function kokLoad(){
+  if(AI_MODELS["kokoro-full"])return AI_MODELS["kokoro-full"];
+  AI_MODELS["kokoro-full"]=aiOrt().then(function(ort){
+    function j(url,label){return aiFetch(url,"toolMsg",label).then(function(b){return JSON.parse(new TextDecoder().decode(b));});}
+    function s(url,label){return aiFetch(url,"toolMsg",label).then(function(b){return ort.InferenceSession.create(b);});}
+    aiSetMsg("toolMsg","Downloading the Kokoro speech engine (one-time, ~117 MB total)…");
+    return Promise.all([
+      j(G2P_BASE+"g2p_tokenizer.json","G2P tokenizer"),
+      j(G2P_BASE+"homograph_config.json","homograph table"),
+      j(G2P_BASE+"homograph_vocab.json","homograph vocabulary")
+    ]).then(function(parts){
+      return Promise.all([
+        s(G2P_BASE+"onnx/g2p_encoder_int8.onnx","G2P encoder (7 MB)"),
+        s(G2P_BASE+"onnx/g2p_decoder_int8.onnx","G2P decoder (9 MB)"),
+        s(G2P_BASE+"onnx/homograph_ctx_int8.onnx","homograph model (8 MB)"),
+        s(KOKORO_BASE+"onnx/model_quantized.onnx","Kokoro-82M voice model (92 MB)")
+      ]).then(function(ss){
+        var tgtInv={};Object.keys(parts[0].tgt_vocab).forEach(function(k){tgtInv[parts[0].tgt_vocab[k]]=k;});
+        return {ort:ort,g2pTok:parts[0],tgtInv:tgtInv,hg:parts[1],wpVocab:parts[2],enc:ss[0],dec:ss[1],hgSess:ss[2],kok:ss[3],voices:{}};
+      });
+    });
+  }).catch(function(e){delete AI_MODELS["kokoro-full"];throw e;});
+  return AI_MODELS["kokoro-full"];
+}
+function kokVoice(m,name){
+  if(m.voices[name])return Promise.resolve(m.voices[name]);
+  return aiFetch(KOKORO_BASE+"voices/"+name+".bin","toolMsg","voice "+name).then(function(b){
+    m.voices[name]=new Float32Array(b);return m.voices[name];
+  });
+}
+function kokEncodeSrc(word,lang,srcVocab){
+  var langTok="<"+lang+">";if(!srcVocab[langTok])langTok="<en>";
+  var ids=[srcVocab[langTok]],enc=new TextEncoder();
+  for(var ch of word){
+    if(Object.prototype.hasOwnProperty.call(srcVocab,ch))ids.push(srcVocab[ch]);
+    else{var bs=enc.encode(ch);for(var bi=0;bi<bs.length;bi++){var key="<byte_"+bs[bi].toString(16).padStart(2,"0")+">";if(srcVocab[key]!==undefined)ids.push(srcVocab[key]);}}
+  }
+  ids.push(2);return ids.slice(0,64);
+}
+function kokG2PWord(m,word,lang){
+  var ort=m.ort,ids=kokEncodeSrc(word,lang,m.g2pTok.src_vocab);
+  var srcT=new ort.Tensor("int64",BigInt64Array.from(ids.map(function(x){return BigInt(x);})),[1,ids.length]);
+  var maskT=new ort.Tensor("float32",Float32Array.from(ids.map(function(){return 1.0;})),[1,ids.length]);
+  return m.enc.run({src_ids:srcT,src_mask:maskT}).then(function(encOut){
+    var memory=encOut[m.enc.outputNames[0]],ys=[1];
+    function step(){
+      if(ys.length>44)return ys;
+      var tgtT=new ort.Tensor("int64",BigInt64Array.from(ys.map(function(x){return BigInt(x);})),[1,ys.length]);
+      return m.dec.run({tgt_ids:tgtT,memory:memory,src_mask:maskT}).then(function(decOut){
+        var logits=decOut[m.dec.outputNames[0]],data=logits.data,V=logits.dims[2],off=(ys.length-1)*V,best=0,bv=-Infinity;
+        for(var j=0;j<V;j++){if(data[off+j]>bv){bv=data[off+j];best=j;}}
+        if(best===2)return ys;
+        ys.push(best);return step();
+      });
+    }
+    return step();
+  }).then(function(ys){
+    var out=[];
+    for(var i=0;i<ys.length;i++){var id=ys[i];if(id===2)break;if(id===0||id===1)continue;var t=m.tgtInv[id];if(t&&t!=="<pad>"&&t!=="<bos>"&&t!=="<eos>")out.push(t);}
+    return out.join("");
+  });
+}
+var KOK_TIE=[["t\u0361ʃ","ʧ"],["t^ʃ","ʧ"],["tʃ","ʧ"],["d\u0361ʒ","ʤ"],["d^ʒ","ʤ"],["dʒ","ʤ"],["t\u0361s","ʦ"],["t^s","ʦ"],["ts","ʦ"],["d\u0361z","ʣ"],["d^z","ʣ"],["dz","ʣ"],["t\u0361ɕ","ʨ"],["t^ɕ","ʨ"],["tɕ","ʨ"],["d\u0361ʑ","ʥ"],["d^ʑ","ʥ"],["dʑ","ʥ"]];
+var KOK_DIPH=[["e\u0361ɪ","A"],["eɪ","A"],["a\u0361ɪ","I"],["aɪ","I"],["o\u0361ʊ","O"],["oʊ","O"],["ə\u0361ʊ","Q"],["əʊ","Q"],["a\u0361ʊ","W"],["aʊ","W"],["ɔ\u0361ɪ","Y"],["ɔɪ","Y"]];
+var KOK_VOWELS={};
+"AIOQWYaeiouæɑɒɔəɛɜɪʊʌᵻøœyɯɨ".split("").forEach(function(c){KOK_VOWELS[c]=1;});
+function kokRestress(ps){
+  var chars=ps.split(""),indexed=chars.map(function(c,i){return [i,c];});
+  for(var i=0;i<chars.length;i++){
+    if(chars[i]==="ˈ"||chars[i]==="ˌ"){
+      var nxt=-1;for(var j=i+1;j<chars.length;j++){if(KOK_VOWELS[chars[j]]){nxt=j;break;}}
+      if(nxt!==-1)indexed[i]=[nxt-0.5,chars[i]];
+    }
+  }
+  indexed.sort(function(a,b){return a[0]-b[0];});
+  return indexed.map(function(x){return x[1];}).join("");
+}
+function kokIpaToKokoro(ipa,lang){
+  var s=ipa.split("g").join("ɡ"),i;
+  for(i=0;i<KOK_TIE.length;i++)s=s.split(KOK_TIE[i][0]).join(KOK_TIE[i][1]);
+  s=s.split("\u0361").join("").split("^").join("");
+  if(lang==="en"){
+    for(i=0;i<KOK_DIPH.length;i++)s=s.split(KOK_DIPH[i][0]).join(KOK_DIPH[i][1]);
+    s=s.split("ː").join("").split("\u0303").join("");
+    s=kokRestress(s);
+  }else if(lang==="fr"){s=s.split("ʀ").join("ʁ").split("r").join("ʁ").split("ː").join("");}
+  else if(lang==="es"){s=s.split("ː").join("");s=kokRestress(s);}
+  return s;
+}
+var KOK_PUNCT={"「":"“","」":"”","『":"“","』":"”","。":".","、":",","！":"!","？":"?","：":":","；":";","（":"(","）":")"};
+function kokKeepVocab(s){var out="";for(var ch of s){if(Object.prototype.hasOwnProperty.call(KOKORO_VOCAB,ch))out+=ch;}return out;}
+function kokIsCtrl(cp){if(cp===9||cp===10||cp===13)return false;var ch=String.fromCodePoint(cp);return /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060\ufeff]/.test(ch);}
+function kokIsWs(ch){return ch===" "||ch==="\t"||ch==="\n"||ch==="\r"||/\s/.test(ch);}
+function kokIsCjk(cp){return (cp>=0x4E00&&cp<=0x9FFF)||(cp>=0x3400&&cp<=0x4DBF)||(cp>=0x20000&&cp<=0x2A6DF)||(cp>=0x2A700&&cp<=0x2B73F)||(cp>=0x2B740&&cp<=0x2B81F)||(cp>=0x2B820&&cp<=0x2CEAF)||(cp>=0xF900&&cp<=0xFAFF)||(cp>=0x2F800&&cp<=0x2FA1F);}
+function kokIsPunct(ch){var cp=ch.codePointAt(0);if((cp>=33&&cp<=47)||(cp>=58&&cp<=64)||(cp>=91&&cp<=96)||(cp>=123&&cp<=126))return true;try{return /\p{P}/u.test(ch);}catch(e){return false;}}
+function kokWpSpan(sentence,start,end,vocab,maxLen){
+  maxLen=maxLen||128;
+  var clsId=vocab["[CLS]"]!==undefined?vocab["[CLS]"]:101;
+  var sepId=vocab["[SEP]"]!==undefined?vocab["[SEP]"]:102,unkId=vocab["[UNK]"]!==undefined?vocab["[UNK]"]:100;
+  var text=sentence,sOff=start,eOff=end;
+  if(text.length>450){var lo=Math.max(0,sOff-200),hi=Math.min(text.length,eOff+200);text=text.slice(lo,hi);sOff-=lo;eOff-=lo;}
+  var norm=[],i=0;
+  while(i<text.length){
+    var cp=text.codePointAt(i),ch=String.fromCodePoint(cp),ni=i+ch.length;
+    if(cp===0||cp===0xFFFD||kokIsCtrl(cp)){i=ni;continue;}
+    if(kokIsWs(ch)){norm.push({ch:" ",start:i,end:ni,isSpace:true,isSplit:false});i=ni;continue;}
+    if(kokIsCjk(cp)){norm.push({ch:ch,start:i,end:ni,isSpace:false,isSplit:true});i=ni;continue;}
+    var nfd=ch.toLowerCase().normalize("NFD");
+    for(var piece of nfd){if(/\p{Mn}/u.test(piece))continue;norm.push({ch:piece,start:i,end:ni,isSpace:false,isSplit:kokIsPunct(piece)});}
+    i=ni;
+  }
+  var basics=[],cur="",cs=-1,ce=-1;
+  function flush(){if(cur.length>0){basics.push({text:cur,start:cs,end:ce});cur="";cs=-1;ce=-1;}}
+  norm.forEach(function(nc){
+    if(nc.isSpace)flush();
+    else if(nc.isSplit){flush();basics.push({text:nc.ch,start:nc.start,end:nc.end});}
+    else{if(cs===-1)cs=nc.start;ce=nc.end;cur+=nc.ch;}
+  });
+  flush();
+  var inputIds=[clsId],targetMask=[0.0];
+  for(var bi=0;bi<basics.length;bi++){
+    if(inputIds.length>=maxLen-1)break;
+    var bt=basics[bi],ov=(bt.end>sOff&&bt.start<eOff)?1.0:0.0,w=bt.text,subIds=[],bad=false;
+    if(w.length>100){inputIds.push(unkId);targetMask.push(ov);continue;}
+    var pos=0;
+    while(pos<w.length){
+      var cEnd=w.length,found=null;
+      while(cEnd>pos){var piece=w.slice(pos,cEnd);if(pos>0)piece="##"+piece;if(Object.prototype.hasOwnProperty.call(vocab,piece)){found=vocab[piece];break;}cEnd--;}
+      if(found===null){bad=true;break;}
+      subIds.push(found);pos=cEnd;
+    }
+    var fin=bad?[unkId]:subIds;
+    for(var fi=0;fi<fin.length;fi++){if(inputIds.length>=maxLen-1)break;inputIds.push(fin[fi]);targetMask.push(ov);}
+  }
+  inputIds.push(sepId);targetMask.push(0.0);
+  if(targetMask.every(function(v){return v===0.0;}))targetMask[0]=1.0;
+  return {inputIds:inputIds,attentionMask:inputIds.map(function(){return 1;}),targetMask:targetMask};
+}
+function kokDisambiguate(m,sentence,start,end,low){
+  var candWids=m.hg.candidates[low]||[];
+  var candIds=candWids.map(function(w){return m.hg.wid2id[w];}).filter(function(x){return x!==undefined;});
+  if(!candIds.length)return Promise.resolve(null);
+  var t=kokWpSpan(sentence,start,end,m.wpVocab,128),ort=m.ort;
+  function ti(a){return new ort.Tensor("int64",BigInt64Array.from(a.map(function(x){return BigInt(x);})),[1,a.length]);}
+  return m.hgSess.run({input_ids:ti(t.inputIds),attention_mask:ti(t.attentionMask),target_mask:new ort.Tensor("float32",Float32Array.from(t.targetMask),[1,t.targetMask.length])}).then(function(out){
+    var logits=out[m.hgSess.outputNames[0]].data,bestId=candIds[0],bv=-Infinity;
+    candIds.forEach(function(cid){if(logits[cid]>bv){bv=logits[cid];bestId=cid;}});
+    return m.hg.wordids[m.hg.id2wid[String(bestId)]]||null;
+  });
+}
+var KOK_ONES=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+var KOK_TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+function kokNumWords(n){
+  if(n<0)return "minus "+kokNumWords(-n);
+  if(n<20)return KOK_ONES[n];
+  if(n<100)return KOK_TENS[Math.floor(n/10)]+(n%10?" "+KOK_ONES[n%10]:"");
+  if(n<1000)return KOK_ONES[Math.floor(n/100)]+" hundred"+(n%100?" "+kokNumWords(n%100):"");
+  var scales=[[1000000000,"billion"],[1000000,"million"],[1000,"thousand"]],i;
+  for(i=0;i<scales.length;i++){if(n>=scales[i][0])return kokNumWords(Math.floor(n/scales[i][0]))+" "+scales[i][1]+(n%scales[i][0]?" "+kokNumWords(n%scales[i][0]):"");}
+  return String(n);
+}
+function kokNormalize(text){
+  var t=" "+text+" ";
+  t=t.replace(/[$]\s?(\d[\d,]*)/g," $1 dollars ").replace(/£\s?(\d[\d,]*)/g," $1 pounds ").replace(/€\s?(\d[\d,]*)/g," $1 euros ").replace(/₹\s?(\d[\d,]*)/g," $1 rupees ");
+  t=t.replace(/(\d[\d,]*\.?\d*)\s?%/g," $1 percent ");
+  t=t.replace(/\d[\d,]*\.\d+/g,function(m){var p=m.replace(/,/g,"").split(".");return " "+kokNumWords(parseInt(p[0],10))+" point "+p[1].split("").map(function(d){return KOK_ONES[+d];}).join(" ")+" ";});
+  t=t.replace(/\d[\d,]*/g,function(m){return " "+kokNumWords(parseInt(m.replace(/,/g,""),10))+" ";});
+  t=t.replace(/&/g," and ");
+  return t.replace(/\s+/g," ").trim();
+}
+function kokPhonemize(m,text,lang){
+  var norm=text.normalize("NFC");
+  var wordRe=lang==="ja"?/[\u3041-\u3096\u30a1-\u30fa\u4e00-\u9fff\u30fc\u3005]+|[.,!?;:()\u300c\u300d\u300e\u300f\u3002\u3001\uff01\uff1f\uff1a\uff1b\uff08\uff09]/gu:/[\p{L}\p{M}]+(?:['\u2019][\p{L}\p{M}]+)*|[.,!?;:()\u2014\u2026]/gu;
+  var punctRe=/^[.,!?;:()\u2014\u2026\u300c\u300d\u300e\u300f\u3002\u3001\uff01\uff1f\uff1a\uff1b\uff08\uff09]$/u;
+  var tokens=[],mm;
+  while((mm=wordRe.exec(norm))!==null)tokens.push({tok:mm[0],index:mm.index,end:mm.index+mm[0].length,isPunct:punctRe.test(mm[0])});
+  var ipaParts=[],kokParts=[],notes=[],chain=Promise.resolve();
+  tokens.forEach(function(tk){
+    chain=chain.then(function(){
+      if(tk.isPunct){
+        ipaParts.push(tk.tok);
+        var kp=KOK_PUNCT[tk.tok]||tk.tok,kc=kokKeepVocab(kp);
+        if(kc)kokParts.push(kc);
+        return null;
+      }
+      var low=lang==="ja"?tk.tok:tk.tok.toLowerCase();
+      if(lang==="en"&&Object.prototype.hasOwnProperty.call(m.hg.candidates,low)){
+        return kokDisambiguate(m,norm,tk.index,tk.end,low).then(function(meta){
+          if(meta){ipaParts.push(meta.pron_raw);kokParts.push(kokKeepVocab(meta.pron_kokoro));notes.push(tk.tok+" \u2192 "+meta.label+" /"+meta.pron_raw+"/");return null;}
+          return kokG2PWord(m,low,lang).then(function(ipa){ipaParts.push(ipa);kokParts.push(kokKeepVocab(kokIpaToKokoro(ipa,lang)));});
+        });
+      }
+      return kokG2PWord(m,low,lang).then(function(ipa){ipaParts.push(ipa);kokParts.push(kokKeepVocab(kokIpaToKokoro(ipa,lang)));});
+    });
+  });
+  return chain.then(function(){
+    return {ipa:ipaParts.join(" "),ps:kokKeepVocab(kokParts.join(" ")),notes:notes};
+  });
+}
+function kokSynth(m,ps,voiceData,speed){
+  var words=ps.split(" ").filter(function(w){return w;}),chunks=[],cur="";
+  words.forEach(function(w){
+    if(cur.length+w.length+1>380){if(cur)chunks.push(cur);cur=w;}
+    else cur=cur?cur+" "+w:w;
+  });
+  if(cur)chunks.push(cur);
+  if(!chunks.length)chunks=[""];
+  var ort=m.ort,out=[],chain=Promise.resolve();
+  chunks.forEach(function(chunk){
+    chain=chain.then(function(){
+      var ids=[0];
+      for(var ch of chunk){if(KOKORO_VOCAB[ch]!==undefined)ids.push(KOKORO_VOCAB[ch]);}
+      ids.push(0);
+      var n=Math.min(Math.max(ids.length-2,0),509);
+      var style=new ort.Tensor("float32",voiceData.slice(n*256,(n+1)*256),[1,256]);
+      var feeds={input_ids:new ort.Tensor("int64",BigInt64Array.from(ids.map(function(x){return BigInt(x);})),[1,ids.length]),style:style,speed:new ort.Tensor("float32",Float32Array.from([speed]),[1])};
+      return m.kok.run(feeds).then(function(res){
+        var w=res[m.kok.outputNames[0]].data;
+        for(var i=0;i<w.length;i++)out.push(w[i]);
+        /* a breath between chunks */
+        for(var s2=0;s2<2400;s2++)out.push(0);
+      });
+    });
+  });
+  return chain.then(function(){return Float32Array.from(out);});
+}
+function kokWavBlob(samples,sampleRate){
+  var n=samples.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  function ws(off,s){for(var i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i));}
+  ws(0,"RIFF");v.setUint32(4,36+n*2,true);ws(8,"WAVE");ws(12,"fmt ");v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sampleRate,true);v.setUint32(28,sampleRate*2,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,"data");v.setUint32(40,n*2,true);
+  for(var i=0;i<n;i++){var x=Math.max(-1,Math.min(1,samples[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true);}
+  return new Blob([buf],{type:"audio/wav"});
+}
+function runKokoroTts(text){
+  var voice=($("kokVoice")&&$("kokVoice").value)||"af_heart";
+  var lang=($("kokLang")&&$("kokLang").value)||"en";
+  var speed=parseFloat(($("kokSpeed")&&$("kokSpeed").value)||"1")||1;
+  if(!text||!text.trim())return Promise.reject(new Error("Type or paste something for Kokoro to read first."));
+  if(text.length>2000)return Promise.reject(new Error("Kokoro reads up to 2,000 characters at a time here — split longer text into parts."));
+  return kokLoad().then(function(m){
+    aiSetMsg("toolMsg","Loading voice "+voice+"…");
+    return kokVoice(m,voice).then(function(vd){
+      aiSetMsg("toolMsg","Phonemizing with the GPL-free G2P model…");
+      return kokPhonemize(m,kokNormalize(text),lang).then(function(ph){
+        if(!ph.ps.trim())throw new Error("Nothing speakable was found in that text after phonemizing.");
+        aiSetMsg("toolMsg","Synthesising speech on your device…");
+        return kokSynth(m,ph.ps,vd,speed).then(function(samples){
+          var blob=kokWavBlob(samples,24000),url=URL.createObjectURL(blob);
+          var mount=$("kokAudio");
+          if(mount)mount.innerHTML='<audio controls src="'+url+'" style="width:100%"></audio><div class="actions"><a class="act" style="text-decoration:none" href="'+url+'" download="kokoro-speech.wav">Download WAV</a></div>';
+          var secs=(samples.length/24000).toFixed(1);
+          return ["Kokoro-82M spoke "+text.trim().split(/\s+/).length+" word(s) in "+secs+" seconds of 24 kHz audio — generated entirely on your device.","",
+            "Phonemes (via the GPL-free G2P-ONNX phonemizer, Apache-2.0):",ph.ipa,"",
+            "Kokoro token string:",ph.ps].concat(ph.notes.length?["","Homographs resolved in context:"].concat(ph.notes):[]).concat(["","Models: Kokoro-82M q8 (~92 MB) + G2P INT8 (~24 MB) + voice "+voice+" — downloaded once, cached by your browser. No server, no API key, nothing uploaded."]).join("\n");
+        });
+      });
+    });
+  });
+}
+var WIDGET={timers:[],stops:[],data:{}};
+function teardownWidget(){
+  WIDGET.timers.forEach(function(t){clearInterval(t);clearTimeout(t);});
+  WIDGET.stops.forEach(function(f){try{f();}catch(e){}});
+  WIDGET={timers:[],stops:[],data:{}};
+}
+function wEvery(fn,ms){var t=setInterval(fn,ms);WIDGET.timers.push(t);return t;}
+function wFmtMs(ms){
+  var neg=ms<0;ms=Math.abs(ms);
+  var m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,cs=Math.floor(ms/10)%100;
+  function p(n){return (n<10?"0":"")+n;}
+  return (neg?"-":"")+p(m)+":"+p(s)+"."+p(cs);
+}
+function wBeep(freq,dur){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    var ctx=wBeep.ctx||(wBeep.ctx=new AC()),o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=freq||880;g.gain.setValueAtTime(0.25,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+(dur||0.35));
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+(dur||0.35));
+  }catch(e){}
+}
+function initWidget(){
+  if(!activeTool||!activeTool.widget)return;
+  var w=activeTool.widget;
+  if(w==="stopwatch")initStopwatch();
+  else if(w==="medprod")initMedProd();
+  else if(w==="countdown")initCountdown();
+  else if(w==="pomodoro")initPomodoro();
+  else if(w==="metronome")initMetronome();
+  else if(w==="tone")initTone();
+  else if(w==="voicerec")initVoiceRec();
+  else if(w==="screenrec")initScreenRec();
+  else if(w==="scanpdf")initScanPdf();
+  else if(w==="bcscan")initBcScan();
+  else if(w==="passport")initPassport();
+  else if(w==="svgpng")initSvgPng();
+  else if(w==="whiteboard")initWhiteboard();
+  else if(w==="deadpixel")initDeadPixel();
+  else if(w==="markdown")initMarkdown();
+  else if(w==="playground")initPlayground();
+  else if(w==="csved")initCsvEd();
+  else if(w==="whatsapp")initWhatsapp();
+  else if(w==="csvstudio")initCsvStudio();
+  else if(w==="jsonstudio")initJsonStudio();
+  else if(w==="latex")initLatex();
+  else if(w==="resume")initResume();
+  else if(w==="sqlfmt"){initSqlFmt();initSqlExplain();}
+  else if(w==="kbinspect")initKbInspect();
+  else if(w==="cssplay")initCssPlay();
+  else if(w==="jsplay")initJsPlay();
+  else if(w==="codeimg")initCodeImg();
+  else if(w==="ogimg")initOgImg();
+  else if(w==="phimg")initPhImg();
+  else if(w==="wstest")initWsTest();
+  else if(w==="photoed")initPhotoEd();
+  else if(w==="pdfstudio")initPdfStudio();
+  else if(w==="shotstudio")initShotStudio();
+  else if(w==="imgcomp")initImgComp();
+  else if(w==="regexlive")initRegexLive();
+  else if(w==="qrcode")initQrCode();
+  else if(w==="gradient")initGradient();
+  else if(w==="colorpicker")initColorPicker();
+  else if(w==="erdstudio")initErdStudio();
+  else if(w==="lineage")initLineage();
+  else if(w==="parquetview")initParquetView();
+  else if(w==="sqlplay")initSqlPlay();
+  else if(w==="pyplay")initPyPlay();
+  else if(w==="jspkg")initJsPkg();
+  else if(w==="filecost")initFileCost();
+  else if(w==="skillsexp")initSkillsExp();
+  else if(w==="dbtmanifest")initDbtManifest();
+  else if(w==="explainviz")initExplainViz();
+  else if(w==="busytex")initBusyTex();
+  else if(w==="webcam")initWebcam();
+}
+function initDeadPixel(){
+  var cols=[["#000000","Black"],["#ffffff","White"],["#ff0000","Red"],["#00c853","Green"],["#2962ff","Blue"],["#ffd600","Yellow"],["#00bcd4","Cyan"],["#d500f9","Magenta"],["#9e9e9e","Grey"]];
+  var d={i:0,cols:cols};WIDGET.data.dp=d;
+  var panel=$("dpPanel"),name=$("dpName");
+  function show(){panel.style.background=cols[d.i][0];if(name)name.textContent=cols[d.i][1]+" — look for a pixel that is not "+cols[d.i][1].toLowerCase()+".";}
+  function next(){d.i=(d.i+1)%cols.length;show();}
+  panel.addEventListener("click",next);
+  $("dpNext").addEventListener("click",next);
+  $("dpFull").addEventListener("click",function(){if(panel.requestFullscreen)panel.requestFullscreen().catch(function(){});});
+  show();
+}
+function initStopwatch(){
+  var d={t0:0,acc:0,run:false,laps:[]};
+  WIDGET.data.sw=d;
+  function show(){$("wDisp").innerHTML=wFmtMs(d.acc+(d.run?Date.now()-d.t0:0));}
+  wEvery(show,31);show();
+  $("wMain").addEventListener("click",function(){
+    if(d.run){d.acc+=Date.now()-d.t0;d.run=false;$("wMain").textContent="Start";}
+    else{d.t0=Date.now();d.run=true;$("wMain").textContent="Pause";}
+    show();
+  });
+  $("wLap").addEventListener("click",function(){
+    var t=d.acc+(d.run?Date.now()-d.t0:0);d.laps.push(t);
+    $("wLaps").innerHTML=d.laps.map(function(x,i){return "Lap "+(i+1)+": "+wFmtMs(x);}).join("<br>");
+  });
+  $("wReset").addEventListener("click",function(){d.t0=0;d.acc=0;d.run=false;d.laps=[];$("wMain").textContent="Start";$("wLaps").innerHTML="";show();});
+}
+function initMedProd(){
+  var d={t0:0,acc:0,run:false,first:0,charts:[]};
+  WIDGET.data.mp=d;
+  function cur(){return d.acc+(d.run?Date.now()-d.t0:0);}
+  function stats(){
+    var n=d.charts.length,ok=0,tot=0;
+    d.charts.forEach(function(c){tot+=c.secs;if(c.ok)ok++;});
+    var hrs=d.first?(Date.now()-d.first)/3600000:0;
+    return {n:n,ok:ok,tot:tot,cph:hrs>0?n/hrs:0,avg:n?tot/n:0,acc:n?ok/n*100:0};
+  }
+  function show(){
+    var s=stats();
+    $("mpDisp").innerHTML=wFmtMs(cur())+"<small>"+(d.run?"chart in progress":cur()>0?"chart paused":"no chart running — press Start chart")+"</small>";
+    $("mpStats").innerHTML=s.n?("Charts logged: <b>"+s.n+"</b> · Charts/hour: <b>"+s.cph.toFixed(1)+"</b> · Average per chart: <b>"+(s.avg/60).toFixed(1)+" min</b> · Self-check accuracy: <b>"+s.acc.toFixed(0)+"%</b> ("+s.ok+" of "+s.n+" passed)"):"No charts logged yet this session — the counters start with your first chart.";
+    $("mpLogList").innerHTML=d.charts.map(function(c,i){return "Chart "+(i+1)+": "+wFmtMs(c.secs*1000)+" — "+(c.ok?"passed self-check":"error found on self-check");}).join("<br>");
+  }
+  wEvery(show,97);show();
+  $("mpMain").addEventListener("click",function(){
+    if(!d.first)d.first=Date.now();
+    if(d.run){d.acc+=Date.now()-d.t0;d.run=false;$("mpMain").textContent="Resume chart";}
+    else{d.t0=Date.now();d.run=true;$("mpMain").textContent="Pause";}
+    show();
+  });
+  $("mpLog").addEventListener("click",function(){
+    var t=cur();if(t<=0)return;
+    d.charts.push({secs:Math.round(t/100)/10,ok:($("mpCheck")&&$("mpCheck").value)==="ok"});
+    d.t0=0;d.acc=0;d.run=false;$("mpMain").textContent="Start chart";
+    show();
+  });
+  $("mpReset").addEventListener("click",function(){d.t0=0;d.acc=0;d.run=false;d.first=0;d.charts=[];$("mpMain").textContent="Start chart";show();});
+}
+function initCountdown(){
+  var d={left:0,run:false,t0:0,total:0};
+  WIDGET.data.cd=d;
+  function show(){
+    var left=d.run?d.left-(Date.now()-d.t0):d.left;if(left<0)left=0;
+    $("wDisp").innerHTML=wFmtMs(left).slice(0,8)+"<small>"+(d.run?"counting down":left>0?"paused":"set a duration and press Start")+"</small>";
+    var bar=$("wBarFill");if(bar)bar.style.width=(d.total?Math.max(0,Math.min(100,(1-left/d.total)*100)):0)+"%";
+    if(d.run&&left<=0){d.run=false;d.left=0;wBeep(880,0.5);setTimeout(function(){wBeep(880,0.5);},600);$("wMain").textContent="Start";}
+  }
+  wEvery(show,97);show();
+  $("wMain").addEventListener("click",function(){
+    if(d.run){d.left=Math.max(0,d.left-(Date.now()-d.t0));d.run=false;$("wMain").textContent="Resume";}
+    else{
+      if(d.left<=0){var mins=parseFloat(($("wMins")&&$("wMins").value)||"5");if(!(mins>0)){$("wDisp").innerHTML="00:00.00<small>enter minutes above first</small>";return;}d.left=d.total=Math.round(mins*60000);}
+      d.t0=Date.now();d.run=true;$("wMain").textContent="Pause";
+    }
+    show();
+  });
+  $("wReset").addEventListener("click",function(){d.run=false;d.left=0;d.total=0;$("wMain").textContent="Start";show();});
+}
+function initPomodoro(){
+  var d={phase:"Focus",left:25*60000,total:25*60000,run:false,t0:0,cycles:0};
+  WIDGET.data.pm=d;
+  function show(){
+    var left=d.run?d.left-(Date.now()-d.t0):d.left;if(left<0)left=0;
+    $("wDisp").innerHTML=wFmtMs(left).slice(0,8)+"<small>"+d.phase+" · "+d.cycles+" full cycle(s) done</small>";
+    if(d.run&&left<=0){
+      wBeep(d.phase==="Focus"?1046:784,0.5);
+      if(d.phase==="Focus"){d.phase="Break";d.left=d.total=5*60000;}
+      else{d.phase="Focus";d.left=d.total=25*60000;d.cycles++;}
+      d.t0=Date.now();
+    }
+  }
+  wEvery(show,97);show();
+  $("wMain").addEventListener("click",function(){
+    if(d.run){d.left=Math.max(0,d.left-(Date.now()-d.t0));d.run=false;$("wMain").textContent="Resume";}
+    else{d.t0=Date.now();d.run=true;$("wMain").textContent="Pause";}
+    show();
+  });
+  $("wReset").addEventListener("click",function(){d.phase="Focus";d.left=d.total=25*60000;d.run=false;d.cycles=0;$("wMain").textContent="Start";show();});
+}
+function initMetronome(){
+  var ctx=null,timer=null,beat=0;
+  function bpm(){return parseInt(($("wBpm")&&$("wBpm").value)||"90",10)||90;}
+  function tick(){
+    var b=bpm();$("wBpmVal").textContent=b+" BPM";
+    var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+    o.type="square";o.frequency.value=(beat%4===0)?1568:1046;
+    g.gain.setValueAtTime(0.18,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.07);
+    o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.08);
+    beat++;$("wDisp").innerHTML=b+"<small>beats per minute · accent every 4</small>";
+  }
+  $("wBpm").addEventListener("input",function(){$("wBpmVal").textContent=bpm()+" BPM";if(timer){clearInterval(timer);WIDGET.timers=WIDGET.timers.filter(function(x){return x!==timer;});timer=setInterval(tick,60000/bpm());WIDGET.timers.push(timer);}});
+  $("wMain").addEventListener("click",function(){
+    if(timer){clearInterval(timer);WIDGET.timers=WIDGET.timers.filter(function(x){return x!==timer;});timer=null;$("wMain").textContent="Start";return;}
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    ctx=ctx||new AC();if(ctx.state==="suspended")ctx.resume();
+    beat=0;tick();timer=setInterval(tick,60000/bpm());WIDGET.timers.push(timer);
+    $("wMain").textContent="Stop";
+  });
+  WIDGET.stops.push(function(){if(timer)clearInterval(timer);if(ctx)ctx.close();});
+}
+function initTone(){
+  var osc=null,ctx=null;
+  function freq(){return parseInt(($("wFreq")&&$("wFreq").value)||"440",10)||440;}
+  function type(){return ($("wType")&&$("wType").value)||"sine";}
+  $("wFreq").addEventListener("input",function(){$("wFreqVal").textContent=freq()+" Hz";if(osc)osc.frequency.value=freq();$("wDisp").innerHTML=freq()+" Hz<small>"+type()+" wave</small>";});
+  $("wMain").addEventListener("click",function(){
+    if(osc){try{osc.stop();}catch(e){}osc=null;$("wMain").textContent="Play tone";return;}
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    ctx=ctx||new AC();if(ctx.state==="suspended")ctx.resume();
+    osc=ctx.createOscillator();var g=ctx.createGain();g.gain.value=0.22;
+    osc.type=type();osc.frequency.value=freq();osc.connect(g);g.connect(ctx.destination);osc.start();
+    $("wMain").textContent="Stop";
+  });
+  $("wDl").addEventListener("click",function(){
+    var sr=44100,len=sr*3,data=new Float32Array(len),f=freq(),tp=type();
+    for(var i=0;i<len;i++){var t=i/sr,ph=2*Math.PI*f*t,v=0;
+      if(tp==="sine")v=Math.sin(ph);else if(tp==="square")v=Math.sin(ph)>=0?0.7:-0.7;else if(tp==="sawtooth")v=2*((t*f)%1)-1;else v=Math.asin(Math.sin(ph))*0.9;
+      var env=Math.min(1,i/2205,(len-i)/2205);data[i]=v*0.5*Math.max(0,env);}
+    var url=URL.createObjectURL(kokWavBlob(data,sr));
+    $("wToneOut").innerHTML='<a class="act" style="text-decoration:none" href="'+url+'" download="tone-'+f+'hz.wav">Download 3-second WAV</a>';
+  });
+  WIDGET.stops.push(function(){if(osc){try{osc.stop();}catch(e){}}if(ctx)ctx.close();});
+}
+function initVoiceRec(){
+  var rec=null,chunks=[],stream=null;
+  $("wRecStart").addEventListener("click",function(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("wRecMsg").textContent="This browser cannot record audio.";return;}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+      stream=st;chunks=[];
+      rec=new MediaRecorder(st);
+      rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+      rec.onstop=function(){
+        var blob=new Blob(chunks,{type:rec.mimeType||"audio/webm"}),url=URL.createObjectURL(blob);
+        $("wRecOut").innerHTML='<audio controls src="'+url+'" style="width:100%"></audio><div class="actions"><a class="act" style="text-decoration:none" href="'+url+'" download="voice-recording.webm">Download recording</a></div>';
+        st.getTracks().forEach(function(t){t.stop();});
+      };
+      rec.start();$("wRecMsg").textContent="Recording… speak now.";$("wRecStart").disabled=true;$("wRecStop").disabled=false;
+    }).catch(function(){$("wRecMsg").textContent="Microphone permission was denied — allow it in the browser prompt to record.";});
+  });
+  $("wRecStop").addEventListener("click",function(){if(rec&&rec.state!=="inactive")rec.stop();$("wRecStart").disabled=false;$("wRecStop").disabled=true;$("wRecMsg").textContent="Done — play it back or download it below.";});
+  WIDGET.stops.push(function(){if(rec&&rec.state!=="inactive")try{rec.stop();}catch(e){}if(stream)stream.getTracks().forEach(function(t){t.stop();});});
+}
+function initScreenRec(){
+  var rec=null,chunks=[],stream=null;
+  $("wScrStart").addEventListener("click",function(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){$("wScrMsg").textContent="Screen recording needs a desktop browser (Chrome/Edge/Firefox).";return;}
+    navigator.mediaDevices.getDisplayMedia({video:true,audio:true}).then(function(st){
+      stream=st;chunks=[];
+      rec=new MediaRecorder(st,{mimeType:"video/webm"});
+      rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+      rec.onstop=function(){
+        var blob=new Blob(chunks,{type:"video/webm"}),url=URL.createObjectURL(blob);
+        $("wScrOut").innerHTML='<video controls src="'+url+'" style="width:100%;border-radius:14px;border:2px solid var(--ink)"></video><div class="actions"><a class="act" style="text-decoration:none" href="'+url+'" download="screen-recording.webm">Download WebM</a></div>';
+        st.getTracks().forEach(function(t){t.stop();});
+      };
+      st.getVideoTracks()[0].addEventListener("ended",function(){if(rec&&rec.state!=="inactive")rec.stop();});
+      rec.start(250);$("wScrMsg").textContent="Recording your screen… press Stop (or the browser's own stop button) when finished.";$("wScrStart").disabled=true;$("wScrStop").disabled=false;
+    }).catch(function(){$("wScrMsg").textContent="Screen sharing was cancelled or denied.";});
+  });
+  $("wScrStop").addEventListener("click",function(){if(rec&&rec.state!=="inactive")rec.stop();$("wScrStart").disabled=false;$("wScrStop").disabled=true;});
+  WIDGET.stops.push(function(){if(rec&&rec.state!=="inactive")try{rec.stop();}catch(e){}if(stream)stream.getTracks().forEach(function(t){t.stop();});});
+}
+function initScanPdf(){
+  var d={pages:[],stream:null};
+  WIDGET.data.scan=d;
+  var msg=$("wScanMsg"),list=$("wScanPages"),video=$("wScanVideo");
+  function say(t){if(msg)msg.textContent=t;}
+  function renderList(){
+    if(!list)return;
+    list.innerHTML=d.pages.map(function(p,i){
+      return '<span class="dchip"><span>Page '+(i+1)+'</span><span class="dsize">'+fmtBytes(p.blob.size)+'</span><button type="button" data-scan-del="'+i+'" aria-label="Remove page">✕</button></span>';
+    }).join("");
+    Array.prototype.forEach.call(list.querySelectorAll("[data-scan-del]"),function(b){
+      b.addEventListener("click",function(){d.pages.splice(parseInt(b.getAttribute("data-scan-del"),10),1);renderList();say(d.pages.length?d.pages.length+" page(s) ready.":"No pages yet — take a photo or add one.");});
+    });
+    var bp=$("wScanBuild");if(bp)bp.disabled=!d.pages.length;
+  }
+  function addCanvas(cv){
+    cv.toBlob(function(blob){
+      if(!blob){say("That photo could not be read.");return;}
+      d.pages.push({blob:blob,w:cv.width,h:cv.height});
+      renderList();
+      say(d.pages.length+" page(s) ready — build the PDF when you are done.");
+    },"image/jpeg",0.85);
+  }
+  function addImage(img){
+    var max=2000,sc=Math.min(1,max/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));
+    var cv=document.createElement("canvas");
+    cv.width=Math.round((img.naturalWidth||img.width)*sc);cv.height=Math.round((img.naturalHeight||img.height)*sc);
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    addCanvas(cv);
+  }
+  function stopCam(){
+    if(d.stream){d.stream.getTracks().forEach(function(t){t.stop();});d.stream=null;}
+    if(video){video.hidden=true;}
+    var oc=$("wScanOpen");if(oc)oc.disabled=false;
+    var tp=$("wScanSnap");if(tp)tp.disabled=true;
+  }
+  $("wScanOpen").addEventListener("click",function(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("This browser cannot open a camera — add photos as files instead.");return;}
+    function got(st){
+      d.stream=st;video.srcObject=st;video.hidden=false;video.play();
+      $("wScanOpen").disabled=true;$("wScanSnap").disabled=false;
+      say("Camera on — frame the page, then Take photo. One photo per PDF page.");
+    }
+    navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(got).catch(function(){
+      navigator.mediaDevices.getUserMedia({video:true}).then(got).catch(function(){say("Camera permission was denied — allow it in the browser prompt, or add photos as files.");});
+    });
+  });
+  $("wScanSnap").addEventListener("click",function(){
+    if(!d.stream||!video.videoWidth){say("The camera is not ready yet.");return;}
+    var cv=document.createElement("canvas");
+    var sc=Math.min(1,2000/Math.max(video.videoWidth,video.videoHeight));
+    cv.width=Math.round(video.videoWidth*sc);cv.height=Math.round(video.videoHeight*sc);
+    cv.getContext("2d").drawImage(video,0,0,cv.width,cv.height);
+    addCanvas(cv);
+  });
+  $("wScanFiles").addEventListener("change",function(){
+    var files=Array.prototype.slice.call(this.files||[]);
+    files.forEach(function(f){
+      var url=URL.createObjectURL(f),img=new Image();
+      img.onload=function(){addImage(img);URL.revokeObjectURL(url);};
+      img.onerror=function(){URL.revokeObjectURL(url);say("One of those files could not be read as an image.");};
+      img.src=url;
+    });
+    this.value="";
+  });
+  $("wScanBuild").addEventListener("click",function(){
+    if(!d.pages.length)return;
+    if(typeof PDFLib==="undefined"){say("The PDF engine failed to load — reload the page and try again.");return;}
+    var btn=this;btn.disabled=true;say("Building the PDF…");
+    (async function(){
+      var doc=await PDFLib.PDFDocument.create();
+      for(var i=0;i<d.pages.length;i++){
+        var p=d.pages[i],bytes=await p.blob.arrayBuffer();
+        var img=await doc.embedJpg(bytes);
+        var s=Math.min(1,842/Math.max(p.w,p.h));
+        var page=doc.addPage([Math.max(72,p.w*s),Math.max(72,p.h*s)]);
+        page.drawImage(img,{x:0,y:0,width:p.w*s,height:p.h*s});
+      }
+      var out=await doc.save();
+      dlBlob(new Blob([out],{type:"application/pdf"}),"scan.pdf");
+      say("Done — scan.pdf has "+d.pages.length+" page(s). It was built on this device; nothing was uploaded.");
+    })().catch(function(e){say("Could not build the PDF: "+(e.message||String(e)));}).then(function(){btn.disabled=!d.pages.length;});
+  });
+  WIDGET.stops.push(stopCam);
+  renderList();
+}
+function initBcScan(){
+  var msg=$("wBcMsg"),out=$("wBcOut"),video=$("wBcVideo"),stream=null,timer=null;
+  var hasDet=("BarcodeDetector" in window);
+  function say(t){if(msg)msg.textContent=t;}
+  function show(list){
+    if(!list||!list.length)return;
+    out.innerHTML=list.map(function(b){return '<div class="dchip"><span>'+esc(b.format)+'</span><span>'+esc(b.rawValue)+'</span></div>';}).join("");
+    say("Found "+list.length+" code(s) — tap a result to select it, then copy it from the output box below.");
+    var ta=$("toolOutput");if(ta)ta.value=list.map(function(b){return b.format+": "+b.rawValue;}).join("\n");
+  }
+  function stop(){
+    if(timer){clearInterval(timer);timer=null;}
+    if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}
+    if(video)video.hidden=true;
+    var b=$("wBcStart");if(b)b.disabled=false;
+  }
+  WIDGET.stops.push(stop);
+  if(!hasDet){say("This browser has no built-in barcode detector (BarcodeDetector ships in Chrome, Edge and Android Chrome). On this browser the scanner cannot run — the generator tools still work, and nothing here pretends otherwise.");var sb=$("wBcStart");if(sb)sb.disabled=true;var fb=$("wBcFile");if(fb)fb.disabled=true;return;}
+  var det=new BarcodeDetector();
+  $("wBcStart").addEventListener("click",function(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("This browser cannot open a camera.");return;}
+    navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(st){
+      stream=st;video.srcObject=st;video.hidden=false;video.play();
+      $("wBcStart").disabled=true;say("Camera on — point it at a barcode or QR code.");
+      timer=setInterval(function(){
+        if(video.readyState>=2)det.detect(video).then(function(list){if(list.length){show(list);stop();}}).catch(function(){});
+      },450);WIDGET.timers.push(timer);
+    }).catch(function(){say("Camera permission was denied — allow it, or scan from an image file instead.");});
+  });
+  $("wBcFile").addEventListener("change",function(){
+    var f=this.files&&this.files[0];this.value="";if(!f)return;
+    createImageBitmap(f).then(function(bmp){return det.detect(bmp);}).then(function(list){
+      if(list.length)show(list);else say("No barcode or QR code was found in that image. Try a sharper, closer crop.");
+    }).catch(function(e){say("That image could not be scanned: "+(e.message||String(e)));});
+  });
+}
+function initPassport(){
+  var cv=$("wPpCanvas"),img=null;
+  var msg=$("wPpMsg");
+  function say(t){if(msg)msg.textContent=t;}
+  function size(){
+    var v=($("wPpSize")&&$("wPpSize").value)||"600x600";
+    var p=v.split("x");return {w:+p[0],h:+p[1]};
+  }
+  function draw(){
+    if(!img||!cv)return;
+    var s=size();cv.width=s.w;cv.height=s.h;
+    var ctx=cv.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,s.w,s.h);
+    var zoom=parseFloat(($("wPpZoom")&&$("wPpZoom").value)||"1")||1;
+    var yOff=parseFloat(($("wPpY")&&$("wPpY").value)||"0")||0;
+    var base=Math.max(s.w/img.naturalWidth,s.h/img.naturalHeight)*zoom;
+    var dw=img.naturalWidth*base,dh=img.naturalHeight*base;
+    ctx.drawImage(img,(s.w-dw)/2,(s.h-dh)/2+yOff*s.h,dw,dh);
+  }
+  $("wPpFile").addEventListener("change",function(){
+    var f=this.files&&this.files[0];this.value="";if(!f)return;
+    var url=URL.createObjectURL(f);var im=new Image();
+    im.onload=function(){img=im;draw();say("Photo loaded — adjust zoom and vertical position so the head and shoulders fill the frame, then download.");var d=$("wPpDl");if(d)d.disabled=false;};
+    im.onerror=function(){URL.revokeObjectURL(url);say("That file could not be read as an image.");};
+    im.src=url;
+  });
+  ["wPpSize","wPpZoom","wPpY"].forEach(function(id){var e=$(id);if(e)e.addEventListener("input",draw);});
+  $("wPpDl").addEventListener("click",function(){
+    if(!img)return;
+    cv.toBlob(function(b){if(b)dlBlob(b,"passport-photo.jpg");},"image/jpeg",0.92);
+  });
+}
+function initSvgPng(){
+  var msg=$("wSvgMsg"),prev=$("wSvgPrev");
+  function say(t){if(msg)msg.textContent=t;}
+  var svgText="";
+  function render(){
+    if(!svgText){say("Paste SVG markup or choose a .svg file first.");return;}
+    var w=parseInt(($("wSvgW")&&$("wSvgW").value)||"1024",10)||1024;
+    var blob=new Blob([svgText],{type:"image/svg+xml;charset=utf-8"});
+    var url=URL.createObjectURL(blob);var im=new Image();
+    im.onload=function(){
+      var iw=im.naturalWidth||im.width||w,ih=im.naturalHeight||im.height||w;
+      if(!iw||!ih){var vb=svgText.match(/viewBox\s*=\s*"([\d.\s-]+)"/);if(vb){var p=vb[1].trim().split(/\s+/);iw=+p[2]||w;ih=+p[3]||w;}else{iw=w;ih=w;}}
+      var cv=document.createElement("canvas");cv.width=w;cv.height=Math.max(1,Math.round(w*ih/iw));
+      var ctx=cv.getContext("2d");
+      if(($("wSvgBg")&&$("wSvgBg").value)==="white"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);}
+      ctx.drawImage(im,0,0,cv.width,cv.height);
+      URL.revokeObjectURL(url);
+      prev.innerHTML="";var pv=new Image();pv.src=cv.toDataURL("image/png");pv.style.maxWidth="100%";pv.style.borderRadius="12px";prev.appendChild(pv);
+      cv.toBlob(function(b){if(b)dlBlob(b,"svg.png");},"image/png");
+      say("Rendered at "+cv.width+"×"+cv.height+" px — the PNG download is in the green bar. External images referenced inside the SVG cannot load (browser security), so self-contained SVGs work best.");
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);say("That SVG could not be rendered — check the markup is a complete <svg> document.");};
+    im.src=url;
+  }
+  $("wSvgFile").addEventListener("change",function(){
+    var f=this.files&&this.files[0];this.value="";if(!f)return;
+    f.text().then(function(t){svgText=t;var ta=$("wSvgCode");if(ta)ta.value=t;say("SVG loaded — press Render PNG.");});
+  });
+  $("wSvgRender").addEventListener("click",function(){
+    var ta=$("wSvgCode");if(ta&&ta.value.trim())svgText=ta.value;
+    render();
+  });
+}
+function initWhiteboard(){
+  var cv=$("wWbCanvas");if(!cv)return;
+  var ctx=cv.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.lineCap="round";ctx.lineJoin="round";
+  var drawing=false,last=null,erase=false;
+  function pos(e){
+    var r=cv.getBoundingClientRect();
+    var x=(e.touches?e.touches[0].clientX:e.clientX),y=(e.touches?e.touches[0].clientY:e.clientY);
+    return {x:(x-r.left)*cv.width/r.width,y:(y-r.top)*cv.height/r.height};
+  }
+  function start(e){drawing=true;last=pos(e);e.preventDefault();}
+  function move(e){
+    if(!drawing)return;e.preventDefault();
+    var p=pos(e);
+    ctx.strokeStyle=erase?"#ffffff":(($("wWbColor")&&$("wWbColor").value)||"#26190e");
+    ctx.lineWidth=erase?26:(parseInt(($("wWbSize")&&$("wWbSize").value)||"4",10)||4);
+    ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+    last=p;
+  }
+  function end(){drawing=false;}
+  cv.addEventListener("mousedown",start);cv.addEventListener("mousemove",move);window.addEventListener("mouseup",end);
+  cv.addEventListener("touchstart",start,{passive:false});cv.addEventListener("touchmove",move,{passive:false});cv.addEventListener("touchend",end);
+  WIDGET.stops.push(function(){window.removeEventListener("mouseup",end);});
+  $("wWbErase").addEventListener("click",function(){erase=!erase;this.textContent=erase?"Eraser: on":"Eraser";this.classList.toggle("on",erase);});
+  $("wWbClear").addEventListener("click",function(){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);});
+  $("wWbDl").addEventListener("click",function(){cv.toBlob(function(b){if(b)dlBlob(b,"whiteboard.png");},"image/png");});
+}
+function mdToHtml(md){
+  function escH(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function inline(s){
+    s=escH(s);
+    s=s.replace(/`([^`]+)`/g,"<code>$1</code>");
+    s=s.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+    s=s.replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
+    s=s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+    return s;
+  }
+  var lines=md.split("\n"),out=[],i=0,inCode=false,codeBuf=[];
+  function flushCode(){out.push("<pre><code>"+escH(codeBuf.join("\n"))+"</code></pre>");codeBuf=[];}
+  while(i<lines.length){
+    var ln=lines[i];
+    if(/^\s*```/.test(ln)){if(inCode){flushCode();inCode=false;}else inCode=true;i++;continue;}
+    if(inCode){codeBuf.push(ln);i++;continue;}
+    if(/^\s*$/.test(ln)){i++;continue;}
+    var h=ln.match(/^(#{1,4})\s+(.*)$/);
+    if(h){out.push("<h"+h[1].length+">"+inline(h[2])+"</h"+h[1].length+">");i++;continue;}
+    if(/^\s*(-{3,}|\*{3,})\s*$/.test(ln)){out.push("<hr>");i++;continue;}
+    if(/^\s*>\s?/.test(ln)){var qb=[];while(i<lines.length&&/^\s*>\s?/.test(lines[i])){qb.push(lines[i].replace(/^\s*>\s?/,""));i++;}out.push("<blockquote>"+inline(qb.join(" "))+"</blockquote>");continue;}
+    if(/^\|.*\|\s*$/.test(ln)&&i+1<lines.length&&/^\|[\s:|-]+\|\s*$/.test(lines[i+1])){
+      var head=ln.split("|").slice(1,-1).map(function(c){return "<th>"+inline(c.trim())+"</th>";}).join("");i+=2;var rows=[];
+      while(i<lines.length&&/^\|.*\|\s*$/.test(lines[i])){rows.push("<tr>"+lines[i].split("|").slice(1,-1).map(function(c){return "<td>"+inline(c.trim())+"</td>";}).join("")+"</tr>");i++;}
+      out.push("<table><thead><tr>"+head+"</tr></thead><tbody>"+rows.join("")+"</tbody></table>");continue;
+    }
+    if(/^\s*[-*]\s+/.test(ln)||/^\s*\d+[.)]\s+/.test(ln)){
+      var ordered=/^\s*\d+[.)]\s+/.test(ln),items=[];
+      while(i<lines.length&&(/^\s*[-*]\s+/.test(lines[i])||/^\s*\d+[.)]\s+/.test(lines[i]))){items.push("<li>"+inline(lines[i].replace(/^\s*(?:[-*]|\d+[.)])\s+/,""))+"</li>");i++;}
+      out.push((ordered?"<ol>":"<ul>")+items.join("")+(ordered?"</ol>":"</ul>"));continue;
+    }
+    var pb=[ln];i++;
+    while(i<lines.length&&!/^\s*$/.test(lines[i])&&!/^(#{1,4})\s/.test(lines[i])&&!/^\s*```/.test(lines[i])&&!/^\s*[-*]\s+/.test(lines[i])&&!/^\s*>\s?/.test(lines[i])){pb.push(lines[i]);i++;}
+    out.push("<p>"+inline(pb.join(" "))+"</p>");
+  }
+  if(inCode)flushCode();
+  return out.join("\n");
+}
+function qrBuild(){
+  var text=($("toolInput")&&$("toolInput").value)||"";
+  if(!text.trim())return null;
+  if(typeof qrcode==="undefined")return null;
+  var ec=($("qrEc")&&$("qrEc").value)||"M";
+  try{var qr=qrcode(0,ec);qr.addData(text,"Byte");qr.make();return qr;}catch(e){return null;}
+}
+function qrRender(){
+  var cv=$("qrCanvas");if(!cv)return null;
+  var qr=qrBuild();var ctx=cv.getContext("2d");
+  if(!qr){ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle="#8a7a63";ctx.font="600 15px Inter, sans-serif";ctx.textAlign="center";ctx.fillText("Too long for a QR code at this level",cv.width/2,cv.height/2);var m0=$("qrMeta");if(m0)m0.textContent="";return null;}
+  var n=qr.getModuleCount(),margin=parseInt(($("qrMargin")&&$("qrMargin").value)||"4",10),total=n+margin*2;
+  var cell=Math.max(1,Math.floor(cv.width/total)),size=cell*total;
+  if(cv.width!==size){cv.width=size;cv.height=size;}
+  var fg=($("qrFg")&&$("qrFg").value)||"#111111",bg=($("qrBg")&&$("qrBg").value)||"#ffffff";
+  ctx.fillStyle=bg;ctx.fillRect(0,0,size,size);ctx.fillStyle=fg;
+  for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect((c+margin)*cell,(r+margin)*cell,cell,cell);
+  var meta=$("qrMeta");if(meta)meta.textContent="Version "+Math.round((n-17)/4)+" · "+n+"×"+n+" modules · "+(($("toolInput")&&$("toolInput").value)||"").length+" characters";
+  return {version:Math.round((n-17)/4),modules:n};
+}
+function qrSvgString(){
+  var qr=qrBuild();if(!qr)return null;
+  var n=qr.getModuleCount(),margin=parseInt(($("qrMargin")&&$("qrMargin").value)||"4",10),total=n+margin*2;
+  var fg=($("qrFg")&&$("qrFg").value)||"#111111",bg=($("qrBg")&&$("qrBg").value)||"#ffffff";
+  var d="";
+  for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))d+="M"+(c+margin)+" "+(r+margin)+"h1v1h-1z";
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+total+" "+total+'" width="1024" height="1024"><rect width="100%" height="100%" fill="'+bg+'"/><path d="'+d+'" fill="'+fg+'"/></svg>';
+}
+function initQrCode(){
+  var cv=$("qrCanvas");if(!cv)return;
+  function again(){qrRender();}
+  var ti=$("toolInput");if(ti)ti.addEventListener("input",again);
+  ["qrEc","qrMargin","qrFg","qrBg","qrSize"].forEach(function(id){var el=$(id);if(el)el.addEventListener("input",again);if(el)el.addEventListener("change",again);});
+  var bp=$("qrDlPng");if(bp)bp.addEventListener("click",function(){
+    var qr=qrBuild();if(!qr){toast("Nothing to download yet — enter text first.");return;}
+    var size=parseInt(($("qrSize")&&$("qrSize").value)||"512",10);
+    var off=document.createElement("canvas");off.width=size;off.height=size;
+    var n=qr.getModuleCount(),margin=parseInt(($("qrMargin")&&$("qrMargin").value)||"4",10),total=n+margin*2,cell=size/total;
+    var x=off.getContext("2d");x.fillStyle=($("qrBg")&&$("qrBg").value)||"#ffffff";x.fillRect(0,0,size,size);x.fillStyle=($("qrFg")&&$("qrFg").value)||"#111111";
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))x.fillRect(Math.floor((c+margin)*cell),Math.floor((r+margin)*cell),Math.ceil(cell),Math.ceil(cell));
+    off.toBlob(function(b){if(b)dlBlob(b,"qr-code.png");},"image/png");
+  });
+  var bs=$("qrDlSvg");if(bs)bs.addEventListener("click",function(){
+    var s=qrSvgString();if(!s){toast("Nothing to download yet — enter text first.");return;}
+    dlBlob(new Blob([s],{type:"image/svg+xml"}),"qr-code.svg");
+  });
+  qrRender();
+}
+function gradCss(){
+  var type=($("grType")&&$("grType").value)||"linear";
+  var ang=parseFloat(($("grAngle")&&$("grAngle").value)||"90")||0;
+  function stop(id,pid){var col=($(id)&&$(id).value)||"#000000";var pos=parseFloat(($(pid)&&$(pid).value));return {col:col,pos:isNaN(pos)?null:Math.max(0,Math.min(100,pos))};}
+  var s1=stop("grA","grAP"),s2=stop("grB","grBP"),s3=stop("grC","grCP");
+  var stops=[s1,s2];if($("grUseC")&&$("grUseC").checked)stops.push(s3);
+  var parts=stops.map(function(s,i){var p=s.pos;if(p===null)p=Math.round(i*(100/(stops.length-1)));return s.col+" "+p+"%";});
+  if(type==="radial")return "radial-gradient(circle, "+parts.join(", ")+")";
+  if(type==="conic")return "conic-gradient(from "+ang+"deg, "+parts.join(", ")+")";
+  return "linear-gradient("+ang+"deg, "+parts.join(", ")+")";
+}
+function initGradient(){
+  var prev=$("grPrev");if(!prev)return;
+  function again(){var css=gradCss();prev.style.background=css;var out=$("toolOutput");if(out)out.value="background: "+css+";\n\n/* Tailwind arbitrary value: */\nbg-["+css.replace(/ /g,"_")+"]\n\n/* SVG-friendly data URI: */\nbackground-image: url(\"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+(($("grA")&&$("grA").value)||"#000")+'"/><stop offset="1" stop-color="'+(($("grB")&&$("grB").value)||"#fff")+'"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/></svg>')+"\");";}
+  ["grType","grAngle","grA","grAP","grB","grBP","grC","grCP","grUseC"].forEach(function(id){var el=$(id);if(el){el.addEventListener("input",again);el.addEventListener("change",again);}});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-grpreset]"),function(b){
+    b.addEventListener("click",function(){
+      var p=b.getAttribute("data-grpreset").split("|");
+      if($("grA"))$("grA").value=p[0];if($("grB"))$("grB").value=p[1];
+      if(p[2]){if($("grC"))$("grC").value=p[2];if($("grUseC"))$("grUseC").checked=true;}
+      again();
+    });
+  });
+  again();
+}
+function initMarkdown(){
+  function render(){var p=$("mdPrev");if(p)p.innerHTML=mdToHtml($("toolInput").value||"");}
+  $("toolInput").addEventListener("input",render);
+  render();
+}
+function initPlayground(){
+  $("pgPreviewRun").addEventListener("click",function(){
+    var html=($("pgHtml")&&$("pgHtml").value)||"",css=($("pgCss")&&$("pgCss").value)||"",js=($("pgJs")&&$("pgJs").value)||"";
+    var doc="<!doctype html><html><head><style>"+css.replace(/<\/style/gi,"<\\/style")+"</style></head><body>"+html+"<script>"+js.replace(/<\/script/gi,"<\\/script")+"<\/script></body></html>";
+    $("pgFrame").srcdoc=doc;
+  });
+  setTimeout(function(){var b=$("pgPreviewRun");if(b)b.click();},60);
+}
+function parseCsvText(text){
+  var rows=[],row=[],cur="",inQ=false,i,c;
+  for(i=0;i<text.length;i++){
+    c=text[i];
+    if(inQ){
+      if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else inQ=false;}
+      else cur+=c;
+    }else if(c==='"')inQ=true;
+    else if(c===","){row.push(cur);cur="";}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cur);cur="";rows.push(row);row=[];}
+    else cur+=c;
+  }
+  if(cur.length||row.length){row.push(cur);rows.push(row);}
+  return rows.filter(function(r){return r.length>1||(r.length===1&&r[0].trim()!=="");});
+}
+function csvCellEsc(v){return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function initCsvEd(){
+  var btn=$("csvExport");
+  if(btn)btn.addEventListener("click",function(){
+    var grid=$("csvGrid");if(!grid)return;
+    var trs=grid.querySelectorAll("tr"),lines=[];
+    trs.forEach(function(tr){
+      var cells=[];
+      tr.querySelectorAll("input").forEach(function(inp){cells.push(csvCellEsc(inp.value));});
+      lines.push(cells.join(","));
+    });
+    $("toolOutput").value=lines.join("\n");
+    setMsg("Grid exported to the output box — copy or download it from there.",true);
+  });
+  var add=$("csvAddRow");
+  if(add)add.addEventListener("click",function(){
+    var grid=$("csvGrid");if(!grid||!grid.rows.length)return;
+    var n=grid.rows[0].cells.length,tr=grid.insertRow(-1);
+    for(var i=0;i<n;i++){var td=tr.insertCell(-1);td.innerHTML='<input type="text" value="">';}
+  });
+}
+function renderCsvGrid(rows){
+  var grid=$("csvGrid");if(!grid)return;
+  var w=Math.max.apply(null,rows.map(function(r){return r.length;}));
+  grid.innerHTML=rows.map(function(r){
+    var cells="";
+    for(var i=0;i<w;i++)cells+='<td><input type="text" value="'+esc((r[i]!==undefined?r[i]:"")).replace(/"/g,"&quot;")+'"></td>';
+    return "<tr>"+cells+"</tr>";
+  }).join("");
+}
+function initWhatsapp(){
+  var btn=$("waDl");
+  if(btn)btn.addEventListener("click",function(){
+    var cv=$("waCanvas");if(!cv||!cv.width)return;
+    cv.toBlob(function(b){if(b)dlBlob(b,"whatsapp-mockup.png");});
+  });
+}
+function renderWhatsapp(lines){
+  var cv=$("waCanvas");if(!cv)return;
+  var W=440,PAD=18,BW=300,ctx=cv.getContext("2d");
+  ctx.font="15px Inter, sans-serif";
+  function wrap(text,maxW){
+    var words=text.split(/\s+/),rows=[],cur="";
+    words.forEach(function(wd){
+      var t=cur?cur+" "+wd:wd;
+      if(ctx.measureText(t).width>maxW&&cur){rows.push(cur);cur=wd;}else cur=t;
+    });
+    if(cur)rows.push(cur);
+    return rows.length?rows:[""];
+  }
+  var items=lines.map(function(l){
+    var out=/^>\s?/.test(l),txt=l.replace(/^>\s?/,""),name="";
+    if(!out){var m=txt.match(/^([^:]{1,24}):\s+(.*)$/);if(m){name=m[1];txt=m[2];}}
+    var rows=wrap(txt,BW-28);
+    return {out:out,txt:txt,name:name,rows:rows,h:rows.length*21+(name?20:0)+22};
+  });
+  var H=64+items.reduce(function(a,b){return a+b.h+10;},0)+10;
+  cv.width=W;cv.height=H;
+  ctx.fillStyle="#ece5dd";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#075e54";ctx.fillRect(0,0,W,54);
+  ctx.fillStyle="#fff";ctx.font="700 16px Inter, sans-serif";ctx.fillText("Chat preview",PAD,33);
+  ctx.font="12px Inter, sans-serif";ctx.fillStyle="#cfe8e3";ctx.fillText("online",PAD+118,33);
+  var y=64;
+  function rr(x,yy,w,h,r){ctx.beginPath();ctx.moveTo(x+r,yy);ctx.arcTo(x+w,yy,x+w,yy+h,r);ctx.arcTo(x+w,yy+h,x,yy+h,r);ctx.arcTo(x,yy+h,x,yy,r);ctx.arcTo(x,yy,x+w,yy,r);ctx.closePath();}
+  items.forEach(function(it){
+    var w=Math.min(BW,Math.max(90,Math.max.apply(null,it.rows.map(function(r){return ctx.measureText(r).width;}))+(it.name?ctx.measureText(it.name).width:0)+28));
+    var x=it.out?W-PAD-w:PAD;
+    ctx.fillStyle=it.out?"#d9f7c5":"#ffffff";rr(x,y,w,it.h,10);ctx.fill();
+    var ty=y+16;
+    ctx.font="15px Inter, sans-serif";
+    if(it.name){ctx.fillStyle="#e91e63";ctx.font="700 12.5px Inter, sans-serif";ctx.fillText(it.name,x+14,ty);ty+=19;ctx.font="15px Inter, sans-serif";}
+    ctx.fillStyle="#111";
+    it.rows.forEach(function(r){ctx.fillText(r,x+14,ty+4);ty+=21;});
+    ctx.fillStyle="#8a8a8a";ctx.font="11px Inter, sans-serif";
+    ctx.fillText(it.out?"09:41 \u2713\u2713":"09:41",x+w-52,y+it.h-8);
+    ctx.font="15px Inter, sans-serif";
+    y+=it.h+10;
+  });
+}
+function wavBlobFromBuffer(buf){
+  var nCh=Math.min(2,buf.numberOfChannels),len=buf.length,sr=buf.sampleRate;
+  var chans=[],i;
+  for(i=0;i<nCh;i++)chans.push(buf.getChannelData(i));
+  var bytes=44+len*nCh*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);
+  function ws(off,s){for(var j=0;j<s.length;j++)v.setUint8(off+j,s.charCodeAt(j));}
+  ws(0,"RIFF");v.setUint32(4,bytes-8,true);ws(8,"WAVE");ws(12,"fmt ");v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,nCh,true);v.setUint32(24,sr,true);v.setUint32(28,sr*nCh*2,true);
+  v.setUint16(32,nCh*2,true);v.setUint16(34,16,true);ws(36,"data");v.setUint32(40,len*nCh*2,true);
+  var off=44;
+  for(i=0;i<len;i++)for(var c=0;c<nCh;c++){var x=Math.max(-1,Math.min(1,chans[c][i]));v.setInt16(off,x<0?x*32768:x*32767,true);off+=2;}
+  return new Blob([ab],{type:"audio/wav"});
+}
+function audioCtxDecode(file){
+  var AC=window.AudioContext||window.webkitAudioContext;
+  var ctx=new AC();
+  return file.arrayBuffer().then(function(ab){return ctx.decodeAudioData(ab);}).then(function(buf){return {ctx:ctx,buf:buf};});
+}
+function runAudioTool(mode,files){
+  fileBusy(true);fileMsg("Decoding audio…",true);
+  function done(blob,name,note){
+    fileBusy(false);
+    dlBlob(blob,name);
+    $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(note)+"</pre>";
+    fileMsg("Done — your WAV is ready — tap the green Download button below to save it.",true);
+  }
+  function fail(e){fileBusy(false);fileMsg(e.message||String(e),false);}
+  if(mode==="merge"){
+    if(files.length<2){fileBusy(false);fileMsg("Choose at least two audio files to merge.",false);return;}
+    var AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
+    Promise.all(Array.prototype.map.call(files,function(f){return f.arrayBuffer().then(function(ab){return ctx.decodeAudioData(ab);});})).then(function(bufs){
+      var sr=Math.max.apply(null,bufs.map(function(b){return b.sampleRate;})),nCh=Math.max.apply(null,bufs.map(function(b){return b.numberOfChannels;}));
+      var chain=Promise.resolve(),rendered=[];
+      bufs.forEach(function(b){
+        chain=chain.then(function(){
+          if(b.sampleRate===sr&&b.numberOfChannels===nCh){rendered.push(b);return null;}
+          var off=new OfflineAudioContext(nCh,Math.ceil(b.duration*sr),sr),src=off.createBufferSource();
+          src.buffer=b;src.connect(off.destination);src.start();
+          return off.startRendering().then(function(r){rendered.push(r);});
+        });
+      });
+      return chain.then(function(){
+        var total=rendered.reduce(function(a,b){return a+b.length;},0);
+        var out=ctx.createBuffer(nCh,total,sr),off2=0;
+        rendered.forEach(function(b){
+          for(var c=0;c<nCh;c++){var src=b.getChannelData(Math.min(c,b.numberOfChannels-1)),dst=out.getChannelData(c);dst.set(src,off2);}
+          off2+=b.length;
+        });
+        done(wavBlobFromBuffer(out),"merged.wav","Merged "+files.length+" files into one WAV · "+(total/sr).toFixed(1)+" s · "+sr+" Hz · "+nCh+" channel(s). Sources are joined end-to-end at full quality (WAV is uncompressed, so the file can be large).");
+      });
+    }).catch(fail);
+    return;
+  }
+  audioCtxDecode(files[0]).then(function(res){
+    var buf=res.buf,ctx=res.ctx,sr=buf.sampleRate;
+    if(mode==="trim"){
+      var s=parseFloat(($("atStart")&&$("atStart").value)||"0")||0,e=parseFloat(($("atEnd")&&$("atEnd").value)||"")||buf.duration;
+      if(s<0)s=0;if(e>buf.duration)e=buf.duration;
+      if(e<=s)throw new Error("End time must be after the start time (file is "+buf.duration.toFixed(1)+" s long).");
+      var a=Math.floor(s*sr),b=Math.floor(e*sr),out=ctx.createBuffer(buf.numberOfChannels,b-a,sr),c;
+      for(c=0;c<buf.numberOfChannels;c++)out.getChannelData(c).set(buf.getChannelData(c).subarray(a,b));
+      done(wavBlobFromBuffer(out),"trimmed.wav","Trimmed "+s.toFixed(2)+"s \u2192 "+e.toFixed(2)+"s ("+(e-s).toFixed(2)+" s kept of "+buf.duration.toFixed(2)+" s) · exported as WAV.");
+    }else if(mode==="reverse"){
+      var out2=ctx.createBuffer(buf.numberOfChannels,buf.length,sr),c2;
+      for(c2=0;c2<buf.numberOfChannels;c2++){var src=buf.getChannelData(c2),dst=out2.getChannelData(c2);for(var i=0;i<buf.length;i++)dst[i]=src[buf.length-1-i];}
+      done(wavBlobFromBuffer(out2),"reversed.wav","Reversed "+buf.duration.toFixed(1)+" s of audio · exported as WAV. (Backwards speech and music — the classic effect, done locally.)");
+    }else if(mode==="speed"){
+      var rate=parseFloat(($("asRate")&&$("asRate").value)||"1.25")||1.25;
+      var off=new OfflineAudioContext(buf.numberOfChannels,Math.ceil(buf.length/rate),sr),src2=off.createBufferSource();
+      src2.buffer=buf;src2.playbackRate.value=rate;src2.connect(off.destination);src2.start();
+      return off.startRendering().then(function(r){done(wavBlobFromBuffer(r),"speed-"+rate+"x.wav","Played at "+rate+"\u00d7 — new duration "+r.duration.toFixed(1)+" s (was "+buf.duration.toFixed(1)+" s). This is resampling: pitch shifts with speed, like speeding up a tape.");});
+    }else if(mode==="volume"){
+      var gainPct=parseFloat(($("avGain")&&$("avGain").value)||"150")||150;
+      var fi=parseFloat(($("avFadeIn")&&$("avFadeIn").value)||"0")||0,fo=parseFloat(($("avFadeOut")&&$("avFadeOut").value)||"0")||0;
+      var off3=new OfflineAudioContext(buf.numberOfChannels,buf.length,sr),src3=off3.createBufferSource(),g=off3.createGain(),peak=gainPct/100;
+      src3.buffer=buf;
+      var t0=0,tEnd=buf.duration;
+      if(fi>0){g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),t0+Math.min(fi,tEnd));}
+      else g.gain.setValueAtTime(peak,t0);
+      if(fo>0){g.gain.setValueAtTime(peak,Math.max(t0,tEnd-Math.min(fo,tEnd)));g.gain.exponentialRampToValueAtTime(0.0001,tEnd);}
+      src3.connect(g);g.connect(off3.destination);src3.start();
+      return off3.startRendering().then(function(r){done(wavBlobFromBuffer(r),"volume.wav","Volume set to "+gainPct+"%"+(fi?" · fade-in "+fi+" s":"")+(fo?" · fade-out "+fo+" s":"")+" · exported as WAV. Above 100% can clip on loud passages — that distortion is real, not a bug.");});
+    }else if(mode==="pitch"){
+      var semi=parseFloat(($("apSemi")&&$("apSemi").value)||"2")||0;
+      if(!semi)throw new Error("Pick a pitch shift other than 0.");
+      var ratio=Math.pow(2,semi/12);
+      var offP=new OfflineAudioContext(buf.numberOfChannels,Math.ceil(buf.length/ratio),sr),srcP=offP.createBufferSource();
+      srcP.buffer=buf;srcP.playbackRate.value=ratio;srcP.connect(offP.destination);srcP.start();
+      return offP.startRendering().then(function(pitched){
+        var nCh=pitched.numberOfChannels,outP=ctx.createBuffer(nCh,buf.length,sr);
+        for(var cP=0;cP<nCh;cP++){var stretched=olaStretch(pitched.getChannelData(cP),ratio);var dst=outP.getChannelData(cP);dst.set(stretched.subarray(0,Math.min(buf.length,stretched.length)));}
+        done(wavBlobFromBuffer(outP),"pitch-"+semi+"st.wav","Pitch shifted "+(semi>0?"+":"")+semi+" semitones (ratio "+ratio.toFixed(3)+"×) with duration restored to "+buf.duration.toFixed(1)+" s by overlap-add time-stretch · exported as WAV.");
+      });
+    }else if(mode==="normalize"){
+      var spec=(($("anTarget")&&$("anTarget").value)||"peak:-1").split(":"),nMode=spec[0],nDb=parseFloat(spec[1])||-1;
+      var chans=[];for(var cN=0;cN<buf.numberOfChannels;cN++)chans.push(buf.getChannelData(cN));
+      var st=audioStats(chans),gain=normalizeGain(st,nMode,nDb);
+      var outN=ctx.createBuffer(buf.numberOfChannels,buf.length,sr);
+      for(var cN2=0;cN2<buf.numberOfChannels;cN2++){var srcN=chans[cN2],dstN=outN.getChannelData(cN2);for(var iN=0;iN<buf.length;iN++){var v=srcN[iN]*gain;dstN[iN]=Math.max(-1,Math.min(1,v));}}
+      var stAfter=audioStats([outN.getChannelData(0)]);
+      done(wavBlobFromBuffer(outN),"normalised.wav","Normalised ("+nMode+" → "+nDb+" dB, gain ×"+gain.toFixed(3)+"). Before: peak "+audioDb(st.peak)+" dB · RMS "+audioDb(st.rms)+" dB. After (ch 1): peak "+audioDb(stAfter.peak)+" dB · RMS "+audioDb(stAfter.rms)+" dB · exported as WAV.");
+    }else if(mode==="tempo"){
+      var tRate=parseFloat(($("atRate")&&$("atRate").value)||"1.25")||1.25;
+      var nChT=buf.numberOfChannels,outT=ctx.createBuffer(nChT,Math.max(1,Math.round(buf.length/tRate)),sr);
+      for(var cT=0;cT<nChT;cT++){var stT=olaStretch(buf.getChannelData(cT),tRate);outT.getChannelData(cT).set(stT.subarray(0,outT.length));}
+      done(wavBlobFromBuffer(outT),"tempo-"+tRate+"x.wav","Tempo changed to "+tRate+"× with pitch preserved (overlap-add time-stretch, the same engine the Pitch Shifter uses in reverse). New duration "+outT.duration.toFixed(1)+" s (was "+buf.duration.toFixed(1)+" s) · exported as WAV. Extreme rates smear transients — that is the algorithm, not a bug.");
+    }else if(mode==="silence"){
+      var thDb=parseFloat(($("asThresh")&&$("asThresh").value)||"-45")||-45;
+      var minSil=parseFloat(($("asMinSil")&&$("asMinSil").value)||"0.6")||0.6;
+      var keepPad=parseFloat(($("asPad")&&$("asPad").value)||"0.1")||0.1;
+      var thAmp=Math.pow(10,thDb/20),winS=Math.floor(sr*0.02),minSilSamp=Math.floor(minSil*sr),padSamp=Math.floor(keepPad*sr);
+      var mono=buf.getChannelData(0),loud=[];
+      for(var wI=0;wI<mono.length;wI+=winS){var mx=0;for(var wJ=wI;wJ<Math.min(mono.length,wI+winS);wJ++){var av=Math.abs(mono[wJ]);if(av>mx)mx=av;}loud.push(mx>=thAmp?1:0);}
+      var keepRanges=[],segStart=null;
+      for(var wK=0;wK<=loud.length;wK++){
+        var isLoud=wK<loud.length?loud[wK]===1:false;
+        if(isLoud&&segStart===null)segStart=wK*winS;
+        if(!isLoud&&segStart!==null){
+          var runLen=0,wM=wK;while(wM<loud.length&&loud[wM]===0){runLen++;wM++;}
+          if(wM>=loud.length||runLen*winS>=minSilSamp){keepRanges.push([Math.max(0,segStart-padSamp),Math.min(buf.length,wK*winS+padSamp)]);segStart=null;wK=wM-1;}
+        }
+      }
+      if(!keepRanges.length)throw new Error("Everything in this file is below "+thDb+" dB — raise the threshold (e.g. -30 dB) or check the file.");
+      var totalK=keepRanges.reduce(function(a,r){return a+(r[1]-r[0]);},0);
+      var outS=ctx.createBuffer(buf.numberOfChannels,totalK,sr);
+      for(var cS=0;cS<buf.numberOfChannels;cS++){var srcS=buf.getChannelData(cS),dstS=outS.getChannelData(cS),offS=0;keepRanges.forEach(function(r){dstS.set(srcS.subarray(r[0],r[1]),offS);offS+=r[1]-r[0];});}
+      done(wavBlobFromBuffer(outS),"silence-removed.wav","Removed the silences below "+thDb+" dB that lasted "+minSil+" s or more ("+keepRanges.length+" sounding section(s) kept, "+keepPad+" s of padding each side). "+buf.duration.toFixed(1)+" s → "+outS.duration.toFixed(1)+" s · exported as WAV.");
+    }else if(mode==="channels"){
+      var opC=($("acOp")&&$("acOp").value)||"mono";
+      var outCh=(opC==="stereo")?2:(opC==="mono"?1:buf.numberOfChannels);
+      var outC=ctx.createBuffer(outCh,buf.length,sr);
+      var L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):buf.getChannelData(0);
+      if(opC==="mono"){var dM=outC.getChannelData(0);for(var iM=0;iM<buf.length;iM++)dM[iM]=(L[iM]+R[iM])/2;}
+      else if(opC==="stereo"){outC.getChannelData(0).set(L);outC.getChannelData(1).set(L);}
+      else if(opC==="swap"){outC.getChannelData(0).set(R);if(outCh>1)outC.getChannelData(1).set(L);}
+      else if(opC==="left"){outC.getChannelData(0).set(L);if(outCh>1)outC.getChannelData(1).set(L);}
+      else if(opC==="right"){outC.getChannelData(0).set(R);if(outCh>1)outC.getChannelData(1).set(R);}
+      var opLabel={mono:"Mixed down to mono (L+R averaged)",stereo:"Mono duplicated to stereo (left channel on both sides)",swap:"Channels swapped (L ↔ R)",left:"Left channel only (on both sides)",right:"Right channel only (on both sides)"}[opC];
+      done(wavBlobFromBuffer(outC),"channels.wav",opLabel+" · "+buf.duration.toFixed(1)+" s · exported as WAV.");
+    }else if(mode==="towav"){
+      var targetSr=parseInt(($("awRate")&&$("awRate").value)||"0",10)||sr;
+      if(targetSr===sr){done(wavBlobFromBuffer(buf),"converted.wav","Decoded and re-exported as WAV (16-bit PCM) at the source rate "+sr+" Hz · "+buf.numberOfChannels+" channel(s) · "+buf.duration.toFixed(1)+" s. WAV is uncompressed, so the file is bigger than the source — that is expected.");}
+      else{
+        var offW=new OfflineAudioContext(buf.numberOfChannels,Math.ceil(buf.duration*targetSr),targetSr),srcW=offW.createBufferSource();
+        srcW.buffer=buf;srcW.connect(offW.destination);srcW.start();
+        return offW.startRendering().then(function(r){done(wavBlobFromBuffer(r),"converted-"+targetSr+"hz.wav","Converted to WAV (16-bit PCM) resampled to "+targetSr+" Hz · "+r.numberOfChannels+" channel(s) · "+r.duration.toFixed(1)+" s.");});
+      }
+    }else if(mode==="inspect"){
+      var f0=files[0],chansI=[];for(var cI=0;cI<buf.numberOfChannels;cI++)chansI.push(buf.getChannelData(cI));
+      var stI=audioStats(chansI);
+      var linesI=["File: "+f0.name,"Format (browser-reported): "+(f0.type||"unknown"),"Size: "+(f0.size/1024).toFixed(1)+" KB","Duration: "+buf.duration.toFixed(2)+" s","Sample rate: "+sr+" Hz","Channels: "+buf.numberOfChannels+(buf.numberOfChannels===1?" (mono)":buf.numberOfChannels===2?" (stereo)":""),"Peak level: "+audioDb(stI.peak)+" dB","RMS level: "+audioDb(stI.rms)+" dB","Approx. bitrate (from file size): "+Math.round(f0.size*8/Math.max(buf.duration,0.01)/1000)+" kbps"];
+      fileBusy(false);
+      $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(linesI.join("\n"))+"</pre>";
+      fileMsg("Done — audio inspected locally.",true);
+    }else if(mode==="waveform"){
+      var W2=960,H2=220,cvW=document.createElement("canvas");cvW.width=W2;cvW.height=H2;
+      var ctxW=cvW.getContext("2d");ctxW.fillStyle="#171310";ctxW.fillRect(0,0,W2,H2);
+      var ch0=buf.getChannelData(0),step=Math.max(1,Math.floor(ch0.length/W2));
+      ctxW.fillStyle="#3ecf8f";
+      for(var xW=0;xW<W2;xW++){var mn=1,mxx=-1;for(var sW=0;sW<step;sW+=Math.max(1,Math.floor(step/32))){var vW=ch0[xW*step+sW]||0;if(vW<mn)mn=vW;if(vW>mxx)mxx=vW;}
+        var y1=(1-(mxx+1)/2)*H2,y2=(1-(mn+1)/2)*H2;ctxW.fillRect(xW,y1,1,Math.max(1,y2-y1));}
+      ctxW.fillStyle="rgba(255,255,255,.35)";ctxW.fillRect(0,H2/2,W2,1);
+      fileBusy(false);
+      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Waveform — '+esc(files[0].name)+' · '+buf.duration.toFixed(1)+' s · '+sr+' Hz · channel 1</p>';
+      cvW.style.width="100%";cvW.style.borderRadius="12px";cvW.style.border="2px solid var(--ink)";
+      $("fileResult").appendChild(cvW);
+      cvW.toBlob(function(bW){if(bW){var uW=URL.createObjectURL(bW);$("fileResult").innerHTML+='<div class="actions"><a class="act" style="text-decoration:none" href="'+uW+'" download="waveform.png">Download waveform PNG</a></div>';}});
+      fileMsg("Done — waveform rendered locally.",true);
+    }
+  }).catch(fail);
+}
+function runImageMode2(f,mode,msg){
+  var url=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){
+    function finish(cv,name,label){
+      cv.toBlob(function(blob){
+        if(!blob){msg.textContent="This browser could not produce that image.";msg.className="msg err";return;}
+        var out=URL.createObjectURL(blob);
+        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(label)+': '+(blob.size/1024).toFixed(1)+' KB · '+cv.width+'×'+cv.height+'</p><img src="'+out+'" alt="'+esc(label)+'"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>';
+        msg.textContent="Done.";msg.className="msg ok";URL.revokeObjectURL(url);
+      },"image/png");
+    }
+    function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+    if(mode==="meme"){
+      var cv=document.createElement("canvas");cv.width=im.width;cv.height=im.height;
+      var ctx=cv.getContext("2d");ctx.drawImage(im,0,0);
+      var top=(($("mmTop")&&$("mmTop").value)||"").toUpperCase(),bot=(($("mmBottom")&&$("mmBottom").value)||"").toUpperCase();
+      function drawTxt(text,isTop){
+        if(!text)return;
+        var size=Math.max(20,Math.round(cv.width/11));
+        ctx.font="900 "+size+"px 'Arial Black',Arial,sans-serif";ctx.textAlign="center";ctx.textBaseline=isTop?"top":"bottom";
+        var words=text.split(/\s+/),lines=[],cur="";
+        words.forEach(function(wd){var t=cur?cur+" "+wd:wd;if(ctx.measureText(t).width>cv.width*0.92&&cur){lines.push(cur);cur=wd;}else cur=t;});
+        if(cur)lines.push(cur);
+        lines.forEach(function(l,i){
+          var y=isTop?10+i*(size*1.12):cv.height-10-(lines.length-1-i)*(size*1.12);
+          ctx.lineWidth=size/6;ctx.strokeStyle="#000";ctx.strokeText(l,cv.width/2,y);
+          ctx.fillStyle="#fff";ctx.fillText(l,cv.width/2,y);
+        });
+      }
+      drawTxt(top,true);drawTxt(bot,false);
+      finish(cv,"meme.png","Meme");
+    }else if(mode==="browsermock"){
+      var W=Math.min(1100,Math.max(480,im.width)),barH=46,scale=W/im.width,H=Math.round(im.height*scale)+barH;
+      var cv2=document.createElement("canvas");cv2.width=W;cv2.height=H;
+      var c2=cv2.getContext("2d");
+      c2.fillStyle="#e8e2d2";rr(c2,0,0,W,H,14);c2.fill();
+      c2.drawImage(im,0,barH,W,H-barH);
+      c2.fillStyle="#f4efe2";rr(c2,0,0,W,barH+12,14);c2.fill();c2.fillRect(0,barH-6,W,18);
+      ["#f2517c","#ffcf4d","#3ecf6f"].forEach(function(col,i){c2.fillStyle=col;c2.beginPath();c2.arc(24+i*24,barH/2,7,0,7);c2.fill();});
+      var urlTxt=(($("mkUrl")&&$("mkUrl").value)||"your-site.com").replace(/^https?:\/\//,"");
+      c2.fillStyle="#fff";rr(c2,110,9,W-220,barH-18,9);c2.fill();
+      c2.fillStyle="#6b573f";c2.font="600 14px Inter, sans-serif";c2.textAlign="center";c2.fillText(urlTxt,W/2,barH/2+5);
+      c2.strokeStyle="#26190e";c2.lineWidth=3;rr(c2,1.5,1.5,W-3,H-3,14);c2.stroke();
+      finish(cv2,"browser-mockup.png","Browser mockup");
+    }else if(mode==="phonemock"){
+      var PW=420,PH=840,cv3=document.createElement("canvas");cv3.width=PW;cv3.height=PH;
+      var c3=cv3.getContext("2d");
+      c3.fillStyle="#111";rr(c3,0,0,PW,PH,52);c3.fill();
+      var ix=14,iy=14,iw=PW-28,ih=PH-28,sc=Math.max(iw/im.width,ih/im.height);
+      c3.save();rr(c3,ix,iy,iw,ih,40);c3.clip();
+      c3.drawImage(im,ix+(iw-im.width*sc)/2,iy+(ih-im.height*sc)/2,im.width*sc,im.height*sc);
+      c3.restore();
+      c3.fillStyle="#111";rr(c3,PW/2-52,22,104,24,12);c3.fill();
+      finish(cv3,"phone-mockup.png","Phone mockup");
+    }else if(mode==="beautify"){
+      var pad=Math.round(Math.max(im.width,im.height)*0.09),W2=im.width+pad*2,H2=im.height+pad*2;
+      var cv4=document.createElement("canvas");cv4.width=W2;cv4.height=H2;
+      var c4=cv4.getContext("2d"),bg=($("bfBg")&&$("bfBg").value)||"peach";
+      if(bg==="peach"){var g1=c4.createLinearGradient(0,0,W2,H2);g1.addColorStop(0,"#fdebd5");g1.addColorStop(1,"#fbd9e8");c4.fillStyle=g1;}
+      else if(bg==="dark")c4.fillStyle="#1d150c";
+      else if(bg==="green"){var g2=c4.createLinearGradient(0,0,W2,H2);g2.addColorStop(0,"#e3f4e2");g2.addColorStop(1,"#d7ecfb");c4.fillStyle=g2;}
+      else c4.fillStyle="#ffffff";
+      c4.fillRect(0,0,W2,H2);
+      c4.save();c4.shadowColor="rgba(20,12,4,.45)";c4.shadowBlur=pad*0.55;c4.shadowOffsetY=pad*0.16;
+      rr(c4,pad,pad,im.width,im.height,Math.round(pad*0.22));c4.fillStyle="#fff";c4.fill();c4.restore();
+      c4.save();rr(c4,pad,pad,im.width,im.height,Math.round(pad*0.22));c4.clip();c4.drawImage(im,pad,pad);c4.restore();
+      finish(cv4,"beautified.png","Beautified screenshot");
+    }
+  };
+  im.onerror=function(){msg.textContent="That file could not be read as an image.";msg.className="msg err";};
+  im.src=url;
+}
+function jsonTreeHtml(obj){
+  function escH(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+  function node(v,key){
+    var label=key!==null?'<b>'+escH(key)+'</b>: ':"";
+    if(v===null)return "<div>"+label+"<i>null</i></div>";
+    if(Array.isArray(v)){
+      if(!v.length)return "<div>"+label+"[ ]</div>";
+      var inner=v.map(function(x,i){return node(x,String(i));}).join("");
+      return "<details open><summary>"+label+"Array · "+v.length+" item(s)</summary><div style='padding-left:16px;border-left:2px solid var(--line)'>"+inner+"</div></details>";
+    }
+    if(typeof v==="object"){
+      var ks=Object.keys(v);
+      if(!ks.length)return "<div>"+label+"{ }</div>";
+      var inner2=ks.map(function(k){return node(v[k],k);}).join("");
+      return "<details open><summary>"+label+"Object · "+ks.length+" key(s)</summary><div style='padding-left:16px;border-left:2px solid var(--line)'>"+inner2+"</div></details>";
+    }
+    if(typeof v==="string")return "<div>"+label+"\""+escH(v)+"\"</div>";
+    return "<div>"+label+escH(v)+"</div>";
+  }
+  return node(obj,null);
+}
+function texPreviewHtml(src){
+  function escH(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function math(tex,display){
+    if(typeof katex!=="undefined"&&katex.renderToString){try{return katex.renderToString(tex,{displayMode:!!display,throwOnError:false});}catch(e){}}
+    return "<code>"+escH(tex)+"</code>";
+  }
+  function inline(s){
+    var parts=[],re=/\$([^$]+)\$/g,last=0,m;
+    while((m=re.exec(s))!==null){parts.push(escH(s.slice(last,m.index)));parts.push(math(m[1],false));last=m.index+m[0].length;}
+    parts.push(escH(s.slice(last)));
+    return parts.join("").replace(/\\textbf\{([^}]*)\}/g,"<strong>$1</strong>").replace(/\\emph\{([^}]*)\}/g,"<em>$1</em>").replace(/\\textit\{([^}]*)\}/g,"<em>$1</em>");
+  }
+  var out=[],blocks=src.split(/\n\s*\n/);
+  blocks.forEach(function(b){
+    b=b.trim();if(!b)return;
+    var sec=b.match(/^\\section\{([^}]*)\}/);if(sec){out.push("<h2>"+inline(sec[1])+"</h2>");b=b.slice(sec[0].length).trim();if(!b)return;}
+    var sub=b.match(/^\\subsection\{([^}]*)\}/);if(sub){out.push("<h3>"+inline(sub[1])+"</h3>");b=b.slice(sub[0].length).trim();if(!b)return;}
+    var dm=b.match(/\\\[([\s\S]*?)\\\]/);
+    if(dm&&b.indexOf(dm[0])===0){out.push("<p style='text-align:center'>"+math(dm[1],true)+"</p>");return;}
+    out.push("<p>"+inline(b.replace(/\n/g," "))+"</p>");
+  });
+  return out.join("\n")||"<p style='color:var(--ink-2)'>Preview appears here.</p>";
+}
+function readResumeFields(){
+  function v(id){var e=$(id);return e?e.value:"";}
+  return {name:v("rbName"),title:v("rbTitle"),email:v("rbEmail"),phone:v("rbPhone"),loc:v("rbLoc"),summary:v("rbSummary"),skills:v("rbSkills"),exp:v("rbExp"),edu:v("rbEdu")};
+}
+function resumeBuild(f){
+  function escH(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+  function roles(txt){return (txt||"").split("\n").map(function(l){return l.trim();}).filter(Boolean).map(function(l){var p=l.split("|").map(function(x){return x.trim();});return {title:p[0]||"",org:p[1]||"",dates:p[2]||"",points:(p[3]||"").split(";").map(function(x){return x.trim();}).filter(Boolean)};});}
+  var exp=roles(f.exp),edu=(f.edu||"").split("\n").map(function(l){return l.trim();}).filter(Boolean).map(function(l){var p=l.split("|").map(function(x){return x.trim();});return {q:p[0]||"",org:p[1]||"",yr:p[2]||""};});
+  var contact=[f.email,f.phone,f.loc].filter(Boolean).join(" · ");
+  var h=["<div style='font-family:Inter,Arial,sans-serif;color:#1d150c;max-width:760px'>",
+    "<h1 style='margin:0;font-size:1.7rem'>"+escH(f.name||"Your name")+"</h1>",
+    "<p style='margin:2px 0;color:#7d6c57;font-weight:600'>"+escH(f.title)+"</p>",
+    "<p style='margin:2px 0 14px;color:#7d6c57;font-size:.85rem'>"+escH(contact)+"</p>"];
+  if(f.summary)h.push("<p style='margin:0 0 12px'>"+escH(f.summary)+"</p>");
+  if(f.skills)h.push("<p style='margin:0 0 14px'><b>Skills:</b> "+escH(f.skills)+"</p>");
+  if(exp.length){h.push("<h2 style='font-size:1.05rem;border-bottom:2px solid #26190e;padding-bottom:3px'>Experience</h2>");exp.forEach(function(r){h.push("<p style='margin:8px 0 2px'><b>"+escH(r.title)+"</b> — "+escH(r.org)+" <span style='color:#7d6c57'>("+escH(r.dates)+")</span></p>");r.points.forEach(function(pt){h.push("<p style='margin:1px 0 1px 14px'>• "+escH(pt)+"</p>");});});}
+  if(edu.length){h.push("<h2 style='font-size:1.05rem;border-bottom:2px solid #26190e;padding-bottom:3px'>Education</h2>");edu.forEach(function(e2){h.push("<p style='margin:6px 0'>"+escH(e2.q)+" — "+escH(e2.org)+" <span style='color:#7d6c57'>("+escH(e2.yr)+")</span></p>");});}
+  h.push("</div>");
+  var t=[(f.name||"").toUpperCase(),f.title,contact,"",f.summary,"","SKILLS",f.skills,"","EXPERIENCE"];
+  exp.forEach(function(r){t.push(r.title+" | "+r.org+" | "+r.dates);r.points.forEach(function(pt){t.push("  - "+pt);});});
+  t.push("","EDUCATION");edu.forEach(function(e2){t.push(e2.q+" | "+e2.org+" | "+e2.yr);});
+  return {html:h.join("\n"),text:t.join("\n")};
+}
+function initCsvStudio(){initCsvEd();var add=$("csvAddCol");if(add)add.addEventListener("click",function(){var grid=$("csvGrid");if(!grid||!grid.rows.length)return;Array.prototype.forEach.call(grid.rows,function(tr){var td=tr.insertCell(-1);td.innerHTML='<input type="text" value="">';});});}
+function initJsonStudio(){var tree=$("jsonTree");if(tree&&activeTool&&activeTool.sample){try{tree.innerHTML=jsonTreeHtml(JSON.parse(activeTool.sample));}catch(e){}}}
+function initLatex(){
+  function render(){var p=$("texPrev");if(p)p.innerHTML=texPreviewHtml($("toolInput").value||"");}
+  $("toolInput").addEventListener("input",render);render();
+  var dl=$("texDl");if(dl)dl.addEventListener("click",function(){dlBlob(new Blob([$("toolInput").value||""],{type:"text/x-tex"}),"document.tex");});
+}
+function initResume(){
+  function render(){var p=$("rbPrev");if(p)p.innerHTML=resumeBuild(readResumeFields()).html;}
+  ["rbName","rbTitle","rbEmail","rbPhone","rbLoc","rbSummary","rbSkills","rbExp","rbEdu"].forEach(function(id){var e=$(id);if(e)e.addEventListener("input",render);});
+  render();
+  var dl=$("rbDl");if(dl)dl.addEventListener("click",function(){var b=resumeBuild(readResumeFields());var doc="<!doctype html><html><head><meta charset='utf-8'><title>Résumé — "+b.text.split("\n")[0]+"</title><style>body{font-family:Inter,Arial,sans-serif;margin:36px;color:#1d150c}@media print{body{margin:12px}}</style></head><body>"+b.html+"</body></html>";dlBlob(new Blob([doc],{type:"text/html"}),"resume.html");});
+}
+function gifPalette(){
+  var pal=[];
+  for(var i=0;i<256;i++){var r3=(i>>5)&7,g3=(i>>2)&7,b2=i&3;pal.push((r3<<5)|(r3<<2)|(r3>>1),(g3<<5)|(g3<<2)|(g3>>1),(b2<<6)|(b2<<4)|(b2<<2)|b2);}
+  return pal;
+}
+function gifQuantize(data){
+  var out=new Uint8Array(data.length/4);
+  for(var i=0,j=0;i<data.length;i+=4,j++)out[j]=(((data[i]>>5)<<5)|((data[i+1]>>5)<<2)|(data[i+2]>>6))&255;
+  return out;
+}
+function gifLzw(indices){
+  var minCode=8,clear=1<<minCode,eoi=clear+1;
+  var bytes=[],curByte=0,curBits=0;
+  function emit(code,size){curByte|=(code<<curBits);curBits+=size;while(curBits>=8){bytes.push(curByte&255);curByte>>=8;curBits-=8;}}
+  var dict={},next=eoi+1,codeSize=minCode+1;
+  emit(clear,codeSize);
+  var prev=indices[0];
+  for(var i=1;i<indices.length;i++){
+    var k=indices[i],key=prev*256+k;
+    if(dict[key]!==undefined){prev=dict[key];}
+    else{
+      emit(prev,codeSize);
+      dict[key]=next++;
+      if(next-1>(1<<codeSize)&&codeSize<12)codeSize++;
+      if(next>4094){emit(clear,codeSize);dict={};next=eoi+1;codeSize=minCode+1;}
+      prev=k;
+    }
+  }
+  emit(prev,codeSize);emit(eoi,codeSize);
+  if(curBits>0)bytes.push(curByte&255);
+  return bytes;
+}
+function gifEncode(frames,w,h,delayCs){
+  var out=[];
+  function pushB(b){out.push(b&255);}
+  function pushStr(s){for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i)&255);}
+  pushStr("GIF89a");
+  pushB(w&255);pushB((w>>8)&255);pushB(h&255);pushB((h>>8)&255);
+  pushB(0xF7);pushB(0);pushB(0);
+  var pal=gifPalette();for(var p=0;p<pal.length;p++)pushB(pal[p]);
+  pushB(0x21);pushB(0xFF);pushB(11);pushStr("NETSCAPE2.0");pushB(3);pushB(1);pushB(0);pushB(0);pushB(0);
+  frames.forEach(function(idx){
+    pushB(0x21);pushB(0xF9);pushB(4);pushB(0);pushB(delayCs&255);pushB((delayCs>>8)&255);pushB(0);pushB(0);
+    pushB(0x2C);pushB(0);pushB(0);pushB(0);pushB(0);pushB(w&255);pushB((w>>8)&255);pushB(h&255);pushB((h>>8)&255);pushB(0);
+    pushB(8);
+    var comp=gifLzw(idx);
+    for(var s=0;s<comp.length;s+=255){var n=Math.min(255,comp.length-s);pushB(n);for(var j=0;j<n;j++)pushB(comp[s+j]);}
+    pushB(0);
+  });
+  pushB(0x3B);
+  return new Uint8Array(out);
+}
+function gifInfo(bytes){
+  var w=bytes[6]|(bytes[7]<<8),h=bytes[8]|(bytes[9]<<8);
+  var packed=bytes[10],gct=packed&0x80?3*Math.pow(2,(packed&7)+1):0;
+  var i=13+gct,frames=0;
+  function skipSub(){while(i<bytes.length){var n=bytes[i++];if(!n)break;i+=n;}}
+  while(i<bytes.length){
+    var b=bytes[i++];
+    if(b===0x3B)break;
+    if(b===0x21){i++;skipSub();}
+    else if(b===0x2C){frames++;i+=8;var pk=bytes[i++];if(pk&0x80)i+=3*Math.pow(2,(pk&7)+1);i++;skipSub();}
+    else break;
+  }
+  return {w:w,h:h,frames:frames};
+}
+function olaStretch(input,S){
+  var W=1024,Ha=256,Hs=Math.max(1,Math.round(Ha*S));
+  var outLen=Math.floor(input.length*S)+W;
+  var out=new Float32Array(outLen),norm=new Float32Array(outLen);
+  var win=new Float32Array(W);for(var i=0;i<W;i++)win[i]=0.5-0.5*Math.cos(2*Math.PI*i/(W-1));
+  var inPos=0,outPos=0;
+  while(inPos+W<=input.length){
+    for(var j=0;j<W;j++){out[outPos+j]+=input[inPos+j]*win[j];norm[outPos+j]+=win[j];}
+    inPos+=Ha;outPos+=Hs;
+  }
+  var tail=Math.floor(input.length*S);
+  var res=new Float32Array(tail);
+  for(var k=0;k<tail;k++)res[k]=norm[k]>1e-4?out[k]/norm[k]:0;
+  return res;
+}
+function audioDb(x){return (20*Math.log(Math.max(x,1e-9))/Math.LN10).toFixed(2);}
+function audioStats(channels){
+  var peak=0,sum=0,n=0;
+  channels.forEach(function(ch){for(var i=0;i<ch.length;i++){var a=Math.abs(ch[i]);if(a>peak)peak=a;sum+=ch[i]*ch[i];n++;}});
+  return {peak:peak,rms:n?Math.sqrt(sum/n):0};
+}
+function normalizeGain(stats,mode,targetDb){
+  var cur=mode==="rms"?stats.rms:stats.peak;
+  if(!cur)return 1;
+  var target=Math.pow(10,targetDb/20);
+  return target/cur;
+}
+function rgbToLab(r,g,b){
+  function f(c){c/=255;return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);}
+  var R=f(r),G=f(g),B=f(b);
+  var X=(R*0.4124+G*0.3576+B*0.1805)/0.95047,Y=(R*0.2126+G*0.7152+B*0.0722)/1.0,Z=(R*0.0193+G*0.1192+B*0.9505)/1.08883;
+  function ft(t){return t>0.008856?Math.cbrt(t):7.787*t+16/116;}
+  var fx=ft(X),fy=ft(Y),fz=ft(Z);
+  return [116*fy-16,500*(fx-fy),200*(fy-fz)];
+}
+function labToRgb(L,a,b){
+  var fy=(L+16)/116,fx=fy+a/500,fz=fy-b/200;
+  function ft(t){var t3=t*t*t;return t3>0.008856?t3:(t-16/116)/7.787;}
+  var X=ft(fx)*0.95047,Y=(L>7.9996?Math.pow(fy,3):L/903.3),Z=ft(fz)*1.08883;
+  var R=X*3.2406-Y*1.5372-Z*0.4986,G=-X*0.9689+Y*1.8758+Z*0.0415,B=X*0.0557-Y*0.2040+Z*1.0570;
+  function g(c){c=c<=0.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-0.055;return Math.max(0,Math.min(255,Math.round(c*255)));}
+  return [g(R),g(G),g(B)];
+}
+function pptxEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function pptxSlideXml(title,bullets){
+  var paras=bullets.map(function(b){return '<a:p><a:pPr lvl="1"/><a:r><a:rPr lang="en-GB" sz="1400"/><a:t>'+pptxEsc(b)+"</a:t></a:r></a:p>";}).join("");
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'
+  +'<p:sp><p:nvSpPr><p:cNvPr id="2" name="Title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="457200" y="274638"/><a:ext cx="8229600" cy="1143000"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-GB" sz="2800" b="1"/><a:t>'+pptxEsc(title)+"</a:t></a:r></a:p></p:txBody></p:sp>"
+  +'<p:sp><p:nvSpPr><p:cNvPr id="3" name="Body"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="457200" y="1600200"/><a:ext cx="8229600" cy="4521200"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/>'+paras+"</p:txBody></p:sp>"
+  +"</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>";
+}
+function buildPptxBlob(slides){
+  if(typeof JSZip==="undefined")return Promise.reject(new Error("JSZip didn't load — reload the page."));
+  var zip=new JSZip();
+  var n=slides.length;
+  var ct=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'];
+  for(var i=0;i<n;i++)ct.push('<Override PartName="/ppt/slides/slide'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>');
+  ct.push("</Types>");
+  zip.file("[Content_Types].xml",ct.join(""));
+  zip.folder("_rels").file(".rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>');
+  var sldIds=[],presRels=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>'];
+  for(var j=0;j<n;j++){sldIds.push('<p:sldId id="'+(256+j)+'" r:id="rId'+(j+2)+'"/>');presRels.push('<Relationship Id="rId'+(j+2)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide'+(j+1)+'.xml"/>');}
+  presRels.push('<Relationship Id="rId'+(n+2)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/></Relationships>');
+  var ppt=zip.folder("ppt");
+  ppt.file("presentation.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>'+sldIds.join("")+'</p:sldIdLst><p:sldSz cx="9144000" cy="6858000" type="screen4x3"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>');
+  ppt.folder("_rels").file("presentation.xml.rels",presRels.join(""));
+  ppt.folder("slideMasters").file("slideMaster1.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles></p:sldMaster>');
+  ppt.folder("slideMasters").folder("_rels").file("slideMaster1.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/></Relationships>');
+  ppt.folder("slideLayouts").file("slideLayout1.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank"><p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>');
+  ppt.folder("slideLayouts").folder("_rels").file("slideLayout1.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>');
+  ppt.folder("theme").file("theme1.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Hub"><a:themeElements><a:clrScheme name="Hub"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="26190E"/></a:dk2><a:lt2><a:srgbClr val="FAF1E2"/></a:lt2><a:accent1><a:srgbClr val="F2517C"/></a:accent1><a:accent2><a:srgbClr val="FB8B24"/></a:accent2><a:accent3><a:srgbClr val="3ECF6F"/></a:accent3><a:accent4><a:srgbClr val="4F8EF7"/></a:accent4><a:accent5><a:srgbClr val="7D6C57"/></a:accent5><a:accent6><a:srgbClr val="FFCF4D"/></a:accent6><a:hlink><a:srgbClr val="4F8EF7"/></a:hlink><a:folHlink><a:srgbClr val="7D6C57"/></a:folHlink></a:clrScheme><a:fontScheme name="Hub"><a:majorFont><a:latin typeface="Calibri"/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/></a:minorFont></a:fontScheme><a:fmtScheme name="Hub"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle/></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>');
+  var slidesFolder=ppt.folder("slides");
+  slides.forEach(function(s,ix){
+    slidesFolder.file("slide"+(ix+1)+".xml",pptxSlideXml(s.title,s.bullets));
+    slidesFolder.folder("_rels").file("slide"+(ix+1)+".xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>');
+  });
+  return zip.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.presentationml.presentation"});
+}
+function runImageStudio(f,mode,msg){
+  var url=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){
+    function finish(cv,name,label){
+      cv.toBlob(function(blob){
+        if(!blob){msg.textContent="This browser could not produce that image.";msg.className="msg err";return;}
+        var out=URL.createObjectURL(blob);
+        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(label)+": "+(blob.size/1024).toFixed(1)+" KB · "+cv.width+"×"+cv.height+'</p><img src="'+out+'" alt="'+esc(label)+'"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>';
+        msg.textContent="Done.";msg.className="msg ok";URL.revokeObjectURL(url);
+      },"image/png");
+    }
+    function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+    function cover(ctx,img,W,H){var sc=Math.max(W/img.width,H/img.height);ctx.drawImage(img,(W-img.width*sc)/2,(H-img.height*sc)/2,img.width*sc,img.height*sc);}
+    if(mode==="photoeditor"){
+      var rot=parseInt(($("peRot")&&$("peRot").value)||"0",10),flip=$("peFlip")&&$("peFlip").checked;
+      var swap=rot===90||rot===270;
+      var cv=document.createElement("canvas");cv.width=swap?im.height:im.width;cv.height=swap?im.width:im.height;
+      var ctx=cv.getContext("2d");
+      var br=($("peBright")&&$("peBright").value)||100,co=($("peContrast")&&$("peContrast").value)||100,sa=($("peSat")&&$("peSat").value)||100,bl=($("peBlur")&&$("peBlur").value)||0;
+      try{ctx.filter="brightness("+br+"%) contrast("+co+"%) saturate("+sa+"%) blur("+bl+"px)";}catch(e){}
+      ctx.translate(cv.width/2,cv.height/2);ctx.rotate(rot*Math.PI/180);if(flip)ctx.scale(-1,1);
+      ctx.drawImage(im,-im.width/2,-im.height/2);
+      var fmt=($("peFmt")&&$("peFmt").value)||"image/png";
+      cv.toBlob(function(blob){
+        if(!blob){msg.textContent="This browser could not produce that image.";msg.className="msg err";return;}
+        var out=URL.createObjectURL(blob);
+        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Edited: '+(blob.size/1024).toFixed(1)+" KB · "+cv.width+"×"+cv.height+" · brightness "+br+"% · contrast "+co+"% · saturation "+sa+"% · blur "+bl+'px</p><img src="'+out+'" alt="Edited photo"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="photo-edited.'+(fmt==="image/png"?"png":"jpg")+'">Download edited photo</a></div>';
+        msg.textContent="Done — adjust the sliders and run again to iterate.";msg.className="msg ok";URL.revokeObjectURL(url);
+      },fmt,0.92);
+      return;
+    }
+    if(mode==="shotstudio"){
+      var padF=parseFloat(($("ssPad")&&$("ssPad").value)||"0.1"),chrome=$("ssChrome")&&$("ssChrome").checked,shadow=$("ssShadow")&&$("ssShadow").checked;
+      var barH=chrome?46:0,pad=Math.round(Math.max(im.width,im.height)*padF);
+      var W=im.width+pad*2,H=im.height+pad*2+barH;
+      var cv2=document.createElement("canvas");cv2.width=W;cv2.height=H;var c=cv2.getContext("2d");
+      var bg=($("ssBg")&&$("ssBg").value)||"peach",g;
+      if(bg==="dark")c.fillStyle="#1d150c";
+      else if(bg==="white")c.fillStyle="#ffffff";
+      else{g=c.createLinearGradient(0,0,W,H);if(bg==="peach"){g.addColorStop(0,"#fdebd5");g.addColorStop(1,"#fbd9e8");}else if(bg==="green"){g.addColorStop(0,"#e3f4e2");g.addColorStop(1,"#d7ecfb");}else{g.addColorStop(0,"#ffd9a0");g.addColorStop(1,"#f2517c");}c.fillStyle=g;}
+      c.fillRect(0,0,W,H);
+      var ix=pad,iy=pad+barH,rad=Math.round(pad*0.22);
+      if(shadow){c.save();c.shadowColor="rgba(20,12,4,.45)";c.shadowBlur=pad*0.55;c.shadowOffsetY=pad*0.16;rr(c,ix,iy,im.width,im.height,rad);c.fillStyle="#fff";c.fill();c.restore();}
+      c.save();rr(c,ix,iy,im.width,im.height,rad);c.clip();c.drawImage(im,ix,iy);c.restore();
+      if(chrome){
+        c.fillStyle="#f4efe2";rr(c,ix,pad,im.width,barH+rad,rad);c.fill();c.fillRect(ix,pad+barH-6,im.width,10);
+        ["#f2517c","#ffcf4d","#3ecf6f"].forEach(function(col,i2){c.fillStyle=col;c.beginPath();c.arc(ix+22+i2*22,pad+barH/2,6.5,0,7);c.fill();});
+        var u=(($("ssUrl")&&$("ssUrl").value)||"app.example.com").replace(/^https?:\/\//,"");
+        c.fillStyle="#fff";rr(c,ix+92,pad+8,im.width-184,barH-16,8);c.fill();
+        c.fillStyle="#6b573f";c.font="600 13px Inter, sans-serif";c.textAlign="center";c.fillText(u,ix+im.width/2,pad+barH/2+4.5);
+      }
+      c.strokeStyle="#26190e";c.lineWidth=3;rr(c,ix+1.5,pad+1.5,im.width-3,im.height+barH-3,rad);c.stroke();
+      finish(cv2,"screenshot-studio.png","Screenshot Studio frame");return;
+    }
+    if(mode==="socialmaker"){
+      var size=(($("smSize")&&$("smSize").value)||"1200x630").split("x"),W2=parseInt(size[0],10),H2=parseInt(size[1],10);
+      var cv3=document.createElement("canvas");cv3.width=W2;cv3.height=H2;var c3=cv3.getContext("2d");
+      cover(c3,im,W2,H2);
+      var pos=($("smPos")&&$("smPos").value)||"bottom";
+      var title=(($("smTitle")&&$("smTitle").value)||"").trim(),sub=(($("smSub")&&$("smSub").value)||"").trim();
+      if(pos!=="none"&&(title||sub)){
+        var bh=Math.round(H2*0.3),by=pos==="top"?0:(pos==="center"?(H2-bh)/2:H2-bh);
+        var gr=c3.createLinearGradient(0,by,0,by+bh);
+        if(pos==="top"){gr.addColorStop(0,"rgba(20,12,4,.82)");gr.addColorStop(1,"rgba(20,12,4,0)");}
+        else{gr.addColorStop(0,"rgba(20,12,4,0)");gr.addColorStop(1,"rgba(20,12,4,.85)");}
+        if(pos==="center"){c3.fillStyle="rgba(20,12,4,.55)";c3.fillRect(0,by,W2,bh);}
+        else{c3.fillStyle=gr;c3.fillRect(0,pos==="top"?0:by,W2,bh);}
+        c3.textAlign="center";
+        if(title){c3.fillStyle="#fff";c3.font="900 "+Math.round(H2*0.085)+"px 'Arial Black',Arial,sans-serif";c3.fillText(title,W2/2,by+bh*0.52,W2*0.92);}
+        if(sub){c3.fillStyle="#ffe9a8";c3.font="600 "+Math.round(H2*0.042)+"px Inter, Arial, sans-serif";c3.fillText(sub,W2/2,by+bh*0.78,W2*0.92);}
+      }
+      finish(cv3,"social-image.png","Social image "+W2+"×"+H2);return;
+    }
+    if(mode==="devicemock"){
+      var dev=($("dmDevice")&&$("dmDevice").value)||"phone";
+      var cv4=document.createElement("canvas"),c4;
+      if(dev==="phone"){cv4.width=420;cv4.height=840;c4=cv4.getContext("2d");c4.fillStyle="#111";rr(c4,0,0,420,840,52);c4.fill();c4.save();rr(c4,14,14,392,812,40);c4.clip();var scP2=Math.max(392/im.width,812/im.height);c4.drawImage(im,14+(392-im.width*scP2)/2,14+(812-im.height*scP2)/2,im.width*scP2,im.height*scP2);c4.restore();c4.fillStyle="#111";rr(c4,420/2-52,22,104,24,12);c4.fill();}
+      else if(dev==="tablet"){cv4.width=860;cv4.height=1120;c4=cv4.getContext("2d");c4.fillStyle="#111";rr(c4,0,0,860,1120,36);c4.fill();c4.save();rr(c4,22,22,816,1076,22);c4.clip();var scT=Math.max(816/im.width,1076/im.height);c4.drawImage(im,22+(816-im.width*scT)/2,22+(1076-im.height*scT)/2,im.width*scT,im.height*scT);c4.restore();}
+      else if(dev==="laptop"){cv4.width=1000;cv4.height=660;c4=cv4.getContext("2d");c4.fillStyle="#222";rr(c4,60,20,880,560,18);c4.fill();c4.save();rr(c4,76,36,848,528,8);c4.clip();var scL=Math.max(848/im.width,528/im.height);c4.drawImage(im,76+(848-im.width*scL)/2,36+(528-im.height*scL)/2,im.width*scL,im.height*scL);c4.restore();c4.fillStyle="#333";rr(c4,20,580,960,44,10);c4.fill();c4.fillStyle="#111";rr(c4,430,584,140,10,5);c4.fill();}
+      else{var W3=Math.min(1100,Math.max(480,im.width)),barH3=46,sc3=W3/im.width,H3=Math.round(im.height*sc3)+barH3;cv4.width=W3;cv4.height=H3;c4=cv4.getContext("2d");c4.fillStyle="#e8e2d2";rr(c4,0,0,W3,H3,14);c4.fill();c4.drawImage(im,0,barH3,W3,H3-barH3);c4.fillStyle="#f4efe2";rr(c4,0,0,W3,barH3+12,14);c4.fill();c4.fillRect(0,barH3-6,W3,18);["#f2517c","#ffcf4d","#3ecf6f"].forEach(function(col,i3){c4.fillStyle=col;c4.beginPath();c4.arc(24+i3*24,barH3/2,7,0,7);c4.fill();});var u3=(($("dmUrl")&&$("dmUrl").value)||"your-site.com").replace(/^https?:\/\//,"");c4.fillStyle="#fff";rr(c4,110,9,W3-220,barH3-18,9);c4.fill();c4.fillStyle="#6b573f";c4.font="600 14px Inter, sans-serif";c4.textAlign="center";c4.fillText(u3,W3/2,barH3/2+5);c4.strokeStyle="#26190e";c4.lineWidth=3;rr(c4,1.5,1.5,W3-3,H3-3,14);c4.stroke();}
+      finish(cv4,"device-mockup.png","Device mockup ("+dev+")");return;
+    }
+    if(mode==="redactstudio"){
+      var cv5=document.createElement("canvas");cv5.width=im.width;cv5.height=im.height;var c5=cv5.getContext("2d");
+      c5.drawImage(im,0,0);
+      function pct(id,dflt){var v=parseFloat(($(id)&&$(id).value));return isNaN(v)?dflt:Math.max(0,Math.min(100,v));}
+      var rx=Math.round(pct("rsX",30)/100*cv5.width),ry=Math.round(pct("rsY",30)/100*cv5.height),rw=Math.max(2,Math.round(pct("rsW",40)/100*cv5.width)),rh=Math.max(2,Math.round(pct("rsH",25)/100*cv5.height));
+      rw=Math.min(rw,cv5.width-rx);rh=Math.min(rh,cv5.height-ry);
+      var rm=($("rsMode")&&$("rsMode").value)||"pixelate";
+      if(rm==="black"){c5.fillStyle="#000";c5.fillRect(rx,ry,rw,rh);}
+      else if(rm==="blur"){c5.save();c5.beginPath();c5.rect(rx,ry,rw,rh);c5.clip();try{c5.filter="blur(14px)";}catch(e){}c5.drawImage(im,-8,-8,cv5.width+16,cv5.height+16);c5.restore();}
+      else{var block=parseInt(($("rsPx")&&$("rsPx").value)||"16",10);var small=document.createElement("canvas");small.width=Math.max(1,Math.round(rw/block));small.height=Math.max(1,Math.round(rh/block));var sctx=small.getContext("2d");sctx.drawImage(im,rx,ry,rw,rh,0,0,small.width,small.height);c5.imageSmoothingEnabled=false;c5.drawImage(small,0,0,small.width,small.height,rx,ry,rw,rh);c5.imageSmoothingEnabled=true;}
+      finish(cv5,"redacted.png","Redacted image (region "+rx+","+ry+" "+rw+"×"+rh+", "+rm+")");return;
+    }
+  };
+  im.onerror=function(){msg.textContent="That file could not be read as an image.";msg.className="msg err";};
+  im.src=url;
+}
+function runBatchImage(files){
+  fileBusy(true);fileMsg("Processing "+files.length+" image(s)…",true);
+  if(typeof JSZip==="undefined"){fileBusy(false);fileMsg("JSZip didn't load — reload the page.",false);return;}
+  var maxW=parseInt(($("biWidth")&&$("biWidth").value)||"",10);
+  var fmt=($("biFormat")&&$("biFormat").value)||"";
+  var q=Math.max(10,Math.min(100,parseInt(($("biQuality")&&$("biQuality").value)||"82",10)))/100;
+  var zip=new JSZip(),report=[],chain=Promise.resolve();
+  Array.prototype.forEach.call(files,function(f,idx){
+    chain=chain.then(function(){
+      return new Promise(function(resolve){
+        var url=URL.createObjectURL(f),img=new Image();
+        img.onload=function(){
+          var scale=maxW&&img.width>maxW?maxW/img.width:1;
+          var cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
+          cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+          var useFmt=fmt||(f.type==="image/png"||f.type==="image/webp"||f.type==="image/jpeg"?f.type:"image/jpeg");
+          var ext=useFmt==="image/png"?"png":(useFmt==="image/webp"?"webp":"jpg");
+          cv.toBlob(function(blob){
+            if(blob){var base=f.name.replace(/\.[^.]+$/,"");zip.file(base+"."+ext,blob);report.push(f.name+": "+(f.size/1024).toFixed(0)+" KB → "+(blob.size/1024).toFixed(0)+" KB · "+cv.width+"×"+cv.height+" "+ext.toUpperCase());}
+            else report.push(f.name+": could not be encoded in this browser — skipped.");
+            URL.revokeObjectURL(url);resolve();
+          },useFmt,q);
+        };
+        img.onerror=function(){report.push(f.name+": could not be read as an image — skipped.");URL.revokeObjectURL(url);resolve();};
+        img.src=url;
+      });
+    });
+  });
+  chain.then(function(){
+    return zip.generateAsync({type:"blob"}).then(function(zb){
+      fileBusy(false);dlBlob(zb,"images-processed.zip");
+      $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(report.join("\n"))+"</pre>";
+      fileMsg("Done — images-processed.zip is ready — tap the green Download button below to save it ("+report.length+" file(s) processed).",true);
+    });
+  }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
+}
+function pickMime(list){
+  if(typeof MediaRecorder==="undefined")return "";
+  for(var i=0;i<list.length;i++){try{if(MediaRecorder.isTypeSupported(list[i]))return list[i];}catch(e){}}
+  return "";
+}
+function recordVideoReencode(file,opts){
+  return new Promise(function(resolve,reject){
+    if(typeof MediaRecorder==="undefined"){reject(new Error("MediaRecorder is not available in this browser — video re-encoding needs Chrome, Edge, Firefox or Safari 14.1+."));return;}
+    var mime=pickMime(opts.mimes||["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"]);
+    if(!mime){reject(new Error("This browser offers no usable MediaRecorder video codec for that target — try the other format."));return;}
+    var url=URL.createObjectURL(file),video=document.createElement("video");
+    video.src=url;video.playsInline=true;video.preload="auto";
+    if(opts.mute)video.muted=true;else video.volume=0.25;
+    var settled=false;
+    function fail(e){if(settled)return;settled=true;URL.revokeObjectURL(url);reject(e);}
+    video.onerror=function(){fail(new Error("That file could not be played as a video in this browser."));};
+    video.addEventListener("loadedmetadata",function(){
+      var startAt=opts.startAt||0;
+      var endAt=opts.endAt&&opts.endAt>startAt?Math.min(opts.endAt,video.duration):video.duration;
+      var scale=1;
+      if(opts.maxH&&video.videoHeight>opts.maxH)scale=opts.maxH/video.videoHeight;
+      var W=Math.max(2,Math.round(video.videoWidth*scale/2)*2),H=Math.max(2,Math.round(video.videoHeight*scale/2)*2);
+      var cv=document.createElement("canvas");cv.width=W;cv.height=H;
+      var ctx=cv.getContext("2d");
+      var stream=cv.captureStream(30);
+      if(!opts.mute&&video.captureStream){try{var vs=video.captureStream();vs.getAudioTracks().forEach(function(t){stream.addTrack(t);});}catch(e){}}
+      var rec;
+      try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:opts.bitrate||2500000});}
+      catch(e){fail(e);return;}
+      var chunks=[];
+      rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)chunks.push(ev.data);};
+      var raf=0;
+      function draw(){ctx.drawImage(video,0,0,W,H);if(!settled)raf=requestAnimationFrame(draw);}
+      rec.onstop=function(){
+        cancelAnimationFrame(raf);if(settled)return;settled=true;
+        var blob=new Blob(chunks,{type:mime});
+        URL.revokeObjectURL(url);
+        resolve({blob:blob,mime:mime,w:W,h:H,secs:endAt-startAt});
+      };
+      function stopRec(){try{video.pause();}catch(e){}if(rec.state!=="inactive")rec.stop();}
+      video.addEventListener("ended",stopRec);
+      var watcher=setInterval(function(){
+        if(settled){clearInterval(watcher);return;}
+        if(video.currentTime>=endAt){clearInterval(watcher);stopRec();}
+      },120);
+      WIDGET.stops.push(function(){clearInterval(watcher);cancelAnimationFrame(raf);try{if(rec.state!=="inactive")rec.stop();}catch(e){}try{video.pause();}catch(e){}});
+      function begin(){rec.start(200);draw();video.play().catch(function(){fail(new Error("The browser blocked playback — click the page once and run again."));});}
+      if(startAt>0){video.addEventListener("seeked",function onSeek(){video.removeEventListener("seeked",onSeek);begin();});video.currentTime=startAt;}
+      else begin();
+    });
+  });
+}
+function showVideoResult(res,origFile,note,name){
+  var u=URL.createObjectURL(res.blob);
+  $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(note)+"<br>Original: "+(origFile.size/1048576).toFixed(2)+" MB → Output: "+(res.blob.size/1048576).toFixed(2)+" MB · "+res.w+"×"+res.h+" · codec: "+esc(res.mime)+'</p><video controls src="'+u+'" style="width:100%;border-radius:14px;border:2px solid var(--ink)"></video><div class="actions"><a class="act" style="text-decoration:none" href="'+u+'" download="'+name+'">Download video</a></div>';
+}
+function runVideoTool(mode,files){
+  var f=files[0];
+  fileBusy(true);
+  if(mode==="thumbs"||mode==="vmeta"||mode==="crop"||mode==="vrotate"||mode==="vspeed"||mode==="mute"||mode==="extractaudio"){runVideoMode2(mode,files);return;}
+  function fail(e){fileBusy(false);fileMsg(e.message||String(e),false);}
+  if(mode==="togif"){
+    fileMsg("Sampling frames…",true);
+    var url=URL.createObjectURL(f),video=document.createElement("video");
+    video.src=url;video.muted=true;video.playsInline=true;video.preload="auto";
+    video.addEventListener("loadedmetadata",function(){
+      var fps=parseInt(($("vgFps")&&$("vgFps").value)||"8",10);
+      var targetW=parseInt(($("vgWidth")&&$("vgWidth").value)||"480",10);
+      var maxSecs=parseFloat(($("vgSecs")&&$("vgSecs").value)||"6")||6;
+      var dur=Math.min(video.duration||0,maxSecs);
+      if(!dur){fail(new Error("Could not read this video's duration."));return;}
+      var W=targetW,H=Math.max(2,Math.round(video.videoHeight*(targetW/video.videoWidth)));
+      var cv=document.createElement("canvas");cv.width=W;cv.height=H;var ctx=cv.getContext("2d");
+      var count=Math.max(1,Math.floor(dur*fps)),frames=[],idx=0;
+      fileMsg("Sampling frame 1 of "+count+"…",true);
+      function step(){
+        if(idx>=count){
+          var delay=Math.max(2,Math.round(100/fps));
+          var bytes=gifEncode(frames,W,H,delay);
+          var blob=new Blob([bytes],{type:"image/gif"}),u=URL.createObjectURL(blob);
+          fileBusy(false);URL.revokeObjectURL(url);
+          $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+count+" frames · "+W+"×"+H+" · "+(blob.size/1024).toFixed(0)+' KB GIF</p><img src="'+u+'" alt="Animated GIF made from your video" style="max-width:100%;border-radius:14px;border:2px solid var(--ink)"><div class="actions"><a class="act" style="text-decoration:none" href="'+u+'" download="video.gif">Download GIF</a></div>';
+          fileMsg("Done — GIF encoded locally.",true);return;
+        }
+        video.currentTime=Math.min(video.duration-0.05,idx/fps);
+      }
+      video.addEventListener("seeked",function(){
+        ctx.drawImage(video,0,0,W,H);
+        frames.push(gifQuantize(ctx.getImageData(0,0,W,H).data));
+        idx++;fileMsg("Sampling frame "+idx+" of "+count+"…",true);
+        step();
+      });
+      step();
+    });
+    video.onerror=function(){fail(new Error("That file could not be played as a video in this browser."));};
+    return;
+  }
+  if(mode==="gifedit"){
+    fileMsg("Reading GIF…",true);
+    f.arrayBuffer().then(function(ab){
+      var bytes=new Uint8Array(ab),info=gifInfo(bytes);
+      var action=($("geDo")&&$("geDo").value)||"recode";
+      var head="GIF: "+info.w+"×"+info.h+" · "+info.frames+" frame(s) · "+(f.size/1024).toFixed(0)+" KB.";
+      if(action==="info"||typeof ImageDecoder==="undefined"){
+        fileBusy(false);
+        $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(head+(typeof ImageDecoder==="undefined"&&action!=="info"?"\n\nThis browser has no ImageDecoder (Chrome/Edge have it), so frames cannot be decoded here — the count above comes from parsing the GIF block structure directly.":""))+"</pre>";
+        fileMsg("Done — GIF inspected locally.",true);return;
+      }
+      var speed=parseFloat(($("geSpeed")&&$("geSpeed").value)||"1")||1;
+      var newW=parseInt(($("geWidth")&&$("geWidth").value)||"",10);
+      var dec=new ImageDecoder({data:ab,type:"image/gif"});
+      dec.completed.then(function(){
+        var track=dec.tracks.selectedTrack,count=track?track.frameCount:0;
+        if(!count)throw new Error("ImageDecoder found no frames in this GIF.");
+        var chain=Promise.resolve(),frames=[],delays=[];
+        var scale=newW&&newW>0?newW/info.w:1;
+        var W=Math.max(1,Math.round(info.w*scale)),H=Math.max(1,Math.round(info.h*scale));
+        var cv=document.createElement("canvas");cv.width=W;cv.height=H;var ctx=cv.getContext("2d");
+        for(var i=0;i<count;i++){
+          (function(ix){
+            chain=chain.then(function(){
+              return dec.decode({frameIndex:ix}).then(function(res){
+                ctx.clearRect(0,0,W,H);ctx.drawImage(res.image,0,0,W,H);
+                frames.push(gifQuantize(ctx.getImageData(0,0,W,H).data));
+                var d=res.image.duration?res.image.duration/10000:10;
+                delays.push(Math.max(2,Math.round(d/speed)));
+                if(res.image.close)res.image.close();
+              });
+            });
+          })(i);
+        }
+        return chain.then(function(){
+          if(action==="split"){
+            if(typeof JSZip==="undefined")throw new Error("JSZip didn't load — reload the page.");
+            var zip=new JSZip(),chain2=Promise.resolve(),cv2=document.createElement("canvas");
+            frames.forEach(function(fr,ix){
+              chain2=chain2.then(function(){
+                return dec.decode({frameIndex:ix}).then(function(res){
+                  cv2.width=res.image.displayWidth;cv2.height=res.image.displayHeight;
+                  var c2=cv2.getContext("2d");c2.clearRect(0,0,cv2.width,cv2.height);c2.drawImage(res.image,0,0);
+                  if(res.image.close)res.image.close();
+                  return new Promise(function(res2){cv2.toBlob(function(b){zip.file("frame-"+String(ix+1).padStart(3,"0")+".png",b);res2();},"image/png");});
+                });
+              });
+            });
+            return chain2.then(function(){return zip.generateAsync({type:"blob"}).then(function(zb){fileBusy(false);dlBlob(zb,"gif-frames.zip");$("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(head+"\n"+count+" frames split to PNGs in gif-frames.zip.")+"</pre>";fileMsg("Done — frames are ready as a ZIP — tap the green Download button below to save it.",true);});});
+          }
+          var delay=delays.length?delays[Math.floor(delays.length/2)]:10;
+          var outBytes=gifEncode(frames,W,H,delay);
+          var blob=new Blob([outBytes],{type:"image/gif"}),u=URL.createObjectURL(blob);
+          fileBusy(false);
+          $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(head)+" Re-encoded: "+count+" frames · "+W+"×"+H+" · speed "+speed+'× · '+(blob.size/1024).toFixed(0)+' KB</p><img src="'+u+'" alt="Re-encoded GIF" style="max-width:100%;border-radius:14px;border:2px solid var(--ink)"><div class="actions"><a class="act" style="text-decoration:none" href="'+u+'" download="edited.gif">Download GIF</a></div>';
+          fileMsg("Done — GIF re-encoded locally (one shared frame delay: the median frame delay ÷ speed).",true);
+        });
+      }).catch(fail);
+    }).catch(fail);
+    return;
+  }
+  if(mode==="compress"){
+    fileMsg("Re-encoding in real time — the clip plays once while it is captured…",true);
+    var maxH=parseInt(($("vcRes")&&$("vcRes").value)||"480",10);
+    var bitrate=parseInt(($("vcBitrate")&&$("vcBitrate").value)||"1000000",10);
+    recordVideoReencode(f,{maxH:maxH||0,bitrate:bitrate,mimes:["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"]}).then(function(res){
+      fileBusy(false);showVideoResult(res,f,"Compressed by real-time re-encode (MediaRecorder).","compressed.webm".replace("webm",res.mime.indexOf("mp4")>=0?"mp4":"webm"));
+      fileMsg("Done — compressed copy ready below.",true);
+    }).catch(fail);
+    return;
+  }
+  if(mode==="convert"){
+    var want=($("vcvFormat")&&$("vcvFormat").value)||"webm";
+    var mimes=want==="mp4"?["video/mp4","video/webm;codecs=vp9","video/webm"]:["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"];
+    fileMsg("Converting in real time — the clip plays once while it is captured…",true);
+    recordVideoReencode(f,{mimes:mimes,bitrate:4000000}).then(function(res){
+      var isMp4=res.mime.indexOf("mp4")>=0;
+      fileBusy(false);showVideoResult(res,f,"Converted by re-encode. Actual codec used: "+res.mime+(want==="mp4"&&!isMp4?" — this browser cannot encode MP4 via MediaRecorder, so WebM was produced instead (as the tool promised to report).":""),isMp4?"converted.mp4":"converted.webm");
+      fileMsg("Done — converted copy ready below.",true);
+    }).catch(fail);
+    return;
+  }
+  if(mode==="trim"){
+    var s=parseFloat(($("vtStart")&&$("vtStart").value)||"0")||0;
+    var e=parseFloat(($("vtEnd")&&$("vtEnd").value)||"")||0;
+    fileMsg("Trimming by re-encode — the segment plays once while it is captured…",true);
+    recordVideoReencode(f,{startAt:s,endAt:e||0,bitrate:4000000,mimes:["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"]}).then(function(res){
+      fileBusy(false);showVideoResult(res,f,"Trimmed segment (re-encoded, ~±0.5 s accuracy at the cuts): "+res.secs.toFixed(1)+" s captured.",res.mime.indexOf("mp4")>=0?"trimmed.mp4":"trimmed.webm");
+      fileMsg("Done — trimmed copy ready below.",true);
+    }).catch(fail);
+    return;
+  }
+}
+function specColor(t){
+  var stops=[[13,8,35],[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37],[255,255,255]];
+  var x=Math.max(0,Math.min(0.999,t))*(stops.length-1),i=Math.floor(x),fr=x-i;
+  var a=stops[i],b=stops[i+1];
+  return [Math.round(a[0]+(b[0]-a[0])*fr),Math.round(a[1]+(b[1]-a[1])*fr),Math.round(a[2]+(b[2]-a[2])*fr)];
+}
+function runSpectrogram(f){
+  fileBusy(true);fileMsg("Decoding audio…",true);
+  audioCtxDecode(f).then(function(res){
+    var buf=res.buf,samples=buf.getChannelData(0),sr=buf.sampleRate;
+    var win=1024,hop=Math.max(512,Math.floor(Math.max(1,samples.length-win)/900));
+    var nFrames=Math.max(1,Math.floor((samples.length-win)/hop));
+    var H=256,cv=document.createElement("canvas");cv.width=nFrames;cv.height=H;
+    var ctx=cv.getContext("2d"),img=ctx.createImageData(nFrames,H);
+    var winFn=new Float64Array(win);for(var i=0;i<win;i++)winFn[i]=0.5-0.5*Math.cos(2*Math.PI*i/(win-1));
+    var re=new Float64Array(win),im=new Float64Array(win);
+    for(var fr=0;fr<nFrames;fr++){
+      var off=fr*hop;
+      for(var j=0;j<win;j++){re[j]=(samples[off+j]||0)*winFn[j];im[j]=0;}
+      aiFftRadix2(re,im,false);
+      for(var bin=0;bin<H;bin++){
+        var srcBin=Math.floor(Math.pow(bin/H,1.6)*win/2);
+        var mag=Math.sqrt(re[srcBin]*re[srcBin]+im[srcBin]*im[srcBin])/win;
+        var db=20*Math.log(mag+1e-7)/Math.LN10;
+        var t=Math.max(0,Math.min(1,(db+90)/70));
+        var col=specColor(t),px=((H-1-bin)*nFrames+fr)*4;
+        img.data[px]=col[0];img.data[px+1]=col[1];img.data[px+2]=col[2];img.data[px+3]=255;
+      }
+    }
+    ctx.putImageData(img,0,0);
+    cv.toBlob(function(b){
+      fileBusy(false);
+      var u=b?URL.createObjectURL(b):"";
+      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Spectrogram — '+buf.duration.toFixed(1)+" s · "+sr+" Hz · "+nFrames+' frames · x = time, y = frequency (0 at bottom → '+(sr/2/1000).toFixed(1)+' kHz at top, log-ish scale), brightness = energy.</p>';
+      cv.style.width="100%";cv.style.borderRadius="12px";cv.style.border="2px solid var(--ink)";cv.style.imageRendering="pixelated";
+      $("fileResult").appendChild(cv);
+      if(u)$("fileResult").innerHTML+='<div class="actions"><a class="act" style="text-decoration:none" href="'+u+'" download="spectrogram.png">Download PNG</a></div>';
+      fileMsg("Done — spectrogram rendered locally.",true);
+    },"image/png");
+    try{res.ctx.close();}catch(e){}
+  }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
+}
+var COLORIZE_URL="https://huggingface.co/User-2468/mini-unet-colorizer/resolve/main/colorizer.onnx";
+function runAiColorize(f){
+  fileBusy(true);fileMsg("Loading the colouriser model (one-time download, cached afterwards)…",true);
+  var url=URL.createObjectURL(f),img=new Image();
+  img.onload=function(){
+    var maxDim=1600,sc=Math.min(1,maxDim/Math.max(img.width,img.height));
+    var W=Math.round(img.width*sc),H=Math.round(img.height*sc);
+    var full=document.createElement("canvas");full.width=W;full.height=H;
+    var fctx=full.getContext("2d");fctx.drawImage(img,0,0,W,H);
+    var fdata=fctx.getImageData(0,0,W,H);
+    var Lfull=new Float32Array(W*H);
+    for(var i=0;i<W*H;i++){var lab=rgbToLab(fdata.data[i*4],fdata.data[i*4+1],fdata.data[i*4+2]);Lfull[i]=lab[0];}
+    var small=document.createElement("canvas");small.width=256;small.height=256;
+    var sctx=small.getContext("2d");sctx.drawImage(img,0,0,256,256);
+    var sdata=sctx.getImageData(0,0,256,256),input=new Float32Array(256*256);
+    for(var j=0;j<256*256;j++){input[j]=rgbToLab(sdata.data[j*4],sdata.data[j*4+1],sdata.data[j*4+2])[0]/50-1;}
+    aiOrt().then(function(ort){
+      var sessP=AI_MODELS["colorizer"];
+      if(!sessP){sessP=aiFetch(COLORIZE_URL,"fileMsg","Mini-UNet colouriser").then(function(b){return ort.InferenceSession.create(b);});AI_MODELS["colorizer"]=sessP;}
+      return sessP.then(function(session){
+        fileMsg("Colourising on your device…",true);
+        var feeds={};feeds[session.inputNames[0]]=new ort.Tensor("float32",input,[1,1,256,256]);
+        return session.run(feeds).then(function(out){
+          var res=out[session.outputNames[0]],ab=res.data;
+          var strength=parseFloat(($("acStrength")&&$("acStrength").value)||"1")||1;
+          function chanCanvas(offset){
+            var c=document.createElement("canvas");c.width=256;c.height=256;var cx=c.getContext("2d");var id=cx.createImageData(256,256);
+            for(var k=0;k<256*256;k++){var v=Math.max(0,Math.min(255,Math.round(ab[offset+k]*strength+128)));id.data[k*4]=v;id.data[k*4+1]=v;id.data[k*4+2]=v;id.data[k*4+3]=255;}
+            cx.putImageData(id,0,0);return c;
+          }
+          function upsampled(offset){
+            var srcC=chanCanvas(offset),big=document.createElement("canvas");big.width=W;big.height=H;
+            var bx=big.getContext("2d");bx.imageSmoothingEnabled=true;bx.drawImage(srcC,0,0,W,H);
+            return bx.getImageData(0,0,W,H).data;
+          }
+          var aUp=upsampled(0),bUp=upsampled(256*256);
+          var outImg=fctx.createImageData(W,H);
+          for(var p=0;p<W*H;p++){var rgb=labToRgb(Lfull[p],aUp[p*4]-128,bUp[p*4]-128);outImg.data[p*4]=rgb[0];outImg.data[p*4+1]=rgb[1];outImg.data[p*4+2]=rgb[2];outImg.data[p*4+3]=fdata.data[p*4+3];}
+          fctx.putImageData(outImg,0,0);
+          full.toBlob(function(b){
+            fileBusy(false);URL.revokeObjectURL(url);
+            var u=b?URL.createObjectURL(b):"";
+            $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Colourised by the Mini-UNet Colorizer on this device — plausible colours predicted from lightness only. Quality is well below server AI colourisers, and these are not the photo\'s original colours.</p><img src="'+u+'" alt="Colourised version of your photo" style="max-width:100%;border-radius:14px;border:2px solid var(--ink)"><div class="actions"><a class="act" style="text-decoration:none" href="'+u+'" download="colourised.png">Download colourised PNG</a></div>';
+            fileMsg("Done — colourised locally.",true);
+          },"image/png");
+        });
+      });
+    }).catch(function(e){fileBusy(false);URL.revokeObjectURL(url);fileMsg("Colouriser failed: "+(e.message||String(e))+" — the model downloads from Hugging Face on first use, so check your connection and try again.",false);});
+  };
+  img.onerror=function(){fileBusy(false);fileMsg("That file could not be read as an image.",false);};
+  img.src=url;
+}
+var SETTINGS={theme:"cream",defaultCat:"",aiAuto:true,imgQ:"80"};
+var DL_URLS=[];
+var DL_FILES={};
+var SHARE_FILES_OK=false;
+try{SHARE_FILES_OK=!!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"],{type:"text/plain"})],"probe.txt",{type:"text/plain"})]}));}catch(e){}
+function shareDlFile(url){
+  var rec=DL_FILES[url];
+  if(!rec){toast("That file is no longer staged — run the tool again.");return;}
+  var file=null;
+  try{file=new File([rec.blob],rec.name,{type:rec.blob.type||"application/octet-stream"});}catch(e){}
+  if(!file||!navigator.share){toast("Sharing is not available in this browser — use the Download button instead.");return;}
+  navigator.share({files:[file],title:rec.name}).catch(function(err){
+    if(err&&err.name!=="AbortError")toast("The share sheet was blocked — use the Download or Open button instead.");
+  });
+}
+dlBlob=function(blob,name){
+  if(!blob)return;
+  var url=URL.createObjectURL(blob);
+  DL_FILES[url]={blob:blob,name:name};
+  var bar=$("dlBar"),links=$("dlLinks");
+  if(bar&&links){
+    for(var i=links.children.length-1;i>=0;i--){
+      var old=links.children[i];
+      if(old.getAttribute&&old.getAttribute("data-dl-name")===name){
+        var ou=old.getAttribute("data-dl-url");links.removeChild(old);
+        var ix=DL_URLS.indexOf(ou);if(ix>=0)DL_URLS.splice(ix,1);
+        if(ou){delete DL_FILES[ou];try{URL.revokeObjectURL(ou);}catch(e){}}
+      }
+    }
+    var sz=blob.size>=1048576?(blob.size/1048576).toFixed(2)+" MB":(blob.size/1024).toFixed(1)+" KB";
+    var wrap=document.createElement("span");wrap.className="dl-item";wrap.setAttribute("data-dl-name",name);wrap.setAttribute("data-dl-url",url);
+    var a=document.createElement("a");a.className="act dl-link";a.href=url;a.download=name;
+    a.textContent="⬇ Download "+name+" ("+sz+")";
+    wrap.appendChild(a);
+    if(SHARE_FILES_OK){
+      var sb=document.createElement("button");sb.type="button";sb.className="act2 dl-share";sb.textContent="Share / Save to Files";
+      sb.addEventListener("click",function(){shareDlFile(url);});
+      wrap.appendChild(sb);
+    }
+    var op=document.createElement("a");op.className="act2 dl-open";op.href=url;op.target="_blank";op.rel="noopener";op.textContent="Open";
+    wrap.appendChild(op);
+    links.appendChild(wrap);DL_URLS.push(url);bar.hidden=false;
+    try{bar.scrollIntoView({behavior:"smooth",block:"nearest"});}catch(e){try{bar.scrollIntoView();}catch(e2){}}
+  }else{
+    DL_URLS.push(url);
+  }
+};
+function clearDlBar(){
+  DL_URLS.forEach(function(u){try{URL.revokeObjectURL(u);}catch(e){}});DL_URLS=[];DL_FILES={};
+  var l=$("dlLinks");if(l)l.innerHTML="";var b=$("dlBar");if(b)b.hidden=true;
+}
+function toolKind(t){
+  if(t.widget)return "widget";
+  if(t.special==="image")return "image";
+  if(t.special==="pdf"||t.special==="pdfsig"||t.special==="qpdf"||t.special==="filecrypt"||t.special==="exif"||t.special==="file"||t.special==="ocr"||t.special==="docx"||t.special==="xlsx"||t.special==="pptx"||t.special==="video"||t.special==="aiimg"||t.special==="aiaudio"||t.special==="aipdf"||t.special==="audiotool"||t.special==="videotool"||t.special==="batchimg"||t.special==="spectro"||t.special==="aicolor")return "file";
+  return "text";
+}
+var CALC_GUIDES={
+"snowflake-cost":{
+ inputs:[
+  ["Mode","Simple answers business questions (data volume, queries a day) and derives a warehouse for you. Technical exposes every lever yourself. Start in Simple; switch to Technical when you know your warehouse."],
+  ["Edition","Which Snowflake edition the account runs. The edition sets the price of every single credit — warehouse, serverless and cloud-services alike — so it reprices the whole bill, not one feature."],
+  ["Cloud & region","Where the account lives. The same credit costs $2.00 in US East and $3.25 in GCP Dammam; storage moves too ($23/TB in AWS US East, $40.50 in São Paulo). Usually fixed by latency or data residency — but price it once."],
+  ["Warehouse size","The compute engine that runs queries. Credits per hour double with each size: X-Small 1, Small 2, Medium 4, Large 8, up to 512. Bigger is faster per query, not cheaper per query."],
+  ["Generation","Gen2 — the default for new warehouses — bills 1.35× the Gen1 credits on AWS/GCP and 1.25× on Azure (up to 4X-Large). A calculator using Gen1 rates understates a modern account by 25–35%."],
+  ["Clusters (multi-cluster)","Extra copies of the same warehouse that start under concurrency. They multiply compute while they run — they fix queues of waiting queries, not slow queries."],
+  ["Runtime","How long warehouses actually run. Scheduled hours bill those hours; always-on bills 730 hours a month. Billing is per second with a 60-second minimum per start, and idle time before auto-suspend is billed time."],
+  ["Storage","Daily-average compressed data, including Time Travel and Fail-safe copies, billed per TB per month at your region's rate."],
+  ["Cloud services","Compilation, metadata, logins and result caching, billed at 4.4 credits/hour of use — but only the part above 10% of that day's warehouse credits is charged. Most accounts pay $0; accounts with millions of tiny queries can pay real money."],
+  ["Serverless features","Compute with no warehouse attached: automatic clustering, materialized views, search optimization and replication at 2× a compute-hour; query acceleration at 1×; serverless tasks 0.9× (Flex 0.5×); Snowpipe 0.0037 credits per GB loaded. Resource monitors cannot see this spend."],
+  ["Data transfer out","Billed in dollars, not credits: free inside the same region, $20/TB to another region on the same cloud, $90/TB to another cloud or the internet (from AWS US East)."],
+  ["Capacity discount %","Your negotiated contract discount on credits, if you have one. On-demand has no minimum; capacity deals typically cut credit prices 20–30%, but the exact figure is unpublished — enter yours. AI Credits are never discounted."]
+ ],
+ personas:[
+  ["Engineer","Watch generation and runtime first: Gen2 is the default, auto-suspend is the cheapest optimisation there is, and serverless features spend credits where your resource monitors cannot see them."],
+  ["Analyst","Your queries run on shared warehouses — the bill you cause is your queries' share of warehouse runtime, not a per-query price tag. The Cost-per-Query Calculator turns that into a number per dashboard."],
+  ["Finance","Budget from the itemised lines, not the headline: edition reprices everything, region adds up to 62%, and the capacity discount only applies to credits — never to storage dollars, egress dollars or AI Credits."],
+  ["Manager","The two questions that decide the bill: how many hours do warehouses run, and which edition are we on? An always-on X-Small on Enterprise ($2,190/mo) costs more than a Medium that works office hours. Runtime pattern beats size."]
+ ],
+ example:"<p><b>The setup:</b> one Medium warehouse, Gen2, Enterprise edition, AWS US East (N. Virginia), running 8 hours a day for 22 workdays, with 10 TB stored.</p><p><b>Compute:</b> Medium is 4 credits/hr on Gen1; Gen2 bills 4 × 1.35 = 5.4 credits/hr. 5.4 × 176 hours = 950.4 credits × $3.00 (Enterprise) = <b>$2,851.20/month</b>. The same warehouse priced as Gen1 would read $2,112.00 — the Gen2 line is why older calculators understate modern accounts.</p><p><b>Storage:</b> 10 TB × $23 = <b>$230.00/month</b>. <b>Total: $3,081.20/month</b> before cloud services, serverless, egress and AI — each itemised separately in the result.</p><p><b>The cautionary tale:</b> an X-Small on Enterprise that never suspends runs 730 hours: 1 × 730 × $3.00 = <b>$2,190/month</b> — nearly as much as the working Medium, for doing almost nothing.</p>",
+ compare:{h:["Edition","Credit price (US regions)","The worked example, per month","What the step up buys"],
+  rows:[
+   ["Standard","$2.00","$2,130.80","Core platform, Time Travel 1 day"],
+   ["Enterprise","$3.00","$3,081.20","Multi-cluster, 90-day Time Travel, materialized views, search optimization"],
+   ["Business Critical","$4.00","$4,031.60","Customer-managed keys, PrivateLink, failover/failback, HIPAA/PCI support"],
+   ["VPS","$6.00","$5,932.40","Business Critical in an isolated deployment, plus an annual fee"]
+  ]},
+ driversTitle:"What drives your bill",
+ drivers:[
+  ["Runtime pattern",95,"Always-on vs scheduled is the single biggest lever — 730 hours vs 176 hours is a 4× difference before size is even discussed."],
+  ["Edition",82,"Repricing every credit in the account: Standard → Enterprise is +50% on the entire compute bill, not on one feature."],
+  ["Warehouse size & generation",70,"Each size doubles credits/hour, and Gen2 multiplies by 1.35 (AWS/GCP) or 1.25 (Azure)."],
+  ["Serverless features",45,"Clustering, materialized views, replication and Snowpipe spend quietly, with no warehouse to suspend and no resource monitor watching."],
+  ["Storage",25,"Small at first ($23/TB), but Time Travel and Fail-safe copies ride along — it grows with retention, not with queries."],
+  ["Data transfer out",15,"Zero until data leaves the region — then $20–$90 per TB, in dollars, on top of credits."]
+ ],
+ article:"snowflake-cost"
+},
+"cost-per-query":{
+ inputs:[
+  ["Credits used (period)","Total warehouse credits for the period you are examining — a day, a week, a month. Get it from ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY, not from a guess."],
+  ["Queries in period","How many queries ran in that same period, from QUERY_HISTORY. The same period for both numbers, or the division is meaningless."],
+  ["$ per credit","Your edition-and-region credit price ($2.00 Standard US, $3.00 Enterprise US…). The Snowflake Cost Calculator's price line gives you the exact figure for your account."]
+ ],
+ personas:[
+  ["Engineer","The average hides the crime scene: typically a handful of queries burn most of the credits. Sort QUERY_HISTORY by credits descending before optimising anything."],
+  ["Analyst","This is your dashboard's unit economics. Multiply cost per refresh by refreshes per day — a 15-minute auto-refresh is 96 runs a day, and that is usually the real line item."],
+  ["Finance","Cost per query × query volume is a forecastable run-rate. When volume grows 20%, this bill grows 20% unless someone changes the pattern."],
+  ["Manager","Use it to price requests: 'a live dashboard for 200 people' becomes a monthly number you can approve or push back on with evidence."]
+ ],
+ example:"<p><b>The setup:</b> 1,200 credits in a month, 45,000 queries, $2.50 per credit (the calculator's defaults).</p><p><b>Period cost:</b> 1,200 × $2.50 = <b>$3,000</b>. <b>Cost per query:</b> $3,000 ÷ 45,000 = <b>$0.0667</b>. <b>Queries per $1:</b> 15.</p><p><b>Why it matters:</b> if one dashboard is 3,000 of those queries and refreshes every 15 minutes, it alone is roughly $200/month — before anyone has looked at it once.</p>",
+ compare:{h:["Pattern","Queries / month","At $0.0667 each","Note"],
+  rows:[
+   ["Dashboard, hourly refresh (24/7)","~730 runs","~$49","The cheap pattern — if anyone actually looks hourly"],
+   ["Dashboard, 15-min refresh (24/7)","~2,920 runs","~$195","Same dashboard, 4× the runs and 4× the cost — refresh speed is a budget decision"],
+   ["dbt model every 15 min","~2,900 runs","Varies","Price the run, not the query — a run bundles many queries"]
+  ]},
+ driversTitle:"What drives your bill",
+ drivers:[
+  ["Refresh frequency",90,"Schedules multiply everything: halving refresh frequency halves that workload's cost, instantly."],
+  ["The top 10 queries",80,"Averages lie — a few heavy queries usually hold most of the credits. Fix them and the average follows."],
+  ["Credit price (edition)",55,"Same queries cost 50% more the day the account moves Standard → Enterprise."],
+  ["Idle warehouse time",50,"Credits include the warehouse idling before auto-suspend — that time is inside your numerator."]
+ ],
+ article:"cost-per-query"
+},
+"kafka-partitions":{
+ inputs:[
+  ["Target throughput (MB/s)","The peak sustained write rate the topic must carry — measured or honestly forecast, in megabytes per second."],
+  ["Per-partition throughput (MB/s)","What one partition can push on your brokers and disks. ~10 MB/s is a conservative planning figure; measure yours before trusting it."],
+  ["Consumer parallelism needed","How many consumers must work the topic at once. A partition can feed exactly one consumer per group — partitions cap parallelism, hard."]
+ ],
+ personas:[
+  ["Engineer","Partitions can only increase later, never decrease, and re-keying reshuffles ordering. Start at the recommendation; ordering is per-partition, per-key only."],
+  ["Analyst","If your streaming table lags at peak, this is the first arithmetic to check: is the topic's partition count below what the throughput needs?"],
+  ["Finance","Partitions are not free: each one costs broker memory, file handles and recovery time. 1,000 partitions 'for headroom' is an infrastructure bill, not insurance."],
+  ["Manager","The decision is one-way. Approving too few means a migration later; approving absurdly many means paying for idle parallelism forever."]
+ ],
+ example:"<p><b>The setup:</b> 50 MB/s target, 10 MB/s per partition, 12 consumers needed (the calculator's defaults).</p><p><b>For throughput:</b> 50 ÷ 10 = <b>5 partitions</b>. <b>For parallelism:</b> <b>12 partitions</b>. <b>Recommendation: 12</b> — the larger of the two, because consumers are the binding constraint here.</p>",
+ compare:{h:["Choice","Effect","Risk"],
+  rows:[
+   ["5 partitions","Meets throughput exactly","Only 5 consumers can work — the other 7 idle; no headroom"],
+   ["12 partitions","Throughput + full consumer parallelism","The balanced starting point"],
+   ["100 partitions","Huge headroom","Broker overhead, slower recovery, ordering spread thin — cost without benefit today"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Consumer parallelism",90,"One consumer per partition per group — this is usually the binding constraint."],
+  ["Peak throughput",75,"Size for the peak you can defend in a design review, not the average day."],
+  ["Per-partition throughput",55,"A hardware-and-message-size number — measure it on your brokers, not from a blog post."],
+  ["Key distribution",40,"Skewed keys overload single partitions no matter how many exist."]
+ ],
+ article:"kafka-partitions"
+},
+"snowflake-sizer":{
+ inputs:[
+  ["Largest table (GB)","The biggest table the warehouse will scan. Query cost follows bytes scanned far more than row counts."],
+  ["Concurrent queries (peak)","How many queries must run at the same moment at peak. Concurrency is a clustering problem (multi-cluster), not a size problem."]
+ ],
+ personas:[
+  ["Engineer","Scale UP for complexity and data volume; scale OUT (multi-cluster) for concurrency. Then prove it with real queries and a week of ACCOUNT_USAGE."],
+  ["Analyst","If your dashboard is slow at 9 AM and fine at noon, that is concurrency — ask for clusters, not a bigger warehouse."],
+  ["Finance","Every size step doubles the hourly rate. A warehouse two sizes too big, running all day, is the classic silent overspend."],
+  ["Manager","Treat the recommendation as the starting bid for a load test, never as the commitment."]
+ ],
+ example:"<p><b>The setup:</b> largest table 200 GB, 8 concurrent queries at peak (the calculator's defaults).</p><p><b>Recommendation: Medium</b> — big enough for 200 GB scans, and 8 concurrent queries sit within one warehouse's comfort. Push concurrency past ~8 and the advice changes to multi-cluster, not to Large.</p><p><b>What it costs to be wrong:</b> on Enterprise US pricing, a Medium is $12/hr of runtime (Gen1) vs $24 for a Large — over a working month that is roughly $2,112 vs $4,224 for the same queries.</p>",
+ compare:{h:["Situation","Move","Why"],
+  rows:[
+   ["Queries slow, nobody waiting","Scale up one size","The query itself needs more compute"],
+   ["Queries queue at peak","Add clusters (multi-cluster)","Waiting is concurrency, not slowness"],
+   ["Bill high, queries fast","Scale down + auto-suspend 60s","You are paying for idle capacity"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Bytes scanned",85,"Table size and pruning decide the compute a query needs."],
+  ["Peak concurrency",70,"Simultaneous queries decide clusters, not size."],
+  ["Query complexity",50,"Joins and aggregations over big tables push size up faster than raw volume does."]
+ ],
+ article:"snowflake-sizer"
+},
+"emi":{
+ inputs:[
+  ["Loan amount (₹)","The principal you actually receive — after any amount the lender deducts upfront. EMI is charged on the sanctioned principal."],
+  ["Annual interest (%)","The nominal yearly rate. What matters is whether it is fixed or floating, and whether it is charged on a reducing balance (standard for bank loans) — this calculator assumes reducing balance, monthly rests."],
+  ["Tenure (months)","The repayment period in months. Tenure is the quiet lever: stretching it cuts the EMI but grows total interest sharply."]
+ ],
+ personas:[
+  ["Engineer","The formula is EMI = P·r(1+r)ⁿ ÷ ((1+r)ⁿ − 1) with r = annual rate ÷ 1200. Model prepayments yourself: one extra EMI a year cuts a 20-year loan by roughly 3–4 years."],
+  ["Analyst","Compare loan offers on total interest + fees, never on EMI alone — a lower EMI usually just means a longer tenure and more interest."],
+  ["Finance","Add processing fees, insurance bundling and foreclosure charges to the comparison; a 0.25% rate difference on ₹40L over 20 years is about ₹1.2L of interest."],
+  ["Manager","Affordability rule of thumb: keep total EMIs under ~40% of take-home pay, so the loan survives a bad quarter, not just a good month."]
+ ],
+ example:"<p><b>The setup:</b> ₹10,00,000 at 9% for 5 years (60 months) — the calculator's defaults.</p><p><b>EMI: ≈ ₹20,758/month.</b> Total paid: ≈ ₹12,45,500. <b>Total interest: ≈ ₹2,45,500</b> — about a quarter of the principal, on a mid-size loan at a normal rate.</p><p><b>The tenure trap:</b> stretch the same loan to 7 years and the EMI falls to ≈ ₹16,089 — but total interest climbs to ≈ ₹3,51,480. The 'cheaper' loan costs ₹1L more.</p>",
+ compare:{h:["Tenure","EMI (₹10L @ 9%)","Total interest","Reading"],
+  rows:[
+   ["3 years (36 mo)","≈ ₹31,800","≈ ₹1,44,790","Highest EMI, least interest"],
+   ["5 years (60 mo)","≈ ₹20,758","≈ ₹2,45,500","The balanced default"],
+   ["7 years (84 mo)","≈ ₹16,089","≈ ₹3,51,480","Lowest EMI, most interest"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Tenure",90,"The strongest lever on total interest — and the one lenders adjust to make EMI look small."],
+  ["Interest rate",75,"Half a percent on a long loan is lakhs, not thousands. Negotiate it like it matters."],
+  ["Principal",60,"Linear: borrow 20% less, pay roughly 20% less interest."],
+  ["Prepayments",55,"Early principal cuts interest out of proportion to the amount — the cheapest 'return' most borrowers can earn."]
+ ],
+ article:"emi"
+},
+"mortgage-calc":{
+ inputs:[
+  ["Home price","The full purchase price — before registration, interiors and furnishing, which this calculator does not pretend to include."],
+  ["Down payment %","Your upfront share. Banks typically lend up to 75–90% of the value; a bigger down payment shrinks both the loan and the interest on it."],
+  ["Annual rate %","The home-loan rate. Even 0.25% matters at 20-year tenures."],
+  ["Years","The loan term. Indian home loans commonly run 15–25 years; the interest total roughly equals the principal at long tenures."]
+ ],
+ personas:[
+  ["Engineer","Run the prepayment scenario before signing: on a 20-year loan, prepaying 5% of the balance yearly typically closes the loan in ~12 years."],
+  ["Analyst","Compare the interest total across tenures, not the EMI. The EMI is designed to look affordable; the interest column is the price."],
+  ["Finance","Budget the full cost of buying — stamp duty and registration (often 5–7%), interiors, maintenance — separately from the loan maths here."],
+  ["Manager","The decision rule: if total interest approaches the loan amount, shorten the tenure or raise the down payment until it doesn't."]
+ ],
+ example:"<p><b>The setup:</b> a ₹50,00,000 home, 20% down, 8.5% for 20 years (the calculator's sample).</p><p><b>Down payment:</b> ₹10,00,000. <b>Loan:</b> ₹40,00,000. <b>Monthly payment: ≈ ₹34,713.</b> <b>Total interest: ≈ ₹43.3 lakh</b> — more than the loan itself. That single line is why tenure and prepayment deserve an hour before signing.</p>",
+ compare:{h:["Tenure","Monthly payment","Total interest","Reading"],
+  rows:[
+   ["15 years","≈ ₹39,390","≈ ₹30.9 lakh","Higher EMI, ~₹12L less interest"],
+   ["20 years","≈ ₹34,713","≈ ₹43.3 lakh","The common default"],
+   ["25 years","≈ ₹32,209","≈ ₹56.6 lakh","EMI falls a little; interest grows a lot"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Tenure",92,"Interest roughly doubles from 15 → 25 years while EMI falls by less than a fifth."],
+  ["Down payment",70,"Every extra lakh upfront removes that lakh — plus its 20 years of interest — from the loan."],
+  ["Rate",65,"Small rate differences compound over decades; port the loan when rates fall."],
+  ["Prepayments",60,"The only lever left after signing — and the most powerful one."]
+ ],
+ article:"mortgage-calc"
+},
+"sip-calc":{
+ inputs:[
+  ["Monthly SIP (₹)","What leaves your account every month. The amount matters less than the years it stays invested."],
+  ["Expected return (% / year)","The assumed yearly growth. Equity funds are often illustrated at 10–12%; treat it as an illustration, not a promise — markets do not pay a fixed rate."],
+  ["Years","The horizon. Compounding is back-loaded: in the example below, more than half the gains arrive in the second half of the term."]
+ ],
+ personas:[
+  ["Engineer","The formula is an annuity-due: each instalment compounds for the months remaining, plus one extra month for investing at the start of the month. Step-up SIPs beat flat ones — model a 10% yearly step-up before raising the amount."],
+  ["Analyst","Compare SIP outcomes at 10%, 12% and 14% side by side; the spread between them over 15 years is larger than most people's salary growth assumptions."],
+  ["Finance","SIP returns are market-linked and taxed (equity LTCG rules apply); the maturity figure is pre-tax and pre-expense-ratio reality."],
+  ["Manager","The behavioural rule: the best SIP is the one that survives a 30% market fall without being stopped. Size it so it can."]
+ ],
+ example:"<p><b>The setup:</b> ₹10,000/month at 12% for 10 years (the calculator's defaults).</p><p><b>Invested:</b> ₹12,00,000. <b>Estimated gains:</b> ≈ ₹11,23,000. <b>Maturity value: ≈ ₹23,23,000</b> — the gains nearly equal everything you put in.</p><p><b>Extend it:</b> the same SIP for 15 years invests ₹18L and matures at ≈ ₹50.46L — five extra years add more than the first ten produced.</p>",
+ compare:{h:["Horizon","Invested","Maturity @ 12%","Gains share"],
+  rows:[
+   ["5 years","₹6,00,000","≈ ₹8,24,000","27% of the corpus is gains"],
+   ["10 years","₹12,00,000","≈ ₹23,23,000","48% is gains"],
+   ["15 years","₹18,00,000","≈ ₹50,46,000","64% is gains"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Years",95,"Time is the engine — the last five years of a long SIP out-earn the first ten."],
+  ["Return assumption",70,"2% more return over 15 years is worth more than 2% more monthly amount. It is also the input you control least."],
+  ["Monthly amount",55,"Linear and fully in your control — step-ups turn this into the top driver."],
+  ["Consistency",50,"Missed instalments in falling markets are the expensive ones to skip."]
+ ],
+ article:"sip-calc"
+},
+"compound-interest":{
+ inputs:[
+  ["Principal (₹)","The starting lump sum — the amount that begins compounding."],
+  ["Rate (% / year)","The yearly growth rate, assumed steady. Real returns wobble year to year; the steady-rate figure is the planning approximation."],
+  ["Years","How long it compounds. Doubling time at this rate is roughly 72 ÷ rate years — the calculator prints it."]
+ ],
+ personas:[
+  ["Engineer","A = P(1+r)ᵗ. The exponent is the whole story: everything interesting about compounding lives in t, not in P."],
+  ["Analyst","Use it to translate any 'X% per year' claim into a final number a non-technical reader can judge."],
+  ["Finance","Compare against inflation: at 6% inflation, an 8% return is a 2% real return — the nominal figure flatters every plan."],
+  ["Manager","For goals, work backwards: target ÷ (1+r)ᵗ = what must be invested today. That is a funding decision, not a hope."]
+ ],
+ example:"<p><b>The setup:</b> ₹1,00,000 at 8% for 10 years (the calculator's defaults).</p><p><b>Future value: ₹2,15,893.</b> Interest earned: ₹1,15,893 — the money earned more than the money you put in. At 8%, the Rule of 72 says it doubles in ~9 years; the calculator's exact figure agrees.</p>",
+ compare:{h:["Rate","₹1L after 10 years","Doubles in"],
+  rows:[
+   ["6%","₹1,79,085","~12 years"],
+   ["8%","₹2,15,893","~9 years"],
+   ["10%","₹2,59,374","~7.2 years"],
+   ["12%","₹3,10,585","~6 years"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Years",95,"Each extra year multiplies — it does not add. Ten more years at 8% more than doubles the outcome again."],
+  ["Rate",75,"2% more return over 20 years is worth ~49% more money."],
+  ["Principal",40,"Purely linear: double the start, double the end. The least interesting lever."]
+ ],
+ article:"compound-interest"
+},
+"fd-calc":{
+ inputs:[
+  ["Principal (₹)","The deposit amount."],
+  ["Rate (% p.a.)","The bank's nominal yearly rate for your term and depositor type — senior citizens typically get +0.50%."],
+  ["Years","The deposit term. Premature withdrawal usually costs ~1% of rate — the maturity figure assumes you hold to term."],
+  ["Compounding","How often interest is added to principal. Indian banks default to quarterly; more frequent compounding lifts the effective yield slightly above the nominal rate."]
+ ],
+ personas:[
+  ["Engineer","A = P(1 + r/n)ⁿᵗ. The effective annual yield — (1 + r/n)ⁿ − 1 — is the only honest way to compare two banks' FD offers."],
+  ["Analyst","Compare FD effective yield against inflation and against your debt-fund alternative on a post-tax basis; FD interest is taxed at your slab."],
+  ["Finance","TDS applies when yearly interest crosses the threshold (₹50,000, ₹1,00,000 for senior citizens); the maturity figure here is pre-TDS."],
+  ["Manager","Ladder maturities instead of one giant FD — it keeps some money always near maturity and averages the rate cycle."]
+ ],
+ example:"<p><b>The setup:</b> ₹5,00,000 at 7% for 3 years, quarterly compounding.</p><p><b>Maturity value: ≈ ₹6,15,720.</b> Interest: ≈ ₹1,15,720. <b>Effective annual yield: 7.19%</b> — the quarterly compounding quietly adds 0.19% over the headline rate.</p>",
+ compare:{h:["Compounding","Effective yield @ 7%","On ₹5L, 3 years"],
+  rows:[
+   ["Yearly","7.00%","≈ ₹6,12,522"],
+   ["Half-yearly","7.12%","≈ ₹6,14,628"],
+   ["Quarterly","7.19%","≈ ₹6,15,720"],
+   ["Monthly","7.23%","≈ ₹6,16,463"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Rate",85,"The headline number — and the one that differs by bank, term and age. Shop it."],
+  ["Years",70,"Compounding needs time; short FDs are parking, not growth."],
+  ["Compounding frequency",30,"Worth ~0.2% a year — real, but never the reason to pick a bank."],
+  ["Tax & TDS",45,"Slab-rate tax on interest can take back more than compounding frequency adds."]
+ ],
+ article:"fd-calc"
+},
+"ppf-calc":{
+ inputs:[
+  ["Yearly deposit (₹)","What you put in each financial year, capped at ₹1,50,000 — deposits above the cap earn no interest. Depositing before 5 April maximises interest, because PPF counts the month's minimum balance after the 5th."],
+  ["Years","PPF's term is 15 years, extendable in 5-year blocks. The calculator projects the term you enter at a steady rate."],
+  ["Rate (% p.a.)","Set by the government every quarter — 7.1% since April 2020. It will change over a 15-year term; the projection holds it steady."]
+ ],
+ personas:[
+  ["Engineer","Interest is calculated monthly on the minimum balance between the 5th and month-end, credited yearly. The deposit-date detail is worth real money over 15 years."],
+  ["Analyst","PPF's edge is tax: EEE status (exempt on deposit within 80C limits, on interest, and on maturity) makes its post-tax return hard for taxable instruments to beat at higher slabs."],
+  ["Finance","The ₹1.5L cap is per person per year across all accounts — a spouse's separate account is the legal way a household deposits more."],
+  ["Manager","Treat PPF as the debt anchor of a long-term plan: boring, sovereign-backed, and still compounding when market-linked holdings are having a bad year."]
+ ],
+ example:"<p><b>The setup:</b> ₹1,50,000 a year at 7.1% for 15 years (the calculator's defaults).</p><p><b>Invested:</b> ₹22,50,000. <b>Interest:</b> ≈ ₹18,18,000. <b>Maturity value: ≈ ₹40,68,000</b> — entirely tax-free, which is the part no taxable FD illustration can match at the 30% slab.</p>",
+ compare:{h:["Yearly deposit","Invested (15 y)","Maturity @ 7.1%","Note"],
+  rows:[
+   ["₹50,000","₹7,50,000","≈ ₹13,56,000","A starter PPF still beats idle savings accounts"],
+   ["₹1,00,000","₹15,00,000","≈ ₹27,12,000","Two-thirds of the cap"],
+   ["₹1,50,000","₹22,50,000","≈ ₹40,68,000","The full cap — and the full 80C deduction"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Depositing the full cap",80,"The cap is use-it-or-lose-it each year; missed years cannot be backfilled."],
+  ["Deposit timing",55,"Before 5 April vs after — a free ~₹10,650 of first-year interest on a full-cap deposit, compounding for 15 years."],
+  ["Staying the full term",70,"Extensions in 5-year blocks are where the interest starts rivalling the deposits."],
+  ["The government rate",40,"Outside your control — it has ranged widely over past decades; the plan must survive it moving."]
+ ],
+ article:"ppf-calc"
+},
+"gst-calc":{
+ inputs:[
+  ["Amount (₹)","The figure you have — the calculator answers both readings: if it excludes GST, and if it already includes GST. Most GST mistakes are picking the wrong one of these two."],
+  ["GST rate","The slab for the goods or service: 5 / 12 / 18 / 28%. Within a state, the tax splits evenly into CGST + SGST; across states it is IGST instead — the total is the same."]
+ ],
+ personas:[
+  ["Engineer","Removing GST is division, not subtraction: base = amount ÷ (1 + rate). Subtracting 18% from an inclusive price is the classic bug — it overstates the tax."],
+  ["Analyst","When reconciling invoices, check the split: an intra-state invoice showing only IGST (or vice versa) is a data error worth flagging before filing."],
+  ["Finance","Input tax credit follows the GST inside the price — the 'GST inside' line is the credit your buyer claims, so it must be exact, not approximate."],
+  ["Manager","Quote prices with the basis stated — '₹11,800 inclusive' vs '₹10,000 + GST' — the ambiguity costs more disputes than the tax does."]
+ ],
+ example:"<p><b>The setup:</b> ₹10,000 at 18% (the calculator's defaults).</p><p><b>If ₹10,000 excludes GST:</b> GST is ₹1,800 (CGST ₹900 + SGST ₹900); the invoice total is <b>₹11,800</b>.</p><p><b>If ₹10,000 includes GST:</b> the base is ₹8,474.58 and the GST inside is <b>₹1,525.42</b> — not ₹1,800. That difference is the most common GST arithmetic error in Indian invoicing.</p>",
+ compare:{h:["Rate","GST on ₹10,000","Invoice total","Typical for"],
+  rows:[
+   ["5%","₹500","₹10,500","Essentials, many services under schemes"],
+   ["12%","₹1,200","₹11,200","Processed foods, some apparel"],
+   ["18%","₹1,800","₹11,800","Most goods and services — the standard rate"],
+   ["28%","₹2,800","₹12,800","Luxury and demerit goods"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Inclusive vs exclusive basis",95,"The same number means two different taxes. Establish the basis before any arithmetic."],
+  ["The slab",70,"A wrong HSN/SAC classification quietly applies the wrong rate to every invoice."],
+  ["Place of supply",40,"Decides CGST+SGST vs IGST — same total, different ledgers and different filing."]
+ ],
+ article:"gst-calc"
+},
+"margin-calc":{
+ inputs:[
+  ["Mode","Three ways in: cost + selling price (get margin and markup), cost + markup % (get the price), or price + margin % (get the cost you can afford)."],
+  ["Cost price","Everything it costs to put one unit in the customer's hands — not just the purchase price."],
+  ["Selling price","What the customer pays, before tax."],
+  ["Markup / margin %","Markup is profit ÷ cost; margin is profit ÷ price. They are different numbers for the same profit — a 25% markup is a 20% margin."]
+ ],
+ personas:[
+  ["Engineer","Two formulas, endlessly confused: margin = (P − C) ÷ P; markup = (P − C) ÷ C. If a spreadsheet mixes them, every price it produces is off."],
+  ["Analyst","When a report says 'margin 25%', ask which one. The gap between the two grows with the number — at 100% markup, margin is 50%."],
+  ["Finance","Discounts come out of margin, not markup: a 20% discount on a 20%-margin product erases the profit entirely."],
+  ["Manager","Set targets in margin (it is bounded by 100% and comparable across products), and let pricing tools convert to markup."]
+ ],
+ example:"<p><b>The setup:</b> cost ₹800, selling price ₹1,000 (the calculator's defaults).</p><p><b>Profit: ₹200. Margin: 20%</b> (200 ÷ 1,000). <b>Markup: 25%</b> (200 ÷ 800). One profit, two percentages — and a team quoting '25%' while finance tracks '20%' will argue about a gap that does not exist.</p>",
+ compare:{h:["If you want…","At cost ₹800…","The other number is"],
+  rows:[
+   ["20% margin","Price = ₹1,000","25% markup"],
+   ["25% margin","Price = ₹1,066.67","33.3% markup"],
+   ["50% margin","Price = ₹1,600","100% markup"],
+   ["25% markup","Price = ₹1,000","20% margin — the same row as the first, read backwards"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Which definition",95,"Margin vs markup confusion is responsible for more mispriced products than competition is."],
+  ["True unit cost",75,"Forgotten costs (freight, packaging, returns) inflate apparent margin until the month-end numbers arrive."],
+  ["Discounting",65,"Discounts subtract from price, so they subtract from margin at full force."]
+ ],
+ article:"margin-calc"
+},
+"breakeven":{
+ inputs:[
+  ["Fixed costs (₹)","Costs that exist whether you sell one unit or none — rent, salaries, subscriptions — for the period you are analysing."],
+  ["Price per unit (₹)","What one unit sells for."],
+  ["Variable cost per unit (₹)","What one additional unit costs to make or deliver. Price minus this is the contribution margin — the engine of the whole calculation."]
+ ],
+ personas:[
+  ["Engineer","Break-even units = fixed ÷ (price − variable). If the contribution margin is near zero, no volume saves the product — the formula's error message is the insight."],
+  ["Analyst","Run it per product, not per company: a blended break-even hides the product that never covers its share."],
+  ["Finance","Fixed costs are period costs — state the period. A monthly break-even and a yearly one are different decisions wearing the same name."],
+  ["Manager","The two honest levers are price and variable cost. 'Sell more' is a hope; the break-even number tells you exactly how much more."]
+ ],
+ example:"<p><b>The setup:</b> fixed costs ₹5,00,000, price ₹500, variable cost ₹300.</p><p><b>Contribution margin:</b> ₹200 per unit. <b>Break-even: 2,500 units</b>, which is <b>₹12,50,000 of revenue</b>. Unit 2,501 is the first profitable one — everything before it was paying the rent.</p>",
+ compare:{h:["Move","New break-even","Effect"],
+  rows:[
+   ["Base case","2,500 units","—"],
+   ["Price ₹500 → ₹550","2,000 units","A 10% price rise cuts the target by 20%"],
+   ["Variable ₹300 → ₹270","≈ 2,174 units","Cost discipline beats volume chasing"],
+   ["Fixed ₹5L → ₹6L","3,000 units","Every fixed hire raises the bar for everyone"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Contribution margin",95,"The gap between price and variable cost decides everything; small gaps make break-even explode."],
+  ["Fixed costs",70,"They set the height of the bar — and they creep. Audit them per period."],
+  ["Price",65,"The most powerful and most feared lever; a small rise moves break-even more than a large volume push."]
+ ],
+ article:"breakeven"
+},
+"roi-calc":{
+ inputs:[
+  ["Invested (₹)","Everything put in — purchase price plus fees and costs, not just the headline amount."],
+  ["Final value (₹)","What it is worth or was sold for, including any income received along the way if you want an honest figure."],
+  ["Years held","The holding period. ROI without a period is meaningless — 35% over 2 years and over 10 years are different investments; the annualised (CAGR) line is the comparable number."]
+ ],
+ personas:[
+  ["Engineer","ROI = (final − invested) ÷ invested. Annualised = (final ÷ invested)^(1/years) − 1. Always carry both; each hides something the other shows."],
+  ["Analyst","Compare opportunities on annualised return only — raw ROI rewards whatever was held longest."],
+  ["Finance","Nominal ROI ignores inflation and tax; a 35% two-year return at 6% inflation is roughly 21% in real terms."],
+  ["Manager","Ask 'per year, after tax, versus what risk?' — three qualifiers that turn a pitch number into a decision number."]
+ ],
+ example:"<p><b>The setup:</b> ₹1,00,000 grows to ₹1,35,000 in 2 years (the calculator's defaults).</p><p><b>Gain: ₹35,000. ROI: 35.00%. Annualised (CAGR): 16.19% per year.</b> The 35% is the headline; the 16.19% is the number you can compare against an FD, a SIP illustration, or another project.</p>",
+ compare:{h:["Same 35% ROI, held…","Annualised","Reading"],
+  rows:[
+   ["1 year","35.00%","Exceptional"],
+   ["2 years","16.19%","Strong"],
+   ["5 years","6.19%","Barely above inflation"],
+   ["10 years","3.05%","Worse than a savings account, in real terms"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Time held",90,"The silent divisor — the same gain is brilliant or poor purely by the calendar."],
+  ["What counts as 'invested'",65,"Omitting fees and follow-on costs flatters every ROI ever reported."],
+  ["Income along the way",50,"Rent, dividends and payouts belong in the final value; leaving them out understates real holdings."]
+ ],
+ article:"roi-calc"
+},
+"cagr":{
+ inputs:[
+  ["Beginning value","The starting figure — revenue, portfolio value, traffic — at the start of the period."],
+  ["Ending value","The same measure at the end. Same definition at both ends, or the growth rate is fiction."],
+  ["Years","The period length; fractional years are fine (2.5 for thirty months)."]
+ ],
+ personas:[
+  ["Engineer","CAGR = (end ÷ start)^(1/years) − 1. It is a smoothed fiction: the actual path may have swung wildly, and CAGR will not tell you."],
+  ["Analyst","Use CAGR to compare unlike periods (a 3-year and a 5-year run) on one scale — that is the one job it is honest at."],
+  ["Finance","Check the endpoints before quoting a CAGR: a depressed start or a spiked end manufactures growth. Shift the window a year and see if the story survives."],
+  ["Manager","Pair every CAGR with the absolute numbers. '20% CAGR' from ₹1L and from ₹1 Cr are different businesses."]
+ ],
+ example:"<p><b>The setup:</b> ₹1,00,000 becomes ₹2,50,000 in 5 years (the calculator's defaults).</p><p><b>CAGR: 20.11% per year.</b> Total growth: 150% (a 2.50× multiple). At that rate the value doubles every ~3.8 years. Notice what CAGR does not say: whether the path was steady, or one flat four years and one spectacular one.</p>",
+ compare:{h:["Growth story","Total growth","CAGR","Note"],
+  rows:[
+   ["₹1L → ₹2.5L in 5 y","150%","20.11%","The worked example"],
+   ["₹1L → ₹2L in 5 y","100%","14.87%","Doubling in 5 years needs ~15%, not 20%"],
+   ["₹1L → ₹2.5L in 3 y","150%","35.72%","Same endpoints, shorter window — a very different claim"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["The window",90,"Move the start or end by a year and CAGR can swing by points — always ask which window was chosen."],
+  ["Endpoint honesty",75,"One-off spikes at either end (a sale, a crash) dominate the smoothed rate."],
+  ["The multiple",55,"CAGR is just the multiple and the years re-expressed; if either is shaky, it is too."]
+ ],
+ article:"cagr"
+},
+"percentage":{
+ inputs:[
+  ["First number (X)","Used three ways below: as the percentage in 'X% of Y', as the part in 'X is what % of Y', and as the starting value of the change."],
+  ["Second number (Y)","The base: the whole that X is compared against. It cannot be zero — a percentage of nothing is undefined, and the calculator will say so."]
+ ],
+ personas:[
+  ["Engineer","Three formulas cover nearly every percentage bug: X% of Y = X÷100 × Y; share = X÷Y × 100; change = (new − old) ÷ old × 100 — the denominator of a change is always the OLD value."],
+  ["Analyst","Percentage points vs percent: a rate moving 10% → 12% rose 2 points and 20 percent. Mixing them in a report misleads everyone downstream."],
+  ["Finance","Successive percentages multiply, not add: +20% then −20% is −4%, not zero. Discount stacks and growth chains both obey this."],
+  ["Manager","When someone quotes a percentage, ask 'of what, from when?' — the two questions that dissolve most inflated claims."]
+ ],
+ example:"<p><b>The setup:</b> X = 250, Y = 1,000 (the calculator's defaults).</p><p><b>250% of 1,000 = 2,500.</b> <b>250 is 25% of 1,000.</b> <b>Change from 250 to 1,000: +300%</b> — not +75%: the change is measured against the starting 250, and (1,000 − 250) ÷ 250 = 300%.</p>",
+ compare:{h:["Question","Formula","250 & 1,000 give"],
+  rows:[
+   ["What is X% of Y?","X ÷ 100 × Y","2,500"],
+   ["X is what % of Y?","X ÷ Y × 100","25%"],
+   ["Change from X to Y?","(Y − X) ÷ X × 100","+300%"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["The base (denominator)",95,"Every percentage error is a wrong-base error. Name the base before computing."],
+  ["Direction",60,"A rise and the fall that undoes it are different percentages: +100% is undone by −50%."],
+  ["Stacking",55,"Chained percentages multiply — 20% off then 10% off is 28% off, never 30%."]
+ ],
+ article:"percentage"
+}
+};
+function buildCalcGuide(){
+  var box=$("calcGuide");if(!box)return;
+  var g=(activeTool&&CALC_GUIDES[activeTool.id])||null;
+  if(!g){box.innerHTML="";box.hidden=true;return;}
+  /* Assemble the full guide first and only then reveal the box — the
+     container is never visible while empty. */
+  var h='<h4>Guide — '+esc(tName(activeTool))+'</h4>';
+  h+='<div class="cg-sec"><h5>What each input means</h5><div class="cg-inputs">'+g.inputs.map(function(r){return '<div class="cg-in"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></div>';}).join("")+'</div></div>';
+  h+='<div class="cg-sec"><h5>What it means for you</h5><div class="persona-grid">'+g.personas.map(function(r){return '<div class="persona"><b>'+esc(r[0])+'</b><p>'+esc(r[1])+'</p></div>';}).join("")+'</div></div>';
+  h+='<div class="cg-sec"><h5>Worked example</h5><div class="cg-example">'+g.example+'</div></div>';
+  if(g.compare)h+='<div class="cg-sec"><h5>Compare the options</h5><table class="cg-table"><thead><tr>'+g.compare.h.map(function(c){return '<th>'+esc(c)+'</th>';}).join("")+'</tr></thead><tbody>'+g.compare.rows.map(function(r){return '<tr>'+r.map(function(c,ci){return '<td data-h="'+esc(g.compare.h[ci]||"")+'">'+esc(c)+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table></div>';
+  h+='<div class="cg-sec"><h5>'+esc(g.driversTitle||"What drives the result")+'</h5>'+g.drivers.map(function(d){return '<div class="drv"><div class="drv-top"><b>'+esc(d[0])+'</b><span>'+esc(d[2])+'</span></div><div class="drv-bar"><i style="width:'+d[1]+'%"></i></div></div>';}).join("")+'</div>';
+  if(g.article)h+='<div class="cg-sec"><button type="button" class="act" data-article="'+g.article+'">Read the full guide on the blog →</button></div>';
+  box.innerHTML=h;
+  box.hidden=false;
+}
+function buildHowTo(){
+  var box=$("howTo");if(!box||!activeTool)return;
+  var t=activeTool,kind=toolKind(t),steps,input,output,example;
+  /* Batch 28: How to Use is plain words only — what to give the tool,
+     what you get back, and an example described in words. No backend
+     code, no implementation snippets, nothing to copy but the result
+     the tool itself produces. */
+  if(kind==="text"){
+    steps=[tStr("howT1"),tStr("howT2"),tStr("howT3"),tStr("howT4")];
+    input=tStr("howInText")+(t.sample?tStr("howInTextSample"):"");
+    output=tStr("howOutText");
+    example="Press Load sample to fill the Input box with a ready-made example, press Run, and read what appears in the Output box. Then replace the sample with your own text and run it again — that is the whole workflow.";
+  }else if(kind==="widget"){
+    steps=[tStr("howW1"),tStr("howW2"),tStr("howW3")];
+    input=tStr("howInWidget");
+    output=tStr("howOutWidget");
+    example="Open the tool, adjust the controls you see, and watch the result update on screen as you go. Nothing is uploaded, and closing the tab leaves nothing behind.";
+  }else if(kind==="image"){
+    steps=[tStr("howI1"),tStr("howI2"),tStr("howI3"),tStr("howI4")];
+    input=tStr("howInImage");
+    output=tStr("howOutImage");
+    example="Choose any photo from your device, keep the settings as they are, press the button and download the result. Then try a different width or quality and compare the two file sizes before you share either one.";
+  }else{
+    steps=[tStr("howF1")+(t.fileMultiple?tStr("howF1multi"):""),tStr("howF2"),tStr("howF3"),tStr("howF4")];
+    input=tStr("howInFile")+(t.fileAccept?tStr("howAccepts")+t.fileAccept:tStr("howAnyType"))+".";
+    output=t.special==="pdf"?tStr("howOutPdf"):tStr("howOutFile");
+    example="Pick one of your own files, press Run, and use the download button that appears to save the result. Your original file is never changed — the tool always makes a new one.";
+  }
+  box.innerHTML='<h4>'+esc(tStr("howToUse"))+'</h4><ol>'+steps.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+'</ol>'
+    +'<p><b>'+esc(tStr("howInput"))+':</b> '+esc(input)+'</p><p><b>'+esc(tStr("howOutput"))+':</b> '+esc(output)+'</p>'
+    +'<p><b>Example:</b> '+esc(example)+'</p>';
+  if(typeof appendToolGuide==="function")appendToolGuide(box,t,kind);
+}
+function fallbackCopy(v){
+  var ta=document.createElement("textarea");ta.value=v;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();
+}
+function refreshHowTo(){/* How to Use is plain words now — nothing to refresh. */}
+function enterFocus(){
+  document.body.classList.remove("settings");
+  document.body.classList.remove("library");
+  document.body.classList.remove("blogv");
+  document.body.classList.remove("pagev");
+  document.body.classList.add("focus");
+  if(activeTool){$("focusName").textContent=tName(activeTool);$("focusCat").textContent=tStr("catPrefix")+tCat(activeTool.cat);}
+  var wb=document.getElementById("workbench");if(wb)wb.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function exitFocus(){
+  document.body.classList.remove("focus");
+  /* Leaving the tool view (Back, Home, category, Search, Blog, …)
+     wipes the shared panel too: the previous tool's input, output,
+     uploaded file, result and download bar must not be waiting when
+     the user comes back — the next tool opened starts fresh. */
+  if(typeof teardownWidget==="function")teardownWidget();
+  if(typeof resetToolPanel==="function")resetToolPanel();
+}
+function openSettings(){pushNav();exitFocus();closeLibrary();clearViews();document.body.classList.add("settings");window.scrollTo({top:0,behavior:"smooth"});}
+function closeSettings(){document.body.classList.remove("settings");}
+function goHome(){exitFocus();closeSettings();closeLibrary();clearViews();if(ROUTEQ){HOMEF.tags=ROUTEQ.tags||[];if(ROUTEQ.sort)HOMEF.sort=ROUTEQ.sort;ROUTEQ=null;if(typeof renderPileDeck==="function")renderPileDeck();}if(typeof renderMostUsed==="function")renderMostUsed();window.scrollTo({top:0,behavior:"smooth"});}
+$("focusBack").addEventListener("click",function(){goBack();});
+$("focusCat").addEventListener("click",function(){
+  if(!activeTool)return;
+  openCategory(activeTool.cat);
+});
+$("focusAll").addEventListener("click",function(){openCategories();});
+var navLib="recent";
+function syncNav(){
+  var c=document.body.classList,on=function(id,v){var b=$(id);if(b)b.classList.toggle("active",!!v);};
+  if(typeof syncRoute==="function")syncRoute();
+  on("navHome",!c.contains("wb")&&!c.contains("focus")&&!c.contains("dirv")&&!c.contains("settings")&&!c.contains("library")&&!c.contains("blogv")&&!c.contains("pagev")&&!c.contains("catv")&&!c.contains("catsv")&&!c.contains("discv"));
+  on("navDisc",c.contains("discv"));
+  on("navAll",c.contains("catsv")||c.contains("catv")||c.contains("focus"));
+  on("navSearch",c.contains("wb")&&!c.contains("focus"));
+  on("navBlog",c.contains("blogv")||(c.contains("pagev")&&pageFrom==="blog"));
+}
+$("navHome").addEventListener("click",function(){goHome();syncNav();});
+$("navAll").addEventListener("click",function(){openCategories();syncNav();});
+var _nsEl=$("navSearch");
+if(_nsEl)_nsEl.addEventListener("click",function(){openSearch();syncNav();});
+$("navDisc").addEventListener("click",function(){openDiscovery();syncNav();});
+var _dtb=$("discTeaserBtn");
+if(_dtb)_dtb.addEventListener("click",function(){openDiscovery();syncNav();});
+$("navBlog").addEventListener("click",function(){openBlog();syncNav();});
+document.addEventListener("change",function(e){
+  if(!e.target||!e.target.id)return;
+  if(e.target.id==="sfMode"||e.target.id==="sfRegion"||e.target.id==="sfEdition"){if(typeof sfSyncUI==="function")sfSyncUI();}
+});
+if(window.MutationObserver){new MutationObserver(syncNav).observe(document.body,{attributes:true,attributeFilter:["class"]});}
+syncNav();
+$("libBack").addEventListener("click",function(){goBack();});
+function setMsg2(txt){var m=$("setMsg");if(m){m.textContent=txt;m.className="msg ok";}}
+function syncThemeSeg(){$("setThemeCream").classList.toggle("on",SETTINGS.theme==="cream");$("setThemeDark").classList.toggle("on",SETTINGS.theme==="dark");}
+$("setThemeCream").addEventListener("click",function(){SETTINGS.theme="cream";document.documentElement.removeAttribute("data-theme");syncThemeSeg();setMsg2("Theme: Cream.");});
+$("setThemeDark").addEventListener("click",function(){SETTINGS.theme="dark";document.documentElement.setAttribute("data-theme","dark");syncThemeSeg();setMsg2("Theme: Dark.");});
+function syncAiSeg(){$("setAiAuto").classList.toggle("on",SETTINGS.aiAuto);$("setAiManual").classList.toggle("on",!SETTINGS.aiAuto);}
+$("setAiAuto").addEventListener("click",function(){SETTINGS.aiAuto=true;syncAiSeg();setMsg2("AI models: download automatically when an AI tool opens.");});
+$("setAiManual").addEventListener("click",function(){SETTINGS.aiAuto=false;syncAiSeg();setMsg2("AI models: download only when you press Run.");});
+(function(){
+  var sel=$("setDefCat");if(!sel)return;
+  toolCats().forEach(function(c){var o=document.createElement("option");o.value=c[0];o.textContent=c[0]+" ("+c[1]+")";sel.appendChild(o);});
+  sel.addEventListener("change",function(){
+    SETTINGS.defaultCat=sel.value;closeSettings();
+    if(!sel.value){setMsg2("Default category cleared.");return;}
+    var first=null;TOOLS.forEach(function(t){if(!first&&t.cat===sel.value)first=t;});
+    if(first){selectTool(first.id);openWorkbench();}
+  });
+})();
+$("setImgQ").addEventListener("change",function(){
+  SETTINGS.imgQ=$("setImgQ").value;
+  var q=$("imgQuality");if(q){q.value=SETTINGS.imgQ;$("qVal").textContent=SETTINGS.imgQ;}
+  setMsg2("Image download quality: "+SETTINGS.imgQ+"% — applies to the image tools from now on.");
+});
+$("setClearFav").addEventListener("click",function(){favorites.length=0;renderFavs();syncFavBtn();setMsg2("Favorites cleared.");});
+$("setClearRecent").addEventListener("click",function(){
+  recentIds.length=0;renderLibrary();
+  setMsg2("Recent cleared.");
+});
+$("setClearData").addEventListener("click",function(){
+  var c=$("clearDataConfirm");if(c)c.hidden=false;
+  var m=$("clearDataMsg");if(m){m.textContent="";m.className="msg";}
+  var y=$("setClearDataYes");if(y)y.focus();
+});
+$("setClearDataNo").addEventListener("click",function(){
+  var c=$("clearDataConfirm");if(c)c.hidden=true;
+  setMsg2("Clear data cancelled — nothing was removed.");
+});
+$("setClearDataYes").addEventListener("click",function(){
+  var removed=0;
+  [window.localStorage,window.sessionStorage].forEach(function(store){
+    if(!store)return;
+    try{
+      var keys=[];
+      for(var i=0;i<store.length;i++){var k=store.key(i);if(k&&(/stackpile/i.test(k)||/^sp[-_]/i.test(k)))keys.push(k);}
+      keys.forEach(function(k){store.removeItem(k);removed++;});
+    }catch(e){}
+  });
+  Object.keys(USAGE).forEach(function(k){delete USAGE[k];});
+  MU_CLEARED=true;
+  favorites.length=0;
+  recentIds.length=0;
+  SETTINGS.theme="cream";SETTINGS.defaultCat="";SETTINGS.aiAuto=true;SETTINGS.imgQ="80";
+  document.documentElement.removeAttribute("data-theme");
+  syncThemeSeg();syncAiSeg();
+  var dc=$("setDefCat");if(dc)dc.value="";
+  var iq=$("setImgQ");if(iq)iq.value="80";
+  var qi=$("imgQuality");if(qi){qi.value="80";var qv=$("qVal");if(qv)qv.textContent="80";}
+  HOMEF.tags=[];HOMEF.sort="rec";
+  SEARCHF.tags=[];SEARCHF.sort="rec";
+  CATVIEW.cat=null;CATVIEW.filter="";CATVIEW.sort="rec";CATVIEW.tags=[];
+  var cf=$("catFilter");if(cf)cf.value="";
+  var ls=$("langSel");if(ls)ls.value="en";
+  if(typeof teardownWidget==="function")teardownWidget();
+  if(typeof resetToolPanel==="function")resetToolPanel();
+  activeTool=null;
+  renderLibrary();syncFavBtn();renderMostUsed();
+  if(typeof renderPileDeck==="function")renderPileDeck();
+  var c=$("clearDataConfirm");if(c)c.hidden=true;
+  goHome();
+  if(CUR_LANG!=="en")setLanguage("en");
+  var done="All data cleared — Stackpile is back to its defaults: Cream theme, English, no favorites, no recent tools or files, Most Used empty, no filters.";
+  var m=$("clearDataMsg");if(m){m.textContent=done;m.className="msg ok";}
+  setMsg2(done);
+  if(typeof toast==="function")toast("All data cleared — back to defaults (Cream, English).");
+});
+$("setBack").addEventListener("click",function(){goBack();});
+document.addEventListener("input",function(e){
+  var map={peBright:"peBrightVal",peContrast:"peContrastVal",peSat:"peSatVal",peBlur:"peBlurVal"};
+  if(e.target&&map[e.target.id]){var s=document.getElementById(map[e.target.id]);if(s)s.textContent=e.target.value;}
+});
+var MED_CM_STAMP="ICD-10-CM FY2027 · effective 1 Oct 2026 – 30 Sep 2027 · source: CDC NCHS / CMS public files · bundled 9 Dec 2026 · note: the small 1 Apr 2027 addendum (2 new codes) is not in this bundle — check CMS for those two";
+var MED_PCS_STAMP="ICD-10-PCS FY2027 · effective 1 Oct 2026 – 30 Sep 2027 · source: CMS public files · bundled 9 Dec 2026";
+var MED_HCPCS_STAMP="HCPCS Level II · January 2027 quarterly file · source: CMS (file updated 24 Nov 2026) · bundled 9 Dec 2026";
+var MED_DISCLAIMER="Reference only — not coding advice for a specific patient, and not a coverage or payment determination. Billable ≠ correct: check the documentation, the Includes/Excludes notes and the Official Guidelines before billing. Codes and search terms only — never enter patient information in this hub.";
+var _medProm={};
+function medLoad(src,gn){
+  if(window[gn])return Promise.resolve(window[gn]);
+  if(_medProm[gn])return _medProm[gn];
+  _medProm[gn]=new Promise(function(res,rej){
+    var s=document.createElement("script");s.src=src;
+    s.onload=function(){if(window[gn])res(window[gn]);else rej(new Error("The bundled dataset loaded but did not initialise — reload the page and try again."));};
+    s.onerror=function(){rej(new Error("Could not load the bundled dataset ("+src+"). It loads once, on this device only — check the connection and press Run again."));};
+    document.head.appendChild(s);
+  });
+  return _medProm[gn];
+}
+function medDot(code){return code.length>3?code.slice(0,3)+"."+code.slice(3):code;}
+function medDate(v){if(!v||String(v).length!==8)return "";var m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return (+String(v).slice(6,8))+" "+m[(+String(v).slice(4,6))-1]+" "+String(v).slice(0,4);}
+var MED_CHAPTERS=[["A00","B99","Chapter 1 — Certain infectious and parasitic diseases"],["C00","D49","Chapter 2 — Neoplasms"],["D50","D89","Chapter 3 — Diseases of the blood and blood-forming organs"],["E00","E89","Chapter 4 — Endocrine, nutritional and metabolic diseases"],["F01","F99","Chapter 5 — Mental, behavioral and neurodevelopmental disorders"],["G00","G99","Chapter 6 — Diseases of the nervous system"],["H00","H59","Chapter 7 — Diseases of the eye and adnexa"],["H60","H95","Chapter 8 — Diseases of the ear and mastoid process"],["I00","I99","Chapter 9 — Diseases of the circulatory system"],["J00","J99","Chapter 10 — Diseases of the respiratory system"],["K00","K95","Chapter 11 — Diseases of the digestive system"],["L00","L99","Chapter 12 — Diseases of the skin and subcutaneous tissue"],["M00","M99","Chapter 13 — Diseases of the musculoskeletal system and connective tissue"],["N00","N99","Chapter 14 — Diseases of the genitourinary system"],["O00","O9A","Chapter 15 — Pregnancy, childbirth and the puerperium"],["P00","P96","Chapter 16 — Certain conditions originating in the perinatal period"],["Q00","Q99","Chapter 17 — Congenital malformations and chromosomal abnormalities"],["R00","R99","Chapter 18 — Symptoms, signs and abnormal findings"],["S00","T98","Chapter 19 — Injury, poisoning and certain other consequences of external causes"],["V00","Y99","Chapter 20 — External causes of morbidity"],["Z00","Z99","Chapter 21 — Factors influencing health status and contact with health services"],["U00","U85","Chapter 22 — Codes for special purposes"]];
+function medChapter(code){var cat=code.slice(0,3);for(var i=0;i<MED_CHAPTERS.length;i++){if(cat>=MED_CHAPTERS[i][0]&&cat<=MED_CHAPTERS[i][1])return MED_CHAPTERS[i][2];}return "";}
+var _cmIdx=null;
+function medCmIndex(){
+  if(_cmIdx)return _cmIdx;
+  var map={},list=[];
+  window.MED_CM27.forEach(function(r){var p=r.split("|");var e={c:p[0],b:p[1]==="1",d:p[2]};map[e.c]=e;list.push(e);});
+  _cmIdx={map:map,list:list};return _cmIdx;
+}
+function medCmDetail(idx,poa,e){
+  var out=[medDot(e.c)+" — "+e.d];
+  out.push(e.b?"Status: Billable / assignable":"Status: NOT billable — a category header. Code to the highest specificity under it.");
+  var ch=medChapter(e.c);if(ch)out.push(ch);
+  if(poa)out.push("POA: "+(poa.has(e.c)?"Exempt — no POA indicator required (FY2027 POA Exempt list)":"Not POA-exempt — an indicator is required on inpatient claims"));
+  for(var len=e.c.length-1;len>=3;len--){var p=idx.map[e.c.slice(0,len)];if(p){out.push("Parent: "+medDot(p.c)+" — "+p.d);break;}}
+  var kids=idx.list.filter(function(k){return k.c.length>e.c.length&&k.c.indexOf(e.c)===0;});
+  if(kids.length){
+    var billLens=kids.filter(function(k){return k.b;}).map(function(k){return k.c.length;});
+    if(billLens.length&&Math.min.apply(null,billLens)===7)out.push("7th character: REQUIRED — every billable code under here runs to 7 characters; never report the shorter form.");
+    out.push("Under this code: "+kids.length+" entries (first 15):");
+    kids.slice(0,15).forEach(function(k){out.push("  "+medDot(k.c)+" — "+k.d+(k.b?"":"  [header — not billable]"));});
+  }
+  return out.join("\n");
+}
+function medCmTermSearch(idx,q){
+  var words=q.toLowerCase().split(/[^a-z0-9]+/).filter(function(w){return w.length>1;});
+  if(!words.length)return null;
+  var hits=idx.list.filter(function(e){var d=e.d.toLowerCase();return words.every(function(w){return d.indexOf(w)>=0;});});
+  hits.sort(function(a,b){return (b.b-a.b)||(a.c.length-b.c.length)||(a.c<b.c?-1:1);});
+  return hits;
+}
+var _pcsIdx=null;
+function medPcsIndex(){
+  if(_pcsIdx)return _pcsIdx;
+  var map={},list=[];
+  window.MED_PCS27.forEach(function(r){var p=r.split("|");map[p[0]]=p[1];list.push(p[0]);});
+  _pcsIdx={map:map,list:list};return _pcsIdx;
+}
+var MED_PCS_AXES=["Section","Body System","Root Operation","Body Part","Approach","Device","Qualifier"];
+var MED_PCS_SECTIONS={"0":"Medical and Surgical","1":"Obstetrics","2":"Placement","3":"Administration","4":"Measurement and Monitoring","5":"Extracorporeal or Systemic Assistance and Performance","6":"Extracorporeal Therapies","7":"Osteopathic","8":"Other Procedures","9":"Chiropractic","B":"Imaging","C":"Nuclear Medicine","D":"Radiation Therapy","F":"Physical Rehabilitation and Diagnostic Audiology","G":"Mental Health","H":"Substance Abuse Treatment","X":"New Technology"};
+var MED_PCS_ROOTOPS={"0":"Alteration","1":"Bypass","2":"Change","3":"Control","4":"Creation","5":"Destruction","6":"Detachment","7":"Dilation","8":"Division","9":"Drainage","B":"Excision","C":"Extirpation","D":"Extraction","F":"Fragmentation","G":"Fusion","H":"Insertion","J":"Inspection","K":"Map","L":"Occlusion","M":"Reattachment","N":"Release","P":"Removal","Q":"Repair","R":"Replacement","S":"Reposition","T":"Resection","U":"Supplement","V":"Restriction","W":"Revision","X":"Transfer","Y":"Transplantation"};
+var MED_CPT_MODS={
+"22":["Unusual / increased procedural work beyond the usual for that service.","One of the most audited modifiers — the note must say exactly what was harder and why; a longer op note alone is not enough."],
+"24":["An E/M service during a global period that has nothing to do with the original procedure.","The diagnosis should differ from the surgical one; payers deny when the visit smells like routine post-op care."],
+"25":["A significant, separately identifiable E/M on the same day as a minor procedure or other service.","The classic audit target: the E/M must stand on its own documentation, above and beyond the usual pre/post work of the procedure."],
+"26":["The professional component only — the physician's interpretation/work, not the equipment or technical part.","Pairs with TC on the facility side; never bill both full service and 26 for the same work."],
+"50":["A bilateral procedure done at one session on both sides.","Check the code's bilateral indicator first — some codes already include both sides, and some payers want RT/LT lines instead."],
+"51":["Multiple procedures at the same session — flags the secondary ones for the multiple-procedure reduction.","Exempt codes (add-ons, some E/M) must not carry it; ordering by fee matters."],
+"52":["A service that was reduced or partly eliminated at the physician's election.","Needs documentation of what was not done and why; expect a payment reduction and possible review."],
+"53":["A procedure started but discontinued for the patient's safety / extenuating circumstances.","Not for a procedure that never started, and not for elective cancellation; the op note must show the stopping reason."],
+"54":["Surgical care only — the surgeon hands post-op management to someone else.","Must pair with 55 on the other side; the transfer of care should be documented."],
+"55":["Post-operative management only, after another physician did the surgery.","Pairs with 54; dates of the post-op period you managed should be clear."],
+"56":["Pre-operative care only.","Rarely used; pairs with 54/55 splits of the global package."],
+"57":["An E/M that resulted in the decision for major surgery (90-day global), billed with that E/M.","Only for major surgery, and the decision link must be explicit in the note — for minor surgery use 25 instead."],
+"58":["A staged or related procedure during the post-op period — planned, or more extensive than, the original.","Starts a new global period; distinguish from 78 (unplanned return) and 79 (unrelated)."],
+"59":["A distinct procedural service — separate site, separate session, separate incision, or a genuinely separate encounter.","The most scrutinised modifier in NCCI: use an X-modifier (XE/XP/XS/XU) instead whenever one fits — it says the same thing more precisely."],
+"76":["The same procedure repeated by the same physician on the same day.","Not for a bilateral (that's 50) and not when the repeat was a different physician (77)."],
+"77":["The same procedure repeated by a different physician on the same day.","Documentation should make clear why a second physician repeated it."],
+"78":["An unplanned return to the operating room for a related procedure during the post-op period.","Complications land here; it does not start a new global period and payment is typically the intra-op portion only."],
+"79":["A procedure during the post-op period that is unrelated to the original surgery.","Starts a new global period; the unrelated diagnosis is the proof — keep it clearly separate."],
+"91":["A repeat clinical laboratory test on the same day, needed because the first result required confirmation or the condition changed.","Never for a rerun caused by equipment failure or a clotted/lost specimen."],
+"XE":["Distinct service because it was a separate encounter (the precise form of 59).","Use instead of 59 when the separateness is the encounter itself."],
+"XP":["Distinct service because a different practitioner performed it.","Use instead of 59 when the separateness is the practitioner."],
+"XS":["Distinct service because it was performed on a separate organ / structure.","Use instead of 59 when the separateness is the site."],
+"XU":["Distinct service because it does not overlap the usual components of the main service.","The catch-all X — document exactly which component did not overlap."]};
+var MED_CHECKLISTS={
+diabetes:{title:"Diabetes mellitus (E08–E13)",codes:"E11.65 type 2 with hyperglycaemia · E11.22 + N18.- diabetic CKD · Z79.4 long-term insulin use · Z79.84 oral hypoglycaemics",lines:["Type stated explicitly — type 1, type 2, drug-induced, secondary to another disease, or gestational (gestational lives in O24, not E).","Control stated in the provider's words — 'with hyperglycaemia' (E11.65) is never assumed from a glucose value alone.","Every complication linked by the provider ('due to', 'diabetic') — CKD, foot ulcer, retinopathy, neuropathy, gastroparesis; an unlinked problem list is not enough.","CKD stage documented so the N18 stage code can pair with E11.22.","Medication status documented — insulin use (Z79.4) and/or oral agents (Z79.84); insulin use does NOT make it type 1.","If an insulin pump is used or underdosed, the note should say so (Z96.41 / T85.6- territory)."]},
+sepsis:{title:"Sepsis & severe sepsis (A41, R65.2-)",codes:"A41.9 sepsis, unspecified organism · R65.20 severe sepsis without septic shock · R65.21 with septic shock",lines:["The provider must state 'sepsis' — positive cultures or SIRS criteria alone are not coded as sepsis.","Organism documented where known; if the note says 'likely' / 'possible', query before assigning a specific A41 code.","Source infection identified (pneumonia, UTI, cellulitis…) — it is coded too, sequenced per the guidelines.","Severe sepsis needs sepsis PLUS acute organ dysfunction, and the provider should link the dysfunction to the sepsis (not to another cause).","Each organ dysfunction is coded separately (acute kidney failure, respiratory failure, encephalopathy…).","Septic shock documented explicitly for R65.21; vasopressor use alone should prompt a query, not an assumption.","Sequencing: the systemic infection is principal unless the admission was for something else entirely — check the Official Guidelines before finalising."]},
+mi:{title:"Myocardial infarction (I21, I22)",codes:"I21.3 STEMI, unspecified site · I21.4 NSTEMI · I21.A1 type 2 MI · I25.2 old MI",lines:["Type stated — STEMI vs NSTEMI (type 1), or type 2 (supply/demand) — the words in the note decide; troponin alone does not.","For STEMI, the site is documented (anterior, inferior, lateral…) — unspecified site is the last resort.","Onset/date documented: I21 covers an MI within 4 weeks; a subsequent MI within those 4 weeks is I22, sequenced after the I21 code.","Type 2 MI (I21.A1): the underlying cause (sepsis, anaemia, tachyarrhythmia…) is coded first.","'Demand ischaemia' without MI language is I24.8 territory, not an MI — query if the note is ambiguous.","Old/healed MI found on ECG or history is I25.2, not an acute code."]},
+hf:{title:"Heart failure (I50)",codes:"I50.9 unspecified · I50.2- systolic · I50.3- diastolic · I50.4- combined · I11.0 hypertensive heart disease with HF",lines:["Type documented — systolic, diastolic, or combined; 'CHF' alone defaults to unspecified and is a query opportunity.","Acuity stated — acute, chronic, or acute-on-chronic; the acuity drives the 5th/6th character.","Ejection fraction in the note supports (but does not by itself assign) systolic vs diastolic — the provider's stated type governs.","Hypertension present? The I11.0 combination is assumed linked unless the provider says otherwise; CKD + hypertension + HF points to I13.-.","Diastolic/systolic dysfunction on echo without a heart-failure diagnosis is not coded as HF — query."]},
+ckd:{title:"Chronic kidney disease (N18)",codes:"N18.30 stage 3 · N18.4 stage 4 · N18.6 ESRD · Z99.2 dialysis dependence · Z94.0 kidney transplant status",lines:["Stage documented (1–5, or ESRD) — ideally with the GFR; the stage in the note governs, not a single lab value.","ESRD stated explicitly for N18.6 — stage 5 alone is N18.5 unless the provider documents ESRD/dialysis dependence.","Dialysis status and modality documented (Z99.2); transplant status Z94.0 never replaces the CKD stage code — code both.","Cause linked — diabetes (E11.22) and/or hypertension (I12.-/I13.-) stated as causes where the provider intends it.","Acute kidney injury superimposed? N17 is coded additionally when documented."]},
+fracture:{title:"Fractures — the 7th character (S codes, T codes)",codes:"7th characters: A initial, closed · B initial, open type I/II · C initial, open type IIIA/B/C · D subsequent, routine healing · G delayed · K nonunion · P malunion · S sequela",lines:["Bone, segment and laterality are specific — 'forearm fracture' is not enough; the tabular needs radius vs ulna, shaft vs distal, left vs right.","Displaced vs non-displaced is stated (an unstated fracture defaults to displaced — check the note before accepting the default).","Open vs closed is stated; for open fractures the Gustilo type (I/II vs IIIA, IIIB, IIIC) decides between 7th characters B and C.","Encounter phase is right: A while active treatment continues (not just the first visit), D/G/K/P for the healing phase, S only for late effects.","Pathological and stress fractures live in M80/M84 — the note must say the mechanism (osteoporosis, neoplasm, fatigue) rather than trauma.","Traumatic fractures are never coded from the M chapter and vice versa — the documented cause decides."]},
+neoplasm:{title:"Neoplasm (C00–D49)",codes:"C codes malignant · D00–D09 in situ · D10–D36 benign · D37–D48 uncertain behaviour · Z85 personal history",lines:["Site is as specific as the documentation allows — subsite and laterality matter (breast quadrant, lung lobe, colon segment).","Behaviour is stated — primary malignant, secondary (metastatic TO the site), in situ, benign, or uncertain; 'mass'/'lesion' alone is not a neoplasm code.","Metastases: both the primary (if known/still present) and each secondary site are coded; unknown primary is C80.1.","Active vs history: a site under treatment or surveillance-directed therapy is active; 'history of' with no current treatment is Z85.-.","Encounter sequencing — chemo/immunotherapy encounters lead with Z51.1-, radiation with Z51.0, and the malignancy follows.","Pathology wording governs over the problem list when they disagree — query on conflict."]},
+pregnancy:{title:"Pregnancy (O codes, Chapter 15)",codes:"O codes take priority on the maternal record · Z3A.- weeks of gestation · 7th character for fetus identification on many O codes",lines:["Weeks of gestation documented — a Z3A code accompanies nearly every O code.","Trimester is derivable from the weeks and should match the O code's trimester character.","Pre-existing vs gestational is stated (pre-existing diabetes O24.1/O24.3 vs gestational O24.4; pre-existing hypertension O10 vs gestational O13/O14).","Conditions are identified as complicating pregnancy vs incidental — incidental conditions get their regular code plus Z33.1 where appropriate.","Many O codes need a 7th character identifying the fetus (0 = not applicable / single fetus, 1–5, 9).","Outcome of delivery (Z37) and method (O80/O82 etc.) belong on the delivery record — never on a newborn's chart."]},
+covid:{title:"COVID-19 (U07.1, U09.9)",codes:"U07.1 COVID-19 · U09.9 post-COVID condition (code manifestations first) · Z20.822 exposure · Z11.52 screening",lines:["U07.1 requires the provider's documented diagnosis — a positive lab result the provider has not adopted should be queried, per the Official Guidelines.","Manifestations are coded additionally (pneumonia J12.82, respiratory failure, etc.) and sequenced by the reason for the encounter.","Post-COVID conditions: the specific condition is coded first, then U09.9 — never U09.9 for an active infection.","Exposure without illness is Z20.822; screening of an asymptomatic patient is Z11.52; neither is U07.1.","History of COVID is Z86.16 once resolved with no residual condition."]}};
