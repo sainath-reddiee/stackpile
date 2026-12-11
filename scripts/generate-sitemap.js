@@ -9,15 +9,14 @@ const ORIGIN = process.env.SITE_ORIGIN || "https://stackpile.dev";
 const ROOT = path.join(__dirname, "..");
 const JS_DIR = path.join(ROOT, "assets", "js");
 
+/* /search, /recent, /favorites and /settings are deliberately absent:
+   per-device utility pages, flagged noindex (x:1) in route-meta. */
 const STATIC_PATHS = [
   "/",
   "/categories",
   "/blog",
   "/discovery",
   "/directory",
-  "/search",
-  "/recent",
-  "/favorites",
   "/page/privacy",
   "/page/security",
   "/page/about",
@@ -56,6 +55,14 @@ const CAT_SLUGS = [
   "productivity",
   "office",
 ];
+
+/* Non-working placeholder tools: excluded here (tool + blog twin) and
+   flagged noindex (x:1) in route-meta. Keep in sync with
+   scripts/generate-route-meta.js. */
+const DEFERRED_TOOLS = new Set([
+  "dns-deferred", "responsive-deferred", "youtube-deferred",
+  "pdf-exotic-deferred", "pdf-deskew-deferred",
+]);
 
 function scanIdsFromText(text, ids) {
   const re = /\{id:"([^"]+)"/g;
@@ -107,11 +114,19 @@ function collectToolIds() {
   ids.delete("skill-");
   ids.delete("preset-");
   ids.delete("oc-");
-  /* one-pair converters are rows in a table: ["csv","xlsx","Title","desc"] */
+  /* One-pair converters are rows in a table: ["csv","xlsx","Title","desc"].
+     Scan ONLY the PAIRS block: earlier arrays in the same file match the
+     row shape and must not invent or poison oc-* ids. */
   const conv = fs.readFileSync(path.join(JS_DIR, "office-convert.js"), "utf8");
-  const pr = /\["([a-z]+)","([a-z]+)","[^"]+","/g;
-  let pm;
-  while ((pm = pr.exec(conv))) ids.add("oc-" + pm[1] + "-" + pm[2]);
+  const start = conv.indexOf("var PAIRS=OFFICE.convertPairs=[");
+  if (start >= 0) {
+    const end = conv.indexOf("\n];", start);
+    const block = conv.slice(start, end < 0 ? undefined : end);
+    const pr = /\["([a-z]+)","([a-z]+)","[^"]+","/g;
+    let pm;
+    while ((pm = pr.exec(block))) ids.add("oc-" + pm[1] + "-" + pm[2]);
+  }
+  DEFERRED_TOOLS.forEach((id) => ids.delete(id));
   return [...ids].sort();
 }
 
@@ -121,6 +136,7 @@ function collectArticleSlugs() {
   const re = /\{slug:"([^"]+)"/g;
   let m;
   while ((m = re.exec(part13))) slugs.add(m[1]);
+  DEFERRED_TOOLS.forEach((id) => slugs.delete(id));
   return slugs;
 }
 

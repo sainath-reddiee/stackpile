@@ -12,6 +12,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const vm = require("vm");
 
 const ORIGIN = process.env.SITE_ORIGIN || "https://stackpile.dev";
 const ROOT = path.join(__dirname, "..");
@@ -54,10 +55,26 @@ function field(obj, key) {
   const m = obj.match(new RegExp(key + ':"((?:[^"\\\\]|\\\\.)*)"'));
   return m ? m[1] : "";
 }
+/* Cut to at most n chars at a word boundary, with a single "…" only when
+   text was actually cut. Descriptions use n=155 (see put()). */
 function trunc(s, n) {
-  s = (s || "").trim();
-  return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s;
+  s = (s || "").replace(/\s+/g, " ").trim();
+  if (s.length <= n) return s;
+  let cut = s.slice(0, n - 1);
+  const sp = cut.lastIndexOf(" ");
+  if (sp > 0) cut = cut.slice(0, sp);
+  cut = cut.replace(/[\s.,;:!?…]+$/, "");
+  return cut + "…";
 }
+
+/* Non-working placeholder tools and utility pages: keep their routes (the
+   middleware serves them) but flag x:1 so it can emit noindex. They are
+   also excluded from sitemap.xml by generate-sitemap.js. */
+const DEFERRED_TOOLS = new Set([
+  "dns-deferred", "responsive-deferred", "youtube-deferred",
+  "pdf-exotic-deferred", "pdf-deskew-deferred",
+]);
+const NOINDEX_PATHS = new Set(["/search", "/recent", "/favorites", "/settings"]);
 function catSlug(c) {
   return String(c).toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
@@ -165,25 +182,61 @@ function collectTools() {
       tools.set(id, { id, cat, name, desc });
     }
   } catch (e) {}
-  /* one-pair converters are rows in a table: ["csv","xlsx","Title","desc"] */
+  /* One-pair converters are rows in a table: ["csv","xlsx","Title","desc"].
+     Scan ONLY the PAIRS block: earlier arrays in the same file (e.g. the
+     format list ["xlsx","xls","ods","csv",...]) match the row shape and,
+     with first-write-wins, poisoned oc-xlsx-xls (name "ods", desc "csv")
+     and oc-xlsx-docx. Runtime desc is p[3] + " Free, runs in your
+     browser, no upload." — mirror that here. */
   try {
     const conv = fs.readFileSync(path.join(JS_DIR, "office-convert.js"), "utf8");
-    const pr = /\[\"([a-z]+)\",\"([a-z]+)\",\"((?:[^"\\]|\\.)*)\",\"((?:[^"\\]|\\.)*)\"/g;
-    let pm;
-    while ((pm = pr.exec(conv))) {
-      const id = "oc-" + pm[1] + "-" + pm[2];
-      if (!tools.has(id))
-        tools.set(id, {
-          id, cat: "Office",
-          name: cleanText(pm[3]) || (pm[1].toUpperCase() + " to " + pm[2].toUpperCase()),
-          desc: cleanText(pm[4]) || ("Convert " + pm[1] + " files to " + pm[2] + " in the browser."),
-        });
+    const start = conv.indexOf("var PAIRS=OFFICE.convertPairs=[");
+    if (start >= 0) {
+      const end = conv.indexOf("\n];", start);
+      const block = conv.slice(start, end < 0 ? undefined : end);
+      const pr = /\[\"([a-z]+)\",\"([a-z]+)\",\"((?:[^"\\]|\\.)*)\",\"((?:[^"\\]|\\.)*)\"/g;
+      let pm;
+      while ((pm = pr.exec(block))) {
+        const id = "oc-" + pm[1] + "-" + pm[2];
+        if (!tools.has(id)) {
+          const base = cleanText(pm[4]) || ("Convert " + pm[1] + " files to " + pm[2] + " in the browser.");
+          tools.set(id, {
+            id, cat: "Office",
+            name: cleanText(pm[3]) || (pm[1].toUpperCase() + " to " + pm[2].toUpperCase()),
+            desc: base + " Free, runs in your browser, no upload.",
+          });
+        }
+      }
     }
   } catch (e) {}
   return [...tools.values()];
 }
 
-function collectArticles(tools) {
+/* TOOL_DOCS leads (assets/js/docs/*.js) give each auto guide a description
+   of its own instead of a copy of the tool description. Loaded the same
+   way as scripts/validate-docs.js: a vm sandbox with window.TOOL_DOCS. */
+function collectToolDocs() {
+  const win = { TOOL_DOCS: {} };
+  const ctx = vm.createContext({ window: win, TOOL_DOCS: win.TOOL_DOCS, console });
+  const dir = path.join(JS_DIR, "docs");
+  try {
+    for (const name of fs.readdirSync(dir).sort()) {
+      if (!name.endsWith(".js")) continue;
+      try {
+        vm.runInContext(fs.readFileSync(path.join(dir, name), "utf8"), ctx, { filename: name });
+      } catch (e) {
+        console.warn("warning: could not load docs file", name, "-", e.message);
+      }
+    }
+  } catch (e) {
+    console.warn("warning: could not read docs dir -", e.message);
+  }
+  return win.TOOL_DOCS;
+}
+
+const articleStats = { lead: 0, fallback: 0, reframed: 0, manualOrHelper: 0 };
+
+function collectArticles(tools, toolDocs) {
   const arts = new Map();
   const text = fs.readFileSync(path.join(JS_DIR, "app-part-13.js"), "utf8");
   /* manual literal entries: {slug:"...", title:"...", excerpt:"..."} */
@@ -203,12 +256,33 @@ function collectArticles(tools) {
     const slug = m[1];
     if (!arts.has(slug)) arts.set(slug, { slug, title: cleanText(m[2]), excerpt: cleanText(m[3]), cat: "Data Engineering" });
   }
-  /* auto per-tool guides: "<Tool name>: how to use it" (see autoToolArticle) */
+  articleStats.manualOrHelper = arts.size;
+  /* Auto per-tool guides: "<Tool name>: how to use it" (see autoToolArticle).
+     Description = the tool's TOOL_DOCS lead, NOT a copy of the tool desc
+     (that made 940 byte-identical tool/blog meta descriptions). Tools with
+     no docs entry yet get a guide-framed fallback, also distinct from the
+     tool desc. If the lead still truncates to exactly the tool desc,
+     reframe it with a "How to use <Name>:" prefix. Final truncation to
+     155 chars happens in put(). */
   for (const t of tools) {
     if (!arts.has(t.id)) {
+      const toolDesc = t.desc || ("Use " + t.name + " free in your browser on Stackpile. No account, no upload.");
+      const lead = toolDocs[t.id] && cleanText(toolDocs[t.id].lead);
+      let excerpt;
+      if (lead) {
+        excerpt = lead;
+        articleStats.lead++;
+      } else {
+        excerpt = "How to use " + t.name + ": steps, tips, common mistakes and answers — free in your browser, nothing uploaded.";
+        articleStats.fallback++;
+      }
+      if (trunc(excerpt, 155) === trunc(toolDesc, 155)) {
+        excerpt = "How to use " + t.name + ": " + excerpt;
+        articleStats.reframed++;
+      }
       arts.set(t.id, {
         slug: t.id, title: t.name + ": how to use it",
-        excerpt: trunc(t.desc, 200), cat: t.cat || "Utilities", auto: true,
+        excerpt, cat: t.cat || "Utilities", auto: true,
       });
     }
   }
@@ -261,14 +335,17 @@ function collectFaq() {
 }
 
 const tools = collectTools();
-const articles = collectArticles(tools);
+const toolDocs = collectToolDocs();
+const articles = collectArticles(tools, toolDocs);
 const pages = collectPages();
 const catPurpose = collectCatPurpose();
 const faq = collectFaq();
 
 const routes = {};
+/* Titles keep the full tool name (160 is only a safety cap); descriptions
+   are capped at 155 chars, cut at a word boundary. x:1 = noindex. */
 const put = (p, t, d, k, extra) => {
-  routes[p] = Object.assign({ t: trunc(t, 160), d: trunc(d, 200), k }, extra || {});
+  routes[p] = Object.assign({ t: trunc(t, 160), d: trunc(d, 155), k }, extra || {});
 };
 
 /* home */
@@ -279,14 +356,17 @@ put("/", "Stackpile: private PDF, data, SQL and developer tools in your browser"
 /* tools */
 for (const t of tools) {
   const desc = t.desc || ("Use " + t.name + " free in your browser on Stackpile. No account, no upload.");
-  put("/tool/" + t.id, t.name + " — Stackpile", desc, "tool", { n: t.name, c: t.cat || "Utilities" });
+  const extra = { n: t.name, c: t.cat || "Utilities" };
+  if (DEFERRED_TOOLS.has(t.id)) extra.x = 1;
+  put("/tool/" + t.id, t.name + " — Stackpile", desc, "tool", extra);
 }
 
 /* blog articles: manual + helper + auto */
 for (const a of articles) {
   const date = a.slug.indexOf("vs-") === 0 ? "2026-12-11" : "2026-12-09";
-  put("/blog/" + a.slug, a.title + " — Stackpile Blog", a.excerpt || a.title, "article",
-    { n: a.title, c: a.cat, dt: date });
+  const extra = { n: a.title, c: a.cat, dt: date };
+  if (DEFERRED_TOOLS.has(a.slug)) extra.x = 1;
+  put("/blog/" + a.slug, a.title + " — Stackpile Blog", a.excerpt || a.title, "article", extra);
 }
 
 /* categories */
@@ -308,12 +388,19 @@ const STATIC = {
   "/favorites": ["Favorite tools — Stackpile", "Your favorite Stackpile tools on this device."],
   "/settings": ["Settings — Stackpile", "Stackpile settings for this browser."],
 };
-for (const [p, [t, d]] of Object.entries(STATIC)) put(p, t, d, "page", { n: t });
+for (const [p, [t, d]] of Object.entries(STATIC)) {
+  const extra = { n: t };
+  if (NOINDEX_PATHS.has(p)) extra.x = 1;
+  put(p, t, d, "page", extra);
+}
 
 /* /page/* from PAGES */
+/* Safety net only: used when a PAGES entry has no desc of its own. */
 const PAGE_DESC_FALLBACK = {
   sponsors: "Sponsor placements on Stackpile — labelled slots, no influence on tool rankings.",
   audit: "The full-hub audit of Stackpile tools — what was tested, what passed, what is still unverified.",
+  bug: "Report a bug in a Stackpile tool — what broke, what you expected, and how to reach the maker.",
+  feature: "Request a new Stackpile tool or feature — tell the maker what job you need done in your browser.",
 };
 for (const [key, p] of Object.entries(pages)) {
   put("/page/" + key, p.title + " | Stackpile",
@@ -325,3 +412,8 @@ const outPath = path.join(ROOT, "functions", "route-meta.js");
 fs.mkdirSync(path.join(ROOT, "functions"), { recursive: true });
 fs.writeFileSync(outPath, "export default " + JSON.stringify(out) + ";\n", "utf8");
 console.log("Wrote", outPath, "—", Object.keys(routes).length, "routes,", tools.length, "tools,", articles.length, "articles,", faq.length, "FAQ entries");
+console.log("Article descriptions:", articleStats.manualOrHelper, "manual/helper excerpts,",
+  articleStats.lead, "auto from TOOL_DOCS lead,", articleStats.fallback, "auto fallback (no docs entry),",
+  articleStats.reframed, "reframed (lead truncated to the tool desc);",
+  Object.keys(toolDocs).length, "TOOL_DOCS entries loaded,",
+  Object.values(routes).filter((r) => r.x).length, "noindex (x:1) routes");

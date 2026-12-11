@@ -31,24 +31,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://stackpile.dev/search</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/recent</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/favorites</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://stackpile.dev/page/privacy</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
@@ -1442,12 +1424,6 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/discount-calc</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/tool/dns-deferred</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -3799,12 +3775,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://stackpile.dev/tool/pdf-deskew-deferred</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://stackpile.dev/tool/pdf-divide</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -3830,12 +3800,6 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/pdf-epub</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/tool/pdf-exotic-deferred</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -4718,12 +4682,6 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/resolution-calc</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/tool/responsive-deferred</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -6403,12 +6361,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://stackpile.dev/tool/youtube-deferred</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://stackpile.dev/tool/yt-tags</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -7718,12 +7670,6 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/discount-calc</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/dns-deferred</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -10075,12 +10021,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://stackpile.dev/blog/pdf-deskew-deferred</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://stackpile.dev/blog/pdf-divide</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -10106,12 +10046,6 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/pdf-epub</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/pdf-exotic-deferred</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -10994,12 +10928,6 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/resolution-calc</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/responsive-deferred</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -12668,12 +12596,6 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/yaml-xml</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/youtube-deferred</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
