@@ -4413,5 +4413,50 @@
   "cat": "PDF",
   "name": "Invoice, Receipt & Statement Data Extractor",
   "file": "pdf/doc-data-extractor.js"
+ },
+ "ai-settings": {
+  "cat": "AI Tools",
+  "name": "AI Settings — Your API Keys",
+  "file": "ai-tools/ai-settings.js"
+ },
+ "ai-chatpdf-key": {
+  "cat": "AI Tools",
+  "name": "Chat with PDF — Your API Key",
+  "file": "ai-tools/ai-chatpdf-key.js"
+ },
+ "ai-summarize-key": {
+  "cat": "AI Tools",
+  "name": "Summarise Long Document — Your API Key",
+  "file": "ai-tools/ai-summarize-key.js"
+ },
+ "ai-translate-key": {
+  "cat": "AI Tools",
+  "name": "Translate Long Text — Your API Key",
+  "file": "ai-tools/ai-translate-key.js"
+ },
+ "ai-rewrite-key": {
+  "cat": "AI Tools",
+  "name": "Rewrite & Proofread — Your API Key",
+  "file": "ai-tools/ai-rewrite-key.js"
+ },
+ "ai-extract-key": {
+  "cat": "AI Tools",
+  "name": "Extract Data to JSON/CSV — Your API Key",
+  "file": "ai-tools/ai-extract-key.js"
+ },
+ "ai-vision-key": {
+  "cat": "AI Tools",
+  "name": "Describe Image / Vision OCR — Your API Key",
+  "file": "ai-tools/ai-vision-key.js"
+ },
+ "ai-sheet-key": {
+  "cat": "AI Tools",
+  "name": "Ask Your Spreadsheet — Your API Key",
+  "file": "ai-tools/ai-sheet-key.js"
+ },
+ "ai-code-key": {
+  "cat": "AI Tools",
+  "name": "Code & SQL Help — Your API Key",
+  "file": "ai-tools/ai-code-key.js"
  }
 }

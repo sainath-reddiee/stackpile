@@ -476,6 +476,16 @@ TOOL_DOCS["ai-code"]={
  related:["ai-chat","ai-summarize","token-counter"]
 };
 
+TOOL_DOCS["ai-settings"]={
+ lead:"Bring your own API key for cloud AI tools. Keys stay only on this device, session only by default, and content goes from your browser directly to the provider you choose.",
+ steps:["Pick a default provider and model at the top.","On a provider card, paste your key and press Save key. Tick Remember on this device only if you want it kept in this browser.","Press Test key to check the key and load the provider model list.","Choose a model from the picker, or type a custom model ID.","Use Remove key, or Remove all keys, to delete saved keys from this browser."],
+ tips:["Several providers have a free tier, and Ollama runs locally with no key at all.","The on-device AI tools need no key, so try those first if you do not want a cloud account."],
+ traps:["Remember stores the key in this browser on this device. Never tick it on a shared device.","Testing a key does not save it. Press Save key to keep a key you typed.","Cloud tools send your content to the chosen provider, whose terms and data handling apply. Check the note on each provider card."],
+ cheat:[{t:"Where things go",c:["Item","Where it lives"],r:[["API key, default","This browser session only"],["API key, Remember ticked","This browser on this device (localStorage)"],["Your content in a cloud tool","Directly from your browser to the chosen provider"],["Your key or content at Stackpile","Never sent there"]]}],
+ faq:[["Does Stackpile see my key?","No. The browser calls the provider directly with your key, and the key is stored only in this browser."],["What if I do not want an API key?","Use the on-device AI tools, which download a model once and run locally with no key."]],
+ related:["ai-summarize","ai-chat","token-counter"]
+};
+
 /* ---------- CSS generators and colour ---------- */
 TOOL_DOCS["random-color"]={
  lead:"Generate random colours and see each as HEX, RGB and HSL, handy as palette starting points. It draws from the browser's secure random source.",
@@ -1491,3 +1501,72 @@ TOOL_DOCS["color-picker"]={
  faq:[["Where can I get OKLCH?","Colour Converter Full outputs OKLCH."]],
  related:["color-full","color-ops","colorblind-sim","random-color","gradient"]
 };
+
+TOOL_DOCS["ai-chatpdf-key"]={
+ lead:"Chat with up to 5 PDFs (or text/Markdown files) using your own API key. Text is extracted on your device first; answers cite pages like [p.3].",
+ steps:["Add the document — extraction happens on this device, before any key is needed.","Choose a provider and model; add your key in AI Settings if needed (session-only by default).","Ask a question, or tap a suggested one. Follow-ups keep the conversation.","For large documents, check the disclosure line: it names which pages are being sent.","Use Clear chat to start over; the document stays loaded."],
+ tips:["Name a topic in your question to steer which pages of a large document are sent.","If the model accepts PDFs, the optional send-the-PDF-itself toggle can help with tables and layout.","Sends over roughly 20,000 tokens ask for confirmation first."],
+ traps:["Scanned PDFs with no text layer extract nothing — run OCR first, or send the PDF itself to a model that accepts PDFs.","Answers can only use the pages sent; a not-in-the-document reply may mean the relevant page was not picked.","Your content goes to the provider you choose, whose terms apply. Stackpile never sees your key or document."],
+ faq:[["Does Stackpile see my document?","No. Extraction is local, and sending goes directly from your browser to your chosen provider with your key."],["What if I have no API key?","Use the on-device Chat with PDF tool, which runs entirely on your device."]],
+ related:["ai-chatpdf","ai-settings","ai-summarize-key"]
+};
+TOOL_DOCS["ai-summarize-key"]={
+ lead:"Summarise a long document with your own API key: Quick, Standard, Detailed or Bullets, with key points and compression stats.",
+ steps:["Paste text or load a PDF, TXT or Markdown file — PDF text is extracted on this device.","Pick a style and length.","Choose a provider and model; add your key in AI Settings if needed (session-only by default).","Press Summarise. Very long documents are read chunk by chunk, then combined.","Read the Summary, Key points and Original stats tabs; copy or download the result."],
+ tips:["Detailed preserves caveats and conditions; Quick is gist-only.","Check the token estimate before running — sends over roughly 20,000 tokens ask for confirmation."],
+ traps:["Summaries can distort numbers and names — check anything you quote against the original.","Each chunk of a long document is a separate provider call on your key.","Your content goes to the provider you choose, whose terms apply. Stackpile never sees your key or document."],
+ faq:[["Does Stackpile see my document?","No. Extraction is local, and sending goes directly from your browser to your chosen provider with your key."],["What if I have no API key?","Use the on-device AI Summarisation tool, which runs entirely on your device."]],
+ related:["ai-summarize","ai-settings","ai-chatpdf-key"]
+};
+TOOL_DOCS["ai-translate-key"]={
+ lead:"Translate long text with your own API key. Paste or load a TXT, Markdown or PDF file, choose the target language, and the translation streams back side by side with the original.",
+ steps:["Paste the text, or load a TXT, Markdown or PDF file (it is read on this device first).","Choose the language to translate into; the source language is detected automatically.","Pick a tone, and add any glossary terms that must stay exactly as-is.","Add your API key in AI Settings if you have not already, then press Translate with my key.","Copy or download the translation."],
+ tips:["Long documents are split at paragraph boundaries and translated part by part, so paragraph order and formatting are preserved.","Use the glossary for product names, people's names and technical terms you do not want translated.","For short text with nothing leaving the device, the on-device translator works offline with no key."],
+ traps:["Your text is sent to the provider you choose, using your key, and counts against that provider's quota or bill. Very long documents ask you to confirm before sending.","Machine translation can still make mistakes on idioms, names and domain terms. Check important documents against the original.","A scanned PDF has no text layer, so nothing can be extracted until it is OCR'd."],
+ cheat:[{t:"Where things go",c:["Item","Where it lives"],r:[["Your file before you press Translate","This device only"],["Your text after you press Translate","Directly from your browser to your chosen provider"],["Your API key or text at Stackpile","Never sent there"]]}],
+ faq:[["Does Stackpile see my text or key?","No. The browser calls the provider directly with your key, and the key is stored only in this browser."],["Which languages are supported?","Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Urdu, English and major world languages including Spanish, French, German, Arabic, Japanese, Korean and Chinese."]],
+ related:["ai-translate","ai-settings","ai-chat"]
+};
+TOOL_DOCS["ai-rewrite-key"]={
+ lead:"Proofread or rewrite text with your own API key. Choose a mode and spelling, and get the rewritten text side by side with the original, a summary of what changed, and before/after readability stats.",
+ steps:["Paste the text, or load a TXT, Markdown or PDF file (it is read on this device first).","Choose a mode: Proofread only, Clearer, Shorter, Formal, Friendly or Simplify.","Choose British or American spelling, or keep the original.","Add your API key in AI Settings if you have not already, then press Rewrite with my key.","Read the change summary and word-by-word changes, then copy or download the rewritten text."],
+ tips:["Proofread only fixes spelling, grammar and punctuation without rephrasing, so it is the safest mode for text that must keep your voice.","The readability stats are counted on this device; shorter average sentences usually read more easily.","There is no on-device rewrite tool yet; AI Local Chat runs on-device with no key and can draft rewrites."],
+ traps:["Your text is sent to the provider you choose, using your key, and counts against that provider's quota or bill. Very long documents ask you to confirm before sending.","A rewrite can change nuance. Always compare against the original before sending anything important.","A scanned PDF has no text layer, so nothing can be extracted until it is OCR'd."],
+ cheat:[{t:"Modes",c:["Mode","Behaviour"],r:[["Proofread only","Fixes errors, does not rephrase"],["Clearer","Untangles confusing sentences"],["Shorter","Cuts filler, keeps every point"],["Formal","Professional tone, no contractions"],["Friendly","Warm, conversational tone"],["Simplify","Short sentences, everyday words"]]}],
+ faq:[["Does Stackpile see my text or key?","No. The browser calls the provider directly with your key, and the key is stored only in this browser."],["Will it change my facts or numbers?","It is instructed to preserve numbers, dates and names exactly, but check the result against the original before relying on it."]],
+ related:["ai-settings","ai-chat","ai-translate-key"]
+};
+TOOL_DOCS["ai-extract-key"]={
+ lead:"Turn documents into structured JSON or CSV with your own AI API key. Fields you define, strict JSON back, parsed and checked on your device.",
+ steps:["Paste text or load PDF/TXT/MD/CSV files; text is extracted on your device.","Pick a preset (Invoice, Receipt, Contact, Job posting) or build your own field list with types.","Choose JSON or CSV output.","Pick a provider and model, add your key in AI Settings if needed, and press Extract.","Check the table against the original, then copy or download .json / .csv."],
+ tips:["Each document is one request on your key, sent one at a time; batch a folder of invoices into one table.","Null means the value was not found, not zero."],
+ traps:["Scanned PDFs with no text layer cannot be read here; use the vision tool or OCR first.","The model can misread values; warnings flag conversions, but always check totals and dates.","A reply that is not valid JSON is shown raw and never turned into invented data."],
+ cheat:[{t:"Field types",c:["Type","JSON value"],r:[["Text","string or null"],["Number","number, no currency symbol"],["Date","YYYY-MM-DD or null"],["Yes / No","true / false / null"],["List of text","array of strings"]]}],
+ faq:[["Does Stackpile see my documents?","No. Text is extracted on your device, then sent from your browser directly to the provider you choose with your key."],["What if I do not want an API key?","Use the on-device Invoice, Receipt & Statement Data Extractor, which needs no key."]],
+ related:["doc-data-extractor","ai-settings","ai-vision-key"]
+};
+TOOL_DOCS["ai-vision-key"]={
+ lead:"Describe images, write alt text, read text or charts, or ask questions about an image, using your own AI API key.",
+ steps:["Load up to 5 images.","Choose Describe, Alt text, Read text, Read chart / table, or Ask about image.","Pick a provider and a model marked as supporting images; add your key in AI Settings if needed.","Press Run and check each result against the original image.","Copy a single result, or copy/download all results."],
+ tips:["Alt text has short, medium and long length options.","Read chart / table returns a markdown table you can paste into docs or spreadsheets."],
+ traps:["Images are re-encoded on your device before sending, which removes EXIF photo metadata such as location.","If the selected model does not support images you are warned before sending; custom model IDs cannot be verified.","OCR and chart values can be misread; check numbers against the original."],
+ cheat:[{t:"Modes",c:["Mode","Output"],r:[["Describe","Detailed factual description"],["Alt text","Screen-reader text, 3 lengths"],["Read text","Transcription preserving layout"],["Read chart / table","Markdown table of the data"],["Ask","Answer from what is visible"]]}],
+ faq:[["Does Stackpile see my images?","No. Each image is re-encoded on your device, then sent from your browser directly to the provider you choose with your key."],["What if I do not want an API key?","Use on-device AI Image Captioning or OCR, which need no key."]],
+ related:["ai-caption","ocr","ai-settings"]
+};
+TOOL_DOCS["ai-sheet-key"]={
+ lead:"Ask questions about a spreadsheet with your own API key. The file is parsed on your device; by default only the headers, column stats, total row count and a small sample of rows go to your provider — never the full file.",
+ steps:["Load a CSV, TSV or XLSX file, or paste CSV/TSV (first row = headers). Pick the worksheet if the workbook has several.","Check the shape: rows, columns, each column's type, distinct and blank counts, and the preview.","Type your question and choose how many sample rows to send (10, 20 or 50, evenly spaced).","Read the disclosure panel — it lists exactly what will be sent, with a rough token estimate.","Choose your provider and key below, then press Ask with my key. If the answer contains a table, download it as CSV."],
+ tips:["For a small sheet (up to 500 rows) you can tick Send all rows — you will see the token estimate and must confirm before anything is sent.","Prefer nothing leaves this device? CSV Studio explores spreadsheets fully on-device."],
+ traps:["With a sample, the model cannot know exact full-file totals — it is instructed to say so and label estimates. Send all rows (small sheets) or compute exact figures in CSV Studio.","Sample rows are real data sent to your provider. Do not ask about sheets containing secrets you would not paste into that provider.","Column stats (min, max, average, distinct counts) are sent even when only a sample of rows is."],
+ cheat:[{t:"What is sent",c:["Item","Default","Send-all opt-in"],r:[["Headers + column stats","Yes","Yes"],["Total row count","Yes","Yes"],["Data rows","Sample of 10/20/50","All rows (≤500)"],["The file itself","Never","Never"]]}],
+ faq:[["Does Stackpile see my spreadsheet or key?","No. The file is parsed in your browser and the disclosed sample goes directly to the provider you choose, with your key."],["Why is the total only an estimate?","Because only a sample was sent. The model is told to label estimates; exact totals need all rows sent or an on-device calculation."]],
+ related:["csv-studio","ai-settings","ai-code-key"]};
+TOOL_DOCS["ai-code-key"]={
+ lead:"Explain, fix, write, optimise or convert code and SQL with your own API key, including Postgres, MySQL, SQLite, Snowflake and BigQuery dialects. Code is sent as text to your provider and is never executed here.",
+ steps:["Pick a mode: Explain, Fix error, Write from description, Optimise, or Convert dialect / language.","Paste your code or SQL, or load a text file. For Write mode, describe what you want instead.","For Fix error, paste the exact error message. For SQL, add the schema/context (tables, columns, keys).","Read the disclosure panel — it lists exactly what will be sent, with a rough token estimate.","Choose your provider and key below, then press Run with my key. Copy the code block, and read the explanation separately."],
+ tips:["A schema makes generated SQL far more accurate — without one the model must state its assumptions.","Prefer nothing leaves this device? The on-device AI Code Helper runs a small model in your tab and needs no key (desktop-first)."],
+ traps:["Returned code is a draft: it has not been run or tested. Review and test it before using it anywhere real.","Do not paste secrets, credentials or production data into code you send to a provider.","Convert mode preserves behaviour as far as the model can tell — check dialect-specific functions, date handling and NULL semantics yourself."],
+ cheat:[{t:"Modes",c:["Mode","Needs"],r:[["Explain","Code"],["Fix error","Code + error message"],["Write from description","Description (+ schema for SQL)"],["Optimise","Code (+ schema helps)"],["Convert","Code + from/to language or dialect"]]}],
+ faq:[["Is my code executed?","No. It is sent as text to your chosen provider and the reply is shown as text. Nothing runs here."],["Does Stackpile see my code or key?","No. Your browser calls the provider directly with your key."]],
+ related:["ai-code","ai-settings","ai-sheet-key"]};
