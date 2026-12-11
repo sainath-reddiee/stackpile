@@ -17,8 +17,11 @@ __lazyFill("html-to-pdf",{id:"html-to-pdf",cat:"Developer",name:"HTML to PDF",de
    var lines=html.split("\n").map(function(l){return l.replace(/[ \t]+/g," ").trim();}).filter(function(l,i,a){return l!==""||(a[i-1]&&a[i-1]!=="");});
    while(lines.length&&lines[0]==="")lines.shift();
    if(!lines.length)throw new Error("No readable text was found in that HTML.");
+   var outName=(title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"html-document")+".pdf";
    return SPX.textToPdfBytes(lines,title).then(function(bytes){
-     dlBlob(new Blob([bytes],{type:"application/pdf"}),"html-document.pdf");
-     return "Built html-document.pdf — "+lines.length+" text line(s) from '"+title+"', text-faithful (no layout or styling). It is staged on the Download bar below.";
+     var blob=new Blob([bytes],{type:"application/pdf"});
+     dlBlob(blob,outName);
+     var words=(lines.join(" ").match(/\S+/g)||[]).length;
+     return "Built "+outName+" — "+lines.length+" text line(s), "+words+" words from '"+title+"' ("+Math.max(1,Math.round(blob.size/1024))+" KB), text-faithful (layout and styling are not preserved). It is staged on the Download bar below.";
    });
  }});

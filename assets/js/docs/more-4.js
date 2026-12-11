@@ -288,13 +288,13 @@ TOOL_DOCS["pdf-word"]={
  lead:"Convert a PDF to a Word .docx holding the extracted text in reading order, one section per page. Layout, tables and columns are not preserved.",
  steps:["Choose a PDF.","Run the tool.","Download the .docx."],
  tips:["Best for text-heavy files you want to re-edit.","Proofread the result against the PDF."],
- traps:["PDF stores positioned glyphs, not paragraphs, so layout is lost.","Scanned PDFs have no text to convert."],
+ traps:["PDF stores positioned glyphs, not paragraphs, so layout is lost.","Scanned PDFs have no text layer: the tool flags them and points you to OCR instead of making an empty file."],
  cheat:[{t:"Machine-readable alternatives",c:["Format","Tool"],r:[["Plain text","pdf-text"],["JSON","pdf-json"],["XML","pdf-to-xml"],["CSV tables","pdf-tables"],["Another Word export","pdf-to-docx"]]}],
  faq:[["Is there a PDF to Excel option?","No. Use Extract Tables from PDF for CSV, which is reviewable before use."]],
  related:["pdf-to-docx","pdf-text","pdf-rtf","pdf-tables","pdf-markdown"]};
 
 TOOL_DOCS["docx-pdf"]={
- lead:"Turn a .docx into a PDF on your device. Paragraphs are extracted with JSZip and laid out with pdf-lib in Helvetica on A4, as text only.",
+ lead:"Turn a .docx into a PDF on your device, built from the document paragraphs as text only. Fonts, tables, images and exact layout are not preserved.",
  steps:["Choose a .docx file.","Run the tool.","Download the PDF."],
  tips:["Good for quick, text-only copies of a document.","For exact fidelity, export a PDF from Word itself."],
  traps:["Fonts, tables, images and exact layout are not preserved.","Characters outside Latin-1 are dropped."],

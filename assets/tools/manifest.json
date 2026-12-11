@@ -3871,7 +3871,7 @@
  },
  "pdf-to-docx": {
   "cat": "PDF",
-  "name": "PDF → DOCX (Real .docx)",
+  "name": "PDF → DOCX (Paragraphs Kept)",
   "file": "pdf/pdf-to-docx.js"
  },
  "pdf-bgcolor": {

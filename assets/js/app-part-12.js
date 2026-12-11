@@ -96,7 +96,13 @@ async function runPdfTool(mode,files){
         pgP.drawImage(img,{x:(base[0]-wP)/2,y:(base[1]-hP)/2,width:wP,height:hP});
       }
     }
-    await saveDoc(doc2,"images.pdf"); return;
+    var imgPdfName=spBaseName(files[0].name)+(files.length>1?"-images":"")+".pdf";
+    var imgPdfBlob=await saveDoc(doc2,imgPdfName);
+    spResultShow({title:"Created "+imgPdfName,
+      lines:[files.length+(files.length===1?" image":" images")+" · "+spPageWord(files.length)+" · "+fmtBytes(imgPdfBlob.size)+".",
+             pageMode==="fit"?"Each page fits its image.":"Pages are "+(pageMode==="letter"?"US Letter":"A4")+" "+orient+", image centred with a "+Math.round(marginPt*25.4/72)+" mm margin, never stretched."],
+      carryBlob:imgPdfBlob,carryName:imgPdfName});
+    fileMsg("Done — "+imgPdfName+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="text"||mode==="jpg"||mode==="png"||mode==="webp"||mode==="word"||mode==="splittext"||mode==="extractimg"||mode==="wordcount"||mode==="html"||mode==="markdown"||mode==="attachments"||mode==="compare"||mode==="viewer"||mode==="redact"||mode==="unlock"||mode==="secureredact"||mode==="splitbookmark"||mode==="pdfacheck"||mode==="pptx"||mode==="json"||mode==="toxml"||mode==="grayscale"||mode==="blankpages"||mode==="invert"||mode==="rasterize"||mode==="bmp"||mode==="tables"||mode==="todocx"){
     if(typeof pdfjsLib==="undefined")throw new Error("PDF.js didn't load — check your connection and reload.");
@@ -515,7 +521,7 @@ async function runPdfTool(mode,files){
       fileMsg("Done — securely-redacted.pdf is ready — tap the Download button below to save it (image-only, 200 DPI).",true); return;
     }
     if(mode==="pptx"){
-      var slides=[];
+      var slides=[],pptxEmpty=[],pptxChars=0,pptxTrunc=0;
       for(var pp=1;pp<=pdf.numPages;pp++){
         var ppage=await pdf.getPage(pp);var ptc=await ppage.getTextContent();
         var linesP=[],curP=null,curYP=null;
@@ -525,19 +531,32 @@ async function runPdfTool(mode,files){
           else {curP+=" "+it.str;linesP[linesP.length-1]=curP;}
         });
         linesP=linesP.map(function(l){return l.trim();}).filter(Boolean);
+        var pageCharsP=linesP.join(" ").replace(/\s/g,"").length;pptxChars+=pageCharsP;
+        if(pageCharsP<10)pptxEmpty.push(pp);
+        if(linesP.length>13)pptxTrunc++;
         var titleP=linesP.length?linesP[0].slice(0,90):("Page "+pp);
         var bulletsP=linesP.slice(1,13).map(function(l){return l.slice(0,220);});
         if(!bulletsP.length)bulletsP=["(no further text on this page)"];
         slides.push({title:titleP,bullets:bulletsP});
       }
+      if(pptxChars<10){spScannedShow(files[0],pdf.numPages);return;}
       var blobP=await buildPptxBlob(slides);
-      dlBlob(blobP,"from-pdf.pptx");
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+slides.length+' slide(s) built — one per page, title = first line, bullets = the rest of the text (max 12 per slide). Layout, images and tables are NOT carried over, as stated.</p>';
-      fileMsg("Done — from-pdf.pptx is ready — tap the Download button below to save it (text slides only).",true); return;
+      var pptxName=spConvName(files[0],"pptx");
+      dlBlob(blobP,pptxName);
+      var pptxLines=[slides.length+" slide(s) from "+spPageWord(pdf.numPages)+" · "+fmtBytes(blobP.size)+". One slide per page: title = first line, bullets = the rest (max 12 per slide). Layout, images and tables are NOT carried over."];
+      if(pptxTrunc)pptxLines.push(pptxTrunc+(pptxTrunc===1?" page":" pages")+" had more than 12 lines of text — the extra lines were left off the slide.");
+      var pptxWarn=spEmptyPagesNote(pptxEmpty,pdf.numPages);if(pptxWarn)pptxLines.push(pptxWarn);
+      spResultShow({warn:!!pptxWarn,title:"Converted to "+pptxName,lines:pptxLines});
+      fileMsg("Done — "+pptxName+" is ready — tap the Download button below to save it (text slides only).",true); return;
     }
     if(mode==="text"||mode==="word"){
-      var texts=[];
-      for(var p=1;p<=pdf.numPages;p++){var page=await pdf.getPage(p);var tc=await page.getTextContent();texts.push("----- Page "+p+" -----\n"+tc.items.map(function(it){return it.str;}).join(" "));}
+      var selPages=null,rangeTxtW=(($("fpRange")&&$("fpRange").value)||"").trim();
+      if(rangeTxtW){var parsedW=spParsePages(rangeTxtW,pdf.numPages);if(parsedW.error)throw new Error(parsedW.error);selPages=parsedW.pages;}
+      var pageListW=selPages||Array.from({length:pdf.numPages},function(_,i){return i+1;});
+      var texts=[],emptyW=[],charsW=0;
+      for(var pi=0;pi<pageListW.length;pi++){var p=pageListW[pi];var page=await pdf.getPage(p);var tc=await page.getTextContent();var pageTextW=tc.items.map(function(it){return it.str;}).join(" ");var pcW=pageTextW.replace(/\s/g,"").length;charsW+=pcW;if(pcW<10)emptyW.push(p);texts.push("----- Page "+p+" -----\n"+pageTextW);}
+      if(charsW<10){spScannedShow(files[0],pdf.numPages);return;}
+      var warnW=spEmptyPagesNote(emptyW,pageListW.length);
       if(mode==="word"){
         var parasW=[];
         texts.forEach(function(block){
@@ -547,11 +566,31 @@ async function runPdfTool(mode,files){
           });
         });
         var docxBlobW=await buildDocxBlob(parasW);
-        dlBlob(docxBlobW,"converted.docx");
-        fileMsg("Done — converted.docx is ready — tap the Download button below to save it: text in reading order only, layout not preserved.",true); return;
+        var wordName=spConvName(files[0],"docx");
+        dlBlob(docxBlobW,wordName);
+        var wordLines=[parasW.length+" paragraph(s) from "+spPageWord(pageListW.length)+(selPages?" (pages "+spCompactPages(pageListW)+" of "+pdf.numPages+")":"")+" · "+fmtBytes(docxBlobW.size)+". Editable text in reading order only — layout, tables and columns are not preserved."];
+        if(warnW)wordLines.push(warnW);
+        spResultShow({warn:!!warnW,title:"Converted to "+wordName,lines:wordLines,
+          next:[["pdf-to-docx","Need paragraphs + page breaks instead?",files[0],files[0].name],["docx-pdf","Turn this Word file back into a PDF",docxBlobW,wordName]]});
+        fileMsg("Done — "+wordName+" is ready — tap the Download button below to save it: text in reading order only, layout not preserved.",true); return;
       }
-      $("fileResult").innerHTML='<label class="f">Extracted text ('+pdf.numPages+' pages)</label><textarea class="out" readonly style="min-height:260px">'+esc(texts.join("\n\n"))+"</textarea>";
-      fileMsg("Done — text extracted locally.",true); return;
+      var plainText=texts.join("\n\n");
+      var txtName=spConvName(files[0],"txt");
+      var txtBlob=new Blob([plainText],{type:"text/plain"});
+      dlBlob(txtBlob,txtName);
+      var wordCount=(plainText.match(/\S+/g)||[]).length;
+      $("fileResult").innerHTML='<label class="f">Extracted text ('+spPageWord(pageListW.length)+')</label><textarea class="out" id="spTxtOut" readonly style="min-height:260px">'+esc(plainText)+'</textarea><div class="actions"><button type="button" class="act2" id="spTxtCopy">Copy text</button></div>';
+      var copyBtn=$("spTxtCopy");
+      if(copyBtn)copyBtn.addEventListener("click",function(){
+        var ta=$("spTxtOut");
+        function doneCopy(){copyBtn.textContent="Copied ✓";setTimeout(function(){copyBtn.textContent="Copy text";},1600);}
+        if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(plainText).then(doneCopy,function(){if(ta){ta.select();try{document.execCommand("copy");}catch(e){}doneCopy();}});
+        else if(ta){ta.select();try{document.execCommand("copy");}catch(e){}doneCopy();}
+      });
+      var txtLines=[wordCount.toLocaleString()+" words · "+plainText.length.toLocaleString()+" characters from "+spPageWord(pageListW.length)+(selPages?" (pages "+spCompactPages(pageListW)+" of "+pdf.numPages+")":"")+" · "+txtName+" ("+fmtBytes(txtBlob.size)+") is staged on the Download bar, or copy the text below."];
+      if(warnW)txtLines.push(warnW);
+      spResultShow({warn:!!warnW,title:"Extracted text from "+files[0].name,lines:txtLines});
+      fileMsg("Done — text extracted locally. "+txtName+" is ready on the Download bar below.",true); return;
     }
     if(mode==="invert"||mode==="rasterize"){
       var ndR=await PDFLib.PDFDocument.create();
@@ -579,25 +618,32 @@ async function runPdfTool(mode,files){
       fileMsg("Done — "+(mode==="invert"?"inverted.pdf":"rasterized.pdf")+" is ready — tap the Download button below to save it.",true); return;
     }
     if(mode==="bmp"){
-      if(typeof JSZip==="undefined"&&pdf.numPages>1)throw new Error("The ZIP library didn't load — check your connection and reload (it is only needed to bundle several pages).");
-      var zipB=pdf.numPages>1?new JSZip():null;
-      for(var bp=1;bp<=pdf.numPages;bp++){
+      var bmpRange=(($("fpRange")&&$("fpRange").value)||"").trim(),bmpPages=null;
+      if(bmpRange){var parsedB=spParsePages(bmpRange,pdf.numPages);if(parsedB.error)throw new Error(parsedB.error);bmpPages=parsedB.pages;}
+      var bmpList=bmpPages||Array.from({length:pdf.numPages},function(_,i){return i+1;});
+      var bmpScale=(($("fpQuality")&&$("fpQuality").value)==="print")?2:1;
+      if(typeof JSZip==="undefined"&&bmpList.length>1)throw new Error("The ZIP library didn't load — check your connection and reload (it is only needed to bundle several pages).");
+      var zipB=bmpList.length>1?new JSZip():null,bmpBytesTotal=0;
+      for(var bpi=0;bpi<bmpList.length;bpi++){var bp=bmpList[bpi];
         var bpage2=await pdf.getPage(bp);
-        var bvp2=bpage2.getViewport({scale:2});
+        var bvp2=bpage2.getViewport({scale:bmpScale});
         var bcv2=document.createElement("canvas"); bcv2.width=Math.floor(bvp2.width); bcv2.height=Math.floor(bvp2.height);
         var bctx2=bcv2.getContext("2d"); bctx2.fillStyle="#ffffff"; bctx2.fillRect(0,0,bcv2.width,bcv2.height);
         await bpage2.render({canvasContext:bctx2,viewport:bvp2}).promise;
         var bidata=bctx2.getImageData(0,0,bcv2.width,bcv2.height);
         var bmpArr=SPX.bmpBytes(bidata.data,bcv2.width,bcv2.height);
-        if(zipB)zipB.file("page-"+String(bp).padStart(3,"0")+".bmp",bmpArr);
-        else dlBlob(new Blob([bmpArr],{type:"image/bmp"}),"page-001.bmp");
+        bmpBytesTotal+=bmpArr.length;
+        if(zipB)zipB.file(spBaseName(files[0].name)+"-page-"+bp+".bmp",bmpArr);
+        else dlBlob(new Blob([bmpArr],{type:"image/bmp"}),spBaseName(files[0].name)+"-page-"+bp+".bmp");
       }
-      if(zipB){var zb2=await zipB.generateAsync({type:"blob"});dlBlob(zb2,"pages-bmp.zip");}
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+pdf.numPages+' page(s) rendered at 2× and encoded as 24-bit BMP'+(zipB?" — bundled as pages-bmp.zip.":".")+'</p>';
+      var bmpZipName=spConvName(files[0],"zip","images"),bmpOutSize=bmpBytesTotal;
+      if(zipB){var zb2=await zipB.generateAsync({type:"blob"});bmpOutSize=zb2.size;dlBlob(zb2,bmpZipName);}
+      spResultShow({title:"Converted "+spPageWord(bmpList.length)+" to BMP",
+        lines:[bmpList.length+" BMP image(s) at "+(bmpScale===2?"Print":"Screen")+" quality · "+fmtBytes(bmpOutSize)+(zipB?" in "+bmpZipName:"")+". BMP is uncompressed, so files are large — JPG or PNG from PDF to Image is far smaller."]});
       fileMsg("Done — your BMP file(s) are ready — tap the Download button below to save.",true); return;
     }
     if(mode==="tables"){
-      var csvLines=[];
+      var csvLines=[],tablesEmpty=[];
       for(var tp=1;tp<=pdf.numPages;tp++){
         var tpage=await pdf.getPage(tp);
         var ttc=await tpage.getTextContent();
@@ -609,20 +655,30 @@ async function runPdfTool(mode,files){
           rowMap[yKey].push({x:it.transform[4],str:it.str});
         });
         var yKeys=Object.keys(rowMap).map(Number).sort(function(a,b){return b-a;});
+        if(!yKeys.length)tablesEmpty.push(tp);
         yKeys.forEach(function(yk){
           var cells=rowMap[yk].sort(function(a,b){return a.x-b.x;}).map(function(c){return c.str;});
           csvLines.push(cells.map(csvEscape).join(","));
         });
       }
-      if(!csvLines.length)throw new Error("No text rows found — this PDF has no extractable text layer (it may be scanned images; try OCR first).");
+      if(!csvLines.length){spScannedShow(files[0],pdf.numPages);return;}
       var csvText=csvLines.join("\n");
-      dlBlob(new Blob([csvText],{type:"text/csv"}),"tables.csv");
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+csvLines.length+' row(s) extracted from '+pdf.numPages+' page(s), grouped by vertical position. Preview:</p><textarea class="out" readonly style="min-height:180px">'+esc(csvLines.slice(0,30).join("\n"))+'</textarea><p class="mono" style="font-size:.85rem">Check the CSV before trusting it — borderless tables and merged cells can scramble, as the tool states.</p>';
-      fileMsg("Done — tables.csv is ready — tap the Download button below to save it.",true); return;
+      var csvName=spConvName(files[0],"csv","tables");
+      var csvBlob=new Blob([csvText],{type:"text/csv"});
+      dlBlob(csvBlob,csvName);
+      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Preview (first '+Math.min(30,csvLines.length)+' of '+csvLines.length+' rows):</p><textarea class="out" readonly style="min-height:180px">'+esc(csvLines.slice(0,30).join("\n"))+'</textarea>';
+      var tablesWarn=spEmptyPagesNote(tablesEmpty,pdf.numPages);
+      var tablesLines=[csvLines.length+" row(s) from "+spPageWord(pdf.numPages)+" · "+fmtBytes(csvBlob.size)+". Every text row is included, not only tables — headings and prose appear too. Check the CSV before trusting it: borderless tables and merged cells can scramble."];
+      if(tablesWarn)tablesLines.push(tablesWarn);
+      spResultShow({warn:!!tablesWarn,title:"Extracted rows into "+csvName,lines:tablesLines});
+      fileMsg("Done — "+csvName+" is ready — tap the Download button below to save it.",true); return;
     }
     if(mode==="todocx"){
-      var paras=[];
-      for(var dp=1;dp<=pdf.numPages;dp++){
+      var docxRange=(($("fpRange")&&$("fpRange").value)||"").trim(),docxPages=null;
+      if(docxRange){var parsedD=spParsePages(docxRange,pdf.numPages);if(parsedD.error)throw new Error(parsedD.error);docxPages=parsedD.pages;}
+      var docxList=docxPages||Array.from({length:pdf.numPages},function(_,i){return i+1;});
+      var paras=[],docxEmpty=[],docxChars=0;
+      for(var dpi=0;dpi<docxList.length;dpi++){var dp=docxList[dpi];
         var dpage=await pdf.getPage(dp);
         var dtc=await dpage.getTextContent();
         var dRows={};
@@ -637,31 +693,48 @@ async function runPdfTool(mode,files){
           var lineT=dRows[k2].sort(function(a,b){return a.x-b.x;}).map(function(c){return c.str;}).join(" ").replace(/\s+/g," ").trim();
           if(lineT)paras.push(lineT);
         });
+        var pageCharsD=paras.slice(paras._mark||0).join(" ").replace(/\s/g,"").length;
+        docxChars+=pageCharsD;if(pageCharsD<10)docxEmpty.push(dp);
         paras.push(null); // page break marker
+        paras._mark=paras.length;
       }
+      if(docxChars<10){spScannedShow(files[0],pdf.numPages);return;}
       var docxBlob=await buildDocxBlob(paras);
-      dlBlob(docxBlob,"converted.docx");
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Built converted.docx: '+paras.filter(Boolean).length+' paragraph(s) from '+pdf.numPages+' page(s), page breaks preserved. As stated on the tool, layout, tables and columns do not survive — PDF stores positioned glyphs, not paragraphs.</p>';
-      fileMsg("Done — converted.docx is ready — tap the Download button below to save it.",true); return;
+      var docxName=spConvName(files[0],"docx");
+      dlBlob(docxBlob,docxName);
+      var docxWarn=spEmptyPagesNote(docxEmpty,docxList.length);
+      var docxLines=[paras.filter(Boolean).length+" paragraph(s) from "+spPageWord(docxList.length)+(docxPages?" (pages "+spCompactPages(docxList)+" of "+pdf.numPages+")":"")+", page breaks kept · "+fmtBytes(docxBlob.size)+". Layout, tables and columns do not survive — PDF stores positioned glyphs, not paragraphs."];
+      if(docxWarn)docxLines.push(docxWarn);
+      spResultShow({warn:!!docxWarn,title:"Converted to "+docxName,lines:docxLines,
+        next:[["pdf-word","Need plain reading-order text instead?",files[0],files[0].name],["docx-pdf","Turn this Word file back into a PDF",docxBlob,docxName]]});
+      fileMsg("Done — "+docxName+" is ready — tap the Download button below to save it.",true); return;
     }
     var imgFmt=mode==="png"?"image/png":mode==="webp"?"image/webp":"image/jpeg";
     var imgExt=mode==="png"?"png":mode==="webp"?"webp":"jpg";
-    var zipImg=pdf.numPages>1&&typeof JSZip!=="undefined"?new JSZip():null;
-    if(pdf.numPages>1&&typeof JSZip==="undefined")throw new Error("The ZIP library didn't load — needed to bundle multiple pages.");
-    var res=$("fileResult");res.innerHTML="<p class='mono' style='font-size:.9rem'>"+pdf.numPages+" page(s) — rendering:</p>";
-    var previewCap=Math.min(5,pdf.numPages);
-    for(var q=1;q<=pdf.numPages;q++){
-      var pg2=await pdf.getPage(q);var vp=pg2.getViewport({scale:2});var cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+    var imgRange=(($("fpRange")&&$("fpRange").value)||"").trim(),imgPages=null;
+    if(imgRange){var parsedI=spParsePages(imgRange,pdf.numPages);if(parsedI.error)throw new Error(parsedI.error);imgPages=parsedI.pages;}
+    var imgList=imgPages||Array.from({length:pdf.numPages},function(_,i){return i+1;});
+    var imgQual=(($("fpQuality")&&$("fpQuality").value)==="print")?"print":"screen";
+    var imgScale=imgQual==="print"?2.5:1.5,imgQ=imgQual==="print"?0.92:0.85;
+    var imgPack=(($("fpPack")&&$("fpPack").value)||"zip");
+    var useZip=imgList.length>1&&imgPack!=="separate";
+    if(useZip&&typeof JSZip==="undefined")throw new Error("The ZIP library didn't load — needed to bundle multiple pages. Choose 'Separate image files' or reload.");
+    var zipImg=useZip?new JSZip():null;
+    var res=$("fileResult");res.innerHTML="<p class='mono' style='font-size:.9rem'>Rendering "+imgList.length+" page(s) as "+imgExt.toUpperCase()+" ("+(imgQual==="print"?"Print":"Screen")+" quality):</p>";
+    var previewCap=Math.min(5,imgList.length),imgTotalBytes=0;
+    for(var qi=0;qi<imgList.length;qi++){var q=imgList[qi];
+      var pg2=await pdf.getPage(q);var vp=pg2.getViewport({scale:imgScale});var cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
       var ctxImg=cv.getContext("2d");ctxImg.fillStyle="#ffffff";ctxImg.fillRect(0,0,cv.width,cv.height);
       await pg2.render({canvasContext:ctxImg,viewport:vp}).promise;
-      var pageBlob=await new Promise(function(resB){cv.toBlob(resB,imgFmt,0.92);});
+      var pageBlob=await new Promise(function(resB){cv.toBlob(resB,imgFmt,imgQ);});
       if(!pageBlob)throw new Error("Failed to encode page "+q+" as image.");
-      var pageName="page-"+String(q).padStart(3,"0")+"."+imgExt;
+      imgTotalBytes+=pageBlob.size;
+      var pageName=spBaseName(files[0].name)+"-page-"+q+"."+imgExt;
       if(zipImg)zipImg.file(pageName,await pageBlob.arrayBuffer());
       else dlBlob(pageBlob,pageName);
-      if(q<=previewCap){
+      if(qi<previewCap){
         var wrap=document.createElement("div");
-        wrap.innerHTML='<p class="mono" style="font-size:.85rem">Page '+q+'</p>';
+        wrap.innerHTML='<p class="mono" style="font-size:.85rem">Page '+q+' · '+esc(pageName)+' · '+fmtBytes(pageBlob.size)+'</p>';
         cv.style.maxWidth="100%";cv.style.border="1px solid var(--line)";cv.style.borderRadius="10px";
         wrap.appendChild(cv);
         var link=document.createElement("a");link.className="act2";link.textContent="Download page "+q+" as "+imgExt.toUpperCase();link.style.display="inline-block";link.style.margin="8px 0 16px";link.style.textDecoration="none";
@@ -669,7 +742,11 @@ async function runPdfTool(mode,files){
         wrap.appendChild(link); res.appendChild(wrap);
       }
     }
-    if(zipImg){var zbImg=await zipImg.generateAsync({type:"blob"});dlBlob(zbImg,"pages-"+imgExt+".zip");}
+    var imgZipName=spConvName(files[0],"zip","images"),imgOutSize=imgTotalBytes;
+    if(zipImg){var zbImg=await zipImg.generateAsync({type:"blob"});imgOutSize=zbImg.size;dlBlob(zbImg,imgZipName);}
+    if(imgList.length>previewCap){var moreP=document.createElement("p");moreP.className="mono";moreP.style.fontSize=".85rem";moreP.textContent="Preview shows the first "+previewCap+" pages — all "+imgList.length+" pages were converted"+(zipImg?" and are in "+imgZipName:".");res.appendChild(moreP);}
+    spResultShow({title:"Converted "+spPageWord(imgList.length)+" to "+imgExt.toUpperCase(),
+      lines:[imgList.length+" image(s)"+(imgPages?" (pages "+spCompactPages(imgList)+" of "+pdf.numPages+")":"")+" at "+(imgQual==="print"?"Print":"Screen")+" quality · "+fmtBytes(imgOutSize)+(zipImg?" in "+imgZipName:imgList.length>1?" as separate downloads on the Download bar":"")+"."]});
     fileMsg("Done — your image file(s) are ready — tap the Download button below to save.",true); return;
     }finally{if(!keepPdfAlive){try{pdf.destroy();}catch(e){}}}
   }
@@ -744,20 +821,36 @@ async function runPdfTool(mode,files){
         return {bytes:await blob.arrayBuffer(),w:cv.width,h:cv.height};
       }finally{URL.revokeObjectURL(url);}
     }
+    var anyPageMode=(($("pdfPageSize")&&$("pdfPageSize").value)||"fit");
+    var anyOrient=(($("pdfOrient")&&$("pdfOrient").value)||"portrait");
+    var anyMarginPt=Math.max(0,parseFloat(($("pdfMargin")&&$("pdfMargin").value)||"0")||0)*72/25.4;
     for(var ai=0;ai<files.length;ai++){
       try{
         var conv=await imageToJpegBytes(files[ai]);
         var embA2=await docA2.embedJpg(conv.bytes);
-        var scA2=Math.min(1,595/conv.w,842/conv.h);
-        var pgA2=docA2.addPage([Math.max(50,conv.w*scA2),Math.max(50,conv.h*scA2)]);
-        pgA2.drawImage(embA2,{x:0,y:0,width:conv.w*scA2,height:conv.h*scA2});
+        if(anyPageMode==="fit"){
+          var scA2=Math.min(1,595/conv.w,842/conv.h);
+          var pgA2=docA2.addPage([Math.max(50,conv.w*scA2),Math.max(50,conv.h*scA2)]);
+          pgA2.drawImage(embA2,{x:0,y:0,width:conv.w*scA2,height:conv.h*scA2});
+        }else{
+          var baseA=anyPageMode==="letter"?[612,792]:[595.28,841.89];
+          if(anyOrient==="landscape")baseA=[baseA[1],baseA[0]];
+          var awA=baseA[0]-2*anyMarginPt,ahA=baseA[1]-2*anyMarginPt;
+          if(awA<24||ahA<24)throw new Error("margin");
+          var scPA=Math.min(awA/conv.w,ahA/conv.h);
+          var pgPA=docA2.addPage(baseA);
+          pgPA.drawImage(embA2,{x:(baseA[0]-conv.w*scPA)/2,y:(baseA[1]-conv.h*scPA)/2,width:conv.w*scPA,height:conv.h*scPA});
+        }
         addedA++;
-      }catch(eA){failedA.push(files[ai].name);}
+      }catch(eA){if(eA&&eA.message==="margin")throw new Error("That margin is larger than the page.");failedA.push(files[ai].name);}
     }
     if(!addedA)throw new Error("None of those images could be decoded by this browser. TIFF and HEIC only work where the browser itself supports them (HEIC: Safari; TIFF: almost nowhere) — convert those to PNG or JPG first.");
-    await saveDoc(docA2,"images.pdf");
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+addedA+' image(s) placed into images.pdf, one per page.'+(failedA.length?"<br><br>Could not be decoded by this browser and were skipped: "+failedA.map(esc).join(", ")+".":"")+'</p>';
-    fileMsg("Done — images.pdf is ready — tap the Download button below to save it.",true); return;
+    var anyName=spBaseName(files[0].name)+(files.length>1?"-images":"")+".pdf";
+    var anyBlob=await saveDoc(docA2,anyName);
+    var anyLines=[addedA+" image(s) · "+spPageWord(addedA)+" · "+fmtBytes(anyBlob.size)+". "+(anyPageMode==="fit"?"Each page fits its image.":"Pages are "+(anyPageMode==="letter"?"US Letter":"A4")+" "+anyOrient+", image centred with a "+Math.round(anyMarginPt*25.4/72)+" mm margin, never stretched.")];
+    if(failedA.length)anyLines.push("Could not be decoded by this browser and were skipped: "+failedA.map(esc).join(", ")+".");
+    spResultShow({warn:!!failedA.length,title:"Created "+anyName,lines:anyLines,carryBlob:anyBlob,carryName:anyName});
+    fileMsg("Done — "+anyName+" is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="cbzpdf"){
     if(typeof JSZip==="undefined")throw new Error("The ZIP library didn't load — check your connection and reload.");
@@ -922,9 +1015,12 @@ async function runPdfTool(mode,files){
     }
     if(linesEP.length<3)throw new Error("The EPUB opened but no chapter text could be extracted — it may be a fixed-layout (image) book or DRM-protected.");
     var bytesEP=await SPX.textToPdfBytes(linesEP,bookTitle);
-    stagePdf(bytesEP,"book.pdf");
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Converted '+spinePaths.length+' chapter file(s) of '+esc(files[0].name)+' into book.pdf — text in the book\'s reading order, as the tool states: fonts, layout and images do not carry over.</p>';
-    fileMsg("Done — book.pdf is ready — tap the Download button below to save it.",true); return;
+    var epubName=spConvName(files[0],"pdf");
+    var epubBlob=stagePdf(bytesEP,epubName);
+    spResultShow({title:"Converted EPUB to "+epubName,
+      lines:[spinePaths.length+" chapter file(s) from "+esc(files[0].name)+" · "+fmtBytes(epubBlob.size)+". Text in the book's reading order — fonts, layout and images do not carry over. This tool turns an EPUB into a PDF; it does not make EPUBs."],
+      carryBlob:epubBlob,carryName:epubName});
+    fileMsg("Done — "+epubName+" is ready — tap the Download button below to save it.",true); return;
   }
   var doc=await loadFirst();
   if(mode==="pagesizes"||mode==="sizeanalyze"||mode==="colorspace"){
