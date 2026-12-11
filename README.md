@@ -1,6 +1,6 @@
 # Stackpile — LoveTools
 
-Every tool in your data stack, one pile. A client-side tools hub: 915 tools
+Every tool in your data stack, one pile. A client-side tools hub: 926 tools
 (PDF, images, media, data engineering, SQL, developer, text, security,
 business, files, utilities and more) that all run in the browser. Nothing
 leaves the device.
@@ -98,7 +98,7 @@ The mobile dock is Home, Categories, Search (raised), Recent, Favorites. Blog is
 
 ## Tools are one file each
 
-825 of the 915 tools live in `assets/tools/<category>/<id>.js` (list in `assets/tools/manifest.json`). The page keeps a small stub for each (id, category, name, description), so search, lists, counts and Home render immediately. The first time anything reads another field of a tool (`run`, `extras`, `sample` ...) `assets/js/tool-lazy.js` fetches that tool's file and fills the stub in place. Tool order and object identity do not change, and no caller needed editing.
+872 of the 926 tools live in `assets/tools/<category>/<id>.js` (list in `assets/tools/manifest.json`). The page keeps a small stub for each (id, category, name, description), so search, lists, counts and Home render immediately. The first time anything reads another field of a tool (`run`, `extras`, `sample` ...) `assets/js/tool-lazy.js` fetches that tool's file and fills the stub in place. Tool order and object identity do not change, and no caller needed editing.
 
 - Edit a tool: open its file under `assets/tools/`. Do not edit the stub left in `index.html` or `assets/js/app-*.js`; only its id, category, name and description are read from there.
 - Change a tool's name or description: change both the stub in the source script and the object in its tool file.

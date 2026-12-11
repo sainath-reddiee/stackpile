@@ -368,6 +368,20 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 - [Modifier Guide](https://stackpile.dev/tool/med-modifier-guide) — Type a modifier (25, 59, XE, LT, A1…): CPT modifiers are explained in this hub's own words — what the modifier asserts and where audits bite (AMA descriptors are never reproduced) — and HCPCS Level I…
 - [Place of Service (POS) Lookup](https://stackpile.dev/tool/med-pos-lookup) — The CMS two-digit Place of Service codes — type a code (22) or words (telehealth, emergency, office) and get the official POS name and what it means for the claim. POS drives pricing and edits (CARC…
 
+## Health
+
+- [20-20-20 Eye Break Timer](https://stackpile.dev/tool/eye-break-timer) — Every 20 minutes, look at something 20 feet away for 20 seconds. A live timer that counts work and break cycles in this tab.
+- [Blood Pressure Checker](https://stackpile.dev/tool/bp-checker) — Check a blood pressure reading against the AHA categories, with mean arterial pressure and pulse pressure. Reference ranges only, never a diagnosis.
+- [Body Fat Calculator](https://stackpile.dev/tool/body-fat) — Body fat percentage by the US Navy tape method, from waist, neck, hip and height. Reference ranges only, not medical advice.
+- [Breathing Exercise](https://stackpile.dev/tool/breathing-exercise) — Guided box, 4-7-8 and coherent breathing, timed in this tab. A calm-down aid, not medical advice.
+- [Calories Burned Calculator](https://stackpile.dev/tool/calories-burned) — Calories burned from activity, body weight and duration, using standard MET values, with the maths shown.
+- [Heart Rate Zone Calculator](https://stackpile.dev/tool/heart-rate-zones) — Five training zones from your age and the standard max heart rate formula, with the maths shown. Reference ranges only, not medical advice.
+- [Ideal Weight Calculator](https://stackpile.dev/tool/ideal-weight) — Ideal weight by the Devine formula plus the healthy BMI weight range for your height. Reference ranges only, not medical advice.
+- [Period & Ovulation Calculator](https://stackpile.dev/tool/period-tracker) — Next period, ovulation and fertile window from your last period and cycle length. Estimates only, stored on this device, never uploaded.
+- [Protein Intake Calculator](https://stackpile.dev/tool/protein-intake) — Daily protein target from body weight and activity, with the working shown. Reference ranges only, not medical advice.
+- [Steps to km Calculator](https://stackpile.dev/tool/steps-km) — Turn a step count into kilometres from your height, with the stride maths shown.
+- [Water Intake Calculator](https://stackpile.dev/tool/water-intake) — Daily water target from body weight, exercise and heat, with the maths shown. A general guide, not medical advice.
+
 ## PDF
 
 - [Add a Stamp to a PDF](https://stackpile.dev/tool/pdf-stamp) — Stamp a word or short phrase — APPROVED, PAID, DRAFT, RECEIVED — diagonally across every page in a bordered stamp, the way a rubber stamp lands on paper. For workflow states on internal documents; it…
@@ -780,6 +794,36 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 - [Tip Calculator & Bill Splitter](https://stackpile.dev/tool/tip-calc) — Tip, total and per-person split in one pass — with the tip computed on the pre-tax amount when you give one, which is the polite way.
 - [VAT / GST Add & Remove Calculator](https://stackpile.dev/tool/vat-calc) — Add tax to a net amount or strip it back out of a gross figure — the inclusive/exclusive pair every invoice eventually needs. Works for GST, VAT and sales tax alike.
 
+## Money
+
+- [50/30/20 Budget Planner](https://stackpile.dev/tool/budget-503020) — Split your monthly take-home pay the 50/30/20 way: 50% needs, 30% wants, 20% savings and debt repayment — with monthly and daily figures.
+- [Cash Denomination Counter](https://stackpile.dev/tool/cash-counter) — Count the cash in hand: how many notes and coins of each denomination, what each stack is worth, and the total — the till-count and wallet-count check.
+- [Credit Card Payoff Calculator](https://stackpile.dev/tool/cc-payoff) — How long a card balance takes to clear at a fixed monthly payment — and how much interest the wait costs. The minimum payment is the slowest way out.
+- [EPF Calculator](https://stackpile.dev/tool/epf-calc) — EPF corpus projection: monthly contributions on basic plus DA, compounding monthly at the EPFO rate.
+- [EV Charging Cost Calculator](https://stackpile.dev/tool/ev-charging) — What a charge actually costs: units drawn from the wall (with charging loss), the bill at your tariff, and the cost per 100 km — home and public charging side by side.
+- [Expense Tracker](https://stackpile.dev/tool/expense-tracker) — Log everyday spending and watch the total build up: by category, by month, all stored in this browser only — no account, nothing uploaded.
+- [Gold Jewellery Price Calculator](https://stackpile.dev/tool/gold-price) — What a gold jewellery piece actually costs: gold value at your rate, making charges, and 3% GST — with the rate stamped and editable, because it moves every day.
+- [Gratuity Calculator](https://stackpile.dev/tool/gratuity-calc) — Gratuity under the Payment of Gratuity Act formula, with the Rs 20 lakh tax-free cap for private-sector staff.
+- [Group Expense Splitter](https://stackpile.dev/tool/expense-splitter) — Split a bill evenly, tip included: each person's exact share, rounded up to whole rupees, and what the rounding adds — so nobody argues over the last rupee.
+- [Home Loan Eligibility Calculator](https://stackpile.dev/tool/home-loan-eligibility) — How much home loan you can get from your income: the FOIR rule, your existing EMIs, the rate and tenure you enter — and the loan that EMI supports.
+- [HRA Exemption Calculator](https://stackpile.dev/tool/hra-calc) — HRA exemption under section 10(13A): the least of HRA received, rent minus 10% of salary, and 50% or 40% of salary.
+- [Income Tax Calculator - Old vs New Regime](https://stackpile.dev/tool/income-tax) — Compare income tax under the old and new regimes for FY 2026-27, with rebate, marginal relief and 4% cess.
+- [KVP Calculator](https://stackpile.dev/tool/kvp-calc) — Kisan Vikas Patra: how a lump sum grows and how long it takes to double at the notified rate.
+- [Lakh & Crore Converter](https://stackpile.dev/tool/lakh-crore) — Convert between rupees, lakh, crore, thousand, million and billion — the Indian and international systems side by side, with the maths shown.
+- [Leave Encashment Calculator](https://stackpile.dev/tool/leave-encashment) — Leave encashment at retirement: the exempt amount under section 10(10AA) and the taxable balance.
+- [Loan Comparison](https://stackpile.dev/tool/loan-compare) — Two loan offers side by side on the number that matters: total interest. Same amount, different rate or tenure — see which one really costs less.
+- [Lumpsum Investment Calculator](https://stackpile.dev/tool/lumpsum-calc) — What a one-time investment grows to at a steady yearly return — invested amount, maturity value and the gain, with the assumption stated plainly.
+- [NPS Calculator](https://stackpile.dev/tool/nps-calc) — NPS corpus projection with the lump-sum and annuity split at exit, and the monthly pension it buys.
+- [NSC Calculator](https://stackpile.dev/tool/nsc-calc) — National Savings Certificate maturity: a 5-year lump sum compounding annually at the notified rate.
+- [Post Office MIS Calculator](https://stackpile.dev/tool/mis-calc) — Post Office Monthly Income Scheme: monthly payout and total return on a 5-year lump-sum deposit.
+- [RD Calculator](https://stackpile.dev/tool/rd-calc) — Post Office 5-year Recurring Deposit maturity: monthly deposits compounding quarterly at the notified rate.
+- [Salary Hike Calculator](https://stackpile.dev/tool/salary-hike) — What a percentage hike really means: new monthly pay, the extra per month and per year, and the new annual figure — before tax, so you can judge the offer as stated.
+- [SCSS Calculator](https://stackpile.dev/tool/scss-calc) — Senior Citizen Savings Scheme: quarterly interest payout and total return on a 5-year deposit.
+- [Sukanya Samriddhi Calculator](https://stackpile.dev/tool/ssy-calc) — Sukanya Samriddhi Yojana: maturity value for yearly deposits over 15 years, with interest running to year 21.
+- [SWP Calculator](https://stackpile.dev/tool/swp-calc) — How long a corpus lasts when you withdraw a fixed amount every month (Systematic Withdrawal Plan) — total withdrawn, what is left, and the month it runs out, if it does.
+- [Take-Home Salary Calculator](https://stackpile.dev/tool/take-home-salary) — Monthly take-home pay under the new income-tax regime for FY 2026-27: standard deduction, slabs, rebate, marginal relief, surcharge and cess — all shown line by line.
+- [UPI QR Code Generator](https://stackpile.dev/tool/upi-qr) — A QR code anyone can scan with any UPI app to pay you: your UPI ID, name, and an optional fixed amount and note. The code is built in this tab — nothing is uploaded.
+
 ## Social & Marketing
 
 - [Caption Formatter (Line Breaks & Hashtags)](https://stackpile.dev/tool/caption-formatter) — Tidy a social caption the way the platforms demand: blank lines that survive Instagram and LinkedIn (a line of invisible filler where the apps would collapse yours), hashtags gathered into a clean bl…
@@ -889,6 +933,21 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 - [Working Days Calculator](https://stackpile.dev/tool/working-days) — Business days between two dates, skipping weekends and any holidays you list: start | end | optional comma-separated holiday dates. Reports working days, weekend days, holidays that fell on weekdays,…
 - [World Clock](https://stackpile.dev/tool/world-clock) — The current time in the cities data teams actually span — Hyderabad to San Francisco — computed from your own clock.
 - [Zodiac Sign Finder](https://stackpile.dev/tool/zodiac) — The Western zodiac sign for a birth date, with its date range and element. (The sidereal/Vedic sign can differ by about a sign — this is the tropical system newspapers use.)
+
+## Students
+
+- [Mental Maths Practice](https://stackpile.dev/tool/mental-maths) — A fresh set of mental-maths questions each run: add, subtract, multiply, divide or a mix. Work them out in your head, then check the answers at the end.
+- [Multiplication Tables](https://stackpile.dev/tool/multiplication-tables) — Print the times table for any number, 1 to 20, up to any limit you set. Say each line aloud, then cover the answers and test yourself.
+- [Roman Numeral Converter](https://stackpile.dev/tool/roman-numerals) — Convert between ordinary numbers (1 to 3999) and Roman numerals, with the place-value breakdown shown so you can see how the numeral is built.
+- [Speed, Distance & Time Calculator](https://stackpile.dev/tool/speed-distance-time) — Find the missing one of speed, distance and time, with the formula and the substitution shown step by step.
+
+## Productivity
+
+- [Cooking Measurement Converter](https://stackpile.dev/tool/cooking-converter) — Convert cups, tablespoons, millilitres, grams and ounces for the kitchen, with the maths shown. Weight to volume uses the ingredient you pick.
+- [Interval Timer — HIIT & Tabata](https://stackpile.dev/tool/interval-timer) — Work and rest intervals on repeat: set the work seconds, rest seconds and rounds, then start. It beeps at every switch and at the end.
+- [Online Alarm Clock](https://stackpile.dev/tool/alarm-clock) — Set an alarm for a time of day. It rings in this tab, so keep the tab open and audible. Shows the current time and how long until the alarm.
+- [Shopping List](https://stackpile.dev/tool/shopping-list) — A plain shopping list that lives only on this device, in this browser. Tick items off as you buy them; nothing is uploaded or synced.
+- [Tally Counter](https://stackpile.dev/tool/tally-counter) — A simple tap counter: +1 and -1 buttons and a reset. For counting people, laps, reps or anything you tally by hand.
 
 ## Office
 

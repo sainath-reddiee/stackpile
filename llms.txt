@@ -1,6 +1,6 @@
 # Stackpile
 
-> Stackpile is a static hub of 800+ browser-local tools for PDF, images, data engineering, SQL, developer work, and finance. There is no account and no upload. It is a Cloudflare Pages site: every tool runs in the browser. Public paths are `/tool/<id>`, `/blog/<slug>`, `/categories`, and `/<category-slug>`. An old `#/...` URL is rewritten once to that path.
+> Stackpile is a static hub of 900+ browser-local tools for PDF, images, data engineering, SQL, developer work, and finance. There is no account and no upload. It is a Cloudflare Pages site: every tool runs in the browser. Public paths are `/tool/<id>`, `/blog/<slug>`, `/categories`, and `/<category-slug>`. An old `#/...` URL is rewritten once to that path.
 
 Open `index.html`. Tools run client-side in the tab. There is no public API.
 
