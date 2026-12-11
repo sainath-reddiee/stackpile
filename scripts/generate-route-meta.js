@@ -74,7 +74,8 @@ const DEFERRED_TOOLS = new Set([
   "dns-deferred", "responsive-deferred", "youtube-deferred",
   "pdf-exotic-deferred", "pdf-deskew-deferred",
 ]);
-const NOINDEX_PATHS = new Set(["/search", "/recent", "/favorites", "/settings"]);
+/* /page/audit: owner-only page, kept out of search and the sitemap. */
+const NOINDEX_PATHS = new Set(["/search", "/recent", "/favorites", "/settings", "/page/audit"]);
 function catSlug(c) {
   return String(c).toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
@@ -403,8 +404,10 @@ const PAGE_DESC_FALLBACK = {
   feature: "Request a new Stackpile tool or feature — tell the maker what job you need done in your browser.",
 };
 for (const [key, p] of Object.entries(pages)) {
+  const extra = { n: p.title };
+  if (NOINDEX_PATHS.has("/page/" + key)) extra.x = 1;
   put("/page/" + key, p.title + " | Stackpile",
-    p.desc || PAGE_DESC_FALLBACK[key] || ("Stackpile — " + p.title + "."), "page", { n: p.title });
+    p.desc || PAGE_DESC_FALLBACK[key] || ("Stackpile — " + p.title + "."), "page", extra);
 }
 
 const out = { routes, _faq: faq };
