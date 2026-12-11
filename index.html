@@ -1484,8 +1484,9 @@
            the 1-column grid here, after all of them, guarantees .foot-ai is
            never squeezed into a narrow column on a phone. */
         .site-foot{display:grid;grid-template-columns:1fr;gap:18px 0;align-items:start}
-        .foot-ai-btns{display:flex;flex-wrap:wrap;gap:8px}
-        .foot-ai-btn{flex:0 0 auto}
+        .foot-ai-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+        .foot-ai-btn{justify-content:center}
+        .foot-ai-btn:last-child{grid-column:1/-1}
         .foot-policies{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:6px}
         .foot-ai-sec--flow .foot-ai-links{font-size:.88rem}
         .foot-ai-label{white-space:nowrap}
