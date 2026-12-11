@@ -385,6 +385,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/ai-settings</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/ai-shield</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -1202,6 +1208,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/csv-multiline</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/csv-pdf</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -4141,6 +4153,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/pdf-tiff</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/pdf-to-bmp</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -4148,6 +4166,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/pdf-to-docx</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/pdf-to-epub</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -6637,6 +6661,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/ai-settings</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/ai-shield</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -7454,6 +7484,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/csv-multiline</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/csv-pdf</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -10393,6 +10429,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/pdf-tiff</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/pdf-to-bmp</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -10400,6 +10442,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/pdf-to-docx</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pdf-to-epub</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>

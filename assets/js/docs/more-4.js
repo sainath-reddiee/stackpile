@@ -365,10 +365,10 @@ TOOL_DOCS["pdf-chunks"]={
  related:["pdf-split","pdf-split-size","pdf-to-zip","pdf-split-half"]};
 
 TOOL_DOCS["pdf-extractimg"]={
- lead:"Pull the embedded raster images out of a PDF as PNGs, such as charts, scans and photos, using PDF.js, fully local.",
- steps:["Choose a PDF.","Run the tool.","Download the extracted images."],
- tips:["Use PDF to Image if you want the pages themselves as pictures.","Check PDF Size Analyzer to see how much space images take."],
- traps:["Vector art and some compressed formats cannot be returned as pixels. The tool tells you when it finds none.","It stops after 24 images."],
+ lead:"Pull the embedded raster images out of a PDF, such as charts, scans and photos, with page and pixel size for each, duplicate removal, a tiny-image filter and original JPEG bytes where possible.",
+ steps:["Choose a PDF.","Optionally set a page list, a minimum size and the save format.","Run the tool and download images one by one or as the ZIP."],
+ tips:["Use PDF to Image if you want the pages themselves as pictures.","Keep Remove duplicates on when a logo repeats on every page.","The minimum-size filter drops icons and spacers in one pass."],
+ traps:["Vector art and some compressed formats cannot be returned as pixels. The tool tells you when it finds none.","Up to 200 images are kept per run; the result says how many more were found so a page range can reach them."],
  cheat:[{t:"Choosing an image tool",c:["Need","Tool"],r:[["Embedded pictures","pdf-extractimg"],["Whole pages as images","pdf-jpg"],["One page region","pdf-screenshot"],["One tall image","pdf-longimage"]]}],
  faq:[["Why did it find nothing?","The page graphics may be vectors or text rather than embedded images."]],
  related:["pdf-jpg","pdf-screenshot","pdf-size-analyzer","pdf-colorspace"]};
@@ -1272,3 +1272,30 @@ TOOL_DOCS["pdf-wordcount"]={
  cheat:[{t:"Reading time at 200 words per minute",c:["Words","Minutes"],r:[["1,000","5"],["2,000","10"],["5,000","25"],["10,000","50"]]}],
  faq:[["Why is the count zero?","The PDF is probably a scan with no text layer."]],
  related:["pdf-text","pdf-json","text-splitter","pdf-info"]};
+
+TOOL_DOCS["pdf-tiff"]={
+ lead:"Convert PDF pages to TIFF images for print, archive and fax workflows, with colour, grey or black-and-white output at 150, 300 or 600 DPI and LZW, Deflate or CCITT Group 4 compression.",
+ steps:["Choose a PDF.","Pick Colour, Grey or Black and white, then a sharpness in DPI.","Pick compression and one multipage TIFF or a ZIP of single pages.","Optionally type a page list like 2,4-6, then convert and download."],
+ tips:["300 DPI is the usual print setting; 150 DPI keeps email attachments small.","CCITT Group 4 makes very small black-and-white files and suits scanned text.","Deflate is lossless and usually smaller than LZW for colour pages."],
+ traps:["600 DPI pages are large and slow; the tool refuses pages that are too big for the tab.","CCITT Group 4 stores black and white only, so colour pages are thresholded when it is chosen.","TIFF pages are pictures, so text in them is not selectable."],
+ cheat:[{t:"Choosing settings",c:["Need","Colour","Compression"],r:[["Print or archive","Colour or Grey","LZW or Deflate"],["Scanned text or fax","Black and white","CCITT Group 4"],["Smallest lossless colour","Colour","Deflate"],["Opens everywhere","Any","LZW"]]}],
+ faq:[["One file or many?","One multipage TIFF keeps the pages together like the PDF. The ZIP option gives one TIFF per page for systems that want single pages."]],
+ related:["pdf-jpg","pdf-to-bmp","pdf-extractimg","jpg-pdf"]};
+
+TOOL_DOCS["csv-pdf"]={
+ lead:"Turn CSV files into clean, styled table PDFs with the delimiter detected for you, a header row that repeats on every page, zebra stripes and a live preview before you convert.",
+ steps:["Choose one CSV, or several at once for a ZIP of PDFs.","Check the preview: rows, columns and the detected delimiter.","Adjust font size, paper, orientation and column fit if needed.","Convert and download the PDF or ZIP."],
+ tips:["Wide tables switch to landscape automatically; override it in Orientation.","Numbers are right-aligned when a column is mostly numeric.","Semicolon, tab and pipe files work too; force the delimiter if detection guesses wrong."],
+ traps:["Characters outside Latin-1 become question marks in the PDF, because the built-in font cannot draw them.","Very wide tables still fit the page, but text wraps a lot; A3 paper or a smaller font helps."],
+ cheat:[{t:"Delimiter detection",c:["File style","Detected as"],r:[["a,b,c","Comma"],["a;b;c","Semicolon"],["Tab separated","Tab"],["a|b|c","Pipe"]]}],
+ faq:[["Can I convert several CSVs at once?","Yes. Choose several files and each becomes its own PDF inside one ZIP. A file that cannot be read is named in the result and the rest still convert."]],
+ related:["pdf-tables","csv-studio","xlsx-pdf","csv-html"]};
+
+TOOL_DOCS["pdf-to-epub"]={
+ lead:"Turn a text PDF into a reflowable EPUB ebook with chapters, a contents page and an optional cover, ready for Kindle, Kobo and phone reading apps.",
+ steps:["Choose a PDF with selectable text.","Keep Chapters on Automatic, or pick one chapter per page or a single chapter.","Check the title and author, and the cover option.","Convert and download the EPUB."],
+ tips:["Automatic chapters use the PDF bookmarks when they exist, else large heading lines.","Send the EPUB to a Kindle with Send to Kindle, or open it in Apple Books or Google Play Books."],
+ traps:["Scanned PDFs have no text to reflow; the tool flags them and points to OCR instead of making an empty book.","Page layout, tables and pictures inside the text do not carry over; the words reflow to the reader screen."],
+ cheat:[{t:"Chapter choices",c:["Choice","Split at"],r:[["Automatic","Bookmarks, else large headings"],["One chapter per page","Every page"],["One single chapter","No split"]]}],
+ faq:[["Is this the same as EPUB to PDF?","No. This tool makes an EPUB from a PDF. The EPUB to PDF tool goes the other way."]],
+ related:["pdf-epub","pdf-text","ocr-search-pdf","pdf-word"]};

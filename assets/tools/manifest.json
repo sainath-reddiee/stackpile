@@ -509,6 +509,21 @@
   "name": "Flip / Mirror PDF Pages",
   "file": "pdf/pdf-flip.js"
  },
+ "pdf-tiff": {
+  "cat": "PDF",
+  "name": "PDF → TIFF Images",
+  "file": "pdf/pdf-tiff.js"
+ },
+ "csv-pdf": {
+  "cat": "PDF",
+  "name": "CSV → PDF (Styled Table)",
+  "file": "pdf/csv-pdf.js"
+ },
+ "pdf-to-epub": {
+  "cat": "PDF",
+  "name": "PDF → EPUB Ebook",
+  "file": "pdf/pdf-to-epub.js"
+ },
  "pdf-watermark": {
   "cat": "PDF",
   "name": "Watermark PDF",
