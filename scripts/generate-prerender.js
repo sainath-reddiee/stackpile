@@ -11,7 +11,7 @@
  *   assets/prerender/chunk-home.json  only / and /categories
  *   assets/prerender/manifest.json    per-chunk sha256/bytes/routes, so a
  *                                     push can skip unchanged chunks
- *   functions/prerender-meta.js       { build, chunks: 96, headCats } —
+ *   functions/prerender-meta.js       { build, builds, chunks: 96, headCats } —
  *                                     the category rail HTML is identical
  *                                     on every route, so it ships once
  *                                     here and the middleware splices it
@@ -30,8 +30,12 @@
  * buildId is the first 12 hex chars of sha256 over the canonical JSON of
  * all route records (paths sorted). Same content -> same buildId ->
  * byte-identical outputs; no timestamps anywhere. The middleware refuses
- * a chunk whose build does not match prerender-meta.js, so a stale or
- * mixed deployment fails open to today's meta-only page.
+ * a chunk whose build is not listed in prerender-meta.js builds[], so a
+ * stale deployment fails open to today's meta-only page. builds[] keeps
+ * the previous build(s) from the meta file being replaced, so the new
+ * meta can be pushed first and the chunk files then pushed in batches
+ * (each batch deploys separately) without not-yet-updated chunks
+ * failing open mid-rollout.
  *
  * How it renders: the whole app is loaded in a Node vm in exact
  * index.html script order (data:/CDN scripts skipped — they serve tool
@@ -619,9 +623,33 @@ const manifest = {
   totals: { routes: records.size, bytes: totalBytes, gzipBytes: totalGzip },
 };
 outputs.set(path.join("assets", "prerender", "manifest.json"), Buffer.from(JSON.stringify(manifest, null, 2) + "\n", "utf8"));
+/* Previous builds, read from the meta file being replaced, stay accepted
+   by the middleware during the batched chunk push (see header). Keep at
+   most 3 previous builds; re-running with unchanged content is stable
+   because the current build is filtered out of the previous list. */
+const previousBuilds = (() => {
+  try {
+    const old = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "functions", "prerender-meta.js"), "utf8")
+        .replace(/^export default /, "").replace(/;\s*$/, "")
+    );
+    const seen = [];
+    for (const b of [old.build, ...(Array.isArray(old.builds) ? old.builds : [])]) {
+      if (typeof b === "string" && b && b !== buildId && !seen.includes(b)) seen.push(b);
+    }
+    return seen.slice(0, 3);
+  } catch (e) {
+    return [];
+  }
+})();
 outputs.set(
   path.join("functions", "prerender-meta.js"),
-  Buffer.from("export default " + JSON.stringify({ build: buildId, chunks: CHUNK_COUNT, headCats }) + ";\n", "utf8")
+  Buffer.from(
+    "export default " +
+      JSON.stringify({ build: buildId, builds: [buildId, ...previousBuilds], chunks: CHUNK_COUNT, headCats }) +
+      ";\n",
+    "utf8"
+  )
 );
 
 /* ------------------------------------------------------------------ */

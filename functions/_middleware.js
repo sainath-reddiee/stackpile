@@ -404,12 +404,17 @@ function rewritePage(html, path, m) {
 //   entry: {"b":"<body classes>","s":{slotId:innerHTML},
 //           "a":{slotId:{attr:value}}}        ("a" optional)
 //   functions/prerender-meta.js (generated, imported above):
-//     {"build":"<buildId>","chunks":96,"headCats":"<category rail HTML>"}
+//     {"build":"<buildId>","builds":["<buildId>",...previous builds],
+//      "chunks":96,"headCats":"<category rail HTML>"}
 //   headCats is spliced into #headCats on every injected route.
-// Fixed chunk filenames (no content hash): a chunk whose build id does
-// not match prerender-meta.js is ignored, so a stale cached chunk or a
+// Fixed chunk filenames (no content hash): a chunk whose build id is not
+// in prerender-meta.js builds[] is ignored, so a stale cached chunk or a
 // mixed deploy fails open to the meta-only page instead of serving a
-// wrong body. Caps: chunk <=640KB, route slot HTML <=512KB, <=30 slots.
+// wrong body. builds[] also carries the previous build(s) so chunk data
+// can be pushed in batches (each batch is its own deploy) without the
+// not-yet-updated chunks failing open mid-rollout: push meta first, then
+// chunks in any order. Caps: chunk <=640KB, route slot HTML <=512KB,
+// <=30 slots.
 //
 // KILL SWITCH: empty BOTH allowlists below and redeploy — injection
 // stops entirely (no chunk fetches) and output is byte-identical to the
@@ -445,11 +450,21 @@ const ATTR_VALUE_RE = /^\/[a-z0-9/-]*$/;
 // MISSING prerender-meta.js fails the deploy build (previous deployment
 // stays live) rather than failing per-request; a present-but-malformed
 // one disables prerendering here and the meta rewrite carries on.
+const PRERENDER_BUILDS = new Set(
+  PRERENDER_META && Array.isArray(PRERENDER_META.builds)
+    ? PRERENDER_META.builds.filter((b) => typeof b === "string" && b.length > 0)
+    : []
+);
+if (PRERENDER_META && typeof PRERENDER_META.build === "string") {
+  PRERENDER_BUILDS.add(PRERENDER_META.build);
+}
 const PRERENDER_OK =
   !!PRERENDER_META &&
   typeof PRERENDER_META === "object" &&
   typeof PRERENDER_META.build === "string" &&
   PRERENDER_META.build.length > 0 &&
+  PRERENDER_BUILDS.size >= 1 &&
+  PRERENDER_BUILDS.size <= 4 &&
   Number.isInteger(PRERENDER_META.chunks) &&
   PRERENDER_META.chunks >= 1 &&
   PRERENDER_META.chunks <= 1024 &&
@@ -506,7 +521,7 @@ async function loadChunk(env, origin, file) {
           if (
             parsed &&
             parsed.v === 1 &&
-            parsed.build === PRERENDER_META.build &&
+            PRERENDER_BUILDS.has(parsed.build) &&
             parsed.routes &&
             typeof parsed.routes === "object"
           ) {
