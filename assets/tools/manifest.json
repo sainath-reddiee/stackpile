@@ -4458,5 +4458,20 @@
   "cat": "AI Tools",
   "name": "Code & SQL Help — Your API Key",
   "file": "ai-tools/ai-code-key.js"
+ },
+ "handwriting-pdf": {
+  "cat": "PDF",
+  "name": "Handwriting to PDF",
+  "file": "pdf/handwriting-pdf.js"
+ },
+ "thumbnail-outline": {
+  "cat": "Images",
+  "name": "Thumbnail Outline Maker",
+  "file": "images/thumbnail-outline.js"
+ },
+ "auto-redact-pii": {
+  "cat": "PDF",
+  "name": "Auto-Redact Personal Data (PII)",
+  "file": "pdf/auto-redact-pii.js"
  }
 }
