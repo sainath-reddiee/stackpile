@@ -111,7 +111,7 @@ function tDesc(t){var e=toolI18nEntry(t);if(e)return e[1];return t.desc.split("�
 function tCat(c){if(CUR_LANG==="en")return c;var d=CAT_I18N[CUR_LANG];return (d&&d[c])?d[c][0]:c;}
 function tCatPurpose(c){if(CUR_LANG!=="en"){var d=CAT_I18N[CUR_LANG];if(d&&d[c])return d[c][1];}return CATPURPOSE[c]||("Every "+c+" tool in the pile.");}
 function imgRunLabel(mode){
-  var map={base64:"imgBase64",convert:"imgConvert",resize:"imgResize",grayscale:"imgGrayscale",rotate90:"imgRotate",flip:"imgFlip",palette:"imgPalette",webp:"imgWebp",cropsquare:"imgCropSq",invert:"imgInvert",meme:"imgMeme",photoeditor:"imgApply",shotstudio:"imgFrameShot",socialmaker:"imgSocial",devicemock:"imgFrameDevice",redactstudio:"imgRedact",pixelate:"imgPixelate",sharpen:"imgSharpen",roundcorners:"imgRound",bmp:"imgBmp",asciiart:"imgAscii",splitimg:"imgSplit"};
+  var map={base64:"imgBase64",convert:"imgConvert",resize:"imgResize",grayscale:"imgGrayscale",rotate90:"imgRotate",flip:"imgFlip",palette:"imgPalette",webp:"imgWebp",cropsquare:"imgCropSq",invert:"imgInvert",meme:"imgMeme",photoeditor:"imgApply",shotstudio:"imgFrameShot",socialmaker:"imgSocial",devicemock:"imgFrameDevice",redactstudio:"imgRedact",pixelate:"imgPixelate",sharpen:"imgSharpen",roundcorners:"imgRound",bmp:"imgBmp",asciiart:"imgAscii",splitimg:"imgSplit",watermark:"imgWatermark",faviconset:"imgFavicon",blur:"imgBlur",crop42:"imgCrop",stripmeta:"imgStripMeta",fxstudio:"imgFx",cbsim:"imgCbSim",circlecrop:"imgCircle",borderframe:"imgBorder",captionbar:"imgCaption",bgremove:"imgBgRemove",sigextract:"imgSig",winframe:"imgWinFrame",socialsizes:"imgSocialSizes",browsermock:"imgBrowserMock",phonemock:"imgPhoneMock",beautify:"imgBeautify"};
   return tStr(map[mode]||"imgCompress");
 }
 var MOST_USED=["photo-editor","pdf-editor","screenshot-studio","image-compress","pdf-studio","pdf-merge","pdf-compress","password","invoice-gen","image-convert","social-image-maker","csv-studio","color-full","pdf-unlock","qr-code","receipt-gen","file-info","markdown-editor","gradient","regex"];
@@ -464,8 +464,11 @@ var DZONES={};
 var SP_PENDING_APPEND=null; /* {inputId, base:[File], toolId} set by Browse/drop on a multi-file tool */
 var SP_RUNNING=false;
 var SP_LAST_FILES={file:[],image:[]}; /* last validated queue per shell input */
-var SP_VERBS={"pdf-merge":"Merge PDFs","pdf-compress":"Compress PDF","pdf-split":"Split PDF","pdf-rotate":"Rotate PDF","pdf-delete":"Delete pages","pdf-reorder":"Reorder pages","pdf-watermark":"Add watermark","pdf-pagenum":"Add page numbers","pdf-word":"Convert to Word","pdf-to-docx":"Convert to Word","pdf-jpg":"Convert to images","jpg-pdf":"Create PDF","pdf-anyimg":"Create PDF","pdf-protect":"Protect PDF","pdf-unlock":"Unlock PDF","pdf-sign":"Sign PDF","pdf-extractimg":"Extract images","pdf-crop":"Crop PDF","pdf-resize":"Resize PDF","pdf-repair":"Repair PDF","pdf-text":"Extract text","zip-creator":"Create ZIP","zip-extract":"Extract ZIP","file-hash":"Hash file","file-compare":"Compare files","img-compare":"Compare images","docx-pdf":"Convert to PDF","xlsx-pdf":"Convert to PDF","pptx-pdf":"Convert to PDF","pdf-changepw":"Change password","pdf-restrict":"Restrict permissions","pdf-redact":"Black out text","pdf-secure-redact":"Redact permanently","pdf-sanitize":"Sanitize PDF","pdf-sig-check":"Check signature","pdf-viewer":"Open PDF","pdf-info":"Show PDF info","pdf-inspect":"Inspect PDF","pdf-metadata":"Update metadata","pdf-size-analyzer":"Analyze size","pdf-font-inspector":"Inspect fonts","pdf-compare":"Compare PDFs","pdf-annotator":"Add annotation","pdf-add-image":"Add image to PDF","pdf-stamp":"Stamp PDF","pdf-editor":"Edit PDF","pdf-header-footer":"Add header & footer","pdf-formfill":"Fill form / list fields","pdf-screenshot":"Capture page region","pdf-insert-pages":"Insert pages","pdf-interleave":"Interleave PDFs","pdf-altmerge":"Alternate-merge PDFs","pdf-remove-blank":"Remove blank pages","pdf-toc":"Add contents page","pdf-split-text":"Extract matching pages","pdf-markdown":"Convert to Markdown","pdf-html":"Convert to HTML","pdf-json":"Convert to JSON","pdf-to-xml":"Convert to XML","pdf-to-zip":"Split into ZIP"};
-var SP_MIN_FILES={"file-compare":2,"img-compare":2,"pdf-compare":2,"pdf-interleave":2,"pdf-altmerge":2,"pdf-add-image":2};
+var SP_VERBS={"pdf-merge":"Merge PDFs","pdf-compress":"Compress PDF","pdf-split":"Split PDF","pdf-rotate":"Rotate PDF","pdf-delete":"Delete pages","pdf-reorder":"Reorder pages","pdf-watermark":"Add watermark","pdf-pagenum":"Add page numbers","pdf-word":"Convert to Word","pdf-to-docx":"Convert to Word","pdf-jpg":"Convert to images","jpg-pdf":"Create PDF","pdf-anyimg":"Create PDF","pdf-protect":"Protect PDF","pdf-unlock":"Unlock PDF","pdf-sign":"Sign PDF","pdf-extractimg":"Extract images","pdf-crop":"Crop PDF","pdf-resize":"Resize PDF","pdf-repair":"Repair PDF","pdf-text":"Extract text","zip-creator":"Create ZIP","zip-extract":"Extract ZIP","file-hash":"Hash file","file-compare":"Compare files","img-compare":"Compare images","docx-pdf":"Convert to PDF","xlsx-pdf":"Convert to PDF","pptx-pdf":"Convert to PDF","pdf-changepw":"Change password","pdf-restrict":"Restrict permissions","pdf-redact":"Black out text","pdf-secure-redact":"Redact permanently","pdf-sanitize":"Sanitize PDF","pdf-sig-check":"Check signature","pdf-viewer":"Open PDF","pdf-info":"Show PDF info","pdf-inspect":"Inspect PDF","pdf-metadata":"Update metadata","pdf-size-analyzer":"Analyze size","pdf-font-inspector":"Inspect fonts","pdf-compare":"Compare PDFs","pdf-annotator":"Add annotation","pdf-add-image":"Add image to PDF","pdf-stamp":"Stamp PDF","pdf-editor":"Edit PDF","pdf-header-footer":"Add header & footer","pdf-bates":"Add Bates numbers","pdf-flip":"Flip pages","pdf-formfill":"Fill form / list fields","pdf-screenshot":"Capture page region","pdf-insert-pages":"Insert pages","pdf-interleave":"Interleave PDFs","pdf-altmerge":"Alternate-merge PDFs","pdf-remove-blank":"Remove blank pages","pdf-toc":"Add contents page","pdf-split-text":"Extract matching pages","pdf-markdown":"Convert to Markdown","pdf-html":"Convert to HTML","pdf-json":"Convert to JSON","pdf-to-xml":"Convert to XML","pdf-to-zip":"Split into ZIP","img-viewer":"View image","img-dimensions":"Show dimensions","img-combine":"Combine images","contact-sheet":"Make contact sheet","batch-image":"Process images","batch-transform":"Transform images","gif-maker":"Make GIF","exif-viewer":"View EXIF data"};
+var SP_MIN_FILES={"file-compare":2,"img-compare":2,"pdf-compare":2,"pdf-interleave":2,"pdf-altmerge":2,"pdf-add-image":2,"gif-maker":2,"img-combine":2};
+/* Real count/format requirements stated in the drop zone (Image UX B1).
+   Only limits the engines actually enforce — nothing invented. */
+var SP_DZ_NOTE={"img-compare":"2 images — original first, edited second","gif-maker":"at least 2 images, in frame order","img-combine":"at least 2 images","batch-image":"as many images as you like","batch-transform":"as many images as you like","contact-sheet":"as many images as you like"};
 function spVerb(t){
   if(!t)return tStr("runBtn");
   if(SP_VERBS[t.id])return SP_VERBS[t.id];
@@ -543,6 +546,60 @@ function spMagicOk(f){
     if(kind==="svg"){var s="";for(var j=0;j<b.length;j++)s+=String.fromCharCode(b[j]);return s.toLowerCase().indexOf("<svg")>=0;}
     return true;
   }).catch(function(){return true;});
+}
+/* Decode check for image picks: magic bytes pass a truncated file, so
+   actually open it (downscaled where the browser allows) before queueing.
+   Resolves true when the browser can read it, false when it cannot. */
+function spDecodeOk(f){
+  /* Tail check first: a truncated file can still "decode" partially in
+     some browsers, but its end marker is missing. */
+  var ext=spFileExt(f),type=String(f.type||"").toLowerCase();
+  var kind=(ext==="jpg"||ext==="jpeg"||type==="image/jpeg")?"jpg":(ext==="png"||type==="image/png")?"png":(ext==="gif"||type==="image/gif")?"gif":(ext==="webp"||type==="image/webp")?"webp":(ext==="bmp"||type==="image/bmp")?"bmp":null;
+  if(kind&&f.slice){
+    return f.slice(Math.max(0,f.size-16)).arrayBuffer().then(function(buf){
+      var b=new Uint8Array(buf),s="";
+      for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+      var ok=true;
+      if(kind==="png")ok=s.indexOf("IEND")>=0;
+      else if(kind==="jpg")ok=b.length>=2&&b[b.length-2]===0xff&&b[b.length-1]===0xd9;
+      else if(kind==="gif")ok=b.length>=1&&b[b.length-1]===0x3b;
+      else if(kind==="webp"||kind==="bmp"){
+        return f.slice(0,8).arrayBuffer().then(function(h){
+          var dv=new DataView(h);
+          var declared=kind==="webp"?dv.getUint32(4,true)+8:dv.getUint32(2,true);
+          if(declared>f.size)return false;
+          return spDecodePixels(f);
+        }).catch(function(){return spDecodePixels(f);});
+      }
+      if(!ok)return false;
+      return spDecodePixels(f);
+    }).catch(function(){return spDecodePixels(f);});
+  }
+  return spDecodePixels(f);
+}
+function spDecodePixels(f){
+  return new Promise(function(resolve){
+    var done=false;function fin(v){if(!done){done=true;resolve(v);}}
+    setTimeout(function(){fin(true);},12000); /* never hang the queue on a huge file */
+    try{
+      if(window.createImageBitmap&&!/svg/i.test(f.type||"")&&!/\.svg$/i.test(f.name||"")){
+        var p;
+        try{p=createImageBitmap(f,{resizeWidth:64,resizeQuality:"low"});}catch(e){p=createImageBitmap(f);}
+        p.then(function(bm){if(bm&&bm.close)bm.close();fin(true);},function(){
+          /* Some formats decode via <img> but not createImageBitmap. */
+          var u=URL.createObjectURL(f),im=new Image();
+          im.onload=function(){URL.revokeObjectURL(u);fin(true);};
+          im.onerror=function(){URL.revokeObjectURL(u);fin(false);};
+          im.src=u;
+        });
+        return;
+      }
+    }catch(e){}
+    var u2=URL.createObjectURL(f),im2=new Image();
+    im2.onload=function(){URL.revokeObjectURL(u2);fin(true);};
+    im2.onerror=function(){URL.revokeObjectURL(u2);fin(false);};
+    im2.src=u2;
+  });
 }
 function dzFiles(input){return input&&input.files?Array.prototype.slice.call(input.files):[];}
 function dzRenderChips(key){
@@ -627,7 +684,8 @@ function spSyncCtas(){
     }else if(hint){
       if(n<min){
         var info=spAcceptInfo(activeTool.fileAccept||(fi?fi.accept:""));
-        hint.textContent=(min>1?("Choose "+min+" "+info.noun+" files first"):("Choose "+info.a+" first"));
+        var plural=info.noun==="image"?"images":info.noun==="PDF"?"PDFs":info.noun+" files";
+        hint.textContent=(min>1?("Choose "+min+" "+plural+" first"):("Choose "+info.a+" first"));
       }else hint.textContent="";
     }
   }
@@ -656,6 +714,15 @@ document.addEventListener("change",function(e){
   SP_PENDING_APPEND=null;
   e.stopPropagation();
   var base=pending?pending.base:[];
+  /* Add-more appends, never replaces (Image UX B1): on a multi-file image
+     tool, a fresh pick that does not already contain the queued files is
+     merged onto the queue however the picker was opened (Browse, label,
+     drop). A pick that is a subset of the queue is a removal — kept as-is. */
+  if(!base.length&&input.multiple&&activeTool&&/image/.test(activeTool.fileAccept||"")&&SP_LAST_FILES[key]&&SP_LAST_FILES[key].length){
+    var lastQ=SP_LAST_FILES[key];
+    var isSubset=incoming.length&&incoming.every(function(f){return lastQ.indexOf(f)>=0;});
+    if(!isSubset)base=lastQ.slice();
+  }
   var accept=(key==="file"&&activeTool)?(activeTool.fileAccept||input.accept||""):(input.accept||"");
   var info=spAcceptInfo(accept);
   if(!input.multiple&&incoming.length>1)incoming=incoming.slice(0,1);
@@ -665,7 +732,16 @@ document.addEventListener("change",function(e){
   Promise.all(fresh.map(function(f){
     if(f.size===0)return Promise.resolve({f:f,err:"empty"});
     if(!spTypeMatches(f,info))return Promise.resolve({f:f,err:"type"});
-    return spMagicOk(f).then(function(ok){return {f:f,err:ok?null:"damaged"};});
+    return spMagicOk(f).then(function(ok){
+      if(!ok)return {f:f,err:"damaged"};
+      /* Image tools that must decode the file check that now, at select,
+         so a truncated/corrupt image is named here — not after Run.
+         Excluded: EXIF viewer (metadata can outlive pixel damage),
+         Base64 (encodes the bytes as-is) and the AI tools. */
+      var decodeCheck=info.noun==="image"&&activeTool&&activeTool.id!=="exif-viewer"&&activeTool.imgMode!=="base64"&&!/^ai-/.test(activeTool.id);
+      if(!decodeCheck)return {f:f,err:null};
+      return spDecodeOk(f).then(function(dok){return {f:f,err:dok?null:"damaged"};});
+    });
   })).then(function(verdicts){
     var accepted=base.concat(kept),rejected=[];
     verdicts.forEach(function(v){if(v.err)rejected.push(v);else accepted.push(v.f);});
@@ -692,6 +768,7 @@ document.addEventListener("change",function(e){
         if(v.err==="empty")return "“"+v.f.name+"” is empty (0 bytes), so it wasn't added.";
         if(v.err==="type")return "“"+v.f.name+"” isn't "+info.a+" — this tool needs "+info.label+", so it wasn't added.";
         if(activeTool&&activeTool.id==="pdf-repair")return "“"+v.f.name+"” doesn't start like a PDF at all, so even Repair can't use it — it wasn't added. Pick the damaged PDF itself.";
+        if(info.noun==="image")return "“"+v.f.name+"” couldn't be opened as an image here — it may be damaged, renamed, or a format this browser can't read (like HEIC), so it wasn't added. Try a JPG or PNG copy.";
         return "“"+v.f.name+"” has the right name but doesn't look like a real "+info.noun+" inside — it may be damaged or renamed, so it wasn't added. Try a different copy.";
       });
       if(rejected.length>3)parts.push("And "+(rejected.length-3)+" more file(s) weren't added.");
@@ -705,6 +782,7 @@ document.addEventListener("change",function(e){
     dzRenderChips(key);
     if(typeof sp2OnFiles==="function")sp2OnFiles(key);
     spSyncCtas();
+    if(key==="image")spImgControls();
   });
 },true);
 function buildDropzone(key,inputId,msgId){
@@ -719,11 +797,12 @@ function buildDropzone(key,inputId,msgId){
   input.addEventListener("cancel",function(){SP_PENDING_APPEND=null;});
   zone.querySelector('[data-dz-act="clear"]').addEventListener("click",function(){
     SP_PENDING_APPEND=null;SP_RUNNING=false;if(key==="file"||key==="image")SP_LAST_FILES[key]=[];
-    input.value="";dzRenderChips(key);dzSetStatus(key,"","");
+    input.value="";try{input.files=new DataTransfer().files;}catch(err){}
+    dzRenderChips(key);dzSetStatus(key,"","");dzProgress(key,false);
     var m=$(msgId);if(m){m.textContent="";m.className="msg";}
     if(typeof clearDlBar==="function")clearDlBar();else{var dl=$("dlBar");if(dl)dl.hidden=true;}
     if(key==="file"){window.__FQ=null;var fr=$("fileResult");if(fr)fr.innerHTML="";if(typeof sp2Reset==="function")sp2Reset();}
-    if(key==="image"){var ir=$("imgResult");if(ir)ir.innerHTML="";}
+    if(key==="image"){var ir=$("imgResult");if(ir)ir.innerHTML="";spImgControls();}
     spSyncCtas();
   });
   zone.querySelector('[data-dz-act="paste"]').addEventListener("click",function(){
@@ -795,11 +874,13 @@ function refreshDropzones(){
     if(key==="file"&&activeTool){
       var info=spAcceptInfo(activeTool.fileAccept||z.input.accept||"");
       var multi=!!activeTool.fileMultiple;
-      if(CUR_LANG==="en")txt.textContent="Drag & drop "+(multi?(info.label==="PDF"?"PDF files":"files"):"a "+info.noun)+" here, or";
+      var multiWord=info.noun==="image"?"images":info.label==="PDF"?"PDF files":"files";
+      if(CUR_LANG==="en")txt.textContent="Drag & drop "+(multi?multiWord:info.a)+" here, or";
       else txt.textContent=tStr("dzDrag");
-      sub.textContent=info.label+" · "+(multi?"multiple files":"one file")+" · "+tStr("localNote");
+      var dzNote=SP_DZ_NOTE[activeTool.id];
+      sub.textContent=info.label+" · "+(dzNote||(multi?"multiple "+multiWord:"one "+info.noun))+" · "+tStr("localNote");
       var lbl=document.querySelector('label[for="fileIn"]');
-      if(lbl&&CUR_LANG==="en")lbl.textContent="Choose "+(multi?(info.label==="PDF"?"PDF files":"files"):"a "+info.noun)+" — or drag & drop "+(multi?"them":"it")+" onto this panel";
+      if(lbl&&CUR_LANG==="en")lbl.textContent="Choose "+(multi?multiWord:info.a)+" — or drag & drop "+(multi?"them":"it")+" onto this panel";
     }else if(key==="image"){
       if(CUR_LANG==="en")txt.textContent="Drag & drop an image here, or";
       else txt.textContent=tStr("dzDrag");
@@ -1143,6 +1224,37 @@ window.stBeforeAfter=function(container,beforeUrl,afterUrl,opts){
     }
   });
 })();
+/* Per-mode visibility for the shared Max width / quality controls
+   (Image UX B1): a control is shown only where the engine reads it.
+   Max width is read only by the legacy compress fall-through, so every
+   named mode hides it (resize has its own width fields). Quality is
+   wired into the JPEG/WebP encodes and shown only when the chosen
+   output format actually uses it. */
+var SP_IMG_KNOWN_MODES={base64:1,convert:1,resize:1,grayscale:1,rotate90:1,flip:1,palette:1,webp:1,cropsquare:1,invert:1,meme:1,photoeditor:1,shotstudio:1,socialmaker:1,devicemock:1,redactstudio:1,pixelate:1,sharpen:1,roundcorners:1,bmp:1,asciiart:1,splitimg:1,watermark:1,faviconset:1,blur:1,crop42:1,stripmeta:1,fxstudio:1,cbsim:1,circlecrop:1,borderframe:1,captionbar:1,bgremove:1,sigextract:1,winframe:1,socialsizes:1,browsermock:1,phonemock:1,beautify:1};
+function spImgControls(){
+  var iw=$("imgWidth"),iq=$("imgQuality");
+  if(!iw||!iq)return;
+  var mode=activeTool?activeTool.imgMode:null;
+  var f=$("imgFile")&&$("imgFile").files[0];
+  var showW=!SP_IMG_KNOWN_MODES[mode];
+  var showQ=false;
+  if(showW)showQ=true;
+  else if(mode==="grayscale"||mode==="webp"||mode==="blur")showQ=true;
+  else if(mode==="convert"){
+    var fmt=($("imgFmt")&&$("imgFmt").value)||"auto";
+    showQ=fmt==="image/jpeg"||fmt==="image/webp"||(fmt==="auto"&&(!f||f.type==="image/png"));
+  }
+  else if(mode==="resize")showQ=!(($("imgRzFmt")&&$("imgRzFmt").value)==="png");
+  else if(mode==="stripmeta")showQ=!(($("smFmt")&&$("smFmt").value)==="image/png");
+  else if(mode==="rotate90"||mode==="flip"||mode==="cropsquare"||mode==="invert")showQ=!f||f.type!=="image/png";
+  if(iw.parentNode)iw.parentNode.style.display=showW?"":"none";
+  if(iq.parentNode)iq.parentNode.style.display=showQ?"":"none";
+  var row=iw.parentNode&&iw.parentNode.parentNode;
+  if(row&&row.className==="row")row.style.display=(showW||showQ)?"":"none";
+}
+document.addEventListener("change",function(e){
+  if(e.target&&(e.target.id==="imgFmt"||e.target.id==="imgRzFmt"||e.target.id==="smFmt"))spImgControls();
+});
 function selectTool(id){
   /* Re-opening the tool already on screen keeps the work in progress;
      every other tool opens fresh — its own sample/default only. */
@@ -1173,7 +1285,7 @@ function selectTool(id){
      sitting empty and hidden under a working calculator. */
   if(typeof buildCalcGuide==="function")buildCalcGuide();
   var isImage=activeTool.special==="image";
-  if(isImage)$("imgRun").textContent=imgRunLabel(activeTool.imgMode);
+  if(isImage){$("imgRun").textContent=imgRunLabel(activeTool.imgMode);spImgControls();}
   var isFile=(activeTool.special==="pdf"||activeTool.special==="pdfsig"||activeTool.special==="qpdf"||activeTool.special==="filecrypt"||activeTool.special==="exif"||activeTool.special==="file"||activeTool.special==="ocr"||activeTool.special==="docx"||activeTool.special==="xlsx"||activeTool.special==="pptx"||activeTool.special==="video"||activeTool.special==="aiimg"||activeTool.special==="aiaudio"||activeTool.special==="aipdf"||activeTool.special==="audiotool"||activeTool.special==="videotool"||activeTool.special==="batchimg"||activeTool.special==="spectro"||activeTool.special==="aicolor");
   $("imageUI").hidden=!isImage;
   $("fileUI").hidden=!isFile;
@@ -1339,11 +1451,14 @@ $("imgRun").addEventListener("click",function(e){
   var f=$("imgFile").files[0],msg=$("imgMsg");
   if(!f){msg.textContent=tStr("chooseImageFirst");msg.className="msg err";return;}
   clearDlBar();
+  /* One status at a time: a fresh run replaces any earlier Done/error,
+     and the drop-zone Ready line clears while it works. */
+  msg.textContent=tStr("dzWorking");msg.className="msg";
   if(e&&e.isTrusted)bumpUsage(activeTool.id,"run");
   if(activeTool&&activeTool.imgMode==="base64"){
     var rd=new FileReader();
     rd.onload=function(){
-      $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(f.name)+' · '+(f.size/1024).toFixed(1)+' KB · '+esc(f.type)+'</p><label class="f">Base64 data URL</label><textarea class="out" readonly style="min-height:120px">'+esc(rd.result)+'</textarea>';
+      $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(f.name)+' · '+fmtBytes(f.size)+' · '+esc(f.type)+'</p><label class="f">Base64 data URL</label><textarea class="out" readonly style="min-height:120px">'+esc(rd.result)+'</textarea>';
       msg.textContent="Done — copy the data URL from the box.";msg.className="msg ok";
     };
     rd.readAsDataURL(f); return;
@@ -1362,7 +1477,7 @@ $("imgRun").addEventListener("click",function(e){
       $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Dominant colours (sampled):<br>'+top.map(hexP).join(" · ")+'</p><div>'+swatches+'</div>';
       msg.textContent="Done — palette extracted locally.";msg.className="msg ok";URL.revokeObjectURL(urlP);
     };
-    imP.onerror=function(){msg.textContent="That file could not be read as an image.";msg.className="msg err";};
+    imP.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
     imP.src=urlP; return;
   }
   if(activeTool&&activeTool.imgMode==="convert"){
@@ -1375,11 +1490,11 @@ $("imgRun").addEventListener("click",function(e){
       var target=target0,ext=target==="image/jpeg"?"jpg":target==="image/webp"?"webp":"png";
       cv.toBlob(function(blob){
         var out2=URL.createObjectURL(blob);
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Converted: '+(blob.size/1024).toFixed(1)+' KB · '+cv.width+'×'+cv.height+'</p><img src="'+out2+'" alt="Converted image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out2+'" download="converted.'+ext+'">Download converted image</a></div>';
+        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Converted: '+fmtBytes(blob.size)+' · '+cv.width+'×'+cv.height+'</p><img src="'+out2+'" alt="Converted image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out2+'" download="converted.'+ext+'">Download converted image</a></div>';
         msg.textContent="Done.";msg.className="msg ok";URL.revokeObjectURL(url2);
-      },target,0.92);
+      },target,(parseInt($("imgQuality").value,10)||80)/100);
     };
-    im2.onerror=function(){msg.textContent="That file could not be read as an image.";msg.className="msg err";};
+    im2.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
     im2.src=url2; return;
   }
   if(activeTool&&activeTool.imgMode==="watermark"){
@@ -1407,11 +1522,11 @@ $("imgRun").addEventListener("click",function(e){
       wcv.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not produce the watermarked image.";msg.className="msg err";return;}
         var outW=URL.createObjectURL(blob);
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Watermarked: '+(blob.size/1024).toFixed(1)+' KB · '+wcv.width+'×'+wcv.height+'</p><img src="'+outW+'" alt="Watermarked version of your image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+outW+'" download="watermarked.png">Download watermarked image</a></div>';
+        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Watermarked: '+fmtBytes(blob.size)+' · '+wcv.width+'×'+wcv.height+'</p><img src="'+outW+'" alt="Watermarked version of your image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+outW+'" download="watermarked.png">Download watermarked image</a></div>';
         msg.textContent="Done.";msg.className="msg ok";URL.revokeObjectURL(wurl);
       },"image/png");
     };
-    wim.onerror=function(){msg.textContent="That file could not be read as an image.";msg.className="msg err";};
+    wim.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
     wim.src=wurl; return;
   }
   if(activeTool&&activeTool.imgMode==="faviconset"){
@@ -1444,7 +1559,7 @@ $("imgRun").addEventListener("click",function(e){
         msg.textContent="Done — favicon set is ready: tap the Download button below to save it.";msg.className="msg ok";URL.revokeObjectURL(furl);
       }).catch(function(e){msg.textContent=e.message||String(e);msg.className="msg err";});
     };
-    fim.onerror=function(){msg.textContent="That file could not be read as an image.";msg.className="msg err";};
+    fim.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
     fim.src=furl; return;
   }
   if(activeTool&&["crop42","stripmeta","fxstudio","cbsim","circlecrop","borderframe","captionbar","bgremove","sigextract","winframe","socialsizes"].indexOf(activeTool.imgMode)>=0){runImageMode4(f,activeTool.imgMode,msg);return;}
@@ -1505,12 +1620,12 @@ $("imgRun").addEventListener("click",function(e){
         if(!blob){msg.textContent="This browser could not produce that format.";msg.className="msg err";return;}
         var out3=URL.createObjectURL(blob),label3={resize:"Resized",grayscale:"Greyscale",rotate90:"Rotated 90°",flip:"Flipped horizontally",webp:"Converted to WebP",cropsquare:"Cropped to square",invert:"Colours inverted"}[mode3];
         var outName3="edited."+outExt;
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+label3+': '+(blob.size/1024).toFixed(1)+' KB · '+cv3.width+'×'+cv3.height+'</p><img src="'+out3+'" alt="'+label3+' version of your image">';
+        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+label3+': '+fmtBytes(blob.size)+' · '+cv3.width+'×'+cv3.height+'</p><img src="'+out3+'" alt="'+label3+' version of your image">';
         dlBlob(blob,outName3);
         msg.textContent="Done — use the Download bar below.";msg.className="msg ok";URL.revokeObjectURL(url3);
-      },outMime,0.92);
+      },outMime,(parseInt($("imgQuality").value,10)||80)/100);
     };
-    im3.onerror=function(){msg.textContent="That file could not be read as an image.";msg.className="msg err";};
+    im3.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
     im3.src=url3; return;
   }
   var url=URL.createObjectURL(f),img=new Image();
@@ -1520,11 +1635,11 @@ $("imgRun").addEventListener("click",function(e){
     c.getContext("2d").drawImage(img,0,0,c.width,c.height);
     c.toBlob(function(blob){
       var out=URL.createObjectURL(blob);
-      $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Original: '+(f.size/1024).toFixed(1)+' KB · '+img.width+'×'+img.height+'<br>Compressed: '+(blob.size/1024).toFixed(1)+' KB · '+c.width+'×'+c.height+' ('+Math.round(100-(blob.size/f.size*100))+'% smaller)</p><img src="'+out+'" alt="Compressed version of your image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="compressed.jpg">Download compressed image</a></div>';
+      $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Original: '+fmtBytes(f.size)+' · '+img.width+'×'+img.height+'<br>Compressed: '+fmtBytes(blob.size)+' · '+c.width+'×'+c.height+' ('+Math.round(100-(blob.size/f.size*100))+'% smaller)</p><img src="'+out+'" alt="Compressed version of your image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="compressed.jpg">Download compressed image</a></div>';
       msg.textContent="Done.";msg.className="msg ok";URL.revokeObjectURL(url);
     },"image/jpeg",(parseInt($("imgQuality").value,10)||80)/100);
   };
-  img.onerror=function(){msg.textContent="That file could not be read as an image.";msg.className="msg err";};
+  img.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
   img.src=url;
 });
 function runFileBase64(f){
@@ -1546,7 +1661,7 @@ function runImageMode3(f,mode,msg){
     function showResult(html){$("imgResult").innerHTML=html;}
     function previewAndDownload(canvas,blob,name,label){
       var out=URL.createObjectURL(blob);
-      showResult('<p class="mono" style="font-size:.9rem">'+label+': '+(blob.size/1024).toFixed(1)+' KB · '+canvas.width+'×'+canvas.height+'</p><img src="'+out+'" alt="'+label+' version of your image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>');
+      showResult('<p class="mono" style="font-size:.9rem">'+label+': '+fmtBytes(blob.size)+' · '+canvas.width+'×'+canvas.height+'</p><img src="'+out+'" alt="'+label+' version of your image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>');
       msg.textContent="Done.";msg.className="msg ok";done();
     }
     if(mode==="asciiart"){
@@ -1585,7 +1700,7 @@ function runImageMode3(f,mode,msg){
       cvB.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not blur that image.";msg.className="msg err";done();return;}
         previewAndDownload(cvB,blob,"blurred.jpg","Blurred");
-      },"image/jpeg",0.92);
+      },"image/jpeg",(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100);
       return;
     }
     if(mode==="pixelate"){
@@ -1654,7 +1769,7 @@ function runImageMode3(f,mode,msg){
       var bmpArr=SPX.bmpBytes(idB.data,cvB.width,cvB.height);
       var blobB=new Blob([bmpArr],{type:"image/bmp"});
       var outB=URL.createObjectURL(blobB);
-      showResult('<p class="mono" style="font-size:.9rem">BMP (24-bit, uncompressed): '+(blobB.size/1024).toFixed(1)+' KB · '+cvB.width+'×'+cvB.height+'</p><img src="'+cvB.toDataURL("image/png")+'" alt="Preview of the image converted to BMP"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+outB+'" download="converted.bmp">Download BMP</a></div>');
+      showResult('<p class="mono" style="font-size:.9rem">BMP (24-bit, uncompressed): '+fmtBytes(blobB.size)+' · '+cvB.width+'×'+cvB.height+'</p><img src="'+cvB.toDataURL("image/png")+'" alt="Preview of the image converted to BMP"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+outB+'" download="converted.bmp">Download BMP</a></div>');
       msg.textContent="Done.";msg.className="msg ok";done();return;
     }
     if(mode==="splitimg"){
@@ -1684,7 +1799,7 @@ function runImageMode3(f,mode,msg){
     }
     msg.textContent="Unknown image mode.";msg.className="msg err";done();
   };
-  img.onerror=function(){msg.textContent="That file could not be read as an image.";msg.className="msg err";URL.revokeObjectURL(url);};
+  img.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";URL.revokeObjectURL(url);};
   img.src=url;
 }
 function dlBlob(blob,name){/* Superseded by the staged-download dlBlob in the Batch 14 section below (it replaces this binding before any tool runs): no programmatic .click() — auto-clicks after async processing are silently blocked by browsers/WebViews, so the file is staged as a visible Download button in the Download bar and saved by one real tap. Kept as a safe fallback with the same behaviour. */
@@ -1700,6 +1815,7 @@ $("fileRun").addEventListener("click",function(e){
   if(window.__FQ&&__FQ.toolId===activeTool.id&&__FQ.files.length)files=__FQ.files;
   if(!files||!files.length){fileMsg(tStr("chooseFirst"),false);return;}
   clearDlBar();
+  if(["batch-image","batch-transform","gif-maker","img-combine","contact-sheet","img-compare","img-viewer","img-dimensions","exif-viewer"].indexOf(activeTool.id)>=0)fileMsg(tStr("dzWorking"),true);
   if(e&&e.isTrusted)bumpUsage(activeTool.id,"run");
   var mode=activeTool.pdfMode;
   if(activeTool.id==="zip-creator"){runZip(files);return;}
@@ -4155,7 +4271,7 @@ function runExifViewer(f){
       return out;
     }
     var main=parseIFD(u32(4),{0x010F:"Make",0x0110:"Model",0x0131:"Software",0x0132:"DateTime",0x0100:"Image width",0x0101:"Image height",0x0112:"Orientation"});
-    var lines=["File: "+f.name+" · "+(f.size/1024).toFixed(1)+" KB · EXIF block: "+exifLen+" bytes · Byte order: "+(little?"little-endian (II)":"big-endian (MM)")];
+    var lines=["File: "+f.name+" · "+fmtBytes(f.size)+" · EXIF block: "+exifLen+" bytes · Byte order: "+(little?"little-endian (II)":"big-endian (MM)")];
     ["Make","Model","Software","DateTime","Image width","Image height","Orientation"].forEach(function(k){if(main[k]!==undefined&&main[k]!=="")lines.push(k+": "+main[k]);});
     if(main.__exifIFD){var ex=parseIFD(main.__exifIFD,{0x9003:"Date taken (original)",0x9004:"Date digitised",0xA002:"Pixel width",0xA003:"Pixel height",0x829A:"Exposure (s)",0x829D:"F-number",0x8822:"Exposure program",0x8827:"ISO",0x920A:"Focal length (mm)"});["Date taken (original)","Date digitised","Pixel width","Pixel height","Exposure (s)","F-number","ISO","Focal length (mm)"].forEach(function(k){if(ex[k]!==undefined&&ex[k]!=="")lines.push(k+": "+ex[k]);});}
     if(main.__gpsIFD){var gps=parseIFD(main.__gpsIFD,{0x0001:"GPS latitude ref",0x0002:"GPS latitude",0x0003:"GPS longitude ref",0x0004:"GPS longitude"});if(Array.isArray(gps["GPS latitude"])&&Array.isArray(gps["GPS longitude"])){var lat=gps["GPS latitude"],lon=gps["GPS longitude"];var la=(lat[0]+lat[1]/60+lat[2]/3600)*(gps["GPS latitude ref"]==="S"?-1:1);var lo=(lon[0]+lon[1]/60+lon[2]/3600)*(gps["GPS longitude ref"]==="W"?-1:1);lines.push("GPS: "+la.toFixed(6)+", "+lo.toFixed(6)+"  (https://www.google.com/maps?q="+la.toFixed(6)+","+lo.toFixed(6)+")");}}
