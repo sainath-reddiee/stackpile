@@ -1,5 +1,3 @@
-# Redirect the Pages subdomain to the custom domain.
-https://stackpile.pages.dev/* https://stackpile.dev/:splat 301
 # Cloudflare Pages serves a real file before any redirect.
 # /assets/*, robots.txt, sitemap.xml, llms.txt, and index.html stay themselves.
 # This rule is last: unknown paths (tools, blog, categories) return the app with HTTP 200.
