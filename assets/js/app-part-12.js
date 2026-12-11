@@ -10,6 +10,35 @@ async function runPdfTool(mode,files){
   async function loadFirst(){return await loadPdfForEdit(files[0]);}
   function stagePdf(bytes,name,opts){var blob=new Blob([verifyPdfBytes(bytes)],{type:"application/pdf"});dlBlob(blob,name,opts);return blob;}
   async function saveDoc(doc,name,opts){return stagePdf(await doc.save(),name,opts);}
+  /* Stamp family helpers (Batch 1 parity): shared option readers so
+     Page Numbers, Watermark, Bates, Headers & Footers and Flip read
+     their controls the same way and fail with named, plain errors. */
+  function stVal(id){var e=$(id);return e?String(e.value==null?"":e.value):"";}
+  function stCheck(id){var e=$(id);return !!(e&&e.checked);}
+  function stNum(id,def,min,max){var n=parseFloat(stVal(id));if(isNaN(n))n=def;return Math.min(max,Math.max(min,n));}
+  function stColor(id,def){var v=stVal(id).trim();var m=v.match(/^#([0-9a-fA-F]{6})$/);if(!m)v=def;m=v.match(/^#([0-9a-fA-F]{6})$/);var n=parseInt(m[1],16);return PDFLib.rgb(((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255);}
+  async function stFont(doc,id,def){var k=stVal(id)||def;var map={"helvetica":PDFLib.StandardFonts.Helvetica,"helvetica-bold":PDFLib.StandardFonts.HelveticaBold,"times":PDFLib.StandardFonts.TimesRoman,"times-bold":PDFLib.StandardFonts.TimesRomanBold,"courier":PDFLib.StandardFonts.Courier,"courier-bold":PDFLib.StandardFonts.CourierBold};return await doc.embedFont(map[k]||map[def]);}
+  function stRoman(n){if(!(n>=1&&n<=3999))return String(n);var t=[[1000,"m"],[900,"cm"],[500,"d"],[400,"cd"],[100,"c"],[90,"xc"],[50,"l"],[40,"xl"],[10,"x"],[9,"ix"],[5,"v"],[4,"iv"],[1,"i"]],out="";t.forEach(function(p){while(n>=p[0]){out+=p[1];n-=p[0];}});return out;}
+  /* Anchor point for a position name on a page of size s, for a mark
+     w wide and h tall whose drawing origin is its bottom-left corner.
+     margin is the distance from the nearest edge. */
+  function stXY(pos,s,w,h,margin){
+    var x=pos.indexOf("left")>=0?margin:pos.indexOf("right")>=0?s.width-w-margin:(s.width-w)/2;
+    var y=pos.indexOf("top")>=0?s.height-h-margin:pos.indexOf("middle")>=0||pos==="center"?(s.height-h)/2:margin;
+    return {x:Math.max(0,Math.min(Math.max(0,s.width-w),x)),y:Math.max(0,Math.min(Math.max(0,s.height-h),y))};
+  }
+  function stMirrorPos(pos){return pos.indexOf("left")>=0?pos.replace("left","right"):pos.indexOf("right")>=0?pos.replace("right","left"):pos;}
+  /* Page range text -> Set-like map of 1-based pages, or null for all.
+     Bad input throws naming the token (spParsePages already does). */
+  function stRange(spec,total,label){
+    spec=String(spec||"").trim();if(!spec)return null;
+    var parsed=spParsePages(spec,total);
+    if(parsed.error)throw new Error((label||"Pages")+": "+parsed.error);
+    if(!parsed.pages.length)throw new Error((label||"Pages")+": type page numbers like 1,3-5, or leave it blank for all pages.");
+    var set={};parsed.pages.forEach(function(n){set[n]=1;});return set;
+  }
+  function stIsPdf(f){return !!f&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name||""));}
+
   if(mode==="fontinspect"||mode==="screenshot"){
     if(typeof pdfjsLib==="undefined")throw new Error("PDF.js didn't load — check your connection and reload.");
     ensurePdfJsWorker();
@@ -1161,6 +1190,15 @@ async function runPdfTool(mode,files){
       carryBlob:epubBlob,carryName:epubName});
     fileMsg("Done — "+epubName+" is ready — tap the Download button below to save it.",true); return;
   }
+  if(mode==="watermark"||mode==="bates"||mode==="flipmirror"||mode==="pagenum"||mode==="headerfooter"){
+    /* Stamp family: PDFs first (watermark may arrive image-first),
+       and non-PDFs named before the generic loader sees them. */
+    var stampFiles=Array.prototype.slice.call(files);
+    stampFiles.sort(function(a,b){return (stIsPdf(b)?1:0)-(stIsPdf(a)?1:0);});
+    files=stampFiles;
+    if(mode!=="watermark")files.forEach(function(f){if(!stIsPdf(f))throw new Error(f.name+" is not a PDF - this tool takes PDF files only. Remove it and try again.");});
+    if(!files.some(stIsPdf))throw new Error("Choose a PDF first - "+(files[0]?files[0].name+" is not a PDF":"no PDF was chosen")+".");
+  }
   var doc=await loadFirst();
   if(mode==="pagesizes"||mode==="sizeanalyze"||mode==="colorspace"){
     function report42(lines){$("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(lines.join("\n"))+"</pre>";fileMsg("Done.",true);}
@@ -1372,19 +1410,104 @@ async function runPdfTool(mode,files){
     fileMsg("Done — "+rotName+" is ready: tap the Download button below to save it.",true);
     return;
   }
-  if(mode==="watermark"||mode==="sign"){
+  if(mode==="watermark"){
+    var wmKind=stVal("fpKind")||"text";
+    var pdfFilesWM=[],imgFileWM=null,otherWM=[];
+    Array.prototype.forEach.call(files,function(f){
+      if(stIsPdf(f))pdfFilesWM.push(f);
+      else if(f.type==="image/png"||f.type==="image/jpeg"||/\.(png|jpe?g)$/i.test(f.name))imgFileWM=imgFileWM||f;
+      else otherWM.push(f);
+    });
+    if(otherWM.length)throw new Error(otherWM[0].name+" is not a PDF, PNG or JPG - remove it and pick the PDF"+(wmKind==="image"?" plus one PNG or JPG watermark image":"")+".");
+    if(!pdfFilesWM.length)throw new Error("Choose the PDF to watermark first"+(wmKind==="image"?" - pick it together with the watermark image in the same picker":"")+".");
+    if(pdfFilesWM.length>1)throw new Error("This tool watermarks one PDF at a time - "+pdfFilesWM[1].name+" is a second PDF. Remove it, or merge the PDFs first.");
+    var wmFile=pdfFilesWM[0];
+    var wmText=pdfSafeText(stVal("fpText").trim());
+    if(wmKind==="text"&&!wmText)throw new Error("Type the watermark text first - for example DRAFT or CONFIDENTIAL.");
+    if(wmKind==="image"&&!imgFileWM)throw new Error("Choose the watermark image too - pick one PNG or JPG together with "+wmFile.name+" in the same picker.");
+    var wmDoc=wmFile===files[0]?doc:await loadPdfForEdit(wmFile);
+    var wmPages=wmDoc.getPages(),wmTotal=wmPages.length;
+    var wmSet=stRange(stVal("fpRange"),wmTotal,"Pages to watermark");
+    var wmSize=stNum("fpSize",44,8,400);
+    var wmOpacity=stNum("fpOpacity",28,3,100)/100;
+    var wmRotate=stNum("fpRotate",35,-90,90);
+    var wmPos=stVal("fpPos")||"center";
+    var wmTile=stCheck("fpTile");
+    var wmGapK=stVal("fpTileGap")||"normal";
+    var wmLayer=stVal("fpLayer")||"front";
+    var wmFont=wmKind==="text"?await stFont(wmDoc,"fpFont","helvetica-bold"):null;
+    var wmColor=stColor("fpColor","#999999");
+    var wmImg=null,wmImgW=0,wmImgH=0;
+    if(wmKind==="image"){
+      var wmBuf=await imgFileWM.arrayBuffer();
+      try{wmImg=(imgFileWM.type==="image/png"||/\.png$/i.test(imgFileWM.name))?await wmDoc.embedPng(wmBuf):await wmDoc.embedJpg(wmBuf);}
+      catch(eWM){throw new Error("Couldn't read "+imgFileWM.name+" as a PNG or JPG image. Convert it to PNG or JPG first, then try again.");}
+      wmImgW=wmSize*4;wmImgH=wmImg.height*(wmImgW/wmImg.width);
+    }
+    var wmMarkW=wmKind==="text"?wmFont.widthOfTextAtSize(wmText,wmSize):wmImgW;
+    var wmMarkH=wmKind==="text"?wmSize:wmImgH;
+    function wmDrawOn(pg,s){
+      var rad=wmRotate*Math.PI/180;
+      function one(cx,cy){
+        /* Origin so the mark's centre lands on (cx,cy) after rotation. */
+        var ox=cx-(Math.cos(rad)*wmMarkW/2-Math.sin(rad)*wmMarkH/2);
+        var oy=cy-(Math.sin(rad)*wmMarkW/2+Math.cos(rad)*wmMarkH/2);
+        if(wmKind==="text")pg.drawText(wmText,{x:ox,y:oy,size:wmSize,font:wmFont,color:wmColor,opacity:wmOpacity,rotate:PDFLib.degrees(wmRotate)});
+        else pg.drawImage(wmImg,{x:ox,y:oy,width:wmImgW,height:wmImgH,opacity:wmOpacity,rotate:PDFLib.degrees(wmRotate)});
+      }
+      if(wmTile){
+        var gap=wmGapK==="compact"?0.55:wmGapK==="wide"?1.7:1.05;
+        var stepX=Math.max(60,(wmMarkW+wmSize)*gap),stepY=Math.max(60,(wmMarkH+wmSize*1.6)*gap);
+        var row=0;
+        for(var ty=stepY/2;ty<s.height+stepY/2;ty+=stepY,row++){
+          for(var tx=stepX/2+(row%2?stepX/2:0);tx<s.width+stepX/2;tx+=stepX)one(tx,ty);
+        }
+      }else{
+        var a=stXY(wmPos,s,wmMarkW,wmMarkH,36);
+        one(a.x+wmMarkW/2,a.y+wmMarkH/2);
+      }
+    }
+    var wmStamped=0,outWM=wmDoc;
+    if(wmLayer==="behind"){
+      /* Behind: draw the mark on a fresh page, then lay the original
+         page over it as an embedded page. Annotations, links and form
+         fields do not carry into the copy, and a page with a solid
+         background will hide the mark - both stated on the result. */
+      outWM=await PDFLib.PDFDocument.create();
+      var embWM=await outWM.embedPdf(await wmDoc.save(),wmDoc.getPageIndices());
+      var fontB=wmKind==="text"?await stFont(outWM,"fpFont","helvetica-bold"):null;
+      var imgB=null;
+      if(wmKind==="image"){
+        var bufB=await imgFileWM.arrayBuffer();
+        imgB=(imgFileWM.type==="image/png"||/\.png$/i.test(imgFileWM.name))?await outWM.embedPng(bufB):await outWM.embedJpg(bufB);
+      }
+      var keepFont=wmFont,keepImg=wmImg;wmFont=fontB;wmImg=imgB;
+      wmPages.forEach(function(p,i){
+        var s=p.getSize();var pg=outWM.addPage([s.width,s.height]);
+        if(!wmSet||wmSet[i+1]){wmDrawOn(pg,s);wmStamped++;}
+        pg.drawPage(embWM[i],{x:0,y:0,width:s.width,height:s.height});
+      });
+      wmFont=keepFont;wmImg=keepImg;
+    }else{
+      wmPages.forEach(function(p,i){
+        if(wmSet&&!wmSet[i+1])return;
+        wmDrawOn(p,p.getSize());wmStamped++;
+      });
+    }
+    var wmName=spOutName(wmFile,"watermarked");
+    var wmBlob=await saveDoc(outWM,wmName);
+    spResultShow({title:"Watermark added to "+wmName,
+      lines:[(wmKind==="text"?("\u201c"+esc(wmText)+"\u201d"):("Image "+esc(imgFileWM.name)))+" stamped "+(wmTile?"tiled across":("at the "+wmPos.replace(/-/g," ")))+" "+spPageWord(wmStamped)+" of "+wmTotal+" · "+Math.round(wmOpacity*100)+"% opacity"+(wmRotate?(" · rotated "+wmRotate+"\u00b0"):"")+" · "+(wmLayer==="behind"?"behind the content":"in front of the content")+" · "+fmtBytes(wmFile.size)+" \u2192 "+fmtBytes(wmBlob.size)+".",
+             wmLayer==="behind"?"Behind-content copies are rebuilt page by page: links, annotations and form fields do not carry over, and a page with a solid background can hide the mark. Text stays selectable.":"The original pages are untouched underneath - text stays selectable."],
+      carryBlob:wmBlob,carryName:wmName});
+    fileMsg("Done - "+wmName+" is ready: tap the Download button below to save it.",true);
+    return;
+  }
+  if(mode==="sign"){
     var txt=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim()); if(!txt)throw new Error(mode==="watermark"?"Type the watermark text first.":"Type your name first — that is what will be signed.");
     var font=await doc.embedFont(mode==="sign"?PDFLib.StandardFonts.TimesRomanItalic:PDFLib.StandardFonts.HelveticaBold);
     var pages=doc.getPages();
-    if(mode==="watermark"){
-      pages.forEach(function(p){var s=p.getSize();p.drawText(txt,{x:s.width/4,y:s.height/2,size:44,font:font,color:PDFLib.rgb(0.6,0.6,0.6),opacity:0.28,rotate:PDFLib.degrees(35)});});
-      var wmName=spOutName(files[0],"watermarked");
-      var wmBlob=await saveDoc(doc,wmName);
-      spResultShow({title:"Watermark added to "+wmName,
-        lines:["“"+esc(txt)+"” stamped diagonally across "+spPageWord(pages.length)+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(wmBlob.size)+"."],
-        carryBlob:wmBlob,carryName:wmName});
-      fileMsg("Done — "+wmName+" is ready: tap the Download button below to save it.",true);
-    }else{
+
       var pageTxtS=(($("fpPage")&&$("fpPage").value)||"").trim();
       var signPage=pageTxtS?parseInt(pageTxtS,10):pages.length;
       if(!(signPage>=1&&signPage<=pages.length))throw new Error("Page "+pageTxtS+" isn't in this PDF — it has "+spPageWord(pages.length)+" (leave the page box blank for the last page).");
@@ -1406,18 +1529,47 @@ async function runPdfTool(mode,files){
         lines:["\u201c"+esc(txt)+"\u201d signed on page "+signPage+" of "+pages.length+(dateOnS?" with the date line under it":" (no date line)")+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(signBlob.size)+". This is a typed signature for internal approvals, not a certificate-based e-signature."],
         carryBlob:signBlob,carryName:signName});
       fileMsg("Done — "+signName+" is ready: tap the Download button below to save it.",true);
-    }
     return;
   }
   if(mode==="pagenum"){
-    var font2=await doc.embedFont(PDFLib.StandardFonts.Helvetica),total=doc.getPageCount();
-    doc.getPages().forEach(function(p,i){var s=p.getSize();var label="Page "+(i+1)+" of "+total;p.drawText(label,{x:s.width/2-26,y:22,size:10,font:font2,color:PDFLib.rgb(0.35,0.35,0.35)});});
+    var pnTotal=doc.getPageCount();
+    var pnPos=stVal("fpPos")||"bottom-center";
+    var pnTemplate=stVal("fpTemplate")||"page-of";
+    var pnCustom=pdfSafeText(stVal("fpCustom").trim());
+    if(pnTemplate==="custom"&&!pnCustom)throw new Error("Type your template first - use {n} for the number and {total} for the last number, for example - {n} -.");
+    if(pnTemplate==="custom"&&pnCustom.indexOf("{n}")<0)throw new Error("Your template needs {n} in it - that is where each page number goes.");
+    var pnStart=Math.round(stNum("fpStart",1,0,99999));
+    var pnSkip=stCheck("fpSkipFirst"),pnMirror=stCheck("fpMirror");
+    var pnSize=stNum("fpSize",10,6,36),pnMargin=stNum("fpMargin",24,6,144);
+    var pnFont=await stFont(doc,"fpFont","helvetica");
+    var pnColor=stColor("fpColor","#595959");
+    var pnLast=pnStart+pnTotal-1;
+    function pnLabel(n){
+      if(pnTemplate==="plain")return String(n);
+      if(pnTemplate==="x-of-y")return n+" of "+pnLast;
+      if(pnTemplate==="page-x")return "Page "+n;
+      if(pnTemplate==="roman")return stRoman(n);
+      if(pnTemplate==="roman-upper")return stRoman(n).toUpperCase();
+      if(pnTemplate==="custom")return pnCustom.replace(/\{n\}/g,String(n)).replace(/\{total\}/g,String(pnLast));
+      return "Page "+n+" of "+pnLast;
+    }
+    var pnStamped=0,pnFirst="",pnLastLabel="";
+    doc.getPages().forEach(function(p,i){
+      if(pnSkip&&i===0)return;
+      var n=pnStart+i,label=pnLabel(n),s=p.getSize();
+      var w=pnFont.widthOfTextAtSize(label,pnSize);
+      var pos=(pnMirror&&(i+1)%2===0)?stMirrorPos(pnPos):pnPos;
+      var a=stXY(pos,s,w,pnSize,pnMargin);
+      p.drawText(label,{x:a.x,y:a.y,size:pnSize,font:pnFont,color:pnColor});
+      if(!pnFirst)pnFirst=label;pnLastLabel=label;pnStamped++;
+    });
+    if(!pnStamped)throw new Error("Nothing was stamped - this PDF has one page and Skip the first page is on. Turn that off to number it.");
     var pnName=spOutName(files[0],"numbered");
     var pnBlob=await saveDoc(doc,pnName);
     spResultShow({title:"Page numbers added to "+pnName,
-      lines:["“Page 1 of "+total+"” … “Page "+total+" of "+total+"” at the foot of every page · "+fmtBytes(files[0].size)+" → "+fmtBytes(pnBlob.size)+"."],
+      lines:["\u201c"+esc(pnFirst)+"\u201d \u2026 \u201c"+esc(pnLastLabel)+"\u201d at the "+pnPos.replace(/-/g," ")+" of "+spPageWord(pnStamped)+(pnSkip?" (first page left bare, still counted)":"")+(pnMirror?" · left/right mirrored on even pages":"")+" · "+fmtBytes(files[0].size)+" \u2192 "+fmtBytes(pnBlob.size)+"."],
       carryBlob:pnBlob,carryName:pnName});
-    fileMsg("Done — "+pnName+" is ready: tap the Download button below to save it.",true);
+    fileMsg("Done - "+pnName+" is ready: tap the Download button below to save it.",true);
     return;
   }
   if(mode==="delete"){
@@ -1444,36 +1596,123 @@ async function runPdfTool(mode,files){
     fileMsg("Done — "+delName+" is ready: tap the Download button below to save it.",true);
     return;
   }
-  if(mode==="bates"||mode==="headerfooter"){
-    var txt2=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim());
-    var foot2=mode==="headerfooter"?pdfSafeText((($("fpFooter")&&$("fpFooter").value)||"").trim()):"";
-    if(mode==="headerfooter"&&!txt2&&!foot2)throw new Error("Type a header, a footer, or both first.");
-    var align2=(($("fpPos")&&$("fpPos").value)||"left");
-    var font3=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
-    var totalHF=doc.getPageCount();
-    function hfX(text,s){var w=font3.widthOfTextAtSize(text,10);return align2==="center"?Math.max(18,(s.width-w)/2):align2==="right"?Math.max(18,s.width-w-40):40;}
-    doc.getPages().forEach(function(p,i){var s=p.getSize();
-      if(mode==="bates"){var label2=txt2+String(i+1).padStart(6,"0");p.drawText(label2,{x:s.width-150,y:22,size:10,font:font3,color:PDFLib.rgb(0.3,0.3,0.3)});}
-      else{
-        if(txt2){var hTxt=txt2.replace(/\{page\}/g,String(i+1)).replace(/\{pages\}/g,String(totalHF));p.drawText(hTxt,{x:hfX(hTxt,s),y:s.height-28,size:10,font:font3,color:PDFLib.rgb(0.35,0.35,0.35)});}
-        if(foot2){var fTxt=foot2.replace(/\{page\}/g,String(i+1)).replace(/\{pages\}/g,String(totalHF));p.drawText(fTxt,{x:hfX(fTxt,s),y:24,size:10,font:font3,color:PDFLib.rgb(0.35,0.35,0.35)});}
-      }
-    });
-    if(mode==="bates"){
-      var batesName=spOutName(files[0],"bates");
-      var batesBlob=await saveDoc(doc,batesName);
-      spResultShow({title:"Bates numbering added — "+batesName+" is ready",
-        lines:[spPageWord(totalHF)+" numbered "+esc(txt2)+"000001 … "+esc(txt2)+String(totalHF).padStart(6,"0")+" at the foot of each page · "+fmtBytes(batesBlob.size)+"."],
-        carryBlob:batesBlob,carryName:batesName});
-      fileMsg("Done — "+batesName+" is ready: tap the Download button below to save it.",true); return;
+  if(mode==="bates"){
+    var btPrefix=pdfSafeText(stVal("fpText").trim());
+    var btSuffix=pdfSafeText(stVal("fpSuffix").trim());
+    var btStart=Math.round(stNum("fpStart",1,0,999999999));
+    var btPad=Math.round(stNum("fpPad",6,1,12));
+    var btPos=stVal("fpPos")||"bottom-right";
+    var btSize=stNum("fpSize",10,6,36);
+    var btColor=stColor("fpColor","#4d4d4d");
+    var btFiles=Array.prototype.slice.call(files);
+    btFiles.forEach(function(f){if(!stIsPdf(f))throw new Error(f.name+" is not a PDF - Bates numbering takes PDF files only. Remove it and try again.");});
+    var btNext=btStart,btTotalPages=0,btOuts=[];
+    for(var bf=0;bf<btFiles.length;bf++){
+      var btDoc=bf===0?doc:await loadPdfForEdit(btFiles[bf]);
+      var btFont=await stFont(btDoc,"fpFont","helvetica");
+      var btFirst=btNext;
+      btDoc.getPages().forEach(function(p){
+        var label=btPrefix+String(btNext).padStart(btPad,"0")+btSuffix;
+        var s=p.getSize(),w=btFont.widthOfTextAtSize(label,btSize);
+        var a=stXY(btPos,s,w,btSize,24);
+        p.drawText(label,{x:a.x,y:a.y,size:btSize,font:btFont,color:btColor});
+        btNext++;btTotalPages++;
+      });
+      var btName=spOutName(btFiles[bf],"bates");
+      var btBlob=await saveDoc(btDoc,btName);
+      btOuts.push({name:btName,blob:btBlob,first:btFirst,last:btNext-1,pages:btDoc.getPageCount(),src:btFiles[bf].name});
     }
+    var btZipName=null;
+    if(btOuts.length>1&&typeof JSZip!=="undefined"){
+      var btZip=new JSZip();
+      btOuts.forEach(function(o){btZip.file(o.name,o.blob);});
+      var btZipBlob=await btZip.generateAsync({type:"blob"});
+      btZipName="bates-numbered.zip";dlBlob(btZipBlob,btZipName);
+    }
+    function btLabel(n){return btPrefix+String(n).padStart(btPad,"0")+btSuffix;}
+    spResultShow({title:"Bates numbering added - "+btLabel(btStart)+" to "+btLabel(btNext-1),
+      lines:[spPageWord(btTotalPages)+" across "+btOuts.length+(btOuts.length===1?" file":" files")+" numbered "+esc(btLabel(btStart))+" \u2026 "+esc(btLabel(btNext-1))+" at the "+btPos.replace(/-/g," ")+" of each page."+(btOuts.length>1?(" Sequence continues across files in picker order: "+btOuts.map(function(o){return esc(o.src)+" "+esc(btLabel(o.first))+"-"+esc(btLabel(o.last));}).join(" · ")+"."):""),
+             btZipName?("Download each numbered PDF below, or all of them together in "+btZipName+"."):"Tap the Download button below to save it."],
+      carryBlob:btOuts[0].blob,carryName:btOuts[0].name});
+    fileMsg("Done - "+(btZipName?btOuts.length+" numbered PDFs plus "+btZipName+" are":btOuts[0].name+" is")+" ready: tap the Download button below to save.",true);
+    return;
+  }
+  if(mode==="headerfooter"){
+    var hfZones={HL:pdfSafeText(stVal("fpHL").trim()),HC:pdfSafeText(stVal("fpHC").trim()),HR:pdfSafeText(stVal("fpHR").trim()),
+                 FL:pdfSafeText(stVal("fpFL").trim()),FC:pdfSafeText(stVal("fpFC").trim()),FR:pdfSafeText(stVal("fpFR").trim())};
+    /* Back-compat: older saved control ids fpText/fpFooter/fpPos. */
+    if(!hfZones.HL&&!hfZones.HC&&!hfZones.HR&&!hfZones.FL&&!hfZones.FC&&!hfZones.FR){
+      var oldAlign=stVal("fpPos")||"left",oldH=pdfSafeText(stVal("fpText").trim()),oldF=pdfSafeText(stVal("fpFooter").trim());
+      hfZones[oldAlign==="center"?"HC":oldAlign==="right"?"HR":"HL"]=oldH;
+      hfZones[oldAlign==="center"?"FC":oldAlign==="right"?"FR":"FL"]=oldF;
+    }
+    var hfAny=Object.keys(hfZones).some(function(k){return hfZones[k];});
+    if(!hfAny)throw new Error("Type a header, a footer, or both first - any of the six zones will do.");
+    var hfTotal=doc.getPageCount();
+    var hfSkip=stCheck("fpSkipFirst"),hfMirror=stCheck("fpMirror");
+    var hfSize=stNum("fpSize",10,6,36),hfMargin=stNum("fpMargin",28,6,144);
+    var hfFont=await stFont(doc,"fpFont","helvetica");
+    var hfColor=stColor("fpColor","#595959");
+    var hfDate=pdfSafeText(new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}));
+    var hfFile=pdfSafeText(String(files[0].name||"").replace(/\.pdf$/i,""));
+    function hfResolve(t,i){return t.replace(/\{page\}/g,String(i+1)).replace(/\{pages\}/g,String(hfTotal)).replace(/\{date\}/g,hfDate).replace(/\{filename\}/g,hfFile);}
+    var hfStamped=0;
+    doc.getPages().forEach(function(p,i){
+      if(hfSkip&&i===0)return;
+      hfStamped++;
+      var s=p.getSize(),mirror=hfMirror&&(i+1)%2===0;
+      [["HL","top-left"],["HC","top-center"],["HR","top-right"],["FL","bottom-left"],["FC","bottom-center"],["FR","bottom-right"]].forEach(function(z){
+        var key=z[0];
+        if(mirror){if(key==="HL")key="HR";else if(key==="HR")key="HL";else if(key==="FL")key="FR";else if(key==="FR")key="FL";}
+        var raw=hfZones[key];if(!raw)return;
+        var text=hfResolve(raw,i);
+        var w=hfFont.widthOfTextAtSize(text,hfSize);
+        var a=stXY(z[1],s,w,hfSize,hfMargin);
+        p.drawText(text,{x:a.x,y:a.y,size:hfSize,font:hfFont,color:hfColor});
+      });
+    });
+    if(!hfStamped)throw new Error("Nothing was stamped - this PDF has one page and Leave the first page bare is on. Turn that off to stamp it.");
     var hfName=spOutName(files[0],"header-footer");
     var hfBlob=await saveDoc(doc,hfName);
-    $("fileResult").innerHTML="";
-    spResultShow({title:"Header & footer added — "+hfName+" is ready",
-      lines:[(txt2?"Header \u201c"+esc(txt2)+"\u201d at the top":"No header")+" · "+(foot2?"footer \u201c"+esc(foot2)+"\u201d at the foot":"no footer")+" · "+align2+"-aligned on all "+spPageWord(totalHF)+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(hfBlob.size)+"."],
+    var hfUsed=Object.keys(hfZones).filter(function(k){return hfZones[k];}).map(function(k){return (k[0]==="H"?"header ":"footer ")+(k[1]==="L"?"left":k[1]==="C"?"centre":"right")+" \u201c"+esc(hfZones[k])+"\u201d";});
+    spResultShow({title:"Header & footer added - "+hfName+" is ready",
+      lines:[hfUsed.join(" · ")+" on "+spPageWord(hfStamped)+(hfSkip?" (first page left bare)":"")+(hfMirror?" · left/right mirrored on even pages":"")+". {page}, {pages}, {date} and {filename} were filled in per page · "+fmtBytes(files[0].size)+" \u2192 "+fmtBytes(hfBlob.size)+"."],
       carryBlob:hfBlob,carryName:hfName});
-    fileMsg("Done — "+hfName+" is ready: tap the Download button below to save it.",true); return;
+    fileMsg("Done - "+hfName+" is ready: tap the Download button below to save it.",true);
+    return;
+  }
+  if(mode==="flipmirror"){
+    var fmKind=stVal("fpKind")||"horizontal";
+    var fmScope=stVal("fpScope")||"all";
+    var fmTotal=doc.getPageCount();
+    var fmSet=null;
+    if(fmScope==="range"){
+      if(!stVal("fpRange").trim())throw new Error("Type the pages to flip, like 2,4-6 - or choose All pages.");
+      fmSet=stRange(stVal("fpRange"),fmTotal,"Pages to flip");
+    }
+    function fmOn(i){return fmScope==="all"?true:fmScope==="odd"?(i+1)%2===1:fmScope==="even"?(i+1)%2===0:!!fmSet[i+1];}
+    var fmCount=0;for(var fi2=0;fi2<fmTotal;fi2++)if(fmOn(fi2))fmCount++;
+    if(!fmCount)throw new Error("No pages match that choice - this PDF has "+spPageWord(fmTotal)+".");
+    /* Embed each page and redraw it with a negative scale, so the
+       mirror is exact geometry and text stays selectable (backwards,
+       as it will print). Annotations/links do not carry over. */
+    var outFM=await PDFLib.PDFDocument.create();
+    var embFM=await outFM.embedPdf(await doc.save(),doc.getPageIndices());
+    doc.getPages().forEach(function(p,i){
+      var s=p.getSize(),pg=outFM.addPage([s.width,s.height]);
+      if(!fmOn(i)){pg.drawPage(embFM[i],{x:0,y:0,width:s.width,height:s.height});return;}
+      var flipX=fmKind==="horizontal"||fmKind==="both";
+      var flipY=fmKind==="vertical"||fmKind==="both";
+      pg.drawPage(embFM[i],{x:flipX?s.width:0,y:flipY?s.height:0,width:flipX?-s.width:s.width,height:flipY?-s.height:s.height});
+    });
+    var fmName=spOutName(files[0],"flipped");
+    var fmBlob=await saveDoc(outFM,fmName);
+    spResultShow({title:"Flipped "+spPageWord(fmCount)+" - "+fmName+" is ready",
+      lines:[(fmKind==="both"?"Mirrored both ways":fmKind==="vertical"?"Mirrored top to bottom":"Mirrored left to right")+" on "+spPageWord(fmCount)+" of "+fmTotal+" · "+fmtBytes(files[0].size)+" \u2192 "+fmtBytes(fmBlob.size)+".",
+             "Text on flipped pages reads backwards, exactly as it will print - that is the point for transfer and iron-on work. It stays selectable. Links and annotations do not carry into the copy."],
+      carryBlob:fmBlob,carryName:fmName});
+    fileMsg("Done - "+fmName+" is ready: tap the Download button below to save it.",true);
+    return;
   }
   if(mode==="metadata"){
     /* Reload without pdf-lib's metadata rewriting, so fields we do
