@@ -84,7 +84,7 @@ var DIR=[
 var activeTool=null;
 var toolQuery="";
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
-var I18N={en:{tagline:"Data-stack toolkit",pageTitle:"Stackpile",navHome:"Home",navAll:"All tools",navDir:"Directory",navRes:"Research",navSettings:"Settings",searchPh:"Search the pile…",heroH:"Every tool in your data stack, <span class=\"hl\">one pile.</span>",universalDrop:"Universal drop",dropTitle:"Drop anything",dropSub:"We’ll figure out what it is.",chooseFile:"Choose file",pasteBtn:"Paste",localNote:"Nothing leaves this device, except in BYOK AI tools you connect",quickActions:"Quick actions",mostUsed:"Most used",commonTasks:"Common tasks",categories:"Categories",toolsCount:"{n} tools",allToolsN:"All {n} tools →",featured:"Featured",popular:"Popular",filterPh:"Filter tools in this category…",sortRecommended:"Recommended",sortPopular:"Popular",sortRecent:"Recently used",sortAZ:"A–Z",privacyH:"Private by design",privacy1:"Nothing is uploaded — every tool runs on this device, in this tab, except BYOK AI tools you connect with your own key.",privacy2:"No Stackpile account, and your files and text are never tracked or logged by Stackpile. In a BYOK AI tool, your content goes to the provider you chose, under its terms.",privacy3:"Close the tab and the session is gone — favorites and recents live only in this tab, and BYOK API keys are session-only unless you tick Remember.",faqH:"Questions",faq1q:"Is Stackpile really free?",faq1a:"Yes. Tools run in your browser, so there is no Stackpile server bill to pass on — no account, no watermark, no per-file limits. BYOK AI tools use your own provider key, so any provider charges are on your provider account.",faq2q:"Where do my files go?",faq2a:"Nowhere, for almost every tool: files are processed on your device and never uploaded. The exception is the BYOK AI tools — there, pressing Run sends your content from your browser directly to the AI provider you chose, using your own key. Stackpile never sees it.",faq3q:"Why do some AI tools download a model first?",faq3a:"The on-device AI tools run open models on your device: the first run downloads the model — its size is stated on the tool — and after that it works in the tab, offline. The BYOK AI tools download no model; they call a provider you choose, with your own key, when you press Run.",faq4q:"Can I use Stackpile offline?",faq4a:"Once the page has loaded, most tools keep working without a connection, because everything runs locally. On-device AI tools also need their one-time model download first. BYOK AI tools need a connection, because they call your chosen provider.",faq5q:"Which tools are partial?",faq5a:"A few say “Partial” on the tool itself — video conversion re-encodes in real time, and PDF to PPTX keeps the text, not the layout. Each tool is labelled on its own page where a limit applies.",footFav:"Favorites",footRecent:"Recent",back:"← Back",inputL:"Input",outputL:"Output",runBtn:"Run",runningL:"Running…",loadSample:"Load sample",clearBtn:"Clear",copyOutput:"Copy output",downloadOutput:"Download output",howToUse:"How to use",howInput:"Input",howOutput:"Output",howCopy:"Copy",howCopied:"Copied ✓",howT1:"Paste or type your input in the Input box — or tap “Load sample” to start from the built-in example.",howT2:"Press “Run” (or Ctrl+Enter). Everything runs locally in your browser.",howT3:"Read the result in the Output box.",howT4:"Tap “Copy output” to copy it, or “Download output” to save it as a text file.",howW1:"Use the controls in the panel above — this tool is live and interactive, there is no Run step.",howW2:"Anything it produces (a file, a preview, a timer) updates right there in the panel.",howW3:"Where the tool offers a download, the button appears in the panel or in the Download bar under it.",howI1:"Choose an image with the picker above, or drag & drop it onto this panel.",howI2:"Set the options the tool shows (max width, quality).",howI3:"Press the Run button — the image is processed on your device, never uploaded.",howI4:"The result appears in the panel with its own “Download” button — tap it to save.",howF1:"Choose the file(s) with the picker above, or drag & drop them onto this panel.",howF1multi:" This tool accepts multiple files.",howF2:"Set any options the tool shows — they appear under the picker.",howF3:"Press the Run button. Processing happens on your device; nothing is uploaded.",howF4:"When it finishes, tap the “⬇ Download …” button in the Download bar under the panel to save your file.",howInText:"Text typed or pasted into the Input box.",howInTextSample:" This tool opens with a sample already loaded and run.",howOutText:"Text in the Output box — copy it, or download it as a .txt file.",howInWidget:"Whatever the panel asks for — text, files, or just the on-screen controls.",howOutWidget:"A live result in the panel — a preview, a timer, or a downloadable file.",howInImage:"One image file from your device (PNG, JPG, WebP and the other formats your browser can open).",howOutImage:"A processed image, previewed in the panel, saved with the Download button under the preview.",howInFile:"File(s) from your device",howAccepts:" — accepts: ",howAnyType:" — any file type",howOutPdf:"A new PDF file, delivered by the tap-to-download button in the Download bar under the panel.",howOutFile:"A processed file, delivered by the tap-to-download button in the Download bar under the panel; some tools also show a report in the result area.",howExSample:"Example — the sample this tool works with",howBuilt:"How it is built",howCode:"The code this tool runs",howSampleIn:"— Sample input —",howOutputMark:"— Output —",howNoInput:"(no input needed — this tool works from its options alone)",howNoSample:"(paste your own input — this tool has no built-in sample)",howPressRun:"(press Run — the result appears here and in the Output box)",chooseImageL:"Choose an image — or drag & drop it onto this panel",chooseFilesL:"Choose file(s) — or drag & drop them onto this panel",maxWidthL:"Max width (px)",qualityL:"JPEG quality",dlReady:"Your file is ready — tap Download to save it:",libTitle:"Your library",libDesc:"Tools you opened recently and tools you pinned — kept in this tab only, nothing is stored after you close it.",recentH:"Recent",favH:"Favorites",libEmptyRecent:"Nothing yet — tools you open will show up here.",libEmptyFav:"Nothing pinned yet — tap the star on any tool to keep it here.",wbHeadSub:"{n} tools — pick one and run it here",dirHeadSub:"{n} data-stack tools",settingsDesc:"Applies for this session, on this device only.",setThemeH:"Theme",setThemeSub:"Cream is the classic Stackpile look; Dark rests your eyes at night.",themeCream:"Cream",themeDark:"Dark",setDefCatH:"Default category",setDefCatSub:"Open the workbench at this category’s first tool.",defCatOpt:"Workbench default (JSON Formatter)",setImgQH:"Image download quality",setImgQSub:"Default JPEG quality used by the image tools.",imgQ60:"60% — smallest files",imgQ80:"80% — balanced",imgQ92:"92% — best quality",setAiH:"On-device AI models",setAiSub:"AI tools download their model the first time they run. Auto lets a tool start downloading as soon as it opens with its sample; On Run waits until you press Run.",aiAutoL:"Auto",aiManualL:"On Run only",setFavH:"Favorites",setFavSub:"Clear every tool you pinned as a favorite.",setRecentH:"Recent",setRecentSub:"Clear the list of tools you opened recently.",clearFavBtn:"Clear favorites",clearRecentBtn:"Clear recent",footerText:"Snowflake credit prices vary by edition and region — the calculator uses the per-credit price you enter.",priceAny:"Any pricing",priceOpen:"Open source",priceFree:"Free tier",pricePaid:"Paid",priceFreemium:"Freemium",allCats:"All categories",dirEmptyT:"No directory tools match — try a different search or category.",useInHouse:"Use in-house →",bestFor:"Best for:",noMatch:"No utility matches.",catPrefix:"Category: ",chooseFirst:"Choose a file first.",chooseImageFirst:"Choose an image first.",selectedMsg:"Selected: {names} — now press Run.",doneMsg:"Done.",copiedMsg:"Output copied.",nothingCopy:"Nothing to copy yet — run the tool first.",nothingDl:"Nothing to download yet — run the tool first.",sampleNone:"This tool has no sample — paste your own input above, or just press Run if it works from the options alone.",aiSampleNote:"Sample loaded. Model downloads are set to “On Run only” in Settings — press Run when you are ready to download this tool’s model.",dzDrag:"Drag & drop file(s) here, or",dzBrowse:"Browse",dzPaste:"Paste",dzClear:"Clear",dzDone:"Done — your result is ready below.",dzWorking:"Working…",pressCtrlV:"Press Ctrl+V to paste",langLabel:"Language",langNote:"The whole interface switches for this session — navigation, headings, categories and every tool’s name and description. Results a tool produces stay as they are. For translating text itself, use the language tools:",langModalTitle:"Choose your language",langSearchPh:"Search languages…",langModalNote:"Headings, buttons, categories and every tool’s name and description switch to the language you pick. Tool results stay as they are.",imgCompress:"Compress image",imgBase64:"Convert to Base64",imgConvert:"Convert image",imgResize:"Resize image",imgGrayscale:"Convert to greyscale",imgRotate:"Rotate 90°",imgFlip:"Flip horizontally",imgPalette:"Extract palette",imgWebp:"Convert to WebP",imgCropSq:"Crop to square",imgInvert:"Invert colours",imgMeme:"Make meme",imgApply:"Apply edits",imgFrameShot:"Frame screenshot",imgSocial:"Make social image",imgFrameDevice:"Frame in device",imgRedact:"Redact region",imgPixelate:"Pixelate image",imgSharpen:"Sharpen image",imgRound:"Round corners",imgBmp:"Convert to BMP",imgAscii:"Make ASCII art",imgSplit:"Split into tiles"}};
+var I18N={en:{tagline:"Data-stack toolkit",pageTitle:"Stackpile",navHome:"Home",navAll:"All tools",navDir:"Directory",navRes:"Research",navSettings:"Settings",searchPh:"Search the pile…",heroH:"Every tool in your data stack, <span class=\"hl\">one pile.</span>",universalDrop:"Universal drop",dropTitle:"Drop anything",dropSub:"We’ll figure out what it is.",chooseFile:"Choose file",pasteBtn:"Paste",localNote:"Nothing leaves this device, except in BYOK AI tools you connect",quickActions:"Quick actions",mostUsed:"Most used",commonTasks:"Common tasks",categories:"Categories",toolsCount:"{n} tools",allToolsN:"All {n} tools →",featured:"Featured",popular:"Popular",filterPh:"Filter tools in this category…",sortRecommended:"Recommended",sortPopular:"Popular",sortRecent:"Recently used",sortAZ:"A–Z",privacyH:"Private by design",privacy1:"Nothing is uploaded — every tool runs on this device, in this tab, except BYOK AI tools you connect with your own key.",privacy2:"No Stackpile account, and your files and text are never tracked or logged by Stackpile. In a BYOK AI tool, your content goes to the provider you chose, under its terms.",privacy3:"Close the tab and the session is gone — favorites and recents live only in this tab, and BYOK API keys are session-only unless you tick Remember.",faqH:"Questions",faq1q:"Is Stackpile really free?",faq1a:"Yes. Tools run in your browser, so there is no Stackpile server bill to pass on — no account, no watermark, no per-file limits. BYOK AI tools use your own provider key, so any provider charges are on your provider account.",faq2q:"Where do my files go?",faq2a:"Nowhere, for almost every tool: files are processed on your device and never uploaded. The exception is the BYOK AI tools — there, pressing Run sends your content from your browser directly to the AI provider you chose, using your own key. Stackpile never sees it.",faq3q:"Why do some AI tools download a model first?",faq3a:"The on-device AI tools run open models on your device: the first run downloads the model — its size is stated on the tool — and after that it works in the tab, offline. The BYOK AI tools download no model; they call a provider you choose, with your own key, when you press Run.",faq4q:"Can I use Stackpile offline?",faq4a:"Once the page has loaded, most tools keep working without a connection, because everything runs locally. On-device AI tools also need their one-time model download first. BYOK AI tools need a connection, because they call your chosen provider.",faq5q:"Which tools are partial?",faq5a:"A few say “Partial” on the tool itself — video conversion re-encodes in real time, and PDF to PPTX keeps the text, not the layout. Each tool is labelled on its own page where a limit applies.",footFav:"Favorites",footRecent:"Recent",back:"← Back",inputL:"Input",outputL:"Output",runBtn:"Run",runningL:"Running…",loadSample:"Load sample",clearBtn:"Clear",copyOutput:"Copy output",downloadOutput:"Download output",howToUse:"How to use",howInput:"Input",howOutput:"Output",howCopy:"Copy",howCopied:"Copied ✓",howT1:"Paste or type your input in the Input box — or tap “Load sample” to start from the built-in example.",howT2:"Press “Run” (or Ctrl+Enter). Everything runs locally in your browser.",howT3:"Read the result in the Output box.",howT4:"Tap “Copy output” to copy it, or “Download output” to save it as a text file.",howW1:"Use the controls in the panel above — this tool is live and interactive, there is no Run step.",howW2:"Anything it produces (a file, a preview, a timer) updates right there in the panel.",howW3:"Where the tool offers a download, the button appears in the panel or in the Download bar under it.",howI1:"Choose an image with the picker above, or drag & drop it onto this panel.",howI2:"Set the options the tool shows (max width, quality).",howI3:"Press the Run button — the image is processed on your device, never uploaded.",howI4:"The result appears in the panel with its own “Download” button — tap it to save.",howF1:"Choose the file(s) with the picker above, or drag & drop them onto this panel.",howF1multi:" This tool accepts multiple files.",howF2:"Set any options the tool shows — they appear under the picker.",howF3:"Press the Run button. Processing happens on your device; nothing is uploaded.",howF4:"When it finishes, tap the “⬇ Download …” button in the Download bar under the panel to save your file.",howInText:"Text typed or pasted into the Input box.",howInTextSample:" This tool opens with a sample already loaded and run.",howOutText:"Text in the Output box — copy it, or download it as a .txt file.",howInWidget:"Whatever the panel asks for — text, files, or just the on-screen controls.",howOutWidget:"A live result in the panel — a preview, a timer, or a downloadable file.",howInImage:"One image file from your device (PNG, JPG, WebP and the other formats your browser can open).",howOutImage:"A processed image, previewed in the panel, saved with the Download button under the preview.",howInFile:"File(s) from your device",howAccepts:" — accepts: ",howAnyType:" — any file type",howOutPdf:"A new PDF file, delivered by the tap-to-download button in the Download bar under the panel.",howOutFile:"A processed file, delivered by the tap-to-download button in the Download bar under the panel; some tools also show a report in the result area.",howExSample:"Example — the sample this tool works with",howBuilt:"How it is built",howCode:"The code this tool runs",howSampleIn:"— Sample input —",howOutputMark:"— Output —",howNoInput:"(no input needed — this tool works from its options alone)",howNoSample:"(paste your own input — this tool has no built-in sample)",howPressRun:"(press Run — the result appears here and in the Output box)",chooseImageL:"Choose an image — or drag & drop it onto this panel",chooseFilesL:"Choose file(s) — or drag & drop them onto this panel",maxWidthL:"Max width (px)",qualityL:"JPEG quality",dlReady:"Your file is ready — tap Download to save it:",libTitle:"Your library",libDesc:"Tools you opened recently and tools you pinned — kept in this tab only, nothing is stored after you close it.",recentH:"Recent",favH:"Favorites",libEmptyRecent:"Nothing yet — tools you open will show up here.",libEmptyFav:"Nothing pinned yet — tap the star on any tool to keep it here.",wbHeadSub:"{n} tools — pick one and run it here",dirHeadSub:"{n} data-stack tools",settingsDesc:"Applies for this session, on this device only.",setThemeH:"Theme",setThemeSub:"Cream is the classic Stackpile look; Dark rests your eyes at night.",themeCream:"Cream",themeDark:"Dark",setDefCatH:"Default category",setDefCatSub:"Open the workbench at this category’s first tool.",defCatOpt:"Workbench default (JSON Formatter)",setImgQH:"Image download quality",setImgQSub:"Default JPEG quality used by the image tools.",imgQ60:"60% — smallest files",imgQ80:"80% — balanced",imgQ92:"92% — best quality",setAiH:"On-device AI models",setAiSub:"AI tools download their model the first time they run. Auto lets a tool start downloading as soon as it opens with its sample; On Run waits until you press Run.",aiAutoL:"Auto",aiManualL:"On Run only",setFavH:"Favorites",setFavSub:"Clear every tool you pinned as a favorite.",setRecentH:"Recent",setRecentSub:"Clear the list of tools you opened recently.",clearFavBtn:"Clear favorites",clearRecentBtn:"Clear recent",footerText:"Snowflake credit prices vary by edition and region — the calculator uses the per-credit price you enter.",priceAny:"Any pricing",priceOpen:"Open source",priceFree:"Free tier",pricePaid:"Paid",priceFreemium:"Freemium",allCats:"All categories",dirEmptyT:"No directory tools match — try a different search or category.",useInHouse:"Use in-house →",bestFor:"Best for:",noMatch:"No utility matches.",catPrefix:"Category: ",chooseFirst:"Choose a file first.",chooseImageFirst:"Choose an image first.",selectedMsg:"Selected: {names} — now press Run.",doneMsg:"Done.",copiedMsg:"Output copied.",nothingCopy:"Nothing to copy yet — run the tool first.",nothingDl:"Nothing to download yet — run the tool first.",sampleNone:"This tool has no sample — paste your own input above, or just press Run if it works from the options alone.",aiSampleNote:"Sample loaded. Model downloads are set to “On Run only” in Settings — press Run when you are ready to download this tool’s model.",dzDrag:"Drag & drop file(s) here, or",dzBrowse:"Browse",dzPaste:"Paste",dzClear:"Clear",dzDone:"Done — your result is ready below.",dzWorking:"Working…",pressCtrlV:"Press Ctrl+V to paste",langLabel:"Language",langNote:"The whole interface switches for this session — navigation, headings, categories and every tool’s name and description. Results a tool produces stay as they are. For translating text itself, use the language tools:",langModalTitle:"Choose your language",langSearchPh:"Search languages…",langModalNote:"Headings, buttons, categories and every tool’s name and description switch to the language you pick. Tool results stay as they are.",imgCompress:"Compress image",imgBase64:"Convert to Base64",imgConvert:"Convert image",imgResize:"Resize image",imgGrayscale:"Convert to greyscale",imgRotate:"Rotate image",imgFlip:"Flip image",imgPalette:"Extract palette",imgWebp:"Convert to WebP",imgCropSq:"Crop to square",imgInvert:"Invert colours",imgMeme:"Make meme",imgApply:"Apply edits",imgFrameShot:"Frame screenshot",imgSocial:"Make social image",imgFrameDevice:"Frame in device",imgRedact:"Redact region",imgPixelate:"Pixelate image",imgSharpen:"Sharpen image",imgRound:"Round corners",imgBmp:"Convert to BMP",imgAscii:"Make ASCII art",imgSplit:"Split into tiles"}};
 var CUR_LANG="en";
 var TOOL_I18N={};
 var LANGS=[
@@ -468,8 +468,8 @@ var SP_VERBS={"pdf-merge":"Merge PDFs","pdf-compress":"Compress PDF","pdf-split"
 var SP_MIN_FILES={"file-compare":2,"img-compare":2,"pdf-compare":2,"pdf-interleave":2,"pdf-altmerge":2,"pdf-add-image":2,"gif-maker":2,"img-combine":2};
 /* Real count/format requirements stated in the drop zone (Image UX B1).
    Only limits the engines actually enforce — nothing invented. */
-var SP_IMG_MULTI={"image-convert":1,"image-resize":1};
-var SP_DZ_NOTE={"image-convert":"one image or a batch — as many as you like","image-resize":"one image or a batch — as many as you like","img-compare":"2 images — original first, edited second","gif-maker":"at least 2 images, in frame order","img-combine":"at least 2 images","batch-image":"as many images as you like","batch-transform":"as many images as you like","contact-sheet":"as many images as you like"};
+var SP_IMG_MULTI={"image-convert":1,"image-resize":1,"image-watermark":1,"image-rotate":1,"image-flip":1};
+var SP_DZ_NOTE={"image-convert":"one image or a batch — as many as you like","image-resize":"one image or a batch — as many as you like","image-watermark":"one image or a batch — as many as you like","image-rotate":"one image or a batch — as many as you like","image-flip":"one image or a batch — as many as you like","img-compare":"2 images — original first, edited second","gif-maker":"at least 2 images, in frame order","img-combine":"at least 2 images","batch-image":"as many images as you like","batch-transform":"as many images as you like","contact-sheet":"as many images as you like"};
 function spVerb(t){
   if(!t)return tStr("runBtn");
   if(SP_VERBS[t.id])return SP_VERBS[t.id];
@@ -1374,7 +1374,11 @@ function spImgControls(){
   }
   else if(mode==="resize")showQ=!(($("imgRzFmt")&&$("imgRzFmt").value)==="png");
   else if(mode==="stripmeta")showQ=!(($("smFmt")&&$("smFmt").value)==="image/png");
-  else if(mode==="rotate90"||mode==="flip"||mode==="cropsquare"||mode==="invert")showQ=!f||f.type!=="image/png";
+  else if(mode==="rotate90")showQ=!(($("rotFill")&&$("rotFill").value)==="transparent")&&(!f||f.type!=="image/png");
+  else if(mode==="flip"||mode==="cropsquare"||mode==="invert")showQ=!f||f.type!=="image/png";
+  else if(mode==="watermark")showQ=!(($("iwFmt")&&$("iwFmt").value)==="image/png");
+  else if(mode==="crop42")showQ=!(($("icFmt")&&$("icFmt").value)==="image/png");
+  else if(mode==="bgremove")showQ=!(($("bgOut")&&$("bgOut").value)==="transparent"||($("bgFmt")&&$("bgFmt").value)==="image/png");
   if(iw.parentNode)iw.parentNode.style.display=showW?"":"none";
   if(iq.parentNode)iq.parentNode.style.display=showQ?"":"none";
   var row=iw.parentNode&&iw.parentNode.parentNode;
@@ -1413,7 +1417,7 @@ function selectTool(id){
      sitting empty and hidden under a working calculator. */
   if(typeof buildCalcGuide==="function")buildCalcGuide();
   var isImage=activeTool.special==="image";
-  if(isImage){$("imgRun").textContent=imgRunLabel(activeTool.imgMode);$("imgFile").multiple=!!SP_IMG_MULTI[activeTool.id];spImgControls();if(typeof spB3Init==="function")spB3Init();}
+  if(isImage){$("imgRun").textContent=imgRunLabel(activeTool.imgMode);$("imgFile").multiple=!!SP_IMG_MULTI[activeTool.id];spImgControls();if(typeof spB3Init==="function")spB3Init();if(typeof spB4Init==="function")spB4Init();}
   var isFile=(activeTool.special==="pdf"||activeTool.special==="pdfsig"||activeTool.special==="qpdf"||activeTool.special==="filecrypt"||activeTool.special==="exif"||activeTool.special==="file"||activeTool.special==="ocr"||activeTool.special==="docx"||activeTool.special==="xlsx"||activeTool.special==="pptx"||activeTool.special==="video"||activeTool.special==="aiimg"||activeTool.special==="aiaudio"||activeTool.special==="aipdf"||activeTool.special==="audiotool"||activeTool.special==="videotool"||activeTool.special==="batchimg"||activeTool.special==="spectro"||activeTool.special==="aicolor");
   $("imageUI").hidden=!isImage;
   $("fileUI").hidden=!isFile;
@@ -1426,6 +1430,7 @@ function selectTool(id){
     var fi=$("fileIn");
     fi.multiple=!!activeTool.fileMultiple; fi.accept=activeTool.fileAccept||"";
     $("fileOpts").innerHTML=activeTool.fileOpts||"";
+    if(typeof spB4Init==="function")spB4Init();
     $("fileRun").textContent=spVerb(activeTool);
     if(typeof sp2InitTool==="function")sp2InitTool();
     /* Warn immediately — not after a dead Run click — if an engine failed to load. */
@@ -1464,7 +1469,7 @@ function selectTool(id){
 function syncToolListActive(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"),function(b){b.classList.toggle("active",!!(activeTool&&b.getAttribute("data-tool")===activeTool.id));});
 }
-var AUTORUN_SKIP={tts:1,"kokoro-tts":1};
+var AUTORUN_SKIP={tts:1,"kokoro-tts":1,"base64-image":1};
 function autoRunSample(){
   /* Jellykit-style: a tool opens already working — sample loaded, output visible,
      no blank panel and no dead first click. Skipped only where running has a
@@ -1587,12 +1592,36 @@ $("imgRun").addEventListener("click",function(e){
   if(activeTool&&activeTool.imgMode==="base64"){
     var rd=new FileReader();
     rd.onload=function(){
-      spImgResult({file:f,noDl:true,carryBlob:f,carryName:f.name,
-        title:"Base64 ready — "+f.name,
-        lines:[esc(f.name)+" · "+fmtBytes(f.size)+" · "+esc(f.type||"image")+" → "+String(rd.result).length.toLocaleString()+" characters of Base64 data URL. Copy it from the box below."],
-        previewHtml:'<label class="f">Base64 data URL</label><textarea class="out" readonly style="min-height:120px">'+esc(rd.result)+'</textarea>'});
-      msg.textContent="Done — copy the data URL from the box.";msg.className="msg ok";
+      var dataUrl=String(rd.result);
+      var comma=dataUrl.indexOf(",");
+      var rawB64=comma>=0?dataUrl.slice(comma+1):dataUrl;
+      /* Verify it really decodes as an image before calling it done —
+         the bytes are encoded as-is either way, but say so honestly. */
+      var probeUrl=URL.createObjectURL(f),probe=new Image(),settledB64=false;
+      function finishB64(okDecode,dims){
+        if(settledB64)return;settledB64=true;URL.revokeObjectURL(probeUrl);
+        var warn="";
+        if(dataUrl.length>100000)warn=" ⚠ That's a large string to inline ("+fmtBytes(dataUrl.length)+" of text) — most pages should link the image file instead; compress or resize it first if you must embed it.";
+        else if(dataUrl.length>32768)warn=" That's on the large side for inlining — fine for an email signature or a small icon, heavy for a web page.";
+        var linesB64=[esc(f.name)+(dims?" · "+dims:"")+" · "+fmtBytes(f.size)+" · "+esc(f.type||"image")+" → "+dataUrl.length.toLocaleString()+" characters as a data URL ("+rawB64.length.toLocaleString()+" raw Base64)."+warn];
+        if(!okDecode)linesB64.push("⚠ This file couldn't be verified as a readable image in this browser — the Base64 below is its exact bytes, but check the file before embedding it.");
+        spImgResult({file:f,noDl:true,carryBlob:f,carryName:f.name,
+          title:"Base64 ready — "+f.name,
+          lines:linesB64,
+          previewHtml:'<div class="spb4-row" style="align-items:flex-end"><div><label class="f" for="spB4B64Fmt">Format</label><select id="spB4B64Fmt"><option value="data" selected>Data URL (data:image/…;base64,…)</option><option value="raw">Raw Base64 only</option></select></div>'
+            +'<div><button type="button" class="act" id="spB4B64Copy">📋 Copy Base64</button></div></div>'
+            +'<label class="f" for="spB4B64Out">Base64 output</label><textarea class="out" id="spB4B64Out" readonly style="min-height:120px">'+esc(dataUrl)+'</textarea>'});
+        var fmtSel=$("spB4B64Fmt"),outBox=$("spB4B64Out");
+        if(fmtSel&&outBox)fmtSel.addEventListener("change",function(){outBox.value=fmtSel.value==="raw"?rawB64:dataUrl;});
+        if(typeof spB4WireCopy==="function")spB4WireCopy("spB4B64Copy","spB4B64Out");
+        msg.textContent="Done — tap Copy Base64, or select the text in the box.";msg.className="msg ok";
+      }
+      probe.onload=function(){finishB64(true,(probe.naturalWidth||probe.width)+"×"+(probe.naturalHeight||probe.height));};
+      probe.onerror=function(){finishB64(false,"");};
+      setTimeout(function(){finishB64(false,"");},4000);
+      probe.src=probeUrl;
     };
+    rd.onerror=function(){msg.textContent="“"+f.name+"” could not be read — try choosing it again.";msg.className="msg err";};
     rd.readAsDataURL(f); return;
   }
   if(activeTool&&activeTool.imgMode==="palette"){
@@ -1616,49 +1645,15 @@ $("imgRun").addEventListener("click",function(e){
     imP.src=urlP; return;
   }
   if(activeTool&&activeTool.imgMode==="convert"){spConvertRun(dzFiles($("imgFile")),msg);return;}
-  if(activeTool&&activeTool.imgMode==="watermark"){
-    var wtxt=(($("iwText")&&$("iwText").value)||"").trim();
-    if(!wtxt){msg.textContent="Enter the watermark text first.";msg.className="msg err";return;}
-    var wurl=URL.createObjectURL(f),wim=new Image();
-    wim.onload=function(){
-      var wcv=document.createElement("canvas");wcv.width=wim.width;wcv.height=wim.height;
-      var wctx=wcv.getContext("2d");wctx.drawImage(wim,0,0);
-      var fsW=Math.max(16,Math.round(wim.width*0.045));
-      wctx.font="700 "+fsW+"px Arial, sans-serif";
-      wctx.globalAlpha=parseFloat(($("iwAlpha")&&$("iwAlpha").value)||"0.45");
-      wctx.fillStyle="#ffffff";wctx.strokeStyle="rgba(0,0,0,0.5)";wctx.lineWidth=Math.max(1,fsW/14);
-      var posW=($("iwPos")&&$("iwPos").value)||"corner";
-      if(posW==="tile"){
-        wctx.save();wctx.translate(wim.width/2,wim.height/2);wctx.rotate(-Math.PI/7);wctx.textAlign="center";
-        var stepX=wctx.measureText(wtxt).width+fsW*3,stepY=fsW*4;
-        for(var gy=-wim.height;gy<wim.height;gy+=stepY)for(var gx=-wim.width;gx<wim.width;gx+=stepX){wctx.strokeText(wtxt,gx,gy);wctx.fillText(wtxt,gx,gy);}
-        wctx.restore();
-      }else{
-        wctx.textAlign="right";var padW=fsW*0.8;
-        wctx.strokeText(wtxt,wim.width-padW,wim.height-padW);wctx.fillText(wtxt,wim.width-padW,wim.height-padW);
-      }
-      wctx.globalAlpha=1;
-      wcv.toBlob(function(blob){
-        if(!blob){msg.textContent="This browser could not produce the watermarked image.";msg.className="msg err";return;}
-        var outW=URL.createObjectURL(blob);
-        var outNameW=spConvName(f,"png","watermarked");
-        spImgResult({file:f,blob:blob,name:outNameW,previewUrl:outW,previewAlt:"Watermarked version of your image",
-          title:"Watermark added — "+outNameW+" is ready",
-          lines:[spImgSummary(f,wim.width,wim.height,blob,wcv.width,wcv.height)]});
-        msg.textContent="Done — use the Download bar below.";msg.className="msg ok";URL.revokeObjectURL(wurl);
-      },"image/png");
-    };
-    wim.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
-    wim.src=wurl; return;
-  }
+  if(activeTool&&activeTool.imgMode==="watermark"){spWatermarkRun(dzFiles($("imgFile")),msg);return;}
   if(activeTool&&activeTool.imgMode==="faviconset"){
     if(typeof JSZip==="undefined"){msg.textContent="The ZIP library didn't load — check your connection and reload the page.";msg.className="msg err";return;}
     var furl=URL.createObjectURL(f),fim=new Image();
     fim.onload=function(){
       var sideF=Math.min(fim.width,fim.height),sxF=(fim.width-sideF)/2,syF=(fim.height-sideF)/2;
-      function pngAt(size){return new Promise(function(res){var c=document.createElement("canvas");c.width=size;c.height=size;c.getContext("2d").drawImage(fim,sxF,syF,sideF,sideF,0,0,size,size);c.toBlob(res,"image/png");});}
+      function pngAt(size,flattenWhite){return new Promise(function(res){var c=document.createElement("canvas");c.width=size;c.height=size;var x=c.getContext("2d");if(flattenWhite){x.fillStyle="#ffffff";x.fillRect(0,0,size,size);}x.drawImage(fim,sxF,syF,sideF,sideF,0,0,size,size);c.toBlob(res,"image/png");});}
       var sizesF=[16,32,48,180,192,512];
-      Promise.all(sizesF.map(pngAt)).then(async function(blobs){
+      Promise.all(sizesF.map(function(sz){return pngAt(sz,sz===180);})).then(async function(blobs){
         var bySize={};sizesF.forEach(function(sz,i){bySize[sz]=blobs[i];});
         var zipF=new JSZip();
         zipF.file("favicon-16.png",bySize[16]);zipF.file("favicon-32.png",bySize[32]);zipF.file("favicon-48.png",bySize[48]);
@@ -1671,16 +1666,30 @@ $("imgRun").addEventListener("click",function(e){
         var off=headLen;
         bufs.forEach(function(b,i){var e=6+i*16,sz=icoSizes[i];ico[e]=sz;ico[e+1]=sz;ico[e+2]=0;ico[e+3]=0;dv.setUint16(e+4,1,true);dv.setUint16(e+6,32,true);dv.setUint32(e+8,b.byteLength,true);dv.setUint32(e+12,off,true);ico.set(new Uint8Array(b),off);off+=b.byteLength;});
         zipF.file("favicon.ico",ico);
-        var manifestF={name:"App",short_name:"App",icons:[{src:"android-chrome-192x192.png",sizes:"192x192",type:"image/png"},{src:"android-chrome-512x512.png",sizes:"512x512",type:"image/png"}],theme_color:"#26190e",background_color:"#fff6e9",display:"standalone"};
+        var appName=(($("fvAppName")&&$("fvAppName").value)||"App").trim()||"App";
+        var manifestF={name:appName,short_name:appName.slice(0,24),icons:[{src:"android-chrome-192x192.png",sizes:"192x192",type:"image/png"},{src:"android-chrome-512x512.png",sizes:"512x512",type:"image/png"}],theme_color:"#26190e",background_color:"#fff6e9",display:"standalone"};
         zipF.file("site.webmanifest",JSON.stringify(manifestF,null,2));
         var snippetF='<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">\n<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">\n<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">';
         zipF.file("head-snippet.html",snippetF);
         var zb=await zipF.generateAsync({type:"blob"});
         var zipNameF=spConvName(f,"zip","favicon-set");
+        var linesF=[esc(f.name)+" · "+fim.width+"×"+fim.height+" · "+fmtBytes(f.size)+" → "+zipNameF+" · "+fmtBytes(zb.size)+". Contents: favicon.ico (16/32/48), PNG icons, apple-touch-icon (180, flattened onto white for iOS), Android 192/512, site.webmanifest (app name “"+esc(appName)+"”) and the head snippet below."];
+        if(fim.width!==fim.height)linesF.push("Your image isn't square, so the centre "+sideF+"×"+sideF+" square was used — check the preview: anything outside the centre is cut off.");
+        if(sideF<512)linesF.push("⚠ Upscale warning: your source square is "+sideF+" px, so the 512 px Android icon"+(sideF<192?" and the 192 px icon":"")+" had to be scaled up and will look soft. A square source of 512 px or more gives a crisp kit.");
+        else linesF.push("Source is "+sideF+" px square — every icon size is a clean downscale, no upscaling.");
+        var prevUrls={};
+        [16,32,48].forEach(function(sz){prevUrls[sz]=URL.createObjectURL(bySize[sz]);});
+        var favHtml='<p class="mono" style="font-size:.85rem;margin:4px 0">Preview at real size (light + dark browser chrome):</p><div class="spb4-fav">'
+          +[16,32,48].map(function(sz){return '<figure><span class="sw"><img src="'+prevUrls[sz]+'" width="'+sz+'" height="'+sz+'" alt="Favicon at '+sz+' pixels"></span><figcaption>'+sz+'×'+sz+'</figcaption></figure>'
+            +'<figure><span class="sw dark"><img src="'+prevUrls[sz]+'" width="'+sz+'" height="'+sz+'" alt="Favicon at '+sz+' pixels on dark"></span><figcaption>'+sz+' dark</figcaption></figure>';}).join("")
+          +'</div>'
+          +'<label class="f" for="spB4FavSnippet">HTML for your &lt;head&gt;</label><textarea class="out" id="spB4FavSnippet" readonly style="min-height:130px">'+esc(snippetF)+'</textarea>'
+          +'<div style="margin-top:8px"><button type="button" class="act" id="spB4FavCopy">📋 Copy HTML snippet</button></div>';
         spImgResult({file:f,blob:zb,name:zipNameF,carryBlob:f,carryName:f.name,
           title:"Favicon set ready — "+zipNameF,
-          lines:[esc(f.name)+" · "+fim.width+"×"+fim.height+" · "+fmtBytes(f.size)+" → "+zipNameF+" · "+fmtBytes(zb.size)+". Contents: favicon.ico (16/32/48), PNG icons, apple-touch-icon (180), Android 192/512, site.webmanifest and the head snippet below. Edit the app name inside site.webmanifest before you ship it."],
-          previewHtml:'<label class="f">HTML for your &lt;head&gt;</label><textarea class="out" readonly style="min-height:130px">'+esc(snippetF)+'</textarea>'});
+          lines:linesF,
+          previewHtml:favHtml});
+        if(typeof spB4WireCopy==="function")spB4WireCopy("spB4FavCopy","spB4FavSnippet");
         msg.textContent="Done — favicon set is ready: tap the Download button below to save it.";msg.className="msg ok";URL.revokeObjectURL(furl);
       }).catch(function(e){msg.textContent=e.message||String(e);msg.className="msg err";});
     };
@@ -1691,7 +1700,9 @@ $("imgRun").addEventListener("click",function(e){
   if(activeTool&&["asciiart","pixelate","blur","sharpen","roundcorners","bmp","splitimg"].indexOf(activeTool.imgMode)>=0){runImageMode3(f,activeTool.imgMode,msg);return;}
   if(activeTool&&["meme","browsermock","phonemock","beautify"].indexOf(activeTool.imgMode)>=0){runImageMode2(f,activeTool.imgMode,msg);return;}
   if(activeTool&&["photoeditor","shotstudio","socialmaker","devicemock","redactstudio"].indexOf(activeTool.imgMode)>=0){runImageStudio(f,activeTool.imgMode,msg);return;}
-  if(activeTool&&["resize","grayscale","rotate90","flip","webp","cropsquare","invert"].indexOf(activeTool.imgMode)>=0){
+  if(activeTool&&activeTool.imgMode==="rotate90"){spRotateRun(dzFiles($("imgFile")),msg);return;}
+  if(activeTool&&activeTool.imgMode==="flip"){spFlipRun(dzFiles($("imgFile")),msg);return;}
+  if(activeTool&&["resize","grayscale","webp","cropsquare","invert"].indexOf(activeTool.imgMode)>=0){
     if(activeTool.imgMode==="resize"&&dzFiles($("imgFile")).length>1){spResizeBatch(dzFiles($("imgFile")),msg);return;}
     var mode3=activeTool.imgMode,url3=URL.createObjectURL(f),im3=new Image();
     im3.onload=function(){
@@ -1699,7 +1710,7 @@ $("imgRun").addEventListener("click",function(e){
       if(mode3==="rotate90"){cv3.width=im3.height;cv3.height=im3.width;ctx3=cv3.getContext("2d");ctx3.translate(cv3.width,0);ctx3.rotate(Math.PI/2);ctx3.drawImage(im3,0,0);}
       else if(mode3==="cropsquare"){
         var side3=Math.min(im3.width,im3.height);cv3.width=side3;cv3.height=side3;ctx3=cv3.getContext("2d");
-        ctx3.drawImage(im3,(im3.width-side3)/2,(im3.height-side3)/2,side3,side3,0,0,side3,side3);
+        var sqOff=window.__spSqOff||{fx:0.5,fy:0.5};ctx3.drawImage(im3,(im3.width-side3)*sqOff.fx,(im3.height-side3)*sqOff.fy,side3,side3,0,0,side3,side3);
       }
       else{
         var tw=im3.width,th=im3.height;
@@ -1887,44 +1898,71 @@ function runImageMode3(f,mode,msg){
       return;
     }
     if(mode==="bmp"){
-      var cvB=document.createElement("canvas");cvB.width=img.width;cvB.height=img.height;
-      var ctxB=cvB.getContext("2d");ctxB.drawImage(img,0,0);
+      var bgB=($("bmpBg")&&$("bmpBg").value)||"#ffffff";
+      var maxWB=parseInt(($("bmpMaxW")&&$("bmpMaxW").value)||"",10);
+      var wB=img.width,hB=img.height;
+      if(maxWB&&wB>maxWB){hB=Math.max(1,Math.round(hB*maxWB/wB));wB=maxWB;}
+      var cvB=document.createElement("canvas");cvB.width=wB;cvB.height=hB;
+      var ctxB=cvB.getContext("2d");
+      ctxB.fillStyle=bgB;ctxB.fillRect(0,0,wB,hB);
+      ctxB.drawImage(img,0,0,wB,hB);
       var idB;
       try{idB=ctxB.getImageData(0,0,cvB.width,cvB.height);}
       catch(e){msg.textContent="Could not read pixels from that image.";msg.className="msg err";done();return;}
       var bmpArr=SPX.bmpBytes(idB.data,cvB.width,cvB.height);
       var blobB=new Blob([bmpArr],{type:"image/bmp"});
       var outNameB=spConvName(f,"bmp","");
+      var alphaB=(typeof spAlphaOf==="function")?spAlphaOf(f,img):false;
+      var linesB=[spImgSummary(f,img.width,img.height,blobB,cvB.width,cvB.height)+". BMP is 24-bit uncompressed, so it is usually much bigger than the original — that is expected."];
+      if(blobB.size>10485760)linesB.push("⚠ That's a "+fmtBytes(blobB.size)+" file. If the receiving software allows it, set a max width above and run again — halving the width quarters the BMP size.");
+      if(alphaB)linesB.push("Transparency was flattened onto "+bgB+" (BMP has no transparency in this encoder) — change the background colour above and run again if you need a different one.");
+      if(wB!==img.width)linesB.push("Resized from "+img.width+"×"+img.height+" to "+wB+"×"+hB+" by your max-width setting.");
       spImgResult({file:f,blob:blobB,name:outNameB,previewUrl:cvB.toDataURL("image/png"),previewAlt:"Preview of the image converted to BMP",
         title:"Converted to BMP — "+outNameB+" is ready",
-        lines:[spImgSummary(f,img.width,img.height,blobB,cvB.width,cvB.height)+". BMP is 24-bit uncompressed, so it is usually much bigger than the original — that is expected."]});
+        lines:linesB});
       msg.textContent="Done — use the Download bar below.";msg.className="msg ok";done();return;
     }
     if(mode==="splitimg"){
       if(typeof JSZip==="undefined"){msg.textContent="The ZIP library didn't load — check your connection and reload.";msg.className="msg err";done();return;}
       var grid=(($("isGrid")&&$("isGrid").value)||"3x3").split("x");
       var cols=parseInt(grid[0],10)||3,rows=parseInt(grid[1],10)||3;
-      var zip=new JSZip();
-      var tw2=Math.floor(img.width/cols),th2=Math.floor(img.height/rows);
-      if(tw2<2||th2<2){msg.textContent="That image is too small to split into a "+cols+" × "+rows+" grid.";msg.className="msg err";done();return;}
-      var jobs=[];
+      if(img.width<cols*2||img.height<rows*2){msg.textContent="That image ("+img.width+"×"+img.height+") is too small to split into a "+cols+" × "+rows+" grid — pick a smaller grid or a bigger image.";msg.className="msg err";done();return;}
+      /* Distribute the remainder: first columns/rows get +1px, so tile
+         sizes sum exactly to the source — nothing silently cropped. */
+      function spans(total,n){var base=Math.floor(total/n),rem=total-base*n,out=[],pos=0;for(var i=0;i<n;i++){var s=base+(i<rem?1:0);out.push({pos:pos,size:s});pos+=s;}return out;}
+      var colSpans=spans(img.width,cols),rowSpans=spans(img.height,rows);
+      var zip=new JSZip(),usedNames={},jobs=[];
       for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
         (function(r,c){
-          var cvT=document.createElement("canvas");cvT.width=tw2;cvT.height=th2;
-          cvT.getContext("2d").drawImage(img,c*tw2,r*th2,tw2,th2,0,0,tw2,th2);
-          jobs.push(new Promise(function(res){cvT.toBlob(function(b){res({name:spBaseName(f.name)+"-tile-r"+(r+1)+"c"+(c+1)+".png",blob:b});},"image/png");}));
+          var cvT=document.createElement("canvas");cvT.width=colSpans[c].size;cvT.height=rowSpans[r].size;
+          cvT.getContext("2d").drawImage(img,colSpans[c].pos,rowSpans[r].pos,cvT.width,cvT.height,0,0,cvT.width,cvT.height);
+          var tileName=spBaseName(f.name)+"-tile-r"+(r+1)+"c"+(c+1)+".png";
+          if(typeof spDedupeName==="function")tileName=spDedupeName(tileName,usedNames);
+          jobs.push(new Promise(function(res){cvT.toBlob(function(b){res({name:tileName,blob:b,w:cvT.width,h:cvT.height});},"image/png");}));
         })(r,c);
       }
       Promise.all(jobs).then(function(tiles){
-        tiles.forEach(function(t){if(t.blob)zip.file(t.name,t.blob);});
-        return zip.generateAsync({type:"blob"});
-      }).then(function(zb){
-        var zipNameS=spConvName(f,"zip","tiles");
+        var inside=tiles.filter(function(t){return t.blob;});
+        if(!inside.length)throw new Error("None of the tiles could be encoded in this browser — try a smaller grid or a JPG/PNG copy of the image.");
+        inside.forEach(function(t){zip.file(t.name,t.blob);});
+        return zip.generateAsync({type:"blob"}).then(function(zb){return {zb:zb,inside:inside};});
+      }).then(function(res){
+        var zb=res.zb,zipNameS=spConvName(f,"zip","tiles");
+        var colW=colSpans.map(function(s){return s.size;}).join("+");
+        var rowH=rowSpans.map(function(s){return s.size;}).join("+");
+        var linesS=[esc(f.name)+" · "+img.width+"×"+img.height+" · "+fmtBytes(f.size)+" → "+cols+" × "+rows+" grid, "+res.inside.length+" PNG tiles in "+zipNameS+" ("+fmtBytes(zb.size)+").",
+          "Column widths "+colW+" = "+img.width+" px; row heights "+rowH+" = "+img.height+" px — every pixel is in a tile, nothing cropped. Tiles are named "+esc(spBaseName(f.name))+"-tile-r1c1.png … -tile-r"+rows+"c"+cols+".png (row, column)."];
+        if(zb.size>f.size*2)linesS.push("The ZIP is much bigger than the original because tiles are lossless PNG — that's expected for a JPG source.");
+        var gridLines="";
+        colSpans.slice(1).forEach(function(s){gridLines+='<i style="left:'+(s.pos/img.width*100)+'%;top:0;width:2px;height:100%"></i>';});
+        rowSpans.slice(1).forEach(function(s){gridLines+='<i style="top:'+(s.pos/img.height*100)+'%;left:0;height:2px;width:100%"></i>';});
         spImgResult({file:f,blob:zb,name:zipNameS,carryBlob:null,
-          title:"Split into "+(cols*rows)+" tiles — "+zipNameS+" is ready",
-          lines:[esc(f.name)+" · "+img.width+"×"+img.height+" · "+fmtBytes(f.size)+" → "+cols+" × "+rows+" grid, "+(cols*rows)+" tiles of "+tw2+"×"+th2+" px in "+zipNameS+" ("+fmtBytes(zb.size)+")."],
-          previewHtml:""});
-        msg.textContent="Done — tiles are ready: tap the Download button below.";msg.className="msg ok";done();
+          title:"Split into "+res.inside.length+" tiles — "+zipNameS+" is ready",
+          lines:linesS,
+          previewHtml:'<p class="mono" style="font-size:.85rem;margin:4px 0">Tile grid over your image:</p><span class="spb4-grid"><img src="'+url+'" alt="Your image with the tile grid drawn over it">'+gridLines+'</span>'});
+        msg.textContent="Done — tiles are ready: tap the Download button below.";msg.className="msg ok";
+        /* Keep the source URL alive for the preview; revoke on next run
+           is handled by the shell clearing the result. */
       }).catch(function(e){msg.textContent=e.message||String(e);msg.className="msg err";done();});
       return;
     }
@@ -2018,10 +2056,10 @@ function fqRender(){
   box.innerHTML='<p class="mono" id="fqHead" style="font-size:.88rem;margin:4px 0 8px">'+q.files.length+(q.files.length===1?' file':' files')+' queued · '+fmtBytes(total)+' total — they run in this order. Reorder or remove, then press '+esc(spVerb(activeTool))+'.</p><div class="fq-grid" style="display:flex;flex-wrap:wrap;gap:10px"></div>';
   var grid=box.querySelector(".fq-grid");
   q.files.forEach(function(f,i){
-    var card=document.createElement("div");card.className="fq-card";card.style.cssText="width:172px;border:2px solid var(--ink);border-radius:12px;padding:8px;background:var(--card,#fffdf7)";
-    var th=document.createElement("div");th.style.cssText="height:86px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#fff;border:1px solid var(--line)";th.innerHTML='<span class="mono" style="font-size:.72rem;color:#8a7a63">…</span>';
+    var card=document.createElement("div");card.className="fq-card";card.style.cssText="width:172px;border:2px solid var(--ink);border-radius:12px;padding:8px;background:var(--panel);color:var(--ink)";
+    var th=document.createElement("div");th.style.cssText="height:86px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:var(--panel-2);border:1px solid var(--line)";th.innerHTML='<span class="mono" style="font-size:.72rem;color:var(--ink-2)">…</span>';
     var nm=document.createElement("div");nm.className="mono";nm.style.cssText="font-size:.72rem;margin-top:6px;word-break:break-all";nm.textContent=(i+1)+". "+f.name;
-    var meta=document.createElement("div");meta.className="mono";meta.style.cssText="font-size:.7rem;color:#8a7a63";meta.textContent=fmtBytes(f.size);
+    var meta=document.createElement("div");meta.className="mono";meta.style.cssText="font-size:.7rem;color:var(--ink-2)";meta.textContent=fmtBytes(f.size);
     if(typeof spIsImageFile==="function"&&spIsImageFile(f)){
       var fmtQ=spImgFormat(f);
       meta.textContent=(fmtQ?fmtQ+" · ":"")+fmtBytes(f.size);
@@ -2988,7 +3026,8 @@ var SP2_NEXT={
   "img-combine":[["image-compress","Compress this image"],["image-watermark","Add a watermark"]],
   "contact-sheet":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
   "sprite-sheet":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
-  "image-base64":[["base64-image","Decode Base64 back to an image",false],["image-compress","Compress this image"]],
+  "image-base64":[["base64-image","Decode Base64 back to an image",false],["image-compress","Compress this image"],["image-convert","Convert this image"]],
+  "base64-image":[["image-base64","Encode an image to Base64",false],["image-convert","Convert an image",false],["image-compress","Compress an image",false]],
   "image-palette":[["photo-editor","Open in Photo Editor"],["image-compress","Compress this image"]],
   "image-ascii":[["meme-generator","Make a meme from it"],["image-palette","Extract its colours"]],
   "meme-generator":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
@@ -3274,12 +3313,14 @@ function spB3Init(){
       lock.parentNode.appendChild(ls);
     }
   }
+  if(typeof spB3bInit==="function")spB3bInit();
   spB3Refresh();
 }
 function spB3Refresh(){
   if(!activeTool)return;
   if(activeTool.imgMode==="convert")spConvertGuide();
   else if(activeTool.imgMode==="resize")spResizeLive();
+  if(typeof spB3bRefresh==="function")spB3bRefresh();
 }
 function spConvertGuide(){
   var guide=$("imgFmtGuide");if(!guide)return;
@@ -3508,6 +3549,1010 @@ function spResizeBatch(files,msg){
   });
 }
 
+/* ===== Image UX B3b: crop / watermark / rotate-flip / bgremove depth =====
+   Visual crop editor (drag handles, thirds grid, dimmed outside, px fields
+   synced both ways, keyboard nudging), square/circle position drag,
+   watermark live preview + 9-point position grid + opacity/size + logo +
+   smart format + batch, rotate CCW/180/arbitrary angle with disclosed
+   background fill + orientation filter + batch, flip vertical/both + batch,
+   colour-key bgremove before/after slider over checkerboard with
+   tolerance/feather live preview and background-colour replacement.
+   Controls are injected from JS (B3a pattern) so prerendered extras markup
+   stays valid; legacy fields stay in the DOM and are kept in sync. */
+var SP_B3B={tool:null,fileKey:null,img:null,url:null,
+  crop:null,sq:{fx:0.5,fy:0.5},circ:{fx:0.5,fy:0.5},
+  wmPos:"br",wmTile:false,logoFile:null,logoImg:null,logoUrl:null,
+  rotBase:90,flipDir:"h",bgSplit:50,token:0};
+var SP_B3B_MODES={crop42:1,cropsquare:1,circlecrop:1,watermark:1,rotate90:1,flip:1,bgremove:1};
+function spB3bCss(){
+  if($("spB3bCss"))return;
+  var st=document.createElement("style");st.id="spB3bCss";
+  st.textContent=
+  ".spb3b{margin:10px 0}"+
+  ".spb3b-stage{position:relative;max-width:720px;margin:8px 0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--panel);touch-action:none;user-select:none;-webkit-user-select:none}"+
+  ".spb3b-stage img{display:block;width:100%;height:auto;pointer-events:none}"+
+  ".spb3b-stage canvas{display:block;width:100%;height:auto}"+
+  ".spb3b-crop{position:absolute;border:2px solid #fff;outline:1.5px solid rgba(0,0,0,.65);box-shadow:0 0 0 9999px rgba(10,8,4,.55);cursor:move;touch-action:none;background-image:linear-gradient(to right,transparent calc(33.333% - .5px),rgba(255,255,255,.75) calc(33.333% - .5px),rgba(255,255,255,.75) calc(33.333% + .5px),transparent calc(33.333% + .5px)),linear-gradient(to right,transparent calc(66.666% - .5px),rgba(255,255,255,.75) calc(66.666% - .5px),rgba(255,255,255,.75) calc(66.666% + .5px),transparent calc(66.666% + .5px)),linear-gradient(to bottom,transparent calc(33.333% - .5px),rgba(255,255,255,.75) calc(33.333% - .5px),rgba(255,255,255,.75) calc(33.333% + .5px),transparent calc(33.333% + .5px)),linear-gradient(to bottom,transparent calc(66.666% - .5px),rgba(255,255,255,.75) calc(66.666% - .5px),rgba(255,255,255,.75) calc(66.666% + .5px),transparent calc(66.666% + .5px))}"+
+  ".spb3b-crop:focus-visible{outline:3px solid var(--accent,#b45309);outline-offset:1px}"+
+  ".spb3b-crop.circle{border-radius:50%}"+
+  ".spb3b-h{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;background:#fff;border:2px solid rgba(0,0,0,.7);border-radius:6px;touch-action:none;z-index:2}"+
+  ".spb3b-h[data-h=nw]{left:0;top:0;cursor:nwse-resize}.spb3b-h[data-h=n]{left:50%;top:0;cursor:ns-resize}"+
+  ".spb3b-h[data-h=ne]{left:100%;top:0;cursor:nesw-resize}.spb3b-h[data-h=e]{left:100%;top:50%;cursor:ew-resize}"+
+  ".spb3b-h[data-h=se]{left:100%;top:100%;cursor:nwse-resize}.spb3b-h[data-h=s]{left:50%;top:100%;cursor:ns-resize}"+
+  ".spb3b-h[data-h=sw]{left:0;top:100%;cursor:nesw-resize}.spb3b-h[data-h=w]{left:0;top:50%;cursor:ew-resize}"+
+  ".spb3b-checker{background-image:linear-gradient(45deg,#cfc8b8 25%,transparent 25%),linear-gradient(-45deg,#cfc8b8 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#cfc8b8 75%),linear-gradient(-45deg,transparent 75%,#cfc8b8 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;background-color:#f4efe2}"+
+  ".spb3b-ba{position:relative;max-width:720px;margin:8px 0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}"+
+  ".spb3b-ba canvas{display:block;width:100%;height:auto}"+
+  ".spb3b-ba .spb3b-before{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}"+
+  ".spb3b-ba .spb3b-splitline{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);cursor:ew-resize;z-index:3}"+
+  ".spb3b-ba .spb3b-tag{position:absolute;top:8px;z-index:2;background:rgba(20,14,6,.78);color:#fff8ec;font:700 .72rem Inter,sans-serif;padding:3px 9px;border-radius:999px;pointer-events:none}"+
+  ".spb3b-grid9{display:inline-grid;grid-template-columns:repeat(3,40px);gap:4px;vertical-align:middle}"+
+  ".spb3b-grid9 button{height:34px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer;font-size:1rem;line-height:1}"+
+  ".spb3b-grid9 button.on{background:var(--ink);color:var(--bg,#fff8ec);border-color:var(--ink)}"+
+  ".spb3b-px{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}"+
+  ".spb3b-px>div{min-width:92px;flex:0 1 120px}"+
+  ".spb3b-note{font-size:.85rem;color:var(--ink-2,#5b4a33);margin:6px 0}"+
+  ".spb3b-note b{color:var(--ink)}";
+  document.head.appendChild(st);
+}
+function spB3bStage(){
+  var ex=$("toolExtras");if(!ex)return null;
+  var d=$("spB3b");
+  if(!d){d=document.createElement("div");d.id="spB3b";d.className="spb3b";ex.appendChild(d);}
+  return d;
+}
+function spB3bFileKey(f){return f?[f.name,f.size,f.lastModified||0].join("|"):"";}
+function spB3bFirstImg(cb){
+  var files=spB3Files();
+  if(!files.length){SP_B3B.img=null;SP_B3B.fileKey=null;cb(null,null);return;}
+  var f=files[0],key=spB3bFileKey(f);
+  if(SP_B3B.img&&SP_B3B.fileKey===key){cb(f,SP_B3B.img);return;}
+  var token=++SP_B3B.token;
+  spLoadImgFile(f).then(function(o){
+    if(token!==SP_B3B.token){URL.revokeObjectURL(o.url);return;}
+    if(SP_B3B.url)URL.revokeObjectURL(SP_B3B.url);
+    SP_B3B.img=o.img;SP_B3B.url=o.url;SP_B3B.fileKey=key;
+    cb(f,o.img);
+  }).catch(function(){if(token===SP_B3B.token)cb(f,null);});
+}
+function spB3bHideField(id){
+  var el=$(id);if(el&&el.parentNode)el.parentNode.style.display="none";
+}
+function spB3bInit(){
+  if(!activeTool||!SP_B3B_MODES[activeTool.imgMode])return;
+  spB3bCss();
+  if(SP_B3B.tool!==activeTool.id){
+    SP_B3B.tool=activeTool.id;SP_B3B.crop=null;
+    SP_B3B.sq={fx:0.5,fy:0.5};SP_B3B.circ={fx:0.5,fy:0.5};
+    SP_B3B.wmPos="br";SP_B3B.wmTile=false;SP_B3B.rotBase=90;SP_B3B.flipDir="h";SP_B3B.bgSplit=50;
+    window.__spSqOff=SP_B3B.sq;window.__spCircOff=SP_B3B.circ;
+  }
+  var mode=activeTool.imgMode;
+  if(mode==="crop42")spCropInit();
+  else if(mode==="cropsquare"||mode==="circlecrop")spSqInit(mode);
+  else if(mode==="watermark")spWmInit();
+  else if(mode==="rotate90")spRotInit();
+  else if(mode==="flip")spFlipInit();
+  else if(mode==="bgremove")spBgInit();
+  spB3bRefresh();
+}
+function spB3bRefresh(){
+  if(!activeTool||!SP_B3B_MODES[activeTool.imgMode])return;
+  var mode=activeTool.imgMode;
+  if(mode==="crop42")spCropRefresh();
+  else if(mode==="cropsquare"||mode==="circlecrop")spSqRefresh(mode);
+  else if(mode==="watermark")spWmRefresh();
+  else if(mode==="rotate90")spRotRefresh();
+  else if(mode==="flip")spFlipRefresh();
+  else if(mode==="bgremove")spBgRefresh();
+}
+/* Smart output format shared by crop/watermark/bgremove: never silently
+   inflate a photo to PNG. Explicit choice always wins. */
+function spB3bFmt(f,img,alpha,choice){
+  if(choice&&choice!=="auto")return choice;
+  if(alpha)return "image/png";
+  var src=spSrcMime(f);
+  if(src==="image/jpeg"||src==="image/gif"||src==="image/webp")return "image/jpeg";
+  if(src==="image/png"){
+    var bpp=img&&img.width?f.size/(img.width*img.height):0;
+    return bpp>0.35?"image/jpeg":"image/png";
+  }
+  return "image/png";
+}
+function spB3bFmtNote(f,img,alpha,choice){
+  var mime=spB3bFmt(f,img,alpha,choice);
+  if(choice&&choice!=="auto")return "Downloads as "+spMimeLabel(mime)+".";
+  if(alpha)return "Downloads as PNG so the transparency is kept.";
+  if(mime==="image/jpeg")return "Downloads as JPG — a photo as PNG would be several times bigger for no visible gain. Pick PNG below if you need it exact.";
+  return "Downloads as PNG — this looks like a graphic or screenshot, where PNG stays crisp and small.";
+}
+function spCanvasBlob(cv,mime,q){
+  return new Promise(function(res){cv.toBlob(function(b){res(b);},mime,q);});
+}
+/* Batch runner for watermark/rotate/flip: per-file isolation, deduped ZIP
+   names, honest N-of-M counts, orientation skips named. */
+function spB3bBatch(files,msg,opts){
+  var used={},results=[],failed=[],skipped=[],notes=[];
+  var chain=Promise.resolve();
+  files.forEach(function(f){
+    chain=chain.then(function(){
+      return spLoadImgFile(f).then(function(o){
+        var img=o.img;
+        if(opts.filter){
+          var isP=img.height>img.width,isL=img.width>img.height;
+          if((opts.filter==="portrait"&&!isP)||(opts.filter==="landscape"&&!isL)){
+            URL.revokeObjectURL(o.url);
+            skipped.push(f.name+" ("+img.width+"×"+img.height+")");
+            return;
+          }
+        }
+        var alpha=spAlphaOf(f,img);
+        var gifP=(spSrcMime(f)==="image/gif")?spGifFrames(f):Promise.resolve(1);
+        return gifP.then(function(frames){
+          return opts.process(f,img,alpha).then(function(r){
+            URL.revokeObjectURL(o.url);
+            if(!r||!r.blob)throw new Error("encode");
+            r.file=f;r.iw=img.width;r.ih=img.height;r.frames=frames;
+            if(files.length>1)r.name=spDedupeName(r.name,used);
+            results.push(r);
+          });
+        });
+      }).catch(function(){failed.push(f.name);});
+    });
+  });
+  chain.then(function(){
+    if(!results.length){
+      var why=skipped.length&&!failed.length?
+        "None of those images match the orientation filter — "+skipped.join(", ")+" skipped. Change the filter and run again.":
+        "None of those images could be processed here — "+failed.concat(skipped).join(", ")+". Try JPG or PNG copies.";
+      msg.textContent=why;msg.className="msg err";return;
+    }
+    var gifN=results.filter(function(r){return r.frames>1;}).length;
+    if(gifN)notes.push(gifN+(gifN===1?" animated GIF became":" animated GIFs became")+" a still picture (first frame only) — animation is not kept.");
+    if(opts.notes)opts.notes.forEach(function(n){notes.push(n);});
+    if(results.length===1&&files.length===1){
+      var r=results[0];
+      var lines=[spImgSummary(r.file,r.iw,r.ih,r.blob,r.w,r.h)];
+      (r.lines||[]).forEach(function(n){lines.push(n);});
+      notes.forEach(function(n){lines.push(n);});
+      spImgResult({file:r.file,blob:r.blob,name:r.name,
+        previewUrl:URL.createObjectURL(r.blob),previewAlt:opts.alt,
+        title:opts.title(r),lines:lines});
+      msg.textContent="Done — use the Download bar below.";msg.className="msg ok";
+      return;
+    }
+    if(typeof JSZip==="undefined"){msg.textContent="The ZIP engine didn't load — reload the page.";msg.className="msg err";return;}
+    var zip=new JSZip(),totIn=0,totOut=0;
+    results.forEach(function(r){zip.file(r.name,r.blob);totIn+=r.file.size;totOut+=r.blob.size;});
+    zip.generateAsync({type:"blob"}).then(function(zb){
+      var lines=[results.length+" of "+files.length+" images "+opts.verb+" → "+opts.zipName+" · "+
+        fmtBytes(totIn)+" → "+fmtBytes(totOut)+spImgPct(totIn,totOut)+" (before ZIP packing)."];
+      lines.push("Inside: "+results.slice(0,10).map(function(r){
+        return esc(r.name)+" ("+r.iw+"×"+r.ih+" → "+r.w+"×"+r.h+", "+fmtBytes(r.blob.size)+")";
+      }).join(", ")+(results.length>10?" and "+(results.length-10)+" more":"")+".");
+      if(skipped.length)lines.push(skipped.length+(skipped.length===1?" image was":" images were")+" skipped by the orientation filter and "+(skipped.length===1?"is":"are")+" not in the ZIP: "+skipped.map(esc).join(", ")+".");
+      if(failed.length)lines.push("⚠ "+failed.length+" could not be read and "+(failed.length===1?"is":"are")+" not in the ZIP: "+failed.map(esc).join(", ")+".");
+      notes.forEach(function(n){lines.push(n);});
+      spImgResult({file:results[0].file,blob:zb,name:opts.zipName,carryBlob:null,carryName:opts.zipName,
+        title:results.length+" of "+files.length+" images "+opts.verb+" — ZIP is ready",lines:lines,
+        next:opts.next});
+      msg.textContent="Done — "+results.length+" of "+files.length+" "+opts.verb+
+        (skipped.length?"; "+skipped.length+" skipped by the filter":"")+
+        (failed.length?"; "+failed.length+" couldn't be read (named in the result)":"")+
+        ". Use the Download bar below.";
+      msg.className="msg ok";
+    });
+  });
+}
+
+/* ---------- CROP ---------- */
+function spCropRatio(){
+  var r=parseFloat(($("icRatio")&&$("icRatio").value)||"")||0;
+  return r>0?r:0;
+}
+function spCropInit(){
+  var d=spB3bStage();if(!d||$("spCropStage"))return;
+  ["icX","icY","icRW","icRH","icW"].forEach(spB3bHideField);
+  var ratioRow=$("icRatio")?$("icRatio").parentNode.parentNode:null;
+  d.innerHTML=
+  '<div class="st-preset-pills" id="spCropPills">'+
+  [["","Free"],["1","1:1 Square"],["0.8","4:5 Portrait"],["1.5","3:2 Photo"],["1.7778","16:9 Wide"],["0.5625","9:16 Story"],["1.3333","4:3"]].map(function(p){
+    return '<button type="button" data-cropratio="'+p[0]+'">'+p[1]+'</button>';
+  }).join("")+'</div>'+
+  '<div class="spb3b-note" id="spCropHint">Pick an image and it appears here — drag the box, pull its handles, or type exact pixels. Arrow keys nudge the box (Shift = bigger steps, Alt+arrows resize).</div>'+
+  '<div class="spb3b-stage" id="spCropStage" hidden><img id="spCropImg" alt="Your image with the crop box on it">'+
+  '<div class="spb3b-crop" id="spCropBox" tabindex="0" role="slider" aria-label="Crop box. Arrow keys move it, Alt plus arrow keys resize it.">'+
+  ["nw","n","ne","e","se","s","sw","w"].map(function(h){return '<i class="spb3b-h" data-h="'+h+'"></i>';}).join("")+
+  '</div></div>'+
+  '<div class="spb3b-px">'+
+  '<div><label class="f" for="icPxX">Left (px)</label><input type="number" id="icPxX" min="0"></div>'+
+  '<div><label class="f" for="icPxY">Top (px)</label><input type="number" id="icPxY" min="0"></div>'+
+  '<div><label class="f" for="icPxW">Width (px)</label><input type="number" id="icPxW" min="1"></div>'+
+  '<div><label class="f" for="icPxH">Height (px)</label><input type="number" id="icPxH" min="1"></div>'+
+  '<div><label class="f" for="icFmt">Download as</label><select id="icFmt"><option value="auto">Best match (recommended)</option><option value="image/jpeg">JPG — smallest for photos</option><option value="image/png">PNG — exact pixels</option><option value="image/webp">WebP — small, keeps transparency</option></select></div>'+
+  '</div>'+
+  '<div class="spb3b-note" id="spCropNote" aria-live="polite"></div>';
+  if(ratioRow&&ratioRow.parentNode===d.parentNode){}
+  Array.prototype.forEach.call(d.querySelectorAll("[data-cropratio]"),function(b){
+    b.addEventListener("click",function(){
+      if($("icRatio"))$("icRatio").value=b.getAttribute("data-cropratio");
+      SP_B3B.crop=null;spCropRefresh();
+    });
+  });
+  ["icPxX","icPxY","icPxW","icPxH"].forEach(function(id){
+    $(id).addEventListener("input",function(){
+      var img=SP_B3B.img;if(!img)return;
+      var c={x:parseFloat($("icPxX").value)||0,y:parseFloat($("icPxY").value)||0,
+             w:parseFloat($("icPxW").value)||1,h:parseFloat($("icPxH").value)||1};
+      var ratio=spCropRatio();
+      if(ratio&&(id==="icPxW"||id==="icPxH")){
+        if(id==="icPxW")c.h=c.w/ratio;else c.w=c.h*ratio;
+      }
+      spCropSet(c,img,true);
+    });
+  });
+  $("icFmt").addEventListener("change",function(){spCropRefresh();if(typeof spImgControls==="function")spImgControls();});
+  if($("icRatio"))$("icRatio").addEventListener("change",function(){SP_B3B.crop=null;spCropRefresh();});
+  spCropWireDrag();
+}
+function spCropDefault(img){
+  var ratio=spCropRatio();
+  if(ratio){
+    var wpct=Math.max(5,Math.min(100,parseFloat(($("icW")&&$("icW").value)||"90")||90));
+    var w=img.width*wpct/100,h=w/ratio;
+    if(h>img.height){h=img.height;w=h*ratio;}
+    return {x:(img.width-w)/2,y:(img.height-h)/2,w:w,h:h};
+  }
+  return {x:img.width*0.1,y:img.height*0.1,w:img.width*0.8,h:img.height*0.8};
+}
+function spCropSet(c,img,fromInput){
+  var ratio=spCropRatio();
+  c.w=Math.max(1,Math.min(img.width,c.w));
+  c.h=Math.max(1,Math.min(img.height,c.h));
+  if(ratio){
+    c.h=c.w/ratio;
+    if(c.h>img.height){c.h=img.height;c.w=c.h*ratio;}
+    if(c.w>img.width){c.w=img.width;c.h=c.w/ratio;}
+  }
+  c.x=Math.max(0,Math.min(img.width-c.w,c.x));
+  c.y=Math.max(0,Math.min(img.height-c.h,c.y));
+  SP_B3B.crop={x:Math.round(c.x),y:Math.round(c.y),w:Math.max(1,Math.round(c.w)),h:Math.max(1,Math.round(c.h))};
+  var box=$("spCropBox");
+  if(box){
+    box.style.left=(SP_B3B.crop.x/img.width*100)+"%";
+    box.style.top=(SP_B3B.crop.y/img.height*100)+"%";
+    box.style.width=(SP_B3B.crop.w/img.width*100)+"%";
+    box.style.height=(SP_B3B.crop.h/img.height*100)+"%";
+  }
+  if(!fromInput){
+    if($("icPxX"))$("icPxX").value=SP_B3B.crop.x;
+    if($("icPxY"))$("icPxY").value=SP_B3B.crop.y;
+    if($("icPxW"))$("icPxW").value=SP_B3B.crop.w;
+    if($("icPxH"))$("icPxH").value=SP_B3B.crop.h;
+  }else{
+    if($("icPxX")&&document.activeElement!==$("icPxX"))$("icPxX").value=SP_B3B.crop.x;
+    if($("icPxY")&&document.activeElement!==$("icPxY"))$("icPxY").value=SP_B3B.crop.y;
+    if($("icPxW")&&document.activeElement!==$("icPxW"))$("icPxW").value=SP_B3B.crop.w;
+    if($("icPxH")&&document.activeElement!==$("icPxH"))$("icPxH").value=SP_B3B.crop.h;
+  }
+  /* keep the legacy % fields in sync for any other reader */
+  if($("icX"))$("icX").value=(SP_B3B.crop.x/img.width*100).toFixed(2);
+  if($("icY"))$("icY").value=(SP_B3B.crop.y/img.height*100).toFixed(2);
+  if($("icRW"))$("icRW").value=(SP_B3B.crop.w/img.width*100).toFixed(2);
+  if($("icRH"))$("icRH").value=(SP_B3B.crop.h/img.height*100).toFixed(2);
+  var note=$("spCropNote");
+  if(note){
+    var f=spB3Files()[0];
+    var alpha=f?spAlphaOf(f,img):false;
+    var choice=($("icFmt")&&$("icFmt").value)||"auto";
+    note.innerHTML="Crop result: <b>"+SP_B3B.crop.w+"×"+SP_B3B.crop.h+" px</b> from "+img.width+"×"+img.height+
+      (ratio?" · ratio locked":" · free shape")+". "+(f?spB3bFmtNote(f,img,alpha,choice):"");
+  }
+  var pills=$("spCropPills");
+  if(pills)Array.prototype.forEach.call(pills.querySelectorAll("button"),function(b){
+    b.classList.toggle("on",b.getAttribute("data-cropratio")===((($("icRatio")||{}).value)||""));
+  });
+}
+function spCropRefresh(){
+  if(!$("spCropStage"))return;
+  spB3bFirstImg(function(f,img){
+    var stage=$("spCropStage"),hint=$("spCropHint");
+    if(!img){
+      stage.hidden=true;
+      if(hint)hint.textContent=f?"That image could not be opened here — try a JPG or PNG copy.":
+        "Pick an image and it appears here — drag the box, pull its handles, or type exact pixels. Arrow keys nudge the box (Shift = bigger steps, Alt+arrows resize).";
+      var note=$("spCropNote");if(note)note.textContent="";
+      return;
+    }
+    stage.hidden=false;
+    if(hint)hint.textContent="Drag the box to move it, pull a handle to resize. The dimmed part is cut away. Arrow keys nudge (Shift = bigger steps, Alt+arrows resize).";
+    var im=$("spCropImg");
+    if(im&&SP_B3B.url&&im.src!==SP_B3B.url)im.src=SP_B3B.url;
+    if(!SP_B3B.crop)SP_B3B.crop=spCropDefault(img);
+    spCropSet(SP_B3B.crop,img,false);
+  });
+}
+function spCropWireDrag(){
+  var box=$("spCropBox"),stage=$("spCropStage");
+  if(!box||box.getAttribute("data-wired"))return;
+  box.setAttribute("data-wired","1");
+  var drag=null;
+  box.addEventListener("pointerdown",function(e){
+    var img=SP_B3B.img;if(!img||!SP_B3B.crop)return;
+    var h=e.target&&e.target.getAttribute?e.target.getAttribute("data-h"):null;
+    drag={h:h||"move",sx:e.clientX,sy:e.clientY,c0:{x:SP_B3B.crop.x,y:SP_B3B.crop.y,w:SP_B3B.crop.w,h:SP_B3B.crop.h}};
+    try{box.setPointerCapture(e.pointerId);}catch(err){}
+    e.preventDefault();
+  });
+  box.addEventListener("pointermove",function(e){
+    if(!drag)return;
+    var img=SP_B3B.img;if(!img)return;
+    var rect=stage.getBoundingClientRect();
+    if(!rect.width)return;
+    var dx=(e.clientX-drag.sx)*img.width/rect.width;
+    var dy=(e.clientY-drag.sy)*img.height/rect.height;
+    var c={x:drag.c0.x,y:drag.c0.y,w:drag.c0.w,h:drag.c0.h};
+    var ratio=spCropRatio(),h=drag.h;
+    if(h==="move"){c.x+=dx;c.y+=dy;}
+    else{
+      if(h.indexOf("e")>=0)c.w=drag.c0.w+dx;
+      if(h.indexOf("w")>=0){c.x=drag.c0.x+dx;c.w=drag.c0.w-dx;}
+      if(h.indexOf("s")>=0)c.h=drag.c0.h+dy;
+      if(h.indexOf("n")>=0){c.y=drag.c0.y+dy;c.h=drag.c0.h-dy;}
+      if(ratio){
+        if(h==="n"||h==="s"){c.w=c.h*ratio;c.x=drag.c0.x+(drag.c0.w-c.w)/2;}
+        else{
+          var nh=c.w/ratio;
+          if(h.indexOf("n")>=0)c.y=drag.c0.y+drag.c0.h-nh;
+          c.h=nh;
+        }
+      }
+      if(c.w<8){if(h.indexOf("w")>=0)c.x=drag.c0.x+drag.c0.w-8;c.w=8;}
+      if(c.h<8){if(h.indexOf("n")>=0)c.y=drag.c0.y+drag.c0.h-8;c.h=8;}
+    }
+    spCropSet(c,img,false);
+    e.preventDefault();
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    box.addEventListener(ev,function(){drag=null;});
+  });
+  box.addEventListener("keydown",function(e){
+    var img=SP_B3B.img;if(!img||!SP_B3B.crop)return;
+    var step=e.shiftKey?10:1,c={x:SP_B3B.crop.x,y:SP_B3B.crop.y,w:SP_B3B.crop.w,h:SP_B3B.crop.h},used=true;
+    if(e.altKey){
+      if(e.key==="ArrowRight")c.w+=step;
+      else if(e.key==="ArrowLeft")c.w-=step;
+      else if(e.key==="ArrowDown")c.h+=step;
+      else if(e.key==="ArrowUp")c.h-=step;
+      else used=false;
+    }else{
+      if(e.key==="ArrowRight")c.x+=step;
+      else if(e.key==="ArrowLeft")c.x-=step;
+      else if(e.key==="ArrowDown")c.y+=step;
+      else if(e.key==="ArrowUp")c.y-=step;
+      else used=false;
+    }
+    if(used){spCropSet(c,img,false);e.preventDefault();}
+  });
+}
+
+/* ---------- SQUARE / CIRCLE position ---------- */
+function spSqInit(mode){
+  var d=spB3bStage();if(!d||$("spSqStage"))return;
+  var circle=mode==="circlecrop";
+  d.innerHTML=
+  '<div class="spb3b-note" id="spSqHint">Pick an image and it appears here — drag the '+(circle?"circle":"square")+' to choose which part stays. The dimmed part is cut away.</div>'+
+  '<div class="spb3b-stage" id="spSqStage" hidden><img id="spSqImg" alt="Your image with the '+(circle?"circle":"square")+' on it">'+
+  '<div class="spb3b-crop'+(circle?" circle":"")+'" id="spSqBox" tabindex="0" role="slider" aria-label="'+(circle?"Circle":"Square")+' position. Arrow keys move it."></div></div>'+
+  '<div class="st-preset-pills" id="spSqPills">'+
+  [["0","Start"],["0.5","Centre"],["1","End"]].map(function(p){
+    return '<button type="button" data-sqpos="'+p[0]+'">'+p[1]+'</button>';
+  }).join("")+'</div>'+
+  '<div class="spb3b-note" id="spSqNote" aria-live="polite"></div>';
+  Array.prototype.forEach.call(d.querySelectorAll("[data-sqpos]"),function(b){
+    b.addEventListener("click",function(){
+      var v=parseFloat(b.getAttribute("data-sqpos"));
+      var off=circle?SP_B3B.circ:SP_B3B.sq;
+      var img=SP_B3B.img;
+      if(img){if(img.width>=img.height)off.fx=v;else off.fy=v;}
+      else{off.fx=v;off.fy=v;}
+      spSqRefresh(mode);
+    });
+  });
+  var box=$("spSqBox"),stage=$("spSqStage"),drag=null;
+  box.addEventListener("pointerdown",function(e){
+    var img=SP_B3B.img;if(!img)return;
+    var off=circle?SP_B3B.circ:SP_B3B.sq;
+    drag={sx:e.clientX,sy:e.clientY,fx:off.fx,fy:off.fy};
+    try{box.setPointerCapture(e.pointerId);}catch(err){}
+    e.preventDefault();
+  });
+  box.addEventListener("pointermove",function(e){
+    if(!drag)return;
+    var img=SP_B3B.img;if(!img)return;
+    var rect=stage.getBoundingClientRect();if(!rect.width)return;
+    var side=Math.min(img.width,img.height);
+    var slackX=img.width-side,slackY=img.height-side;
+    var off=circle?SP_B3B.circ:SP_B3B.sq;
+    if(slackX>0)off.fx=Math.max(0,Math.min(1,drag.fx+(e.clientX-drag.sx)*img.width/rect.width/slackX));
+    if(slackY>0)off.fy=Math.max(0,Math.min(1,drag.fy+(e.clientY-drag.sy)*img.height/rect.height/slackY));
+    spSqPlace(mode,img);
+    e.preventDefault();
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){box.addEventListener(ev,function(){drag=null;});});
+  box.addEventListener("keydown",function(e){
+    var img=SP_B3B.img;if(!img)return;
+    var off=circle?SP_B3B.circ:SP_B3B.sq,step=e.shiftKey?0.1:0.02,used=true;
+    if(e.key==="ArrowRight")off.fx=Math.min(1,off.fx+step);
+    else if(e.key==="ArrowLeft")off.fx=Math.max(0,off.fx-step);
+    else if(e.key==="ArrowDown")off.fy=Math.min(1,off.fy+step);
+    else if(e.key==="ArrowUp")off.fy=Math.max(0,off.fy-step);
+    else used=false;
+    if(used){spSqPlace(mode,img);e.preventDefault();}
+  });
+}
+function spSqPlace(mode,img){
+  var circle=mode==="circlecrop";
+  var off=circle?SP_B3B.circ:SP_B3B.sq;
+  window.__spSqOff=SP_B3B.sq;window.__spCircOff=SP_B3B.circ;
+  var side=Math.min(img.width,img.height);
+  var sx=(img.width-side)*off.fx,sy=(img.height-side)*off.fy;
+  var box=$("spSqBox");
+  if(box){
+    box.style.left=(sx/img.width*100)+"%";
+    box.style.top=(sy/img.height*100)+"%";
+    box.style.width=(side/img.width*100)+"%";
+    box.style.height=(side/img.height*100)+"%";
+  }
+  var note=$("spSqNote");
+  if(note){
+    var where=img.width===img.height?"the whole image is already square":
+      img.width>img.height?(off.fx<0.34?"the left part":off.fx>0.66?"the right part":"the centre"):
+      (off.fy<0.34?"the top part":off.fy>0.66?"the bottom part":"the centre");
+    note.innerHTML="Keeps <b>"+where+"</b> — result <b>"+side+"×"+side+" px</b> from "+img.width+"×"+img.height+
+      (circle?". Downloads as PNG so the corners stay transparent.":".");
+  }
+  var pills=$("spSqPills");
+  if(pills){
+    var cur=img.width>=img.height?off.fx:off.fy;
+    Array.prototype.forEach.call(pills.querySelectorAll("button"),function(b){
+      b.classList.toggle("on",Math.abs(parseFloat(b.getAttribute("data-sqpos"))-cur)<0.01);
+    });
+  }
+}
+function spSqRefresh(mode){
+  if(!$("spSqStage"))return;
+  spB3bFirstImg(function(f,img){
+    var stage=$("spSqStage");
+    if(!img){stage.hidden=true;var n=$("spSqNote");if(n)n.textContent="";return;}
+    stage.hidden=false;
+    var im=$("spSqImg");
+    if(im&&SP_B3B.url&&im.src!==SP_B3B.url)im.src=SP_B3B.url;
+    spSqPlace(mode,img);
+  });
+}
+
+/* ---------- WATERMARK ---------- */
+function spWmOpts(){
+  return {
+    text:(($("iwText")&&$("iwText").value)||"").trim(),
+    pos:SP_B3B.wmPos,tile:SP_B3B.wmTile,
+    opacity:(parseFloat(($("iwOpacity")&&$("iwOpacity").value)||"45")||45)/100,
+    size:(parseFloat(($("iwSize")&&$("iwSize").value)||"100")||100)/100,
+    style:($("iwStyle")&&$("iwStyle").value)||"auto",
+    fmt:($("iwFmt")&&$("iwFmt").value)||"auto",
+    logo:SP_B3B.logoImg
+  };
+}
+function spWmAnchor(pos,W,H,pad){
+  var col=pos.charAt(1),row=pos.charAt(0);
+  return {
+    x:col==="l"?pad:col==="c"?W/2:W-pad,
+    y:row==="t"?pad:row==="m"?H/2:H-pad,
+    align:col==="l"?"left":col==="c"?"center":"right",
+    baseline:row==="t"?"top":row==="m"?"middle":"bottom"
+  };
+}
+function spWmDraw(ctx,img,W,H,o){
+  ctx.drawImage(img,0,0,W,H);
+  var fs=Math.max(10,Math.round(W*0.045*o.size));
+  ctx.save();
+  ctx.globalAlpha=o.opacity;
+  var dark=o.style==="black";
+  ctx.fillStyle=dark?"#111111":"#ffffff";
+  ctx.strokeStyle=dark?"rgba(255,255,255,0.7)":"rgba(0,0,0,0.65)";
+  ctx.lineWidth=Math.max(1,fs/7);
+  ctx.shadowColor=dark?"rgba(255,255,255,0.5)":"rgba(0,0,0,0.45)";
+  ctx.shadowBlur=fs/6;ctx.shadowOffsetY=fs/14;
+  ctx.font="700 "+fs+"px Arial, sans-serif";
+  ctx.lineJoin="round";
+  function stampText(x,y){
+    if(!o.text)return;
+    ctx.strokeText(o.text,x,y);ctx.fillText(o.text,x,y);
+  }
+  function stampLogo(cx,cy,align,baseline){
+    if(!o.logo)return;
+    var lw=W*0.25*o.size,lh=lw*o.logo.height/Math.max(1,o.logo.width);
+    var x=align==="left"?cx:align==="center"?cx-lw/2:cx-lw;
+    var y=baseline==="top"?cy:baseline==="middle"?cy-lh/2:cy-lh;
+    ctx.drawImage(o.logo,x,y,lw,lh);
+  }
+  if(o.tile){
+    ctx.translate(W/2,H/2);ctx.rotate(-Math.PI/7);
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    var tw=o.text?ctx.measureText(o.text).width:0;
+    var lw=o.logo?W*0.25*o.size:0;
+    var stepX=Math.max(tw,lw)+fs*3,stepY=fs*4+(o.logo?lw*o.logo.height/Math.max(1,o.logo.width):0);
+    for(var gy=-H;gy<H;gy+=stepY)for(var gx=-W;gx<W;gx+=stepX){
+      stampText(gx,gy);
+      if(o.logo)stampLogo(gx,gy+fs,"center","top");
+    }
+  }else{
+    var pad=fs*0.8,a=spWmAnchor(o.pos,W,H,pad);
+    ctx.textAlign=a.align;ctx.textBaseline=a.baseline;
+    if(o.logo&&o.text){
+      var lh2=W*0.25*o.size*o.logo.height/Math.max(1,o.logo.width);
+      var dir=a.baseline==="top"?1:-1;
+      stampLogo(a.x,a.y,a.align,a.baseline);
+      ctx.textBaseline=dir>0?"top":"bottom";
+      stampText(a.x,a.y+dir*(lh2+fs*0.35));
+    }else if(o.logo){
+      stampLogo(a.x,a.y,a.align,a.baseline);
+    }else{
+      stampText(a.x,a.y);
+    }
+  }
+  ctx.restore();
+}
+function spWmInit(){
+  var d=spB3bStage();if(!d||$("spWmStage"))return;
+  spB3bHideField("iwPos");spB3bHideField("iwAlpha");
+  var posNames={tl:"Top left",tc:"Top centre",tr:"Top right",ml:"Middle left",mc:"Centre",mr:"Middle right",bl:"Bottom left",bc:"Bottom centre",br:"Bottom right"};
+  d.innerHTML=
+  '<div class="row">'+
+  '<div><label class="f">Position</label><span class="spb3b-grid9" id="spWmGrid" role="group" aria-label="Watermark position">'+
+  ["tl","tc","tr","ml","mc","mr","bl","bc","br"].map(function(p){
+    return '<button type="button" data-wmpos="'+p+'" aria-label="'+posNames[p]+'" title="'+posNames[p]+'">●</button>';
+  }).join("")+'</span> '+
+  '<button type="button" class="act2" id="spWmTile" aria-pressed="false">Tile across whole image (proof)</button></div>'+
+  '<div><label class="f" for="iwOpacity">Opacity — <span id="iwOpacityVal">45</span>%</label><input type="range" id="iwOpacity" min="5" max="100" value="45"></div>'+
+  '<div><label class="f" for="iwSize">Size — <span id="iwSizeVal">100</span>%</label><input type="range" id="iwSize" min="40" max="220" value="100"></div>'+
+  '</div>'+
+  '<div class="row">'+
+  '<div><label class="f" for="iwStyle">Text colour</label><select id="iwStyle"><option value="auto">White with dark outline (reads on light and dark photos)</option><option value="black">Black with light outline</option></select></div>'+
+  '<div><label class="f" for="iwFmt">Download as</label><select id="iwFmt"><option value="auto">Best match (recommended)</option><option value="image/jpeg">JPG — smallest for photos</option><option value="image/png">PNG — exact pixels, keeps transparency</option><option value="image/webp">WebP — small, keeps transparency</option></select></div>'+
+  '<div><label class="f">Logo image (optional)</label><button type="button" class="act2" id="spWmLogoBtn">Choose a logo…</button> <span id="spWmLogoName" class="spb3b-note"></span>'+
+  '<input type="file" id="iwLogo" accept="image/*" hidden></div>'+
+  '</div>'+
+  '<div class="spb3b-note" id="spWmHint">Pick an image (or a batch) and the watermark previews here live, exactly where it will land.</div>'+
+  '<div class="spb3b-stage" id="spWmStage" hidden><canvas id="spWmCanvas" aria-label="Live preview of the watermarked image"></canvas></div>'+
+  '<div class="spb3b-note" id="spWmNote" aria-live="polite"></div>';
+  Array.prototype.forEach.call(d.querySelectorAll("[data-wmpos]"),function(b){
+    b.addEventListener("click",function(){
+      SP_B3B.wmPos=b.getAttribute("data-wmpos");SP_B3B.wmTile=false;
+      if($("iwPos"))$("iwPos").value="corner";
+      spWmRefresh();
+    });
+  });
+  $("spWmTile").addEventListener("click",function(){
+    SP_B3B.wmTile=!SP_B3B.wmTile;
+    if($("iwPos"))$("iwPos").value=SP_B3B.wmTile?"tile":"corner";
+    spWmRefresh();
+  });
+  ["iwOpacity","iwSize"].forEach(function(id){
+    $(id).addEventListener("input",function(){
+      $(id+"Val").textContent=$(id).value;
+      if(id==="iwOpacity"&&$("iwAlpha"))$("iwAlpha").value=String(Math.max(0.05,Math.min(1,parseFloat($(id).value)/100)));
+      spWmRefresh();
+    });
+  });
+  ["iwStyle","iwFmt"].forEach(function(id){
+    $(id).addEventListener("change",function(){spWmRefresh();if(typeof spImgControls==="function")spImgControls();});
+  });
+  if($("iwText"))$("iwText").addEventListener("input",spWmRefresh);
+  $("spWmLogoBtn").addEventListener("click",function(){
+    if(SP_B3B.logoFile){
+      SP_B3B.logoFile=null;SP_B3B.logoImg=null;
+      if(SP_B3B.logoUrl)URL.revokeObjectURL(SP_B3B.logoUrl);
+      SP_B3B.logoUrl=null;$("iwLogo").value="";
+      spWmRefresh();return;
+    }
+    $("iwLogo").click();
+  });
+  $("iwLogo").addEventListener("change",function(){
+    var f=$("iwLogo").files[0];if(!f)return;
+    spLoadImgFile(f).then(function(o){
+      SP_B3B.logoFile=f;SP_B3B.logoImg=o.img;SP_B3B.logoUrl=o.url;
+      spWmRefresh();
+    }).catch(function(){
+      $("spWmLogoName").textContent="“"+f.name+"” could not be read as an image — try a PNG or JPG logo.";
+    });
+  });
+}
+function spWmRefresh(){
+  if(!$("spWmStage"))return;
+  var grid=$("spWmGrid");
+  if(grid)Array.prototype.forEach.call(grid.querySelectorAll("button"),function(b){
+    b.classList.toggle("on",!SP_B3B.wmTile&&b.getAttribute("data-wmpos")===SP_B3B.wmPos);
+  });
+  var tile=$("spWmTile");
+  if(tile){tile.setAttribute("aria-pressed",SP_B3B.wmTile?"true":"false");tile.classList.toggle("on",SP_B3B.wmTile);}
+  var ln=$("spWmLogoName"),lb=$("spWmLogoBtn");
+  if(ln)ln.textContent=SP_B3B.logoFile?SP_B3B.logoFile.name:"";
+  if(lb)lb.textContent=SP_B3B.logoFile?"Remove logo":"Choose a logo…";
+  spB3bFirstImg(function(f,img){
+    var stage=$("spWmStage"),note=$("spWmNote"),hint=$("spWmHint");
+    if(!img){stage.hidden=true;if(note)note.textContent="";return;}
+    stage.hidden=false;
+    if(hint)hint.textContent="Live preview — this is where the watermark lands. Change the text, position, opacity or size and watch it move.";
+    var cv=$("spWmCanvas");
+    var sc=Math.min(1,900/Math.max(1,img.width));
+    cv.width=Math.max(1,Math.round(img.width*sc));
+    cv.height=Math.max(1,Math.round(img.height*sc));
+    spWmDraw(cv.getContext("2d"),img,cv.width,cv.height,spWmOpts());
+    if(note){
+      var files=spB3Files();
+      var alpha=spAlphaOf(f,img);
+      note.innerHTML=(files.length>1?"Previewing the first of <b>"+files.length+" images</b> — the same watermark goes on all of them, back as one ZIP. ":"")+
+        spB3bFmtNote(f,img,alpha,spWmOpts().fmt);
+    }
+  });
+}
+function spWatermarkRun(files,msg){
+  var o=spWmOpts();
+  if(!o.text&&!o.logo){
+    msg.textContent="Enter the watermark text first — or choose a logo image.";
+    msg.className="msg err";return;
+  }
+  var q=(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100;
+  spB3bBatch(files,msg,{
+    verb:"watermarked",zipName:"watermarked-images.zip",alt:"Watermarked version of your image",
+    title:function(r){return "Watermark added — "+r.name+" is ready";},
+    next:[["image-compress","Compress images",false],["img-stripmeta","Strip metadata",false]],
+    process:function(f,img,alpha){
+      var mime=spB3bFmt(f,img,alpha,o.fmt);
+      var cv=document.createElement("canvas");cv.width=img.width;cv.height=img.height;
+      var ctx=cv.getContext("2d");
+      if(mime==="image/jpeg"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);}
+      spWmDraw(ctx,img,cv.width,cv.height,o);
+      return spCanvasBlob(cv,mime,q).then(function(blob){
+        var lines=[spB3bFmtNote(f,img,alpha,o.fmt)];
+        if(alpha&&mime==="image/jpeg")lines.push("Transparency was flattened onto white (JPG cannot keep it).");
+        return {blob:blob,name:spConvName(f,spMimeExt(mime),"watermarked"),w:cv.width,h:cv.height,lines:lines};
+      });
+    }
+  });
+}
+
+/* ---------- ROTATE ---------- */
+function spRotAngle(){
+  var fine=parseFloat(($("rotFine")&&$("rotFine").value)||"0")||0;
+  return SP_B3B.rotBase+fine;
+}
+function spRotDims(w,h,deg){
+  var rad=deg*Math.PI/180,cos=Math.abs(Math.cos(rad)),sin=Math.abs(Math.sin(rad));
+  return {w:Math.max(1,Math.round(w*cos+h*sin)),h:Math.max(1,Math.round(w*sin+h*cos))};
+}
+function spRotDraw(ctx,img,W,H,deg,fill){
+  var d=spRotDims(W,H,deg);
+  if(fill){ctx.fillStyle=fill;ctx.fillRect(0,0,d.w,d.h);}
+  ctx.save();
+  ctx.translate(d.w/2,d.h/2);
+  ctx.rotate(deg*Math.PI/180);
+  ctx.drawImage(img,-W/2,-H/2,W,H);
+  ctx.restore();
+  return d;
+}
+function spRotFill(){
+  var v=($("rotFill")&&$("rotFill").value)||"white";
+  if(v==="transparent")return null;
+  if(v==="custom")return ($("rotFillColor")&&$("rotFillColor").value)||"#ffffff";
+  return v==="black"?"#000000":"#ffffff";
+}
+function spRotInit(){
+  var d=spB3bStage();if(!d||$("spRotStage"))return;
+  d.innerHTML=
+  '<div class="st-preset-pills" id="spRotPills">'+
+  [["90","90° clockwise"],["-90","90° counter-clockwise"],["180","180°"],["0","Straighten only"]].map(function(p){
+    return '<button type="button" data-rotbase="'+p[0]+'">'+p[1]+'</button>';
+  }).join("")+'</div>'+
+  '<div class="row">'+
+  '<div><label class="f" for="rotFine">Straighten — <span id="rotFineVal">0</span>°</label><input type="range" id="rotFine" min="-45" max="45" step="0.5" value="0"></div>'+
+  '<div><label class="f" for="rotFill">Corners after straightening</label><select id="rotFill"><option value="white">Fill with white</option><option value="black">Fill with black</option><option value="custom">Fill with a colour →</option><option value="transparent">Keep transparent (PNG)</option></select></div>'+
+  '<div><label class="f" for="rotFillColor">Fill colour</label><input type="color" id="rotFillColor" value="#ffffff"></div>'+
+  '<div><label class="f" for="rotFilter">Batch: only rotate</label><select id="rotFilter"><option value="all">Every image</option><option value="portrait">Portrait images only</option><option value="landscape">Landscape images only</option></select></div>'+
+  '</div>'+
+  '<div class="spb3b-note" id="spRotHint">Pick an image (or a batch) and the rotated result previews here. Phone photos are shown the right way up first (their EXIF orientation), then rotated — never double-rotated.</div>'+
+  '<div class="spb3b-stage" id="spRotStage" hidden><canvas id="spRotCanvas" aria-label="Live preview of the rotated image"></canvas></div>'+
+  '<div class="spb3b-note" id="spRotNote" aria-live="polite"></div>';
+  Array.prototype.forEach.call(d.querySelectorAll("[data-rotbase]"),function(b){
+    b.addEventListener("click",function(){SP_B3B.rotBase=parseFloat(b.getAttribute("data-rotbase"));spRotRefresh();});
+  });
+  $("rotFine").addEventListener("input",function(){$("rotFineVal").textContent=$("rotFine").value;spRotRefresh();});
+  ["rotFill","rotFilter"].forEach(function(id){
+    $(id).addEventListener("change",function(){spRotRefresh();if(typeof spImgControls==="function")spImgControls();});
+  });
+  $("rotFillColor").addEventListener("input",spRotRefresh);
+}
+function spRotRefresh(){
+  if(!$("spRotStage"))return;
+  var pills=$("spRotPills");
+  if(pills)Array.prototype.forEach.call(pills.querySelectorAll("button"),function(b){
+    b.classList.toggle("on",parseFloat(b.getAttribute("data-rotbase"))===SP_B3B.rotBase);
+  });
+  spB3bFirstImg(function(f,img){
+    var stage=$("spRotStage"),note=$("spRotNote");
+    if(!img){stage.hidden=true;if(note)note.textContent="";return;}
+    stage.hidden=false;
+    var deg=spRotAngle(),fill=spRotFill();
+    var sc=Math.min(1,760/Math.max(img.width,img.height));
+    var pw=Math.max(1,Math.round(img.width*sc)),ph=Math.max(1,Math.round(img.height*sc));
+    var dims=spRotDims(pw,ph,deg);
+    var cv=$("spRotCanvas");cv.width=dims.w;cv.height=dims.h;
+    var ctx=cv.getContext("2d");
+    if(!fill){
+      /* checkerboard behind transparent corners in the preview only */
+      ctx.fillStyle="#f4efe2";ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.fillStyle="#cfc8b8";
+      for(var yy=0;yy<cv.height;yy+=20)for(var xx=0;xx<cv.width;xx+=20){
+        if(((xx+yy)/20)%2===0)ctx.fillRect(xx,yy,20,20);
+      }
+    }
+    spRotDraw(ctx,img,pw,ph,deg,fill);
+    if(note){
+      var out=spRotDims(img.width,img.height,deg);
+      var files=spB3Files();
+      var fine=parseFloat(($("rotFine")&&$("rotFine").value)||"0")||0;
+      note.innerHTML="Rotating <b>"+deg+"°</b>"+(fine?" (including "+fine+"° straighten)":"")+
+        " — result <b>"+out.w+"×"+out.h+" px</b> from "+img.width+"×"+img.height+". "+
+        (fill?("Empty corners are filled with "+(fill==="#ffffff"?"white":fill==="#000000"?"black":fill)+"."):
+              "Empty corners stay transparent, so this downloads as PNG.")+
+        (files.length>1?" Previewing the first of "+files.length+" images — all rotate the same way into one ZIP.":"");
+    }
+  });
+}
+function spRotateRun(files,msg){
+  var deg=spRotAngle(),fill=spRotFill();
+  var filter=($("rotFilter")&&$("rotFilter").value)||"all";
+  var q=(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100;
+  spB3bBatch(files,msg,{
+    verb:"rotated",zipName:"rotated-images.zip",alt:"Rotated version of your image",
+    filter:filter==="all"?null:filter,
+    title:function(r){return "Rotated "+deg+"° — "+r.name+" is ready";},
+    next:[["image-flip","Flip images",false],["image-compress","Compress images",false]],
+    process:function(f,img,alpha){
+      var dims=spRotDims(img.width,img.height,deg);
+      var cv=document.createElement("canvas");cv.width=dims.w;cv.height=dims.h;
+      spRotDraw(cv.getContext("2d"),img,img.width,img.height,deg,fill);
+      var mime=!fill?"image/png":(spSrcMime(f)==="image/png"?"image/png":"image/jpeg");
+      return spCanvasBlob(cv,mime,q).then(function(blob){
+        var lines=["Rotated "+deg+"°. "+(fill?("Empty corners filled with "+(fill==="#ffffff"?"white":fill==="#000000"?"black":fill)+"."):"Empty corners kept transparent (PNG).")];
+        return {blob:blob,name:spConvName(f,spMimeExt(mime),"rotated"),w:cv.width,h:cv.height,lines:lines};
+      });
+    }
+  });
+}
+
+/* ---------- FLIP ---------- */
+function spFlipDraw(ctx,img,W,H,dir){
+  ctx.save();
+  if(dir==="h"||dir==="both"){ctx.translate(W,0);ctx.scale(-1,1);}
+  if(dir==="v"||dir==="both"){ctx.translate(0,H);ctx.scale(1,-1);}
+  ctx.drawImage(img,0,0,W,H);
+  ctx.restore();
+}
+function spFlipInit(){
+  var d=spB3bStage();if(!d||$("spFlipStage"))return;
+  d.innerHTML=
+  '<div class="st-preset-pills" id="spFlipPills">'+
+  [["h","Flip horizontally (mirror)"],["v","Flip vertically (upside down)"],["both","Flip both ways"]].map(function(p){
+    return '<button type="button" data-flipdir="'+p[0]+'">'+p[1]+'</button>';
+  }).join("")+'</div>'+
+  '<div class="spb3b-note" id="spFlipHint">Pick an image (or a batch) and the flipped result previews here.</div>'+
+  '<div class="spb3b-stage" id="spFlipStage" hidden><canvas id="spFlipCanvas" aria-label="Live preview of the flipped image"></canvas></div>'+
+  '<div class="spb3b-note" id="spFlipNote" aria-live="polite"></div>';
+  Array.prototype.forEach.call(d.querySelectorAll("[data-flipdir]"),function(b){
+    b.addEventListener("click",function(){SP_B3B.flipDir=b.getAttribute("data-flipdir");spFlipRefresh();});
+  });
+}
+function spFlipLabel(dir){
+  return dir==="v"?"Flipped vertically":dir==="both"?"Flipped both ways":"Flipped horizontally";
+}
+function spFlipRefresh(){
+  if(!$("spFlipStage"))return;
+  var pills=$("spFlipPills");
+  if(pills)Array.prototype.forEach.call(pills.querySelectorAll("button"),function(b){
+    b.classList.toggle("on",b.getAttribute("data-flipdir")===SP_B3B.flipDir);
+  });
+  spB3bFirstImg(function(f,img){
+    var stage=$("spFlipStage"),note=$("spFlipNote");
+    if(!img){stage.hidden=true;if(note)note.textContent="";return;}
+    stage.hidden=false;
+    var sc=Math.min(1,760/Math.max(img.width,img.height));
+    var cv=$("spFlipCanvas");
+    cv.width=Math.max(1,Math.round(img.width*sc));
+    cv.height=Math.max(1,Math.round(img.height*sc));
+    spFlipDraw(cv.getContext("2d"),img,cv.width,cv.height,SP_B3B.flipDir);
+    if(note){
+      var files=spB3Files();
+      note.innerHTML=spFlipLabel(SP_B3B.flipDir)+" — result <b>"+img.width+"×"+img.height+" px</b> (same size)."+
+        (files.length>1?" Previewing the first of "+files.length+" images — all flip the same way into one ZIP.":"");
+    }
+  });
+}
+function spFlipRun(files,msg){
+  var dir=SP_B3B.flipDir;
+  var q=(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100;
+  spB3bBatch(files,msg,{
+    verb:"flipped",zipName:"flipped-images.zip",alt:"Flipped version of your image",
+    title:function(r){return spFlipLabel(dir)+" — "+r.name+" is ready";},
+    next:[["image-rotate","Rotate images",false],["image-compress","Compress images",false]],
+    process:function(f,img,alpha){
+      var cv=document.createElement("canvas");cv.width=img.width;cv.height=img.height;
+      var mime=spSrcMime(f)==="image/png"?"image/png":"image/jpeg";
+      var ctx=cv.getContext("2d");
+      if(mime==="image/jpeg"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);}
+      spFlipDraw(ctx,img,cv.width,cv.height,dir);
+      return spCanvasBlob(cv,mime,q).then(function(blob){
+        return {blob:blob,name:spConvName(f,spMimeExt(mime),"flipped"),w:cv.width,h:cv.height,
+          lines:[spFlipLabel(dir)+"."]};
+      });
+    }
+  });
+}
+
+/* ---------- BGREMOVE (colour key) ---------- */
+function spBgOpts(){
+  return {
+    keySel:($("bgKey")&&$("bgKey").value)||"auto",
+    color:($("bgColor")&&$("bgColor").value)||"#ffffff",
+    tol:parseFloat(($("bgTol")&&$("bgTol").value)||"48")||48,
+    feather:parseFloat(($("bgFeather")&&$("bgFeather").value)||"43")||0,
+    out:($("bgOut")&&$("bgOut").value)||"transparent",
+    outColor:($("bgOutColor")&&$("bgOutColor").value)||"#ffffff",
+    fmt:($("bgFmt")&&$("bgFmt").value)||"auto"
+  };
+}
+function spBgHexRgb(hex){
+  var n=parseInt(String(hex||"#000000").slice(1),16);
+  return [n>>16&255,n>>8&255,n&255];
+}
+function spBgRgbHex(c){
+  return "#"+c.map(function(v){return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0");}).join("");
+}
+/* Colour-key one image onto a W×H canvas. Returns {canvas,pct,key} where
+   pct is how much of the image became (mostly) transparent. Shared by the
+   live preview here and the full-size engine in app-part-17. */
+function spBgKeyCanvas(img,W,H,o){
+  var cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  var ctx=cv.getContext("2d",{willReadFrequently:true});
+  ctx.drawImage(img,0,0,W,H);
+  var id=ctx.getImageData(0,0,W,H),d=id.data,key;
+  if(o.keySel==="white")key=[255,255,255];
+  else if(o.keySel==="green")key=[0,255,0];
+  else if(o.keySel==="blue")key=[0,0,255];
+  else if(o.keySel==="custom")key=spBgHexRgb(o.color);
+  else{
+    var corners=[[0,0],[W-1,0],[0,H-1],[W-1,H-1]],ar=0,ag=0,ab=0;
+    corners.forEach(function(cn){var ci=(cn[1]*W+cn[0])*4;ar+=d[ci];ag+=d[ci+1];ab+=d[ci+2];});
+    key=[ar/4,ag/4,ab/4];
+  }
+  var feather=Math.max(0,o.feather),clear=0,total=W*H;
+  var isGB=(o.keySel==="green"||o.keySel==="blue");
+  for(var i=0;i<d.length;i+=4){
+    var dr=d[i]-key[0],dg=d[i+1]-key[1],db=d[i+2]-key[2];
+    var dist=Math.sqrt(dr*dr+dg*dg+db*db);
+    if(dist<o.tol)d[i+3]=0;
+    else if(feather>0&&dist<o.tol+feather)d[i+3]=Math.round(d[i+3]*(dist-o.tol)/feather);
+    if(d[i+3]<128)clear++;
+    if(isGB&&d[i+3]>0){
+      var dom=o.keySel==="green"?d[i+1]:d[i+2];
+      var other=Math.max(d[i],o.keySel==="green"?d[i+2]:d[i+1]);
+      if(dom>other){if(o.keySel==="green")d[i+1]=other;else d[i+2]=other;}
+    }
+  }
+  ctx.putImageData(id,0,0);
+  if(o.out!=="transparent"){
+    var bg=o.out==="white"?"#ffffff":o.outColor;
+    var cv2=document.createElement("canvas");cv2.width=W;cv2.height=H;
+    var ctx2=cv2.getContext("2d");
+    ctx2.fillStyle=bg;ctx2.fillRect(0,0,W,H);
+    ctx2.drawImage(cv,0,0);
+    return {canvas:cv2,pct:total?clear/total*100:0,key:key};
+  }
+  return {canvas:cv,pct:total?clear/total*100:0,key:key};
+}
+function spBgInit(){
+  var d=spB3bStage();if(!d||$("spBgStage"))return;
+  d.innerHTML=
+  '<div class="row">'+
+  '<div><label class="f" for="bgFeather">Edge softness (feather) — <span id="bgFeatherVal">43</span></label><input type="range" id="bgFeather" min="0" max="120" value="43"></div>'+
+  '<div><label class="f" for="bgOut">New background</label><select id="bgOut"><option value="transparent">Transparent (PNG cut-out)</option><option value="white">White</option><option value="custom">A colour →</option></select></div>'+
+  '<div><label class="f" for="bgOutColor">Background colour</label><input type="color" id="bgOutColor" value="#ffffff"></div>'+
+  '<div><label class="f" for="bgFmt">Download as</label><select id="bgFmt"><option value="auto">Best match (recommended)</option><option value="image/jpeg">JPG — smallest</option><option value="image/png">PNG — exact pixels</option></select></div>'+
+  '</div>'+
+  '<div class="spb3b-note" id="spBgHint">Pick an image and the cut-out previews here over a checkerboard — drag the divider to compare before and after, and tune tolerance and edge softness until the edge looks clean. This keys out one plain colour; for messy photo backgrounds use the AI tool below.</div>'+
+  '<div class="spb3b-ba spb3b-checker" id="spBgStage" hidden>'+
+  '<canvas id="spBgCanvas" aria-label="Preview of the image with its background removed"></canvas>'+
+  '<img class="spb3b-before" id="spBgBefore" alt="">'+
+  '<span class="spb3b-tag" style="left:8px">Before</span><span class="spb3b-tag" style="right:8px">After</span>'+
+  '<div class="spb3b-splitline" id="spBgSplitLine"></div></div>'+
+  '<div class="row"><div><label class="f" for="bgSplit">Before / after divider</label><input type="range" id="bgSplit" min="0" max="100" value="50"></div></div>'+
+  '<div class="spb3b-note" id="spBgNote" aria-live="polite"></div>'+
+  '<div class="spb3b-note">Messy real-world background? <button type="button" class="act2" id="spBgAiBtn">Try AI Background Removal →</button> It understands the subject instead of keying one colour.</div>';
+  var deb=null;
+  function schedule(){if(deb)clearTimeout(deb);deb=setTimeout(spBgRefresh,90);}
+  ["bgKey","bgColor","bgTol","bgFeather","bgOut","bgOutColor","bgFmt"].forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.addEventListener("input",function(){
+      if(id==="bgTol"&&$("bgTolVal"))$("bgTolVal").textContent=el.value;
+      if(id==="bgFeather"&&$("bgFeatherVal"))$("bgFeatherVal").textContent=el.value;
+      schedule();
+      if(typeof spImgControls==="function")spImgControls();
+    });
+    el.addEventListener("change",schedule);
+  });
+  $("bgSplit").addEventListener("input",function(){
+    SP_B3B.bgSplit=parseFloat($("bgSplit").value)||0;
+    spBgPlaceSplit();
+  });
+  var stage=$("spBgStage"),dragging=false;
+  function splitFromEvent(e){
+    var rect=stage.getBoundingClientRect();if(!rect.width)return;
+    SP_B3B.bgSplit=Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100));
+    if($("bgSplit"))$("bgSplit").value=SP_B3B.bgSplit;
+    spBgPlaceSplit();
+  }
+  stage.addEventListener("pointerdown",function(e){
+    dragging=true;
+    try{stage.setPointerCapture(e.pointerId);}catch(err){}
+    splitFromEvent(e);e.preventDefault();
+  });
+  stage.addEventListener("pointermove",function(e){if(dragging){splitFromEvent(e);e.preventDefault();}});
+  ["pointerup","pointercancel"].forEach(function(ev){stage.addEventListener(ev,function(){dragging=false;});});
+  $("spBgAiBtn").addEventListener("click",function(){
+    var f=spB3Files()[0];
+    if(f&&typeof window.handoffToTool==="function")window.handoffToTool("ai-bgremove",f,f.name);
+    else if(typeof gotoTool==="function")gotoTool("ai-bgremove");
+  });
+}
+function spBgPlaceSplit(){
+  var before=$("spBgBefore"),line=$("spBgSplitLine");
+  if(before)before.style.clipPath="inset(0 "+(100-SP_B3B.bgSplit)+"% 0 0)";
+  if(line)line.style.left=SP_B3B.bgSplit+"%";
+}
+function spBgRefresh(){
+  if(!$("spBgStage"))return;
+  spB3bFirstImg(function(f,img){
+    var stage=$("spBgStage"),note=$("spBgNote");
+    if(!img){stage.hidden=true;if(note)note.textContent="";return;}
+    stage.hidden=false;
+    var sc=Math.min(1,800/Math.max(img.width,img.height));
+    var W=Math.max(1,Math.round(img.width*sc)),H=Math.max(1,Math.round(img.height*sc));
+    var o=spBgOpts();
+    var res;
+    try{res=spBgKeyCanvas(img,W,H,o);}
+    catch(e){if(note)note.textContent="Could not read pixels from that image.";return;}
+    var cv=$("spBgCanvas");
+    cv.width=W;cv.height=H;
+    cv.getContext("2d").drawImage(res.canvas,0,0);
+    var before=$("spBgBefore");
+    if(before&&SP_B3B.url&&before.src!==SP_B3B.url)before.src=SP_B3B.url;
+    spBgPlaceSplit();
+    if(note){
+      var pct=Math.round(res.pct);
+      var diag=pct<2?" ⚠ Almost nothing matched that colour — this may not be a plain background, or the key colour is off. Try Auto, raise tolerance, or use the AI tool below.":
+        pct>95?" ⚠ Almost everything matched — the subject is probably the same colour as the background. Lower the tolerance.":
+        " That looks like a plain background — check the edge around the subject before you commit.";
+      var fmtTxt=o.out==="transparent"?"Downloads as a transparent PNG cut-out.":
+        "The cut-out is placed on "+(o.out==="white"?"white":o.outColor)+" and downloads as "+
+        (o.fmt==="image/png"?"PNG.":"JPG (smaller; pick PNG for exact pixels).");
+      note.innerHTML="Key colour <b>"+spBgRgbHex(res.key)+"</b> · <b>"+pct+"%</b> of the image becomes "+
+        (o.out==="transparent"?"transparent":"the new background")+"."+diag+" "+fmtTxt;
+    }
+  });
+}
+
 /* ===== Image UX B2: one result pattern for image tools =====
    Every image engine ends here: preview in the result area, the file
    staged on the Download bar via dlBlob (Download / Copy image / Share /
@@ -3530,6 +4575,225 @@ function spImgSummary(file,inW,inH,blob,outW,outH){
   var left=esc(file?file.name:"Your image")+((inW&&inH)?" · "+inW+"×"+inH:"")+((file&&file.size)?" · "+fmtBytes(file.size):"");
   var right=(outW&&outH)?outW+"×"+outH+" · ":"";
   return left+" → "+right+fmtBytes(blob.size)+spImgPct(file?file.size:0,blob.size);
+}
+/* ===== Image UX B4: batch/convert integrity helpers + panel options =====
+   Injected controls (no extras-markup change, prerender stays valid):
+   honest semantics stated before Run for the batch/convert slice, plus
+   the metadata scanner the EXIF stripper uses to prove what it removed. */
+function spB4Styles(){
+  if(document.getElementById("spB4Css"))return;
+  var st=document.createElement("style");st.id="spB4Css";
+  st.textContent=".spb4-note{font-size:.88rem;line-height:1.45;background:var(--panel-2);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;margin:10px 0;color:var(--ink)}"
+    +".spb4-note b{color:var(--ink)}"
+    +".spb4-row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.spb4-row>div{flex:1 1 160px}"
+    +".spb4-checker{background:repeating-conic-gradient(#d8cbb2 0% 25%,#fffdf7 0% 50%) 0 0/16px 16px}"
+    +".spb4-fav{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:6px 0}"
+    +".spb4-fav figure{margin:0;text-align:center;font-size:.72rem;color:var(--ink-2)}"
+    +".spb4-fav .sw{display:inline-flex;align-items:center;justify-content:center;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:#fffdf7}"
+    +".spb4-fav .sw.dark{background:#262019}"
+    +".spb4-fav img{image-rendering:pixelated;display:block}"
+    +".spb4-grid{position:relative;display:inline-block;max-width:100%}"
+    +".spb4-grid img{display:block;max-width:100%;border-radius:8px}"
+    +".spb4-grid i{position:absolute;background:rgba(38,25,14,.65);pointer-events:none}";
+  document.head.appendChild(st);
+}
+function spB4Note(parent,id,html){
+  if(!parent||document.getElementById(id))return document.getElementById(id);
+  var d=document.createElement("div");d.id=id;d.className="spb4-note";d.innerHTML=html;
+  parent.appendChild(d);return d;
+}
+function spB4Field(parent,id,label,inner){
+  if(!parent||document.getElementById(id))return;
+  var wrap=document.createElement("div");wrap.className="spb4-row";
+  wrap.innerHTML='<div><label class="f" for="'+id+'">'+label+'</label>'+inner+'</div>';
+  parent.appendChild(wrap);
+}
+function spB4Init(){
+  if(!activeTool)return;
+  spB4Styles();
+  var id=activeTool.id,fo=$("fileOpts"),ex=$("toolExtras");
+  if(id==="batch-image"&&fo){
+    var note=spB4Note(fo,"spB4Note","");
+    var upd=function(){
+      var fmt=($("biFormat")&&$("biFormat").value)||"";
+      var t="";
+      if(fmt==="image/jpeg")t="<b>JPG flattens transparency onto white</b> and animated GIFs become a still picture. Some files (small PNGs especially) can come out <b>bigger</b> as JPG — the result lists every file's before → after size so you can spot them. Duplicate names in the ZIP are kept apart as <span class=\"mono\">name.jpg, name-2.jpg…</span>";
+      else if(fmt==="image/png")t="<b>PNG keeps transparency</b> but photos usually get much bigger. Animated GIFs become a still picture. Duplicate names in the ZIP are kept apart as <span class=\"mono\">name.png, name-2.png…</span>";
+      else if(fmt==="image/webp")t="<b>WebP keeps transparency</b> and is usually the smallest. Animated GIFs become a still picture. Duplicate names in the ZIP are kept apart as <span class=\"mono\">name.webp, name-2.webp…</span>";
+      else t="<b>Keep format</b> re-encodes each file in its own format. GIF, SVG and BMP have no canvas encoder, so those become <b>PNG stills</b> — the result names every file that changed format. Duplicate names in the ZIP are kept apart as <span class=\"mono\">name.jpg, name-2.jpg…</span>";
+      if(note)note.innerHTML=t;
+    };
+    var sel=$("biFormat");if(sel&&!sel.__spB4){sel.__spB4=1;sel.addEventListener("change",upd);}
+    upd();
+  }
+  if(id==="batch-transform"&&fo){
+    spB4Field(fo,"btFormat","Save as",'<select id="btFormat"><option value="">Keep each file\'s format</option><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select>');
+    spB4Note(fo,"spB4Note","With <b>no rotation, no flip and no crop</b>, files are copied into the ZIP <b>unchanged</b> — no re-encode, no size inflation. GIF, SVG and BMP become PNG stills when a transform is applied; the result names them. Duplicate names are kept apart as <span class=\"mono\">name.jpg, name-2.jpg…</span>");
+  }
+  if(id==="gif-maker"&&fo){
+    spB4Field(fo,"gmLoop","Loop",'<select id="gmLoop"><option value="0" selected>Loop forever</option><option value="once">Play once</option><option value="2">Play 3 times</option><option value="4">Play 5 times</option></select>');
+    spB4Note(fo,"spB4Note","Frames play <b>in queue order</b> — use ↑ Earlier / ↓ Later to reorder, ✕ Remove to drop a frame. Every frame is centre-cropped to the <b>first frame's shape</b> at the width above, on white. Smaller width + longer delay = smaller GIF.");
+  }
+  if(id==="img-combine"&&fo){
+    var wrap=document.createElement("div");wrap.className="spb4-row";wrap.id="spB4CombineRow";
+    if(!document.getElementById("cbSize")){
+      wrap.innerHTML='<div><label class="f" for="cbSize">Image sizes</label><select id="cbSize"><option value="match" selected>Match the smallest</option><option value="keep">Keep original sizes</option></select></div>'
+        +'<div><label class="f" for="cbAlign">Alignment</label><select id="cbAlign"><option value="start">Start (top / left)</option><option value="centre" selected>Centre</option><option value="end">End (bottom / right)</option></select></div>'
+        +'<div><label class="f" for="cbFormat">Save as</label><select id="cbFormat"><option value="image/png" selected>PNG</option><option value="image/jpeg">JPG (smaller)</option></select></div>';
+      fo.appendChild(wrap);
+    }
+    var cnote=spB4Note(fo,"spB4Note","");
+    var cupd=function(){
+      var layout=($("cbLayout")&&$("cbLayout").value)||"side";
+      var size=($("cbSize")&&$("cbSize").value)||"match";
+      var t="";
+      if(layout==="side")t=size==="match"?"Side by side: every image is scaled to the <b>shortest image's height</b> so the row lines up — nothing is cropped.":"Side by side at <b>original sizes</b>: the row is as tall as the tallest image, shorter ones align as chosen, background fills the rest.";
+      else if(layout==="stack")t=size==="match"?"Stacked: every image is scaled to the <b>narrowest image's width</b> so the column lines up — nothing is cropped.":"Stacked at <b>original sizes</b>: the column is as wide as the widest image, narrower ones align as chosen, background fills the rest.";
+      else t="Grid: each image is <b>centre-cropped</b> to fill its cell (edges can be cut). Cell size follows the smallest image.";
+      t+=" JPG flattens transparency onto the background colour.";
+      if(cnote)cnote.innerHTML=t;
+    };
+    ["cbLayout","cbSize"].forEach(function(x){var e=$(x);if(e&&!e.__spB4){e.__spB4=1;e.addEventListener("change",cupd);}});
+    cupd();
+  }
+  if(id==="contact-sheet"&&fo){
+    var cwrap=document.createElement("div");cwrap.className="spb4-row";
+    if(!document.getElementById("csBg")){
+      cwrap.innerHTML='<div><label class="f" for="csBg">Cell background</label><select id="csBg"><option value="#ffffff" selected>White</option><option value="#171310">Dark (photographer\'s sheet)</option><option value="#fff6e9">Cream</option></select></div>'
+        +'<div><label class="f" for="csCap">Captions</label><select id="csCap"><option value="1" selected>File name under each frame</option><option value="">No captions</option></select></div>';
+      fo.appendChild(cwrap);
+    }
+    spB4Note(fo,"spB4Note","Transparent areas sit on the <b>cell background</b> you pick — white by default, never silently black. Frames are fitted whole into their cells (letterboxed), never cropped.");
+  }
+  if(activeTool.imgMode==="faviconset"&&ex){
+    spB4Field(ex,"fvAppName","App name (goes in site.webmanifest)",'<input type="text" id="fvAppName" value="App" maxlength="60">');
+    spB4Note(ex,"spB4Note","Your image is <b>centre-cropped to square</b>. For a crisp 512 px Android icon, start from a square image of <b>512 px or more</b> — smaller sources are upscaled and the result will warn you. The preview shows the icon at its real 16 / 32 / 48 px sizes.");
+  }
+  if(activeTool.imgMode==="bmp"&&ex){
+    var bwrap=document.createElement("div");bwrap.className="spb4-row";
+    if(!document.getElementById("bmpBg")){
+      bwrap.innerHTML='<div><label class="f" for="bmpBg">Transparency background</label><input type="color" id="bmpBg" value="#ffffff"></div>'
+        +'<div><label class="f" for="bmpMaxW">Max width (px, blank = original)</label><input type="number" id="bmpMaxW" placeholder="e.g. 1600" min="16" max="12000"></div>';
+      ex.appendChild(bwrap);
+    }
+    var bnote=spB4Note(ex,"spB4Note","");
+    var bupd=function(){
+      var f=$("imgFile")&&$("imgFile").files[0];
+      var base="BMP is <b>uncompressed</b>: about <b>width × height × 3 bytes</b> — a 6000×4000 photo makes a <b>68 MB</b> file. Transparency is flattened onto the background colour above (white by default).";
+      if(f&&typeof spThumbFor==="function"){
+        spThumbFor(f,function(info){
+          if(info&&info.w&&info.h){
+            var mw=parseInt(($("bmpMaxW")&&$("bmpMaxW").value)||"",10);
+            var w=info.w,h=info.h;
+            if(mw&&w>mw){h=Math.round(h*mw/w);w=mw;}
+            var est=54+((w*3+3)&~3)*h;
+            if(bnote)bnote.innerHTML=base+" <b>"+esc(f.name)+"</b> at "+w+"×"+h+" will be about <b>"+fmtBytes(est)+"</b>"+(est>10485760?" — that's large; set a max width if the receiving software allows it.":".");
+          }
+        });
+      }
+      if(bnote)bnote.innerHTML=base;
+    };
+    var mwEl=$("bmpMaxW");if(mwEl&&!mwEl.__spB4){mwEl.__spB4=1;mwEl.addEventListener("input",bupd);}
+    var fi=$("imgFile");if(fi&&!fi.__spB4Bmp){fi.__spB4Bmp=1;fi.addEventListener("change",function(){setTimeout(bupd,60);});}
+    bupd();
+  }
+  if(activeTool.imgMode==="splitimg"&&ex){
+    spB4Note(ex,"spB4Note","Tiles are named <span class=\"mono\">yourname-tile-r1c1.png</span> (row, column). When the size doesn't divide evenly, the extra pixels go to the <b>first columns/rows</b> — no column is silently cropped, and the tile sizes in the result add back up to your image. Tiles are PNG, so the ZIP can be much bigger than a JPG original.");
+  }
+  if(activeTool.imgMode==="base64"&&ex){
+    var xnote=spB4Note(ex,"spB4Note","Base64 is about <b>33% bigger</b> than the file and only worth inlining for small images (icons, tiny logos). Need the reverse? <button type=\"button\" class=\"act2\" id=\"spB4ToDecode\">Decode Base64 back to an image →</button>");
+    var db=$("spB4ToDecode");
+    if(db&&!db.__spB4){db.__spB4=1;db.addEventListener("click",function(){if(typeof gotoTool==="function")gotoTool("base64-image");});}
+  }
+  if(activeTool.imgMode==="stripmeta"&&ex){
+    spB4Note(ex,"spB4Note","The result lists <b>what was found and removed</b> (EXIF fields, GPS, XMP, colour profile, text chunks) and checks the new file's bytes to confirm the blocks are gone. JPG re-saves at the quality slider; PNG is lossless but larger.");
+  }
+}
+/* Copy-button wiring for result previewHtml (favicon snippet, Base64). */
+function spB4WireCopy(btnId,textId){
+  var b=document.getElementById(btnId),t=document.getElementById(textId);
+  if(!b||!t||b.__spB4)return;b.__spB4=1;
+  b.addEventListener("click",function(){
+    var v=t.value!=null?t.value:t.textContent;
+    function done(){var old=b.textContent;b.textContent="Copied ✓";setTimeout(function(){b.textContent=old;},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,function(){t.select();try{document.execCommand("copy");}catch(e){}done();});
+    else{t.select();try{document.execCommand("copy");}catch(e){}done();}
+  });
+}
+/* Metadata inventory from raw bytes: JPEG APPn segments (+EXIF IFD tag
+   counts incl. GPS), PNG chunks, WebP chunks, GIF comment extensions.
+   Used by the stripper to state what was removed — never guesses. */
+function spB4MetaScan(bytes){
+  var b=bytes,items=[],gps=false,exifTags=0;
+  function str(off,len){var s="";for(var i=0;i<len&&off+i<b.length;i++)s+=String.fromCharCode(b[off+i]);return s;}
+  if(b.length>4&&b[0]===0xFF&&b[1]===0xD8){
+    var dv=new DataView(b.buffer,b.byteOffset,b.byteLength),off=2;
+    while(off+4<=b.length){
+      if(b[off]!==0xFF)break;
+      var marker=b[off+1];
+      if(marker===0xDA||marker===0xD9)break;
+      var segLen=dv.getUint16(off+2,false);
+      if(segLen<2)break;
+      var body=off+4;
+      if(marker===0xE1&&str(body,6)==="Exif\0\0"){
+        var tiff=body+6,little=str(tiff,2)==="II";
+        try{
+          function u16(o){return dv.getUint16(tiff+o,little);}
+          function u32(o){return dv.getUint32(tiff+o,little);}
+          var countIfd=function(ifdOff,depth){
+            if(!ifdOff||depth>3||tiff+ifdOff+2>b.length)return;
+            var n=u16(ifdOff);exifTags+=n;
+            for(var i=0;i<n;i++){
+              var e=ifdOff+2+i*12;if(tiff+e+12>b.length)break;
+              var tag=u16(e);
+              if(tag===0x8825){gps=true;countIfd(u32(e+8),depth+1);}
+              else if(tag===0x8769)countIfd(u32(e+8),depth+1);
+            }
+          };
+          if(u16(2)===42)countIfd(u32(4),0);
+        }catch(e){}
+        items.push("EXIF block ("+(segLen-2).toLocaleString()+" bytes"+(exifTags?", "+exifTags+" fields":"")+")");
+      }
+      else if(marker===0xE1&&str(body,28).indexOf("http://ns.adobe.com/xap/1.0/")===0)items.push("XMP metadata");
+      else if(marker===0xE2&&str(body,11)==="ICC_PROFILE")items.push("ICC colour profile");
+      else if(marker===0xE2&&str(body,4)==="MPF\0")items.push("MPF multi-picture data");
+      else if(marker===0xED&&str(body,13)==="Photoshop 3.0")items.push("Photoshop IRB data");
+      else if(marker===0xFE)items.push("JPEG comment");
+      off+=2+segLen;
+    }
+    if(gps)items.push("GPS location");
+  }else if(b.length>8&&b[0]===0x89&&b[1]===0x50){
+    var o=8;
+    while(o+12<=b.length){
+      var len=((b[o]<<24)|(b[o+1]<<16)|(b[o+2]<<8)|b[o+3])>>>0;
+      var type=str(o+4,4);
+      if(type==="eXIf")items.push("EXIF block ("+len.toLocaleString()+" bytes)");
+      else if(type==="tEXt"||type==="iTXt"||type==="zTXt")items.push("text chunk ("+type+")");
+      else if(type==="iCCP")items.push("ICC colour profile");
+      else if(type==="tIME")items.push("modification time (tIME)");
+      if(type==="IEND"||len>b.length)break;
+      o+=12+len;
+    }
+  }else if(b.length>12&&str(0,4)==="RIFF"&&str(8,4)==="WEBP"){
+    var p=12;
+    while(p+8<=b.length){
+      var clen=(b[p+4]|(b[p+5]<<8)|(b[p+6]<<16)|(b[p+7]<<24))>>>0;
+      var ct=str(p,4);
+      if(ct==="EXIF")items.push("EXIF block ("+clen.toLocaleString()+" bytes)");
+      else if(ct==="XMP ")items.push("XMP metadata");
+      else if(ct==="ICCP")items.push("ICC colour profile");
+      p+=8+clen+(clen%2);
+    }
+  }else if(b.length>6&&(str(0,6)==="GIF89a"||str(0,6)==="GIF87a")){
+    if(str(0,Math.min(b.length,65536)).indexOf("\x21\xFE")>=0)items.push("GIF comment");
+  }
+  return {items:items,gps:gps,exifTags:exifTags};
+}
+function spB4MetaClean(bytes){
+  /* A browser-embedded standard sRGB ICC profile is not personal
+     metadata; everything else (EXIF/GPS/XMP/text/comments) must go. */
+  var s=spB4MetaScan(bytes);
+  return s.items.every(function(i){return i.indexOf("ICC colour profile")===0;});
 }
 function spImgResult(o){
   o=o||{};
