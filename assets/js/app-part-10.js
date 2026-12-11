@@ -602,12 +602,63 @@ function spDecodePixels(f){
   });
 }
 function dzFiles(input){return input&&input.files?Array.prototype.slice.call(input.files):[];}
+/* Loaded preview (Image UX B2): image chips carry a thumbnail plus
+   dimensions, format and size, decoded locally (same canvas-thumbnail
+   idea as recent-files.js thumbOf, here via object URL + <img>). */
+var SP_THUMB_CACHE=(typeof WeakMap!=="undefined")?new WeakMap():null;
+function spIsImageFile(f){
+  return /^image\//.test(f.type||"")||/\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i.test(f.name||"");
+}
+function spImgFormat(f){
+  var m=String(f.name||"").match(/\.([a-z0-9]+)$/i);
+  var ext=m?m[1].toUpperCase():String(f.type||"").split("/")[1];
+  if(!ext)return "";
+  ext=ext.replace("JPEG","JPG").replace("+XML","");
+  return ext.toUpperCase();
+}
+function spThumbFor(f,cb){
+  var hit=SP_THUMB_CACHE&&SP_THUMB_CACHE.get(f);
+  if(hit){cb(hit);return;}
+  var url;
+  try{url=URL.createObjectURL(f);}catch(e){cb(null);return;}
+  var im=new Image(),done=false;
+  function fin(info){
+    if(done)return;done=true;
+    if(info&&SP_THUMB_CACHE)SP_THUMB_CACHE.set(f,info);
+    cb(info);
+  }
+  im.onload=function(){fin({url:url,w:im.naturalWidth||im.width,h:im.naturalHeight||im.height});};
+  im.onerror=function(){fin(null);};
+  setTimeout(function(){fin(null);},6000);
+  im.src=url;
+}
 function dzRenderChips(key){
   var z=DZONES[key];if(!z)return;
   var files=dzFiles(z.input);
-  z.chips.innerHTML=files.map(function(f,i){
+  var countBadge=files.length>1?'<span class="dcount">'+files.length+(files.every(spIsImageFile)?" images":" files")+'</span>':"";
+  z.chips.innerHTML=countBadge+files.map(function(f,i){
+    if(spIsImageFile(f)){
+      var fmt=spImgFormat(f);
+      return '<span class="dchip dchip-img"><img class="dthumb" data-dthumb="'+i+'" alt=""><span>'+esc(f.name)+'</span><span class="dmeta" data-dmeta="'+i+'">'+(fmt?fmt+" · ":"")+fmtBytes(f.size)+'</span><button type="button" data-dz-remove="'+i+'" aria-label="Remove '+esc(f.name)+'">✕</button></span>';
+    }
     return '<span class="dchip"><span>'+esc(f.name)+'</span><span class="dsize">'+fmtBytes(f.size)+'</span><button type="button" data-dz-remove="'+i+'" aria-label="Remove '+esc(f.name)+'">✕</button></span>';
   }).join("");
+  files.forEach(function(f,i){
+    if(!spIsImageFile(f))return;
+    spThumbFor(f,function(info){
+      if(!info)return;
+      var img=z.chips.querySelector('[data-dthumb="'+i+'"]');
+      var meta=z.chips.querySelector('[data-dmeta="'+i+'"]');
+      /* The queue may have changed while decoding — only paint if this
+         chip still stands for the same file. */
+      if(dzFiles(z.input)[i]!==f)return;
+      if(img)img.src=info.url;
+      if(meta&&info.w&&info.h){
+        var fmt=spImgFormat(f);
+        meta.textContent=info.w+"×"+info.h+(fmt?" · "+fmt:"")+" · "+fmtBytes(f.size);
+      }
+    });
+  });
   Array.prototype.forEach.call(z.chips.querySelectorAll("[data-dz-remove]"),function(b){
     b.addEventListener("click",function(){
       var idx=parseInt(b.getAttribute("data-dz-remove"),10);
@@ -648,7 +699,7 @@ function dzSyncFromMsg(key){
       if(typeof clearDlBar==="function")clearDlBar();
       var fr=$("fileResult");if(fr&&key==="file"&&!(window.__FQ&&__FQ.files&&__FQ.files.length))fr.innerHTML="";
       var sr=$("spResult");if(sr&&key==="file"&&!sr.dataset.spKeep){sr.innerHTML="";sr.hidden=true;}
-      var ir=$("imgResult");if(ir&&key==="image")ir.innerHTML="";
+      var ir=$("imgResult");if(ir&&key==="image"){ir.innerHTML="";if(typeof spClearImgCard==="function")spClearImgCard();}
     }
     SP_RUNNING=false;
     dzSetStatus(key,"","");
@@ -759,8 +810,8 @@ document.addEventListener("change",function(e){
     input.dispatchEvent(ev);
     /* A changed selection invalidates any earlier result/download. */
     if(typeof clearDlBar==="function")clearDlBar();
-    if(key==="file"&&!(window.__FQ&&__FQ.files&&__FQ.files.length)){var fr=$("fileResult");if(fr)fr.innerHTML="";}
-    if(key==="image"){var ir=$("imgResult");if(ir)ir.innerHTML="";}
+    if(key==="file"&&!(window.__FQ&&__FQ.files&&__FQ.files.length)){var fr=$("fileResult");if(fr)fr.innerHTML="";var sr0=$("spResult");if(sr0&&!sr0.dataset.spKeep){sr0.innerHTML="";sr0.hidden=true;}}
+    if(key==="image"){var ir=$("imgResult");if(ir)ir.innerHTML="";if(typeof spClearImgCard==="function")spClearImgCard();}
     var m=$(key==="image"?"imgMsg":"fileMsg");
     if(m&&!SP_RUNNING){m.textContent="";m.className="msg";}
     if(rejected.length){
@@ -802,7 +853,7 @@ function buildDropzone(key,inputId,msgId){
     var m=$(msgId);if(m){m.textContent="";m.className="msg";}
     if(typeof clearDlBar==="function")clearDlBar();else{var dl=$("dlBar");if(dl)dl.hidden=true;}
     if(key==="file"){window.__FQ=null;var fr=$("fileResult");if(fr)fr.innerHTML="";if(typeof sp2Reset==="function")sp2Reset();}
-    if(key==="image"){var ir=$("imgResult");if(ir)ir.innerHTML="";spImgControls();}
+    if(key==="image"){var ir=$("imgResult");if(ir)ir.innerHTML="";if(typeof spClearImgCard==="function")spClearImgCard();spImgControls();}
     spSyncCtas();
   });
   zone.querySelector('[data-dz-act="paste"]').addEventListener("click",function(){
@@ -1118,6 +1169,7 @@ function resetToolPanel(){
   var frn=$("fileRun");if(frn)frn.disabled=false;
   var gf=$("imgFile");if(gf)gf.value="";
   var gr=$("imgResult");if(gr)gr.innerHTML="";
+  var gsr=$("spImgResult");if(gsr){gsr.innerHTML="";gsr.hidden=true;}
   var gm=$("imgMsg");if(gm){gm.textContent="";gm.className="msg";}
   var iw=$("imgWidth");if(iw)iw.value="1600";
   var iq=$("imgQuality");if(iq)iq.value="80";
@@ -1451,6 +1503,7 @@ $("imgRun").addEventListener("click",function(e){
   var f=$("imgFile").files[0],msg=$("imgMsg");
   if(!f){msg.textContent=tStr("chooseImageFirst");msg.className="msg err";return;}
   clearDlBar();
+  if(typeof spClearImgCard==="function")spClearImgCard();
   /* One status at a time: a fresh run replaces any earlier Done/error,
      and the drop-zone Ready line clears while it works. */
   msg.textContent=tStr("dzWorking");msg.className="msg";
@@ -1458,7 +1511,10 @@ $("imgRun").addEventListener("click",function(e){
   if(activeTool&&activeTool.imgMode==="base64"){
     var rd=new FileReader();
     rd.onload=function(){
-      $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(f.name)+' · '+fmtBytes(f.size)+' · '+esc(f.type)+'</p><label class="f">Base64 data URL</label><textarea class="out" readonly style="min-height:120px">'+esc(rd.result)+'</textarea>';
+      spImgResult({file:f,noDl:true,carryBlob:f,carryName:f.name,
+        title:"Base64 ready — "+f.name,
+        lines:[esc(f.name)+" · "+fmtBytes(f.size)+" · "+esc(f.type||"image")+" → "+String(rd.result).length.toLocaleString()+" characters of Base64 data URL. Copy it from the box below."],
+        previewHtml:'<label class="f">Base64 data URL</label><textarea class="out" readonly style="min-height:120px">'+esc(rd.result)+'</textarea>'});
       msg.textContent="Done — copy the data URL from the box.";msg.className="msg ok";
     };
     rd.readAsDataURL(f); return;
@@ -1474,7 +1530,10 @@ $("imgRun").addEventListener("click",function(e){
       var top=Object.keys(buckets).sort(function(a,b){return buckets[b]-buckets[a];}).slice(0,8);
       function hexP(k){var p=k.split(",").map(Number);return "#"+p.map(function(x){return Math.min(255,x).toString(16).padStart(2,"0").toUpperCase();}).join("");}
       var swatches=top.map(function(k){var hx=hexP(k);return '<span style="display:inline-block;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:'+hx+';margin:0 6px 6px 0" title="'+hx+'"></span>';}).join("");
-      $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Dominant colours (sampled):<br>'+top.map(hexP).join(" · ")+'</p><div>'+swatches+'</div>';
+      spImgResult({file:f,noDl:true,carryBlob:f,carryName:f.name,
+        title:"Palette extracted — "+f.name,
+        lines:[esc(f.name)+" · "+imP.width+"×"+imP.height+" · "+fmtBytes(f.size)+" → "+top.length+" dominant colours (sampled): "+top.map(hexP).join(" · ")],
+        previewHtml:'<div>'+swatches+'</div>'});
       msg.textContent="Done — palette extracted locally.";msg.className="msg ok";URL.revokeObjectURL(urlP);
     };
     imP.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
@@ -1489,9 +1548,14 @@ $("imgRun").addEventListener("click",function(e){
       ctx.drawImage(im2,0,0);
       var target=target0,ext=target==="image/jpeg"?"jpg":target==="image/webp"?"webp":"png";
       cv.toBlob(function(blob){
+        if(!blob){msg.textContent="This browser could not produce that format.";msg.className="msg err";URL.revokeObjectURL(url2);return;}
         var out2=URL.createObjectURL(blob);
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Converted: '+fmtBytes(blob.size)+' · '+cv.width+'×'+cv.height+'</p><img src="'+out2+'" alt="Converted image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out2+'" download="converted.'+ext+'">Download converted image</a></div>';
-        msg.textContent="Done.";msg.className="msg ok";URL.revokeObjectURL(url2);
+        var srcExt=(f.name.match(/\.([a-z0-9]+)$/i)||[])[1];
+        var outName2=spConvName(f,ext,(srcExt&&srcExt.toLowerCase().replace("jpeg","jpg")===ext)?"converted":"");
+        spImgResult({file:f,blob:blob,name:outName2,previewUrl:out2,previewAlt:"Converted image",
+          title:"Converted to "+ext.toUpperCase()+" — "+outName2+" is ready",
+          lines:[spImgSummary(f,im2.width,im2.height,blob,cv.width,cv.height)]});
+        msg.textContent="Done — use the Download bar below.";msg.className="msg ok";URL.revokeObjectURL(url2);
       },target,(parseInt($("imgQuality").value,10)||80)/100);
     };
     im2.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
@@ -1522,8 +1586,11 @@ $("imgRun").addEventListener("click",function(e){
       wcv.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not produce the watermarked image.";msg.className="msg err";return;}
         var outW=URL.createObjectURL(blob);
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Watermarked: '+fmtBytes(blob.size)+' · '+wcv.width+'×'+wcv.height+'</p><img src="'+outW+'" alt="Watermarked version of your image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+outW+'" download="watermarked.png">Download watermarked image</a></div>';
-        msg.textContent="Done.";msg.className="msg ok";URL.revokeObjectURL(wurl);
+        var outNameW=spConvName(f,"png","watermarked");
+        spImgResult({file:f,blob:blob,name:outNameW,previewUrl:outW,previewAlt:"Watermarked version of your image",
+          title:"Watermark added — "+outNameW+" is ready",
+          lines:[spImgSummary(f,wim.width,wim.height,blob,wcv.width,wcv.height)]});
+        msg.textContent="Done — use the Download bar below.";msg.className="msg ok";URL.revokeObjectURL(wurl);
       },"image/png");
     };
     wim.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
@@ -1554,8 +1621,11 @@ $("imgRun").addEventListener("click",function(e){
         var snippetF='<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">\n<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">\n<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">';
         zipF.file("head-snippet.html",snippetF);
         var zb=await zipF.generateAsync({type:"blob"});
-        dlBlob(zb,"favicon-set.zip");
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">favicon-set.zip is ready — tap the Download button below to save it. Contents: favicon.ico (16/32/48), PNG icons, apple-touch-icon (180), Android 192/512, site.webmanifest and this snippet:</p><label class="f">HTML for your &lt;head&gt;</label><textarea class="out" readonly style="min-height:130px">'+esc(snippetF)+'</textarea><p class="mono" style="font-size:.85rem">Edit the app name inside site.webmanifest before you ship it.</p>';
+        var zipNameF=spConvName(f,"zip","favicon-set");
+        spImgResult({file:f,blob:zb,name:zipNameF,carryBlob:f,carryName:f.name,
+          title:"Favicon set ready — "+zipNameF,
+          lines:[esc(f.name)+" · "+fim.width+"×"+fim.height+" · "+fmtBytes(f.size)+" → "+zipNameF+" · "+fmtBytes(zb.size)+". Contents: favicon.ico (16/32/48), PNG icons, apple-touch-icon (180), Android 192/512, site.webmanifest and the head snippet below. Edit the app name inside site.webmanifest before you ship it."],
+          previewHtml:'<label class="f">HTML for your &lt;head&gt;</label><textarea class="out" readonly style="min-height:130px">'+esc(snippetF)+'</textarea>'});
         msg.textContent="Done — favicon set is ready: tap the Download button below to save it.";msg.className="msg ok";URL.revokeObjectURL(furl);
       }).catch(function(e){msg.textContent=e.message||String(e);msg.className="msg err";});
     };
@@ -1619,9 +1689,11 @@ $("imgRun").addEventListener("click",function(e){
       cv3.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not produce that format.";msg.className="msg err";return;}
         var out3=URL.createObjectURL(blob),label3={resize:"Resized",grayscale:"Greyscale",rotate90:"Rotated 90°",flip:"Flipped horizontally",webp:"Converted to WebP",cropsquare:"Cropped to square",invert:"Colours inverted"}[mode3];
-        var outName3="edited."+outExt;
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+label3+': '+fmtBytes(blob.size)+' · '+cv3.width+'×'+cv3.height+'</p><img src="'+out3+'" alt="'+label3+' version of your image">';
-        dlBlob(blob,outName3);
+        var suffix3={resize:"resized",grayscale:"greyscale",rotate90:"rotated",flip:"flipped",webp:"",cropsquare:"square",invert:"inverted"}[mode3];
+        var outName3=spConvName(f,outExt,suffix3);
+        spImgResult({file:f,blob:blob,name:outName3,previewUrl:out3,previewAlt:label3+" version of your image",
+          title:label3+" — "+outName3+" is ready",
+          lines:[spImgSummary(f,im3.width,im3.height,blob,cv3.width,cv3.height)]});
         msg.textContent="Done — use the Download bar below.";msg.className="msg ok";URL.revokeObjectURL(url3);
       },outMime,(parseInt($("imgQuality").value,10)||80)/100);
     };
@@ -1634,9 +1706,14 @@ $("imgRun").addEventListener("click",function(e){
     var c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
     c.getContext("2d").drawImage(img,0,0,c.width,c.height);
     c.toBlob(function(blob){
+      if(!blob){msg.textContent="This browser could not compress that image.";msg.className="msg err";URL.revokeObjectURL(url);return;}
       var out=URL.createObjectURL(blob);
-      $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Original: '+fmtBytes(f.size)+' · '+img.width+'×'+img.height+'<br>Compressed: '+fmtBytes(blob.size)+' · '+c.width+'×'+c.height+' ('+Math.round(100-(blob.size/f.size*100))+'% smaller)</p><img src="'+out+'" alt="Compressed version of your image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="compressed.jpg">Download compressed image</a></div>';
-      msg.textContent="Done.";msg.className="msg ok";URL.revokeObjectURL(url);
+      var outNameC=spConvName(f,"jpg","compressed");
+      spImgResult({file:f,blob:blob,name:outNameC,previewUrl:out,previewAlt:"Compressed version of your image",
+        title:"Compressed — "+outNameC+" is ready",
+        lines:[spImgSummary(f,img.width,img.height,blob,c.width,c.height)],
+        next:[["image-resize","Resize it"],["image-convert","Convert its format"]]});
+      msg.textContent="Done — use the Download bar below.";msg.className="msg ok";URL.revokeObjectURL(url);
     },"image/jpeg",(parseInt($("imgQuality").value,10)||80)/100);
   };
   img.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
@@ -1661,8 +1738,11 @@ function runImageMode3(f,mode,msg){
     function showResult(html){$("imgResult").innerHTML=html;}
     function previewAndDownload(canvas,blob,name,label){
       var out=URL.createObjectURL(blob);
-      showResult('<p class="mono" style="font-size:.9rem">'+label+': '+fmtBytes(blob.size)+' · '+canvas.width+'×'+canvas.height+'</p><img src="'+out+'" alt="'+label+' version of your image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>');
-      msg.textContent="Done.";msg.className="msg ok";done();
+      var outName=spImgName(f,name);
+      spImgResult({file:f,blob:blob,name:outName,previewUrl:out,previewAlt:label+" version of your image",
+        title:label+" — "+outName+" is ready",
+        lines:[spImgSummary(f,img.width,img.height,blob,canvas.width,canvas.height)]});
+      msg.textContent="Done — use the Download bar below.";msg.className="msg ok";done();
     }
     if(mode==="asciiart"){
       var targetW=parseInt(($("iaWidth")&&$("iaWidth").value)||"90",10)||90;
@@ -1688,7 +1768,10 @@ function runImageMode3(f,mode,msg){
         rowsA.push(rowA);
       }
       var art=rowsA.join("\n");
-      showResult('<p class="mono" style="font-size:.9rem">ASCII art — '+cvA.width+' × '+cvA.height+' characters. Copy it from the box (a monospace font keeps the picture aligned):</p><textarea class="out" readonly style="min-height:260px;font-size:10px;line-height:1.1">'+esc(art)+'</textarea>');
+      spImgResult({file:f,noDl:true,carryBlob:f,carryName:f.name,
+        title:"ASCII art ready — "+f.name,
+        lines:[esc(f.name)+" · "+img.width+"×"+img.height+" · "+fmtBytes(f.size)+" → ASCII art, "+cvA.width+" × "+cvA.height+" characters. Copy it from the box (a monospace font keeps the picture aligned)."],
+        previewHtml:'<textarea class="out" readonly style="min-height:260px;font-size:10px;line-height:1.1">'+esc(art)+'</textarea>'});
       msg.textContent="Done — ASCII art generated locally.";msg.className="msg ok";done();return;
     }
     if(mode==="blur"){
@@ -1768,9 +1851,11 @@ function runImageMode3(f,mode,msg){
       catch(e){msg.textContent="Could not read pixels from that image.";msg.className="msg err";done();return;}
       var bmpArr=SPX.bmpBytes(idB.data,cvB.width,cvB.height);
       var blobB=new Blob([bmpArr],{type:"image/bmp"});
-      var outB=URL.createObjectURL(blobB);
-      showResult('<p class="mono" style="font-size:.9rem">BMP (24-bit, uncompressed): '+fmtBytes(blobB.size)+' · '+cvB.width+'×'+cvB.height+'</p><img src="'+cvB.toDataURL("image/png")+'" alt="Preview of the image converted to BMP"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+outB+'" download="converted.bmp">Download BMP</a></div>');
-      msg.textContent="Done.";msg.className="msg ok";done();return;
+      var outNameB=spConvName(f,"bmp","");
+      spImgResult({file:f,blob:blobB,name:outNameB,previewUrl:cvB.toDataURL("image/png"),previewAlt:"Preview of the image converted to BMP",
+        title:"Converted to BMP — "+outNameB+" is ready",
+        lines:[spImgSummary(f,img.width,img.height,blobB,cvB.width,cvB.height)+". BMP is 24-bit uncompressed, so it is usually much bigger than the original — that is expected."]});
+      msg.textContent="Done — use the Download bar below.";msg.className="msg ok";done();return;
     }
     if(mode==="splitimg"){
       if(typeof JSZip==="undefined"){msg.textContent="The ZIP library didn't load — check your connection and reload.";msg.className="msg err";done();return;}
@@ -1784,15 +1869,18 @@ function runImageMode3(f,mode,msg){
         (function(r,c){
           var cvT=document.createElement("canvas");cvT.width=tw2;cvT.height=th2;
           cvT.getContext("2d").drawImage(img,c*tw2,r*th2,tw2,th2,0,0,tw2,th2);
-          jobs.push(new Promise(function(res){cvT.toBlob(function(b){res({name:"tile-r"+(r+1)+"c"+(c+1)+".png",blob:b});},"image/png");}));
+          jobs.push(new Promise(function(res){cvT.toBlob(function(b){res({name:spBaseName(f.name)+"-tile-r"+(r+1)+"c"+(c+1)+".png",blob:b});},"image/png");}));
         })(r,c);
       }
       Promise.all(jobs).then(function(tiles){
         tiles.forEach(function(t){if(t.blob)zip.file(t.name,t.blob);});
         return zip.generateAsync({type:"blob"});
       }).then(function(zb){
-        dlBlob(zb,"image-tiles.zip");
-        showResult('<p class="mono" style="font-size:.9rem">Split into a '+cols+' × '+rows+' grid ('+(cols*rows)+' tiles of '+tw2+'×'+th2+' px) — image-tiles.zip is staged on the Download bar below.</p>');
+        var zipNameS=spConvName(f,"zip","tiles");
+        spImgResult({file:f,blob:zb,name:zipNameS,carryBlob:null,
+          title:"Split into "+(cols*rows)+" tiles — "+zipNameS+" is ready",
+          lines:[esc(f.name)+" · "+img.width+"×"+img.height+" · "+fmtBytes(f.size)+" → "+cols+" × "+rows+" grid, "+(cols*rows)+" tiles of "+tw2+"×"+th2+" px in "+zipNameS+" ("+fmtBytes(zb.size)+")."],
+          previewHtml:""});
         msg.textContent="Done — tiles are ready: tap the Download button below.";msg.className="msg ok";done();
       }).catch(function(e){msg.textContent=e.message||String(e);msg.className="msg err";done();});
       return;
@@ -1815,7 +1903,7 @@ $("fileRun").addEventListener("click",function(e){
   if(window.__FQ&&__FQ.toolId===activeTool.id&&__FQ.files.length)files=__FQ.files;
   if(!files||!files.length){fileMsg(tStr("chooseFirst"),false);return;}
   clearDlBar();
-  if(["batch-image","batch-transform","gif-maker","img-combine","contact-sheet","img-compare","img-viewer","img-dimensions","exif-viewer"].indexOf(activeTool.id)>=0)fileMsg(tStr("dzWorking"),true);
+  if(["batch-image","batch-transform","gif-maker","img-combine","contact-sheet","img-compare","img-viewer","img-dimensions","exif-viewer"].indexOf(activeTool.id)>=0){fileMsg(tStr("dzWorking"),true);var sr1=$("spResult");if(sr1){sr1.innerHTML="";sr1.hidden=true;}}
   if(e&&e.isTrusted)bumpUsage(activeTool.id,"run");
   var mode=activeTool.pdfMode;
   if(activeTool.id==="zip-creator"){runZip(files);return;}
@@ -1891,6 +1979,13 @@ function fqRender(){
     var th=document.createElement("div");th.style.cssText="height:86px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#fff;border:1px solid var(--line)";th.innerHTML='<span class="mono" style="font-size:.72rem;color:#8a7a63">…</span>';
     var nm=document.createElement("div");nm.className="mono";nm.style.cssText="font-size:.72rem;margin-top:6px;word-break:break-all";nm.textContent=(i+1)+". "+f.name;
     var meta=document.createElement("div");meta.className="mono";meta.style.cssText="font-size:.7rem;color:#8a7a63";meta.textContent=fmtBytes(f.size);
+    if(typeof spIsImageFile==="function"&&spIsImageFile(f)){
+      var fmtQ=spImgFormat(f);
+      meta.textContent=(fmtQ?fmtQ+" · ":"")+fmtBytes(f.size);
+      spThumbFor(f,function(info){
+        if(info&&info.w&&info.h)meta.textContent=info.w+"×"+info.h+(fmtQ?" · "+fmtQ:"")+" · "+fmtBytes(f.size);
+      });
+    }
     var bar=document.createElement("div");bar.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px";
     function qb(label,cls,fn){var b=document.createElement("button");b.type="button";b.className="act2"+(cls?" "+cls:"");b.style.cssText="flex:1 1 44%;padding:8px 6px;font-size:.78rem";b.textContent=label;b.addEventListener("click",function(){fn();});return b;}
     bar.appendChild(qb("↑ Earlier","",function(){if(i>0){var t=q.files[i-1];q.files[i-1]=q.files[i];q.files[i]=t;fqSyncInput();fqRender();}}));
@@ -2637,7 +2732,56 @@ var SP2_NEXT={
   "pdf-html":[["pdf-markdown","Markdown instead"],["pdf-text","Plain text instead"]],
   "pdf-json":[["pdf-to-xml","XML instead"],["pdf-text","Plain text instead"]],
   "pdf-to-xml":[["pdf-json","JSON instead"],["pdf-text","Plain text instead"]],
-  "pdf-to-zip":[["pdf-split","Split into ranges instead"],["pdf-merge","Merge PDFs"]]
+  "pdf-to-zip":[["pdf-split","Split into ranges instead"],["pdf-merge","Merge PDFs"]],
+  /* Image UX B2: labelled next steps for image tools. The result blob is
+     carried into the next tool (no re-upload) unless the pair's third item
+     is false (text tools / ZIP outputs, where carrying makes no sense). */
+  "image-convert":[["image-compress","Compress this image"],["image-resize","Resize it"]],
+  "image-resize":[["image-compress","Compress this image"],["print-size","Check its print size",false]],
+  "img-crop":[["image-compress","Compress this image"],["image-watermark","Add a watermark"]],
+  "image-cropsquare":[["image-compress","Compress this image"],["favicon-set","Make a favicon set"]],
+  "img-circle":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
+  "img-bgremove":[["image-watermark","Add a watermark"],["image-compress","Compress this image"]],
+  "image-watermark":[["image-compress","Compress this image"],["img-stripmeta","Strip its metadata"]],
+  "img-stripmeta":[["exif-viewer","Verify in EXIF Viewer"],["image-compress","Compress this image"]],
+  "exif-viewer":[["img-stripmeta","Strip this metadata"],["img-dimensions","See its dimensions"]],
+  "img-dimensions":[["image-resize","Resize this image"],["print-size","Check its print size",false]],
+  "img-viewer":[["photo-editor","Open in Photo Editor"],["image-compress","Compress this image"]],
+  "img-compare":[["photo-editor","Edit the second image"],["image-compress","Compress the second image"]],
+  "image-compress":[["image-resize","Resize it"],["image-convert","Convert its format"]],
+  "photo-editor":[["image-compress","Compress this image"],["image-resize","Resize it"]],
+  "screenshot-studio":[["image-compress","Compress this image"],["image-watermark","Add a watermark"]],
+  "image-redaction-studio":[["img-stripmeta","Strip its metadata"],["image-compress","Compress this image"]],
+  "passport-photo":[["image-compress","Compress this image"],["print-size","Check its print size",false]],
+  "svg-png":[["favicon-set","Make a favicon set"],["app-icon-gen","Make app icons"]],
+  "favicon-set":[["app-icon-gen","Make app icons from this image"],["image-resize","Resize the source image"]],
+  "app-icon-gen":[["favicon-set","Make a favicon set from this image"]],
+  "batch-image":[["batch-transform","Transform a batch instead",false],["contact-sheet","Make a contact sheet instead",false]],
+  "batch-transform":[["batch-image","Process a batch instead",false],["contact-sheet","Make a contact sheet instead",false]],
+  "gif-maker":[["gif-editor","Edit this GIF"],["img-viewer","View this GIF"]],
+  "image-splitter":[["contact-sheet","Make a contact sheet instead",false],["batch-image","Process a batch instead",false]],
+  "img-combine":[["image-compress","Compress this image"],["image-watermark","Add a watermark"]],
+  "contact-sheet":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
+  "sprite-sheet":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
+  "image-base64":[["base64-image","Decode Base64 back to an image",false],["image-compress","Compress this image"]],
+  "image-palette":[["photo-editor","Open in Photo Editor"],["image-compress","Compress this image"]],
+  "image-ascii":[["meme-generator","Make a meme from it"],["image-palette","Extract its colours"]],
+  "meme-generator":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
+  "image-blur":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
+  "image-pixelate":[["image-redaction-studio","Redact part of it instead"],["image-compress","Compress this image"]],
+  "image-sharpen":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
+  "image-round-corners":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
+  "image-to-bmp":[["image-convert","Convert it back to PNG or JPG"],["image-compress","Compress a smaller copy"]],
+  "img-effects":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
+  "img-cbsim":[["photo-editor","Open in Photo Editor"],["image-compress","Compress this image"]],
+  "img-border":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
+  "img-caption":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
+  "img-sigextract":[["photo-editor","Open in Photo Editor"],["image-compress","Compress this image"]],
+  "img-winframe":[["image-compress","Compress this image"],["photo-editor","Open in Photo Editor"]],
+  "image-grayscale":[["img-effects","Try more effects"],["image-compress","Compress this image"]],
+  "image-invert":[["img-effects","Try more effects"],["image-compress","Compress this image"]],
+  "image-rotate":[["image-flip","Flip it too"],["image-compress","Compress this image"]],
+  "image-flip":[["image-rotate","Rotate it too"],["image-compress","Compress this image"]]
 };
 /* Batch 3 conversions: source-derived names, scanned-PDF guard, partial
    warnings and a rough image-size estimate shown before converting. */
@@ -2671,8 +2815,14 @@ function spImgEstimate(){
   el.textContent="Rough estimate: "+count+(count===1?" image":" images")+" at "+(qual==="print"?"Print":"Screen")+" quality ≈ "+fmtBytes(est)+" total"+(fmt==="bmp"?" — BMP is uncompressed, so it is always large; JPG or PNG is far smaller":"")+(est>10*1024*1024?". That is a big download — Screen quality or fewer pages will shrink it.":". Actual size depends on the pages.");
 }
 function spResultShow(opts){
-  var box=$("spResult");if(!box)return;
   opts=opts||{};
+  var box=$(opts.boxId||(($("imageUI")&&!$("imageUI").hidden)?"spImgResult":"spResult"));
+  if(!box&&opts.boxId==="spImgResult"&&$("imgResult")){
+    /* Older prerendered markup may lack the slot — make it on the spot. */
+    box=document.createElement("div");box.id="spImgResult";box.hidden=true;
+    $("imgResult").parentNode.insertBefore(box,$("imgResult").nextSibling);
+  }
+  if(!box)box=$("spResult");if(!box)return;
   var next=opts.next||(activeTool&&SP2_NEXT[activeTool.id])||[];
   var html='<div class="sp-result-card'+(opts.warn?" warn":"")+'"><strong class="sp-result-title">'+esc(opts.title||"Done")+'</strong>';
   (opts.lines||[]).forEach(function(line){html+='<p>'+line+'</p>';});
@@ -2688,7 +2838,7 @@ function spResultShow(opts){
     b.addEventListener("click",function(){
       var target=b.getAttribute("data-sp-next");
       var pair=null;next.forEach(function(p){if(p[0]===target)pair=p;});
-      var carry=(pair&&pair[2])||opts.carryBlob,carryName=(pair&&pair[3])||opts.carryName||"document.pdf";
+      var carry=(pair&&pair.length>2)?pair[2]:opts.carryBlob,carryName=(pair&&pair[3])||opts.carryName||"document.pdf";
       if(carry&&typeof window.handoffToTool==="function"){
         window.handoffToTool(target,carry,carryName);
       }else if(typeof gotoTool==="function"){
@@ -2701,6 +2851,21 @@ function spResultShow(opts){
   },80);
 }
 function sp2ProcessAnother(){
+  var imgUI=$("imageUI");
+  if(activeTool&&activeTool.special==="image"&&imgUI&&!imgUI.hidden){
+    var im=$("imgFile");
+    if(im){im.value="";try{im.files=new DataTransfer().files;}catch(e){}}
+    SP_LAST_FILES.image=[];SP_PENDING_APPEND=null;SP_RUNNING=false;
+    if(typeof clearDlBar==="function")clearDlBar();
+    var ir=$("imgResult");if(ir)ir.innerHTML="";
+    var sr=$("spImgResult");if(sr){sr.innerHTML="";sr.hidden=true;}
+    var m=$("imgMsg");if(m){m.textContent="";m.className="msg";}
+    dzRenderChips("image");dzSetStatus("image","","");dzProgress("image",false);
+    spSyncCtas();if(typeof spImgControls==="function")spImgControls();
+    var zone=$("dz-image");
+    if(zone)try{zone.scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}
+    return;
+  }
   var fi=$("fileIn");
   if(fi)fi.value="";
   window.__FQ=null;
@@ -2716,6 +2881,73 @@ function sp2ProcessAnother(){
   if(zone)try{zone.scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}
 }
 
+
+/* ===== Image UX B2: one result pattern for image tools =====
+   Every image engine ends here: preview in the result area, the file
+   staged on the Download bar via dlBlob (Download / Copy image / Share /
+   Continue-in), and the result card (summary + Process another + labelled
+   next-tool buttons that carry the file, no re-upload). */
+function spImgPct(inBytes,outBytes){
+  if(!inBytes||!outBytes||inBytes===outBytes)return "";
+  var p=Math.round((1-outBytes/inBytes)*100);
+  if(p>0)return " ("+p+"% smaller)";
+  if(p<0)return " ("+Math.abs(p)+"% bigger)";
+  return " (same size)";
+}
+/* "cropped.png" + photo.jpg -> "photo-cropped.png" (source-derived). */
+function spImgName(file,generic){
+  var m=String(generic||"image.png").match(/^(.*)\.([a-z0-9]+)$/i);
+  if(!m)return generic;
+  return spConvName(file,m[2].toLowerCase(),m[1]);
+}
+function spImgSummary(file,inW,inH,blob,outW,outH){
+  var left=esc(file?file.name:"Your image")+((inW&&inH)?" · "+inW+"×"+inH:"")+((file&&file.size)?" · "+fmtBytes(file.size):"");
+  var right=(outW&&outH)?outW+"×"+outH+" · ":"";
+  return left+" → "+right+fmtBytes(blob.size)+spImgPct(file?file.size:0,blob.size);
+}
+function spImgResult(o){
+  o=o||{};
+  var slot=o.slot||((activeTool&&activeTool.special==="image")?"image":"file");
+  var box=$(slot==="image"?"imgResult":"fileResult");
+  if(box&&!o.keepPreview){
+    if(o.previewHtml!=null)box.innerHTML=o.previewHtml;
+    else if(o.previewUrl)box.innerHTML='<img src="'+o.previewUrl+'" alt="'+esc(o.previewAlt||"Result image")+'" style="max-width:100%;border-radius:12px;border:2px solid var(--ink)">';
+    else box.innerHTML="";
+  }
+  if(o.blob&&!o.noDl&&typeof dlBlob==="function")dlBlob(o.blob,o.name);
+  spResultShow({title:o.title||((o.name||"Your image")+" is ready"),lines:o.lines||[],
+    next:o.next,carryBlob:(o.carryBlob!==undefined?o.carryBlob:o.blob),
+    carryName:o.carryName||o.name,againLabel:o.againLabel||"Process another image",
+    boxId:slot==="image"?"spImgResult":"spResult"});
+}
+/* Widget studios have no shell result slot: a next-step button row under
+   the studio's own message, same labels and file-carrying as the card. */
+function spWidgetNext(anchor,blob,name,targets,onAgain,againLabel){
+  var a=(typeof anchor==="string")?$(anchor):anchor;
+  if(!a||!a.parentNode)return;
+  var row=a.parentNode.querySelector(":scope > .sp-widget-next");
+  if(!row){row=document.createElement("div");row.className="sp-widget-next";a.parentNode.insertBefore(row,a.nextSibling);}
+  row.innerHTML="";
+  if(onAgain){
+    var ab=document.createElement("button");ab.type="button";ab.className="act2";
+    ab.textContent=againLabel||"Process another image";
+    ab.addEventListener("click",function(){row.innerHTML="";onAgain();});
+    row.appendChild(ab);
+  }
+  (targets||[]).forEach(function(pair){
+    var b=document.createElement("button");b.type="button";b.className="act2";
+    b.textContent=pair[1]+" →";b.setAttribute("data-sp-next",pair[0]);
+    b.addEventListener("click",function(){
+      var carry=(pair.length>2)?pair[2]:blob;
+      if(carry&&typeof window.handoffToTool==="function")window.handoffToTool(pair[0],carry,name);
+      else if(typeof gotoTool==="function")gotoTool(pair[0]);
+    });
+    row.appendChild(b);
+  });
+}
+function spClearImgCard(){
+  var sr=$("spImgResult");if(sr){sr.innerHTML="";sr.hidden=true;}
+}
 
 /* ===== Batch 5 PDF UX: edit placement confidence + discovery =====
    Click-to-place previews for the edit slice (sign, annotator,
@@ -4255,8 +4487,14 @@ function runExifViewer(f){
   fileMsg("Reading EXIF locally…",true);
   f.arrayBuffer().then(function(buf){
     var b=new Uint8Array(buf);
-    function fail(msg){$("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+msg+"</p>";fileBusy(false);fileMsg("Done.",true);}
-    if(b.length<4||b[0]!==0xFF||b[1]!==0xD8){fail("Not a JPEG file (no FF D8 header) — EXIF reading here covers JPEG photos.");return;}
+    function fail(msg,title){
+      spImgResult({slot:"file",file:f,noDl:true,carryBlob:f,carryName:f.name,
+        title:title||"No EXIF data found — "+f.name,
+        lines:[esc(f.name)+" · "+fmtBytes(f.size)+". "+msg],
+        previewHtml:""});
+      fileBusy(false);fileMsg("Done — see the result above.",true);
+    }
+    if(b.length<4||b[0]!==0xFF||b[1]!==0xD8){fail("Not a JPEG file (no FF D8 header) — EXIF reading here covers JPEG photos.","Not a JPEG — "+f.name);return;}
     var dv=new DataView(buf);
     var exifOff=-1,exifLen=0;
     var off=2;
@@ -4309,7 +4547,10 @@ function runExifViewer(f){
     ["Make","Model","Software","DateTime","Image width","Image height","Orientation"].forEach(function(k){if(main[k]!==undefined&&main[k]!=="")lines.push(k+": "+main[k]);});
     if(main.__exifIFD){var ex=parseIFD(main.__exifIFD,{0x9003:"Date taken (original)",0x9004:"Date digitised",0xA002:"Pixel width",0xA003:"Pixel height",0x829A:"Exposure (s)",0x829D:"F-number",0x8822:"Exposure program",0x8827:"ISO",0x920A:"Focal length (mm)"});["Date taken (original)","Date digitised","Pixel width","Pixel height","Exposure (s)","F-number","ISO","Focal length (mm)"].forEach(function(k){if(ex[k]!==undefined&&ex[k]!=="")lines.push(k+": "+ex[k]);});}
     if(main.__gpsIFD){var gps=parseIFD(main.__gpsIFD,{0x0001:"GPS latitude ref",0x0002:"GPS latitude",0x0003:"GPS longitude ref",0x0004:"GPS longitude"});if(Array.isArray(gps["GPS latitude"])&&Array.isArray(gps["GPS longitude"])){var lat=gps["GPS latitude"],lon=gps["GPS longitude"];var la=(lat[0]+lat[1]/60+lat[2]/3600)*(gps["GPS latitude ref"]==="S"?-1:1);var lo=(lon[0]+lon[1]/60+lon[2]/3600)*(gps["GPS longitude ref"]==="W"?-1:1);lines.push("GPS: "+la.toFixed(6)+", "+lo.toFixed(6)+"  (https://www.google.com/maps?q="+la.toFixed(6)+","+lo.toFixed(6)+")");}}
-    $("fileResult").innerHTML='<pre class="mono" style="font-size:.88rem;white-space:pre-wrap">'+lines.join("\n").replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</pre>";
+    spImgResult({slot:"file",file:f,noDl:true,carryBlob:f,carryName:f.name,
+      title:"EXIF found — "+f.name,
+      lines:[esc(f.name)+" · "+fmtBytes(f.size)+" · EXIF block "+exifLen+" bytes. Full details below."],
+      previewHtml:'<pre class="mono" style="font-size:.88rem;white-space:pre-wrap">'+lines.join("\n").replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</pre>"});
     fileBusy(false);
     fileMsg("Done — EXIF read on your device.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
