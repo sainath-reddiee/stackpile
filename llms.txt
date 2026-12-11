@@ -2,7 +2,7 @@
 
 > Stackpile is a workspace of 1,000+ browser-local tools for PDF, Office documents, images, data engineering, SQL, developer work, and finance. Files are processed on the user's device and never uploaded. There is no account. It is a Cloudflare Pages site: every tool runs in the browser. Public paths are `/tool/<id>`, `/blog/<slug>`, `/categories`, and `/<category-slug>`. An old `#/...` URL is rewritten once to that path.
 
-Open `index.html`. Tools run client-side in the tab. There is no public API.
+Tools run client-side in the visitor's browser tab. There is no public API.
 
 ## Start here
 
@@ -39,6 +39,14 @@ Open `index.html`. Tools run client-side in the tab. There is no public API.
 - [Students](https://stackpile.dev/students)
 - [Productivity](https://stackpile.dev/productivity)
 - [Office](https://stackpile.dev/office)
+
+## Comparisons
+
+- [Stackpile vs iLovePDF](https://stackpile.dev/blog/vs-ilovepdf)
+- [Stackpile vs Smallpdf](https://stackpile.dev/blog/vs-smallpdf)
+- [Stackpile vs Sejda](https://stackpile.dev/blog/vs-sejda)
+- [Stackpile vs PDF24](https://stackpile.dev/blog/vs-pdf24)
+- [Stackpile vs TinyPNG](https://stackpile.dev/blog/vs-tinypng)
 
 ## Flagship tools
 

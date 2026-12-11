@@ -64,6 +64,23 @@
   var sc=rail.querySelector(".rail-scroll");
   if(sc)sc.addEventListener("scroll",hideTip,{passive:true});
 
+  /* ---- scroll cue: fade + chevron while more categories are below ---- */
+  var more=document.createElement("div");
+  more.className="rail-more";
+  more.innerHTML='<button type="button" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>';
+  rail.appendChild(more);
+  function cue(){
+    var s=rail.querySelector(".rail-scroll");if(!s)return;
+    rail.classList.toggle("has-more",s.scrollHeight-s.scrollTop-s.clientHeight>6);
+  }
+  more.querySelector("button").addEventListener("click",function(){
+    var s=rail.querySelector(".rail-scroll");if(s)s.scrollBy({top:s.clientHeight*0.7,behavior:"smooth"});
+  });
+  if(sc)sc.addEventListener("scroll",cue,{passive:true});
+  window.addEventListener("resize",cue);
+  if(window.MutationObserver){var hc2=$("headCats");if(hc2)new MutationObserver(cue).observe(hc2,{childList:true});}
+  setTimeout(cue,50);setTimeout(cue,800);
+
   /* ---- active state: mirror the app's own nav state ---- */
   function currentCat(){
     var cl=body.classList;
@@ -140,4 +157,23 @@
     if(cpCoffee)cpCoffee.addEventListener("click",function(){setTimeout(close,0);});
   }
   if(Date.now()-lastShown()>WEEK)setTimeout(showCoffee,DELAY);
+
+  /* ---- Ask-AI links without a URL prefill (Gemini): copy the question, then let the link open the site ---- */
+  document.addEventListener("click",function(e){
+    var a=e.target&&e.target.closest?e.target.closest("[data-copy-prompt]"):null;
+    if(!a)return;
+    var text=a.getAttribute("data-copy-prompt")||"";
+    function toast(msg){
+      var t=document.createElement("div");
+      t.className="copy-toast";t.setAttribute("role","status");t.textContent=msg;
+      document.body.appendChild(t);
+      setTimeout(function(){t.classList.add("out");},2600);
+      setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},3000);
+    }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){toast("Question copied. Paste it into Gemini with Ctrl+V.");},function(){toast("Open Gemini and ask about stackpile.dev.");});
+      }else toast("Open Gemini and ask about stackpile.dev.");
+    }catch(err){toast("Open Gemini and ask about stackpile.dev.");}
+  });
 })();

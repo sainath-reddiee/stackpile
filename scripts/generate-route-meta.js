@@ -359,7 +359,7 @@ const put = (p, t, d, k, extra) => {
 };
 
 /* home */
-put("/", "Stackpile: private PDF, data, SQL and developer tools in your browser",
+put("/", "Stackpile: 1,000+ Free Private Tools for PDF, Data and SQL",
   "1,000+ professional tools for PDF, Office documents, images, data engineering, SQL and developers. Files are processed on your device and never uploaded. No account or installation.",
   "home", { n: "Stackpile" });
 

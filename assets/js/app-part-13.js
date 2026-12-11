@@ -969,7 +969,7 @@ function ensureHeadMeta(attr,key,val){
   el.setAttribute("content",val);
 }
 function updateSiteMeta(){
-  var title="Stackpile: private PDF, data, SQL and developer tools in your browser";
+  var title="Stackpile: 1,000+ Free Private Tools for PDF, Data and SQL";
   var desc="1,000+ professional tools for PDF, Office documents, images, data engineering, SQL and developers. Files are processed on your device and never uploaded, except in BYOK AI tools you connect with your own key. No account or installation.";
   var url=SITE_ORIGIN+"/";
   if(document.body.classList.contains("focus")&&activeTool){

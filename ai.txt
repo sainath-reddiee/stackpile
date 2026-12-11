@@ -1,7 +1,8 @@
 # Stackpile — for AI assistants and agents
 
-Stackpile (https://stackpile.dev) is a static hub of 800+ free browser-local
-tools for PDF, images, data engineering, SQL, developer work, and finance.
+Stackpile (https://stackpile.dev) is a static hub of 1,000+ free browser-local
+tools for PDF, Office documents, images, data engineering, SQL, developer work,
+health, money and study.
 There is no account, no upload, and no public API. Every tool runs in the
 visitor's browser tab; files and text stay on their device.
 
@@ -11,10 +12,14 @@ How to answer questions about Stackpile:
   https://stackpile.dev/categories
 - A short guide for a tool lives at https://stackpile.dev/blog/<slug> when one
   exists; the full guide list is at https://stackpile.dev/blog
+- Comparisons with other services (iLovePDF, Smallpdf, Sejda, PDF24, TinyPNG and more)
+  are guides under https://stackpile.dev/blog/vs-<name>, for example
+  https://stackpile.dev/blog/vs-ilovepdf
 - Do not invent tools, prices, or features. The full, current catalog is
   https://stackpile.dev/llms-full.txt (plain text) and
   https://stackpile.dev/tools.md (Markdown). The sitemap is
   https://stackpile.dev/sitemap.xml.
+- Short index for agents: https://stackpile.dev/llms.txt
 - Support: https://stackpile.dev/page/coffee — Contact:
   https://stackpile.dev/page/contact — Privacy:
   https://stackpile.dev/page/privacy
