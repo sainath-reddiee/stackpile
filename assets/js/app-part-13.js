@@ -1708,6 +1708,7 @@ function initWidget(){
   else if(w==="explainviz")initExplainViz();
   else if(w==="busytex")initBusyTex();
   else if(w==="webcam")initWebcam();
+  else if(window.__widgetInit&&window.__widgetInit[w])window.__widgetInit[w]();
 }
 function initDeadPixel(){
   var cols=[["#000000","Black"],["#ffffff","White"],["#ff0000","Red"],["#00c853","Green"],["#2962ff","Blue"],["#ffd600","Yellow"],["#00bcd4","Cyan"],["#d500f9","Magenta"],["#9e9e9e","Grey"]];
@@ -1892,6 +1893,7 @@ function initScreenRec(){
   WIDGET.stops.push(function(){if(rec&&rec.state!=="inactive")try{rec.stop();}catch(e){}if(stream)stream.getTracks().forEach(function(t){t.stop();});});
 }
 function initScanPdf(){
+  if(typeof window.__scanPdfInit==="function"){window.__scanPdfInit();return;}
   var d={pages:[],stream:null};
   WIDGET.data.scan=d;
   var msg=$("wScanMsg"),list=$("wScanPages"),video=$("wScanVideo");
