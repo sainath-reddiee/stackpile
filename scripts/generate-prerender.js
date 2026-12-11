@@ -121,6 +121,25 @@ for (const id of ALL_SLOTS) {
   const n = indexHtml.split('id="' + id + '"').length - 1;
   assert(n === 1, 'slot id "' + id + '" occurs ' + n + " times in index.html (expected exactly 1)");
 }
+/* Mirror the middleware's validEntry contract at build time. Parsing the
+   actual sets from functions/_middleware.js means slot/body-class drift
+   fails generation loudly instead of silently failing open at the edge. */
+const middlewareSrc = fs.readFileSync(path.join(ROOT, "functions/_middleware.js"), "utf8");
+function middlewareSet(name) {
+  const m = middlewareSrc.match(new RegExp("const " + name + " = new Set\\(\\[([\\s\\S]*?)\\]\\);"));
+  assert(!!m, "could not parse " + name + " from functions/_middleware.js");
+  return new Set(m ? [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : []);
+}
+const MW_SLOT_IDS = middlewareSet("SLOT_IDS");
+const MW_BODY_CLASSES = middlewareSet("BODY_CLASSES");
+const MW_ATTR_VALUE_RE = /^\/[a-z0-9/-]*$/;
+const MW_MAX_SLOTS = 30;
+assert(
+  JSON.stringify([...ALL_SLOTS].sort()) === JSON.stringify([...MW_SLOT_IDS].sort()),
+  "generator ALL_SLOTS and middleware SLOT_IDS differ: generator-only [" +
+    ALL_SLOTS.filter((id) => !MW_SLOT_IDS.has(id)).join(", ") + "], middleware-only [" +
+    [...MW_SLOT_IDS].filter((id) => !ALL_SLOTS.includes(id)).join(", ") + "]"
+);
 const routes = JSON.parse(
   fs.readFileSync(path.join(ROOT, "functions/route-meta.js"), "utf8")
     .replace(/^export default /, "").replace(/;\s*$/, "")
@@ -532,9 +551,37 @@ for (const p of allPaths) {
 for (const [p, rec] of records) {
   assert(!routes[p].x, "noindex route leaked into records: " + p);
   const bb = bodyBytes(rec);
-  assert(bb <= MAX_ROUTE_BODY, "route body " + bb + " bytes exceeds " + MAX_ROUTE_BODY + " cap: " + p);
+  const bodyChars = Object.values(rec.s).reduce((n, v) => n + v.length, 0);
+  /* Middleware caps total slot HTML including the shared headCats rail,
+     in JS string chars; assert bytes too so UTF-8-heavy content cannot
+     pass here and fail open per-request. */
+  assert(
+    bb + bytes(headCats) <= MAX_ROUTE_BODY,
+    "route body " + bb + " bytes + headCats " + bytes(headCats) + " exceeds " + MAX_ROUTE_BODY + " cap: " + p
+  );
+  assert(
+    bodyChars + headCats.length <= MAX_ROUTE_BODY,
+    "route body " + bodyChars + " chars + headCats " + headCats.length + " exceeds " + MAX_ROUTE_BODY + " cap: " + p
+  );
+  assert(
+    Object.keys(rec.s).length + 1 <= MW_MAX_SLOTS,
+    "route has " + Object.keys(rec.s).length + " slots + headCats, exceeds middleware cap " + MW_MAX_SLOTS + ": " + p
+  );
+  const classes = rec.b.trim() ? rec.b.trim().split(/\s+/) : [];
+  for (const cls of classes) {
+    assert(MW_BODY_CLASSES.has(cls), "body class \"" + cls + "\" not allowlisted by middleware for " + p);
+  }
   for (const id of Object.keys(rec.s)) {
     assert(ALL_SLOTS.includes(id) && id !== "headCats", "unexpected slot id " + id + " in record for " + p);
+  }
+  for (const [id, attrs] of Object.entries(rec.a || {})) {
+    assert(ALL_SLOTS.includes(id), "unexpected attr slot id " + id + " in record for " + p);
+    for (const [name, value] of Object.entries(attrs || {})) {
+      assert(
+        name === "href" && typeof value === "string" && MW_ATTR_VALUE_RE.test(value),
+        "invalid attr " + id + "." + name + "=" + JSON.stringify(value) + " in record for " + p
+      );
+    }
   }
 }
 

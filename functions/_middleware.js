@@ -416,9 +416,10 @@ function rewritePage(html, path, m) {
 // meta-only middleware. Widening rollout is one line each: add exact
 // paths to PRERENDER_PATHS and/or route kinds ("article", "tool",
 // "category", "page", "home") to PRERENDER_KINDS.
-// SHIP STATE (first push): one exact path, no kinds.
+// SHIP STATE (Phase 2a): article, category, page and home kinds.
+// Tool routes remain meta-only until Phase 2b verification completes.
 const PRERENDER_PATHS = new Set([]);
-const PRERENDER_KINDS = new Set(["article"]);
+const PRERENDER_KINDS = new Set(["article", "category", "page", "home"]);
 const PRERENDER_MAX_BODY = 512 * 1024;  // total slot HTML per route
 const PRERENDER_MAX_CHUNK = 640 * 1024; // chunk JSON size
 const PRERENDER_MAX_SLOTS = 30;         // slot edits per route (incl. headCats)
@@ -430,7 +431,7 @@ const SLOT_IDS = new Set([
   "catFeatured", "catPopular", "catAll", "catTagChips", "catFilterMeta",
   "discPicks", "discThemes", "discGuides", "dirGrid", "headCats", "focusName",
   "focusCat", "quickGrid", "studioGrid", "commonTasks", "pileDeck", "mostUsed",
-  "catStrip", "catChips", "homeTagChips", "fileOpts",
+  "catChips", "homeTagChips", "homeFilterMeta", "fileOpts",
 ]);
 const BODY_CLASSES = new Set([
   "wb", "focus", "pagev", "blogv", "catv", "catsv", "discv", "dirv",
