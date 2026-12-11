@@ -2014,6 +2014,18 @@ var ROUTE_SYNCING=false;
 function syncRoute(){
   /* file:// has no server to resolve /tool/<id>. Keep the local file URL. */
   if(location.protocol==="file:")return;
+  /* Tool deep links are held until the final boot pass (widget init lives
+     in later scripts), while the boot default selectTool("json-format")
+     runs first. With a prerendered body class="focus" in the served HTML,
+     currentRoute() would report the boot default tool and the body-class
+     MutationObserver -> syncNav -> syncRoute chain would rewrite the URL
+     to /tool/json-format before the final pass could open the real tool.
+     Until the final pass runs, never rewrite a held /tool/<id> URL to a
+     different tool (or Home). */
+  if(!ROUTE_FINAL_DONE){
+    var held=readRouteRaw().split("?")[0];
+    if(held.indexOf("tool/")===0&&(!activeTool||held!=="tool/"+activeTool.id))return;
+  }
   var r=currentRoute();
   var hashLeft=location.hash&&location.hash.indexOf("#/")===0&&location.hash!=="#/";
   if(locKey()===r&&!hashLeft)return;
