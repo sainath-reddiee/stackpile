@@ -117,6 +117,9 @@
   function showCoffee(){
     if(document.getElementById("coffeePop"))return;
     if(document.visibilityState!=="visible"){setTimeout(showCoffee,DELAY);return;}
+    /* Batch 8 nudge budget: one coordinated nudge per session, never on
+       the Support page, silenced by "Don't ask again" (see support.js). */
+    if(window.StackpileNudge&&!window.StackpileNudge.claim())return;
     var d=document.createElement("aside");
     d.id="coffeePop";d.className="coffee-pop";d.setAttribute("aria-label","Support Stackpile");
     var sup=window.STACKPILE_SUPPORT||{};

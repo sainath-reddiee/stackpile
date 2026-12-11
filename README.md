@@ -78,9 +78,33 @@ same sample text, and the scanner demo works unchanged.
 The export is missing four asset files the code refers to:
 
 - `assets/i18n-<lang>.js` — per-tool name and description translations.
-  None ship yet. Interface text translates for 22 languages from
-  `app-02.js`; tool names stay English. To add one, ship the file and add
-  its code to `TOOL_I18N_FILES` in `app-part-10.js`.
+  None ship yet. Interface chrome (headings, buttons, categories)
+  translates for 22 languages (`app-02.js` + `lang-extra.js`) and the
+  choice is remembered (`stackpile_lang_v1`); tool names and
+  descriptions stay English, and the UI copy says so. To add one, ship
+  the file and add its code to `TOOL_I18N_FILES` in `app-part-10.js`.
+
+## Shell persistence, breadcrumbs, keyboard (Batch 8)
+
+`assets/js/shell-batch8.js` (loaded last) plus small hooks in
+`app-part-13.js`: favorites (`stackpile_favorites_v1`), settings
+(`stackpile_settings_v1`: default category, image quality, AI download
+mode) and interface language persist in localStorage across reloads;
+recent files stay opt-in as before. Settings > Clear data wipes every
+`stackpile*`/`sp-*`/`spX*` key in local+session storage (including
+`stackpile_biz5_*` business saves, `stackpile_ai_*` keys, `spGlyphs`,
+`spWhiteboard`, `spWorkflows`, `spSupportNever`), the `stackpile-files`
+and `stackpile_drafts` IndexedDB databases, and Cache Storage.
+Breadcrumbs (tool/category/page/blog) mirror the edge BreadcrumbList
+JSON-LD and keep it in sync on SPA navigation. Keyboard: `?` help
+dialog, `/` search, Esc closes dialogs, Ctrl/⌘K palette, Ctrl/⌘Enter
+run, paste-a-file routing. Support nudges share one per-session budget
+(`window.StackpileNudge` in `support.js`; the rail reminder honours it,
+"Don't ask again", and the Support page). The canonical studios list is
+`STACKPILE_STUDIOS` in `app-part-13.js` (home grid + count read it);
+`STUDIO_FOCUS_TOOLS` is only the focus-layout set. No service worker /
+PWA yet — assessed separately (cache invalidation vs the version-skew
+history); do not add one casually.
 - `assets/ruff-wasm-classic.js`, `assets/ktfmt.wasm`,
   `assets/wasi-shim-classic.js` — NOT needed. The code comments say the
   formatter engines ship as these files, but the actual loaders embed

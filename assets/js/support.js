@@ -68,6 +68,25 @@ window.STACKPILE_SUPPORT={
   };
 })();
 
+/* Support-nudge budget (Batch 8): ONE coordinated nudge per session across
+   both systems (this scroll nudge and the rail weekly reminder). Whichever
+   fires first claims the session; the other stays silent. "Don't ask again"
+   (spSupportNever) silences both, and neither shows on the Support page or
+   while another dialog/popup is open. */
+window.StackpileNudge=window.StackpileNudge||{
+  claim:function(){
+    try{
+      if(localStorage.getItem("spSupportNever")==="1")return false;
+      if(sessionStorage.getItem("stackpile_nudge_session_v1")==="1")return false;
+      var p=(location.pathname||"")+(location.hash||"");
+      if(p.indexOf("coffee")>=0)return false;
+      if(document.querySelector(".sp-pop,#coffeePop,.sp-kbd-back:not([hidden]),#langModal:not([hidden]),#browseDrawer:not([hidden])"))return false;
+      sessionStorage.setItem("stackpile_nudge_session_v1","1");
+      return true;
+    }catch(e){return false;}
+  }
+};
+
 /* Scroll nudge: "Enjoying Stackpile?" — shown once per session, only after the
    visitor has spent 25s on the page AND scrolled 500px, never on the Support
    page itself. Dismiss is per session; "Don't ask again" is stored on this
@@ -127,6 +146,7 @@ window.STACKPILE_SUPPORT={
   }
   function show(){
     if(shown||onSupportPage())return;
+    if(window.StackpileNudge&&!window.StackpileNudge.claim()){shown=true;return;}
     shown=true;
     try{sessionStorage.setItem(SHOWN,"1");}catch(e){}
     var el=build();
