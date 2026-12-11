@@ -8,6 +8,32 @@
   function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
   function docsFor(t){return (window.TOOL_DOCS&&window.TOOL_DOCS[t.id])||null;}
 
+  /* BYOK / cloud-AI exception. The templated basics block (buildHowTo in
+     app-part-13.js + appendToolGuide in app-02.js) tells every tool's users
+     "Nothing is uploaded" and "What does it cost? Nothing" — false for a
+     bring-your-own-key tool, whose content goes from the browser to the
+     provider the user chose and may be billed by that provider. Tools opt
+     in with byok:true in their metadata; ai-settings is named explicitly
+     until its tool definition carries the flag. fixBasics rewrites only
+     those templated sentences, by exact match, so it is a no-op if the
+     template wording ever changes. NOTE for prerender: generate-prerender.js
+     extracts guideHtml by name and stacks the basics HTML separately, so it
+     must also extract isByokTool/fixBasics and run fixBasics(t, how) —
+     until then the typeof guard in guideHtml keeps prerender from breaking
+     but the prerendered basics stay unpatched. */
+  function isByokTool(t){return !!(t&&(t.byok===true||t.id==="ai-settings"));}
+  function fixBasics(t,html){
+    if(!html||!isByokTool(t))return html;
+    function swap(from,to){html=html.split(from).join(to);}
+    swap("No. This tool runs entirely in this browser tab — your text and files are processed locally and are gone when you close the tab. Nothing is uploaded, stored or tracked.",
+      "Yes, in one specific case: when you run a cloud AI tool with your own key, the content you run is sent from your browser directly to the provider you chose. Stackpile never receives your key or your content, and your key is stored only on this device — session-only unless you tick Remember. The on-device AI tools send nothing at all.");
+    swap("Nothing — no account, no sign-up, no per-use fee.",
+      "Stackpile charges nothing. The provider may charge your account for the requests you make, at its own prices.");
+    swap("Nothing is uploaded, and closing the tab leaves nothing behind.",
+      "Your key stays on this device, and content goes only to the provider you chose when you run a cloud AI tool.");
+    return html;
+  }
+
   function relatedFor(t,d){
     var out=[],seen={};seen[t.id]=1;
     function add(x){if(x&&!seen[x.id]&&out.length<8){seen[x.id]=1;out.push(x);}}
@@ -36,7 +62,7 @@
     if(d.compare&&d.compare.length)h+='<div class="td-box"><h5>How it compares</h5><p>'+d.compare.map(function(c){return '<a class="lnk" href="/blog/'+esc(c[1])+'" data-article="'+esc(c[1])+'">'+esc(c[0])+'</a>';}).join(" · ")+'</p></div>';
     if(d.tips)h+='<div class="td-two"><div class="td-box td-tip"><h5>Good habits</h5>'+list(d.tips,"td-list")+"</div>"+(d.traps?'<div class="td-box td-trap"><h5>Watch out for</h5>'+list(d.traps,"td-list")+"</div>":"")+"</div>";
     else if(d.traps)h+='<div class="td-box td-trap"><h5>Watch out for</h5>'+list(d.traps,"td-list")+"</div>";
-    if(basics)h+='<details class="td-basics"><summary>Basics for this kind of tool</summary>'+basics+"</details>";
+    if(basics)h+='<details class="td-basics"><summary>Basics for this kind of tool</summary>'+(typeof fixBasics==="function"?fixBasics(t,basics):basics)+"</details>";
     return h;
   }
 
@@ -134,6 +160,18 @@
     }
     g.setAttribute("href","/blog/"+t.id);
     g.setAttribute("data-article",t.id);
+    /* The badge is created once and reused across tools, so its wording is
+       refreshed per render: BYOK tools must not claim "nothing uploaded". */
+    var badge=m.querySelector(".td-local");
+    if(badge){
+      if(isByokTool(t)){
+        badge.title="Your key stays on this device. Content goes from your browser directly to the provider you chose; Stackpile never sees it.";
+        badge.innerHTML='<i aria-hidden="true"></i>Your key, your provider — Stackpile sees neither';
+      }else{
+        badge.title="This tool runs in your browser. Your input is not uploaded.";
+        badge.innerHTML='<i aria-hidden="true"></i>Runs on your device — nothing uploaded';
+      }
+    }
     var b=m.querySelector("[data-td-related]");if(b)b.hidden=!hasRel;
   }
   document.addEventListener("click",function(e){

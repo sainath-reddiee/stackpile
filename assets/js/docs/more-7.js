@@ -548,23 +548,47 @@ TOOL_DOCS["readability"]={
 };
 
 TOOL_DOCS["fd-calc"]={
- lead:"Calculate fixed-deposit maturity value and interest earned for a chosen compounding frequency, plus the effective annual yield.",
- steps:["Enter Principal, Rate (% per year) and Years.","Choose Compounding: Quarterly (default), Monthly, Half-yearly or Yearly.","Press Run."],
- tips:["Quarterly compounding is the default many Indian banks use. Confirm with your bank.","Compare Yearly and Monthly to see how compounding changes the result."],
- traps:["Results are estimates, not financial or tax advice. TDS, senior-citizen rates and premature-withdrawal penalties are not applied.","Rate is nominal and the term can be fractional, so check bank rounding rules."],
- cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Maturity A","P x (1 + r/n)^(n x t)"],["Interest","A - P"],["Effective annual yield","(1 + r/n)^n - 1"],["n","4 quarterly, 12 monthly, 2 half-yearly, 1 yearly"]]}],
- faq:[["What is the effective yield?","The yearly rate that would give the same result with annual compounding."]],
- related:["compound-interest","ppf-calc","simple-interest","emi"]
+ lead:"Project a fixed deposit maturity value and interest earned from a principal, a yearly rate you enter and a term in years, at four compounding frequencies, with the effective annual yield shown beside the nominal rate.",
+ steps:["Enter Principal (₹), Rate (% p.a.) and Years. Decimals are accepted, so 2.5 means two and a half years.","Choose Compounding: Quarterly (the prefilled choice), Monthly, Half-yearly or Yearly.","Press Run and read Maturity value, Interest earned and Effective annual yield."],
+ tips:["Worked example (fictional): Principal ₹1,00,000, Rate 7, Years 5, Quarterly returns Maturity value: ₹1,41,478, Interest earned: ₹41,478 and Effective annual yield: 7.19% (nominal 7.00%). The same fictional inputs give ₹1,41,763 monthly, ₹1,41,060 half-yearly and ₹1,40,255 yearly.",
+  "Compare two deposit offers by effective annual yield when their compounding frequencies differ, because the nominal rate alone hides how often interest itself starts earning interest. Take the rate, term and frequency from the deposit document you were given, not from memory.",
+  "A part-year term works: fictional Principal ₹50,000 at Rate 6.5 for 2.5 years, Half-yearly, returns Maturity value: ₹58,671 and Interest earned: ₹8,671. Check how your own deposit counts odd days, since this tool treats the term as a smooth fraction of a year."],
+ traps:["Symptom: the error 'Enter a principal and a term.' Cause: Principal or Years is blank or zero. Fix: fill both boxes with plain numbers, without commas or a currency symbol.",
+  "Symptom: maturity equals the principal and the yield reads 0.00%. Cause: a blank Rate box is silently read as zero rather than rejected. Fix: type the rate from your deposit document before trusting the result.",
+  "Symptom: maturity lands below the principal with negative interest, such as ₹-29,318. Cause: negative Years or a negative Rate are accepted and run backwards through the formula. Fix: remove any stray minus sign and run it again.",
+  "Symptom: the figure is higher than the amount a bank quoted you. Cause: tax deduction, senior-citizen additions and premature-withdrawal adjustments are not applied, exactly as the output footnote warns. Fix: treat the result as a before-tax estimate and ask the bank for its own maturity figure.",
+  "Limits: the rate is held fixed for the whole term and interest is assumed to stay invested until maturity. Monthly payout options, charges, tax and day-count conventions sit outside the model, and the result is an estimate, not financial advice."],
+ cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Maturity A","P x (1 + r/n)^(n x t)"],["Interest earned","A - P"],["Effective annual yield","(1 + r/n)^n - 1"],["Symbols","P principal, r yearly rate as a decimal, t years"]]},
+  {t:"Compounding choices",c:["Option","Times a year (n)","Fictional yield at nominal 7%"],r:[["Quarterly (prefilled)","4","7.19%"],["Monthly","12","7.23%"],["Half-yearly","2","7.12%"],["Yearly","1","7.00%"]]}],
+ faq:[["What is the effective annual yield, in plain words?","It is the single yearly rate that would produce the same growth if interest were added only once a year. In the fictional example, quarterly compounding at a nominal 7% gives an effective yield of 7.19%, which is the fairer number for comparing offers."],
+  ["Which compounding option should I pick?","Pick the frequency written in your deposit document, since the tool cannot know it. Quarterly is merely the prefilled choice. If the document is silent, run Quarterly and Yearly side by side to see the range before you decide anything."],
+  ["Does the result include tax deduction at source?","No. The maturity and interest lines are before any tax deduction, and the output footnote says so. How much is deducted, and whether it applies to you at all, depends on current rules and your own situation, so verify that separately."],
+  ["Can the term be part of a year?","Yes. Years accepts decimals, and 2.5 runs as two and a half years of compounding. Real deposits may count exact days instead, so a part-year result here is a close estimate rather than a promise of the credited amount."],
+  ["Why might a bank figure differ from this one?","Banks may round interest at each credit, count days differently, deduct tax, or apply special rates and penalties that this tool leaves out. Small gaps usually come from rounding and day count; large gaps mean an input here does not match the deposit document."]],
+ related:["compound-interest","ppf-calc","simple-interest","emi"],
+ compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
 };
 
 TOOL_DOCS["ppf-calc"]={
- lead:"Project a Public Provident Fund balance from a yearly deposit, number of years and rate, assuming deposits at the start of each year.",
- steps:["Enter Yearly deposit (maximum 150000).","Set Years (default 15) and Rate (default 7.1).","Press Run to see invested, interest and maturity value."],
- tips:["Edit the rate when the government changes it each quarter.","Deposits made before the 5th of the month earn that month's interest in the real scheme."],
- traps:["Deposits above 150000 per year show an error because they earn no interest.","This is an estimate, not financial or tax advice. Real PPF interest is calculated monthly on the minimum balance, so mid-year deposits earn slightly less than shown."],
- cheat:[{t:"Formula",c:["Term","Formula"],r:[["Maturity","D x ((1 + i)^n - 1) / i x (1 + i)"],["Invested","D x n"],["Interest","Maturity - Invested"],["D, i, n","Yearly deposit, annual rate, years"]]}],
- faq:[["Why is the term 15 years by default?","The scheme's standard lock-in is 15 years, though you can enter other values."]],
- related:["fd-calc","sip-calc","compound-interest","retirement-plan"]
+ lead:"Project a Public Provident Fund balance from a yearly deposit, a number of years and a rate you can edit. The rate box is prefilled with 7.1, stamped Q1 FY2026-27 in the tool, so check the current notified rate before relying on any figure.",
+ steps:["Enter Yearly deposit (₹). The box starts at 150000 and deposits above that are rejected.","Set Years (prefilled 15) and Rate (% p.a.), prefilled 7.1 with a Q1 FY2026-27 stamp. Replace it with the current notified rate if that has changed.","Press Run to read Invested, Interest and Maturity value."],
+ tips:["Worked example (fictional): Yearly deposit ₹1,50,000 for 15 years at the prefilled 7.1 rate returns Invested: ₹22,50,000, Interest: ₹18,18,209 and Maturity value: ₹40,68,209. The deposit pattern is invented for illustration, and the rate is only the tool's stamped prefill, so verify the current notified rate first.",
+  "The model assumes each yearly deposit lands at the start of the year. The output footnote explains that real interest is worked out monthly on a minimum balance, so deposits spread through the year earn slightly less than this projection shows.",
+  "Sensitivity check (fictional): ₹1,00,000 a year for 15 years returns Maturity value: ₹27,12,139 at the prefilled 7.1, and ₹29,32,428 if you type a hypothetical 8 instead. Typing a different rate changes only the maths; it does not make that rate the notified one."],
+ traps:["Symptom: an error beginning 'PPF caps deposits at ₹1,50,000 per financial year'. Cause: the yearly deposit is above the cap coded into the tool, and amounts beyond it are treated as earning nothing. Fix: enter 150000 or less.",
+  "Symptom: the error 'Enter a yearly deposit.', or negative invested and maturity lines. Cause: a blank deposit is rejected, but a negative deposit is accepted and projected as negative money. Fix: enter a positive yearly amount.",
+  "Symptom: Interest and Maturity value both read ₹NaN. Cause: a rate of zero, including a blank rate box, divides by the rate inside the formula. Fix: type a positive rate, using the current notified rate you have verified.",
+  "Symptom: invested jumps by a whole extra deposit when you type 15.6 years. Cause: Years is rounded to a whole number, and 0 or blank falls back to 15. Fix: enter whole years and check the Invested line matches deposit times years.",
+  "Limits: the output footnote is fixed text and still mentions 7.1 even after you type a different rate, so never read it as confirmation of today's rate. Extensions, withdrawals, loans against the balance and tax treatment are not modelled. This is an estimate, not financial or tax advice."],
+ cheat:[{t:"Formula",c:["Term","Formula"],r:[["Maturity","D x ((1 + i)^n - 1) / i x (1 + i)"],["Invested","D x n"],["Interest","Maturity - Invested"],["Symbols","D yearly deposit, i yearly rate as a decimal, n years"]]},
+  {t:"Fields and prefills",c:["Field","Prefilled","Notes"],r:[["Yearly deposit (₹)","150000","Above 150000 is rejected"],["Years","15","Rounded to whole years"],["Rate (% p.a.)","7.1","Q1 FY2026-27 stamp; verify current rate"],["Deposit timing","Start of year","Assumed, not a field"]]}],
+ faq:[["Is the prefilled 7.1 rate the current rate?","Not necessarily. It is the value stamped Q1 FY2026-27 in the tool, and later quarters are unverified here. Check the current official notification for the rate in force, type that into the Rate box, and only then read the projection."],
+  ["Why does Years start at 15?","Fifteen is the standard term the tool is built around, so it is prefilled for convenience. You can type a longer or shorter whole number of years to model an extension or a part-way balance, and the deposit is still assumed to land yearly."],
+  ["When is each deposit assumed to be made?","At the start of each year, which gives every deposit a full year of interest. The footnote notes that real interest follows monthly minimum balances, so depositing late in a year earns less in reality than this start-of-year projection suggests."],
+  ["What happens above ₹1,50,000 a year?","The tool refuses to run and shows its cap error instead of projecting the excess. That mirrors the coded rule that amounts above the yearly cap earn no interest. Enter the capped amount to see the projection for the interest-earning part."],
+  ["Does it model extensions, withdrawals or tax?","No. It projects one yearly deposit at one fixed rate for the years you enter, nothing more. Extension blocks, partial withdrawals, loans and tax rules all sit outside it, and those rules can change, so confirm them from current official sources."]],
+ related:["fd-calc","sip-calc","compound-interest","retirement-plan"],
+ compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
 };
 
 TOOL_DOCS["line-numbers"]={
@@ -720,44 +744,91 @@ TOOL_DOCS["md-links"]={
 };
 
 TOOL_DOCS["simple-interest"]={
- lead:"Calculate simple interest, total amount, and interest per year and per month from principal, rate and time.",
- steps:["Enter Principal, Rate (% per year) and Time (years).","Press Run.","Read the interest and total."],
- tips:["Use decimals for part years, such as 0.5 for six months.","Use Compound Interest if interest earns interest."],
- traps:["Simple interest does not compound, so it understates loans or deposits that do. Results are estimates, not financial advice.","Time must be in years, so convert months first."],
- cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Interest I","P x R x T / 100"],["Total amount","P + I"],["Per year","I / T"],["Per month","I / (T x 12)"]]}],
- faq:[["Example?","50000 at 10% for 3 years gives 15000 interest and 65000 total."]],
- related:["compound-interest","emi","fd-calc","rule72"]
+ lead:"Calculate simple interest, the total amount, and interest per year and per month from a principal, a yearly rate and a time in years, with interest always worked on the original principal alone.",
+ steps:["Enter Principal (₹), Rate (% / year) and Time (years). Use a decimal such as 0.5 for six months.","Press Run.","Read Interest, Total amount, Interest per year and Interest per month."],
+ tips:["Worked example (fictional): Principal ₹50,000, Rate 10 and Time 3 returns Interest: ₹15,000, Total amount: ₹65,000, Interest per year: ₹5,000 and Interest per month: ₹417. The monthly line is the yearly interest divided by twelve, rounded to the nearest rupee.",
+  "Part years work through decimals: fictional Principal ₹20,000 at Rate 9 for 0.5 years returns Interest: ₹900 and Total amount: ₹20,900. Notice Interest per year still reads ₹1,800, because that line annualises the rate rather than reporting the half-year amount.",
+  "Reach for this tool when interest is charged or paid on the original sum only, as in many textbook problems and informal arrangements. If unpaid interest itself starts earning interest, the Compound Interest calculator is the honest comparison."],
+ traps:["Symptom: every line reads ₹0 with no error. Cause: blank boxes are read as zero and nothing is validated. Fix: fill Principal, Rate and Time with plain numbers before reading anything into the output.",
+  "Symptom: Interest per year and Interest per month both read ₹0 while a total is shown. Cause: Time is zero, and the tool prints zero for the two divided lines instead of an error. Fix: enter the time in years, as a decimal if needed.",
+  "Symptom: interest comes out negative, such as ₹-15,000. Cause: a negative rate, principal or time is accepted and multiplied straight through. Fix: check for a stray minus sign in each box.",
+  "Symptom: interest looks about twelve times too large. Cause: months were typed into a box that expects years, so 36 months became 36 years. Fix: divide months by twelve first, entering 3 for three years or 0.5 for six months.",
+  "Limits: each line is rounded separately, so ₹417 a month times 36 months is ₹15,012, not the ₹15,000 headline. Fees, tax, part payments and compounding are not modelled, and the result is an estimate, not financial advice."],
+ cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Interest I","P x R x T / 100"],["Total amount","P + I"],["Interest per year","I / T"],["Interest per month","I / (T x 12)"]]},
+  {t:"Entering time",c:["Period","Type this"],r:[["Six months","0.5"],["Three months","0.25"],["One year","1"],["Two and a half years","2.5"],["Blank or zero","Per-year and per-month lines read ₹0"]]}],
+ faq:[["What makes interest simple rather than compound?","Simple interest is always calculated on the original principal, so each year adds the same amount. Compound interest adds interest to the balance, and later interest is worked on that larger balance, which is why compound totals pull ahead over longer periods."],
+  ["How do I enter a period shorter than a year?","Convert it to a fraction of a year and type the decimal: 0.5 for six months, 0.25 for three months, or months divided by twelve for anything else. The formula then scales the yearly rate down to that fraction automatically."],
+  ["What does Interest per month actually mean?","It is the total interest spread evenly across the months in the period, rounded to the nearest rupee. It is a handy average for comparing arrangements, but it is not a payment schedule, and multiplying it back may miss the headline by a few rupees."],
+  ["Why is there no error when boxes are left blank?","This tool performs no validation: an empty box counts as zero and the multiplication still runs. That makes blank-field zeros easy to mistake for a real answer, so glance at all three boxes before quoting any figure from the output."],
+  ["When should I use a different calculator instead?","Use Compound Interest when interest is added to the balance, the FD calculator for a deposit with a compounding frequency, and the EMI calculator for a loan repaid in monthly instalments. Each of those models a balance that changes over time."]],
+ related:["compound-interest","emi","fd-calc","rule72"],
+ compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
 };
 
 TOOL_DOCS["inflation-calc"]={
- lead:"See what an amount needs to grow to keep its buying power, and what a future amount is worth in today's money, at a steady inflation rate.",
- steps:["Enter Amount today, Inflation (% per year) and Years.","Press Run.","Read the future cost and the purchasing power lost."],
- tips:["Try several rates, since actual inflation varies year to year.","Use it alongside a return calculator to check real returns."],
- traps:["A constant rate is an assumption, so results are estimates and not financial advice.","The rate and years are not limited, but very long horizons are unreliable."],
- cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Factor f","(1 + rate)^years"],["Cost in future","Amount x f"],["Worth today","Amount / f"],["Purchasing power lost","(1 - 1/f) x 100%"]]}],
- faq:[["Example?","At 6% for 10 years f is about 1.79, so 100000 needs about 179085."]],
- related:["cagr","compound-interest","retirement-plan","rule72"]
+ lead:"See what an amount must grow to in order to keep its buying power, and what a future amount will feel like in today's money, at one steady inflation rate that you choose.",
+ steps:["Enter Amount today (₹), Inflation (% / year) and Years. Decimals are accepted for part years.","Press Run.","Read the future amount needed, the today's-money value of a future sum, and Purchasing power lost."],
+ tips:["Worked example (fictional): Amount today ₹1,00,000, Inflation 6 and Years 10 returns 'In 10 years you will need ₹1,79,085 to buy what ₹1,00,000 buys today', a future ₹1,00,000 feeling like ₹55,839 today, and Purchasing power lost: 44.2%. The 6% is an assumption typed for illustration, not a forecast.",
+  "Longer horizons bite harder: fictional ₹50,000 at an assumed 5% for 20 years needs ₹1,32,665 to stand still, while ₹50,000 received then feels like ₹18,844 today, a 62.3% loss of buying power. Run two or three assumed rates to see the spread.",
+  "Pair this with a return calculator to judge real growth: if money grows at an assumed 8% while prices rise at an assumed 6%, buying power improves only by roughly the gap. Both rates are your assumptions, so test a cautious pair as well."],
+ traps:["Symptom: both money lines read ₹0 and the loss reads 0.0%. Cause: empty fields count as zero here, with no validation to catch them. Fix: fill Amount today, Inflation and Years before interpreting the output.",
+  "Symptom: a future amount feels like ₹∞ today and the loss reads -Infinity%. Cause: inflation of -100% makes the growth factor zero, and the tool divides by it. Fix: enter a rate above -100; small negative rates for deflation work fine.",
+  "Symptom: the two lines swap places and the loss goes negative. Cause: negative Years runs the formula backwards, turning the future figure into a past one. Fix: enter years as a positive number.",
+  "Symptom: the answer feels far too certain for a 30-year horizon. Cause: one constant rate is compounded every year, while real inflation jumps around. Fix: treat the output as a scenario and rerun it at rates a point or two either side.",
+  "Limits: the tool models one basket of spending rising at one rate, with no tax, fees or personal spending pattern. It is an illustration of compounding, not a prediction and not financial advice."],
+ cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Factor f","(1 + rate)^years"],["Needed in future","Amount x f"],["Future sum in today's money","Amount / f"],["Purchasing power lost","(1 - 1/f) x 100%"]]},
+  {t:"Reading the two lines",c:["Line","Question it answers"],r:[["You will need ...","What today's amount must grow to"],["Will feel like ... today","What a future amount is worth now"],["Purchasing power lost","Share of buying power gone"],["Negative rate","Deflation: money gains buying power"]]}],
+ faq:[["What is the difference between the two money lines?","The first inflates today's amount forward: what it must become to buy the same things later. The second deflates a future amount back: what that sum would feel like in today's money. They are mirror images using the same growth factor."],
+  ["How should I read Purchasing power lost?","It is the percentage of today's buying power that a fixed pile of cash surrenders over the period at your assumed rate. In the fictional example it reads 44.2% over ten years, meaning uninvested cash keeps a little over half its reach."],
+  ["Can I model deflation with a negative rate?","Yes, within limits. A fictional ₹1,00,000 at -2% for 10 years needs only ₹81,707 to match today's buying power, and a future ₹1,00,000 feels like ₹1,22,388 today. Avoid -100% itself, which breaks the division and prints infinity."],
+  ["What inflation rate should I type?","That choice is yours, because the tool makes no forecast. Use a rate you want to plan against, then rerun a point higher and a point lower. If a decision only works at the gentlest rate, it is fragile and worth rethinking."],
+  ["Do part years work in the Years box?","Yes. A fictional ₹1,00,000 at an assumed 6% for 2.5 years needs ₹1,15,682, and a future ₹1,00,000 feels like ₹86,444 today, with 13.6% of buying power lost. The factor simply raises the yearly rate to a fractional power."]],
+ related:["cagr","compound-interest","retirement-plan","rule72"],
+ compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
 };
 
 TOOL_DOCS["savings-goal"]={
- lead:"Find how many months a fixed monthly deposit takes to reach a savings goal, with interest compounding monthly.",
- steps:["Enter Goal, Monthly deposit and Return (% per year).","Press Run.","Read the time to goal, total deposited and interest earned."],
- tips:["Try a higher deposit to see how much time it saves.","Use a cautious return rate for savings accounts."],
- traps:["The return is assumed steady, so results are estimates and not financial advice. Tax and fees are ignored.","The calculation stops after 1200 months (100 years) and reports that the goal is out of reach."],
- cheat:[{t:"Monthly loop",c:["Step","Formula"],r:[["Monthly rate","r = annual rate / 100 / 12"],["Each month","balance = balance x (1 + r) + deposit"],["Stop","balance >= goal"],["Deposits","deposit x months"]]}],
- faq:[["When is the deposit made?","At the end of each month, after interest is added to the previous balance."]],
- related:["sip-calc","retirement-plan","compound-interest","dca-calc"]
+ lead:"Find how many months a fixed monthly deposit takes to reach a savings goal when the balance also earns an assumed yearly return, compounded monthly, and how much of the final balance is interest.",
+ steps:["Enter Goal (₹), Monthly deposit (₹) and Return (% / year), the return being your own assumption.","Press Run.","Read Time to goal, You deposit, Interest adds and Final balance."],
+ tips:["Worked example (fictional): Goal ₹5,00,000, Monthly deposit ₹15,000 and an assumed Return of 8 returns Time to goal: 31 months (2.6 years), You deposit: ₹4,65,000, Interest adds: ₹49,642 and Final balance: ₹5,14,642. The return is an assumption for illustration, not a promised rate.",
+  "Raising the deposit shortens the wait more than hoping for return does: the same fictional goal at ₹20,000 a month and the same assumed 8% finishes in 24 months, with ₹4,80,000 deposited and ₹38,664 of interest. Try your own two deposit levels side by side.",
+  "A zero return still works and shows the deposit-only path: fictional Goal ₹1,00,000 at ₹10,000 a month with Return 0 takes exactly 10 months and Interest adds: ₹0. A blank Return box is read as zero too, so type your assumption explicitly."],
+ traps:["Symptom: the error 'Goal and monthly deposit must be positive.' Cause: the goal or the deposit is blank, zero or negative. Fix: enter positive amounts in both boxes.",
+  "Symptom: the message that the goal takes over 100 years, even when it should land exactly at 100. Cause: the loop stops at 1200 months and the check treats reaching the goal in month 1200 as out of reach. Fix: raise the deposit slightly or shorten the horizon you are testing.",
+  "Symptom: Final balance overshoots the goal, sometimes by nearly a whole deposit. Cause: deposits are whole monthly amounts added at month-end, and the loop stops only once the balance reaches or passes the goal. Fix: read the overshoot as the start of the next goal.",
+  "Symptom: Interest adds is negative. Cause: a negative return is accepted and shrinks the balance each month, so more deposits are needed. Fix: check the sign, unless you deliberately want a falling-balance scenario.",
+  "Limits: there is no starting-balance field, the return is assumed smooth every month, and tax, fees and missed deposits are ignored. If you already hold savings, subtract them from the goal first. The result is an estimate, not financial advice."],
+ cheat:[{t:"Monthly loop",c:["Step","Formula"],r:[["Monthly rate","r = annual rate / 100 / 12"],["Each month","balance = balance x (1 + r) + deposit"],["Stop","balance >= goal, or 1200 months"],["You deposit","deposit x months"]]},
+  {t:"Reading the output",c:["Line","Meaning"],r:[["Time to goal","Whole months, plus years to one decimal"],["You deposit","Cash paid in, before any interest"],["Interest adds","Final balance minus deposits"],["Final balance","At or just past the goal"]]}],
+ faq:[["When is each deposit assumed to land?","At the end of each month, after that month's interest has been added to the earlier balance. A deposit therefore earns its first interest in the following month, which is why the very first month adds the deposit and nothing else."],
+  ["How do I include savings I already have?","There is no starting-balance box, so subtract what you already hold from the goal and enter the remainder. The interest line then understates growth on the existing savings, so treat the time shown as slightly cautious rather than exact."],
+  ["What return should I assume?","Pick a rate you can defend for wherever the money will sit, then rerun with a lower one. The tool compounds whatever you type smoothly every month, so an optimistic return flatters the date. Planning on the cautious run is the safer habit."],
+  ["Why is the final balance above my goal?","Because deposits arrive as whole monthly amounts and the calculation stops at the first month-end where the balance reaches or passes the target. In the fictional example the balance lands at ₹5,14,642 against a ₹5,00,000 goal, an overshoot of one partial month."],
+  ["What does the over-100-years message mean?","It means the goal was not reached within 1200 monthly deposits at the deposit and return entered. Raise the monthly deposit, lower the goal, or revisit the return assumption. Even landing exactly in month 1200 triggers this message, so nudge an input and rerun."]],
+ related:["sip-calc","retirement-plan","compound-interest","dca-calc"],
+ compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
 };
 
 TOOL_DOCS["rule72"]={
- lead:"Estimate how many years money takes to double at a given annual return, or the return needed to double in a set number of years.",
- steps:["Enter Annual return, or Years to double, or both.","Press Run.","Compare the rule-of-72 estimate with the exact figure."],
- tips:["Use the rule for quick mental checks.","The estimate is closest for rates around 6 to 10 percent."],
- traps:["It is an approximation, and the gap grows at very high or low rates. Not financial advice.","Return is assumed to compound annually and stay constant."],
+ lead:"Estimate how many years money takes to double at a given annual return, or the annual return needed to double in a set number of years, with the exact compound-interest figure printed beside the rule-of-72 shortcut.",
+ steps:["Enter Annual return (%), or Years to double, or both. Both boxes come prefilled, at 12 and 6.","Press Run.","Compare the rule-of-72 estimate, marked with a tilde, against the exact figure in brackets."],
+ tips:["Worked example (fictional): the prefilled Annual return 12 and Years to double 6 return 'At 12% a year, money doubles in ~6.0 years (exact: 6.1)' and 'To double in 6 years you need ~12.0% a year (exact: 12.2% )'. Clear whichever box you do not need so only one line prints.",
+  "Round numbers behave kindly: an assumed 8% return gives ~9.0 years with an exact 9.0, and doubling in 10 years needs ~7.2% with an exact 7.2%. Both figures are rounded to one decimal, so small gaps can hide behind identical-looking lines.",
+  "Trust the exact line at extremes: at an assumed 2% the rule says ~36.0 years against an exact 35.0, and at an assumed 50% it says ~1.4 against an exact 1.7. The shortcut is at its best in the middle range of rates."],
+ traps:["Symptom: two answer lines appear when you asked one question. Cause: both boxes are prefilled and each positive value prints its own line. Fix: clear the box you are not using, then run again.",
+  "Symptom: only the quick table prints, with no answer line. Cause: blank, zero and negative values are silently skipped rather than rejected. Fix: enter a positive return, a positive number of years, or both.",
+  "Symptom: the estimate and exact figures look identical yet a hand check disagrees slightly. Cause: both are rounded to one decimal place before printing. Fix: treat the last decimal as approximate, especially for large decisions.",
+  "Symptom: a stray space sits before the closing bracket on the years line, as in '(exact: 12.2% )'. Cause: a cosmetic quirk in how that line is assembled. Fix: ignore it; the number itself is the exact rate to one decimal.",
+  "Limits: doubling assumes one constant return compounded yearly, with no tax, fees, withdrawals or inflation. For buying power, run the inflation rate through the same maths to see how fast cash halves in real terms. Not financial advice."],
  cheat:[{t:"Quick table",c:["Rate","Years to double (72/rate)"],r:[["4%","18"],["6%","12"],["8%","9"],["10%","7.2"],["12%","6"],["15%","4.8"]]},
-  {t:"Formulas",c:["Term","Formula"],r:[["Estimate years","72 / rate"],["Exact years","ln 2 / ln(1 + rate)"],["Exact rate","(2^(1/years) - 1) x 100"]]}],
- faq:[["Why 72?","It is close to ln 2 times 100 and divides neatly by many common rates."]],
- related:["cagr","compound-interest","inflation-calc","fd-calc"]
+  {t:"Formulas",c:["Term","Formula"],r:[["Estimate years","72 / rate"],["Exact years","ln 2 / ln(1 + rate)"],["Estimate rate","72 / years"],["Exact rate","(2^(1/years) - 1) x 100"]]}],
+ faq:[["Why 72, rather than some other number?","The exact doubling time is the natural log of 2 divided by the log of one plus the rate, and 72 is a close, friendly stand-in for the numerator. It also divides neatly by many common rates, which makes mental arithmetic quick."],
+  ["Which line should I quote, estimate or exact?","Quote the exact figure when accuracy matters, and use the tilde estimate for quick mental checks. In the fictional prefilled example they differ by a tenth of a year and two tenths of a percent, small but real over long horizons."],
+  ["Can I work backwards from a target date?","Yes. Clear the return box, enter the years you have, and the tool prints the yearly return needed to double in that time, estimate and exact. That required return is a useful reality check before chasing it with riskier choices."],
+  ["Does the rule work for inflation too?","It does, in reverse. At an assumed 6% inflation, prices roughly double in about 12 years, so idle cash loses about half its buying power over that span. The Inflation Calculator shows the same effect in rupees rather than years."],
+  ["What happens with a negative return?","Nothing prints for that box: negative and zero values are skipped, leaving only the quick table. The rule describes growth, so for a shrinking balance use a calculator that models the actual monthly or yearly decline instead."]],
+ related:["cagr","compound-interest","inflation-calc","fd-calc"],
+ compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
 };
 
 TOOL_DOCS["salary-convert"]={
@@ -1556,33 +1627,69 @@ TOOL_DOCS["nda-gen"]={
 };
 
 TOOL_DOCS["retirement-plan"]={
- lead:"Project whether your savings will reach the corpus your spending needs at retirement, with inflation on both sides, and the extra monthly investment that closes any gap.",
- steps:["Enter current, retirement and plan-until ages, then monthly spending today, savings invested and monthly investment.","Set inflation, return before retirement and return in retirement.","Press Run and read the needed and projected corpus and the gap."],
- tips:["Re-run the plan every year with actual balances.","Test a lower return for a cautious view."],
- traps:["A planning model, not financial advice. Returns are smooth annual rates, contributions are at month-end, and tax, pension income and one-off goals are ignored.","Ages must run in order: current, then retirement, then plan-until."],
- cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Spending at retirement","Monthly x (1 + inflation)^years to retire"],["Corpus needed","Annual spend x (1 - q^N) / (post - inflation), q = (1+inflation)/(1+post)"],["Savings grown","Savings x (1 + pre)^years"],["Monthly investments","M x ((1+i)^m - 1) / i, i = pre/12"],["Gap","Corpus needed - projected"]]}],
- faq:[["What if post-retirement return equals inflation?","The corpus is annual spend times years divided by (1 + return)."]],
- related:["sip-calc","inflation-calc","ppf-calc","savings-goal"]
+ lead:"Project whether your savings will reach the corpus your spending needs at retirement, with inflation applied to spending and separate assumed returns before and after retiring, plus the extra monthly investment that would close any gap.",
+ steps:["Enter Current age, Retirement age and Plan until age, then Monthly spending today (₹), Savings already invested (₹) and Monthly investment now (₹).","Set Inflation, Return before retirement and Return in retirement. All three are your assumptions, prefilled at 6, 12 and 8.","Press Run and read Monthly spending at retirement, Corpus needed, Projected corpus and the gap or on-track line."],
+ tips:["Worked example (fictional): ages 30, 60 and 85, spending ₹50,000 a month today, savings ₹10,00,000, monthly investment ₹5,000, with assumed inflation 6%, return before retirement 12% and return in retirement 8%. It returns Monthly spending at retirement: ₹2,87,175, Corpus needed at retirement: ₹6,43,23,086, Projected corpus: ₹4,74,34,743 and a gap closed by an extra ₹4,832 a month.",
+  "Small input changes swing the verdict: raising only the fictional monthly investment to ₹25,000 flips the same plan to on track, exceeding the needed corpus by ₹5,30,10,940 at those assumptions. Test a lower return and a higher inflation rate before believing either answer.",
+  "Enter spending in today's money, exactly as you would budget it now. The tool inflates it to the retirement date itself, so inflating it by hand first would count inflation twice and inflate the corpus needed far beyond the model."],
+ traps:["Symptom: the error 'Ages must run in order: current < retirement < plan-until.' Cause: an age equals or overtakes the next one. Fix: make each age strictly larger than the one before it.",
+  "Symptom: the error 'Enter your monthly spending today.' Cause: spending is blank, zero or negative. Fix: enter a positive monthly figure in today's money.",
+  "Symptom: the header reports a fractional span such as 29.5 years away. Cause: decimal ages are accepted and the year counts are used as typed, while the age boxes' suggested ranges are not enforced. Fix: enter whole, realistic ages.",
+  "Symptom: the needed corpus jumps oddly when the retirement return sits near inflation. Cause: the formula switches to a special case when the two rates are within a hundredth of a point, avoiding a division by nearly zero. Fix: nudge one assumption and compare both runs.",
+  "Limits: returns are smooth every year, contributions land at month-end, monthly growth uses the yearly return divided by twelve, and tax, pension income, health shocks and one-off goals are absent. It is a planning model with stated assumptions, not financial advice."],
+ cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Spending at retirement","Monthly spending x (1 + inflation)^years to retire"],["Corpus needed","Annual spend x (1 - q^N) / (post - inflation), q = (1+inflation)/(1+post)"],["Savings grown","Savings x (1 + pre)^years to retire"],["Monthly investments","M x ((1+i)^m - 1) / i, where i = pre/12 and m = months"],["Gap","Corpus needed - projected corpus"]]},
+  {t:"Assumptions you control",c:["Field","Prefilled","Meaning"],r:[["Inflation (% / yr)","6","Spending growth, before and after retiring"],["Return before retirement (% / yr)","12","Growth of savings and monthly investments"],["Return in retirement (% / yr)","8","Growth of the corpus while spending from it"],["Plan until age","85","Spending is funded up to this age"]]}],
+ faq:[["What exactly is the corpus needed?","It is the lump sum required on the retirement date so that, growing at your assumed retirement return while spending rises with assumed inflation, it funds monthly spending until the plan-until age and ends near zero. Change any assumption and it moves."],
+  ["How is the extra monthly investment worked out?","The gap between needed and projected corpus is spread over the months until retirement, growing at the assumed pre-retirement return divided by twelve, with each contribution landing at month-end. It is the level top-up that exactly closes the gap on those assumptions."],
+  ["What if the retirement return equals inflation?","A special case takes over: the corpus becomes annual spending at retirement times years in retirement, divided by one plus the retirement return. That avoids dividing by the near-zero gap between the two rates in the main formula."],
+  ["Are pension income and tax included?","No. The model has no pension, rental or part-time income, and no tax on growth or withdrawals. If you expect other income, lower the monthly spending you enter by that amount in today's money, and remember tax would widen any gap."],
+  ["Does an on-track result mean I can relax?","It means the projection exceeds the needed corpus at the assumptions typed, nothing more. Real returns arrive unevenly and spending changes, so rerun the plan yearly with actual balances and at least one cautious set of assumptions."]],
+ related:["sip-calc","inflation-calc","ppf-calc","savings-goal"],
+ compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
 };
 
 TOOL_DOCS["dca-calc"]={
- lead:"Model a fixed monthly purchase while the price moves at a steady monthly rate, and see units, average cost and the outcome against a lump sum.",
- steps:["Enter amount per purchase, number of months, starting price, monthly price change and fee per purchase.","Press Run.","Read units, average cost, final value and the lump-sum comparison."],
- tips:["Try a negative change to see averaging at work.","Add a realistic fee."],
- traps:["A scenario model with a perfectly steady price, not a prediction or financial advice.","Months are capped at 600, and a monthly change of -100% or worse is rejected."],
- cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Price in month t","Start x (1 + change)^t, t from 0"],["Units bought","Amount x (1 - fee) / price"],["Average cost","Invested / total units"],["Final value","Units x last price"],["Lump sum units","Total invested x (1 - fee) / start price"]]}],
- faq:[["Does the fee reduce units?","Yes, fees are taken from each purchase before units are bought."]],
- related:["sip-calc","cagr","roi-calc","compound-interest"]
+ lead:"Model a fixed monthly purchase while the price moves at one steady monthly rate you choose, and see units gathered, average cost, final value and how the same money would have done as a single lump sum on day one.",
+ steps:["Enter Amount per purchase, Purchases (months), Starting price, Price change per month (%) and Fee per purchase (%).","Press Run.","Read Total invested, Units gathered, Average cost, Final price, Value at the end and the lump-sum comparison, with snapshot rows for month 1, every sixth month and the last month."],
+ tips:["Worked example (fictional): ₹10,000 a month for 24 months, Starting price 100, price change +1% a month and no fee returns Total invested: ₹2,40,000, Units gathered: 2145.5821, Average cost: 111.86 per unit, Final price: 125.72 and Value at the end: ₹2,69,734.65 (+12.39%). The same money as a lump sum reaches ₹3,01,719.12 in this rising-price scenario.",
+  "A falling price shows averaging at work: fictional ₹10,000 a month for 12 months from 100 at -2% a month gathers 1344.2915 units at an average cost of 89.27, ending at price 80.07 with value ₹1,07,641.64 (-10.30%). Averaging softened the fall against a lump sum of ₹96,087.76; it did not prevent a loss.",
+  "Fees come straight out of each purchase: fictional ₹10,000 a month for 12 months at a flat price of 100 with a 1% fee gathers 1188.0000 units, average cost 101.01, and ends worth ₹1,18,800 (-1.00%). Enter your real per-purchase cost so the drag is visible."],
+ traps:["Symptom: the error 'Amount, months and starting price must all be positive.' Cause: one of those three is blank, zero or negative. Fix: enter positive values; the price change and fee may be zero.",
+  "Symptom: an error saying a monthly change of -100% or worse zeroes the price. Cause: the price would hit zero or go negative, making units meaningless. Fix: enter a change above -100, such as -2 for a steady slide.",
+  "Symptom: 601 purchases run despite the field suggesting a 600 maximum, and 12.9 months becomes 12. Cause: months are floored to a whole number but the maximum is not enforced in the calculation. Fix: keep months within a horizon you actually mean to model.",
+  "Symptom: average cost reads Infinity, or units go negative. Cause: a fee of 100% leaves nothing to invest, and a fee above 100% buys negative units, neither of which is rejected. Fix: enter the fee as a small percentage of each purchase.",
+  "Limits: the verdict line can praise the lump sum even when both end equal, and the final value is priced at the last purchase month, with no growth after it. The price path is perfectly steady by design: a scenario model, not a prediction and not financial advice."],
+ cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Price in month t","Start x (1 + change)^t, t from 0"],["Units bought","Amount x (1 - fee) / price"],["Average cost","Total invested / total units"],["Final value","Total units x last price"],["Lump sum units","Total invested x (1 - fee) / start price"]]},
+  {t:"Snapshot rows",c:["Row","Shows"],r:[["Month 1","First purchase at the starting price"],["Every 6th month","Price, units bought that month, running total"],["Last month","Final purchase and total units"],["Header line","Amount, months, monthly change and fee restated"]]}],
+ faq:[["Does the fee reduce the units I gather?","Yes. Each purchase first loses the fee percentage, and only the remainder buys units at that month's price. Average cost is total invested divided by units, so the fee pushes average cost above the prices you actually bought at."],
+  ["What does the lump-sum comparison prove?","Only what timing would have done on this one steady price path. In a steadily rising scenario the day-one lump sum wins because every rupee bought the cheapest price; in a steadily falling one, spreading purchases wins. Real prices zig-zag between those extremes."],
+  ["Can the price change be negative?","Yes, down to just above -100% a month. A negative change models a market sliding every month, which is where fixed purchases gather more units cheaply. The fictional -2% example still ends at a loss, because the final price sits below average cost."],
+  ["Why is average cost above the starting price in a rising market?","Later purchases happen at higher prices, so the blended cost of all units sits between the first and last price, weighted by units bought. In the fictional example average cost is 111.86 against a start of 100 and a final price of 125.72."],
+  ["Is this a forecast of what my investments will do?","No. The price moves by exactly the same percentage every month, which real markets never do, and there is no tax, dividend or slippage beyond the fee you enter. Use it to understand averaging mechanics, then judge real plans on broader evidence."]],
+ related:["sip-calc","cagr","roi-calc","compound-interest"],
+ compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
 };
 
 TOOL_DOCS["loan-payoff"]={
- lead:"See what an extra monthly payment does to a loan: months saved, interest saved and the yearly balance, simulated month by month.",
- steps:["Enter loan amount, interest rate, term in years and extra payment per month.","Press Run.","Compare the plain schedule with the extra-payment plan."],
- tips:["Even small extras shorten the term.","Check that your lender applies extras to principal."],
- traps:["Rate is assumed fixed and the extra always goes to principal, with no prepayment charges. Results are estimates, not financial advice.","Term must be at least 1 year, up to 40."],
- cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Monthly rate r","Rate / 1200"],["EMI","P x r / (1 - (1+r)^-n)"],["Each month","Interest = balance x r, principal = EMI + extra - interest"],["Interest saved","Plain interest - interest with extra"]]}],
- faq:[["Is the last payment smaller?","Yes, it is trimmed to the remaining balance."]],
- related:["amortization","emi","mortgage-calc","compound-interest"]
+ lead:"See what an extra monthly payment does to a loan: the EMI, months and interest on the plain schedule against the extra-payment plan, interest saved, and the balance after each year, simulated month by month.",
+ steps:["Enter Loan amount, Interest rate (% / yr), Term (years) and Extra payment per month.","Press Run.","Compare the plain schedule line with the extra-payment line, then read Interest saved and the yearly balance rows."],
+ tips:["Worked example (fictional): Loan amount ₹5,00,000 at 9% for 5 years with an extra ₹2,000 a month returns EMI ₹10,379.18, a plain schedule of 60 months with interest ₹1,22,750.66, and with the extra payment 49 months, 11 months earlier, interest ₹97,871.42 and Interest saved: ₹24,879.24. The rate and amount are invented for illustration.",
+  "Bigger extras bend the curve further: the same fictional loan with an extra ₹5,000 a month ends in 38 months, 22 months earlier, with interest ₹75,285.43 and Interest saved: ₹47,465.23. Try the extra you could genuinely sustain, not a heroic one-month figure.",
+  "Before relying on the saving, confirm with the lender that extra payments reduce principal immediately and check for prepayment charges. The model assumes every extra rupee cuts principal in the month it is paid and charges nothing for the privilege."],
+ traps:["Symptom: the error 'Enter a positive loan amount and a term of at least a year.' Cause: the loan amount is blank or not positive, or the term is under one year, so a six-month loan is refused. Fix: enter a positive amount and a term of 1 year or more.",
+  "Symptom: a 50-year term runs happily despite the field suggesting 40 as the maximum. Cause: the maximum is only a field hint and the simulation accepts longer terms, printing a balance row for every year. Fix: stay within the term your loan document actually states.",
+  "Symptom: the header says no extra payment, yet the balance rows run to month 80 and no saving is shown. Cause: a negative extra is applied to the simulation, stretching the loan, while the comparison lines only print for a positive extra. Fix: enter the extra as a positive amount, or zero.",
+  "Symptom: a 5.5-year term reports 66 months while the header still says 5.5 years. Cause: the term is converted to whole months by rounding, and the header repeats what you typed. Fix: enter whole years unless your loan really runs to a half year.",
+  "Limits: the rate never changes, the EMI is not rounded to whole rupees, and fees, insurance, payment holidays and prepayment charges are absent. The final payment is trimmed to the exact remaining balance. Results are estimates, not financial advice."],
+ cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Monthly rate r","Rate / 1200"],["EMI","P x r / (1 - (1+r)^-n), n = term in months"],["Each month","Interest = balance x r; principal = EMI + extra - interest"],["Interest saved","Plain interest - interest with extra"]]},
+  {t:"Reading the output",c:["Line","Meaning"],r:[["Plain schedule","Months and interest with no extra payment"],["With the extra payment","Months, months earlier and interest with the plan"],["Balance rows","After every 12th month, plus the final month"],["Balance plan","Rows follow the extra-payment plan, even at zero extra"]]}],
+ faq:[["Is the last payment smaller than the EMI plus extra?","Yes. Each month the payment is capped at the remaining balance plus that month's interest, so the final payment is trimmed to clear the loan exactly. That is why the last balance row always lands on ₹0."],
+  ["What happens if the extra payment is zero?","Only the plain schedule prints, with no comparison or saving lines, and the header notes there is no extra payment. The yearly balance rows still appear, following the plain schedule. Add any positive extra to see the comparison."],
+  ["Does the model handle a changing interest rate?","No. One fixed rate is applied to the opening balance every month for the whole simulation. If your loan rate floats, rerun the tool at a higher rate to see how the payoff date and interest saved move under pressure."],
+  ["Why does the EMI show paise instead of a round figure?","The EMI is the exact formula result, printed to two decimals, and the simulation uses that unrounded figure. A lender rounding the EMI up to whole rupees would clear the loan a touch sooner than this model shows."],
+  ["Which plan do the yearly balance rows follow?","The extra-payment plan whenever an extra is entered, and the plain schedule when it is zero. Rows appear after every twelfth month and again in the final month, so the last row confirms the month the balance reaches zero."]],
+ related:["amortization","emi","mortgage-calc","compound-interest"],
+ compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
 };
 
 TOOL_DOCS["glitch-text"]={
@@ -1757,13 +1864,25 @@ TOOL_DOCS["dup-words"]={
 };
 
 TOOL_DOCS["repeat-phrases"]={
- lead:"Find phrases of two to four words that appear more than once, longest first, with counts.",
- steps:["Paste a longer text.","Press Run.","Review the repeated phrases and decide what to reword."],
- tips:["Use it on proposals and docs to catch copy-paste seams.","Repeated boilerplate may be intentional, so check it."],
- traps:["Needs at least four words.","Shorter phrases contained in a longer one with the same count are hidden, and only the first 25 are shown."],
- cheat:[{t:"Rules",c:["Item","Value"],r:[["Phrase length","2 to 4 words"],["Minimum repeats","2"],["Order","Longest first, then count"],["Case","Ignored"]]}],
- faq:[["Why do I not see short phrases?","They are hidden when a longer phrase with the same count already contains them."]],
- related:["dup-words","word-frequency","text-analyzer","readability"]
+ lead:"Find phrases of two to four words that appear more than once in a pasted text, longest first with their counts, so boilerplate, verbal tics and copy-paste seams stand out before you publish.",
+ steps:["Paste a longer text, such as a proposal, post or document draft.","Press Run.","Review the repeated phrases and their counts, then reword the ones that were not deliberate."],
+ tips:["Worked example: the sample text about a data team returns 'Repeated phrases (7)', headed by \"time and again the\" at 2 times and \"and again the data\" at 2 times, then \"the data team\" and \"the data platform\" at 2 times each, with \"the data\" at 4 times and \"time and\" and \"data platform\" at 3 times each.",
+  "Case and punctuation do not hide repeats: 'Well-known facts: WELL known facts! well-known facts again.' returns \"well known facts\" at 3 times, because hyphens split words and everything is lowercased before counting. Paste the raw draft; no tidying is needed first.",
+  "Run it over proposals and long documents to catch copy-paste seams, where a paragraph pasted twice repeats whole four-word runs. Deliberate boilerplate, such as a product name or a legal phrase, will also appear, so judge each line before rewording."],
+ traps:["Symptom: the error beginning 'Paste a longer text'. Cause: fewer than four words were found, so no phrase can repeat. Fix: paste at least a few sentences of real text.",
+  "Symptom: accented words come back clipped, so a word ending in an accented letter returns as 'caf' with that letter dropped. Cause: only plain a to z letters, digits and apostrophes count as word characters, so other letters act as separators. Fix: expect shortened tokens in non-English text and read counts with that in mind.",
+  "Symptom: a short phrase you know repeats is missing from the list. Cause: a shorter phrase is hidden when a longer kept phrase contains it with the same count, keeping the output readable. Fix: reword the longer phrase and rerun to surface what sits underneath.",
+  "Symptom: the header counts more phrases than the lines shown, such as 77 in the header over 25 lines. Cause: only the first 25 phrases are printed, longest first. Fix: fix the top repeats and rerun; shorter ones surface as the list shrinks.",
+  "Limits: counts overlap, so 'a a a a a' reports the four-word run 2 times, the three-word run 3 times and the pair 4 times. Single repeated words are not listed at all; use the duplicate-words tool for those."],
+ cheat:[{t:"Rules",c:["Item","Value"],r:[["Phrase length","2 to 4 words"],["Minimum repeats","2"],["Order","Longest first, then highest count"],["Shown","First 25, header counts all found"]]},
+  {t:"How words are read",c:["Input","Treated as"],r:[["Uppercase letters","Lowercased before counting"],["Hyphens and punctuation","Word separators"],["Apostrophes and digits","Part of the word, as in don't or 2024"],["Accented letters","Separators, which can clip words"]]}],
+ faq:[["Why do I not see some short phrases I expected?","A shorter phrase is hidden when a longer phrase containing it has exactly the same count, because the longer line already tells the story. If the counts differ, both can appear, as the sample shows with \"the data\" listed beside longer phrases."],
+  ["Does capitalisation affect the counts?","No. The whole text is lowercased before phrases are counted, so a phrase opening a sentence and the same phrase mid-sentence count together. The printed phrases are therefore always lowercase, whatever the original looked like."],
+  ["How are numbers and apostrophes handled?","Digits and apostrophes stay inside words, so a repeated \"don't stop 2024\" is found as a phrase in its own right. Other punctuation, including hyphens and commas, simply separates words and never appears in the printed phrases."],
+  ["What does the number in the header mean?","It is the total count of repeated phrases found after shorter duplicates are hidden, while at most 25 lines are printed below it. A header well above 25 means heavy repetition; fix the longest phrases first and run the tool again."],
+  ["Will it flag single repeated words?","No. Only phrases of two, three and four words are counted, so a single overused word never appears. Pair this tool with a duplicate-words or word-frequency check when you suspect one word, rather than a phrase, is doing the repeating."]],
+ related:["dup-words","word-frequency","text-analyzer","readability"],
+ compare:[["Stackpile vs IT-Tools","vs-it-tools"]]
 };
 
 TOOL_DOCS["fancy-plain"]={
@@ -1879,13 +1998,15 @@ TOOL_DOCS["pdf-handwriting"]={
  faq:[["Does the PDF leave my device?","No. The text layer is read locally and the handwriting is drawn locally."]],
  related:["text-handwriting","handwriting-pdf","ocr"]};
 TOOL_DOCS["whiteboard"]={
- lead:"A solo whiteboard with pen, highlighter, eraser, shapes, arrows, text, sticky notes and image insert — and a PDF background you can annotate page by page. Export PNG or PDF; keep the board in this browser only if you tick the box.",
- steps:["Pick a tool and draw; for text or sticky notes, type first, then click to place.","Open a PDF background to annotate it page by page, or add blank boards.","Undo and redo freely; clear works per page.","Download PNG for this page or PDF for all pages."],
- tips:["Each PDF page keeps its own marks, so annotate the whole document then export once.","The eraser removes marks only — the PDF background underneath is untouched."],
- traps:["This board is solo: there is no room link or live collaboration. Export and send the file to share.","A kept board stores annotations only; re-open the PDF to get its background back."],
- cheat:[{t:"Tools",c:["Tool","Use"],r:[["Pen / highlighter","Freehand marks, translucent highlight"],["Shapes / arrow","Rectangles, ellipses, lines, arrows"],["Text / sticky","Type first, click to place"],["Eraser","Removes marks, never the background"]]}],
- faq:[["Is anything saved by default?","No. Nothing is stored unless you tick Keep this board, and Delete kept board removes it."]],
- related:["pdf-annotator","pdf-editor","screenshot-studio"]};
+ lead:"A solo 1280x800 whiteboard with pen, highlighter, eraser, shapes, arrows, text, sticky notes and image insert, plus undo and redo. Annotate a PDF page by page, then export PNG or PDF; nothing is uploaded.",
+ steps:["Pick a tool, a Colour and a Stroke from 1 to 16.","Draw freely, drag out shapes, or type wording first and click the board to place text or a sticky note.","Optionally insert an image, or open a PDF background and move between pages, keeping marks per page.","Export Download PNG (this page) or Download PDF (all pages), and tick the keep box if the board should survive a revisit."],
+ tips:["Worked example: at the default Stroke 4, the pen draws 4 px wide, the highlighter 20 px at 35 percent opacity, the eraser 28 px, placed text is 30 px, and an arrowhead is 22 px long.","Open a PDF to mark it up: up to 50 pages render as backgrounds, each page keeps its own marks, and Download PDF returns every page with background and annotations baked in as images.","Inserted images are centred and scaled to fit within 60 percent of the board, at most 768x480, and never enlarged. A fictional 2000x1000 image lands at 768x384, ready to draw over."],
+ traps:["Symptom: clicking with Text or Sticky note places nothing. Cause: the wording box is empty, and the status line says to type the text in the box first. Fix: type, then click where it should sit.","Symptom: Undo stops working after changing page. Cause: switching pages clears the undo and redo stacks, and history is capped at 40 steps anyway. Fix: finish corrections on a page before moving on.","Symptom: a kept board returns without its PDF. Cause: the keep box stores annotations only, as its label warns. Fix: re-open the same PDF and the saved marks line up page by page again.","Symptom: a placed shape or note cannot be moved. Cause: everything is painted onto a raster layer, so there are no selectable objects. Fix: undo and redraw, or erase the area and place it again.","Limits: this board is solo by design, with no room link or live collaboration, shapes are outlines rather than filled areas, and sticky notes always use the same pale yellow. Export and send the file to share."],
+ cheat:[{"t":"Tools","c":["Tool","Behaviour"],"r":[["Pen / Highlighter","Freehand line; highlighter is 5x stroke at 35 percent opacity"],["Eraser","Removes marks at 7x stroke width"],["Rectangle / Ellipse / Line / Arrow","Drag to size an outline; arrow adds a filled head"],["Text / Sticky note","Type first, then click to place; wraps near 260 px"]]},{"t":"Saving and export","c":["Option","Result"],"r":[["Download PNG (this page)","1280x800 whiteboard-page-N.png"],["Download PDF (all pages)","whiteboard.pdf, every board or PDF page"],["Keep this board","Annotations stored in this browser only"],["Delete kept board","Removes the stored copy"]]}],
+ faq:[["Can other people draw with me live?","No. The board is deliberately solo, with no room, link or live collaboration. To share your work, export a PNG of the current page or a PDF of all pages and send that file to whoever needs it."],["Is my drawing saved automatically?","Only if you tick 'Keep this board in this browser'. Then annotations are stored locally on this device and restored on your next visit. Unticked, leaving the page loses the board, so export anything you want to keep."],["Can I annotate a PDF or an image?","Yes. PDF background renders up to 50 pages behind the board with separate marks per page, and Insert image places a picture in the centre scaled to fit. Both stay on your device; nothing is uploaded."],["How far back does undo go?","Up to 40 steps on the current page, with redo alongside. Changing page clears both stacks, and clearing a page is itself undoable, which the status line confirms with 'Undo brings the marks back.'"],["What size is the exported PNG?","Always 1280x800 pixels, whatever your screen size, named whiteboard-page-1.png and so on. The PDF export uses the same 8:5 shape per page, with each page rendered as a baked-in image."]],
+ related:["photo-editor","screenshot-studio","img-caption"],
+ compare:[["Stackpile vs IT-Tools","vs-it-tools"]]
+};
 TOOL_DOCS["thumbnail-outline"]={
  lead:"Cut out a subject with on-device background removal, wrap it in a bold outline, and frame it as a thumbnail: transparent, solid or gradient background, a styled text label, subject-size control, and framed exports from 800×450 to 1920×1080 plus square and vertical sizes.",
  steps:["Add an image; remove its background with the model, or use existing transparency.","Set outline thickness and colour; pick a background.","Add a label and tune its size; set subject size in the frame.","Export original size or a framed size."],
