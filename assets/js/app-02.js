@@ -2541,10 +2541,38 @@ function icSpliceExif(origBytes,outBytes){
   }catch(e){return outBytes;}
 }
 function initImgComp(){
-  var d={items:[],activeIdx:0,baApi:null};
+  var d={items:[],activeIdx:0,baApi:null,nextId:1};
   var icDropSpan=stEl("icDrop")&&stEl("icDrop").querySelector("span");
-  if(icDropSpan)icDropSpan.textContent="JPG, PNG, WebP, GIF, SVG and more \u00b7 add as many as you like \u00b7 nothing leaves your device";
+  if(icDropSpan)icDropSpan.textContent="JPG, PNG, WebP, GIF, SVG and more \u00b7 add as many as you like \u2014 no count or size limit here \u00b7 nothing leaves your device";
   WIDGET.data.ic=d;
+  /* Download-all duplicated above the list for batches (B3a), plus a
+     plain-words note at the format choice (GIF/alpha consequences). */
+  var infoEl=stEl("icInfo");
+  if(infoEl&&infoEl.parentNode&&!stEl("icZipTop")){
+    var zipTop=document.createElement("button");
+    zipTop.type="button";zipTop.className="act2";zipTop.id="icZipTop";
+    zipTop.textContent="Download All ZIP";zipTop.hidden=true;zipTop.disabled=true;
+    infoEl.parentNode.insertBefore(zipTop,infoEl);
+  }
+  var fmtSel=stEl("icFmt");
+  if(fmtSel&&fmtSel.parentNode&&!stEl("icFmtNote")){
+    var fn=document.createElement("div");
+    fn.id="icFmtNote";fn.className="st-note";fn.setAttribute("aria-live","polite");
+    fmtSel.parentNode.appendChild(fn);
+  }
+  function icPct(inB,outB){
+    if(!inB||!outB)return "";
+    var p=Math.round((1-outB/inB)*100);
+    if(p>0)return p+"% smaller";
+    if(p<0)return "+"+Math.abs(p)+"% bigger";
+    return "same size";
+  }
+  function icFmtLabel(mime){return mime==="image/jpeg"?"JPG":mime==="image/png"?"PNG":mime==="image/webp"?"WebP":mime==="image/gif"?"GIF":mime==="image/svg+xml"?"SVG":"image";}
+  function icSrcMime(f){
+    if(f.type&&f.type.indexOf("image/")===0)return f.type;
+    var m=String(f.name||"").toLowerCase().match(/\.([a-z0-9]+)$/),ext=m?m[1]:"";
+    return ext==="jpg"||ext==="jpeg"?"image/jpeg":ext==="png"?"image/png":ext==="webp"?"image/webp":ext==="gif"?"image/gif":ext==="svg"?"image/svg+xml":"";
+  }
   stSlider(stEl("icQualRow"),"ic_quality","Quality",5,100,1,82,"%",function(){icRefreshAll();});
   stSlider(stEl("icTargetRow"),"ic_target","Target size per file",20,4000,10,300," KB",function(){icRefreshAll();});
   function setTargetKb(kb){
@@ -2569,6 +2597,17 @@ function initImgComp(){
     if(f.type==="image/png"||f.type==="image/webp"||f.type==="image/jpeg")return f.type;
     return "image/jpeg";
   }
+  function icFmtNote(){
+    var fn=stEl("icFmtNote");if(!fn)return;
+    var sel=stEl("icFmt").value,parts=[];
+    var hasGif=d.items.some(function(it){return icSrcMime(it.file)==="image/gif";});
+    var hasAlphaSrc=d.items.some(function(it){return /image\/(png|webp|gif)/.test(icSrcMime(it.file));});
+    if(hasGif)parts.push("Animated GIFs become a still picture (first frame only) \u2014 animation is not kept.");
+    if(sel==="image/jpeg"&&hasAlphaSrc)parts.push("Transparent areas become white in JPEG.");
+    if(sel==="keep"&&hasGif)parts.push("GIF has no compressed-still form here, so GIFs are saved as JPG.");
+    if(sel==="image/png")parts.push("PNG is lossless \u2014 photos usually get much bigger. WebP or JPEG is smaller for photos.");
+    fn.textContent=parts.join(" ");
+  }
   function updateCompare(){
     var wrap=stEl("icCompareWrap"),meta=stEl("icCompareMeta");
     if(!wrap)return;
@@ -2576,25 +2615,50 @@ function initImgComp(){
     if(!it||!it.out||!it.outUrl){
       wrap.hidden=true;if(meta)meta.hidden=true;d.baApi=null;return;
     }
-    var pct=Math.max(0,Math.round((1-it.out.size/it.file.size)*100));
-    var bLbl="Original · "+stFmtBytes(it.file.size);
-    var aLbl="Compressed · "+stFmtBytes(it.out.size)+" (-"+pct+"%)";
+    var pctTxt=icPct(it.file.size,it.out.size);
+    var badge=/smaller/.test(pctTxt)?"-"+pctTxt.replace("% smaller","%"):pctTxt.replace(" bigger","");
+    var bLbl="Original \u00b7 "+stFmtBytes(it.file.size);
+    var aLbl="Compressed \u00b7 "+stFmtBytes(it.out.size)+" ("+badge+")";
     if(meta){
       meta.hidden=false;
-      meta.textContent="Inspecting: "+it.file.name+" ("+(it.img?it.img.width+"×"+it.img.height:"")+") — "+stFmtBytes(it.file.size)+" → "+stFmtBytes(it.out.size)+" ("+pct+"% saved)";
+      meta.textContent="Inspecting: "+it.file.name+" ("+(it.img?it.img.width+"\u00d7"+it.img.height:"")+") \u2014 "+stFmtBytes(it.file.size)+" \u2192 "+stFmtBytes(it.out.size)+" ("+pctTxt+")"+
+        (it.out.size>=it.file.size?" \u2014 already optimised; keeping your original is the better download.":"");
     }
     wrap.hidden=false;
     if(d.baApi&&wrap.firstChild)d.baApi.update(it.url,it.outUrl,{beforeLabel:bLbl,afterLabel:aLbl});
     else if(typeof window.stBeforeAfter==="function")d.baApi=window.stBeforeAfter(wrap,it.url,it.outUrl,{beforeLabel:bLbl,afterLabel:aLbl,maxHeight:420});
   }
   function compressOne(it){
+    if(!it.img||d.items.indexOf(it)<0)return;
+    var gen=(it._gen=(it._gen||0)+1);
     var fmt=fmtFor(it.file);
     var maxW=parseInt(stEl("icWidth").value,10)||0;
     var mode=stEl("icMode").value;
     var keepExif=stEl("icExif").checked&&fmt==="image/jpeg"&&it.file.type==="image/jpeg";
+    /* Clear the stale result/download/summary while reprocessing, so an
+       old file is never staged as if it were the new result. */
+    it.busy=true;it.progress=0;it.note="";
+    if(it.outUrl)URL.revokeObjectURL(it.outUrl);
+    it.out=null;it.outUrl=null;
+    if(d.items[d.activeIdx]===it&&typeof clearDlBar==="function")clearDlBar();
+    icRenderList();
+    var warns=[];
+    if(icSrcMime(it.file)==="image/gif"){
+      if(typeof spGifFrames==="function")spGifFrames(it.file).then(function(fr){
+        if(fr>1&&it._gen===gen){it.warnGif=true;icRenderList();}
+      });
+      warns.push("GIF \u2192 still "+icFmtLabel(fmt)+" (animation not kept)");
+    }
+    if(fmt==="image/jpeg"&&typeof spAlphaOf==="function"&&spAlphaOf(it.file,it.img))
+      warns.push("transparency flattened onto white");
+    it.warns=warns;
+    function alive(){return it._gen===gen&&d.items.indexOf(it)>=0;}
     function finish(blob,note){
-      if(!blob){it.out=null;icRenderList();return;}
+      if(!alive())return;
+      it.busy=false;it.progress=100;
+      if(!blob){it.out=null;it.note="could not be compressed in this browser";icRenderList();return;}
       var done=function(bytes){
+        if(!alive())return;
         if(it.outUrl)URL.revokeObjectURL(it.outUrl);
         it.out=new Blob([bytes],{type:fmt});it.outUrl=URL.createObjectURL(it.out);it.note=note||"";
         icRenderList();
@@ -2607,31 +2671,95 @@ function initImgComp(){
         }).catch(function(){done(null);});
       }else blob.arrayBuffer().then(function(ab){done(new Uint8Array(ab));});
     }
-    if(mode==="target"&&fmt!=="image/png"){
-      var target=parseFloat(stEl("ic_target").value)*1024;
-      var lo=5,hi=100,best=null,bestQ=0;
-      (function step(){
-        if(lo>hi){finish(best,best?"closest to target at quality "+bestQ:"");return;}
-        var mid=Math.round((lo+hi)/2);
-        icEncode(it.img,fmt,mid/100,maxW).then(function(b){
-          if(!b){finish(null);return;}
-          if(b.size<=target){best=b;bestQ=mid;lo=mid+1;}else hi=mid-1;
-          if(lo<=hi)step();else finish(best,best?"quality "+bestQ+" · closest under target":"smallest possible at quality 5");
+    function setProgress(p){
+      it.progress=Math.max(0,Math.min(100,Math.round(p)));
+      var bar=stEl("icProg-"+it.id);
+      if(bar){bar.hidden=false;var fill=bar.querySelector("i");if(fill)fill.style.width=it.progress+"%";}
+      var lbl=stEl("icProgLbl-"+it.id);
+      if(lbl)lbl.textContent="compressing\u2026 "+it.progress+"%";
+    }
+    if(mode==="target"){
+      /* Bounded search: quality binary-search per dimension step, then
+         downscale steps. Always terminates (encode + time budgets) and
+         never labels an over-target result as under target. */
+      var targetKb=parseFloat(stEl("ic_target").value)||300;
+      var target=targetKb*1024;
+      var scales=[1,0.85,0.7,0.55,0.42,0.32,0.24,0.18,0.13];
+      var encodes=0,MAX_ENC=34,deadline=Date.now()+25000;
+      var smallest=null,smallestNote="";
+      function effMaxW(scale){
+        var w=Math.max(16,Math.floor(it.img.width*scale));
+        return maxW?Math.min(maxW,w):w;
+      }
+      function dimsNote(scale){
+        if(scale>=1&&!maxW)return "";
+        var w=effMaxW(scale),h=Math.max(1,Math.round(it.img.height*(w/it.img.width)));
+        return " \u00b7 resized to "+w+"\u00d7"+h;
+      }
+      function tryScale(si){
+        if(!alive())return;
+        if(si>=scales.length||encodes>=MAX_ENC||Date.now()>deadline){
+          if(smallest)finish(smallest,"couldn\u2019t reach "+targetKb+" KB \u2014 closest is "+stFmtBytes(smallest.size)+smallestNote);
+          else finish(null);
+          return;
+        }
+        var scale=scales[si],mw=effMaxW(scale);
+        setProgress(5+si*(90/scales.length));
+        if(fmt==="image/png"){
+          encodes++;
+          icEncode(it.img,fmt,undefined,mw).then(function(b){
+            if(!alive())return;
+            if(!b){tryScale(si+1);return;}
+            if(!smallest||b.size<smallest.size){smallest=b;smallestNote=dimsNote(scale);}
+            if(b.size<=target)finish(b,"lossless PNG \u00b7 under "+targetKb+" KB target"+dimsNote(scale));
+            else tryScale(si+1);
+          });
+          return;
+        }
+        /* First check the floor: if quality 5 is already over target at
+           this size, smaller dimensions are the only way down. */
+        encodes++;
+        icEncode(it.img,fmt,0.05,mw).then(function(floorB){
+          if(!alive())return;
+          if(!floorB){tryScale(si+1);return;}
+          if(!smallest||floorB.size<smallest.size){smallest=floorB;smallestNote=" at quality 5"+dimsNote(scale);}
+          if(floorB.size>target){tryScale(si+1);return;}
+          var lo=6,hi=100,best=floorB,bestQ=5;
+          (function step(){
+            if(!alive())return;
+            if(lo>hi||encodes>=MAX_ENC||Date.now()>deadline){
+              finish(best,"quality "+bestQ+" \u00b7 under "+targetKb+" KB target"+dimsNote(scale));
+              return;
+            }
+            var mid=Math.round((lo+hi)/2);
+            encodes++;
+            setProgress(5+si*(90/scales.length)+(encodes/MAX_ENC)*10);
+            icEncode(it.img,fmt,mid/100,mw).then(function(b){
+              if(!alive())return;
+              if(!b){finish(best,"quality "+bestQ+" \u00b7 under "+targetKb+" KB target"+dimsNote(scale));return;}
+              if(b.size<=target){best=b;bestQ=mid;lo=mid+1;}else hi=mid-1;
+              step();
+            });
+          })();
         });
-      })();
+      }
+      tryScale(0);
     }else{
       var q=parseFloat(stEl("ic_quality").value)/100;
-      icEncode(it.img,fmt,q,maxW).then(function(b){finish(b,mode==="target"?"PNG ignores quality — saved losslessly":"quality "+Math.round(q*100));});
+      setProgress(40);
+      icEncode(it.img,fmt,q,maxW).then(function(b){finish(b,"quality "+Math.round(q*100));});
     }
   }
-  function icRefreshAll(){d.items.forEach(function(it){if(it.img)compressOne(it);});}
+  function icRefreshAll(){d.items.forEach(function(it){if(it.img&&!it.error)compressOne(it);});}
   d._refresh=icRefreshAll;
   function icRenderList(){
-    var box=stEl("icList");box.innerHTML="";
+    var box=stEl("icList");if(!box)return;box.innerHTML="";
     if(d.activeIdx>=d.items.length)d.activeIdx=Math.max(0,d.items.length-1);
-    var totIn=0,totOut=0,done=0;
+    var totIn=0,totOut=0,inDone=0,done=0,busy=0;
     d.items.forEach(function(it,idx){
-      totIn+=it.file.size;if(it.out){totOut+=it.out.size;done++;}
+      totIn+=it.file.size;
+      if(it.out){totOut+=it.out.size;inDone+=it.file.size;done++;}
+      if(it.busy)busy++;
       var row=document.createElement("div");row.className="st-frow"+(idx===d.activeIdx?" active-row":"");
       row.style.cursor="pointer";
       row.addEventListener("click",function(e){
@@ -2641,12 +2769,38 @@ function initImgComp(){
       });
       var im=document.createElement("img");im.src=it.url;im.alt="";
       var grow=document.createElement("div");grow.className="grow";
-      grow.innerHTML="<b>"+esc(it.file.name)+"</b><br>"+(it.img?it.img.width+"×"+it.img.height+" · ":"")+stFmtBytes(it.file.size)
-        +(it.error?" → <b>couldn\u2019t be read as an image</b> — remove it and try a different copy, ideally JPG or PNG.":it.out?" → <b>"+stFmtBytes(it.out.size)+"</b> ("+Math.max(0,Math.round((1-it.out.size/it.file.size)*100))+"% smaller)"+(it.note?" · "+esc(it.note):""):" → compressing…");
+      var srcLbl=icFmtLabel(icSrcMime(it.file));
+      var chip='<span class="dchip" style="padding:1px 8px;font-size:.72rem">'+srcLbl+(it.out?" \u2192 "+icFmtLabel(it.out.type):"")+"</span> ";
+      var status;
+      if(it.error)status=" \u2192 <b>couldn\u2019t be read as an image</b> \u2014 remove it and try a different copy, ideally JPG or PNG.";
+      else if(it.out){
+        status=" \u2192 <b>"+stFmtBytes(it.out.size)+"</b> ("+icPct(it.file.size,it.out.size)+")"+(it.note?" \u00b7 "+esc(it.note):"");
+        if(it.out.size>=it.file.size)status+="<br><b>Already optimised</b> \u2014 the compressed copy is not smaller, so keep your original.";
+      }
+      else if(it.busy)status=' \u2192 <span id="icProgLbl-'+it.id+'">compressing\u2026 '+(it.progress||0)+'%</span>';
+      else status=" \u2192 waiting\u2026";
+      var warnTxt=(it.warns&&it.warns.length)?"<br>"+esc(it.warns.join(" \u00b7 ")):"";
+      grow.innerHTML=chip+"<b>"+esc(it.file.name)+"</b><br>"+(it.img?it.img.width+"\u00d7"+it.img.height+" \u00b7 ":"")+stFmtBytes(it.file.size)+status+warnTxt;
+      if(it.busy){
+        var bar=document.createElement("div");bar.className="dz-progress";bar.id="icProg-"+it.id;
+        bar.innerHTML='<i style="width:'+(it.progress||0)+'%"></i>';
+        grow.appendChild(bar);
+      }
       if(it.error)im.style.display="none";
       row.appendChild(im);row.appendChild(grow);
+      if(it.out&&it.out.size>=it.file.size){
+        var orig=document.createElement("button");orig.type="button";orig.className="act2";
+        orig.textContent="\u2b07 Keep original";
+        orig.title="Download your original file unchanged \u2014 it is already the smaller one";
+        orig.addEventListener("click",function(e){
+          e.stopPropagation();
+          var a=document.createElement("a");a.href=it.url;a.download=it.file.name;
+          document.body.appendChild(a);a.click();a.remove();
+        });
+        row.appendChild(orig);
+      }
       if(it.out){
-        var dl=document.createElement("button");dl.type="button";dl.className="act2";dl.textContent="⬇ Download";
+        var dl=document.createElement("button");dl.type="button";dl.className="act2";dl.textContent="\u2b07 Download";
         dl.addEventListener("click",function(e){
           e.stopPropagation();
           var ext=(it.out.type.split("/")[1]||"jpg").replace("jpeg","jpg");
@@ -2656,17 +2810,36 @@ function initImgComp(){
         });
         row.appendChild(dl);
       }
-      var rm=document.createElement("button");rm.type="button";rm.className="act2";rm.textContent="✕";
-      rm.addEventListener("click",function(e){e.stopPropagation();d.items.splice(idx,1);icRenderList();});
+      var rm=document.createElement("button");rm.type="button";rm.className="act2";
+      rm.textContent=it.busy?"\u2715 Cancel":"\u2715";
+      rm.setAttribute("aria-label",(it.busy?"Cancel and remove ":"Remove ")+it.file.name);
+      rm.addEventListener("click",function(e){
+        e.stopPropagation();
+        it._gen=(it._gen||0)+1;it.busy=false;
+        d.items.splice(idx,1);
+        if(it.outUrl)URL.revokeObjectURL(it.outUrl);
+        icRenderList();
+      });
       row.appendChild(rm);
       box.appendChild(row);
     });
     var failed=d.items.filter(function(it){return it.error;}).length;
     var readable=d.items.length-failed;
     stEl("icZip").disabled=done===0;
+    var zipTop=stEl("icZipTop");
+    if(zipTop){zipTop.hidden=d.items.length<2;zipTop.disabled=done===0;}
     stEl("icAll").disabled=readable===0;
-    stEl("icInfo").textContent=d.items.length?d.items.length+(d.items.length===1?" image":" images")+" · "+stFmtBytes(totIn)+" in"+(done?" · "+stFmtBytes(totOut)+" out":""):"No images yet — drop one or more above.";
-    stEl("icSummary").textContent=readable===0?"Add an image first — Compress all becomes available once one is queued.":(done?done+" of "+readable+" compressed"+(failed?" · "+failed+" couldn\u2019t be read":"")+(totIn&&totOut?" — total saving "+Math.max(0,Math.round((1-totOut/totIn)*100))+"%":""):"");
+    stEl("icInfo").textContent=d.items.length?d.items.length+(d.items.length===1?" image":" images")+" \u00b7 "+stFmtBytes(totIn)+" in"+(done?" \u00b7 "+stFmtBytes(totOut)+" out":"")+(busy?" \u00b7 compressing "+busy+" of "+readable+"\u2026":""):"No images yet \u2014 drop one or more above.";
+    var summary;
+    if(readable===0)summary="Add an image first \u2014 Compress all becomes available once one is queued.";
+    else if(busy)summary="Compressing\u2026 "+done+" of "+readable+" done"+(failed?" \u00b7 "+failed+" couldn\u2019t be read":"")+".";
+    else if(done){
+      var totPct=inDone?Math.round((1-totOut/inDone)*100):0;
+      summary=done+" of "+readable+" compressed"+(failed?" \u00b7 "+failed+" couldn\u2019t be read":"")+
+        (totPct>0?" \u2014 total saving "+totPct+"%":totPct<0?" \u2014 total +"+Math.abs(totPct)+"% bigger than the originals (keep the originals)":" \u2014 same total size as the originals");
+    }else summary="";
+    stEl("icSummary").textContent=summary;
+    icFmtNote();
     updateCompare();
     icRenderNext(done);
   }
@@ -2682,11 +2855,11 @@ function initImgComp(){
     var outName=it.file.name.replace(/\.[^.]+$/,"")+"-compressed."+ext;
     spWidgetNext(sum,it.out,outName,(typeof SP2_NEXT!=="undefined"&&SP2_NEXT["image-compress"])||[],
       function(){
-        d.items.forEach(function(x){if(x.url)URL.revokeObjectURL(x.url);if(x.outUrl)URL.revokeObjectURL(x.outUrl);});
+        d.items.forEach(function(x){x._gen=(x._gen||0)+1;if(x.url)URL.revokeObjectURL(x.url);if(x.outUrl)URL.revokeObjectURL(x.outUrl);});
         d.items=[];d.activeIdx=0;d._nextSig="";
         if(typeof clearDlBar==="function")clearDlBar();
         icRenderList();
-        stMsg("icMsg","Cleared — drop the next images to compress.",true);
+        stMsg("icMsg","Cleared \u2014 drop the next images to compress.",true);
       },"Compress other images");
   }
   function addFiles(files){
@@ -2694,17 +2867,17 @@ function initImgComp(){
     Array.prototype.forEach.call(files,function(f){
       if(f.size===0){rejected.push("\u201c"+f.name+"\u201d is empty (0 bytes), so it wasn\u2019t added.");return;}
       if(f.type.indexOf("image/")!==0&&!/\.(jpe?g|png|gif|webp|bmp|svg|avif)$/i.test(f.name)){
-        rejected.push("\u201c"+f.name+"\u201d isn\u2019t an image — this tool needs Images (JPG, PNG, WebP and more), so it wasn\u2019t added.");return;
+        rejected.push("\u201c"+f.name+"\u201d isn\u2019t an image \u2014 this tool needs Images (JPG, PNG, WebP and more), so it wasn\u2019t added.");return;
       }
-      var it={file:f,url:URL.createObjectURL(f),img:null,out:null,outUrl:null,note:"",error:false};
+      var it={id:d.nextId++,file:f,url:URL.createObjectURL(f),img:null,out:null,outUrl:null,note:"",error:false,busy:true,progress:5,warns:[]};
       d.items.push(it);
       var check=(typeof spMagicOk==="function")?spMagicOk(f):Promise.resolve(true);
       check.then(function(ok){
         if(!ok)throw new Error("damaged");
         return stLoadImage(f);
-      }).then(function(im){it.img=im;compressOne(it);}).catch(function(){
-        it.error=true;icRenderList();
-        stMsg("icMsg","\u201c"+f.name+"\u201d couldn\u2019t be opened as an image here — it may be damaged, renamed, or a format this browser can\u2019t read (like HEIC). It\u2019s marked in the list; remove it and try a JPG or PNG copy.",false);
+      }).then(function(im){if(d.items.indexOf(it)<0)return;it.img=im;compressOne(it);}).catch(function(){
+        it.error=true;it.busy=false;icRenderList();
+        stMsg("icMsg","\u201c"+f.name+"\u201d couldn\u2019t be opened as an image here \u2014 it may be damaged, renamed, or a format this browser can\u2019t read (like HEIC). It\u2019s marked in the list; remove it and try a JPG or PNG copy.",false);
       });
     });
     if(rejected.length)stMsg("icMsg",rejected.slice(0,3).join(" ")+(rejected.length>3?" And "+(rejected.length-3)+" more file(s) weren\u2019t added.":""),false);
@@ -2745,22 +2918,27 @@ function initImgComp(){
   });
   ["icFmt","icWidth","icExif"].forEach(function(id){var el=stEl(id);if(el)el.addEventListener("change",icRefreshAll);});
   stEl("icAll").addEventListener("click",icRefreshAll);
-  icRenderList();
-  stEl("icZip").addEventListener("click",function(){
-    if(typeof JSZip==="undefined"){stMsg("icMsg","The ZIP engine didn't load — reload the page.",false);return;}
-    var zip=new JSZip(),used={};
+  function icZipAll(){
+    if(typeof JSZip==="undefined"){stMsg("icMsg","The ZIP engine didn't load \u2014 reload the page.",false);return;}
+    var zip=new JSZip(),used={},inside=0;
     d.items.forEach(function(it){
       if(!it.out)return;
       var ext=(it.out.type.split("/")[1]||"jpg").replace("jpeg","jpg");
       var name=it.file.name.replace(/\.[^.]+$/,"")+"-compressed."+ext;
-      if(used[name])name=name.replace(/(\.[^.]+)$/,"-2$1");used[name]=1;
-      zip.file(name,it.out);
+      if(typeof spDedupeName==="function")name=spDedupeName(name,used);
+      else{if(used[name])name=name.replace(/(\.[^.]+)$/,"-2$1");used[name]=1;}
+      zip.file(name,it.out);inside++;
     });
+    if(!inside){stMsg("icMsg","Nothing to put in a ZIP yet \u2014 compress an image first.",false);return;}
     zip.generateAsync({type:"blob"}).then(function(b){
       dlBlob(b,"compressed-images.zip");
-      stMsg("icMsg","ZIP ready — tap Download in the Download bar to save it.",true);
+      var failed=d.items.filter(function(it){return it.error;}).length;
+      stMsg("icMsg","ZIP ready \u2014 "+inside+" of "+d.items.length+" images inside"+(failed?"; "+failed+" couldn\u2019t be read and "+(failed===1?"is":"are")+" not included":"")+". Tap Download in the Download bar to save it.",true);
     });
-  });
+  }
+  icRenderList();
+  stEl("icZip").addEventListener("click",icZipAll);
+  if(stEl("icZipTop"))stEl("icZipTop").addEventListener("click",icZipAll);
 }
 
 /* ================= IMAGE REDACTION STUDIO (interactive canvas) ================= */
