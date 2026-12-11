@@ -14,9 +14,9 @@ const JS_DIR = path.join(ROOT, "assets", "js");
 
 const CAT_ORDER = [
   "Data & Formats", "SQL & Databases", "Data Engineering", "Developer",
-  "AI Tools", "Agent Skills", "Medical Coding", "PDF", "Images", "Media",
-  "Files", "Text", "Security", "Design", "Business & Finance",
-  "Social & Marketing", "Utilities", "Office",
+  "AI Tools", "Agent Skills", "Medical Coding", "Health", "PDF", "Images", "Media",
+  "Files", "Text", "Security", "Design", "Business & Finance", "Money",
+  "Social & Marketing", "Utilities", "Students", "Productivity", "Office",
 ];
 
 function unesc(s) {

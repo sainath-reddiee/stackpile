@@ -24,6 +24,7 @@ Open `index.html`. Tools run client-side in the tab. There is no public API.
 - [AI Tools](https://stackpile.dev/ai-tools)
 - [Agent Skills](https://stackpile.dev/agent-skills)
 - [Medical Coding](https://stackpile.dev/medical-coding)
+- [Health](https://stackpile.dev/health)
 - [PDF](https://stackpile.dev/pdf)
 - [Images](https://stackpile.dev/images)
 - [Media](https://stackpile.dev/media)
@@ -32,8 +33,11 @@ Open `index.html`. Tools run client-side in the tab. There is no public API.
 - [Security](https://stackpile.dev/security)
 - [Design](https://stackpile.dev/design)
 - [Business & Finance](https://stackpile.dev/business-finance)
+- [Money](https://stackpile.dev/money)
 - [Social & Marketing](https://stackpile.dev/social-marketing)
 - [Utilities](https://stackpile.dev/utilities)
+- [Students](https://stackpile.dev/students)
+- [Productivity](https://stackpile.dev/productivity)
 - [Office](https://stackpile.dev/office)
 
 ## Flagship tools
