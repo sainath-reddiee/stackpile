@@ -464,12 +464,11 @@ var DZONES={};
 var SP_PENDING_APPEND=null; /* {inputId, base:[File], toolId} set by Browse/drop on a multi-file tool */
 var SP_RUNNING=false;
 var SP_LAST_FILES={file:[],image:[]}; /* last validated queue per shell input */
-var SP_VERBS={"pdf-merge":"Merge PDFs","pdf-compress":"Compress PDF","pdf-split":"Split PDF","pdf-rotate":"Rotate PDF","pdf-delete":"Delete pages","pdf-reorder":"Reorder pages","pdf-watermark":"Add watermark","pdf-pagenum":"Add page numbers","pdf-word":"Convert to Word","pdf-to-docx":"Convert to Word","pdf-jpg":"Convert to images","jpg-pdf":"Create PDF","pdf-anyimg":"Create PDF","pdf-protect":"Protect PDF","pdf-unlock":"Unlock PDF","pdf-sign":"Sign PDF","pdf-extractimg":"Extract images","pdf-crop":"Crop PDF","pdf-resize":"Resize PDF","pdf-repair":"Repair PDF","pdf-text":"Extract text","zip-creator":"Create ZIP","zip-extract":"Extract ZIP","file-hash":"Hash file","file-compare":"Compare files","img-compare":"Compare images","docx-pdf":"Convert to PDF","xlsx-pdf":"Convert to PDF","pptx-pdf":"Convert to PDF","pdf-changepw":"Change password","pdf-restrict":"Restrict permissions","pdf-redact":"Black out text","pdf-secure-redact":"Redact permanently","pdf-sanitize":"Sanitize PDF","pdf-sig-check":"Check signature","pdf-viewer":"Open PDF","pdf-info":"Show PDF info","pdf-inspect":"Inspect PDF","pdf-metadata":"Update metadata","pdf-size-analyzer":"Analyze size","pdf-font-inspector":"Inspect fonts","pdf-compare":"Compare PDFs","pdf-annotator":"Add annotation","pdf-add-image":"Add image to PDF","pdf-stamp":"Stamp PDF","pdf-editor":"Edit PDF","pdf-header-footer":"Add header & footer","pdf-bates":"Add Bates numbers","pdf-flip":"Flip pages","pdf-formfill":"Fill form / list fields","pdf-screenshot":"Capture page region","pdf-insert-pages":"Insert pages","pdf-interleave":"Interleave PDFs","pdf-altmerge":"Alternate-merge PDFs","pdf-remove-blank":"Remove blank pages","pdf-toc":"Add contents page","pdf-split-text":"Extract matching pages","pdf-markdown":"Convert to Markdown","pdf-html":"Convert to HTML","pdf-json":"Convert to JSON","pdf-to-xml":"Convert to XML","pdf-to-zip":"Split into ZIP","img-viewer":"View image","img-dimensions":"Show dimensions","img-combine":"Combine images","contact-sheet":"Make contact sheet","batch-image":"Process images","batch-transform":"Transform images","gif-maker":"Make GIF","exif-viewer":"View EXIF data"};
+var SP_VERBS={"pdf-merge":"Merge PDFs","pdf-compress":"Compress PDF","pdf-split":"Split PDF","pdf-rotate":"Rotate PDF","pdf-delete":"Delete pages","pdf-reorder":"Reorder pages","pdf-watermark":"Add watermark","pdf-pagenum":"Add page numbers","pdf-word":"Convert to Word","pdf-to-docx":"Convert to Word","pdf-jpg":"Convert to images","jpg-pdf":"Create PDF","pdf-anyimg":"Create PDF","pdf-protect":"Protect PDF","pdf-unlock":"Unlock PDF","pdf-sign":"Sign PDF","pdf-extractimg":"Extract images","pdf-crop":"Crop PDF","pdf-resize":"Resize PDF","pdf-nup":"Make sheets","pdf-flatten":"Flatten PDF","pdf-split-bookmark":"Split at bookmarks","pdf-metadata":"Save metadata","pdf-repair":"Repair PDF","pdf-text":"Extract text","zip-creator":"Create ZIP","zip-extract":"Extract ZIP","file-hash":"Hash file","file-compare":"Compare files","img-compare":"Compare images","docx-pdf":"Convert to PDF","xlsx-pdf":"Convert to PDF","pptx-pdf":"Convert to PDF","pdf-changepw":"Change password","pdf-restrict":"Restrict permissions","pdf-redact":"Black out text","pdf-secure-redact":"Redact permanently","pdf-sanitize":"Sanitize PDF","pdf-sig-check":"Check signature","pdf-viewer":"Open PDF","pdf-info":"Show PDF info","pdf-inspect":"Inspect PDF","pdf-metadata":"Update metadata","pdf-size-analyzer":"Analyze size","pdf-font-inspector":"Inspect fonts","pdf-compare":"Compare PDFs","pdf-annotator":"Add annotation","pdf-add-image":"Add image to PDF","pdf-stamp":"Stamp PDF","pdf-editor":"Edit PDF","pdf-header-footer":"Add header & footer","pdf-bates":"Add Bates numbers","pdf-flip":"Flip pages","pdf-formfill":"Fill form / list fields","pdf-screenshot":"Capture page region","pdf-insert-pages":"Insert pages","pdf-interleave":"Interleave PDFs","pdf-altmerge":"Alternate-merge PDFs","pdf-remove-blank":"Remove blank pages","pdf-toc":"Add contents page","pdf-split-text":"Extract matching pages","pdf-markdown":"Convert to Markdown","pdf-html":"Convert to HTML","pdf-json":"Convert to JSON","pdf-to-xml":"Convert to XML","pdf-to-zip":"Split into ZIP","img-viewer":"View image","img-dimensions":"Show dimensions","img-combine":"Combine images","contact-sheet":"Make contact sheet","batch-image":"Process images","batch-transform":"Transform images","gif-maker":"Make GIF","exif-viewer":"View EXIF data"};
 var SP_MIN_FILES={"file-compare":2,"img-compare":2,"pdf-compare":2,"pdf-interleave":2,"pdf-altmerge":2,"pdf-add-image":2,"gif-maker":2,"img-combine":2};
 /* Real count/format requirements stated in the drop zone (Image UX B1).
    Only limits the engines actually enforce — nothing invented. */
-var SP_IMG_MULTI={"image-convert":1,"image-resize":1};
-var SP_DZ_NOTE={"image-convert":"one image or a batch — as many as you like","image-resize":"one image or a batch — as many as you like","img-compare":"2 images — original first, edited second","gif-maker":"at least 2 images, in frame order","img-combine":"at least 2 images","batch-image":"as many images as you like","batch-transform":"as many images as you like","contact-sheet":"as many images as you like"};
+var SP_DZ_NOTE={"img-compare":"2 images — original first, edited second","gif-maker":"at least 2 images, in frame order","img-combine":"at least 2 images","batch-image":"as many images as you like","batch-transform":"as many images as you like","contact-sheet":"as many images as you like"};
 function spVerb(t){
   if(!t)return tStr("runBtn");
   if(SP_VERBS[t.id])return SP_VERBS[t.id];
@@ -716,7 +715,7 @@ function spReadyText(key,count){
     if(activeTool.id==="pdf-reorder")return "Ready — drag pages into order, then press Reorder pages.";
     if(activeTool.id==="pdf-rotate")return "Ready — turn a page, then press Rotate.";
   }
-  if(count>1)return count+((key==="image"||(activeTool&&/image/.test(activeTool.fileAccept||"")))?" images":" files")+" ready — press "+verb+".";
+  if(count>1)return count+" files ready — press "+verb+".";
   return "Ready — press "+verb+".";
 }
 function spSyncCtas(){
@@ -770,7 +769,7 @@ document.addEventListener("change",function(e){
      tool, a fresh pick that does not already contain the queued files is
      merged onto the queue however the picker was opened (Browse, label,
      drop). A pick that is a subset of the queue is a removal — kept as-is. */
-  if(!base.length&&input.multiple&&activeTool&&(/image/.test(activeTool.fileAccept||"")||activeTool.special==="image")&&SP_LAST_FILES[key]&&SP_LAST_FILES[key].length){
+  if(!base.length&&input.multiple&&activeTool&&/image/.test(activeTool.fileAccept||"")&&SP_LAST_FILES[key]&&SP_LAST_FILES[key].length){
     var lastQ=SP_LAST_FILES[key];
     var isSubset=incoming.length&&incoming.every(function(f){return lastQ.indexOf(f)>=0;});
     if(!isSubset)base=lastQ.slice();
@@ -834,7 +833,7 @@ document.addEventListener("change",function(e){
     dzRenderChips(key);
     if(typeof sp2OnFiles==="function")sp2OnFiles(key);
     spSyncCtas();
-    if(key==="image"){spImgControls();if(typeof spB3Refresh==="function")spB3Refresh();}
+    if(key==="image")spImgControls();
   });
 },true);
 function buildDropzone(key,inputId,msgId){
@@ -934,13 +933,9 @@ function refreshDropzones(){
       var lbl=document.querySelector('label[for="fileIn"]');
       if(lbl&&CUR_LANG==="en")lbl.textContent="Choose "+(multi?multiWord:info.a)+" — or drag & drop "+(multi?"them":"it")+" onto this panel";
     }else if(key==="image"){
-      var imgMulti=!!(activeTool&&typeof SP_IMG_MULTI!=="undefined"&&SP_IMG_MULTI[activeTool.id]);
-      if(CUR_LANG==="en")txt.textContent=imgMulti?"Drag & drop images here, or":"Drag & drop an image here, or";
+      if(CUR_LANG==="en")txt.textContent="Drag & drop an image here, or";
       else txt.textContent=tStr("dzDrag");
-      var imgNote=activeTool&&SP_DZ_NOTE[activeTool.id];
-      sub.textContent="Images (JPG, PNG, WebP and more) · "+(imgNote||"one image")+" · "+tStr("localNote");
-      var ilbl=document.querySelector('label[for="imgFile"]');
-      if(ilbl&&CUR_LANG==="en")ilbl.textContent=imgMulti?"Choose images — or drag & drop them onto this panel":"Choose an image — or drag & drop it onto this panel";
+      sub.textContent="Images (JPG, PNG, WebP and more) · one image · "+tStr("localNote");
     }else{
       txt.textContent=tStr("dzDrag");
       if(sub)sub.textContent="";
@@ -1299,7 +1294,7 @@ function spImgControls(){
   else if(mode==="grayscale"||mode==="webp"||mode==="blur")showQ=true;
   else if(mode==="convert"){
     var fmt=($("imgFmt")&&$("imgFmt").value)||"auto";
-    showQ=fmt!=="image/png";
+    showQ=fmt==="image/jpeg"||fmt==="image/webp"||(fmt==="auto"&&(!f||f.type==="image/png"));
   }
   else if(mode==="resize")showQ=!(($("imgRzFmt")&&$("imgRzFmt").value)==="png");
   else if(mode==="stripmeta")showQ=!(($("smFmt")&&$("smFmt").value)==="image/png");
@@ -1342,7 +1337,7 @@ function selectTool(id){
      sitting empty and hidden under a working calculator. */
   if(typeof buildCalcGuide==="function")buildCalcGuide();
   var isImage=activeTool.special==="image";
-  if(isImage){$("imgRun").textContent=imgRunLabel(activeTool.imgMode);$("imgFile").multiple=!!SP_IMG_MULTI[activeTool.id];spImgControls();if(typeof spB3Init==="function")spB3Init();}
+  if(isImage){$("imgRun").textContent=imgRunLabel(activeTool.imgMode);spImgControls();}
   var isFile=(activeTool.special==="pdf"||activeTool.special==="pdfsig"||activeTool.special==="qpdf"||activeTool.special==="filecrypt"||activeTool.special==="exif"||activeTool.special==="file"||activeTool.special==="ocr"||activeTool.special==="docx"||activeTool.special==="xlsx"||activeTool.special==="pptx"||activeTool.special==="video"||activeTool.special==="aiimg"||activeTool.special==="aiaudio"||activeTool.special==="aipdf"||activeTool.special==="audiotool"||activeTool.special==="videotool"||activeTool.special==="batchimg"||activeTool.special==="spectro"||activeTool.special==="aicolor");
   $("imageUI").hidden=!isImage;
   $("fileUI").hidden=!isFile;
@@ -1544,7 +1539,28 @@ $("imgRun").addEventListener("click",function(e){
     imP.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
     imP.src=urlP; return;
   }
-  if(activeTool&&activeTool.imgMode==="convert"){spConvertRun(dzFiles($("imgFile")),msg);return;}
+  if(activeTool&&activeTool.imgMode==="convert"){
+    var url2=URL.createObjectURL(f),im2=new Image();
+    im2.onload=function(){
+      var cv=document.createElement("canvas");cv.width=im2.width;cv.height=im2.height;
+      var fmtSel=($("imgFmt")&&$("imgFmt").value)||"auto";
+      var ctx=cv.getContext("2d"); var target0=fmtSel!=="auto"?fmtSel:(f.type==="image/png"?"image/jpeg":"image/png"); if(target0==="image/jpeg"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);}
+      ctx.drawImage(im2,0,0);
+      var target=target0,ext=target==="image/jpeg"?"jpg":target==="image/webp"?"webp":"png";
+      cv.toBlob(function(blob){
+        if(!blob){msg.textContent="This browser could not produce that format.";msg.className="msg err";URL.revokeObjectURL(url2);return;}
+        var out2=URL.createObjectURL(blob);
+        var srcExt=(f.name.match(/\.([a-z0-9]+)$/i)||[])[1];
+        var outName2=spConvName(f,ext,(srcExt&&srcExt.toLowerCase().replace("jpeg","jpg")===ext)?"converted":"");
+        spImgResult({file:f,blob:blob,name:outName2,previewUrl:out2,previewAlt:"Converted image",
+          title:"Converted to "+ext.toUpperCase()+" — "+outName2+" is ready",
+          lines:[spImgSummary(f,im2.width,im2.height,blob,cv.width,cv.height)]});
+        msg.textContent="Done — use the Download bar below.";msg.className="msg ok";URL.revokeObjectURL(url2);
+      },target,(parseInt($("imgQuality").value,10)||80)/100);
+    };
+    im2.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
+    im2.src=url2; return;
+  }
   if(activeTool&&activeTool.imgMode==="watermark"){
     var wtxt=(($("iwText")&&$("iwText").value)||"").trim();
     if(!wtxt){msg.textContent="Enter the watermark text first.";msg.className="msg err";return;}
@@ -1621,7 +1637,6 @@ $("imgRun").addEventListener("click",function(e){
   if(activeTool&&["meme","browsermock","phonemock","beautify"].indexOf(activeTool.imgMode)>=0){runImageMode2(f,activeTool.imgMode,msg);return;}
   if(activeTool&&["photoeditor","shotstudio","socialmaker","devicemock","redactstudio"].indexOf(activeTool.imgMode)>=0){runImageStudio(f,activeTool.imgMode,msg);return;}
   if(activeTool&&["resize","grayscale","rotate90","flip","webp","cropsquare","invert"].indexOf(activeTool.imgMode)>=0){
-    if(activeTool.imgMode==="resize"&&dzFiles($("imgFile")).length>1){spResizeBatch(dzFiles($("imgFile")),msg);return;}
     var mode3=activeTool.imgMode,url3=URL.createObjectURL(f),im3=new Image();
     im3.onload=function(){
       var cv3=document.createElement("canvas"),ctx3;
@@ -1632,18 +1647,33 @@ $("imgRun").addEventListener("click",function(e){
       }
       else{
         var tw=im3.width,th=im3.height;
-        var rzNotes=[];
-        if(mode3==="resize"&&$("imgRzW")){
-          var rd=spResizeDims(im3.width,im3.height);
-          if(rd.error){msg.textContent=rd.error;msg.className="msg err";URL.revokeObjectURL(url3);return;}
-          tw=rd.tw;th=rd.th;rzNotes=rd.notes;
-        }else if(mode3==="resize"){
-          var reqW0=Math.max(1,parseInt($("imgWidth").value,10)||im3.width);
-          tw=reqW0;th=Math.round(im3.height*(reqW0/im3.width));
+        if(mode3==="resize"){
+          var unit=$("imgRzUnit")?$("imgRzUnit").value:"px";
+          var dpi=Math.max(36,parseFloat($("imgRzDpi")&&$("imgRzDpi").value)||96);
+          var per=unit==="in"?dpi:unit==="cm"?dpi/2.54:unit==="mm"?dpi/25.4:1;
+          var reqW=parseFloat($("imgRzW")&&$("imgRzW").value);
+          var reqH=parseFloat($("imgRzH")&&$("imgRzH").value);
+          if(!($("imgRzW"))){
+            reqW=Math.max(1,parseInt($("imgWidth").value,10)||im3.width); reqH=NaN;
+          }
+          var lock=!$("imgRzLock")||$("imgRzLock").checked;
+          var noUp=!$("imgNoUpscale")||$("imgNoUpscale").checked;
+          var pxW=isFinite(reqW)&&reqW>0?reqW*per:0;
+          var pxH=isFinite(reqH)&&reqH>0?reqH*per:0;
+          if(!pxW&&!pxH){msg.textContent="Enter a width, a height, or both.";msg.className="msg err";URL.revokeObjectURL(url3);return;}
+          if(lock){
+            if(pxW&&pxH){var fit=Math.min(pxW/im3.width,pxH/im3.height); tw=im3.width*fit; th=im3.height*fit;}
+            else if(pxW){tw=pxW; th=im3.height*(pxW/im3.width);}
+            else {th=pxH; tw=im3.width*(pxH/im3.height);}
+            if(noUp&&(tw>im3.width||th>im3.height)){var cap=Math.min(1,im3.width/tw,im3.height/th); tw*=cap; th*=cap;}
+          }else{
+            tw=pxW||im3.width; th=pxH||im3.height;
+            if(noUp){tw=Math.min(tw,im3.width); th=Math.min(th,im3.height);}
+          }
+          tw=Math.max(1,Math.round(tw)); th=Math.max(1,Math.round(th));
         }
         if(mode3!=="resize"){var sc=tw/im3.width; th=Math.round(im3.height*sc); tw=Math.round(im3.width*sc);}
         cv3.width=tw;cv3.height=th;ctx3=cv3.getContext("2d");
-        if(mode3==="resize"&&$("imgRzFmt")&&$("imgRzFmt").value==="jpg"){ctx3.fillStyle="#ffffff";ctx3.fillRect(0,0,cv3.width,cv3.height);}
         if(mode3==="flip"){ctx3.translate(cv3.width,0);ctx3.scale(-1,1);}
         if(mode3==="grayscale"){try{ctx3.filter="grayscale(1)";}catch(e){}}
         if(mode3==="invert"){try{ctx3.filter="invert(1)";}catch(e){}}
@@ -1661,11 +1691,9 @@ $("imgRun").addEventListener("click",function(e){
         var out3=URL.createObjectURL(blob),label3={resize:"Resized",grayscale:"Greyscale",rotate90:"Rotated 90°",flip:"Flipped horizontally",webp:"Converted to WebP",cropsquare:"Cropped to square",invert:"Colours inverted"}[mode3];
         var suffix3={resize:"resized",grayscale:"greyscale",rotate90:"rotated",flip:"flipped",webp:"",cropsquare:"square",invert:"inverted"}[mode3];
         var outName3=spConvName(f,outExt,suffix3);
-        var lines3=[spImgSummary(f,im3.width,im3.height,blob,cv3.width,cv3.height)];
-        if(mode3==="resize"&&typeof rzNotes!=="undefined")rzNotes.forEach(function(n){lines3.push(n);});
         spImgResult({file:f,blob:blob,name:outName3,previewUrl:out3,previewAlt:label3+" version of your image",
           title:label3+" — "+outName3+" is ready",
-          lines:lines3});
+          lines:[spImgSummary(f,im3.width,im3.height,blob,cv3.width,cv3.height)]});
         msg.textContent="Done — use the Download bar below.";msg.className="msg ok";URL.revokeObjectURL(url3);
       },outMime,(parseInt($("imgQuality").value,10)||80)/100);
     };
@@ -2017,7 +2045,7 @@ function fqRender(){
    every core tool shows the pages it is about to change, and gives them
    one result card: summary, Process another file, next-tool handoff.
    State lives in SP2 and is reset whenever the tool or file changes. */
-var SP2_CORE={"pdf-bates":1,"pdf-flip":1,"pdf-merge":1,"pdf-compress":1,"pdf-split":1,"pdf-rotate":1,"pdf-delete":1,"pdf-reorder":1,"pdf-watermark":1,"pdf-pagenum":1,"pdf-crop":1,"pdf-resize":1,"pdf-word":1,"pdf-to-docx":1,"pdf-text":1,"pdf-jpg":1,"pdf-tables":1,"pdf-pptx":1,"pdf-to-bmp":1,"pdf-protect":1,"pdf-unlock":1,"pdf-changepw":1,"pdf-restrict":1,"pdf-redact":1,"pdf-secure-redact":1,"pdf-sanitize":1,"pdf-sig-check":1,"pdf-viewer":1,"pdf-info":1,"pdf-inspect":1,"pdf-metadata":1,"pdf-size-analyzer":1,"pdf-font-inspector":1,"pdf-compare":1,"pdf-sign":1,"pdf-annotator":1,"pdf-add-image":1,"pdf-stamp":1,"pdf-editor":1,"pdf-header-footer":1,"pdf-formfill":1,"pdf-screenshot":1,"pdf-insert-pages":1,"pdf-interleave":1,"pdf-altmerge":1,"pdf-remove-blank":1,"pdf-toc":1,"pdf-split-text":1,"pdf-markdown":1,"pdf-html":1,"pdf-json":1,"pdf-to-xml":1,"pdf-to-zip":1};
+var SP2_CORE={"pdf-bates":1,"pdf-flip":1,"pdf-merge":1,"pdf-compress":1,"pdf-split":1,"pdf-rotate":1,"pdf-delete":1,"pdf-reorder":1,"pdf-watermark":1,"pdf-pagenum":1,"pdf-crop":1,"pdf-resize":1,"pdf-word":1,"pdf-to-docx":1,"pdf-text":1,"pdf-jpg":1,"pdf-tables":1,"pdf-pptx":1,"pdf-to-bmp":1,"pdf-protect":1,"pdf-unlock":1,"pdf-changepw":1,"pdf-restrict":1,"pdf-redact":1,"pdf-secure-redact":1,"pdf-sanitize":1,"pdf-sig-check":1,"pdf-viewer":1,"pdf-info":1,"pdf-inspect":1,"pdf-metadata":1,"pdf-size-analyzer":1,"pdf-font-inspector":1,"pdf-compare":1,"pdf-sign":1,"pdf-annotator":1,"pdf-add-image":1,"pdf-stamp":1,"pdf-editor":1,"pdf-header-footer":1,"pdf-formfill":1,"pdf-screenshot":1,"pdf-insert-pages":1,"pdf-interleave":1,"pdf-altmerge":1,"pdf-remove-blank":1,"pdf-toc":1,"pdf-split-text":1,"pdf-markdown":1,"pdf-html":1,"pdf-json":1,"pdf-to-xml":1,"pdf-to-zip":1,"pdf-nup":1,"pdf-flatten":1,"pdf-split-bookmark":1};
 var SP2_GRID={"pdf-delete":1,"pdf-reorder":1,"pdf-split":1,"pdf-rotate":1};
 var SP2_CAP=60; /* thumbnails rendered at most; the rest are counted, not drawn */
 var SP2=null;
@@ -2139,8 +2167,8 @@ function sp2OptsChanged(el){
   if(id==="pdf-jpg"||id==="pdf-to-bmp")spImgEstimate();
   if(id==="pdf-split")sp2RenderSplit();
   if(id==="pdf-watermark"||id==="pdf-pagenum"||id==="pdf-bates"||id==="pdf-flip"||id==="pdf-header-footer")sp2RenderOverlay();
-  if(id==="pdf-crop")sp2RenderOverlay();
-  if(id==="pdf-resize")sp2RenderOverlay();
+  if(id==="pdf-crop"||id==="pdf-resize"||id==="pdf-nup"||id==="pdf-flatten"||id==="pdf-split-bookmark")sp2RenderOverlay();
+  if(id==="pdf-flatten")sp3FlatNote();
   spSyncCtas();
 }
 function sp2Identity(n){var a=[];for(var i=1;i<=n;i++)a.push(i);return a;}
@@ -2229,14 +2257,17 @@ function sp2NoteText(){
   if(id==="pdf-delete")return "Tap the pages you want to remove. Marked pages will be deleted.";
   if(id==="pdf-reorder")return "Drag pages into the order you want, or use the arrow buttons.";
   if(id==="pdf-rotate")return "Tap ↻ on a page to turn just that page, or choose an angle below to turn every page.";
-  if(id==="pdf-split")return "This is what you will get — the list updates as you change the options below.";
+  if(id==="pdf-split")return "This is what you will get — the list updates as you change the options below. In Custom mode, click \u2702 Cut after on a page to set a cut point.";
   if(id==="pdf-compress")return "First page shown. Pick a level below — the result is only offered if it is actually smaller.";
   if(id==="pdf-watermark")return "First page shown - the line under it says where the watermark will land.";
   if(id==="pdf-pagenum")return "First page shown - the line under it previews your number style and position.";
   if(id==="pdf-bates")return "First page of the first PDF shown. Pick more PDFs and the sequence continues across them in picker order.";
   if(id==="pdf-flip")return "First page shown unflipped - flipped pages will read backwards, exactly as they print.";
-  if(id==="pdf-crop")return "First page shown — the dashed line is what stays after trimming.";
-  if(id==="pdf-resize")return "First page shown.";
+  if(id==="pdf-crop")return "First page shown — drag on it to draw the area to keep, or type margins per side below. The dashed line is what stays.";
+  if(id==="pdf-resize")return "First page shown. Pick the new size below; scale it to fit, or keep its size and pad.";
+  if(id==="pdf-nup")return "First page shown. Pick pages per sheet, paper and reading order below.";
+  if(id==="pdf-flatten")return "First page of the first PDF shown. Pick a flatten mode below — each mode says what it keeps and what it gives up.";
+  if(id==="pdf-split-bookmark")return "First page shown. The PDF is cut at its top-level bookmarks; pages before the first bookmark follow your choice below.";
   if(id==="pdf-word")return "First page shown. This converter keeps the editable text in reading order — layout, tables and columns are not kept.";
   if(id==="pdf-to-docx")return "First page shown. This converter keeps paragraphs and page breaks — layout, tables and columns are not kept.";
   if(id==="pdf-text")return "First page shown. The readable text layer is extracted — scanned pages with no text layer will be flagged, not silently skipped.";
@@ -2307,6 +2338,7 @@ function sp2CardHTML(pageNum){
   var controls="";
   if(id==="pdf-reorder")controls='<span class="sp-card-btns"><button type="button" class="act2 sp-mini" data-sp-move="-1" aria-label="Move page '+pageNum+' earlier">←</button><button type="button" class="act2 sp-mini" data-sp-move="1" aria-label="Move page '+pageNum+' later">→</button></span>';
   if(id==="pdf-rotate")controls='<span class="sp-card-btns"><button type="button" class="act2 sp-mini" data-sp-rot="1" aria-label="Rotate page '+pageNum+' 90 degrees">↻ Turn</button></span>';
+  if(id==="pdf-split")controls='<span class="sp-card-btns"><button type="button" class="act2 sp-mini" data-sp-cut="1" aria-pressed="false" aria-label="Cut after page '+pageNum+'">\u2702 Cut after</button></span>';
   return '<div class="sp-card" data-sp-page="'+pageNum+'"'+(id==="pdf-delete"?' role="button" tabindex="0" aria-pressed="false" aria-label="Mark page '+pageNum+' for deletion"':"")+(id==="pdf-reorder"?' draggable="true"':"")+'>'
     +'<span class="sp-thumb"><img data-sp-thumb="'+pageNum+'" alt="Page '+pageNum+'"><span class="sp-badge sp-badge-page">Page '+pageNum+'</span><span class="sp-badge sp-badge-state" hidden></span></span>'
     +controls+'</div>';
@@ -2337,6 +2369,9 @@ function sp2BuildGrid(){
         sp2RenderGridState();spSyncCtas();
       });
     });
+    Array.prototype.forEach.call(card.querySelectorAll("[data-sp-cut]"),function(b){
+      b.addEventListener("click",function(){sp3ToggleCut(pageNum);});
+    });
     if(SP2.toolId==="pdf-reorder"){
       card.addEventListener("dragstart",function(e){
         SP2._dragPage=pageNum;card.classList.add("dragging");
@@ -2358,6 +2393,35 @@ function sp2BuildGrid(){
   });
   sp2RenderGridState();
   if(SP2.toolId==="pdf-split")sp2RenderSplit();
+}
+/* Cut points (Batch 3): clicking \u2702 Cut after page N switches to
+   Custom mode and writes the contiguous ranges the cuts make, so the
+   typed box, the live list and the run always agree. */
+function sp3ToggleCut(pageNum){
+  if(!SP2||!SP2.pages)return;
+  if(pageNum>=SP2.pages)return;
+  SP2.cuts=SP2.cuts||{};
+  if(SP2.cuts[pageNum])delete SP2.cuts[pageNum];else SP2.cuts[pageNum]=1;
+  var modeEl=$("fpSplitMode");if(modeEl)modeEl.value="custom";
+  var cuts=Object.keys(SP2.cuts).map(Number).sort(function(a,b){return a-b;});
+  var ranges=[],start=1;
+  cuts.forEach(function(c){ranges.push(start===c?String(c):start+"-"+c);start=c+1;});
+  ranges.push(start===SP2.pages?String(SP2.pages):start+"-"+SP2.pages);
+  var inp=$("fpPages");
+  if(inp){SP2._syncing=true;inp.value=ranges.join(",");SP2._syncing=false;}
+  sp2RenderSplit();spSyncCtas();
+}
+function sp3PaintCuts(){
+  var grid=$("spGrid");if(!grid||!SP2)return;
+  var cuts=SP2.cuts||{};
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-sp-cut]"),function(b){
+    var card=b.closest?b.closest(".sp-card"):null;
+    var pageNum=card?parseInt(card.getAttribute("data-sp-page"),10):0;
+    var on=!!cuts[pageNum];
+    b.setAttribute("aria-pressed",on?"true":"false");
+    b.textContent=on?"\u2702 Cut here \u2713":"\u2702 Cut after";
+    if(card)card.classList.toggle("sp-cut-after",on);
+  });
 }
 function sp2ToggleDelete(pageNum){
   if(SP2.del[pageNum])delete SP2.del[pageNum];else SP2.del[pageNum]=1;
@@ -2448,6 +2512,35 @@ function sp2SplitPlan(){
     part(parsed.pages);
     return {mode:smode,parts:parts,cta:"Extract "+spPageWord(parsed.pages.length)};
   }
+  if(smode==="custom"){
+    if(!spec)return {error:"Type the ranges to make, like 1-3,5,8-10 — each range becomes its own file. Or click \u2702 Cut after on the pages above."};
+    var toks=spec.split(","),seenName={};
+    for(var ti=0;ti<toks.length;ti++){
+      var tok=toks[ti].trim();if(!tok)continue;
+      var tp=spParsePages(tok,total);
+      if(tp.error)return {error:tp.error};
+      if(!tp.pages.length)return {error:"\u201c"+tok+"\u201d has no pages in it."};
+      var nm=base+"-pages-"+spCompactPages(tp.pages)+".pdf";
+      if(seenName[nm])return {error:"\u201c"+tok+"\u201d makes the same file twice ("+nm+") — remove the duplicate range."};
+      seenName[nm]=1;
+      parts.push({pages:tp.pages,name:nm});
+    }
+    if(!parts.length)return {error:"Type the ranges to make, like 1-3,5,8-10 — each range becomes its own file."};
+    return {mode:smode,parts:parts,cta:"Split into "+parts.length+(parts.length===1?" file":" files")};
+  }
+  if(smode==="equal"){
+    if(!/^\d+$/.test(spec))return {error:"Type how many equal parts to make, like 3."};
+    var nParts=parseInt(spec,10);
+    if(nParts<2)return {error:"Equal parts needs at least 2 — for one file, use Extract a page range."};
+    if(nParts>total)return {error:"This PDF has "+spPageWord(total)+", so it cannot make "+nParts+" parts — every part needs at least one page."};
+    var baseSize=Math.floor(total/nParts),extra=total%nParts,at=1;
+    for(var pi=0;pi<nParts;pi++){
+      var sz=baseSize+(pi<extra?1:0),grpE=[];
+      for(var qe=0;qe<sz;qe++)grpE.push(at++);
+      part(grpE);
+    }
+    return {mode:smode,parts:parts,cta:"Split into "+nParts+" files"};
+  }
   if(smode==="each"){
     for(var i=1;i<=total;i++)part([i]);
     return {mode:smode,parts:parts,cta:"Split into "+total+" files"};
@@ -2475,13 +2568,16 @@ function sp2RenderSplit(){
   var smode=(($("fpSplitMode")&&$("fpSplitMode").value)||"range");
   var inp=$("fpPages"),lbl=document.querySelector('label[for="fpPages"]');
   if(inp){
-    var needsInput=(smode==="range"||smode==="chunks");
+    var needsInput=(smode==="range"||smode==="chunks"||smode==="custom"||smode==="equal");
     inp.disabled=!needsInput;
-    if(lbl)lbl.textContent=smode==="chunks"?"Pages in each part":(smode==="range"?"Pages to extract (e.g. 1-3,5)":"Pages — not needed for this mode");
-    if(smode==="chunks"&&!/^\d+$/.test(inp.value.trim())){SP2._syncing=true;inp.value="2";SP2._syncing=false;}
-    if(smode==="range"&&/^\d+$/.test(inp.value.trim())&&SP2._wasChunks){SP2._syncing=true;inp.value="1-3";SP2._syncing=false;}
+    if(lbl)lbl.textContent=smode==="chunks"?"Pages in each part":smode==="equal"?"Number of equal parts":smode==="custom"?"Ranges — one file each (e.g. 1-3,5,8-10)":(smode==="range"?"Pages to extract (e.g. 1-3,5)":"Pages — not needed for this mode");
+    if((smode==="chunks"||smode==="equal")&&!/^\d+$/.test(inp.value.trim())){SP2._syncing=true;inp.value=smode==="equal"?"3":"2";SP2._syncing=false;}
+    if(smode==="custom"&&/^\d+$/.test(inp.value.trim())&&SP2._wasNum){SP2._syncing=true;inp.value="1-3,4-6";SP2._syncing=false;}
+    if(smode==="range"&&/^\d+$/.test(inp.value.trim())&&SP2._wasNum){SP2._syncing=true;inp.value="1-3";SP2._syncing=false;}
   }
-  SP2._wasChunks=(smode==="chunks");
+  SP2._wasNum=(smode==="chunks"||smode==="equal");
+  if(smode!=="custom"&&SP2.cuts&&Object.keys(SP2.cuts).length){SP2.cuts={};}
+  sp3PaintCuts();
   var plan=sp2SplitPlan();
   var grid=$("spGrid"),foot=$("spFoot");
   if(grid){
@@ -2508,6 +2604,52 @@ function sp2RenderSplit(){
       foot.innerHTML='<span class="sp-out-head">You will get '+plan.parts.length+(plan.parts.length===1?" file":" files")+(plan.parts.length>1?" — download each one, or all together as a ZIP":"")+':</span><ul class="sp-out-list">'+shown+'</ul>';
     }
   }
+}
+/* Crop drag-box (Batch 3): drag on the first-page preview to draw the
+   area to keep; the four per-side margins fill in from the drag. */
+function sp3WireCropDrag(){
+  var thumb=$("spSingleThumb");
+  if(!thumb||thumb.dataset.sp3CropWired)return;
+  thumb.dataset.sp3CropWired="1";
+  thumb.style.touchAction="none";thumb.style.cursor="crosshair";
+  var drag=null;
+  function frac(e){
+    var r=thumb.getBoundingClientRect();
+    return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))),
+            y:Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(1,r.height)))};
+  }
+  thumb.addEventListener("pointerdown",function(e){
+    if(!activeTool||activeTool.id!=="pdf-crop")return;
+    if((($("fpCropMode")&&$("fpCropMode").value)||"manual")!=="manual")return;
+    drag=frac(e);
+    try{thumb.setPointerCapture(e.pointerId);}catch(err){}
+    e.preventDefault();
+  });
+  thumb.addEventListener("pointermove",function(e){
+    if(!drag||!SP2||!SP2.pageW)return;
+    var cur=frac(e);
+    var x0=Math.min(drag.x,cur.x),x1=Math.max(drag.x,cur.x);
+    var y0=Math.min(drag.y,cur.y),y1=Math.max(drag.y,cur.y);
+    if(x1-x0<0.02||y1-y0<0.02)return;
+    function set(id,v){var el=$(id);if(el)el.value=String(Math.round(v));}
+    set("fpCropL",x0*SP2.pageW);set("fpCropR",(1-x1)*SP2.pageW);
+    set("fpCropT",y0*SP2.pageH);set("fpCropB",(1-y1)*SP2.pageH);
+    sp2RenderOverlay();spSyncCtas();
+  });
+  function end(){drag=null;}
+  thumb.addEventListener("pointerup",end);
+  thumb.addEventListener("pointercancel",end);
+}
+/* Flatten mode consequence note under the picker (Batch 3). */
+function sp3FlatNote(){
+  var note=$("fpFlatNote");if(!note)return;
+  var m=($("fpFlatMode")&&$("fpFlatMode").value)||"forms";
+  note.textContent={
+    forms:"Forms only: typed-in values become part of the page and can no longer be edited. Comments and links stay. Text stays selectable.",
+    full:"Full flatten: every page is rebuilt as a picture, exactly as it looks. Nothing can be edited, selected or searched afterwards, and the file usually gets bigger.",
+    strip:"Strip & flatten: comments, highlights, sticky notes and links are removed, and form values bake into the page. The page text itself stays selectable.",
+    stealth:"Stealth: title, author and other identifying metadata are cleared, the XMP stream is removed, and producer and dates are set to neutral values. Page content is untouched — anything written inside the pages themselves stays."
+  }[m]||"";
 }
 function sp2RenderOverlay(){
   if(!SP2||SP2.failed||SP2.loading)return;
@@ -2547,20 +2689,52 @@ function sp2RenderOverlay(){
     if(ov){ov.className="sp-overlay";ov.textContent="";ov.style.opacity="0";}
     meta.textContent=(fmKind==="both"?"Both-ways mirror":fmKind==="vertical"?"Top-to-bottom mirror":"Left-to-right mirror")+" on "+(fmScope==="all"?"all "+SP2.pages+" pages":fmScope==="range"?"the pages you list below":fmScope+" pages")+". Flipped text reads backwards, as it prints.";
   }else if(id==="pdf-crop"){
-    var mg=parseFloat(($("fpText")&&$("fpText").value)||"");
+    var cmode=($("fpCropMode")&&$("fpCropMode").value)||"manual";
+    var cL=parseFloat(($("fpCropL")&&$("fpCropL").value)||""),cR=parseFloat(($("fpCropR")&&$("fpCropR").value)||""),
+        cT=parseFloat(($("fpCropT")&&$("fpCropT").value)||""),cB=parseFloat(($("fpCropB")&&$("fpCropB").value)||"");
+    var cscope=($("fpCropScope")&&$("fpCropScope").value)||"all";
+    var scopeTxt=cscope==="all"?"all "+SP2.pages+" pages":cscope==="range"?"the pages you list below":cscope+" pages";
     if(ov){
       ov.className="sp-overlay sp-ov-crop";
-      if(!isNaN(mg)&&mg>=0&&SP2.pageW){
-        var ix=Math.min(49,mg/SP2.pageW*100),iy=Math.min(49,mg/SP2.pageH*100);
-        ov.style.left=ix+"%";ov.style.right=ix+"%";ov.style.top=iy+"%";ov.style.bottom=iy+"%";
+      if(cmode==="manual"&&SP2.pageW&&[cL,cR,cT,cB].every(function(v){return !isNaN(v)&&v>=0;})){
+        ov.style.left=Math.min(95,cL/SP2.pageW*100)+"%";ov.style.right=Math.min(95,cR/SP2.pageW*100)+"%";
+        ov.style.top=Math.min(95,cT/SP2.pageH*100)+"%";ov.style.bottom=Math.min(95,cB/SP2.pageH*100)+"%";
         ov.hidden=false;
       }else ov.hidden=true;
     }
-    meta.textContent=isNaN(mg)?"Type the margin to trim from each side, in points (72 points = 1 inch ≈ 25 mm)."
-      :"Trimming "+mg+" points (≈"+Math.round(mg*25.4/72)+" mm) from each side of all "+SP2.pages+" pages.";
+    sp3WireCropDrag();
+    meta.textContent=cmode==="auto"
+      ?"Auto-crop measures the content on "+scopeTxt+" and trims the white space around it, keeping your breathing room. Blank pages are left as they are."
+      :([cL,cR,cT,cB].some(function(v){return isNaN(v)||v<0;})
+        ?"Type a margin for each side in points (72 points = 1 inch), or drag on the page to draw the area to keep."
+        :"Keeping the dashed area: trimming left "+cL+", right "+cR+", top "+cT+", bottom "+cB+" points on "+scopeTxt+". Drag on the page to redraw it.");
   }else if(id==="pdf-resize"){
     var sel=$("fpText"),target=sel?sel.options[sel.selectedIndex].text:"";
-    meta.textContent="Pages are about "+Math.round(SP2.pageW)+" × "+Math.round(SP2.pageH)+" points now. They will be scaled to fit "+target.replace(/\s*\(.*\)\s*/,"")+" — scaled, never cropped.";
+    var rfit=($("fpResizeFit")&&$("fpResizeFit").value)||"scale";
+    var rTarget=(sel&&sel.value==="custom")
+      ?(($("fpResizeW")&&$("fpResizeW").value)||"?")+" × "+(($("fpResizeH")&&$("fpResizeH").value)||"?")+" pt (custom)"
+      :target.replace(/\s*\(.*\)\s*/,"");
+    meta.textContent="Pages are about "+Math.round(SP2.pageW)+" × "+Math.round(SP2.pageH)+" points now. New size: "+rTarget+". "+
+      (rfit==="pad"?"Pages keep their size and are padded with white space — a page bigger than the new size stops the run instead of being cropped."
+                  :"Pages are scaled to fit and centred — scaled, never cropped.");
+  }else if(id==="pdf-nup"){
+    var nper=($("fpNupPer")&&$("fpNupPer").value)||"4";
+    var ngrid=nper==="custom"
+      ?(($("fpNupCols")&&$("fpNupCols").value)||"?")+" × "+(($("fpNupRows")&&$("fpNupRows").value)||"?")+" grid"
+      :nper+" pages per sheet";
+    var npaper=(($("fpNupPaper")&&$("fpNupPaper").value)==="letter")?"US Letter":"A4";
+    var norder=(($("fpNupOrder")&&$("fpNupOrder").value)==="down")?"down each column first":"across each row first";
+    meta.textContent=ngrid+" on "+npaper+", reading "+norder+". "+SP2.pages+" pages in this file"+((($("fpNupRange")&&$("fpNupRange").value)||"").trim()?" — only the pages you list below are included.":".");
+  }else if(id==="pdf-flatten"){
+    var fmode=($("fpFlatMode")&&$("fpFlatMode").value)||"forms";
+    meta.textContent={forms:"Forms only: form values bake into the page; comments, links and selectable text stay.",
+      full:"Full flatten: every page becomes a picture. Nothing is editable or selectable afterwards, and files usually grow.",
+      strip:"Strip & flatten: comments, highlights and links are removed and form values bake in. Text stays selectable.",
+      stealth:"Stealth: identifying metadata is cleared and producer and dates are normalised. Page content and text stay."}[fmode]||"";
+  }else if(id==="pdf-split-bookmark"){
+    var preB=($("fpPreBookmark")&&$("fpPreBookmark").value)||"keep";
+    meta.textContent="Cut at the top-level bookmarks, one file per section, named from the bookmark titles. Pages before the first bookmark: "+
+      (preB==="keep"?"kept as a first part.":preB==="attach"?"attached to the first section.":"left out of every file — check that is really what you want.");
   }else if(id==="pdf-editor"){
     var eTxt=(($("fpText")&&$("fpText").value)||"").trim();
     var ePos=(($("fpPos")&&$("fpPos").value)||"top");
@@ -2638,11 +2812,44 @@ function sp2CtaState(fileCount){
     return {label:plan.cta,disabled:false,hint:""};
   }
   if(id==="pdf-crop"){
-    var mg=parseFloat(($("fpText")&&$("fpText").value)||"");
-    if(isNaN(mg)||mg<0)return {label:"Crop PDF",disabled:true,hint:"Type the margin to trim, in points"};
-    if(SP2.pageW&&(SP2.pageW-2*mg<50||SP2.pageH-2*mg<50))return {label:"Crop PDF",disabled:true,hint:"That margin is too large for these pages"};
+    var cm2=($("fpCropMode")&&$("fpCropMode").value)||"manual";
+    var cs2=($("fpCropScope")&&$("fpCropScope").value)||"all";
+    if(cs2==="range"&&!(($("fpCropRange")&&$("fpCropRange").value)||"").trim())
+      return {label:"Crop PDF",disabled:true,hint:"Type the pages to crop, like 2,4-6 — or choose All pages"};
+    if(cm2==="auto")return {label:"Auto-crop white space",disabled:false,hint:""};
+    var mL=parseFloat(($("fpCropL")&&$("fpCropL").value)||""),mR=parseFloat(($("fpCropR")&&$("fpCropR").value)||""),
+        mT=parseFloat(($("fpCropT")&&$("fpCropT").value)||""),mB=parseFloat(($("fpCropB")&&$("fpCropB").value)||"");
+    if([mL,mR,mT,mB].some(function(v){return isNaN(v)||v<0;}))
+      return {label:"Crop PDF",disabled:true,hint:"Type a margin for each side, in points — or drag on the page"};
+    if(SP2.pageW&&(SP2.pageW-mL-mR<50||SP2.pageH-mT-mB<50))
+      return {label:"Crop PDF",disabled:true,hint:"Those margins leave under 50 points of page — trim less"};
+    return {label:"Crop PDF",disabled:false,hint:""};
+  }
+  if(id==="pdf-resize"){
+    var rsel=$("fpText");
+    if(rsel&&rsel.value==="custom"){
+      var rw2=parseFloat(($("fpResizeW")&&$("fpResizeW").value)||""),rh2=parseFloat(($("fpResizeH")&&$("fpResizeH").value)||"");
+      if(!(rw2>=72&&rw2<=2592)||!(rh2>=72&&rh2<=2592))
+        return {label:"Resize PDF",disabled:true,hint:"Custom width and height must be 72 to 2592 points (1 to 36 inches)"};
+    }
     return null;
   }
+  if(id==="pdf-nup"){
+    var nper2=($("fpNupPer")&&$("fpNupPer").value)||"4";
+    if(nper2==="custom"){
+      var nc=parseInt(($("fpNupCols")&&$("fpNupCols").value)||"",10),nr=parseInt(($("fpNupRows")&&$("fpNupRows").value)||"",10);
+      if(!(nc>=1&&nc<=8)||!(nr>=1&&nr<=8))
+        return {label:"Make sheets",disabled:true,hint:"Custom grid columns and rows must each be 1 to 8"};
+      return {label:"Make sheets ("+(nc*nr)+" per sheet)",disabled:false,hint:""};
+    }
+    return {label:"Make sheets ("+nper2+" per sheet)",disabled:false,hint:""};
+  }
+  if(id==="pdf-flatten"){
+    var fm2=($("fpFlatMode")&&$("fpFlatMode").value)||"forms";
+    var flabel={forms:"Flatten forms",full:"Flatten fully (pictures)",strip:"Strip & flatten",stealth:"Stealth flatten"}[fm2]||"Flatten PDF";
+    return {label:fileCount>1?flabel+" ("+fileCount+" PDFs)":flabel,disabled:false,hint:""};
+  }
+  if(id==="pdf-split-bookmark")return {label:"Split at bookmarks",disabled:false,hint:""};
   return null;
 }
 /* One result pattern: summary card above the download bar, with
@@ -2656,7 +2863,10 @@ var SP2_NEXT={
   "pdf-reorder":[["pdf-merge","Merge it with another PDF"],["pdf-compress","Compress this PDF"]],
   "pdf-watermark":[["pdf-protect","Protect it with a password"],["pdf-compress","Compress this PDF"]],
   "pdf-pagenum":[["pdf-watermark","Add a watermark"],["pdf-compress","Compress this PDF"]],
-  "pdf-crop":[["pdf-compress","Compress this PDF"],["pdf-merge","Merge it with another PDF"]],
+  "pdf-crop":[["pdf-compress","Compress this PDF"],["pdf-resize","Resize the cropped pages"]],
+  "pdf-nup":[["pdf-booklet","Fold-and-staple booklet instead"],["pdf-compress","Compress this PDF"]],
+  "pdf-flatten":[["pdf-protect","Protect the flattened copy"],["pdf-info","Verify with PDF Info"]],
+  "pdf-split-bookmark":[["pdf-split","Split by ranges instead"],["pdf-merge","Merge PDFs"]],
   "pdf-resize":[["pdf-compress","Compress this PDF"],["pdf-merge","Merge it with another PDF"]],
   "pdf-word":[["pdf-to-docx","Need paragraphs + page breaks instead?"],["pdf-text","Extract plain text instead"]],
   "pdf-to-docx":[["pdf-word","Need plain reading-order text instead?"],["pdf-text","Extract plain text instead"]],
@@ -2833,7 +3043,7 @@ function sp2ProcessAnother(){
     var sr=$("spImgResult");if(sr){sr.innerHTML="";sr.hidden=true;}
     var m=$("imgMsg");if(m){m.textContent="";m.className="msg";}
     dzRenderChips("image");dzSetStatus("image","","");dzProgress("image",false);
-    spSyncCtas();if(typeof spImgControls==="function")spImgControls();if(typeof spB3Refresh==="function")spB3Refresh();
+    spSyncCtas();if(typeof spImgControls==="function")spImgControls();
     var zone=$("dz-image");
     if(zone)try{zone.scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}
     return;
@@ -2853,407 +3063,6 @@ function sp2ProcessAnother(){
   if(zone)try{zone.scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}
 }
 
-
-
-/* ===== Image UX B3a: convert + resize depth =====
-   Smart default format with a real trial-encode size estimate, plain-words
-   format guidance, alpha background colour, animated-GIF announcement,
-   batch convert/resize to a ZIP with deduped names and honest counts,
-   resize live resulting-dimension chip, percentage mode and presets.
-   New controls are injected from JS so the prerendered extras markup
-   (and its 98 chunks) do not need regenerating for this batch. */
-var SP_B3_ALPHA=(typeof WeakMap!=="undefined")?new WeakMap():null;
-var SP_B3_GIF=(typeof WeakMap!=="undefined")?new WeakMap():null;
-var SP_B3_EST={};
-function spDedupeName(name,used){
-  if(!used[name]){used[name]=1;return name;}
-  var m=String(name).match(/^(.*)(\.[^.]+)$/);
-  var base=m?m[1]:name,ext=m?m[2]:"";
-  for(var i=2;;i++){var n=base+"-"+i+ext;if(!used[n]){used[n]=1;return n;}}
-}
-function spLoadImgFile(f){
-  return new Promise(function(res,rej){
-    var u=URL.createObjectURL(f),im=new Image();
-    im.onload=function(){res({img:im,url:u});};
-    im.onerror=function(){URL.revokeObjectURL(u);rej(new Error("read"));};
-    im.src=u;
-  });
-}
-/* Does this image actually use transparency? Sampled on a small canvas. */
-function spAlphaOf(f,img){
-  if(SP_B3_ALPHA&&SP_B3_ALPHA.has(f))return SP_B3_ALPHA.get(f);
-  var has=false;
-  try{
-    var c=document.createElement("canvas");
-    var sc=Math.min(1,96/Math.max(1,img.width));
-    c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
-    var x=c.getContext("2d",{willReadFrequently:true});
-    x.drawImage(img,0,0,c.width,c.height);
-    var d=x.getImageData(0,0,c.width,c.height).data;
-    for(var i=3;i<d.length;i+=4){if(d[i]<250){has=true;break;}}
-  }catch(e){has=false;}
-  if(SP_B3_ALPHA)SP_B3_ALPHA.set(f,has);
-  return has;
-}
-/* Count GIF image frames by walking the block structure (bounded read). */
-function spGifFrames(f){
-  if(SP_B3_GIF&&SP_B3_GIF.has(f))return Promise.resolve(SP_B3_GIF.get(f));
-  return f.slice(0,Math.min(f.size,8388608)).arrayBuffer().then(function(buf){
-    var b=new Uint8Array(buf),frames=0;
-    try{
-      if(b.length<13||b[0]!==0x47||b[1]!==0x49||b[2]!==0x46)throw new Error("not gif");
-      var packed=b[10],i=13;
-      if(packed&0x80)i+=3*(1<<((packed&0x07)+1));
-      function skipSub(){while(i<b.length){var n=b[i++];if(!n)break;i+=n;}}
-      while(i<b.length){
-        var marker=b[i++];
-        if(marker===0x3b)break;
-        if(marker===0x21){i++;skipSub();}
-        else if(marker===0x2c){
-          frames++;
-          if(frames>1)break;
-          var lp=b[i+8];i+=9;
-          if(lp&0x80)i+=3*(1<<((lp&0x07)+1));
-          i++;skipSub();
-        }else break;
-      }
-    }catch(e){frames=1;}
-    if(SP_B3_GIF)SP_B3_GIF.set(f,frames);
-    return frames;
-  }).catch(function(){return 1;});
-}
-function spMimeExt(mime){return mime==="image/jpeg"?"jpg":mime==="image/webp"?"webp":mime==="image/avif"?"avif":"png";}
-function spMimeLabel(mime){return mime==="image/jpeg"?"JPG":mime==="image/webp"?"WebP":mime==="image/avif"?"AVIF":"PNG";}
-function spSrcMime(f){
-  if(f.type&&f.type.indexOf("image/")===0)return f.type;
-  var ext=spFileExt(f);
-  return ext==="jpg"||ext==="jpeg"?"image/jpeg":ext==="png"?"image/png":ext==="webp"?"image/webp":ext==="gif"?"image/gif":ext==="svg"?"image/svg+xml":ext==="bmp"?"image/bmp":ext==="avif"?"image/avif":"";
-}
-/* Smart default: never blindly swap a photo JPG to a 5-8x bigger PNG.
-   Transparency goes to WebP (keeps it, usually smallest); photos to
-   WebP/JPG; vector/line art to PNG. Explicit choice always wins. */
-function spConvertTarget(f,img,alpha){
-  var sel=($("imgFmt")&&$("imgFmt").value)||"auto";
-  if(sel!=="auto")return sel;
-  var src=spSrcMime(f);
-  if(src==="image/svg+xml")return "image/png";
-  if(alpha)return "image/webp";
-  if(src==="image/jpeg"||src==="image/gif")return "image/webp";
-  if(src==="image/webp")return "image/jpeg";
-  if(src==="image/png"){
-    var bpp=img&&img.width?f.size/(img.width*img.height):0;
-    return bpp>0.35?"image/jpeg":"image/webp";
-  }
-  if(src==="image/bmp")return "image/png";
-  return "image/png";
-}
-function spEncodeImg(img,mime,q,bg,tw,th){
-  var c=document.createElement("canvas");
-  c.width=tw||img.width;c.height=th||img.height;
-  var x=c.getContext("2d");
-  if(mime==="image/jpeg"){x.fillStyle=bg||"#ffffff";x.fillRect(0,0,c.width,c.height);}
-  x.drawImage(img,0,0,c.width,c.height);
-  return new Promise(function(res){c.toBlob(function(b){res(b);},mime,q);});
-}
-function spB3Files(){var im=$("imgFile");return im?dzFiles(im):[];}
-var SP_B3_TOKEN=0;
-function spB3Init(){
-  if(!activeTool)return;
-  var ex=$("toolExtras");
-  if(activeTool.imgMode==="convert"&&ex&&$("imgFmt")&&!$("imgFmtGuide")){
-    var sel=$("imgFmt");
-    var autoOpt=sel.querySelector('option[value="auto"]');
-    if(autoOpt)autoOpt.textContent="Best match for each image (recommended)";
-    /* AVIF encode only where the browser genuinely produces it. */
-    if(window.__spAvif===undefined){
-      window.__spAvif=null;
-      try{
-        var tc=document.createElement("canvas");tc.width=2;tc.height=2;
-        tc.toBlob(function(b){
-          window.__spAvif=!!(b&&b.type==="image/avif");
-          if(window.__spAvif)spB3Init();
-        },"image/avif",0.8);
-      }catch(e){window.__spAvif=false;}
-    }else if(window.__spAvif&&!sel.querySelector('option[value="image/avif"]')){
-      var ao=document.createElement("option");ao.value="image/avif";
-      ao.textContent="AVIF (smallest, newer — not every app opens it)";
-      sel.appendChild(ao);
-    }
-    var guide=document.createElement("div");
-    guide.id="imgFmtGuide";guide.className="st-note";guide.setAttribute("aria-live","polite");
-    sel.parentNode.insertBefore(guide,sel.nextSibling);
-    var bgRow=document.createElement("div");
-    bgRow.id="imgBgRow";bgRow.className="st-note";bgRow.hidden=true;
-    bgRow.innerHTML='<label class="f" for="imgBg">Background colour for transparent areas</label>'+
-      '<input type="color" id="imgBg" value="#ffffff" style="width:56px;height:34px;padding:2px;vertical-align:middle"> '+
-      '<span>JPG cannot keep transparency, so transparent areas become this colour — white unless you change it.</span>';
-    guide.parentNode.insertBefore(bgRow,guide.nextSibling);
-  }
-  if(activeTool.imgMode==="resize"&&ex&&$("imgRzUnit")&&!$("imgRzLive")){
-    var unit=$("imgRzUnit");
-    if(!unit.querySelector('option[value="pct"]')){
-      var po=document.createElement("option");po.value="pct";
-      po.textContent="% of original";unit.appendChild(po);
-    }
-    var presets=document.createElement("div");
-    presets.className="st-preset-pills";presets.id="imgRzPresets";
-    presets.innerHTML=[["1920","1080","1920×1080 Full HD"],["1280","720","1280×720 HD"],
-      ["1080","1080","1080×1080 Square post"],["1080","1350","1080×1350 Portrait post"],
-      ["800","800","800×800"],["400","400","400×400 Avatar"]].map(function(p){
-        return '<button type="button" data-rzw="'+p[0]+'" data-rzh="'+p[1]+'">'+p[2]+'</button>';
-      }).join("");
-    var live=document.createElement("div");
-    live.id="imgRzLive";live.className="st-note";live.setAttribute("aria-live","polite");
-    live.style.fontWeight="700";
-    ex.appendChild(presets);ex.appendChild(live);
-    Array.prototype.forEach.call(presets.querySelectorAll("button"),function(b){
-      b.addEventListener("click",function(){
-        if($("imgRzUnit"))$("imgRzUnit").value="px";
-        if($("imgRzW"))$("imgRzW").value=b.getAttribute("data-rzw");
-        if($("imgRzH"))$("imgRzH").value=b.getAttribute("data-rzh");
-        Array.prototype.forEach.call(presets.querySelectorAll("button"),function(x){x.classList.toggle("on",x===b);});
-        spB3Refresh();
-      });
-    });
-    var lock=$("imgRzLock");
-    if(lock&&lock.parentNode&&!$("imgRzLockState")){
-      var ls=document.createElement("span");ls.id="imgRzLockState";ls.className="st-note";
-      lock.parentNode.appendChild(ls);
-    }
-  }
-  spB3Refresh();
-}
-function spB3Refresh(){
-  if(!activeTool)return;
-  if(activeTool.imgMode==="convert")spConvertGuide();
-  else if(activeTool.imgMode==="resize")spResizeLive();
-}
-function spConvertGuide(){
-  var guide=$("imgFmtGuide");if(!guide)return;
-  var files=spB3Files(),token=++SP_B3_TOKEN;
-  var bgRow=$("imgBgRow");
-  var sel=($("imgFmt")&&$("imgFmt").value)||"auto";
-  if(bgRow)bgRow.hidden=!(sel==="image/jpeg");
-  if(!files.length){
-    guide.innerHTML="Which format? <b>Photos</b> → JPG or WebP (small files). "+
-      "<b>Transparency, logos, screenshots</b> → PNG or WebP (WebP is usually smallest and keeps transparency). "+
-      "PNG of a photo is often 5–8× bigger than the JPG, so “Best match” never swaps blindly. "+
-      "Animated GIFs become a still picture. HEIC photos may not open in this browser — if yours is refused, export a JPG copy from your phone first. "+
-      "You can add a whole batch; several images come back as one ZIP.";
-    return;
-  }
-  var f=files[0];
-  spLoadImgFile(f).then(function(o){
-    if(token!==SP_B3_TOKEN){URL.revokeObjectURL(o.url);return;}
-    var img=o.img,alpha=spAlphaOf(f,img),target=spConvertTarget(f,img,alpha);
-    if(bgRow)bgRow.hidden=target!=="image/jpeg";
-    var srcLabel=spMimeLabel(spSrcMime(f))||"image";
-    var why=target==="image/webp"?(alpha?"WebP keeps the transparency and is usually the smallest file.":
-        "WebP keeps the same look in a usually smaller file — pick JPG instead if the place you are sending it to does not accept WebP.")
-      :target==="image/jpeg"?"JPG is the most widely accepted format for photos."
-      :target==="image/avif"?"AVIF is usually the smallest of all, but newer apps may not open it."
-      :"PNG keeps every pixel exactly — best for logos, screenshots and transparency, but photos get much bigger.";
-    var head="<b>"+esc(f.name)+"</b> ("+srcLabel+", "+img.width+"×"+img.height+", "+fmtBytes(f.size)+") → <b>"+
-      spMimeLabel(target)+"</b>"+(files.length>1?" · first of "+files.length+" images — all convert to one ZIP":"")+". "+why;
-    var notes=[];
-    if(alpha&&target==="image/jpeg")notes.push("This image has transparency — it will be flattened onto the background colour below.");
-    if(alpha&&target!=="image/jpeg")notes.push("Transparency is kept.");
-    var gifP=(spSrcMime(f)==="image/gif")?spGifFrames(f):Promise.resolve(1);
-    gifP.then(function(frames){
-      if(token!==SP_B3_TOKEN)return;
-      if(frames>1)notes.push("This is an animated GIF ("+frames+"+ frames) — converting keeps the first frame only, as a still picture.");
-      guide.innerHTML=head+(notes.length?" "+notes.join(" "):"")+" <span data-est>Checking the likely size…</span>";
-      /* Real trial encode = an honest size estimate, cached per choice. */
-      var q=(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100;
-      var bg=($("imgBg")&&$("imgBg").value)||"#ffffff";
-      var key=[f.name,f.size,f.lastModified||0,target,q,target==="image/jpeg"?bg:""].join("|");
-      function showEst(size){
-        if(token!==SP_B3_TOKEN)return;
-        var el=guide.querySelector("[data-est]");if(!el)return;
-        el.textContent=size?("Likely size: about "+fmtBytes(size)+spImgPct(f.size,size)+"."):"";
-      }
-      if(SP_B3_EST[key]){showEst(SP_B3_EST[key]);URL.revokeObjectURL(o.url);return;}
-      if(img.width*img.height>16000000){showEst(0);URL.revokeObjectURL(o.url);return;}
-      spEncodeImg(img,target,q,bg).then(function(b){
-        URL.revokeObjectURL(o.url);
-        if(b){SP_B3_EST[key]=b.size;showEst(b.size);}else showEst(0);
-      });
-    });
-  }).catch(function(){
-    if(token===SP_B3_TOKEN)guide.textContent="That image could not be opened here — try a JPG or PNG copy.";
-  });
-}
-function spResizeDims(iw,ih){
-  var unit=($("imgRzUnit")&&$("imgRzUnit").value)||"px";
-  var dpi=Math.max(36,parseFloat(($("imgRzDpi")&&$("imgRzDpi").value)||"96")||96);
-  var per=unit==="in"?dpi:unit==="cm"?dpi/2.54:unit==="mm"?dpi/25.4:1;
-  var reqW=parseFloat(($("imgRzW")&&$("imgRzW").value)||"");
-  var reqH=parseFloat(($("imgRzH")&&$("imgRzH").value)||"");
-  var lock=!$("imgRzLock")||$("imgRzLock").checked;
-  var noUp=!$("imgNoUpscale")||$("imgNoUpscale").checked;
-  var pxW=isFinite(reqW)&&reqW>0?(unit==="pct"?iw*reqW/100:reqW*per):0;
-  var pxH=isFinite(reqH)&&reqH>0?(unit==="pct"?ih*reqH/100:reqH*per):0;
-  if(!pxW&&!pxH)return {error:"Enter a width, a height, or both."};
-  var tw,th,notes=[],capped=false;
-  if(lock){
-    if(pxW&&pxH){var fit=Math.min(pxW/iw,pxH/ih);tw=iw*fit;th=ih*fit;}
-    else if(pxW){tw=pxW;th=ih*(pxW/iw);}
-    else{th=pxH;tw=iw*(pxH/ih);}
-    if(noUp&&(tw>iw||th>ih)){var cap=Math.min(1,iw/tw,ih/th);tw*=cap;th*=cap;capped=true;}
-  }else{
-    tw=pxW||iw;th=pxH||ih;
-    if(noUp&&(tw>iw||th>ih)){tw=Math.min(tw,iw);th=Math.min(th,ih);capped=true;}
-  }
-  tw=Math.max(1,Math.round(tw));th=Math.max(1,Math.round(th));
-  if(capped)notes.push("“Don’t enlarge” is on, so it stays at "+tw+"×"+th+" instead of growing past the original "+iw+"×"+ih+".");
-  else if(tw>iw||th>ih)notes.push("⚠ This enlarges past the original "+iw+"×"+ih+" — it may look soft.");
-  if(lock&&pxW&&pxH&&(Math.abs(tw-pxW)>1||Math.abs(th-pxH)>1)&&!capped)
-    notes.push("Fitted inside "+Math.round(pxW)+"×"+Math.round(pxH)+" to keep the shape — the result is "+tw+"×"+th+", never stretched.");
-  if(!lock&&Math.abs((tw/th)-(iw/ih))/(iw/ih)>0.02)
-    notes.push("⚠ Width and height change the shape — the picture will look stretched.");
-  return {tw:tw,th:th,notes:notes,lock:lock};
-}
-function spResizeLive(){
-  var live=$("imgRzLive");if(!live)return;
-  var lockState=$("imgRzLockState");
-  var lock=!$("imgRzLock")||$("imgRzLock").checked;
-  if(lockState)lockState.textContent=lock?" — locked: height follows width, shape kept":" — unlocked: exact width × height, shape can stretch";
-  var files=spB3Files(),token=++SP_B3_TOKEN;
-  var fmt=($("imgRzFmt")&&$("imgRzFmt").value)||"jpg";
-  if(!files.length){
-    live.textContent="Pick an image (or a batch) and the resulting size will show here as you change the options. Several images come back as one ZIP.";
-    return;
-  }
-  var f=files[0];
-  spThumbFor(f,function(info){
-    if(token!==SP_B3_TOKEN)return;
-    if(!info||!info.w){live.textContent="";return;}
-    var d=spResizeDims(info.w,info.h);
-    if(d.error){live.textContent=d.error;return;}
-    var txt=info.w+"×"+info.h+" → "+d.tw+"×"+d.th+" · "+fmt.toUpperCase()+
-      (files.length>1?" · first of "+files.length+" images — each is resized the same way into one ZIP":"");
-    if(fmt==="jpg")txt+=" · transparent areas become white";
-    live.textContent=txt+(d.notes.length?" "+d.notes.join(" "):"");
-  });
-}
-document.addEventListener("input",function(e){
-  if(!e.target||!activeTool)return;
-  if(["imgRzW","imgRzH","imgRzDpi","imgQuality","imgBg"].indexOf(e.target.id)>=0)spB3Refresh();
-});
-document.addEventListener("change",function(e){
-  if(!e.target||!activeTool)return;
-  if(["imgFmt","imgRzUnit","imgRzFmt","imgRzLock","imgNoUpscale","imgBg"].indexOf(e.target.id)>=0)spB3Refresh();
-});
-function spConvertRun(files,msg){
-  var q=(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100;
-  var bg=($("imgBg")&&$("imgBg").value)||"#ffffff";
-  var used={},results=[],failed=[],notes=[];
-  var chain=Promise.resolve();
-  files.forEach(function(f){
-    chain=chain.then(function(){
-      return spLoadImgFile(f).then(function(o){
-        var img=o.img,alpha=spAlphaOf(f,img),target=spConvertTarget(f,img,alpha);
-        var gifP=(spSrcMime(f)==="image/gif")?spGifFrames(f):Promise.resolve(1);
-        return gifP.then(function(frames){
-          return spEncodeImg(img,target,q,bg).then(function(blob){
-            URL.revokeObjectURL(o.url);
-            if(!blob)throw new Error("encode");
-            var ext=spMimeExt(target);
-            var srcExt=(f.name.match(/\.([a-z0-9]+)$/i)||[])[1];
-            var name=spConvName(f,ext,(srcExt&&srcExt.toLowerCase().replace("jpeg","jpg")===ext)?"converted":"");
-            if(files.length>1)name=spDedupeName(name,used);
-            results.push({file:f,blob:blob,name:name,w:img.width,h:img.height,target:target,alpha:alpha,frames:frames});
-          });
-        });
-      }).catch(function(){failed.push(f.name);});
-    });
-  });
-  chain.then(function(){
-    if(!results.length){
-      msg.textContent="None of those images could be converted here — "+failed.join(", ")+" could not be read. Try JPG or PNG copies.";
-      msg.className="msg err";return;
-    }
-    var gifN=results.filter(function(r){return r.frames>1;}).length;
-    if(gifN)notes.push(gifN+(gifN===1?" animated GIF became":" animated GIFs became")+" a still picture (first frame only) — animation is not kept.");
-    var flatN=results.filter(function(r){return r.alpha&&r.target==="image/jpeg";}).length;
-    if(flatN)notes.push("Transparency was flattened onto "+bg+" in "+flatN+(flatN===1?" image":" images")+" (JPG cannot keep it).");
-    if(results.length===1&&files.length===1){
-      var r=results[0];
-      var lines=[spImgSummary(r.file,r.w,r.h,r.blob,r.w,r.h)];
-      lines.push("Converted "+(spMimeLabel(spSrcMime(r.file))||"image")+" → "+spMimeLabel(r.target)+".");
-      if(r.blob.size>r.file.size*1.5)lines.push("⚠ The new file is much bigger than the original"+(r.target==="image/png"?" — that is normal for PNG of a photo":"")+". WebP or JPG would usually be smaller; change “Convert to” and run again if size matters.");
-      notes.forEach(function(n){lines.push(n);});
-      var outUrl=URL.createObjectURL(r.blob);
-      spImgResult({file:r.file,blob:r.blob,name:r.name,previewUrl:outUrl,previewAlt:"Converted image",
-        title:"Converted to "+spMimeLabel(r.target)+" — "+r.name+" is ready",lines:lines});
-      msg.textContent="Done — use the Download bar below.";msg.className="msg ok";
-      return;
-    }
-    if(typeof JSZip==="undefined"){msg.textContent="The ZIP engine didn't load — reload the page.";msg.className="msg err";return;}
-    var zip=new JSZip(),totIn=0,totOut=0;
-    results.forEach(function(r){zip.file(r.name,r.blob);totIn+=r.file.size;totOut+=r.blob.size;});
-    zip.generateAsync({type:"blob"}).then(function(zb){
-      var lines=[results.length+" of "+files.length+" images converted → converted-images.zip · "+
-        fmtBytes(totIn)+" → "+fmtBytes(totOut)+spImgPct(totIn,totOut)+" (before ZIP packing)."];
-      lines.push("Inside: "+results.slice(0,10).map(function(r){return esc(r.name)+" ("+fmtBytes(r.blob.size)+")";}).join(", ")+
-        (results.length>10?" and "+(results.length-10)+" more":"")+".");
-      if(failed.length)lines.push("⚠ "+failed.length+" could not be read and "+(failed.length===1?"is":"are")+" not in the ZIP: "+failed.map(esc).join(", ")+".");
-      notes.forEach(function(n){lines.push(n);});
-      spImgResult({file:results[0].file,blob:zb,name:"converted-images.zip",carryBlob:null,carryName:"converted-images.zip",
-        title:results.length+" of "+files.length+" images converted — ZIP is ready",lines:lines,
-        next:[["image-compress","Compress images",false],["image-resize","Resize images",false]]});
-      msg.textContent="Done — "+results.length+" of "+files.length+" converted"+(failed.length?"; "+failed.length+" couldn't be read (named in the result)":"")+". Use the Download bar below.";
-      msg.className="msg ok";
-    });
-  });
-}
-function spResizeBatch(files,msg){
-  var fmt=($("imgRzFmt")&&$("imgRzFmt").value)||"jpg";
-  var mime=fmt==="png"?"image/png":fmt==="webp"?"image/webp":"image/jpeg";
-  var q=(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100;
-  var used={},results=[],failed=[],capN=0,upN=0;
-  var chain=Promise.resolve();
-  files.forEach(function(f){
-    chain=chain.then(function(){
-      return spLoadImgFile(f).then(function(o){
-        var img=o.img,d=spResizeDims(img.width,img.height);
-        if(d.error){URL.revokeObjectURL(o.url);failed.push(f.name+" ("+d.error+")");return;}
-        return spEncodeImg(img,mime,q,"#ffffff",d.tw,d.th).then(function(blob){
-          URL.revokeObjectURL(o.url);
-          if(!blob)throw new Error("encode");
-          if(d.notes.some(function(n){return n.indexOf("Don’t enlarge")>=0;}))capN++;
-          if(d.notes.some(function(n){return n.indexOf("enlarges past")>=0;}))upN++;
-          results.push({file:f,blob:blob,name:spDedupeName(spConvName(f,fmt,"resized"),used),
-            iw:img.width,ih:img.height,tw:d.tw,th:d.th});
-        });
-      }).catch(function(){failed.push(f.name);});
-    });
-  });
-  chain.then(function(){
-    if(!results.length){
-      msg.textContent="None of those images could be resized here — "+failed.join(", ")+".";
-      msg.className="msg err";return;
-    }
-    if(typeof JSZip==="undefined"){msg.textContent="The ZIP engine didn't load — reload the page.";msg.className="msg err";return;}
-    var zip=new JSZip(),totIn=0,totOut=0;
-    results.forEach(function(r){zip.file(r.name,r.blob);totIn+=r.file.size;totOut+=r.blob.size;});
-    zip.generateAsync({type:"blob"}).then(function(zb){
-      var lines=[results.length+" of "+files.length+" images resized → resized-images.zip · "+
-        fmtBytes(totIn)+" → "+fmtBytes(totOut)+spImgPct(totIn,totOut)+" (before ZIP packing)."];
-      lines.push("Inside: "+results.slice(0,10).map(function(r){
-        return esc(r.name)+" ("+r.iw+"×"+r.ih+" → "+r.tw+"×"+r.th+", "+fmtBytes(r.blob.size)+")";
-      }).join(", ")+(results.length>10?" and "+(results.length-10)+" more":"")+".");
-      if(capN)lines.push(capN+(capN===1?" image stayed":" images stayed")+" at original size because “Don’t enlarge” is on.");
-      if(upN)lines.push("⚠ "+upN+(upN===1?" image was":" images were")+" enlarged past the original — they may look soft.");
-      if(failed.length)lines.push("⚠ "+failed.length+" could not be resized and "+(failed.length===1?"is":"are")+" not in the ZIP: "+failed.map(esc).join(", ")+".");
-      spImgResult({file:results[0].file,blob:zb,name:"resized-images.zip",carryBlob:null,carryName:"resized-images.zip",
-        title:results.length+" of "+files.length+" images resized — ZIP is ready",lines:lines,
-        next:[["image-compress","Compress images",false],["image-convert","Convert images",false]]});
-      msg.textContent="Done — "+results.length+" of "+files.length+" resized"+(failed.length?"; "+failed.length+" couldn't be read (named in the result)":"")+". Use the Download bar below.";
-      msg.className="msg ok";
-    });
-  });
-}
 
 /* ===== Image UX B2: one result pattern for image tools =====
    Every image engine ends here: preview in the result area, the file
@@ -3776,11 +3585,21 @@ function sp4CtaState(fileCount){
   }
   if(id==="pdf-metadata"){
     var mode=sp4Val("fpMetaMode");
-    if(mode==="clear")return {label:"Clear metadata",disabled:false,hint:""};
-    var title=sp4Val("fpText").trim();
-    if(!title)return {label:"Update title",disabled:true,hint:"Type the new title first"};
-    if(SP4_META&&title===String(SP4_META.title||"").trim())return {label:"Update title",disabled:true,hint:"That is already the title — type a different one, or choose Clear"};
-    return {label:"Update title",disabled:false,hint:""};
+    if(mode==="clear")return {label:"Clear all metadata",disabled:false,hint:""};
+    if(SP4_META){
+      var pairs=[["fpText",SP4_META.title],["fpMetaAuthor",SP4_META.author],["fpMetaSubject",SP4_META.subject],
+                 ["fpMetaKeywords",SP4_META.keywords],["fpMetaCreator",SP4_META.creator],["fpMetaProducer",SP4_META.producer]];
+      var changed=pairs.some(function(pr){return sp4Val(pr[0]).trim()!==String(pr[1]||"").trim();});
+      function dtMin(d){
+        if(!d)return "";
+        function pad(n){return String(n).padStart(2,"0");}
+        return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+      }
+      if(sp4Val("fpMetaCreated")!==dtMin(SP4_META.created))changed=true;
+      if(sp4Val("fpMetaModified")!==dtMin(SP4_META.modified))changed=true;
+      if(!changed)return {label:"Save metadata",disabled:true,hint:"Nothing changed yet — edit a field, or choose Clear ALL"};
+    }
+    return {label:"Save metadata",disabled:false,hint:""};
   }
   return null;
 }
@@ -3835,9 +3654,16 @@ function sp4OnFiles(file){
     sp4Info(file).then(function(info){
       if(!activeTool||activeTool.id!=="pdf-metadata")return;
       SP4_META=info;
-      if(box)box.innerHTML="<strong>Current metadata</strong> — Title: "+esc(info.title||"(none)")+" · Author: "+esc(info.author||"(none)")+" · Subject: "+esc(info.subject||"(none)")+" · Keywords: "+esc(info.keywords||"(none)")+" · Creator: "+esc(info.creator||"(none)")+" · Producer: "+esc(info.producer||"(none)");
-      var inp=$("fpText");
-      if(inp)inp.value=info.title||"";
+      if(box)box.innerHTML="<strong>Current metadata</strong> — Title: "+esc(info.title||"(none)")+" · Author: "+esc(info.author||"(none)")+" · Subject: "+esc(info.subject||"(none)")+" · Keywords: "+esc(info.keywords||"(none)")+" · Creator: "+esc(info.creator||"(none)")+" · Producer: "+esc(info.producer||"(none)")+" · Created: "+esc(info.created?info.created.toLocaleString():"(none)")+" · Modified: "+esc(info.modified?info.modified.toLocaleString():"(none)");
+      function setF(id,v){var el=$(id);if(el)el.value=v||"";}
+      setF("fpText",info.title);setF("fpMetaAuthor",info.author);setF("fpMetaSubject",info.subject);
+      setF("fpMetaKeywords",info.keywords);setF("fpMetaCreator",info.creator);setF("fpMetaProducer",info.producer);
+      function dtLocal(d){
+        if(!d)return "";
+        function pad(n){return String(n).padStart(2,"0");}
+        return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+      }
+      setF("fpMetaCreated",dtLocal(info.created));setF("fpMetaModified",dtLocal(info.modified));
       spSyncCtas();
     }).catch(function(){
       if(box)box.textContent="Couldn't read this file's current metadata — it may be password-protected or damaged. Unlock or repair it first.";
@@ -3862,8 +3688,10 @@ async function sp4Info(fileOrBytes){
   function g(fn){try{return fn.call(doc)||"";}catch(e){return "";}}
   var head="";for(var i=0;i<Math.min(1024,bytes.length);i++)head+=String.fromCharCode(bytes[i]);
   var vm=head.match(/%PDF-([\d.]+)/);
+  function gd(fn){try{var d=fn.call(doc);return d instanceof Date&&!isNaN(d)?d:null;}catch(e){return null;}}
   return {pages:doc.getPageCount(),title:g(doc.getTitle),author:g(doc.getAuthor),subject:g(doc.getSubject),
     keywords:g(doc.getKeywords),creator:g(doc.getCreator),producer:g(doc.getProducer),
+    created:gd(doc.getCreationDate),modified:gd(doc.getModificationDate),
     encrypted:typeof pdfBytesHasEncrypt==="function"&&pdfBytesHasEncrypt(bytes),
     version:vm?vm[1]:"",size:bytes.length,
     pageSizes:doc.getPages().map(function(p){var s=p.getSize();return {w:s.width,h:s.height,rot:p.getRotation().angle};})};
