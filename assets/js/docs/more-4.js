@@ -49,23 +49,32 @@ TOOL_DOCS["pdf-rotate"]={
  cheat:[{t:"Rotation angles",c:["Angle","Result"],r:[["90","Quarter turn clockwise"],["180","Upside down"],["270","Quarter turn counterclockwise"]]}],
  faq:[["Can I rotate only some pages?","Yes. Tap Turn under just those pages; the angle badge shows how far each page will turn."]],
  related:["pdf-rotate-custom","pdf-studio","pdf-reorder","pdf-crop"]};
+TOOL_DOCS["pdf-flip"]={
+ lead:"Mirror PDF pages horizontally, vertically or both, for transfer printing, iron-on designs and fixing mirrored scans. Flip all pages, odd or even pages, or a page range. Text stays selectable but reads backwards on flipped pages, exactly as it will print.",
+ steps:["Choose a PDF.","Pick Horizontal, Vertical or Both, and which pages to flip.","Run and download the flipped copy."],
+ tips:["Horizontal is the iron-on and T-shirt transfer setting.","Both is a half turn plus a mirror, which fixes scans that came out upside down and mirrored.","Flip only the design pages with a range like 2,4-6 and leave text pages readable."],
+ traps:["Flipped text reads backwards on screen too. That is correct for transfer printing, not a fault.","Pages are rebuilt as embedded copies, so links and annotations do not carry over."],
+ cheat:[{t:"Flip choices",c:["Choice","Result"],r:[["Horizontal","Left and right swap"],["Vertical","Top and bottom swap"],["Both","Left-right and top-bottom swap"]]}],
+ faq:[["Is this the same as rotate?","No. Rotating turns the page and text still reads normally. Mirroring reverses it, like a reflection."]],
+ related:["pdf-rotate","pdf-rotate-custom","pdf-crop","pdf-reorder"]};
+
 
 TOOL_DOCS["pdf-watermark"]={
- lead:"Stamp a diagonal grey text watermark across every page of a PDF. The text is semi-transparent so the page stays readable.",
- steps:["Choose a PDF.","Type the watermark text, for example DRAFT or CONFIDENTIAL.","Run and download watermarked.pdf."],
- tips:["Keep the text short so it fits across the page.","For a bordered workflow label such as APPROVED, use Add a Stamp to a PDF."],
- traps:["Characters outside the standard Latin set may be dropped or substituted.","A watermark is a visual mark, and the underlying page content is unchanged."],
- cheat:[{t:"Watermark and marking tools",c:["Need","Tool"],r:[["Diagonal text across pages","pdf-watermark"],["Boxed stamp like PAID","pdf-stamp"],["Date at page foot","pdf-datestamp"],["Logo or image","pdf-add-image"]]}],
- faq:[["Can I change the colour or size?","No. The watermark is grey at a fixed size and angle."]],
- related:["pdf-stamp","pdf-add-image","pdf-header-footer","pdf-datestamp"]};
+ lead:"Stamp a text or image watermark on chosen pages of a PDF. Set the font, size, colour, opacity and rotation, place it in a nine-position grid or tile it across the page, and put it behind or in front of the content.",
+ steps:["Choose a PDF. For an image watermark, pick a PNG or JPG together with it.","Pick Text or Image, then set position or tiling, opacity, rotation and layer.","Optionally limit it to pages like 1,3-5.","Run and download the watermarked copy."],
+ tips:["Tiling with low opacity is the hardest mark to crop out.","Behind-content marks sit under the page, so body text stays crisp. A page with a solid background can hide a behind mark, so check the copy.","For a bordered workflow label such as APPROVED, use Add a Stamp to a PDF."],
+ traps:["Characters outside the standard Latin set may be dropped or substituted.","A watermark is a visual mark. The underlying page content is unchanged and can still be copied.","Behind-content copies are rebuilt page by page, so links, annotations and form fields do not carry over."],
+ cheat:[{t:"Watermark choices",c:["Choice","Effect"],r:[["Text","Your words in Helvetica, Times or Courier"],["Image","A PNG or JPG logo or signature scan"],["Tile","The mark repeats across the whole page"],["Behind","Under the content; rebuilt pages, no links or fields"],["In front","Over the content; original pages untouched underneath"]]}],
+ faq:[["Can I watermark only some pages?","Yes. Type pages like 1,3-5 in the Pages box, or leave it blank for every page."],["How big is an image watermark?","Its width is four times the Size value, so Size 44 gives about 176 pt wide."]],
+ related:["pdf-stamp","pdf-add-image","pdf-header-footer","pdf-pagenum"]};
 
 TOOL_DOCS["pdf-pagenum"]={
- lead:"Stamp Page X of N at the foot of every page of a PDF. There are no options, so it works in one step.",
- steps:["Choose a PDF.","Run the tool.","Download numbered.pdf."],
- tips:["Run it after deleting or merging pages so the totals are correct.","For legal-style numbering with a prefix, use Bates Numbering."],
- traps:["The label is always centred near the bottom edge and cannot be moved or restyled.","Existing numbers printed in the document are not removed."],
- cheat:[{t:"Numbering options compared",c:["Tool","Label style"],r:[["pdf-pagenum","Page 3 of 12"],["pdf-bates","PREFIX000003, bottom right"],["pdf-header-footer","Your own text, top of every page"]]}],
- faq:[["Can numbering start from another number?","No. Numbering starts at 1 on the first page."]],
+ lead:"Add page numbers in six positions with plain, Page X of Y, roman or your own template. Set the start number, leave the cover unnumbered, mirror left and right for double-sided printing, and pick the font, size and colour.",
+ steps:["Choose a PDF.","Pick the position and number style. For your own template, use {n} and {total}.","Set the start number and styling, and tick Skip the first page for a cover.","Run and download the numbered copy."],
+ tips:["Run it after deleting or merging pages so the totals are correct.","Roman numerals suit front matter. Run the tool twice on split parts for roman front matter plus arabic body.","For legal-style numbering with a prefix, use Bates Numbering."],
+ traps:["Skip the first page still counts it, so with start 1 the second page shows 2.","The Y in X of Y is the last number shown, so starting at 5 on a 3 page file ends at 7.","Existing numbers printed in the document are not removed."],
+ cheat:[{t:"Number styles",c:["Style","Page 3 of 12 shows"],r:[["Page X of Y","Page 3 of 12"],["Just the number","3"],["X of Y","3 of 12"],["Roman","iii or III"],["Your template","Whatever you type around {n}"]]}],
+ faq:[["Can numbering start from another number?","Yes. Set Start numbering at, for example 5 to continue from an earlier part."]],
  related:["pdf-bates","pdf-header-footer","pdf-datestamp","pdf-toc"]};
 
 TOOL_DOCS["pdf-sign"]={
@@ -150,21 +159,21 @@ TOOL_DOCS["pdf-delete"]={
  related:["pdf-split","pdf-reorder","pdf-remove-blank","pdf-odd-even","pdf-editor"]};
 
 TOOL_DOCS["pdf-bates"]={
- lead:"Stamp sequential Bates numbers on every page, the legal and records pattern. Each page gets your prefix plus a six-digit counter at the bottom right.",
- steps:["Choose a PDF.","Enter a prefix such as CASE-.","Run and download bates.pdf."],
- tips:["Put a separator in the prefix, such as ACME-, so the number stays readable.","Merge all documents into one PDF first for continuous numbering."],
- traps:["Numbering always starts at 000001 for the first page of the file.","The label position and size are fixed."],
- cheat:[{t:"Example output",c:["Prefix","Page 1","Page 25"],r:[["ACME-","ACME-000001","ACME-000025"],["(blank)","000001","000025"]]}],
- faq:[["Can I continue numbering from a previous set?","Not with this tool. Merge the files first."]],
+ lead:"Stamp sequential Bates numbers for legal and records work, with prefix and suffix, padding width, start number and six positions. Pick several PDFs and the sequence continues across files in picker order.",
+ steps:["Choose one or more PDFs. With several, the order you pick them is the numbering order.","Set prefix, suffix, start number and number width.","Pick the position, font, size and colour.","Run and download each numbered PDF, or all of them in the ZIP."],
+ tips:["Put a separator in the prefix, such as ACME-, so the number stays readable.","Set the start number to continue a set you numbered earlier.","Width 6 gives 000001. Width 4 gives 0001. Numbers wider than the width are never truncated."],
+ traps:["Files are numbered in picker order, so check the result card, which lists the range each file received.","The original files are unchanged. You download numbered copies."],
+ cheat:[{t:"Example output",c:["Settings","First label","Twenty-fifth label"],r:[["Prefix ACME-, width 6","ACME-000001","ACME-000025"],["Prefix ACME-, suffix -A, width 4","ACME-0001-A","ACME-0025-A"],["Start 500, width 6","000500","000524"]]}],
+ faq:[["Can I continue numbering from a previous set?","Yes. Set Start number to the next number, or pick the whole set together and let the sequence run across files."]],
  related:["pdf-pagenum","pdf-header-footer","pdf-merge","pdf-datestamp"]};
 
 TOOL_DOCS["pdf-header-footer"]={
- lead:"Add the same header text to the top of every page of a PDF, positioned at the top left.",
- steps:["Choose a PDF.","Type the header text.","Run and download header-footer.pdf."],
- tips:["Keep it short so it does not run off the page.","For page numbers use Add Page Numbers or Bates Numbering."],
- traps:["The text is required, and it goes on all pages in the same spot.","Unsupported characters may be substituted."],
- cheat:[{t:"Stamping tools by position",c:["Tool","Where it lands"],r:[["pdf-header-footer","Top left of every page"],["pdf-pagenum","Bottom centre"],["pdf-bates","Bottom right"],["pdf-datestamp","Bottom centre"]]}],
- faq:[["Can I add a footer?","Use the page number, Bates or date stamp tools for the foot of the page."]],
+ lead:"Add headers and footers in left, centre and right zones on every page. Any zone can hold the {page}, {pages}, {date} and {filename} tokens. Leave the cover bare, mirror zones on even pages, and pick the font, size and colour.",
+ steps:["Choose a PDF.","Type into any of the six zones. Tokens like {page} are filled in per page.","Tick Leave the first page bare for a cover, or mirror zones for double-sided printing.","Run and download the stamped copy."],
+ tips:["A common set is filename top left, date top right, and Page {page} of {pages} bottom centre.","Keep each zone short. Long left and right zones can meet in the middle."],
+ traps:["Unsupported characters may be substituted.","The header and footer are drawn over the page. If the document already has tight margins, increase the distance from the edge or shrink the size."],
+ cheat:[{t:"Tokens",c:["Token","Becomes"],r:[["{page}","This page number"],["{pages}","Total pages"],["{date}","Today, for example 11 Dec 2026"],["{filename}","The file name without .pdf"]]}],
+ faq:[["Can the first page stay bare?","Yes. Tick Leave the first page bare and page numbers in tokens still count it."]],
  related:["pdf-pagenum","pdf-bates","pdf-datestamp","pdf-watermark"]};
 
 TOOL_DOCS["pdf-metadata"]={
@@ -744,13 +753,13 @@ TOOL_DOCS["pptx-text"]={
  related:["pptx-pdf","docx-text","xlsx-csv","pdf-pptx"]};
 
 TOOL_DOCS["scan-pdf"]={
- lead:"Scan paper pages with your camera straight into a PDF, or add photos of pages. Everything stays on the device and the PDF is built locally with pdf-lib.",
- steps:["Open the camera and take one photo per page, or add photos.","Check the page list and order.","Press Build PDF and download."],
- tips:["Lay the page flat in even light.","Use Scan Cleaner afterwards to tidy shadows and contrast."],
- traps:["The camera runs only while the tool is open and needs your permission.","Splitting several photos on one scan page is not offered."],
- cheat:[{t:"After scanning",c:["Need","Tool"],r:[["Clean shadows","pdf-scanclean"],["Crop borders","pdf-crop"],["Compress","pdf-compress"],["Split a page in two","pdf-divide"]]}],
- faq:[["Does it use a rear camera?","On phones it does where the browser offers it."]],
- related:["pdf-scanclean","jpg-pdf","pdf-crop","pdf-compress","pdf-divide"]};
+ lead:"Scan paper pages into a PDF with your camera, your phone camera app, or photos you already have. Page edges are detected on this device, corners are draggable, and each page can be straightened and cleaned up before export. Photos never leave the device.",
+ steps:["Open the camera, use the phone camera button, or add photos of the pages.","Check the detected corners on each page and drag any handle that misses the page edge.","Pick a look per page (Clean grey is the default) and fine-tune brightness and contrast if needed.","Reorder pages in the queue, choose A4, Letter or fit-to-scan, then build the PDF or download JPGs."],
+ tips:["Lay the page on a darker surface in even light so the edges are easy to find.","Clean grey suits text; Colour suits stamps, photos and highlighted pages.","Choose Searchable before building if you will run OCR next, so the result card carries the file across."],
+ traps:["The camera runs only while the tool is open and needs your permission; adding photos works without it.","White pages on white desks can fool edge detection. The tool flags low confidence, but always check corners.","Black and white can hurt OCR accuracy on faint print. Clean grey is safer before OCR.","The PDF is image-only until you run OCR on it."],
+ cheat:[{t:"After scanning",c:["Need","Tool"],r:[["Selectable text","ocr-search-pdf"],["Smaller file","pdf-compress"],["Password","pdf-protect"],["Clean shadows more","pdf-scanclean"]]}],
+ faq:[["Does it use a rear camera?","On phones it asks for the rear camera where the browser offers it. The phone-camera button always uses your normal camera app at full quality."],["Are my photos uploaded?","No. Detection, straightening, filters and PDF building all run in this tab, and nothing is stored after you leave."]],
+ related:["ocr-search-pdf","pdf-scanclean","jpg-pdf","pdf-compress","pdf-protect"]};
 
 TOOL_DOCS["pdf-sig-check"]={
  lead:"Check whether a PDF carries a real digital signature and whether anything was appended after it was signed, which catches a contract edited after signing.",

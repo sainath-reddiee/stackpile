@@ -1892,6 +1892,7 @@ function initScreenRec(){
   WIDGET.stops.push(function(){if(rec&&rec.state!=="inactive")try{rec.stop();}catch(e){}if(stream)stream.getTracks().forEach(function(t){t.stop();});});
 }
 function initScanPdf(){
+  if(typeof window.__scanPdfInit==="function"){window.__scanPdfInit();return;}
   var d={pages:[],stream:null};
   WIDGET.data.scan=d;
   var msg=$("wScanMsg"),list=$("wScanPages"),video=$("wScanVideo");

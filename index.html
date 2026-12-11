@@ -2375,7 +2375,7 @@ window.QRCode={toString:function(text,opts,cb){
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js" integrity="sha384-sZlPHqJ8Pk1GMyFXfg9vOgDjyUZZe7wE2c0NoPg2z1vs2fmI4wOC0O1ONVyr73qa" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
-<script>window.__SPV="20261211-1455";</script>
+<script>window.__SPV="20261211-1504";</script>
 <script src="/assets/js/tool-lazy.js?v=ff86263a"></script>
 <script>
 "use strict";
@@ -2590,8 +2590,9 @@ __lt("pdf/pdf-merge",{id:"pdf-merge",cat:"PDF",name:"Merge PDF",desc:"Combine mu
 __lt("pdf/pdf-split",{id:"pdf-split",cat:"PDF",name:"Split PDF",desc:"Four ways to split: extract a page range (e.g. 1-3,5) as one PDF, every page as its own PDF, fixed-size parts, or two halves — with a live list of the files you will get. All on-device."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-compress",{id:"pdf-compress",cat:"PDF",name:"Compress PDF",desc:"Shrink a PDF two ways: a lossless re-save with object streams, or a quality preset (Screen / eBook / Press) that re-renders pages as JPEGs at a chosen resolution — the way real compressors trade quality for size. Before and after sizes are shown; if the result would be bigger, the tool says so."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-rotate",{id:"pdf-rotate",cat:"PDF",name:"Rotate PDF",desc:"Turn pages the right way up — see every page, rotate one page or all of them by 90°, 180° or 270°, all on your device."},["special","pdfMode","fileAccept","fileOpts","sample"]),
-__lt("pdf/pdf-watermark",{id:"pdf-watermark",cat:"PDF",name:"Watermark PDF",desc:"Stamp diagonal watermark text across every page of a PDF."},["special","pdfMode","fileAccept","fileOpts","sample"]),
-__lt("pdf/pdf-pagenum",{id:"pdf-pagenum",cat:"PDF",name:"Add Page Numbers to PDF",desc:"Stamp “Page X of N” at the foot of every page."},["special","pdfMode","fileAccept","sample"]),
+__lt("pdf/pdf-flip",{id:"pdf-flip",cat:"PDF",name:"Flip / Mirror PDF Pages",desc:"Mirror PDF pages horizontally, vertically or both - for transfer printing, iron-on designs and fixing mirrored scans. Choose all pages, odd, even or a page range. Text stays selectable but reads backwards on flipped pages, exactly as printed."},["special","pdfMode","fileAccept","fileOpts","sample"]),
+__lt("pdf/pdf-watermark",{id:"pdf-watermark",cat:"PDF",name:"Watermark PDF",desc:"Stamp a text or image watermark on chosen pages of a PDF: font, size, colour, opacity, rotation, a nine-position grid or tiling, and behind or in front of the page content. For an image watermark, pick the PDF and a PNG or JPG together."},["special","pdfMode","fileAccept","fileMultiple","fileOpts","sample"]),
+__lt("pdf/pdf-pagenum",{id:"pdf-pagenum",cat:"PDF",name:"Add Page Numbers to PDF",desc:"Add page numbers in six positions with plain, X of Y, roman or your own template, a start number, an unnumbered cover page, and your choice of font, size and colour."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-sign",{id:"pdf-sign",cat:"PDF",name:"Sign PDF",desc:"Add a typed signature to a PDF — choose the page, click where it should sit, and pick a size. For quick internal approvals. Certificate-based e-signing and certified PDFs are deliberately NOT offered here: they need a private key and certificate chain that a static page must never hold or ask for — that job belongs to a server or a desktop signer."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-text",{id:"pdf-text",cat:"PDF",name:"PDF to Text",desc:"Extract the readable text layer from a PDF — contracts, invoices, reports — on this device. Download it as a .txt named after your file, or copy it, with word and character counts. Scanned pages with no text layer are flagged with an OCR next step instead of returning empty text."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-jpg",{id:"pdf-jpg",cat:"PDF",name:"PDF to Image (JPG · PNG · WebP)",desc:"Convert PDF pages to images — JPG for smallest files, PNG for lossless crisp text, WebP for the web. Screen quality for sharing or Print for sharper pages; all pages or specific pages; one ZIP or separate files. A rough size estimate shows before you convert, and each image is named after your PDF."},["special","pdfMode","fileAccept","fileOpts","sample"]),
@@ -2627,8 +2628,8 @@ __lt("utilities/age-calc",{id:"age-calc",cat:"Utilities",name:"Age Calculator",d
 __lt("utilities/temp-convert",{id:"temp-convert",cat:"Utilities",name:"Temperature Converter",desc:"Celsius, Fahrenheit and Kelvin — type a value with its unit, e.g. “36.5 C”."},["sample","run"]),
 /* ===== Batch expansion — Jellykit + ihatepdf + other hubs, deduplicated (research 8 Dec 2026) ===== */
 __lt("pdf/pdf-delete",{id:"pdf-delete",cat:"PDF",name:"Delete PDF Pages",desc:"Remove pages from a PDF — tap the pages you want gone (or type numbers like 2,4-5) and re-save the rest, locally."},["special","pdfMode","fileAccept","fileOpts","sample"]),
-__lt("pdf/pdf-bates",{id:"pdf-bates",cat:"PDF",name:"Bates Numbering",desc:"Stamp sequential Bates numbers on every page — the legal / records pattern from ihatepdf and Sejda."},["special","pdfMode","fileAccept","fileOpts","sample"]),
-__lt("pdf/pdf-header-footer",{id:"pdf-header-footer",cat:"PDF",name:"PDF Header & Footer",desc:"Add the same header at the top and footer at the foot of every page of a PDF. Type {page} for the page number and {pages} for the total — for example “Page {page} of {pages}” as the footer."},["special","pdfMode","fileAccept","fileOpts","sample"]),
+__lt("pdf/pdf-bates",{id:"pdf-bates",cat:"PDF",name:"Bates Numbering",desc:"Stamp sequential Bates numbers for legal and records work: prefix and suffix, padding width, start number and six positions. Pick several PDFs and the sequence continues across files in picker order, with each file returned plus a ZIP."},["special","pdfMode","fileAccept","fileMultiple","fileOpts","sample"]),
+__lt("pdf/pdf-header-footer",{id:"pdf-header-footer",cat:"PDF",name:"PDF Header & Footer",desc:"Add headers and footers in left, centre and right zones on every page, with {page}, {pages}, {date} and {filename} tokens, a first-page exclusion, odd/even mirroring, and your choice of font, size and colour."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-metadata",{id:"pdf-metadata",cat:"PDF",name:"PDF Metadata — Edit or Clear",desc:"See a PDF's current metadata first, then set its title or clear ALL of it (title, author, subject, keywords, creator, producer and the XMP stream) before sharing. Pair with PDF Info to verify the result."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("images/image-resize",{id:"image-resize",cat:"Images",name:"Image Resizer",desc:"Resize in pixels, cm, mm or inches at a real DPI. Aspect lock fits the photo inside the box without stretching faces. Turn the lock off only when a form demands an exact width and height. Output is PNG, JPG or WebP."},["special","imgMode","sample","extras"]),
 __lt("images/image-grayscale",{id:"image-grayscale",cat:"Images",name:"Image to Greyscale",desc:"Convert a photo to black & white (greyscale) in the browser — docs, print previews, thumbnails."},["special","imgMode","sample"]),
@@ -3079,13 +3080,13 @@ __lt("text/column-extract",{id:"column-extract",cat:"Text",name:"Column Extracto
    One copy of ICD-10-CM serves the three tools that used to embed their own. */
 var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",__MEDDATA_3="assets/data/med-pcs27.js",__MEDDATA_4="assets/data/med-cm27.js";
 </script>
-<script src="/assets/js/app-part-10.js?v=105b035b"></script>
+<script src="/assets/js/app-part-10.js?v=32e45e7d"></script>
 <script src="/assets/js/app-part-11.js?v=6603473b"></script>
-<script src="/assets/js/app-part-12.js?v=5e45af1a"></script>
-<script src="/assets/js/app-part-13.js?v=fa6d7b83"></script>
+<script src="/assets/js/app-part-12.js?v=dd84c2eb"></script>
+<script src="/assets/js/app-part-13.js?v=a45eb198"></script>
 <script src="/assets/js/app-part-14.js?v=de8312c5"></script>
 <script src="/assets/js/app-part-15.js?v=26236e5e"></script>
-<script src="/assets/js/app-part-16.js?v=18a2d5d1"></script>
+<script src="/assets/js/app-part-16.js?v=6fbd5ec1"></script>
 <script src="/assets/js/app-part-17.js?v=1c815b6a"></script>
 <script src="/assets/js/app-02.js?v=c35799ea"></script>
 <script src="/assets/js/lang-extra.js?v=5fc6dce6"></script>
@@ -3109,7 +3110,7 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="/assets/js/docs/more-1.js?v=73067314"></script>
 <script src="/assets/js/docs/more-2.js?v=0135c70f"></script>
 <script src="/assets/js/docs/more-3.js?v=cae9ec45"></script>
-<script src="/assets/js/docs/more-4.js?v=4ed094db"></script>
+<script src="/assets/js/docs/more-4.js?v=0bb1af2a"></script>
 <script src="/assets/js/docs/more-5.js?v=f9b3de13"></script>
 <script src="/assets/js/docs/more-6.js?v=a056afbf"></script>
 <script src="/assets/js/docs/more-7.js?v=b356614b"></script>
