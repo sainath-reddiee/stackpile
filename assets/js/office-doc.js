@@ -6,16 +6,94 @@
 var OFFICE=root.OFFICE,UI=OFFICE&&OFFICE.ui;if(!UI)return;
 var DRAFT_KEY="stackpile_doc_draft_v1";
 
+/* Allowlist scrubber for imported/pasted HTML. Imported files are untrusted: nothing in the result may
+   run script, submit a form, or load a remote resource (the hub is local-only, so a remote <img> or a
+   style url() in a document someone was handed must not phone home). Embedded data:image pictures —
+   what .docx/.odt import and the Insert-image button produce — are kept; remote/relative image sources
+   are dropped (alt text stays). Links survive only as http/https/mailto/tel, fragments or relative paths.
+   Unknown benign tags are unwrapped so their text survives; active/foreign-content tags are removed
+   with their contents (also closes mXSS via svg/math/template/noscript re-parsing). */
+var SAN_DROP={script:1,style:1,iframe:1,object:1,embed:1,link:1,meta:1,base:1,form:1,input:1,button:1,
+  textarea:1,select:1,option:1,optgroup:1,svg:1,math:1,video:1,audio:1,source:1,track:1,canvas:1,
+  template:1,noscript:1,title:1,head:1,frame:1,frameset:1,applet:1,portal:1,map:1,area:1,dialog:1};
+var SAN_TAGS={a:1,abbr:1,b:1,blockquote:1,br:1,caption:1,cite:1,code:1,col:1,colgroup:1,dd:1,del:1,
+  div:1,dl:1,dt:1,em:1,figcaption:1,figure:1,font:1,h1:1,h2:1,h3:1,h4:1,h5:1,h6:1,hr:1,i:1,img:1,
+  ins:1,kbd:1,li:1,mark:1,ol:1,p:1,pre:1,q:1,s:1,small:1,span:1,strong:1,sub:1,sup:1,table:1,
+  tbody:1,td:1,tfoot:1,th:1,thead:1,tr:1,u:1,ul:1};
+var SAN_CSS={color:1,"background-color":1,background:1,"font-family":1,"font-size":1,"font-weight":1,
+  "font-style":1,"font-variant":1,"text-align":1,"text-decoration":1,"text-decoration-line":1,
+  "text-decoration-color":1,"text-decoration-style":1,"text-indent":1,"line-height":1,
+  "letter-spacing":1,"word-spacing":1,"text-transform":1,"white-space":1,"vertical-align":1,
+  margin:1,"margin-top":1,"margin-right":1,"margin-bottom":1,"margin-left":1,padding:1,
+  "padding-top":1,"padding-right":1,"padding-bottom":1,"padding-left":1,width:1,height:1,
+  "max-width":1,"min-width":1,border:1,"border-top":1,"border-right":1,"border-bottom":1,
+  "border-left":1,"border-width":1,"border-style":1,"border-color":1,"border-collapse":1,
+  "border-spacing":1,"list-style-type":1,"list-style-position":1,float:1,clear:1,direction:1};
+function sanCss(style){
+  var out=[];
+  String(style).split(";").forEach(function(decl){
+    var i=decl.indexOf(":");if(i<0)return;
+    var prop=decl.slice(0,i).trim().toLowerCase(),val=decl.slice(i+1).trim();
+    if(!SAN_CSS[prop]||!val)return;
+    /* No url()/expression()/script schemes, no escapes or comments to smuggle them past the check,
+       and no var()/attr()/image-set() indirection. position/z-index/transform are not allowlisted,
+       so imported content cannot overlay the app UI. */
+    if(/url\s*\(|expression\s*\(|javascript:|vbscript:|behavior|-moz-binding|@import|var\s*\(|attr\s*\(|image-set\s*\(|cross-fade\s*\(|element\s*\(|paint\s*\(|[\\<>]|\/\*/i.test(val))return;
+    out.push(prop+":"+val);
+  });
+  return out.join(";");
+}
+function sanUrl(v,img){
+  var s=String(v).replace(/[\t\r\n]/g,"").trim();
+  if(img)return /^data:image\/(png|jpe?g|gif|webp|bmp|avif|x-icon|svg\+xml)\s*;/i.test(s)?s:null;
+  if(/^(https?:\/\/|mailto:|tel:)/i.test(s))return s;
+  if(/^\/\//.test(s))return "https:"+s;
+  if(/^[a-z][a-z0-9+.-]*:/i.test(s))return null; /* javascript:, data:, file:, blob:, ... */
+  return s; /* fragment or relative path: only navigates if the user clicks it */
+}
+function sanAttrs(n,tag){
+  Array.prototype.slice.call(n.attributes).forEach(function(a){
+    var nm=a.name.toLowerCase(),v=a.value,keep=null;
+    if(nm==="style"){keep=sanCss(v)||null;}
+    else if(nm==="class"){ /* keep only Doc Studio's own doc-* classes; site classes could restyle/spoof UI */
+      keep=v.split(/\s+/).filter(function(c){return /^doc-[a-z0-9-]+$/i.test(c);}).join(" ")||null;}
+    else if(nm==="title"||nm==="lang"||nm==="dir")keep=v;
+    else if(tag==="a"&&nm==="href")keep=sanUrl(v,false);
+    else if(tag==="img"&&nm==="src")keep=sanUrl(v,true);
+    else if(tag==="img"&&(nm==="alt"))keep=v;
+    else if((tag==="img"||tag==="col")&&(nm==="width"||nm==="height")&&/^\d{1,5}%?$/.test(v.trim()))keep=v.trim();
+    else if((tag==="td"||tag==="th")&&(nm==="colspan"||nm==="rowspan")&&/^\d{1,3}$/.test(v.trim()))keep=v.trim();
+    else if(tag==="th"&&nm==="scope"&&/^(row|col|rowgroup|colgroup)$/i.test(v.trim()))keep=v.trim();
+    else if(tag==="col"&&nm==="span"&&/^\d{1,3}$/.test(v.trim()))keep=v.trim();
+    else if(tag==="ol"&&nm==="start"&&/^-?\d{1,6}$/.test(v.trim()))keep=v.trim();
+    else if(tag==="ol"&&nm==="type"&&/^[1aAiI]$/.test(v.trim()))keep=v.trim();
+    else if(tag==="li"&&nm==="value"&&/^-?\d{1,6}$/.test(v.trim()))keep=v.trim();
+    else if(tag==="font"&&nm==="color"&&/^(#[0-9a-f]{3,8}|[a-z]+)$/i.test(v.trim()))keep=v.trim();
+    else if(tag==="font"&&nm==="face"&&/^[\w ,'"-]+$/.test(v.trim()))keep=v.trim();
+    else if(tag==="font"&&nm==="size"&&/^[+-]?[1-7]$/.test(v.trim()))keep=v.trim();
+    else if((tag==="p"||tag==="div"||tag==="td"||tag==="th"||tag==="tr")&&nm==="align"&&/^(left|right|center|justify)$/i.test(v.trim()))keep=v.trim();
+    else if(tag==="blockquote"&&nm==="cite")keep=sanUrl(v,false);
+    /* everything else — on*, id, srcset, formaction, xlink:href, data-*, contenteditable — is dropped */
+    if(keep==null)n.removeAttribute(a.name);else if(keep!==v)n.setAttribute(a.name,keep);
+  });
+}
+function sanWalk(node){
+  Array.prototype.slice.call(node.childNodes).forEach(function(n){
+    if(n.nodeType===8){n.remove();return;} /* comments */
+    if(n.nodeType!==1)return;
+    var tag=n.tagName.toLowerCase();
+    if(SAN_DROP[tag]){n.remove();return;}
+    sanWalk(n);
+    if(!SAN_TAGS[tag]){ /* unwrap: keep the (already scrubbed) children, drop the unknown wrapper */
+      while(n.firstChild)node.insertBefore(n.firstChild,n);
+      n.remove();return;
+    }
+    sanAttrs(n,tag);
+  });
+}
 function sanitize(html){
   var d=new DOMParser().parseFromString("<body>"+html+"</body>","text/html");
-  d.querySelectorAll("script,style,iframe,object,embed,link,meta,base,form,input,button,textarea,select,svg,math").forEach(function(n){n.remove();});
-  d.querySelectorAll("*").forEach(function(n){
-    Array.prototype.slice.call(n.attributes).forEach(function(a){
-      var nm=a.name.toLowerCase(),v=a.value;
-      if(nm.indexOf("on")===0||nm==="srcdoc"||nm==="formaction")n.removeAttribute(a.name);
-      else if((nm==="href"||nm==="src"||nm==="xlink:href")&&/^\s*(javascript|vbscript|data:text\/html)/i.test(v))n.removeAttribute(a.name);
-    });
-  });
+  sanWalk(d.body);
   return d.body.innerHTML;
 }
 OFFICE.sanitizeHtml=sanitize;
