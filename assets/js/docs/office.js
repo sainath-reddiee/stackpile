@@ -1,6 +1,6 @@
 "use strict";
-/* Guide and cheatsheet entries for the Office tools. The four flagship tools are written by hand; the
-   one-pair converters are generated from the pair table in office-convert.js so they stay in sync. */
+/* Guide and cheatsheet entries for the Office tools: the four flagship tools plus the
+   37 one-pair converters (oc-*), all written by hand. */
 var TOOL_DOCS=window.TOOL_DOCS||{};
 
 TOOL_DOCS["sheet-studio"]={
@@ -57,37 +57,371 @@ TOOL_DOCS["office-converter"]={
  related:["sheet-studio","doc-studio","slide-studio","oc-csv-xlsx","oc-docx-md"]
 };
 
-/* generated entries for the one-pair converters */
-(function(){
-  if(!window.OFFICE||!OFFICE.convertPairs)return;
-  var NOTE={
-    xlsx:"Formulas are converted to their calculated values in text formats. Colours and fonts are not carried over.",
-    csv:"CSV has no types or sheets. Numbers and text are inferred from the content.",
-    docx:"Styling is simplified to headings, lists, tables, bold, italic, links and images.",
-    pptx:"Only text, pictures, simple shapes, positions and notes are kept. Animations and charts are dropped.",
-    md:"Markdown keeps structure but not colours, fonts or page layout.",
-    html:"Scripts and event handlers are removed for safety.",
-    json:"JSON keys come from the first row, so make sure the header row is clean.",
-    ods:"OpenDocument files open in LibreOffice and OpenOffice as well as Excel.",
-    xls:"The old .xls format has a limit of 65,536 rows and 256 columns.",
-    odt:"Tables, headings, lists and bold or italic text are kept.",
-    txt:"Plain text has no formatting, so blank lines become paragraphs.",
-    tsv:"TSV is tab separated, which survives commas inside values.",
-    rtf:"RTF import reads the text and paragraphs. Formatting is simplified."
-  };
-  var LBL={xlsx:"Excel",xls:"Excel 97",ods:"ODS",csv:"CSV",tsv:"TSV",json:"JSON",docx:"Word",odt:"ODT",rtf:"RTF",html:"HTML",md:"Markdown",txt:"text",pptx:"PowerPoint"};
-  OFFICE.convertPairs.forEach(function(p){
-    var id="oc-"+p[0]+"-"+p[1],from=LBL[p[0]],to=LBL[p[1]];
-    var same=OFFICE.convertPairs.filter(function(q){return q!==p&&(q[0]===p[0]||q[1]===p[1]);}).slice(0,3).map(function(q){return "oc-"+q[0]+"-"+q[1];});
-    var studio=/^(xlsx|xls|ods|csv|tsv|json)$/.test(p[0])?"sheet-studio":/^(pptx)$/.test(p[0])?"slide-studio":"doc-studio";
-    TOOL_DOCS[id]={
-     lead:p[3]+" Everything runs in your browser.",
-     steps:["Drop your "+from+" file onto the box, or press Choose files.","The "+to+" file is created and downloads automatically. If you add several files, press Convert and download each result or all as a ZIP.","Open the result in your usual app to check it."],
-     tips:["Open the file in "+(studio==="sheet-studio"?"Sheet Studio":studio==="slide-studio"?"Slide Studio":"Doc Studio")+" first if you want to edit before converting.","Convert a small sample first when you have a long batch."],
-     traps:[NOTE[p[1]]||"Check the result before sharing it.",NOTE[p[0]]||"Very large files can be slow in a browser tab."],
-     cheat:[{t:from+" to "+to+" at a glance",c:["Item","What happens"],r:[["Text and values","Kept"],["Structure","Kept where "+to+" supports it"],["Fonts, colours, layout","Simplified or dropped"],["Images","Kept in Word, HTML and PowerPoint output where present"],["Privacy","Processed on your device, no upload"]]}],
-     faq:[["Is my file uploaded?","No. The conversion runs in this tab using open source libraries served with the site."],["Why does the result look plainer?","The converter keeps content and structure. Exact styling is not carried between formats."]],
-     related:[studio].concat(same,["office-converter"]).slice(0,5)
-    };
-  });
-})();
+/* Hand-written entries for the 37 one-pair converters (oc-*). */
+TOOL_DOCS["oc-csv-xlsx"]={
+ lead:"Turn a CSV export into a real Excel workbook, with numbers stored as numbers so you can sort, sum and chart them straight away instead of fighting text cells.",
+ steps:["Drop the .csv file onto the box, or choose it. Several CSVs at once are fine, each becomes its own workbook.","Conversion starts on its own. A single result downloads automatically; for a batch, download each file or take them all as a ZIP.","Open the .xlsx and check a column of amounts: if SUM works on it, the typing landed correctly."],
+ tips:["Quoted fields are handled properly, so commas and line breaks inside a quoted value stay in one cell.","Values with leading zeros, such as product codes like 00123, are kept as text rather than being shortened to 123.","Need to clean the data first? Open the CSV in Sheet Studio, fix it there, then save as XLSX."],
+ traps:["CSV carries no types, so the converter infers them. A column of dates or codes that look numeric can still surprise you, so spot-check before you rely on it.","A cell starting with = becomes a live Excel formula. That is handy for your own files and a real risk in CSVs from strangers, so scan for formulas you did not expect.","There is only ever one sheet: CSV has no concept of worksheets, and no formatting, filters or frozen panes come across."],
+ cheat:[{t:"How CSV values are typed in Excel",c:["CSV value","Becomes","Note"],r:[["42 or 3.14","Number","Ready for SUM and sorting"],["00123","Text","Leading zeros preserved"],["TRUE / FALSE","Boolean","Excel logical value"],["=A1+B1","Formula","Live, and recalculates"],["\"Smith, John\"","One text cell","Quotes protect the comma"],["Empty field","Blank cell","Not zero, not a space"]]}],
+ faq:[["Why convert at all instead of opening the CSV in Excel?","Opening a CSV in Excel often mangles codes with leading zeros and guesses date formats by locale. Converting here keeps those values as text and gives you a proper workbook you can format and share."],["Can I convert several CSVs into one workbook?","Not with this tool: each CSV becomes its own file. Convert them, then copy sheets together in Excel or Sheet Studio, or use the JSON route if the files share a structure."],["Is the file uploaded?","No. The CSV is parsed in this browser tab and the workbook is built on your device."]],
+ related:["oc-xlsx-csv","sheet-studio","office-converter","oc-tsv-xlsx"]
+};
+
+TOOL_DOCS["oc-tsv-xlsx"]={
+ lead:"Convert tab-separated text into an Excel workbook. TSV is what you get when you copy cells out of a spreadsheet or a database tool, and it survives commas inside values.",
+ steps:["Drop the .tsv file onto the box. Files saved as .txt with tab separators need renaming to .tsv first so the tabs are recognised.","The workbook downloads automatically for a single file; batches offer individual downloads or a ZIP.","Check the widest row in Excel to confirm no column split in the wrong place."],
+ tips:["Choose TSV over CSV when your values contain commas, such as addresses or formatted amounts: tabs rarely appear inside data, so nothing needs quoting.","Numbers, booleans and leading-zero codes are typed the same way as in the CSV converter.","Pasting into Sheet Studio does the same job for small snippets, since tab-separated clipboard text lands in the right cells."],
+ traps:["A stray tab inside a text value shifts every later column in that row. If one row looks offset, look for an extra tab in the source.","There is no quoting convention in most TSV exports, so a value containing a real tab or line break cannot be represented safely.","Like CSV, TSV has one table only: no sheets, no formatting, no formulas beyond cells that literally start with =."],
+ cheat:[{t:"TSV or CSV?",c:["Situation","Better choice","Why"],r:[["Values contain commas","TSV","No quoting needed"],["Values contain tabs","CSV","Tabs would split cells"],["Copying from Excel or Sheets","TSV","That is the clipboard format"],["Sending to another system","CSV","More widely expected"],["Human reading in an editor","TSV","Columns line up visually"]]}],
+ faq:[["Where do TSV files come from?","Database exports, log tools, and copy-paste from spreadsheets. If you copied cells and saved them to a text file, the separators are almost always tabs."],["My file has a .txt extension. Will it work?","Rename it to .tsv first. This tool reads the extension to decide the separator, and a .txt file will be refused."],["Are numbers converted or left as text?","Plain numbers become Excel numbers, TRUE and FALSE become booleans, and codes with leading zeros stay text."]],
+ related:["oc-xlsx-tsv","oc-csv-xlsx","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-csv-xls"]={
+ lead:"Convert a CSV file to the old Excel 97-2003 .xls format, for legacy systems, older accounting packages and embedded tools that still refuse .xlsx.",
+ steps:["Drop the .csv file onto the box.","The .xls result downloads on its own, or use the batch buttons if you added several files.","Open it in the target system, not just in modern Excel, to confirm the old format is accepted."],
+ tips:["Only choose .xls when something downstream demands it. For anything else, XLSX is smaller, safer and has far higher limits.","Typing works as in the XLSX converter: numbers become numbers and leading-zero codes stay text.","If the receiving system is a person with an old Excel, warn them the file may open in compatibility mode."],
+ traps:["The .xls format stops at 65,536 rows and 256 columns. A bigger CSV will not fit, so split it or use XLSX instead.","Cells starting with = become formulas, which old Excel will happily calculate. Check untrusted CSVs before converting.","There is no formatting to carry over, and the result has a single sheet named after the CSV data."],
+ cheat:[{t:"XLS limits to plan around",c:["Item","XLS (Excel 97-2003)","XLSX (modern)"],r:[["Rows per sheet","65,536","1,048,576"],["Columns per sheet","256","16,384"],["File structure","Binary","ZIP of XML"],["Opened by","Almost everything, old and new","Excel 2007 and later"],["Best for","Legacy systems that demand it","Everything else"]]}],
+ faq:[["Why would anyone still need .xls?","Some industry software, bank upload templates and old macros were built around the binary format and reject .xlsx outright. This converter exists for those cases."],["Will modern Excel open the result?","Yes, every current Excel, LibreOffice and Google Sheets opens .xls, usually with a compatibility note."],["What happens with more than 65,536 rows?","The format cannot hold them. Split the CSV into parts under the limit, or check whether the receiving system accepts XLSX after all."]],
+ related:["oc-csv-xlsx","oc-xls-xlsx","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-csv-ods"]={
+ lead:"Convert a CSV file into an OpenDocument spreadsheet (.ods) for LibreOffice and OpenOffice, with numbers typed properly instead of left as text.",
+ steps:["Drop the .csv file onto the box.","The .ods file downloads automatically; add several CSVs to get a ZIP of converted files.","Open the result in LibreOffice Calc and check that totals and dates look right."],
+ tips:["ODS is the native format of LibreOffice, so it is the friendliest choice when the recipient works there rather than in Excel.","Quoted commas and line breaks inside values are respected, and leading-zero codes stay text.","If you plan to edit before sending, open the CSV in Sheet Studio and save as ODS from there."],
+ traps:["CSV has no sheets or formatting, so the ODS starts as one plain sheet. Any styling has to be added afterwards.","Type inference can misread values that merely look numeric, such as long ID numbers. Long digit strings are kept as text to protect them.","A cell starting with = becomes a formula in Calc too. Treat CSVs from unknown senders with the same caution as spreadsheets."],
+ cheat:[{t:"What the ODS file contains",c:["Item","Result"],r:[["Sheets","One sheet from the CSV table"],["Numbers","Stored as numbers, ready to sum"],["Leading-zero codes","Kept as text"],["Formulas","Only cells that start with ="],["Formatting","None, CSV has none to give"],["Opens in","LibreOffice, OpenOffice, Excel, Google Sheets"]]}],
+ faq:[["Is ODS better than XLSX for LibreOffice users?","For someone living in LibreOffice, yes: it is the native format and avoids Excel compatibility quirks. Excel opens ODS too, though with occasional formatting differences."],["Can I convert back to CSV later?","Yes, the ODS to CSV converter exports every sheet as its own CSV file."],["Is anything uploaded?","No, the conversion runs entirely in your browser."]],
+ related:["oc-ods-csv","oc-csv-xlsx","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-xlsx-csv"]={
+ lead:"Export every sheet of an Excel workbook as its own CSV file, with formulas replaced by their calculated values. The standard way to feed data into other systems.",
+ steps:["Drop the .xlsx file onto the box. Macro workbooks (.xlsm) are accepted too, though the macros do not come across.","Each sheet becomes a separate CSV named after the workbook and the sheet. Download them individually or all as a ZIP.","Open one CSV in a text editor to confirm the separator and quoting look as the receiving system expects."],
+ tips:["Values are written as displayed, so a cell formatted as 25.6% exports as 25.6% and dates export in their shown format. If the target system wants raw numbers, remove the number formats first.","The files start with a UTF-8 marker so Excel reopens accented characters correctly instead of showing mojibake.","Want only one sheet? Delete or hide nothing: just download that sheet's CSV and ignore the rest."],
+ traps:["Formulas become fixed values. The CSV cannot recalculate, and converting back to Excel will not restore the formulas.","CSV has no formatting, colours, merged cells or multiple sheets. Merged areas export with blanks where the covered cells were.","Hidden sheets are exported too, which can leak working notes you meant to keep private. Check the sheet list before sending."],
+ cheat:[{t:"What happens to each part of the workbook",c:["Workbook feature","In the CSV"],r:[["Each worksheet","Its own CSV file"],["Formula","Its calculated value, as displayed"],["Percent or date format","The formatted text, such as 25.6%"],["Merged cells","Value in the top-left, blanks elsewhere"],["Charts, images, colours","Dropped"],["Hidden sheets","Still exported, check before sharing"]]}],
+ faq:[["Why do I get several files?","CSV holds exactly one table, so a workbook with four sheets becomes four CSVs. The sheet name is added to each filename so you can tell them apart."],["Why does my percentage export as text?","CSV stores what the cell shows. If you need 0.256 instead of 25.6%, change the cell format to General in Excel or Sheet Studio and convert again."],["Can I get semicolons instead of commas?","Not here: the output is standard comma-separated with quoting. Most tools that ask for semicolons accept commas once the file is opened as UTF-8."]],
+ related:["oc-csv-xlsx","oc-xlsx-tsv","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-xlsx-tsv"]={
+ lead:"Export every worksheet as tab-separated text, one file per sheet. TSV pastes cleanly into other spreadsheets and survives values that contain commas.",
+ steps:["Drop the .xlsx file onto the box.","Download the TSV for each sheet, or grab them together as a ZIP.","Paste a few lines into your target app to confirm the columns land where you expect."],
+ tips:["TSV is the better export when the next step is pasting into Excel, Google Sheets or a database grid, because that is the format clipboards use.","Values export as displayed, including percent signs and formatted dates, exactly as with the CSV export.","Addresses, names like \"Smith, John\" and formatted amounts need no quoting when tabs do the separating."],
+ traps:["Formulas are flattened to their calculated values, and all formatting, colours and merged-cell structure are lost.","A value that itself contains a tab character will be quoted, and not every tool that reads TSV understands quoting. Clean such values first if the target is strict.","Hidden sheets are included in the export, so check for private working sheets before sharing the files."],
+ cheat:[{t:"TSV export at a glance",c:["Item","What you get"],r:[["Separator","Tab between cells, newline between rows"],["Sheets","One TSV file per worksheet"],["Formulas","Calculated values, as displayed"],["Commas in values","No problem, no quoting needed"],["Tabs in values","Quoted, may confuse simple parsers"],["Encoding","UTF-8 with a marker for Excel"]]}],
+ faq:[["When is TSV better than CSV?","When values contain commas, or when the destination is a paste into a spreadsheet. When another system specifies an import format, it usually specifies CSV."],["Can I open a TSV in Excel?","Yes. Rename it to .txt and use the import wizard, or convert it back with the TSV to Excel tool here."],["Do empty cells stay empty?","Yes, consecutive tabs mark blank cells, and trailing blanks in a row are kept as empty fields."]],
+ related:["oc-tsv-xlsx","oc-xlsx-csv","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-xlsx-json"]={
+ lead:"Turn each Excel sheet into JSON, using the first row as the keys. One sheet gives you a plain array of objects, ready for an API, a script or a seed file.",
+ steps:["Make sure the first row of each sheet is a clean header row: those cells become the JSON keys.","Drop the .xlsx file onto the box and download the .json result.","Open the JSON and check a couple of records, especially dates and percentages, before wiring it into code."],
+ tips:["Numbers stay numbers and booleans stay booleans, so the output drops into JavaScript or Python without a parsing pass.","A workbook with several sheets produces one JSON object keyed by sheet name, each value an array of row objects.","Blank header cells are named column1, column2 and so on, so nothing is silently dropped."],
+ traps:["Duplicate header names overwrite each other, because JSON objects cannot hold the same key twice. Rename repeated columns first.","Formulas export as their calculated values, and dates export as formatted text, not as ISO timestamps. Check the format your code expects.","Percentages export as the underlying fraction, so 25.6% arrives as 0.256. Multiply by 100 in code if you need the displayed number."],
+ cheat:[{t:"How cells map to JSON",c:["Cell","JSON value"],r:[["Header row","Object keys, not a record"],["Number","Number, unquoted"],["TRUE / FALSE","true / false"],["Date","Formatted text, such as 2026-12-11"],["Formula","Calculated result"],["Blank cell","Empty string, second sheet gets its own array"]]}],
+ faq:[["What shape is the output for one sheet?","An array of objects, one object per data row, keyed by the header row. That is the shape most APIs and fixtures expect."],["Why is my date a string?","JSON has no date type, so dates are written as the text Excel displays. Parse them in code, or store ISO dates as text in the sheet if you need exact control."],["Can I convert the JSON back to Excel?","Yes, the JSON to Excel converter rebuilds a sheet with one column per key."]],
+ related:["oc-json-xlsx","oc-xlsx-csv","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-json-xlsx"]={
+ lead:"Convert JSON into an Excel workbook: an array of objects becomes a sheet with one column per key, so API responses and exports become readable, sortable tables.",
+ steps:["Drop the .json file onto the box. Arrays of objects, arrays of arrays and objects of arrays are all understood.","Download the workbook and check that every key you care about got its own column.","Sort or filter in Excel, or open it in Sheet Studio to tidy up before sharing."],
+ tips:["Keys are gathered across all objects in the order they first appear, so records with extra fields still line up in one table.","An object whose values are arrays becomes one sheet per key, named after the key. That mirrors the Excel to JSON export, so the round trip works.","Numbers and booleans keep their types, so totals and filters work immediately."],
+ traps:["Nested objects and arrays inside a record are written into the cell as JSON text. Flatten the data first if you need those fields as columns.","Null values become blank cells, and a key missing from a record is also blank, so the two cases look identical in Excel.","Very long sheet names from object keys are cut to 31 characters, the Excel limit."],
+ cheat:[{t:"JSON shapes and what they become",c:["JSON shape","Workbook result"],r:[["[{...}, {...}]","One sheet, column per key"],["[[1,2],[3,4]]","One sheet, rows as given, no header"],["{\"Sales\": [...], \"Costs\": [...]}","One sheet per key"],["Nested object in a record","JSON text inside one cell"],["null or missing key","Blank cell"],["[1, 2, 3]","Single column headed value"]]}],
+ faq:[["My JSON is one big object, not an array. Does it work?","If its values are arrays, each becomes a sheet. A single plain object becomes a one-row sheet with its keys as columns."],["Why is a column full of braces and quotes?","That field held a nested object or array, which has no single-cell form, so it is stored as JSON text. Flatten it in your source if you need it split out."],["Is the JSON sent anywhere?","No. It is parsed in your browser, which matters when the data came from a private API."]],
+ related:["oc-xlsx-json","oc-csv-xlsx","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-xlsx-html"]={
+ lead:"Export Excel worksheets as clean HTML tables in a standalone page, ready to publish, embed in a report or paste into a CMS without Excel's bloated markup.",
+ steps:["Drop the .xlsx file onto the box.","Download the .html page and open it in a browser to check the tables.","Copy the table markup into your page, or publish the file as it is. A small built-in stylesheet keeps it readable."],
+ tips:["The first row of each sheet becomes header cells, and multi-sheet workbooks get a heading per sheet, so structure survives the move.","Values are written as displayed: percentages keep their percent sign and dates keep their format.","The markup is plain table, tr, th and td with no inline styles, so your own CSS can take over completely."],
+ traps:["Formulas become their calculated values and cell colours, fonts and borders do not come across. Style the table with CSS instead.","Merged cells are not reproduced as colspan; the value sits in one cell and the covered cells are empty.","A very wide sheet makes a very wide table. Consider exporting only the columns readers need."],
+ cheat:[{t:"What the HTML contains",c:["Sheet feature","HTML result"],r:[["First row","Header cells (th)"],["Other rows","Data cells (td)"],["Several sheets","A heading plus one table each"],["Formula","Calculated value, as displayed"],["Cell colours and fonts","Dropped, use CSS"],["Page shell","Full HTML page with basic styling"]]}],
+ faq:[["Can I paste the result into WordPress or Confluence?","Yes. Copy the table element from the downloaded page and paste it into the HTML or source view of your editor."],["Why is there no styling from my sheet?","The converter keeps data and structure, not presentation. The included stylesheet gives bordered, readable tables, and your site CSS can restyle them."],["Does it work for one sheet only?","A single-sheet workbook produces a single table with no heading, which is the cleanest case for embedding."]],
+ related:["oc-html-xlsx","oc-xlsx-md","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-xlsx-md"]={
+ lead:"Convert each Excel sheet to a Markdown table for READMEs, wikis and documentation, with pipe characters in your data escaped so the table does not break.",
+ steps:["Check that the first row holds your column headings, because Markdown tables require a header row.","Drop the .xlsx file onto the box and download the .md result.","Paste the table into your README or docs and preview it before committing."],
+ tips:["Multi-sheet workbooks produce one table per sheet under a heading with the sheet name.","Values appear as displayed, so 25.6% and formatted dates read naturally in documentation.","Short reference tables, price lists and config summaries are the sweet spot for Markdown tables."],
+ traps:["Markdown tables have no merged cells, no column widths and no styling beyond alignment, and this export does not set alignment. Wide tables become hard to read in raw form.","Line breaks inside cells are flattened to spaces and formulas become values, since Markdown cannot hold either.","If your first row is data rather than headings, it will be promoted to the header row. Add a header row in the sheet first."],
+ cheat:[{t:"Markdown table rules that affect you",c:["Feature","Behaviour"],r:[["Header row","Required, taken from row 1"],["Pipe in a value","Escaped automatically"],["Line break in a cell","Becomes a space"],["Formula","Calculated value, as displayed"],["Several sheets","Heading plus table per sheet"],["Column alignment","Default, edit the separator row to change"]]}],
+ faq:[["How do I right-align a numbers column?","Edit the separator row under the header: change --- to ---: for right alignment or :---: for centre. Most renderers, including GitHub, honour it."],["My table looks broken on GitHub. Why?","Usually a value contained a pipe or the header row had fewer cells than the body. Pipes are escaped here, so check for a sheet whose first row is shorter than the data rows."],["Can I turn the Markdown table back into Excel?","Yes, the Markdown Tables to Excel converter reads pipe tables back into sheets."]],
+ related:["oc-md-xlsx","oc-xlsx-html","sheet-studio","office-converter"]
+};
+TOOL_DOCS["oc-xlsx-docx"]={
+ lead:"Put every worksheet into a Word document as a bordered table, one after another, so figures from a workbook can sit inside a report people actually read.",
+ steps:["Drop the .xlsx file onto the box.","Download the .docx and open it in Word or Doc Studio to check the tables fit the page.","Add your surrounding text, or copy a single table into an existing document."],
+ tips:["Multi-sheet workbooks get a heading with the sheet name above each table, so readers can tell them apart.","Values are written as displayed, with percentages and dates formatted, which is what report readers expect.","The first row is treated as the header and shaded, matching how the table reads in the sheet."],
+ traps:["Formulas become fixed values. If the workbook changes later, the Word document will not follow, so reconvert rather than editing numbers by hand.","Wide sheets overflow the page. Word tables cannot shrink like a spreadsheet view, so trim columns or switch the section to landscape.","Cell colours, fonts and merged areas from the sheet are not reproduced; the table gets standard borders and header shading."],
+ cheat:[{t:"Sheet to Word table mapping",c:["In Excel","In Word"],r:[["Worksheet","One table, with a sheet-name heading if several"],["First row","Shaded header row"],["Formula","Calculated value, as displayed"],["Merged cells","Value in one cell, blanks beside it"],["Charts and images","Not included"],["Hidden sheets","Included, check before sending"]]}],
+ faq:[["Should I paste from Excel instead?","Pasting keeps Excel styling but often brings awkward widths and fonts. This converter gives a clean, consistently styled table that matches the rest of a document."],["Can I edit the numbers afterwards?","Yes, it is a normal Word table. Just remember it no longer links back to the workbook."],["What if I only want one sheet?","Convert, then delete the other tables in Word, or copy the one table you need into your document."]],
+ related:["oc-docx-xlsx","oc-csv-docx","doc-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-csv-docx"]={
+ lead:"Turn a CSV file into a Word document containing a bordered table with a shaded header row, for when data needs to travel inside a document, not as an attachment.",
+ steps:["Drop the .csv file onto the box.","Download the .docx and open it to check column widths and wrapping.","Add a title and explanation around the table, or copy it into your report."],
+ tips:["Quoted commas and line breaks in the CSV are respected, so names and addresses stay in single cells.","This is a quick way to give non-spreadsheet readers a fixed snapshot they cannot accidentally re-sort.","If the table is wide, set the Word section to landscape or reduce the font size for that table."],
+ traps:["The CSV values are frozen as text in Word. There are no formulas and no link back to the source data.","The first row becomes the header. If your CSV has no header row, the first data row will be shaded as if it were one.","Very long CSVs make very long documents. For hundreds of rows, send the CSV itself or convert to Excel instead."],
+ cheat:[{t:"CSV to Word, what to expect",c:["Item","Result"],r:[["Header row","Shaded, from the first CSV row"],["Quoted commas","Kept inside one cell"],["Numbers","Text in the table, as displayed in the CSV"],["Table style","Borders with header shading"],["Sorting or filtering","None, it is a document now"],["Best size","Up to a few pages of rows"]]}],
+ faq:[["Why not just attach the CSV?","Many readers open CSVs in Excel and see mangled codes and dates. A Word table shows exactly what you intend, on any device."],["Can I restyle the table?","Yes. It is a standard Word table, so table styles, shading and column widths all apply."],["Does it handle large files?","Files up to 80 MB are accepted, but a huge CSV makes an unwieldy document. Excel is the better home for big data."]],
+ related:["oc-xlsx-docx","oc-csv-xlsx","doc-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-xls-xlsx"]={
+ lead:"Upgrade an old Excel 97-2003 .xls file to the modern .xlsx format, keeping values, formulas, number formats and every sheet, so current tools stop complaining.",
+ steps:["Drop the .xls file onto the box.","Download the .xlsx result and open it in your spreadsheet app.","Check a few formula cells and totals against the original before archiving the old file."],
+ tips:["Formulas are carried over as formulas, not flattened to values, and number formats such as percentages and dates come with them.","XLSX files are usually smaller and open without compatibility warnings in Excel, Google Sheets and LibreOffice.","Batch-convert a folder of old workbooks at once and take the results as a ZIP."],
+ traps:["Cell colours, fonts, borders, charts, pivot tables and conditional formatting are not carried over by this converter. If the old file's look matters, convert it in Excel or LibreOffice instead.","Macros in the old workbook do not survive: the result is a plain .xlsx with no VBA.","The .xls row limit of 65,536 was a property of the source, so nothing is lost there, but do not expect missing rows to reappear."],
+ cheat:[{t:"What survives the upgrade",c:["Feature","Kept?"],r:[["Values and text","Yes"],["Formulas","Yes, as live formulas"],["Number formats","Yes"],["Multiple sheets","Yes"],["Colours, fonts, borders","No"],["Charts, pivots, macros","No"]]}],
+ faq:[["Is .xls unsafe to keep?","The format itself is fine, but old binary files attract more scrutiny from mail filters and some systems refuse them. XLSX is the safer long-term home."],["Will formulas still calculate?","Yes. They are written as real Excel formulas with their last calculated values, and Excel recalculates on open."],["What about password-protected files?","Remove the password in Excel first. This converter cannot open protected workbooks."]],
+ related:["oc-xlsx-xls","oc-csv-xls","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-xlsx-xls"]={
+ lead:"Save a modern workbook as an Excel 97-2003 .xls file for legacy software that rejects .xlsx, keeping formulas, values, number formats and sheets.",
+ steps:["Drop the .xlsx file onto the box.","Download the .xls result.","Test it in the legacy system it is meant for, since that is the whole point of the downgrade."],
+ tips:["Only downgrade when something downstream insists on it. For everyone else, XLSX is the better format.","Formulas and number formats are written into the .xls, so totals still calculate in old Excel.","Keep the original .xlsx as your master copy and treat the .xls as a delivery copy."],
+ traps:["The old format caps sheets at 65,536 rows and 256 columns. Data beyond that cannot be represented, so check big sheets before converting.","Newer Excel functions have no equivalent in Excel 97-2003 and may show errors or stale values in old versions.","Colours, fonts, borders, charts and pivot tables are not written by this converter, whichever direction you convert."],
+ cheat:[{t:"Downgrade checklist",c:["Check","Limit or risk"],r:[["Rows per sheet","65,536 maximum"],["Columns per sheet","256 maximum"],["Newer functions","May error in old Excel"],["Sheet name length","31 characters, as in XLSX"],["Macros","Not carried into the .xls"],["Master copy","Keep the .xlsx"]]}],
+ faq:[["Why does the recipient's system reject XLSX?","Older import routines were written for the binary .xls format and never updated. Converting here is faster than arguing with the vendor."],["Will the file open in modern Excel?","Yes, with a compatibility-mode note. Values and formulas work normally."],["Is anything lost besides size limits?","Styling such as colours and borders is not written, and features invented after 2003 have no .xls equivalent."]],
+ related:["oc-xls-xlsx","oc-csv-xls","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-xlsx-ods"]={
+ lead:"Convert an Excel workbook to an OpenDocument spreadsheet (.ods) for LibreOffice and OpenOffice users, keeping sheets, values and formulas.",
+ steps:["Drop the .xlsx file onto the box.","Download the .ods result and open it in LibreOffice Calc to verify.","Check formula results and dates, the two things most likely to shift between formats."],
+ tips:["ODS is the native Calc format, so it avoids the small compatibility quirks that XLSX files sometimes show in LibreOffice.","Formulas are converted, not flattened, so the recipient can keep working with the model.","All sheets come across with their names, so workbook structure is preserved."],
+ traps:["Number formats are dropped by the ODS writer used here, so percentages and dates may display as plain numbers until reformatted in Calc. Values themselves are unchanged.","Cell colours, fonts, borders, charts and pivot tables do not come across in either direction with this converter.","Excel-specific functions may calculate differently, or not at all, in Calc. Check any cell that shows an error after opening."],
+ cheat:[{t:"Excel to ODS mapping",c:["Feature","Result in ODS"],r:[["Sheets and names","Kept"],["Values","Kept"],["Formulas","Kept as formulas"],["Number formats","Dropped, reformat in Calc"],["Colours and borders","Dropped"],["Charts and pivots","Dropped"]]}],
+ faq:[["Can Excel open the ODS file?","Yes, modern Excel opens ODS, though it may warn about format differences. For Excel recipients, send XLSX instead."],["Why do my percentages look like decimals?","The values converted correctly but the percent number format did not. Select the cells in Calc and apply the percent format again."],["Is ODS a good archive format?","It is an open standard and a reasonable archive choice, especially alongside the original XLSX."]],
+ related:["oc-ods-xlsx","oc-csv-ods","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-ods-xlsx"]={
+ lead:"Convert a LibreOffice or OpenOffice spreadsheet (.ods) to Excel .xlsx, keeping sheets, values, formulas and number formats for Excel-based recipients.",
+ steps:["Drop the .ods file onto the box.","Download the .xlsx and open it in Excel or Sheet Studio.","Spot-check formulas and formatted cells, especially dates and percentages."],
+ tips:["Formulas come across as live Excel formulas rather than frozen values, so the model stays editable.","Number formats are read from the ODS and written into the XLSX, unlike the reverse direction.","This is the quickest way to answer the classic problem of an Excel user receiving a file they cannot open."],
+ traps:["Colours, fonts, borders, charts and pivot tables are not carried over. For a pixel-faithful conversion, use LibreOffice's own Save As.","Calc functions with no Excel equivalent may arrive as errors or as their last calculated values.","Macros written for LibreOffice do not translate to Excel VBA and are left behind."],
+ cheat:[{t:"ODS to Excel mapping",c:["Feature","Result in XLSX"],r:[["Sheets and names","Kept"],["Values","Kept"],["Formulas","Kept as formulas"],["Number formats","Kept"],["Colours and borders","Dropped"],["Charts, pivots, macros","Dropped"]]}],
+ faq:[["Why convert if Excel opens ODS?","It does, but often with warnings and occasional formatting shifts. A real XLSX behaves predictably for Excel users and for upload portals that only accept .xlsx."],["Will my Calc formulas work in Excel?","Common functions translate directly. Anything Calc-specific should be checked cell by cell after conversion."],["Is the file uploaded to a server?","No. The ODS is read and rewritten inside your browser tab."]],
+ related:["oc-xlsx-ods","oc-ods-csv","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-ods-csv"]={
+ lead:"Export every sheet of an OpenDocument spreadsheet as CSV, one file per sheet, with formulas replaced by their calculated values for import elsewhere.",
+ steps:["Drop the .ods file onto the box.","Download the CSV for each sheet, or all of them as a ZIP.","Check one file in a text editor to confirm separators, quoting and character encoding."],
+ tips:["Filenames include the sheet name, so a multi-sheet Calc file stays organised after export.","The CSVs are UTF-8 with a marker, so Excel reopens accented text correctly if someone double-clicks the file.","If you only need one sheet, download just that CSV and ignore the rest."],
+ traps:["Formulas become fixed values and all formatting disappears, because CSV is plain data. Keep the ODS as the editable master.","Hidden sheets are exported as well. Check for private working sheets before sharing the CSVs.","Merged cells export with the value in one cell and blanks in the covered ones, which can confuse importers."],
+ cheat:[{t:"ODS to CSV at a glance",c:["Item","What happens"],r:[["Each sheet","Its own CSV file"],["Formula","Calculated value"],["Number format","Shown as displayed text"],["Merged cells","Blanks in covered cells"],["Hidden sheets","Still exported"],["Encoding","UTF-8 with marker"]]}],
+ faq:[["Why several files from one spreadsheet?","CSV holds one table, so each sheet becomes its own file. The sheet name is added to the filename."],["Can I choose a different separator?","The output uses commas with standard quoting. Most importers accept that once UTF-8 is selected."],["How do I get back to a spreadsheet?","Use the CSV to ODS or CSV to Excel converter. Formulas and formatting will not come back, since CSV never held them."]],
+ related:["oc-csv-ods","oc-ods-xlsx","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-html-xlsx"]={
+ lead:"Pull every table out of an HTML file into an Excel workbook, one sheet per table, so data trapped in a web page or an exported report becomes sortable again.",
+ steps:["Save the page or report as an .html file, then drop it onto the box.","Download the workbook. Each table is on its own sheet, named Table 1, Table 2 and so on.","Delete any layout or navigation tables you do not need, and rename the sheets that matter."],
+ tips:["Numbers and booleans in table cells are typed properly, so totals and sorting work straight away.","A cell spanning several columns is padded with blanks so later columns stay aligned.","Works well on HTML exports from reporting tools, which often hide the real data table among smaller layout tables."],
+ traps:["If the page has no tables, the conversion fails with a clear message. Data laid out with divs and CSS is not a table and will not be found.","Row spans are not reconstructed: a cell spanning rows appears once, and following rows shift. Check merged-heavy tables carefully.","Links, images and styling inside cells are reduced to their text. Only the words and numbers survive."],
+ cheat:[{t:"HTML table extraction rules",c:["In the HTML","In Excel"],r:[["Each table element","Its own sheet"],["Header and data cells","Rows in order, typed as numbers where possible"],["Colspan","Value plus blank cells to keep alignment"],["Rowspan","Not rebuilt, check alignment"],["Links and images in cells","Text only"],["No tables at all","Conversion stops with an error"]]}],
+ faq:[["Can I paste a web address instead of a file?","No, this tool reads files. Save the page from your browser first, or copy the table and paste it into Sheet Studio."],["Why are there extra sheets?","Pages often use small tables for layout, menus or footers. Each one becomes a sheet, so delete the ones that are not data."],["What about tables built by JavaScript?","Save the page after it has fully loaded, using Save Page As, so the rendered tables are in the file."]],
+ related:["oc-xlsx-html","oc-docx-xlsx","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-docx-xlsx"]={
+ lead:"Extract every table from a Word document into an Excel workbook, one sheet per table, so figures quoted in a report can be checked, sorted and totalled.",
+ steps:["Drop the .docx file onto the box.","Download the workbook and find your table among the sheets, named Table 1, Table 2 and so on.","Check totals against the document before trusting the numbers."],
+ tips:["Numeric cells are typed as numbers, so you can sum a column that Word only displayed.","Header rows come across as the first row of each sheet, ready for filters.","Only the tables are extracted. Paragraphs, headings and images in the document are ignored, which keeps the workbook clean."],
+ traps:["A document with no tables produces an error rather than an empty workbook. Check the source really uses Word tables, not tabbed text.","Merged cells and row spans can shift values into unexpected columns. Inspect tables that use merged headings.","Numbers written with commas, currency symbols or percent signs may arrive as text. Clean them before calculating."],
+ cheat:[{t:"Word table extraction",c:["In Word","In Excel"],r:[["Each table","Its own sheet"],["Header row","First row of the sheet"],["Plain numbers","Numbers, ready to sum"],["Currency or percent text","May stay text, check first"],["Merged heading cells","Padded with blanks"],["Document text outside tables","Ignored"]]}],
+ faq:[["What if the document has one table?","You get a workbook with one sheet containing that table, which is the common case for price lists and schedules."],["Can I convert the workbook back into the document?","The Excel to Word converter builds a new document of tables, but it will not recreate the original text around them."],["Are old .doc files accepted?","No. Save the file as .docx in Word or LibreOffice first."]],
+ related:["oc-xlsx-docx","oc-html-xlsx","sheet-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-md-xlsx"]={
+ lead:"Convert Markdown pipe tables into an Excel workbook, one sheet per table, so data drafted in a README or wiki becomes a real spreadsheet again.",
+ steps:["Drop the .md file onto the box. A .markdown extension works too.","Download the workbook. Each pipe table is on its own sheet.","Check that numbers were typed as numbers and add filters or totals as needed."],
+ tips:["The header row of the Markdown table becomes the first row of the sheet, so filters work immediately.","Escaped pipes inside values are restored to plain pipe characters in cells.","Handy for rescuing reference tables from documentation when the original spreadsheet is long gone."],
+ traps:["Only pipe tables are extracted. The surrounding headings and paragraphs are ignored, and a file with no tables fails with an error.","Alignment markers in the separator row do not become Excel alignment. They are structure, not data.","Values are typed by content, so a code like 00123 stays text while 123 becomes a number."],
+ cheat:[{t:"Markdown table to sheet",c:["Markdown","Excel result"],r:[["Header row","First row of the sheet"],["Separator row (---)","Skipped, it is not data"],["Escaped pipe (backslash-pipe)","A pipe character in the cell"],["Bold or code in a cell","Plain text of the value"],["Several tables","One sheet each"],["No tables","Conversion error"]]}],
+ faq:[["Does the whole document convert, or only tables?","Only tables. For the full document as a spreadsheet there is no sensible mapping, so use Markdown to Word for prose."],["What table syntax is recognised?","Standard pipe tables with a header row and a dashed separator row, as used on GitHub."],["Can I go back to Markdown?","Yes, the Excel to Markdown converter writes pipe tables from sheets."]],
+ related:["oc-xlsx-md","oc-md-docx","sheet-studio","office-converter"]
+};
+TOOL_DOCS["oc-docx-html"]={
+ lead:"Convert a Word document to clean HTML with headings, lists, tables, links and embedded images, without the heavy markup Word itself produces when saving as a web page.",
+ steps:["Drop the .docx file onto the box.","Download the .html page and open it in a browser to check headings and tables.","Publish the file as it is, or copy the body markup into your CMS or site template."],
+ tips:["Images are embedded directly in the page, so there is no folder of separate image files to keep track of.","Word heading styles become real h1 to h6 elements, which keeps the document outline and helps search engines.","A small built-in stylesheet gives readable typography and bordered tables out of the box."],
+ traps:["Comments, tracked changes, text boxes, columns and footnotes do not survive. Accept or reject changes in Word before converting.","Exact page layout is gone: fonts, margins and page breaks are presentation details HTML does not keep from Word.","Embedded images make the HTML file large. For a public page, extract and compress them instead of shipping data URIs."],
+ cheat:[{t:"Word to HTML mapping",c:["In Word","In HTML"],r:[["Heading styles","h1 to h6 elements"],["Bulleted and numbered lists","ul and ol lists"],["Tables","table with header cells where marked"],["Images","Embedded in the page"],["Hyperlinks","Clickable links"],["Comments and track changes","Dropped"]]}],
+ faq:[["How is this different from Word's Save as Web Page?","Word's own export is full of Office-specific markup and classes. This output is plain semantic HTML you can style yourself."],["Will the page look like the document?","Structure and emphasis carry over, exact layout does not. Expect a clean readable page, not a facsimile."],["Can I convert the HTML back to Word?","Yes, with the HTML to Word converter, though the round trip simplifies styling further."]],
+ related:["oc-html-docx","oc-docx-md","doc-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-html-docx"]={
+ lead:"Turn an HTML file into a real Word document with heading styles, lists, tables, links and images, for editing, signing off or sending to people who live in Word.",
+ steps:["Drop the .html file onto the box. A .htm extension works too.","Download the .docx and open it in Word or Doc Studio.","Check tables and images, then apply your document template or styles."],
+ tips:["Headings become genuine Word heading styles, so the navigation pane and automatic contents pages work.","Lists become real Word lists with proper numbering, not lines starting with bullet characters.","Scripts and event handlers are stripped during conversion, so a saved web page cannot smuggle active content into the document."],
+ traps:["CSS layout does not translate: floats, flexbox, sidebars and multi-column designs collapse into a single column of content.","Styling from classes and stylesheets is mostly ignored. Bold, italic, colour and size set directly on elements fare better than class-based design.","Images referenced by web address may not embed. Pages with images saved alongside, or embedded in the HTML, convert most reliably."],
+ cheat:[{t:"HTML to Word mapping",c:["HTML element","Word result"],r:[["h1 to h6","Heading styles"],["ul and ol","Real bulleted and numbered lists"],["table","Bordered table with header shading"],["a href","Clickable hyperlink"],["img (embedded)","Picture scaled to page width"],["script and handlers","Removed"]]}],
+ faq:[["Can I convert a live web page by address?","Not directly. Save the page as an HTML file first, then drop it here. That also keeps the conversion private."],["Why does the document look plainer than the page?","Word documents are flowing text, not laid-out web pages. Content and structure convert; visual design does not."],["What about forms and buttons?","Interactive elements have no Word equivalent and are left out or reduced to their text."]],
+ related:["oc-docx-html","oc-md-docx","doc-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-docx-md"]={
+ lead:"Convert a Word document to Markdown, keeping headings, lists, links, emphasis and tables, so content can move into a README, wiki or static site.",
+ steps:["Drop the .docx file onto the box.","Download the .md file and open it in your editor or preview it on your platform.","Fix image references and check tables, the two places that usually need a human pass."],
+ tips:["Heading styles become hash headings at the right level, and nested lists keep their nesting with indentation.","Tables become pipe tables with the first row as the header, ready for GitHub or most wikis.","Bold, italic, strikethrough, inline code and links all map to their Markdown equivalents."],
+ traps:["Images cannot travel inside Markdown text, so embedded pictures become placeholder references you must replace with real file paths.","Underline, highlight, text colour, font choices and alignment have no Markdown form and are dropped.","Comments, tracked changes, footnotes and text boxes are left behind. Clean the document in Word first."],
+ cheat:[{t:"Word to Markdown mapping",c:["In Word","In Markdown"],r:[["Heading 1 to 6","Hash headings"],["Bold and italic","Asterisk emphasis"],["Lists","Dash or numbered items, nested"],["Tables","Pipe table, first row as header"],["Hyperlinks","Bracket and parenthesis links"],["Images","Placeholder reference to replace"]]}],
+ faq:[["Why are my images broken?","Markdown references image files rather than containing them. Save the images next to the .md file and update the placeholder paths."],["What happens to a table with merged cells?","Markdown tables are simple grids, so merged areas are padded with empty cells. Complex tables may need manual tidying."],["Can I convert back to Word?","Yes, the Markdown to Word converter rebuilds a formatted document from the same structure."]],
+ related:["oc-md-docx","oc-docx-html","doc-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-md-docx"]={
+ lead:"Turn Markdown into a formatted Word document with heading styles, lists, tables, code blocks and links, for sharing drafts with people who expect a .docx.",
+ steps:["Drop the .md file onto the box. The .markdown extension is accepted too.","Download the .docx and open it in Word or Doc Studio.","Apply your template, check tables and code blocks, then send."],
+ tips:["Headings become real Word heading styles, so navigation and contents generation work immediately.","Pipe tables become bordered Word tables with a shaded header row.","Fenced code blocks become shaded monospace paragraphs, and task list items keep their checkbox characters."],
+ traps:["Raw HTML inside the Markdown is not rendered as layout. Keep to standard Markdown for predictable results.","Images referenced by file path or web address may not embed. Embedded images convert most reliably.","Footnotes, definition lists and other extensions beyond common Markdown may come through as plain text."],
+ cheat:[{t:"Markdown to Word mapping",c:["Markdown","Word result"],r:[["Hash headings","Heading styles"],["Dash and numbered lists","Real Word lists, nested"],["Pipe table","Bordered table, header shaded"],["Fenced code block","Shaded monospace paragraphs"],["Blockquote","Indented quoted text"],["Links","Clickable hyperlinks"]]}],
+ faq:[["Is this a good way to send a README to a manager?","Yes. They get a normal Word document with proper headings instead of raw Markdown syntax."],["What Markdown flavour is supported?","The common core: headings, emphasis, lists, tables, code fences, blockquotes, links and images, as used on GitHub."],["Can I edit before converting?","Open the Markdown in Doc Studio, edit on the page, and save as DOCX from there."]],
+ related:["oc-docx-md","oc-html-docx","doc-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-txt-docx"]={
+ lead:"Convert plain text into a Word document, with blank lines becoming paragraphs, so notes, transcripts and logs can be formatted and shared as a proper document.",
+ steps:["Drop the .txt file onto the box.","Download the .docx and open it in Word or Doc Studio.","Add headings and styling, since the text file brings none of its own."],
+ tips:["Single line breaks stay as line breaks inside a paragraph, which suits addresses, verse and transcripts.","It is a fast way to get text out of a terminal or log file into something you can annotate and circulate.","After converting, use heading styles rather than bold text so the document gains a navigable outline."],
+ traps:["Nothing is interpreted: lines starting with hashes or dashes stay literal characters, not headings or bullets. Use the Markdown converter if the text is actually Markdown.","Tabs and columns aligned with spaces will not line up in a proportional font. Tables belong in a spreadsheet converter instead.","Very long lines become very long paragraphs. That is faithful to the source, but check readability."],
+ cheat:[{t:"How text maps to Word",c:["In the text file","In Word"],r:[["Blank line","New paragraph"],["Single line break","Line break in the paragraph"],["Hash or dash at line start","Literal characters"],["Tabs and space columns","Not aligned, use a table instead"],["Encoding","Read as UTF-8 text"],["Styling","None until you add it"]]}],
+ faq:[["My text is actually Markdown. Which tool?","Use Markdown to Word, which turns hashes into headings and dashes into lists instead of leaving the symbols visible."],["What about text with a different encoding?","The file is read as UTF-8. If accented characters look wrong, re-save the text as UTF-8 in your editor and convert again."],["Is the text uploaded?","No, it is converted in your browser, which suits private notes and transcripts."]],
+ related:["oc-md-docx","oc-docx-md","doc-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-odt-docx"]={
+ lead:"Convert an OpenDocument text file (.odt) from LibreOffice or OpenOffice into Word .docx, keeping headings, paragraphs, lists, tables, links and bold or italic text.",
+ steps:["Drop the .odt file onto the box.","Download the .docx and open it in Word or Doc Studio.","Check lists and tables, then apply your Word template if you have one."],
+ tips:["Heading outline levels become Word heading styles, so the document structure survives the move.","Hyperlinks stay clickable and simple tables become bordered Word tables.","This is the standard answer when a LibreOffice user needs to send a document to a Word-only workplace."],
+ traps:["Images, footnotes, comments, headers and footers are not carried over by this converter. For documents where those matter, use LibreOffice's own Save As in Word format.","Numbered lists may arrive as bulleted lists, so check any list where the numbers carry meaning.","Fonts, colours, underline and exact spacing are simplified. Expect clean structure, not identical layout."],
+ cheat:[{t:"ODT to Word mapping",c:["In the ODT","In Word"],r:[["Headings by outline level","Heading styles"],["Bold and italic","Kept"],["Lists","Word lists, numbering may simplify"],["Tables","Bordered tables"],["Hyperlinks","Clickable"],["Images and footnotes","Not carried over"]]}],
+ faq:[["Can Word open ODT directly?","Modern Word can, with some fidelity warnings. Converting here gives a native .docx that behaves predictably for the recipient."],["Why is my image missing?","This converter reads text structure only. Re-insert images in Word, or convert with LibreOffice if the document is image-heavy."],["Is the conversion private?","Yes, it runs in your browser and the file never leaves your device."]],
+ related:["oc-odt-md","oc-odt-html","doc-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-odt-md"]={
+ lead:"Convert an OpenDocument text file (.odt) to Markdown, keeping headings, lists, tables, links and emphasis, for publishing LibreOffice drafts on a wiki or static site.",
+ steps:["Drop the .odt file onto the box.","Download the .md file and preview it where it will be published.","Check tables and list numbering, the usual places needing a tidy-up."],
+ tips:["Outline levels become hash headings, so a well-structured LibreOffice document converts almost ready to publish.","Tables become pipe tables with the first row as header, suitable for GitHub and most wikis.","Bold and italic survive as Markdown emphasis."],
+ traps:["Images are not extracted, so picture references in the original have nothing to point at. Add images separately in your publishing system.","Numbered lists may become bulleted, and footnote or comment content is dropped.","Colour, underline, fonts and page layout have no Markdown equivalent and disappear."],
+ cheat:[{t:"ODT to Markdown mapping",c:["In the ODT","In Markdown"],r:[["Headings","Hash headings by level"],["Bold and italic","Asterisk emphasis"],["Lists","Dash items, nesting kept"],["Tables","Pipe tables"],["Hyperlinks","Markdown links"],["Images, footnotes, comments","Dropped"]]}],
+ faq:[["Why convert ODT to Markdown at all?","To move writing from a desktop editor into version-controlled documentation, where Markdown is the working format."],["What if the document has no heading styles?","Everything becomes paragraphs. Apply heading styles in LibreOffice first for a structured result."],["Can I go from Markdown back to a document?","Yes, Markdown to Word rebuilds a .docx, which LibreOffice opens happily."]],
+ related:["oc-odt-docx","oc-md-docx","doc-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-odt-html"]={
+ lead:"Convert an OpenDocument text file (.odt) to a clean HTML page with headings, lists, tables and links, ready to publish or paste into a CMS.",
+ steps:["Drop the .odt file onto the box.","Download the .html page and open it in a browser to check the structure.","Publish as is, or copy the body markup into your site template or CMS editor."],
+ tips:["Heading outline levels become h1 to h6 elements, preserving the document outline for readers and search engines.","The output is plain semantic HTML with a small readable stylesheet, not the heavy markup desktop suites export.","Tables and hyperlinks convert cleanly, which covers most reports and documentation."],
+ traps:["Images are not embedded or extracted, so illustrated documents will have gaps where pictures were.","Numbered lists may become bulleted, and footnotes, comments, headers and footers are dropped.","Fonts, colours and page layout are simplified away. Style the HTML with your own CSS."],
+ cheat:[{t:"ODT to HTML mapping",c:["In the ODT","In HTML"],r:[["Headings","h1 to h6 by outline level"],["Bold and italic","strong and em elements"],["Lists","ul lists, numbering may simplify"],["Tables","table elements"],["Hyperlinks","Clickable links"],["Images and footnotes","Dropped"]]}],
+ faq:[["How does this compare with LibreOffice's HTML export?","LibreOffice exports presentational markup with many classes. This output is minimal and semantic, which is easier to restyle and maintain."],["Can I paste it into WordPress?","Yes, copy the body content into the HTML or code view of the editor."],["What about a document full of images?","Convert the text here, then insert the images in your CMS, or use the Word route if images must travel with the text."]],
+ related:["oc-odt-docx","oc-docx-html","doc-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-rtf-docx"]={
+ lead:"Convert an RTF file to a Word document. RTF is the interchange format older editors and email systems still produce, and this gives you a modern .docx from it.",
+ steps:["Drop the .rtf file onto the box.","Download the .docx and open it in Word or Doc Studio.","Reapply headings and emphasis, since the conversion keeps text and paragraphs rather than styling."],
+ tips:["RTF files turn up from legacy systems, court and medical software, and old email attachments. This gets their text into a format everything opens.","Paragraph structure is preserved, so the document reads correctly even before you restyle it.","For a quick read without converting, Doc Studio also opens RTF directly."],
+ traps:["Formatting is simplified to the point of plainness: bold, italic, fonts, colours and alignment do not reliably survive.","Tables and images inside the RTF are not reconstructed. If they matter, open the file in Word or LibreOffice and save as .docx there.","Special characters depend on the RTF encoding. Check accented text after conversion."],
+ cheat:[{t:"RTF to Word, honestly",c:["In the RTF","In Word"],r:[["Paragraphs and text","Kept"],["Bold, italic, fonts","Simplified or lost"],["Tables","Not reconstructed"],["Images","Not carried over"],["Lists","May arrive as plain lines"],["Best for","Rescuing text from legacy files"]]}],
+ faq:[["Why is the result so plain?","RTF styling is complex and inconsistent between producers. This converter prioritises getting the words and paragraphs out intact."],["Can Word open RTF itself?","Yes. If you have Word and the formatting matters, opening and saving there preserves more. This tool is for when you do not, or want a quick clean copy."],["Is RTF still used?","Yes, in legal, medical and government workflows, and as a clipboard format. Old attachments are the usual reason to convert."]],
+ related:["oc-odt-docx","oc-txt-docx","doc-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-docx-pptx"]={
+ lead:"Turn a Word document into a PowerPoint deck: headings become slide titles and the paragraphs and list items beneath them become bullets. A fast first draft of a talk.",
+ steps:["Structure the document with heading styles first: Heading 1 to 3 each start a new slide.","Drop the .docx file onto the box and download the .pptx.","Open the deck in PowerPoint or Slide Studio and cut the bullets down to speaking length."],
+ tips:["A document written as an outline, with short lines under each heading, converts into a usable deck with almost no editing.","Tables in the document become lines of text with values separated by vertical bars, which works for small summary tables.","The first Heading 1 becomes the title slide, so put the talk title there."],
+ traps:["Long paragraphs become long bullets and can overflow the slide. This converter does not split or summarise, so shorten the source or edit the deck.","Heading 4 and deeper are not used as slide breaks, and their text may be left out. Keep structure within three heading levels.","Bold, colour, footnotes, comments and page layout do not carry over, and only the first image under a heading is placed on its slide."],
+ cheat:[{t:"Document to deck mapping",c:["In Word","On the slide"],r:[["First Heading 1","Title slide"],["Heading 1 to 3","New slide with that title"],["Paragraphs and list items","Bullets"],["Table rows","Text lines, values separated by bars"],["First image under a heading","Picture on that slide"],["Heading 4 and deeper","Not a slide break, may be dropped"]]}],
+ faq:[["How many slides will I get?","One per Heading 1 to 3, plus the title slide. A document with no heading styles becomes a single crowded slide, so add headings first."],["Can I choose a theme?","The deck uses a clean default theme. Open it in Slide Studio to switch themes, or restyle in PowerPoint."],["Are speaker notes created?","No. Notes are added in Slide Studio or PowerPoint after conversion, or use the Markdown route where Note lines become notes."]],
+ related:["oc-pptx-docx","oc-md-pptx","slide-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-md-pptx"]={
+ lead:"Write slides as Markdown and get a PowerPoint deck: a hash for the title slide, double hash for each slide, dashes for bullets, and Note lines for speaker notes.",
+ steps:["Write the outline: # for the title, ## for each slide, dash lines for bullets, and Note: lines for what you will say.","Drop the .md file onto the box and download the .pptx.","Open it in PowerPoint or Slide Studio to pick a theme and adjust anything that overflows."],
+ tips:["A horizontal rule (---) forces a new slide even without a heading, handy for a closing or questions slide.","Plain lines under a heading become bullets too, so a rough outline still converts sensibly.","Keeping the Markdown source means the deck is easy to regenerate after edits, and diffs are readable in version control."],
+ traps:["Bold, code and link markup is stripped to plain text on slides. Emphasis has to come from wording or from editing the deck afterwards.","Images only embed when they are data URIs inside the Markdown. A normal image path becomes its alt text as a bullet, so add pictures in Slide Studio instead.","Deep headings (### and beyond) become bullet lines, not sub-slides, and nested bullets flatten to one level."],
+ cheat:[{t:"Markdown slide syntax",c:["You write","You get"],r:[["# Talk title","Title slide"],["## Section or point","A new slide"],["- bullet or plain line","A bullet point"],["Note: remember this","Speaker notes"],["---","New slide without a heading"],["### Detail","A bullet, not a slide"]]}],
+ faq:[["Why write slides in Markdown?","It is faster than fighting a slide editor for structure, and the text file is easy to share, review and regenerate. Design comes afterwards."],["Can I present from the Markdown directly?","Convert first, then present from Slide Studio or PowerPoint. The deck is a standard .pptx that opens everywhere."],["What size are the slides?","16:9 widescreen, the current default for PowerPoint, Keynote and Google Slides."]],
+ related:["oc-pptx-md","oc-docx-pptx","slide-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-txt-pptx"]={
+ lead:"Turn a plain text outline into a PowerPoint deck. Lines starting with # or ## become slide titles, other lines become bullets, and Note lines become speaker notes.",
+ steps:["Write or export your outline as a .txt file, using # for the title slide and ## for each slide heading.","Drop the file onto the box and download the .pptx.","Open the deck in Slide Studio or PowerPoint to theme it and trim overflowing bullets."],
+ tips:["Text exported from notes apps, mind maps and meeting notes often needs only headings added to convert well.","Dash and numbered list markers are removed automatically, so an existing outline keeps its wording without double bullets.","Note: lines become speaker notes, so your talking points travel with the deck."],
+ traps:["With no headings at all, everything lands on one slide as bullets. Add ## lines wherever a new slide should start.","Indentation does not create nested bullets: the deck is one flat level, so deep outlines need flattening or later editing.","Blank lines are ignored rather than starting new slides. Use a heading or a --- line for slide breaks."],
+ cheat:[{t:"Text outline rules",c:["Line starts with","Result"],r:[["# ","Title slide"],["## ","New slide with that title"],["- or 1. ","Bullet, marker removed"],["Note: ","Speaker notes for the slide"],["---","New slide break"],["Anything else","A bullet on the current slide"]]}],
+ faq:[["How is this different from Markdown to PowerPoint?","The rules are the same, but this tool accepts a .txt file so plain outlines do not need renaming. Markdown emphasis is not expected or needed."],["Can I use it for meeting notes?","Yes. Add a heading per topic and the notes become a deck you can present or circulate, with details in the notes lines."],["What theme does the deck get?","A clean default. Switch themes in Slide Studio or restyle in PowerPoint."]],
+ related:["oc-md-pptx","oc-pptx-md","slide-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-html-pptx"]={
+ lead:"Turn the headings and lists of an HTML file into a PowerPoint deck, so a saved article, wiki page or exported document becomes a presentable outline.",
+ steps:["Save the page as an .html file, then drop it onto the box.","Download the .pptx. Each h1 to h3 heading starts a slide, with paragraphs and list items as bullets.","Open the deck in Slide Studio or PowerPoint and cut it down to presentation length."],
+ tips:["Well-structured pages with clear headings convert best. The first h1 becomes the title slide.","Tables become text lines with values separated by vertical bars, fine for small summary tables.","Embedded images are placed on their slide, one per slide."],
+ traps:["Navigation, sidebars and footers in a saved page can become stray slides. A cleaned export or a reader-mode save converts far better.","Long paragraphs become long bullets and may overflow. This is an outline extractor, not a summariser.","Styling, scripts and interactive elements are stripped, and headings deeper than h3 do not start slides."],
+ cheat:[{t:"Page to deck mapping",c:["In the HTML","On the slide"],r:[["First h1","Title slide"],["h1 to h3","New slide title"],["Paragraphs and list items","Bullets"],["Table rows","Text lines separated by bars"],["Embedded image","Picture on the slide, one per slide"],["Scripts and styling","Removed"]]}],
+ faq:[["Can I convert a page by its web address?","No. Save the page as an HTML file first, which also lets you trim it before converting."],["Why are there slides about menus or cookies?","The saved page included its navigation and banners. Delete those slides in Slide Studio, or save a cleaner copy of the page."],["Does it work on exported wiki pages?","Yes, wiki and documentation exports usually have clean heading structure and convert well."]],
+ related:["oc-pptx-html","oc-docx-pptx","slide-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-pptx-md"]={
+ lead:"Export a PowerPoint deck as a Markdown outline: slide titles as headings, bullets as dash items, and speaker notes as Note lines, separated by horizontal rules.",
+ steps:["Drop the .pptx file onto the box.","Download the .md outline and open it in your editor.","Reuse it as documentation, a handout draft, or the source for a regenerated deck."],
+ tips:["The outline round-trips: feed it back into Markdown to PowerPoint and you get a deck with the same structure and notes.","Speaker notes are included, which makes this a good way to rescue talking points from an old deck.","Text is ordered by position on each slide, top to bottom, so reading order usually matches the visual order."],
+ traps:["Images, charts, animations, transitions and slide design are not represented. This is the words of the deck, not its look.","Tables on slides arrive as plain text rows, and shapes are reduced to their text.","Old .ppt files are not supported. Save as .pptx in PowerPoint or LibreOffice first."],
+ cheat:[{t:"Deck to Markdown mapping",c:["On the slide","In Markdown"],r:[["Slide title","Hash heading"],["Bullets","Dash items"],["Other text boxes","Paragraph lines"],["Speaker notes","Note: line"],["Slide break","Horizontal rule (---)"],["Images and charts","Left out"]]}],
+ faq:[["Why export a deck to Markdown?","For documentation, accessibility, version control, or rebuilding the deck with a new design from a clean outline."],["Are notes really included?","Yes, as Note lines under each slide, the same syntax the Markdown to PowerPoint converter reads back."],["What about hidden slides?","Check the output for slides you meant to keep private, since notes and text are exported in full."]],
+ related:["oc-md-pptx","oc-pptx-docx","slide-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-pptx-docx"]={
+ lead:"Turn a PowerPoint deck into a Word outline document: slide titles as headings, bullets beneath them, pictures included, and speaker notes as italic paragraphs.",
+ steps:["Drop the .pptx file onto the box.","Download the .docx and open it in Word or Doc Studio.","Expand the outline into a handout, report or set of minutes."],
+ tips:["Slide titles become Heading 1 styles, so the Word navigation pane mirrors the deck structure.","Speaker notes appear under each slide, which turns a deck plus its notes into a readable document in one step.","Pictures from slides are embedded in the document at a readable size."],
+ traps:["Slide layout, colours, animations and transitions do not transfer. The document is an outline, not a printout of the slides.","Charts and SmartArt are reduced to whatever text they contain, or left out entirely.","Check for hidden slides and private notes before circulating the document, since everything textual is exported."],
+ cheat:[{t:"Deck to Word mapping",c:["On the slide","In Word"],r:[["Slide title","Heading 1"],["Bullets","Bulleted list"],["Other text","Paragraphs"],["Pictures","Embedded images"],["Speaker notes","Italic Notes paragraph"],["Design and animation","Not transferred"]]}],
+ faq:[["Is this better than PowerPoint's handout printing?","For an editable document, yes. You get real headings and lists you can rewrite, rather than pictures of slides."],["Can I convert the document back to slides?","Yes, Word to PowerPoint turns headings back into slides, though the original design will not return."],["Are old .ppt files accepted?","No, save as .pptx first in PowerPoint or LibreOffice."]],
+ related:["oc-docx-pptx","oc-pptx-md","slide-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-pptx-html"]={
+ lead:"Export a PowerPoint deck as a single HTML page: each slide becomes a heading with its bullets, pictures and speaker notes, readable in any browser without PowerPoint.",
+ steps:["Drop the .pptx file onto the box.","Download the .html page and open it in a browser to check it.","Publish the file, or copy the content into your CMS or documentation."],
+ tips:["Pictures are embedded in the page, so the single file is self-contained and easy to share.","Speaker notes appear as italic paragraphs, useful for readers who missed the talk.","The markup is semantic headings and lists, so screen readers and search engines handle it well."],
+ traps:["Slide design, colours, animations and transitions are gone. Readers get the content in reading order, not the visual experience.","Charts and SmartArt are reduced to text or omitted, so data slides may need a table added by hand.","Embedded pictures make the file large. For a public page, extract and compress images instead."],
+ cheat:[{t:"Deck to HTML mapping",c:["On the slide","In HTML"],r:[["Slide title","h1 heading"],["Bullets","ul list items"],["Other text","Paragraphs"],["Pictures","Embedded images"],["Speaker notes","Italic Notes paragraph"],["Animation and design","Not transferred"]]}],
+ faq:[["Why publish slides as HTML?","It is accessible, searchable and readable on any device, unlike a deck file that needs PowerPoint or a viewer."],["Can readers download the original deck?","Offer the .pptx alongside the page if they need it. This converter produces the readable version only."],["Are hidden slides included?","Assume yes for text and notes, and check the page before publishing anything sensitive."]],
+ related:["oc-html-pptx","oc-pptx-docx","slide-studio","office-converter"]
+};
+
+TOOL_DOCS["oc-pptx-xlsx"]={
+ lead:"List every slide in an Excel sheet with columns for slide number, title, body text and speaker notes, for review, translation, accessibility checks or content audits.",
+ steps:["Drop the .pptx file onto the box.","Download the workbook. The single sheet, named Slides, has one row per slide.","Filter, sort or send the sheet to reviewers and translators, then apply their changes back in the deck."],
+ tips:["Body text keeps its line breaks inside the cell, so each bullet stays on its own line when you widen the row.","This is the practical way to hand a deck to a translator without giving them PowerPoint files to break.","Sorting by text length quickly finds the overloaded slides in a long deck."],
+ traps:["Only text is listed. Images, charts and design are not described, so visual content still needs a manual check.","Text order within a slide follows position, top to bottom. Unusual layouts can interleave text boxes unexpectedly.","Editing the spreadsheet does not update the deck. Changes must be applied back in PowerPoint or Slide Studio."],
+ cheat:[{t:"The Slides sheet",c:["Column","Contains"],r:[["Slide","Slide number, starting at 1"],["Title","The slide title text"],["Text","Body text with line breaks, title excluded"],["Notes","Speaker notes, blank if none"],["Rows","One per slide"],["Images and charts","Not listed"]]}],
+ faq:[["Why put slides in a spreadsheet?","Review workflows run on spreadsheets: translators, legal reviewers and accessibility checkers can comment row by row without touching the deck."],["Can I convert the sheet back into a deck?","Not directly. Use the Markdown outline route for round-tripping a deck's structure and notes."],["Are speaker notes included?","Yes, in their own column, which is often the most valuable part for reviewers."]],
+ related:["oc-pptx-md","oc-pptx-docx","slide-studio","office-converter"]
+};
