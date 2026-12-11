@@ -1237,9 +1237,9 @@ __lt("images/img-caption",{id:"img-caption",cat:"Images",name:"Add Caption Bar t
 __lt("images/img-bgremove",{id:"img-bgremove",cat:"Images",name:"Background Remover (Colour Key)",desc:"Make a plain background transparent by colour key: sample the corner colour automatically, or key out white, green-screen green or blue, with tolerance and edge-softness sliders, a before/after preview over a checkerboard, and the option to replace the background with a colour instead. This is chroma keying for logos, product shots on plain backdrops and signatures — for messy real-world photo backgrounds, the AI Background Removal tool in AI Tools is the right engine."},["special","imgMode","sample","extras"]),
 __lt("images/img-sigextract",{id:"img-sigextract",cat:"Images",name:"Signature Extractor",desc:"Lift a handwritten signature off a photo of paper: everything brighter than the threshold becomes transparent, the ink stays as dark pixels on transparency — a clean signature PNG for documents. Photograph the signature flat, in good light, for the cleanest edge."},["special","imgMode","sample","extras"]),
 __lt("images/img-winframe",{id:"img-winframe",cat:"Images",name:"Window Frame Mockup (macOS · Windows)",desc:"Drop a screenshot into an operating-system window frame — macOS with its traffic-light buttons or Windows with its title bar and window controls — for docs, changelogs and store listings. Drawn locally; the Device Mockup Studio covers phones, tablets and laptops."},["special","imgMode","sample","extras"]),
-__lt("images/img-viewer",{id:"img-viewer",cat:"Images",name:"Image Viewer",desc:"Open an image and actually look at it: zoom in and out, reset to fit, and read its dimensions — a quiet viewer for checking a photo or screenshot before you share it. The image is shown from your device only."},["special","fileAccept","sample"]),
-__lt("images/img-dimensions",{id:"img-dimensions",cat:"Images",name:"Image Dimensions & Details",desc:"Width, height, aspect ratio, megapixels, file size and format of an image — the numbers every upload form, ad spec and print brief asks for, read locally in a second."},["special","fileAccept","sample"]),
-__lt("images/img-compare",{id:"img-compare",cat:"Images",name:"Image Compare (Difference View)",desc:"Compare two versions of an image: a side-by-side composite, a difference view that lights up what changed, and the share of pixels that differ. Pick the original first, then the edited version — same dimensions work best; the smaller is scaled up to match."},["special","fileMultiple","fileAccept","sample"]),
+__lt("images/img-viewer",{id:"img-viewer",cat:"Images",name:"Image Viewer",desc:"Open an image and actually look at it — it shows the moment you pick it, with a true zoom percentage, fit and 100% views, rotate-view, drag-to-pan and fullscreen, plus its dimensions, format and size. Shown from your device only; the file is never changed or uploaded."},["special","fileAccept","sample"]),
+__lt("images/img-dimensions",{id:"img-dimensions",cat:"Images",name:"Image Dimensions & Details",desc:"Pick an image and its details show straight away: dimensions, aspect ratio, megapixels, format read from the file bytes, colour profile, DPI tag, transparency, print sizes and camera EXIF (make, model, date, GPS) — the numbers every upload form, ad spec and print brief asks for, read on your device."},["special","fileAccept","sample"]),
+__lt("images/img-compare",{id:"img-compare",cat:"Images",name:"Image Compare (Difference View)",desc:"Compare two versions of an image with a draggable before/after slider, side-by-side and difference views, and the share of pixels that changed at a threshold you control. Pick the original first, then the edited version; different sizes are stretched to match and the result says so. Download the comparison when you are done."},["special","fileMultiple","fileAccept","sample"]),
 __lt("images/img-combine",{id:"img-combine",cat:"Images",name:"Image Combiner & Stitcher",desc:"Join images into one: side by side, stacked vertically (the long-screenshot stitch), or in a grid — match the smallest size or keep originals, with gap, alignment and background of your choice. Product comparisons, before/afters and chat-screenshot stitches, drawn locally."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
 __lt("images/contact-sheet",{id:"contact-sheet",cat:"Images",name:"Contact Sheet Maker",desc:"Lay out many images in one captioned grid — the photographer's contact sheet: each frame labelled with its file name on a cell background you choose, ready to review, print or send for picks. Built locally as one PNG."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
 __lt("images/batch-transform",{id:"batch-transform",cat:"Images",name:"Batch Rotate, Flip & Crop",desc:"Fix a whole folder of images in one pass: rotate every file, flip horizontally or vertically, and crop each to the same aspect ratio — then download them all as one ZIP. With nothing to change, files are copied unchanged instead of being re-encoded bigger."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
@@ -1502,75 +1502,9 @@ function b42LoadImage(f){
 }
 function b42Result(html){$("fileResult").innerHTML=html;}
 function b42Pre(text){return '<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(text)+"</pre>";}
-function runImgViewer(f){
-  fileBusy(true);
-  b42LoadImage(f).then(function(r){
-    fileBusy(false);
-    var zoom=1;
-    b42Result('<p class="mono" style="font-size:.9rem">'+esc(f.name)+' · '+r.img.width+'×'+r.img.height+' · '+fmtBytes(f.size)+'</p><div class="w-row"><button type="button" class="act2" id="vwOut">− Zoom out</button><button type="button" class="act2" id="vwFit">Fit</button><button type="button" class="act2" id="vwIn">+ Zoom in</button><span class="mono" id="vwPct" style="font-size:.88rem">fit</span></div><div style="overflow:auto;max-height:70vh;border:2px solid var(--ink);border-radius:14px;background:var(--panel)"><img id="vwImg" src="'+r.url+'" alt="'+esc(f.name)+'" style="display:block;max-width:100%;margin:0 auto"></div>');
-    var imgEl=$("vwImg");
-    function apply(){
-      if(zoom===1){imgEl.style.width="";imgEl.style.maxWidth="100%";$("vwPct").textContent="fit";}
-      else{imgEl.style.maxWidth="none";imgEl.style.width=Math.round(r.img.width*zoom)+"px";$("vwPct").textContent=Math.round(zoom*100)+"%";}
-    }
-    $("vwIn").addEventListener("click",function(){zoom=Math.min(6,zoom*1.3);apply();});
-    $("vwOut").addEventListener("click",function(){zoom=Math.max(0.15,zoom/1.3);apply();});
-    $("vwFit").addEventListener("click",function(){zoom=1;apply();});
-    spImgResult({slot:"file",file:f,noDl:true,keepPreview:true,carryBlob:f,carryName:f.name,
-      title:f.name+" — "+r.img.width+"×"+r.img.height,
-      lines:[esc(f.name)+" · "+r.img.width+"×"+r.img.height+" · "+fmtBytes(f.size)+" · "+esc(spImgFormat(f)||"image")+". Viewing locally — scroll inside the frame when zoomed."]});
-    fileMsg("Done — viewing locally. Scroll inside the frame when zoomed.",true);
-  }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
-}
-function runImgDimensions(f){
-  fileBusy(true);
-  b42LoadImage(f).then(function(r){
-    fileBusy(false);URL.revokeObjectURL(r.url);
-    var w=r.img.width,h=r.img.height;
-    function gcd(a,b){return b?gcd(b,a%b):a;}
-    var g=gcd(w,h);
-    b42Result(b42Pre([f.name,"Dimensions: "+w+" × "+h+" px","Aspect ratio: "+(w/g)+":"+(h/g)+" ("+(w/h).toFixed(3)+":1)","Megapixels: "+(w*h/1e6).toFixed(2)+" MP","File size: "+fmtBytes(f.size),"Format (browser-reported): "+(f.type||"unknown"),"Print size at 300 DPI: "+(w/300).toFixed(1)+" × "+(h/300).toFixed(1)+" in · at 150 DPI: "+(w/150).toFixed(1)+" × "+(h/150).toFixed(1)+" in"].join("\n")));
-    spImgResult({slot:"file",file:f,noDl:true,keepPreview:true,carryBlob:f,carryName:f.name,
-      title:w+" × "+h+" px — "+f.name,
-      lines:[esc(f.name)+" · "+w+"×"+h+" px · "+fmtBytes(f.size)+" · "+esc(spImgFormat(f)||"image")+". Aspect ratio, megapixels and print sizes are in the details below."]});
-    fileMsg("Done — dimensions above.",true);
-  }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
-}
-function runImgCompare(files){
-  if(files.length<2){fileMsg("Choose two images: the original first, then the edited version.",false);return;}
-  fileBusy(true);fileMsg("Comparing…",true);
-  Promise.all([b42LoadImage(files[0]),b42LoadImage(files[1])]).then(function(rs){
-    var a=rs[0].img,b=rs[1].img,W=Math.max(a.width,b.width),H=Math.max(a.height,b.height);
-    function flat(img){var cv=document.createElement("canvas");cv.width=W;cv.height=H;var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,W,H);cx.drawImage(img,0,0,W,H);return cx.getImageData(0,0,W,H).data;}
-    var da=flat(a),db=flat(b),diff=0,sum=0;
-    var cvD=document.createElement("canvas");cvD.width=W;cvD.height=H;var cxD=cvD.getContext("2d");var idD=cxD.createImageData(W,H);
-    for(var i=0;i<da.length;i+=4){
-      var dr=Math.abs(da[i]-db[i]),dg=Math.abs(da[i+1]-db[i+1]),dbb=Math.abs(da[i+2]-db[i+2]);
-      var m=(dr+dg+dbb)/3;sum+=m;if(m>8)diff++;
-      idD.data[i]=Math.min(255,m*3);idD.data[i+1]=40;idD.data[i+2]=60;idD.data[i+3]=255;
-    }
-    cxD.putImageData(idD,0,0);
-    var totalPx=W*H,pct=(diff/totalPx*100),mean=(sum/totalPx).toFixed(2);
-    var cvS=document.createElement("canvas");cvS.width=W*2+12;cvS.height=H;var cxS=cvS.getContext("2d");
-    cxS.fillStyle="#ffffff";cxS.fillRect(0,0,cvS.width,H);cxS.drawImage(a,0,0,W,H);cxS.drawImage(b,W+12,0,W,H);
-    fileBusy(false);
-    b42Result('<p class="mono" style="font-size:.9rem">Pixels changed: '+pct.toFixed(2)+'% · mean absolute difference: '+mean+' / 255 · compared at '+W+'×'+H+'</p>');
-    [["Side by side (original | edited)",cvS],["Difference view — brighter = more changed",cvD]].forEach(function(pair){
-      var p=document.createElement("p");p.className="mono";p.style.fontSize=".88rem";p.textContent=pair[0];$("fileResult").appendChild(p);
-      pair[1].style.width="100%";pair[1].style.borderRadius="12px";pair[1].style.border="2px solid var(--ink)";$("fileResult").appendChild(pair[1]);
-    });
-    rs.forEach(function(r){URL.revokeObjectURL(r.url);});
-    cvS.toBlob(function(blob){
-      var outNameCmp=spConvName(files[1],"png","compared");
-      spImgResult({slot:"file",file:files[1],blob:blob,name:outNameCmp,keepPreview:true,
-        carryBlob:files[1],carryName:files[1].name,againLabel:"Compare another pair",
-        title:"Compared — "+pct.toFixed(2)+"% of pixels changed",
-        lines:["Original: "+esc(files[0].name)+" · "+a.width+"×"+a.height+" · "+fmtBytes(files[0].size)+". Edited: "+esc(files[1].name)+" · "+b.width+"×"+b.height+" · "+fmtBytes(files[1].size)+".",
-               "Compared at "+W+"×"+H+" — mean absolute difference "+mean+" / 255. The side-by-side image ("+outNameCmp+") is staged on the Download bar."]});
-    },"image/png");
-    fileMsg("Done — compared locally.",true);
-  }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
-}
+function runImgViewer(f){if(typeof spB6Viewer==="function"){spB6Viewer(f);return;}fileMsg("Viewer failed to load — reload the page.",false);}
+function runImgDimensions(f){if(typeof spB6Dimensions==="function"){spB6Dimensions(f);return;}fileMsg("Details reader failed to load — reload the page.",false);}
+function runImgCompare(files){if(typeof spB6Compare==="function"){spB6Compare(files);return;}fileMsg("Compare failed to load — reload the page.",false);}
 function runImgCombine(files){
   if(files.length<2){fileMsg("Choose at least two images to combine.",false);return;}
   fileBusy(true);fileMsg("Combining…",true);
@@ -1771,7 +1705,7 @@ function runBatchTransform(files){
     var linesBt=[doneCount+" of "+files.length+(doneCount===1?" image":" images")+" "+what+" · "+fmtBytes(inBytesBt)+" in → "+fmtBytes(zb.size)+" ZIP"+spImgPct(inBytesBt,zb.size)+". Per-file details below."];
     if(failedNames.length)linesBt.push("✗ "+failedNames.length+" couldn't be processed and "+(failedNames.length===1?"is":"are")+" not in the ZIP: "+esc(failedNames.join(", "))+". The rest succeeded.");
     if(renamed)linesBt.push(renamed+" duplicate name(s) kept apart with -2/-3 suffixes — no file overwrote another.");
-    spImgResult({slot:"file",file:files[0],blob:zb,name:"batch-transformed.zip",carryBlob:null,
+    spImgResult({slot:"file",file:files[0],blob:zb,name:spConvName(files[0],"zip","batch-transformed"),carryBlob:null,
       againLabel:"Transform more images",
       title:"Batch transformed — "+doneCount+" of "+files.length+" images in the ZIP",
       lines:linesBt,
