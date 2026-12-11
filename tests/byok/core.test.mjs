@@ -837,13 +837,21 @@ function modelIds(result) {
 test('testKey: success per adapter, correct endpoint + auth, no key in URL', async () => {
   for (const id of ['openai', 'anthropic', 'gemini', 'groq', 'openrouter']) {
     reset(); saveAllKeys();
-    fetchHandler = () => jsonResponse(modelsPayload(id, ['custom-model-xyz', provider(id).curatedModels[0].id]));
+    fetchHandler = (call) => call.url.includes('/auth/key')
+      ? jsonResponse({ data: { label: 'test', usage: 0, limit: null, is_free_tier: true } })
+      : jsonResponse(modelsPayload(id, ['custom-model-xyz', provider(id).curatedModels[0].id]));
     const r = await Ai.testKey(id);
     assertEq(r.ok, true, `${id}: testKey ok (error: ${JSON.stringify(r.error)})`);
     assert(fetchCalls.length >= 1, `${id}: testKey hit the network`);
     const call = fetchCalls[0];
     assertNotIncludes(call.url, KEY, `${id}: no key in testKey URL`);
-    assertIncludes(call.url, '/models', `${id}: models endpoint`);
+    if (id === 'openrouter') {
+      // /models is public on OpenRouter, so the key must be validated on
+      // the authenticated /auth/key endpoint first, then models listed.
+      assertIncludes(call.url, '/auth/key', 'openrouter: validates on /auth/key first');
+      assertEq(fetchCalls.length, 2, 'openrouter: auth check then models list');
+      assertIncludes(fetchCalls[1].url, '/models', 'openrouter: models listed after validation');
+    } else assertIncludes(call.url, '/models', `${id}: models endpoint`);
     if (id === 'anthropic') {
       assertEq(call.headers['x-api-key'], KEY, 'anthropic testKey x-api-key');
       assertEq(call.headers['anthropic-dangerous-direct-browser-access'], 'true', 'anthropic testKey browser-access header');
@@ -873,6 +881,19 @@ test('testKey: keyOverride used without saving; invalid key -> ok:false, no thro
   const none = await Ai.testKey('openai');
   assertEq(none.ok, false, 'testKey with no key -> ok:false');
   assertEq(fetchCalls.length, 0, 'testKey with no key does not fetch');
+});
+
+test('testKey: openrouter fake key rejected despite public models list', async () => {
+  reset(); // nothing saved; typed fake key
+  fetchHandler = (call) => call.url.includes('/auth/key')
+    ? jsonResponse(oaErr('Invalid API key', 'invalid_request_error', 'invalid_api_key'), 401)
+    : jsonResponse(modelsPayload('openrouter', ['should-not-be-listed']));
+  const bad = await Ai.testKey('openrouter', 'sk-or-fake-not-a-real-key');
+  assertEq(bad.ok, false, 'fake openrouter key -> ok:false');
+  const code = typeof bad.error === 'object' ? bad.error.code : null;
+  assertEq(code, 'invalid-key', `fake openrouter key -> invalid-key, got ${JSON.stringify(bad.error)}`);
+  assertEq(fetchCalls.length, 1, 'models list not fetched after auth rejection');
+  assertNotIncludes(JSON.stringify(bad), 'sk-or-fake-not-a-real-key', 'result must not echo the key');
 });
 
 test('listModels: live ids returned per adapter (gemini models/ prefix stripped)', async () => {

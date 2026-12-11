@@ -27,6 +27,7 @@ __lazyFill("scan-pdf",{id:"scan-pdf",cat:"PDF",name:"Scan to PDF",
  +'<input type="file" id="wScanFiles" accept="image/*" multiple hidden>'
  +'</div>'
  +'<p class="msg" id="wScanCapHint" style="font-weight:600">Open camera scans live in this page. Phone camera uses your camera app at full resolution. Add photos picks pictures you already have.</p>'
+ +'<p class="msg" id="wScanFormats" style="margin-top:0">Add photos accepts JPG, PNG, WebP, GIF, BMP and AVIF — up to 50 pages, 60 MB per photo. HEIC/HEIF photos open only where your browser can read them (many cannot); if one is refused, convert it to JPG first. Nothing leaves this device.</p>'
  +'<div id="wScanCamWrap" hidden style="position:relative;max-width:640px;margin:12px auto 0">'
  +'<video id="wScanVideo" playsinline muted style="width:100%;display:block;border-radius:14px;border:2px solid var(--ink);background:#000"></video>'
  +'<canvas id="wScanOverlay" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>'

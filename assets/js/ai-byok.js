@@ -910,10 +910,36 @@
           entry.id), entry.id)
       });
     }
-    return fetchModels(entry, key, opts || {}).then(function (models) {
+    var validate = entry.id === "openrouter"
+      ? validateOpenRouterKey(entry, key, opts || {})
+      : Promise.resolve();
+    return validate.then(function () {
+      return fetchModels(entry, key, opts || {});
+    }).then(function (models) {
       return { ok: true, models: models.map(function (m) { return m.id; }) };
     }).catch(function (err) {
       return { ok: false, error: plainError(err, entry.id, key) };
+    });
+  }
+
+  /* OpenRouter's /models listing is public: it answers 200 for any string,
+     so it cannot validate a key. GET /auth/key is authenticated and 401s
+     on a bad key. Validate there first; only then list models for the
+     picker. */
+  function validateOpenRouterKey(entry, key, opts) {
+    var link = linkedSignal(opts && opts.signal,
+      (opts && opts.timeoutMs) || TEST_TIMEOUT_MS, entry, key);
+    return doFetch(trimSlash(entry.baseUrl) + "/auth/key", {
+      method: "GET",
+      headers: headersFor(entry, key, false)
+    }, entry, key, link).then(function (response) {
+      return readBodyText(response, entry, key, link).then(function (text) {
+        link.cleanup();
+        if (!response.ok) throw mapHttpError(response.status, text, entry, key, "models");
+      });
+    }).catch(function (err) {
+      link.cleanup();
+      throw err;
     });
   }
 

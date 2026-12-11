@@ -256,10 +256,10 @@ function wire(root){
     });
 
     card.querySelector('[data-role="remove"]').addEventListener("click",function(){
-      if(!A.hasKey(p.id)){cardStatus(card,"No "+p.label+" key is saved, so there is nothing to remove.",true);return;}
+      if(!A.hasKey(p.id)){keyIn.value="";keyIn.type="password";if(toggle)toggle.textContent="Show";cardStatus(card,"No "+p.label+" key is saved, so there is nothing to remove. Anything typed above was cleared.",true);return;}
       if(typeof confirm==="function"&&!confirm("Remove the saved "+p.label+" key from this browser? Other providers and settings stay untouched."))return;
       A.removeKey(p.id);
-      keyIn.value="";
+      keyIn.value="";keyIn.type="password";if(toggle)toggle.textContent="Show";
       refreshCardState(card,p);
       cardStatus(card,p.label+" key removed from this browser. Nothing else was changed.",true);
     });
@@ -291,11 +291,15 @@ function wire(root){
     A.removeAllKeys();
     Array.prototype.forEach.call(root.querySelectorAll(".byok-card"),function(card){
       var p=A.provider(card.getAttribute("data-provider"));
-      var k=card.querySelector('[data-role="key"]');if(k)k.value="";
+      var k=card.querySelector('[data-role="key"]');
+      if(k){k.value="";k.type="password";}
+      var t=card.querySelector('[data-role="toggle"]');if(t)t.textContent="Show";
+      var c=card.querySelector('[data-role="custom"]');if(c)c.value="";
+      var r=card.querySelector('[data-role="remember"]');if(r)r.checked=false;
       if(p)refreshCardState(card,p);
     });
     var g=el("byok-global-status");
-    if(g){g.textContent="All saved keys removed from this browser.";g.className="msg ok";}
+    if(g){g.textContent="All saved keys removed from this browser, and anything typed in the key fields was cleared.";g.className="msg ok";}
   });
 }
 
