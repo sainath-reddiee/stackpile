@@ -56,19 +56,28 @@ function collectTools() {
       name !== "app-02.js" &&
       name !== "studios-pro.js" &&
       name !== "pdf-extras.js" &&
-      !/^office-(sheet|doc|slides-ui|convert)\.js$/.test(name)
+      !/^office-(sheet|doc|slides-ui|convert)\.js$/.test(name) &&
+      !/^med-ri-[a-z]\.js$/.test(name)
     )
       continue;
-    files.push({ file: path.join(JS_DIR, name), defCat: /^office-/.test(name) ? "Office" : "" });
+    files.push({
+      file: path.join(JS_DIR, name),
+      defCat: /^office-/.test(name) ? "Office" : /^med-ri-/.test(name) ? "Medical Coding" : "",
+      onlyPrefix: /^med-ri-/.test(name) ? "med-" : "",
+    });
   }
   files.push({ file: path.join(ROOT, "index.html"), defCat: "" });
-  for (const { file, defCat } of files) {
+  for (const { file, defCat, onlyPrefix } of files) {
     const text = fs.readFileSync(file, "utf8");
     const re = /\{id:"([^"]+)"/g;
     let m;
     while ((m = re.exec(text))) {
       const id = m[1];
       if (tools.has(id)) continue;
+      /* dynamic ids such as {id:"skill-"+slug} are built elsewhere */
+      if (/-$/.test(id)) continue;
+      /* med-ri-*.js also holds non-tool records that carry an id field */
+      if (onlyPrefix && id.indexOf(onlyPrefix) !== 0) continue;
       const obj = extractObject(text, m.index);
       const cat = cleanText(field(obj, "cat")) || defCat;
       const name = cleanText(field(obj, "name")) || id;
@@ -76,6 +85,46 @@ function collectTools() {
       tools.set(id, { id, cat, name, desc });
     }
   }
+  /* Agent Skills and platform presets are generated from tables in app-02.js */
+  try {
+    const a02 = fs.readFileSync(path.join(JS_DIR, "app-02.js"), "utf8");
+    const mapOf = (name) => {
+      const i = a02.indexOf("var " + name + "=");
+      if (i < 0) return {};
+      const obj = extractObject(a02, a02.indexOf("{", i));
+      const out = {};
+      const re = /([A-Za-z0-9_]+|"[^"]+"):"((?:[^"\\]|\\.)*)"/g;
+      let m;
+      while ((m = re.exec(obj))) out[m[1].replace(/"/g, "")] = m[2];
+      return out;
+    };
+    const ACRO = mapOf("SK_ACRO"), BRAND = mapOf("SK_BRAND");
+    const skName = (slug) =>
+      slug
+        .split("-")
+        .map((w, i) => {
+          if (ACRO[w]) return ACRO[w];
+          if (BRAND[w]) return BRAND[w];
+          if (i > 0 && ["and", "or", "of", "for", "to", "on", "in"].indexOf(w) >= 0) return w;
+          return w.charAt(0).toUpperCase() + w.slice(1);
+        })
+        .join(" ")
+        .replace("CI CD", "CI/CD");
+    const rows = (name) => {
+      const i = a02.indexOf("var " + name + "=[");
+      if (i < 0) return [];
+      const chunk = a02.slice(i, a02.indexOf("\n];", i));
+      return [...chunk.matchAll(/^\["([a-z0-9-]+)","((?:[^"\\]|\\.)*)"(?:,"((?:[^"\\]|\\.)*)")?/gm)];
+    };
+    rows("SKILLS").forEach((r) => {
+      const id = "skill-" + r[1];
+      if (!tools.has(id)) tools.set(id, { id, cat: "Agent Skills", name: skName(r[1]), desc: cleanText(r[3] || "") });
+    });
+    rows("SK_PRESETS").forEach((r) => {
+      const id = "preset-" + r[1];
+      if (!tools.has(id)) tools.set(id, { id, cat: "Agent Skills", name: skName(r[1]) + " (Preset)", desc: cleanText(r[2] || "") });
+    });
+  } catch (e) {}
   /* tools split into assets/tools/*.js are listed in the manifest */
   try {
     Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "assets", "tools", "manifest.json"), "utf8"))).forEach((id) => {
