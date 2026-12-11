@@ -92,11 +92,6 @@ function gotoTool(id){if(!NAVRESTORING&&!(document.body.classList.contains("focu
 function toolCats(){var seen=[],counts={};TOOLS.forEach(function(t){if(!counts[t.cat]){counts[t.cat]=0;seen.push(t.cat);}counts[t.cat]++;});var ordered=CATORDER.filter(function(c){return counts[c];});seen.forEach(function(c){if(ordered.indexOf(c)<0)ordered.push(c);});return ordered.map(function(c){return [c,counts[c]];});}
 var favorites=[];
 var recentIds=[];
-try{
-  var _sr=localStorage.getItem("stackpile_recent_v1");
-  if(_sr){var _arr=JSON.parse(_sr);if(Array.isArray(_arr))recentIds=_arr.filter(function(x){return typeof x==="string";}).slice(0,12);}
-}catch(e){}
-function saveRecentStorage(){try{localStorage.setItem("stackpile_recent_v1",JSON.stringify(recentIds.slice(0,12)));}catch(e){}}
 function syncFavBtn(){var b=$("favBtn");if(!b||!activeTool)return;var on=favorites.indexOf(activeTool.id)>=0;b.classList.toggle("on",on);b.textContent=on?"\u2605":"\u2606";}
 function libRow(t,star){
   return '<button type="button" class="trow" data-lib-tool="'+t.id+'"><b>'+(star?"\u2605 ":"")+esc(t.name)+'</b><span>'+esc(t.cat)+'</span></button>';
@@ -114,7 +109,6 @@ function trackRecent(id){
   if(!id)return;
   var i=recentIds.indexOf(id);if(i>=0)recentIds.splice(i,1);
   recentIds.unshift(id);if(recentIds.length>12)recentIds.length=12;
-  saveRecentStorage();
   renderLibrary();
 }
 function noteRecent(name){
@@ -246,22 +240,14 @@ function renderDiscovery(){
   if(db&&!db.getAttribute("data-wired")){db.setAttribute("data-wired","1");db.addEventListener("click",function(){openDirectory();});}
 }
 function openLibrary(which){
-  which=(which==="fav"||which==="favorites"||which==="favourites")?"fav":"recent";
-  pushNav();
-  navLib=which;
-  exitFocus();closeSettings();clearViews();
-  document.body.classList.remove("lib-recent","lib-fav");
-  document.body.classList.add("library",which==="fav"?"lib-fav":"lib-recent");
+  pushNav();exitFocus();closeSettings();clearViews();
+  document.body.classList.add("library");
   renderLibrary();
-  var title=$("libViewTitle");
-  if(title){
-    var key=which==="fav"?"favH":"recentH";
-    title.setAttribute("data-i18n",key);
-    title.textContent=typeof tStr==="function"?tStr(key):(which==="fav"?"Favorites":"Recent");
-  }
-  window.scrollTo(0,0);
+  var h=$(which==="fav"?"libFavHead":"libRecentHead");
+  if(h)setTimeout(function(){h.scrollIntoView({behavior:"smooth",block:"start"});},60);
+  else window.scrollTo({top:0,behavior:"smooth"});
 }
-function closeLibrary(){document.body.classList.remove("library","lib-recent","lib-fav");}
+function closeLibrary(){document.body.classList.remove("library");}
 function clearViews(){document.body.classList.remove("wb","dirv","catv","blogv","pagev","catsv","discv");}
 function openWorkbench(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("wb");window.scrollTo({top:0,behavior:"smooth"});}
 function openSearch(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();if(ROUTEQ){SEARCHF.tags=ROUTEQ.tags||[];if(ROUTEQ.sort)SEARCHF.sort=ROUTEQ.sort;ROUTEQ=null;renderToolList();}document.body.classList.add("wb");window.scrollTo({top:0,behavior:"smooth"});setTimeout(function(){var s=$("topSearch");if(s){s.focus();try{s.setSelectionRange(s.value.length,s.value.length);}catch(e){}}},70);if(typeof syncNav==="function")syncNav();}
@@ -271,15 +257,11 @@ function openBlog(){pushNav();exitFocus();closeSettings();closeLibrary();clearVi
 function openPage(key){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("pagev");renderPage(key);window.scrollTo({top:0,behavior:"smooth"});}
 function openArticle(slug){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("pagev");renderArticle(slug);window.scrollTo({top:0,behavior:"smooth"});}
 var PAGES={
-privacy:{title:"Privacy",body:'<p>Stackpile is a static page of tools that run in your browser. There is no Stackpile server, no account system and no database behind it — and that architecture is the privacy policy.</p><h3>What we collect</h3><p>Nothing. The hub sets no cookies, runs no analytics and has no sign-up. Nothing you type, paste or open in a tool is transmitted anywhere, because the tools have nowhere to transmit it to.</p><h3>Your files and text</h3><p>Files and text are processed on your device, in this tab. Favourites, recents and the Most Used counts are kept in this browser only. The optional recent-files shelf is off until you turn it on in Settings. It stores only file names, sizes and small thumbnails in this browser (IndexedDB), never the files themselves, and you can clear it from Settings. Downloads a tool produces are generated locally and saved by your browser like any other download.</p><h3>AI tools</h3><p>The AI tools run open models on your device. The first time one runs, it downloads its model file from Hugging Face&rsquo;s CDN — that is a download of the model only; your content is never sent. After the download, the tool works offline. Each AI tool states its model size before it runs.</p><h3>Medical coding tools</h3><p>The Medical Coding category bundles public CMS/CDC datasets (ICD-10-CM, ICD-10-PCS, HCPCS) into the page. Lookups happen locally against those files. Never enter patient-identifiable information into any tool here — the category is a coding reference, not a system of record, and it is not connected to any EHR or billing system.</p><h3>Libraries, fonts and lookups</h3><p>The page loads its fonts from Google Fonts. Some tools fetch an open-source library or engine from a public CDN the first time you use them (for example code formatters, OCR, Python in the browser). DNS Lookup sends the hostname you type to a public DNS-over-HTTPS resolver, because that is the whole point of the tool. None of these requests include your files or text.</p><h3>Links out</h3><p>The Directory keeps a small official-site link per tool for documentation and sign-up. Following one leaves the hub, and that site&rsquo;s own privacy policy applies.</p><h3>Changes and questions</h3><p>If this page ever changes, the change will be visible here with the build that shipped it. Questions about privacy go through the <button type="button" data-nav-page="contact" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Contact page</button>.</p>'},
-security:{title:"Security",body:'<p>Stackpile&rsquo;s security model follows from its architecture: a static page, no server, no accounts, no stored data. Most of the usual risks of an online tool — uploads sitting on someone else&rsquo;s disk, a breached user database — do not exist here because the data never leaves your device.</p><h3>How processing works</h3><ul><li>Every tool runs in your browser tab. File parsers and generators execute locally; there is no upload endpoint.</li><li>The heavy libraries ship inside the hub itself: pdf-lib, PDF.js and JSZip are bundled with the page. A few specialist libraries (QR/barcode rendering, OCR, KaTeX) load from the jsDelivr CDN, and AI models download from Hugging Face&rsquo;s CDN on first use — code and models come in, your data never goes out.</li><li>Session state (favourites, recents, settings, language) is kept in tab memory only. Closing the tab ends the session.</li></ul><h3>What never happens here</h3><ul><li>No passwords or accounts exist, so none can be stored or leaked.</li><li>No tool asks for credentials, API keys for your warehouse, or patient data — and you should never paste them into any browser tool, including this one.</li><li>Generated code (SQL, Python, Terraform, connector configs) is a starting point: read it before you run it, the same as code from anywhere else.</li></ul><h3>Medical coding tools</h3><p>The coding datasets are the public CMS/CDC releases, version-stamped on every result. The tools are reference aids, not coding or payment advice, and CPT is never bundled — it is AMA-copyrighted, so the CPT tool works by link-out or with your own licensed file, held in memory for the session only.</p><h3>Reporting a problem</h3><p>Found something that looks wrong — a tool mishandling a file, a wrong price, a dataset out of date? Email <a href="mailto:psainath123@gmail.com">psainath123@gmail.com</a> with the tool name and what happened. Please do not include real patient data, production secrets or anyone&rsquo;s credentials in the report.</p>'},
-contact:{title:"Contact",body:'<p>Stackpile is built and maintained by one person — Sainath, a data engineer — alongside the Data Engineer Hub blog. The fastest way to reach me is email.</p><h3>Email</h3><p><a href="mailto:psainath123@gmail.com">psainath123@gmail.com</a></p><p>Useful things to send: a tool that produced a wrong result (tool name, your input shape, what you expected), a price or dataset that has gone stale, a tool you wish existed, or an article you want written. Screenshots help; real patient data, production secrets and credentials never do — please keep those out of email too.</p><h3>Elsewhere</h3><ul><li>The blog: <a href="https://dataengineerhub.blog" target="_blank" rel="noopener">dataengineerhub.blog</a> — longer-form data engineering writing.</li><li>Sponsorship and advertising: the <button type="button" data-nav-page="sponsors" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Sponsors page</button> has the slots and the rules.</li><li>Supporting the hub: the <button type="button" data-nav-page="coffee" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Buy me a coffee page</button>.</li></ul><p>There is no support desk and no response-time promise — I read everything and reply when I can, usually within a few days.</p>'},
+privacy:{title:"Privacy",body:'<p>Stackpile is a static page of tools that run in your browser. There is no Stackpile server, no account system and no database behind it — and that architecture is the privacy policy.</p><h3>What we collect</h3><p>Nothing. The hub sets no cookies, runs no analytics and has no sign-up. Nothing you type, paste or open in a tool is transmitted anywhere, because the tools have nowhere to transmit it to.</p><h3>Your files and text</h3><p>Files and text are processed on your device, in this tab. Favourites, recents and the Most Used counts live in this tab&rsquo;s memory only and are gone when you close it. Downloads a tool produces are generated locally and saved by your browser like any other download.</p><h3>AI tools</h3><p>The AI tools run open models on your device. The first time one runs, it downloads its model file from Hugging Face&rsquo;s CDN — that is a download of the model only; your content is never sent. After the download, the tool works offline. Each AI tool states its model size before it runs.</p><h3>Medical coding tools</h3><p>The Medical Coding category bundles public CMS/CDC datasets (ICD-10-CM, ICD-10-PCS, HCPCS) into the page. Lookups happen locally against those files. Never enter patient-identifiable information into any tool here — the category is a coding reference, not a system of record, and it is not connected to any EHR or billing system.</p><h3>Links out</h3><p>The Directory keeps a small official-site link per tool for documentation and sign-up. Following one leaves the hub, and that site&rsquo;s own privacy policy applies.</p><h3>Changes and questions</h3><p>If this page ever changes, the change will be visible here with the build that shipped it. Questions about privacy go through the <button type="button" data-nav-page="contact" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Contact page</button>.</p>'},
+security:{title:"Security",body:'<p>Stackpile&rsquo;s security model follows from its architecture: a static page, no server, no accounts, no stored data. Most of the usual risks of an online tool — uploads sitting on someone else&rsquo;s disk, a breached user database — do not exist here because the data never leaves your device.</p><h3>How processing works</h3><ul><li>Every tool runs in your browser tab. File parsers and generators execute locally; there is no upload endpoint.</li><li>The heavy libraries ship inside the hub itself: pdf-lib, PDF.js and JSZip are bundled with the page. A few specialist libraries (QR/barcode rendering, OCR, KaTeX) load from the jsDelivr CDN, and AI models download from Hugging Face&rsquo;s CDN on first use — code and models come in, your data never goes out.</li><li>Session state (favourites, recents, settings, language) is kept in tab memory only. Closing the tab ends the session.</li></ul><h3>What never happens here</h3><ul><li>No passwords or accounts exist, so none can be stored or leaked.</li><li>No tool asks for credentials, API keys for your warehouse, or patient data — and you should never paste them into any browser tool, including this one.</li><li>Generated code (SQL, Python, Terraform, connector configs) is a starting point: read it before you run it, the same as code from anywhere else.</li></ul><h3>Medical coding tools</h3><p>The coding datasets are the public CMS/CDC releases, version-stamped on every result. The tools are reference aids, not coding or payment advice, and CPT is never bundled — it is AMA-copyrighted, so the CPT tool works by link-out or with your own licensed file, held in memory for the session only.</p><h3>Reporting a problem</h3><p>Found something that looks wrong — a tool mishandling a file, a wrong price, a dataset out of date? Email <a href="mailto:contact@stackpile.dev">contact@stackpile.dev</a> with the tool name and what happened. Please do not include real patient data, production secrets or anyone&rsquo;s credentials in the report.</p>'},
+contact:{title:"Contact",body:'<p>Stackpile is built and maintained by one person — Sainath, a data engineer — alongside the Data Engineer Hub blog. The fastest way to reach me is email.</p><h3>Email</h3><p><a href="mailto:hello@stackpile.dev">hello@stackpile.dev</a></p><p>Useful things to send: a tool that produced a wrong result (tool name, your input shape, what you expected), a price or dataset that has gone stale, a tool you wish existed, or an article you want written. Screenshots help; real patient data, production secrets and credentials never do — please keep those out of email too.</p><h3>Elsewhere</h3><ul><li>The blog: <a href="https://dataengineerhub.blog" target="_blank" rel="noopener">dataengineerhub.blog</a> — longer-form data engineering writing.</li><li>Sponsorship and advertising: the <button type="button" data-nav-page="sponsors" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Sponsors page</button> has the slots and the rules.</li><li>Supporting the hub: the <button type="button" data-nav-page="coffee" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Buy me a coffee page</button>.</li></ul><p>There is no support desk and no response-time promise — I read everything and reply when I can, usually within a few days.</p>'},
 coffee:{title:"Buy me a coffee",body:'<p>Every tool in the pile is free — no account, no watermark, no per-file limits, and no ads ranked above the tools. The hub costs time to build and maintain, and a little hosting. If it saved you time today, this is how you can say thanks.</p><h3>The Data Engineer Kit</h3><p>The working way to support Stackpile today is the <a href="https://sainath34.gumroad.com/l/dataengineer_kit" target="_blank" rel="noopener">Data Engineer Kit on Gumroad</a> — my data-engineering reference kit, priced at $20+ on a pay-what-you-want basis. Buying it funds the next batch of tools and articles, and you get a kit worth having in return. Think of the amount above $20 as the coffee.</p><h3>For companies</h3><p>If your team uses the hub and your company wants to support it — or reach the data engineers and medical coders who read here — the <button type="button" data-nav-page="sponsors" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Sponsors page</button> has labelled slots and the rules I hold them to.</p><p>Either way: thank you. The tools stay free regardless.</p>'},
-sponsors:{title:"Sponsors",body:'<p>Stackpile is read by data engineers, analysts and medical coders who come to get a job done. Sponsorship is a labelled slot on this page — a logo, a one-line description and a link. Nothing else is for sale: sponsors never influence tool rankings (Most Used is measured on your own device), never get user data (there is none to give), and are always labelled as sponsors.</p><div class="slot-grid"><div class="slot"><b>Slot 1 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div><div class="slot"><b>Slot 2 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div><div class="slot"><b>Slot 3 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div><div class="slot"><b>Slot 4 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div></div><h3>Rates and booking</h3><p>Rates are quoted per slot per month and depend on placement and term — email <a href="mailto:psainath123@gmail.com?subject=Stackpile%20sponsorship">psainath123@gmail.com</a> with &ldquo;Stackpile sponsorship&rdquo; in the subject and I will send the current rate card. Slots are sold first-come, and a slot is never sold to a product I would not list in the Directory.</p>'},
-about:{title:"About Stackpile",body:'<p>Stackpile is a free hub of browser-based tools for data engineers, analysts, medical coders and anyone who needs to get a file or a piece of text sorted quickly. There is no account and no paywall.</p><h3>How it works</h3><p>The site is a static page. Most tools run in your browser tab, so your files and text stay on your device. A few tools download a library, engine or model the first time you use them, and the page loads fonts from Google Fonts. The <button type="button" data-nav-page="privacy" class="lnk">Privacy page</button> lists exactly what leaves your device and when.</p><h3>Built on open source</h3><p>Office editing uses SheetJS Community Edition, Mammoth and PptxGenJS; PDF tools use pdf-lib and PDF.js; OCR uses Tesseract.js. Each is used under its own licence. Licence notes for the bundled copies are in <code>assets/vendor/README.md</code>.</p><h3>Accuracy</h3><p>Tools are tested, but outputs are your responsibility to check, especially for money, medical codes, legal text and anything that goes to production. See the <button type="button" data-nav-page="terms" class="lnk">Terms</button>.</p><h3>Get in touch</h3><p><button type="button" data-nav-page="bug" class="lnk">Report a bug</button> · <button type="button" data-nav-page="feature" class="lnk">Request a tool or feature</button> · <button type="button" data-nav-page="contact" class="lnk">Contact</button> · <button type="button" data-nav-page="sponsors" class="lnk">Advertise</button></p>'},
-bug:{title:"Report a bug",body:'<p>Something gave a wrong result, crashed or looked broken? Tell us. The fastest reports include the tool name, what you entered, what you expected and what happened.</p><p><a class="act" data-ctx-mail="bug" href="mailto:psainath123@gmail.com?subject=Stackpile%20bug%20report">Write a bug report</a></p><p>The button opens your email app with the tool you were last using, your browser and your screen size filled in so we can reproduce it. You can edit or delete any of it before sending.</p><h3>Please leave out</h3><p>Real patient data, passwords, API keys, production secrets and anything confidential. Describe the shape of the data instead, for example "a CSV with 5 columns and a blank header".</p>'},
-feature:{title:"Request a tool or feature",body:'<p>Missing a converter, a calculator or an option? Describe the job you are trying to get done, not just the tool name. That helps decide whether it belongs in an existing tool or needs a new one.</p><p><a class="act" data-ctx-mail="feature" href="mailto:psainath123@gmail.com?subject=Stackpile%20tool%20or%20feature%20request">Write a request</a></p><h3>Useful details</h3><ul><li>What you start with (file type, rough size) and what you want at the end.</li><li>The site or app you are working around today, if any.</li><li>Whether it must work offline or on a phone.</li></ul><p>There is no promised response time or roadmap. Requests are read and the common ones get built.</p>'},
-terms:{title:"Terms of use",body:'<p class="art-meta">Plain-language summary. This text is a working draft and should be reviewed by a lawyer before it is relied on.</p><h3>Use of the tools</h3><p>Stackpile is free to use for personal and commercial work. Tools are provided as they are, without warranty of any kind. You are responsible for checking results before you rely on them.</p><h3>Not professional advice</h3><p>Calculators, medical coding references, legal and policy generators, and finance tools give general information only. They are not medical, legal, tax, financial or coding-compliance advice. Medical coding tools are a lookup aid, not a system of record. Never enter patient-identifiable information.</p><h3>Your content</h3><p>Your files and text stay yours. Tools process them in your browser, and Stackpile does not receive or store them.</p><h3>Fair use</h3><p>Do not use the site to break the law, to attack other systems, or to overload it with automated requests. Do not resell the site as your own.</p><h3>Open-source components</h3><p>Bundled libraries keep their own licences, listed on the About page and in the vendor folder.</p><h3>Changes</h3><p>These terms may change. Questions go through the <button type="button" data-nav-page="contact" class="lnk">Contact page</button>.</p>'},
+sponsors:{title:"Sponsors",body:'<p>Stackpile is read by data engineers, analysts and medical coders who come to get a job done. Sponsorship is a labelled slot on this page — a logo, a one-line description and a link. Nothing else is for sale: sponsors never influence tool rankings (Most Used is measured on your own device), never get user data (there is none to give), and are always labelled as sponsors.</p><div class="slot-grid"><div class="slot"><b>Slot 1 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div><div class="slot"><b>Slot 2 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div><div class="slot"><b>Slot 3 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div><div class="slot"><b>Slot 4 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div></div><h3>Rates and booking</h3><p>Rates are quoted per slot per month and depend on placement and term — email <a href="mailto:hello@stackpile.dev?subject=Stackpile%20sponsorship">hello@stackpile.dev</a> with &ldquo;Stackpile sponsorship&rdquo; in the subject and I will send the current rate card. Slots are sold first-come, and a slot is never sold to a product I would not list in the Directory.</p>'},
 audit:{title:"Full-Hub Audit",body:'<p class="art-meta">Audit run: 9 December 2026 · Node harness driving the hub&rsquo;s own code · This page is the report that pass produced</p><p>Every tool in the hub was exercised by an automated harness that loads the hub&rsquo;s real code and drives each tool the way a visitor would: the sample input is run, empty input and invalid input are fed in, and every option variant is tried. Nothing here is a claim made from reading code — a tool is only marked passed where a run actually behaved correctly. Where the harness environment could not run a tool at all (no network, no real browser APIs), the tool is listed below as <b>not verified</b>, with the reason, instead of being waved through.</p><h3>The headline numbers</h3><ul><li><b>911 tools</b> in the hub today, <b>0 duplicate ids</b>.</li><li><b>910 tools exercised</b> in this pass — the 911th was added during the fix pass that followed (see Fixed in this pass).</li><li><b>843 passed</b> clean.</li><li><b>67 flagged</b>: 31 blocked by the test environment, 17 stub-only and still needing a live-browser probe, 19 weak notes from real runs. Every one of the 67 is named below.</li></ul><h3>How this pass ran</h3><ul><li><b>669 text tools</b> — sample run, empty input, invalid input, and every option variant (each select value, each toggle).</li><li><b>50 widget tools</b> — initialised against their real panel markup.</li><li><b>159 file tools and 32 image tools</b> — opened and kind-checked: panel, file picker and accepted file kind verified. They were <b>not</b> run end-to-end on real files in this pass, and this page does not claim they were.</li><li>The <b>15 Medical Coding tools</b> ran against the real bundled FY2027 datasets (ICD-10-CM, ICD-10-PCS, HCPCS).</li></ul><h3>Results by category</h3><table class="audit-tbl"><thead><tr><th>Category</th><th>Exercised</th><th>Passed</th><th>Flagged</th></tr></thead><tbody><tr><td>AI Tools</td><td>22</td><td>12</td><td>10</td></tr><tr><td>Agent Skills</td><td>93</td><td>93</td><td>0</td></tr><tr><td>Business & Finance</td><td>50</td><td>50</td><td>0</td></tr><tr><td>Data & Formats</td><td>65</td><td>58</td><td>7</td></tr><tr><td>Data Engineering</td><td>60</td><td>60</td><td>0</td></tr><tr><td>Design</td><td>39</td><td>38</td><td>1</td></tr><tr><td>Developer</td><td>160</td><td>136</td><td>24</td></tr><tr><td>Files</td><td>20</td><td>7</td><td>13</td></tr><tr><td>Images</td><td>45</td><td>45</td><td>0</td></tr><tr><td>Media</td><td>46</td><td>43</td><td>3</td></tr><tr><td>Medical Coding</td><td>15</td><td>11</td><td>4</td></tr><tr><td>PDF</td><td>96</td><td>95</td><td>1</td></tr><tr><td>SQL & Databases</td><td>14</td><td>13</td><td>1</td></tr><tr><td>Security</td><td>21</td><td>21</td><td>0</td></tr><tr><td>Social & Marketing</td><td>19</td><td>19</td><td>0</td></tr><tr><td>Text</td><td>60</td><td>59</td><td>1</td></tr><tr><td>Utilities</td><td>85</td><td>83</td><td>2</td></tr><tr class="audit-tot"><td>Total</td><td>910</td><td>843</td><td>67</td></tr></tbody></table><p>For the Files and Images categories, &ldquo;passed&rdquo; means the kind-check above — panel opened, picker and file kind verified — not a run on a real file.</p><h3>Blocked by the test environment — not verified (31)</h3><p>These tools could not complete a run because the harness has no network access and cannot download engines or models. Each one surfaced its own honest error or loading state — none produced fake output — but an honest error is not a pass, so all 31 stay unverified until a live run.</p><p><b>On-device AI models (10)</b> — the run timed out waiting for the model download:</p><ul><li><b>AI Sentiment Analysis (DistilBERT)</b></li><li><b>AI Semantic Search (MiniLM)</b></li><li><b>AI Named-Entity Finder &amp; Redactor (NER)</b></li><li><b>Ask a Document — Extractive QA</b></li><li><b>AI Zero-Shot Text Classification (MobileBERT)</b></li><li><b>AI Translation (OPUS-MT, offline)</b></li><li><b>AI Summarisation (DistilBART)</b></li><li><b>AI Local Chat (Qwen2.5-0.5B, desktop-first)</b></li><li><b>AI Code Helper (Qwen2.5-Coder-0.5B, desktop-first)</b></li><li><b>Kokoro Neural Text to Speech (on-device)</b></li></ul><p><b>Formatter engines fetched from a CDN (11)</b> — the engine download was blocked; each tool showed its own &ldquo;engine could not be downloaded&rdquo; message:</p><ul><li><b>Python Formatter &amp; Linter (Ruff)</b></li><li><b>Go Formatter (gofmt)</b></li><li><b>Bash &amp; Shell Formatter (shfmt)</b></li><li><b>SQL Formatter — sql-formatter Library (16 Dialects)</b></li><li><b>PHP Formatter (Prettier)</b></li><li><b>Java Formatter (clang-format)</b></li><li><b>C# Formatter (clang-format)</b></li><li><b>C / C++ Formatter (clang-format)</b></li><li><b>Rust Formatter (rustfmt)</b></li><li><b>Kotlin Formatter (ktfmt)</b></li><li><b>Swift Formatter (swift-format)</b></li></ul><ul><li><b>LESS → CSS Compiler</b> (Developer) — the Less compiler loads from a CDN; the run timed out in the harness.</li><li><b>DNS Lookup (over HTTPS)</b> (Developer) — both public resolvers were unreachable from the harness; the tool reported exactly that.</li><li><b>JSON → PDF</b> (PDF) and <b>HTML to PDF</b> (Developer) — the PDF library loads from a CDN and did not load in the harness; both tools reported it instead of failing silently.</li><li><b>Gzip / Zlib — Compress &amp; Decompress</b> (Developer) — the Compression Streams API does not exist in the harness; the tool detected that and said so.</li><li><b>XSLT Transformer</b> (Data &amp; Formats) — the harness has no XSLT processor; the tool detected that and said so.</li></ul><p><b>Medical dataset lookups (4)</b> — timed out in the harness while loading the bundled multi-megabyte datasets. The other 11 Medical Coding tools passed on the same datasets:</p><ul><li><b>ICD-10-CM Lookup (FY2027)</b></li><li><b>Code Validator (ICD-10-CM)</b></li><li><b>ICD-10-PCS Builder (FY2027)</b></li><li><b>HCPCS Level II Lookup (Jan 2027)</b></li></ul><h3>Stub-only — needs a live-browser probe (17)</h3><p>These tools depend on real browser APIs that the harness replaces with stubs. The stub could not do the job, so the run says nothing about the tool itself — each is marked not verified in this pass.</p><ul><li><b>XML Validator</b>, <b>XML Minifier</b>, <b>XML Diff</b>, <b>XML → Code — 9 Languages</b>, <b>XPath Tester &amp; XML Text Extractor</b>, <b>OPML Viewer</b> (all Data &amp; Formats) — the DOMParser/XML family. The stub DOM has no real DOMParser, so parsing crashed inside the harness (<code>doc.getElementsByTagName is not a function</code>), before the tools&rsquo; own logic ran.</li><li><b>HTML → Pug / JSX Converter</b> (Developer) — crashed reading the stub parse tree (<code>childNodes</code> of undefined).</li><li><b>BBCode ⇄ HTML Converter</b> (Developer) — the HTML → BBCode direction crashed on the stub DOM the same way; the BBCode → HTML direction passed.</li><li><b>HTML Table → Data</b> (Developer) — the stub DOM reported no <code>&lt;table&gt;</code> in the sample HTML.</li><li><b>SVG Viewer &amp; Inspector</b> (Design) — the sample SVG &ldquo;did not parse&rdquo; against the stub DOM.</li><li><b>Frequency Sweep Generator</b>, <b>DTMF Tone Generator (Audio)</b> (Media) and <b>Noise Generator (White · Pink · Brown)</b> (Utilities) — <code>OfflineAudioContext</code> does not exist in the harness.</li><li><b>Text to Speech (Browser Voice)</b> (Media) — <code>SpeechSynthesis</code> does not exist in the harness.</li><li><b>Strip HTML Tags</b> (Text) — decodes entities through a textarea element; the stub textarea does not decode, so the sample run came back empty.</li><li><b>Meeting Planner (from a UTC time)</b> (Utilities) — reads the selected options of a multi-select (<code>select.selectedOptions</code>); the stub reported none selected, so the run stopped at &ldquo;Select at least one time zone.&rdquo;</li><li><b>Query String Parser</b> (Developer) — <code>URLSearchParams</code> does not exist in the harness stub; every shipping browser has it.</li></ul><h3>Weak notes from real runs (19)</h3><p><b>No accept filter on the file picker (14)</b> — the run observed that these tools&rsquo; pickers declare no <code>accept</code> filter, so any file type can be picked. For most of them that is the point of the tool — a hasher or hex viewer should not refuse a file — but it is recorded as observed. Like all file tools in this pass, they were kind-checked, not run end-to-end on real files:</p><ul><li><b>File Info &amp; SHA-256 Hash</b></li><li><b>ZIP Creator</b></li><li><b>File Type Detector (magic bytes)</b></li><li><b>File Compare (hash)</b></li><li><b>Duplicate File Finder</b></li><li><b>Hex Viewer</b></li><li><b>Encrypt File (AES-256-GCM)</b></li><li><b>Decrypt File</b></li><li><b>File Splitter (ZIP of Parts)</b></li><li><b>File Joiner</b></li><li><b>File → Base64 (Any File)</b></li><li><b>File Hash / Checksum</b></li><li><b>Folder Overview &amp; Size Analyzer</b></li><li><b>Batch Rename (Real Files → ZIP)</b></li></ul><p><b>No sample to run (5)</b> — these tools define no sample input, so the sample run had nothing to exercise; they generate or reference on open:</p><ul><li><b>MongoDB ObjectId Generator</b> (Developer)</li><li><b>UUID v7 Generator</b> (Developer)</li><li><b>MAC Address Generator &amp; Validator</b> (Developer)</li><li><b>Keyboard Shortcuts Reference</b> (Developer)</li><li><b>Mock JSON Generator</b> (Developer) — fixed in this pass to open already run, like the other pure generators (see below).</li></ul><h3>Fixed in this pass</h3><ul><li><b>Multi-file workbench queue</b> (Merge PDF and the other multi-file tools): the tiny icon-only ↑ / ↓ / ✕ queue buttons are now labelled &ldquo;↑ Earlier&rdquo;, &ldquo;↓ Later&rdquo; and &ldquo;✕ Remove&rdquo; at the full 44px touch height, with Remove in the shared red danger style.</li><li><b>Sub-44px touch targets raised</b> to a uniform 2.75rem (44px): studio toolbars, tabs and presets, the file-type filter buttons, studio layer-row buttons, and the PDF Studio page-card buttons and select chip at every width.</li><li><b>Base64 Decode</b> now tolerates line breaks and spaces in pasted input, and answers bad input with a plain-words error instead of a raw &ldquo;Invalid character&rdquo;; <b>URL Decode</b> does the same for bad percent-encoding.</li><li><b>Mock JSON Generator</b> now opens and auto-runs, like the other pure generators.</li><li><b>New tool: Data Transfer Time Calculator</b> (Data Engineering) — a data size, or rows × row size, against a link speed with an efficiency allowance, with the same job priced from 10 Mbps to 100 Gbps. It was added during this fix pass, after the harness run, so it is the one tool of the 911 not exercised above; its arithmetic was checked by hand instead (500 GB at 100 Mbps = 40,000 seconds of raw transfer).</li></ul><h3>What is still not verified</h3><ul><li>The <b>48 tools</b> in the two sections above (31 environment-blocked + 17 stub-only) need a live-browser run before anyone calls them passed.</li><li>File and image tools were kind-checked in this pass, not run end-to-end on real files.</li><li>Everything else — the 843 — passed the runs described at the top of this page.</li></ul>'}
 };
 function renderPage(key){
@@ -288,37 +270,19 @@ function renderPage(key){
   pageFrom="home";
   $("pageBody").innerHTML='<h3 style="font-size:1.5rem;margin:0 0 6px">'+esc(p.title)+'</h3>'+p.body;
 }
-function articleBySlug(slug){
-  if(typeof articleIndex==="function"){var ix=articleIndex();if(ix[slug])return ix[slug];}
-  var a=null;ARTICLES.forEach(function(x){if(x.slug===slug)a=x;});
-  return a;
-}
 function renderArticle(slug){
-  var a=articleBySlug(slug);
+  var a=null;ARTICLES.forEach(function(x){if(x.slug===slug)a=x;});
   if(!a){openBlog();return;}
   pageFrom="blog";
   CURPAGE={v:"page",article:slug};
   var t=toolById(a.tool);
   $("pageBody").innerHTML='<p class="art-meta">Blog · '+esc(a.cat||"Data Engineering")+' · 9 Dec 2026 · '+a.mins+' min read</p><h3 style="font-size:1.5rem;margin:0 0 6px">'+esc(a.title)+'</h3><div class="art-body">'+a.body+(t?'<div class="art-cta"><button type="button" class="act" data-open-tool="'+t.id+'">Open the '+esc(t.name)+' →</button></div>':"")+'</div>';
 }
-var BLOG_FILTER="";
 function renderBlog(){
   var wrap=$("blogList");if(!wrap)return;
-  var all=getAllArticles();
-  var q=(BLOG_FILTER||"").toLowerCase().trim();
-  var list=q?all.filter(function(a){
-    var hay=(a.title+" "+(a.excerpt||"")+" "+(a.cat||"")+" "+a.slug).toLowerCase();
-    return hay.indexOf(q)>=0;
-  }):all;
-  var bc=$("blogCount");if(bc)bc.textContent=list.length+" guide"+(list.length===1?"":"s");
-  wrap.innerHTML='<div class="blog-grid">'+list.map(function(a,i){
-    return '<button type="button" class="blog-card'+(i===0&&!q?" feat":"")+'" data-article="'+a.slug+'"><span class="bc-tag">'+esc(a.cat||"Data Engineering")+'</span><b>'+esc(a.title)+'</b><span class="bc-ex">'+esc(a.excerpt)+'</span><span class="bc-meta">'+(a.auto?"Guide · ":"")+a.mins+' min read</span></button>';
+  wrap.innerHTML='<div class="blog-grid">'+ARTICLES.map(function(a,i){
+    return '<button type="button" class="blog-card'+(i===0?" feat":"")+'" data-article="'+a.slug+'"><span class="bc-tag">'+esc(a.cat||"Data Engineering")+'</span><b>'+esc(a.title)+'</b><span class="bc-ex">'+esc(a.excerpt)+'</span><span class="bc-meta">9 Dec 2026 · '+a.mins+' min read</span></button>';
   }).join("")+'</div>';
-  var bf=$("blogFilter");
-  if(bf&&!bf.getAttribute("data-wired")){
-    bf.setAttribute("data-wired","1");
-    bf.addEventListener("input",function(){BLOG_FILTER=bf.value;renderBlog();});
-  }
 }
 document.addEventListener("click",function(e){
   if(!e.target||typeof e.target.closest!=="function")return;
@@ -330,8 +294,8 @@ document.addEventListener("click",function(e){
   else if(a.hasAttribute("data-nav-view")){var w=a.getAttribute("data-nav-view");
     if(w==="dir")openDirectory();
     else if(w==="settings")openSettings();
-    else if(w==="fav")openLibrary("fav");
-    else if(w==="recent")openLibrary("recent");
+    else if(w==="fav"){navLib="fav";openLibrary("fav");}
+    else if(w==="recent"){navLib="recent";openLibrary("recent");}
     syncNav();}
 });
 $("pageBack").addEventListener("click",function(){goBack();});
@@ -406,67 +370,6 @@ finArticle("roi-calc","ROI without a time period is just a number","35% sounds s
 finArticle("cagr","CAGR: a smoothed fiction, useful exactly once","CAGR answers one question well: at what steady yearly rate would this start have become this end? ₹1 lakh to ₹2.5 lakh in 5 years is 20.11% — a fair way to compare a 3-year run against a 5-year one. What it hides is the path: five flat years and one spectacular one produce the same CAGR as steady growth.","Use it to compare growth across different period lengths — revenue, portfolio, traffic — and always alongside the absolute numbers.","Check the endpoints before believing a quoted CAGR: a depressed start or a one-off spike at the end manufactures growth. Shift the window by a year and see whether the story survives."),
 finArticle("percentage","Percentages: every error is a wrong-base error","250 is 25% of 1,000, but the change from 250 to 1,000 is +300% — measured against the starting value, as all changes are. Nearly every percentage mistake in reports, invoices and dashboards is a denominator mistake, and the three-formula calculator exists to make the right base the easy choice.","Use it for quick percentage questions, and as a checker when a spreadsheet's percentage column smells wrong.","Percentage points are not percent: 10% → 12% is +2 points and +20 percent. Reports that blur the two mislead everyone who reads them.")
 ];
-var SITE_ORIGIN="https://stackpile.pages.dev";
-var _ARTICLE_INDEX=null;
-function autoToolArticle(t){
-  var cat=t.cat||"Utilities",name=t.name||t.id,desc=t.desc||"",fn=typeof tName==="function"?tName(t):name,fd=typeof tDesc==="function"?tDesc(t):desc;
-  var excerpt=fd.length>200?fd.slice(0,197)+"…":fd;
-  var fileHint=(t.special==="image"||t.special==="file"||t.imgMode)?"<li>Upload your file (or keep the sample). Downloads are generated in-browser.</li>":"<li>Replace the sample with your own text or data.</li>";
-  return {slug:t.id,tool:t.id,cat:cat,title:fn+": how to use it",excerpt:excerpt,mins:2,auto:1,body:
-   "<p>"+esc(fd)+"</p><h3>Runs on your device</h3><p>Stackpile is static — this tool has no server. Files and text stay in your tab unless you download a result.</p><h3>Steps</h3><ul><li>Open the tool with the button below.</li><li>Run the built-in sample first so you see the output format.</li>"+fileHint+"<li>Copy or download the result.</li></ul><h3>Tip</h3><p>If something looks stale after an update, hard-refresh (Ctrl+F5). Heavy tools (PDF studio, on-device AI) may take a few seconds on first use while WebAssembly loads.</p>"};
-}
-function articleIndex(){
-  if(_ARTICLE_INDEX)return _ARTICLE_INDEX;
-  _ARTICLE_INDEX={};
-  ARTICLES.forEach(function(a){_ARTICLE_INDEX[a.slug]=a;});
-  if(typeof TOOLS!=="undefined")TOOLS.forEach(function(t){if(!_ARTICLE_INDEX[t.id])_ARTICLE_INDEX[t.id]=autoToolArticle(t);});
-  return _ARTICLE_INDEX;
-}
-function getAllArticles(){
-  var manual={};ARTICLES.forEach(function(a){manual[a.slug]=1;});
-  var out=ARTICLES.slice();
-  if(typeof TOOLS!=="undefined"){
-    var ix=articleIndex(),auto=[];
-    TOOLS.forEach(function(t){if(manual[t.id])return;auto.push(ix[t.id]);});
-    auto.sort(function(a,b){return String(a.title).localeCompare(String(b.title));});
-    out=out.concat(auto);
-  }
-  return out;
-}
-function ensureHeadMeta(attr,key,val){
-  var sel="meta["+attr+'="'+key+'"]',el=document.querySelector(sel);
-  if(!el){el=document.createElement("meta");el.setAttribute(attr,key);document.head.appendChild(el);}
-  el.setAttribute("content",val);
-}
-function updateSiteMeta(){
-  var title="Stackpile — browser-local tools";
-  var desc="911+ free tools for PDF, images, data engineering, SQL, and developers. No account, no upload.";
-  var url=SITE_ORIGIN+"/";
-  if(document.body.classList.contains("focus")&&activeTool){
-    title=(typeof tName==="function"?tName(activeTool):activeTool.name)+" — Stackpile";
-    desc=(typeof tDesc==="function"?tDesc(activeTool):activeTool.desc||"").slice(0,155);
-    url=SITE_ORIGIN+"/tool/"+activeTool.id;
-  }else if(document.body.classList.contains("pagev")&&typeof CURPAGE!=="undefined"&&CURPAGE&&CURPAGE.article){
-    var ar=articleBySlug(CURPAGE.article);
-    if(ar){title=ar.title+" — Stackpile Blog";desc=(ar.excerpt||"").slice(0,155);url=SITE_ORIGIN+"/blog/"+ar.slug;}
-  }else if(document.body.classList.contains("blogv")){title="Tool guides — Stackpile Blog";desc="How-to guides for every Stackpile tool.";url=SITE_ORIGIN+"/blog";}
-  else if(document.body.classList.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat){title=CATVIEW.cat+" tools — Stackpile";desc="Browse "+CATVIEW.cat+" tools on Stackpile.";url=SITE_ORIGIN+"/"+catSlug(CATVIEW.cat);}
-  else if(document.body.classList.contains("pagev")&&typeof CURPAGE!=="undefined"&&CURPAGE&&CURPAGE.key){url=SITE_ORIGIN+"/page/"+CURPAGE.key;}
-  if(typeof currentRoute==="function"){
-    var canon=(currentRoute()||"/").split("?")[0]||"/";
-    if(canon.charAt(0)!=="/")canon="/"+canon;
-    url=SITE_ORIGIN+canon;
-  }
-  document.title=title;
-  ensureHeadMeta("name","description",desc);
-  ensureHeadMeta("property","og:title",title);
-  ensureHeadMeta("property","og:description",desc);
-  ensureHeadMeta("property","og:url",url);
-  var link=document.querySelector('link[rel="canonical"]');
-  if(!link){link=document.createElement("link");link.setAttribute("rel","canonical");document.head.appendChild(link);}
-  link.setAttribute("href",url);
-  ensureHeadMeta("name","twitter:url",url);
-}
 function openWorkbenchCat(cat){openCategory(cat);}
 $("favBtn").addEventListener("click",function(){
   if(!activeTool)return;
@@ -474,7 +377,7 @@ $("favBtn").addEventListener("click",function(){
   if(i>=0)favorites.splice(i,1);else favorites.push(activeTool.id);
   syncFavBtn();renderFavs();
 });
-var CATPURPOSE={"Data & Formats":"Convert, clean, profile and inspect JSON, CSV, YAML and friends.","Data Engineering":"Generators and calculators for dbt, Airflow, SodaCL, PySpark, Kafka, Snowflake and the rest of the modern stack — pipelines only, nothing generic.","SQL & Databases":"Format, validate, convert and build SQL — plus the connection strings to run it against a real database.","Developer":"Everyday developer utilities — encode, decode, generate, test, schedule.","Text":"Count, clean, convert and compare text.","Images":"Compress, convert, resize and edit images in the browser.","Media":"Audio and video tools that never upload your files.","Files":"Inspect, convert and wrangle files of every kind.","PDF":"Merge, split, protect and transform PDFs — all on-device.","Security":"Hashes, passwords, tokens and encryption helpers.","Design":"Colours, gradients and CSS generators.","Social & Marketing":"Sizes, captions and assets for social posts.","Business & Finance":"Invoices, receipts and the money maths behind them — loans, interest, tax and returns.","Utilities":"Small tools that save small minutes, every day.","Medical Coding":"Made for my wife, a medical coder, and for coders and revenue integrity teams everywhere: ICD-10-CM, ICD-10-PCS and HCPCS reference, denial and remittance tools, audits and a personal code book. Official CMS/CDC data, version-stamped on every result, no patient data, ever.","AI Tools":"Open models running on-device — nothing you type leaves the tab.","Agent Skills":"Workflow skills for AI coding agents — the data-engineering pack (spec, plan, build, validate, backfill, ship) with its platform presets, personas and starter packs, browsable and bundleable here."};
+var CATPURPOSE={"Data & Formats":"Convert, clean, profile and inspect JSON, CSV, YAML and friends.","Data Engineering":"Generators and calculators for dbt, Airflow, SodaCL, PySpark, Kafka, Snowflake and the rest of the modern stack — pipelines only, nothing generic.","SQL & Databases":"Format, validate, convert and build SQL — plus the connection strings to run it against a real database.","Developer":"Everyday developer utilities — encode, decode, generate, test, schedule.","Text":"Count, clean, convert and compare text.","Images":"Compress, convert, resize and edit images in the browser.","Media":"Audio and video tools that never upload your files.","Files":"Inspect, convert and wrangle files of every kind.","PDF":"Merge, split, protect and transform PDFs — all on-device.","Security":"Hashes, passwords, tokens and encryption helpers.","Design":"Colours, gradients and CSS generators.","Social & Marketing":"Sizes, captions and assets for social posts.","Business & Finance":"Invoices, receipts and the money maths behind them — loans, interest, tax and returns.","Utilities":"Small tools that save small minutes, every day.","Medical Coding":"ICD-10-CM, ICD-10-PCS and HCPCS reference for working coders — official CMS/CDC data, version-stamped on every result, no patient data, ever.","AI Tools":"Open models running on-device — nothing you type leaves the tab.","Agent Skills":"Workflow skills for AI coding agents — the data-engineering pack (spec, plan, build, validate, backfill, ship) with its platform presets, personas and starter packs, browsable and bundleable here."};
 var CATORDER=["Data & Formats","SQL & Databases","Data Engineering","Developer","AI Tools","Agent Skills","Medical Coding","PDF","Images","Media","Files","Text","Security","Design","Business & Finance","Social & Marketing","Utilities"];
 function catSlug(c){return String(c).toLowerCase().replace(/[^a-z0-9]+/g,"-");}
 function shortDesc(t){return esc(tDesc(t));}
@@ -492,7 +395,7 @@ function wireDeckLinks(wrap){
 function renderHomeTagBar(){
   var chipsEl=$("homeTagChips");if(!chipsEl)return;
   chipsEl.innerHTML=tagChipsHTML(TOOLS,HOMEF.tags);
-  wireTagChips(chipsEl,HOMEF.tags,function(){renderPileDeck();if(typeof renderMostUsed==="function")renderMostUsed();});
+  wireTagChips(chipsEl,HOMEF.tags,function(){renderPileDeck();});
   var s=$("homeSort");
   if(s&&!s.getAttribute("data-wired")){s.setAttribute("data-wired","1");s.addEventListener("change",function(){HOMEF.sort=s.value;renderPileDeck();if(typeof syncRoute==="function")syncRoute();});}
   if(s)s.value=HOMEF.sort;
@@ -501,21 +404,20 @@ function renderHomeTagBar(){
     var n=toolsWithTags(TOOLS,HOMEF.tags).length;
     meta.innerHTML=(HOMEF.tags.length||HOMEF.sort!=="rec")?("<span>"+n+" of "+TOOLS.length+" tools match</span>"+'<button type="button" class="fclear" id="homeClearFilters">Clear all filters</button>'):"";
     var cb=$("homeClearFilters");
-    if(cb)cb.addEventListener("click",function(){HOMEF.tags=[];HOMEF.sort="rec";renderPileDeck();if(typeof renderMostUsed==="function")renderMostUsed();if(typeof syncRoute==="function")syncRoute();});
+    if(cb)cb.addEventListener("click",function(){HOMEF.tags=[];HOMEF.sort="rec";renderPileDeck();if(typeof syncRoute==="function")syncRoute();});
   }
 }
 function renderPileDeck(){
   var wrap=$("pileDeck");if(!wrap)return;
   renderHomeTagBar();
   var filtering=HOMEF.tags.length>0;
-  wrap.classList.toggle("is-filtering",filtering);
   wrap.innerHTML=toolCats().map(function(c,i){
     var cat=c[0],allInCat=TOOLS.filter(function(t){return t.cat===cat;});
     var tools=sortToolsBy(toolsWithTags(allInCat,HOMEF.tags),HOMEF.sort);
     if(filtering&&!tools.length)return "";
     var open=filtering?true:(deckOpen===cat);
     var h='<div class="deck-card'+(open?" open":"")+'" style="z-index:'+(i+1)+'">';
-    h+='<button type="button" class="deck-head" data-deck-toggle="'+esc(cat)+'" aria-expanded="'+(open?"true":"false")+'"><span class="cat-ico" style="background:'+catColor(cat)+'">'+catGlyph(cat)+'</span><span class="deck-name">'+esc(tCat(cat))+(cat==="Medical Coding"?'<span class="deck-love" title="Made with love for my wife, a medical coder">♥ for my wife</span>':'')+'</span><span class="deck-count'+(filtering?" filtered":"")+'">'+esc(filtering?(tools.length+" of "+c[1]+" tools"):tStr("toolsCount").replace("{n}",c[1]))+'</span><span class="deck-chev" aria-hidden="true">'+(open?"▾ Fan in":"▸ Fan out")+'</span></button>';
+    h+='<button type="button" class="deck-head" data-deck-toggle="'+esc(cat)+'" aria-expanded="'+(open?"true":"false")+'"><span class="cat-ico" style="background:'+catColor(cat)+'">'+catGlyph(cat)+'</span><span class="deck-name">'+esc(tCat(cat))+'</span><span class="deck-count'+(filtering?" filtered":"")+'">'+esc(filtering?(tools.length+" of "+c[1]+" tools"):tStr("toolsCount").replace("{n}",c[1]))+'</span><span class="deck-chev" aria-hidden="true">'+(open?"▾ Fan in":"▸ Fan out")+'</span></button>';
     h+='<div class="deck-fan"><div class="deck-fan-clip"><div class="deck-fan-in">';
     h+='<p class="cat-purpose">'+esc(tCatPurpose(cat))+'</p>';
     h+='<div class="deck-tools">'+tools.map(function(t){return '<button type="button" class="deck-tool" data-goto="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span>'+esc(tName(t))+'</span></button>';}).join("")+'</div>';
@@ -530,12 +432,11 @@ function renderPileDeck(){
       renderPileDeck();
       if(deckOpen){
         var card=wrap.querySelector(".deck-card.open");
-        if(card)setTimeout(function(){card.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"});},70);
+        if(card)setTimeout(function(){card.scrollIntoView({behavior:"smooth",block:"start"});},70);
       }
     });
   });
   wireDeckLinks(wrap);
-  if(window.StackpileHome&&StackpileHome.afterDeck)StackpileHome.afterDeck();
 }
 function renderChrome(){
   /* quick actions */
@@ -544,7 +445,7 @@ function renderChrome(){
     return '<button type="button" class="quick" data-goto="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><b>'+esc(tName(t))+'</b></button>';}).join("");
   /* Studios: the five flagship workbenches, one tap from Home. Each card
      names its category so the path Home → category → card is visible, and
-     opens the same workbench as the path /tool/<id>. */
+     opens the same workbench as the hash route #/tool/<id>. */
   var studioIds=[
     ["photo-editor","14 live adjustment sliders, one-tap filters, crop and straighten, text, shapes and layers, frames — and a full-resolution export."],
     ["pdf-studio","Combine PDFs and images, drag pages to reorder, annotate any page, sign, watermark, and download one finished PDF."],
@@ -572,9 +473,7 @@ function renderChrome(){
      playgrounds, skills) is visible before the first scroll, not just
      the file tools the drop card leads with. */
   var csEl=$("catStrip");
-  if(csEl)csEl.innerHTML="";
-  var headCats=$("headCats");
-  if(headCats)headCats.innerHTML=toolCats().map(function(c){return '<button type="button" class="hnav" data-cat-all="'+esc(c[0])+'"><span class="cat-ico" style="background:'+catColor(c[0])+'">'+catGlyph(c[0])+'</span><span>'+esc(tCat(c[0]))+'</span><span class="cnt">'+c[1]+'</span></button>';}).join("");
+  if(csEl)csEl.innerHTML=toolCats().map(function(c){return '<button type="button" class="cat-chip" data-cat-all="'+esc(c[0])+'"><span class="cat-ico" style="background:'+catColor(c[0])+'">'+catGlyph(c[0])+'</span><span>'+esc(tCat(c[0]))+'</span><span class="cc-n">'+c[1]+'</span></button>';}).join("");
   /* Batch 27: the Pile Deck — stacked category cards that fan out into
      their tools. It replaces the browse grid and the per-category
      sample sections; the deck wires its own tool/category links
@@ -600,255 +499,11 @@ $("topSearch").addEventListener("input",function(){
   var cl=document.body.classList;
   if(v&&!cl.contains("wb")&&!cl.contains("focus")&&!cl.contains("dirv")){closeSettings();closeLibrary();clearViews();cl.add("wb");}
 });
-/* ================= FLOATING COMMAND PALETTE (Ctrl+K) ================= */
-(function(){
-  var CMD_SYNONYMS=[
-    [["shrink pdf","compress pdf","reduce pdf","smaller pdf","pdf size"],["pdf-compress","pdf-studio"]],
-    [["blur","redact","censor","hide","pixelate","mosaic","blackout"],["image-redaction-studio","image-blur","pdf-studio","pdf-secure-redact"]],
-    [["word","docx","doc","ms word"],["pdf-word","word-pdf","docx-text"]],
-    [["cut audio","trim audio","audio edit","clip audio","waveform","mp3","wav"],["audio-studio","audio-trim","audio-normalize","audio-pitch"]],
-    [["bill","invoice","receipt","billing","quote"],["invoice-gen","receipt-gen","proforma-invoice"]],
-    [["merge pdf","combine pdf","join pdf"],["pdf-merge","pdf-studio"]],
-    [["split pdf","extract pages","delete pdf page"],["pdf-split","pdf-studio"]],
-    [["sign pdf","signature","annotate pdf","edit pdf","fill pdf"],["pdf-studio","pdf-editor","pdf-annotator"]],
-    [["shrink image","compress image","optimize image","smaller photo","webp"],["image-compress","image-resize","image-convert"]],
-    [["mockup","screenshot","frame","beautify","product shot"],["screenshot-studio","device-mockup-studio"]],
-    [["crop","filter","photo","retouch","adjust","polaroid"],["photo-editor"]],
-    [["spreadsheet","table","csv","excel","columns"],["csv-studio"]],
-    [["format json","pretty json","jsonpath","json tree"],["json-studio","json-format"]],
-    [["video","gif","clip","trim video","compress video"],["video-studio","video-gif","video-compress","video-trim"]],
-    [["sql","query","database","duckdb","erd","schema"],["sql-playground","er-diagrammer"]],
-    [["draw","sketch","whiteboard","diagram"],["whiteboard","er-diagrammer"]],
-    [["password","passphrase","secret"],["password"]]
-  ];
-  var backdrop=$("cmdBackdrop"),inp=$("cmdInput"),body=$("cmdBody"),cntEl=$("cmdCount");
-  var items=[],selIdx=0,CMD_WHY={};
-  function whyChips(id){
-    var w=CMD_WHY[id];
-    if(!w||!w.length)return "";
-    return '<span class="ci-why">'+w.map(function(x){return esc('"'+x.q+'" = '+x.word);}).join(" | ")+'</span>';
-  }
-  function quickActions(){
-    var isDark=document.documentElement.getAttribute("data-theme")==="dark";
-    return [
-      {kind:"act",id:"act-theme",name:isDark?"Switch to Light (Cream) Theme":"Switch to Dark Theme",desc:"Toggle appearance immediately",cat:"Action",run:function(){
-        var next=document.documentElement.getAttribute("data-theme")==="dark"?"cream":"dark";
-        SETTINGS.theme=next;
-        if(next==="dark")document.documentElement.setAttribute("data-theme","dark");
-        else document.documentElement.removeAttribute("data-theme");
-        if(typeof syncThemeSeg==="function")syncThemeSeg();
-        if(typeof toast==="function")toast("Theme: "+(next==="dark"?"Dark":"Cream"));
-      }},
-      {kind:"act",id:"act-home",name:"Go Home",desc:"Return to the Stackpile home dashboard",cat:"Action",run:function(){goHome();}},
-      {kind:"act",id:"act-cats",name:"Browse all categories",desc:"Open the category list with tool counts",cat:"Action",run:function(){openCategories();}},
-      {kind:"act",id:"act-recent",name:"Recent tools",desc:"Tools you opened lately on this device",cat:"Action",run:function(){openLibrary("recent");}},
-      {kind:"act",id:"act-fav",name:"Favorites",desc:"Tools you pinned to Your tools",cat:"Action",run:function(){openLibrary("fav");}},
-      {kind:"act",id:"act-blog",name:"Open the blog",desc:"Guides and notes",cat:"Action",run:function(){openBlog();}},
-      {kind:"act",id:"act-settings",name:"Settings",desc:"Theme, language, AI model downloads, local data",cat:"Action",run:function(){openSettings();}},
-      {kind:"act",id:"act-pdf",name:"Open PDF Studio",desc:"Organize, annotate, fill forms & securely redact PDFs",cat:"Studio",run:function(){gotoTool("pdf-studio");}},
-      {kind:"act",id:"act-photo",name:"Open Photo Editor",desc:"Adjust, filter, crop, keystone & frame photos",cat:"Studio",run:function(){gotoTool("photo-editor");}}
-    ];
-  }
-  function fuzzyScore(q,text){
-    if(!q||!text)return 0;
-    var tl=text.toLowerCase();
-    if(tl===q)return 100;
-    if(tl.indexOf(q)===0)return 75;
-    if(tl.indexOf(" "+q)>=0||tl.indexOf("-"+q)>=0)return 60;
-    if(tl.indexOf(q)>=0)return 40;
-    var qi=0,gaps=0,last=-1;
-    for(var i=0;i<tl.length&&qi<q.length;i++){
-      if(tl[i]===q[qi]){if(last>=0)gaps+=(i-last-1);last=i;qi++;}
-    }
-    if(qi===q.length)return Math.max(8,28-Math.min(20,Math.floor(gaps/2)));
-    return 0;
-  }
-  function searchTools(raw){
-    var q=(raw||"").trim().toLowerCase();
-    var synBoost={};
-    if(q){
-      CMD_SYNONYMS.forEach(function(pair){
-        var matched=pair[0].some(function(k){
-          if(q===k)return true;
-          if(q.length<3)return false;
-          if(k.indexOf(q)===0||q.indexOf(k)===0)return true;
-          return typeof fieldHasQuery==="function"&&(fieldHasQuery(k,q,true)||fieldHasQuery(q,k,true));
-        });
-        if(matched)pair[1].forEach(function(tid,idx){synBoost[tid]=Math.max(synBoost[tid]||0,140-idx*12);});
-      });
-    }
-    var tokens=q?q.split(/\s+/).filter(Boolean):[];
-    var scored=[];
-    CMD_WHY={};
-    if(q&&window.SmartSearch){
-      /* Smart engine first; the hand-written groups above still add a boost. */
-      var smart=window.SmartSearch.search(q,40),seen={};
-      smart.forEach(function(r){
-        seen[r.tool.id]=1;
-        CMD_WHY[r.tool.id]=r.why;
-        scored.push({tool:r.tool,score:r.score+(synBoost[r.tool.id]||0)});
-      });
-      Object.keys(synBoost).forEach(function(id){
-        if(seen[id])return;
-        var st=toolById(id);
-        if(st)scored.push({tool:st,score:synBoost[id]});
-      });
-      scored.sort(function(a,b){return b.score-a.score||a.tool.name.localeCompare(b.tool.name);});
-      return scored.slice(0,18).map(function(x){return x.tool;});
-    }
-    TOOLS.forEach(function(t){
-      var s=synBoost[t.id]||0;
-      if(!q){
-        if(typeof STUDIO_FOCUS_TOOLS!=="undefined"&&STUDIO_FOCUS_TOOLS[t.id])s+=40;
-        if(recentIds.indexOf(t.id)>=0)s+=30;
-        scored.push({tool:t,score:s});
-        return;
-      }
-      var nameL=(t.name||"").toLowerCase(),idL=(t.id||"").toLowerCase(),catL=(t.cat||"").toLowerCase(),descL=(t.desc||"").toLowerCase();
-      s+=fuzzyScore(q,idL)*1.2+fuzzyScore(q,nameL)*1.1+fuzzyScore(q,catL)*0.5;
-      if(typeof fieldHasQuery==="function"?fieldHasQuery(descL,q,true):descL.indexOf(q)>=0)s+=22;
-      if(tokens.length>1){
-        var allHit=true,tokSum=0;
-        tokens.forEach(function(tk){
-          var ts=Math.max(fuzzyScore(tk,nameL),fuzzyScore(tk,idL),descL.indexOf(tk)>=0?20:0,catL.indexOf(tk)>=0?15:0);
-          if(ts<=0)allHit=false; else tokSum+=ts;
-        });
-        if(allHit)s+=tokSum*0.85+35;
-      }
-      if(s>0)scored.push({tool:t,score:s});
-    });
-    scored.sort(function(a,b){return b.score-a.score||a.tool.name.localeCompare(b.tool.name);});
-    return scored.slice(0,q?18:10).map(function(x){return x.tool;});
-  }
-  function renderPalette(){
-    if(!body)return;
-    var q=inp?inp.value.trim():"";
-    items=[];selIdx=0;
-    var html=[];
-    if(!q&&recentIds.length){
-      var recHtml=recentIds.slice(0,6).map(function(id){
-        var t=toolById(id);if(!t)return "";
-        return '<button type="button" class="cmd-chip" data-cmd-tool="'+esc(t.id)+'">'+esc(t.name)+'</button>';
-      }).filter(Boolean).join("");
-      if(recHtml)html.push('<div class="cmd-sec">Recent tools</div><div class="cmd-chips">'+recHtml+'</div>');
-    }
-    if(!q&&typeof toolCats==="function"){
-      var catChips=toolCats().slice(0,12).map(function(c){return '<button type="button" class="cmd-chip" data-cmd-cat="'+esc(c[0])+'">'+esc(typeof tCat==="function"?tCat(c[0]):c[0])+' <i>'+c[1]+'</i></button>';}).join("");
-      if(catChips)html.push('<div class="cmd-sec">Categories</div><div class="cmd-chips">'+catChips+'</div>');
-    }
-    var acts=quickActions().filter(function(a){
-      if(!q)return true;
-      var ql=q.toLowerCase();
-      return a.name.toLowerCase().indexOf(ql)>=0||a.desc.toLowerCase().indexOf(ql)>=0||("dark light theme home").indexOf(ql)>=0;
-    }).filter(function(a,i){
-      /* With no query keep the list short; the nav actions appear once you type. */
-      return q||i<4||a.cat==="Studio";
-    });
-    var tools=searchTools(q);
-    if(tools.length){
-      html.push('<div class="cmd-sec">'+(q?'Matching tools':'Featured studios &amp; tools')+'</div>');
-      tools.forEach(function(t){
-        var idx=items.length;
-        items.push({kind:"tool",id:t.id,run:function(){gotoTool(t.id);}});
-        html.push('<button type="button" class="cmd-item'+(idx===0?' sel':'')+'" data-cmd-idx="'+idx+'">'
-          +'<span class="ticon" style="background:'+catColor(t.cat)+'">'+esc(catGlyph(t.cat))+'</span>'
-          +'<span class="ci-main"><b>'+esc(t.name)+'</b><span>'+esc((t.desc||"").slice(0,95))+'</span>'+whyChips(t.id)+'</span>'
-          +'<span class="ci-cat">'+esc(t.cat)+'</span></button>');
-      });
-    }
-    if(acts.length){
-      html.push('<div class="cmd-sec">Quick actions</div>');
-      acts.forEach(function(a){
-        var idx=items.length;
-        items.push(a);
-        html.push('<button type="button" class="cmd-item'+(idx===0?' sel':'')+'" data-cmd-idx="'+idx+'">'
-          +'<span class="ticon" style="background:var(--yellow-soft)">⚡</span>'
-          +'<span class="ci-main"><b>'+esc(a.name)+'</b><span>'+esc(a.desc)+'</span></span>'
-          +'<span class="ci-cat">'+esc(a.cat)+'</span></button>');
-      });
-    }
-    if(!items.length){
-      html.push('<div style="padding:24px;text-align:center;color:var(--ink-2)">No tools matched “'+esc(q)+'”. Try describing the job (“shrink a pdf”, “blur a face”, “csv to json”) or one file type.<br><a href="mailto:?subject='+encodeURIComponent("Stackpile tool request: "+q)+'" style="font-weight:800;color:var(--teal)">Request this tool</a></div>');
-    }
-    body.innerHTML=html.join("");
-    if(cntEl)cntEl.textContent=TOOLS.length+" tools indexed";
-    Array.prototype.forEach.call(body.querySelectorAll("[data-cmd-tool]"),function(b){
-      b.addEventListener("click",function(){var id=b.getAttribute("data-cmd-tool");closeCmdPalette();gotoTool(id);});
-    });
-    Array.prototype.forEach.call(body.querySelectorAll("[data-cmd-cat]"),function(b){
-      b.addEventListener("click",function(){var c=b.getAttribute("data-cmd-cat");closeCmdPalette();if(typeof openCategory==="function")openCategory(c);if(typeof syncNav==="function")syncNav();});
-    });
-    Array.prototype.forEach.call(body.querySelectorAll("[data-cmd-idx]"),function(b){
-      var idx=parseInt(b.getAttribute("data-cmd-idx"),10);
-      b.addEventListener("mouseenter",function(){setSel(idx);});
-      b.addEventListener("click",function(){execItem(idx);});
-    });
-  }
-  function setSel(idx){
-    if(!items.length)return;
-    selIdx=(idx+items.length)%items.length;
-    Array.prototype.forEach.call(body.querySelectorAll("[data-cmd-idx]"),function(el){
-      var on=parseInt(el.getAttribute("data-cmd-idx"),10)===selIdx;
-      el.classList.toggle("sel",on);
-      if(on&&el.scrollIntoView)el.scrollIntoView({block:"nearest"});
-    });
-  }
-  function execItem(idx){
-    var it=items[idx!==undefined?idx:selIdx];
-    if(!it)return;
-    closeCmdPalette();
-    try{it.run();}catch(e){}
-  }
-  function openCmdPalette(prefill){
-    if(!backdrop)return;
-    backdrop.hidden=false;
-    if(inp){
-      inp.value=typeof prefill==="string"?prefill:"";
-      renderPalette();
-      setTimeout(function(){inp.focus();inp.select();},15);
-    }
-  }
-  function closeCmdPalette(){
-    if(!backdrop)return;
-    backdrop.hidden=true;
-  }
-  window.openCmdPalette=openCmdPalette;
-  window.closeCmdPalette=closeCmdPalette;
-  if(inp){
-    inp.addEventListener("input",renderPalette);
-    inp.addEventListener("keydown",function(e){
-      if(e.key==="ArrowDown"){e.preventDefault();setSel(selIdx+1);}
-      else if(e.key==="ArrowUp"){e.preventDefault();setSel(selIdx-1);}
-      else if(e.key==="Enter"){e.preventDefault();execItem();}
-      else if(e.key==="Escape"){e.preventDefault();closeCmdPalette();}
-    });
-  }
-  if(backdrop){
-    backdrop.addEventListener("click",function(e){if(e.target===backdrop)closeCmdPalette();});
-  }
-  var kbdBtn=$("cmdKbd");
-  if(kbdBtn){
-    kbdBtn.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();openCmdPalette("");});
-    kbdBtn.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();openCmdPalette("");}});
-  }
-  document.addEventListener("keydown",function(e){
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){
-      e.preventDefault();
-      if(backdrop&&!backdrop.hidden)closeCmdPalette();
-      else openCmdPalette("");
-    }else if(e.key==="Escape"&&backdrop&&!backdrop.hidden){
-      e.preventDefault();closeCmdPalette();
-    }
-  });
-})();
+document.addEventListener("keydown",function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("topSearch").focus();}
+});
 Array.prototype.forEach.call(document.querySelectorAll("[data-goto-tool]"),function(b){
   b.addEventListener("click",function(){gotoTool(b.getAttribute("data-goto-tool"));});
-});
-document.addEventListener("click",function(e){
-  var b=e.target.closest&&e.target.closest("[data-compress]");
-  if(!b)return;
-  window.COMPRESS_KB=parseInt(b.getAttribute("data-compress"),10)||100;
-  if(typeof selectTool==="function")selectTool("image-compress");
 });
 $("chooseFileBtn").addEventListener("click",function(){gotoTool("image-compress");setTimeout(function(){var f=$("imgFile");if(f)f.click();},350);});
 $("pasteBtn").addEventListener("click",function(){
@@ -1180,7 +835,6 @@ function initWidget(){
   else if(w==="pdfstudio")initPdfStudio();
   else if(w==="shotstudio")initShotStudio();
   else if(w==="imgcomp")initImgComp();
-  else if(w==="redactstudio"&&typeof initRedactStudio==="function")initRedactStudio();
   else if(w==="regexlive")initRegexLive();
   else if(w==="qrcode")initQrCode();
   else if(w==="gradient")initGradient();
@@ -1458,7 +1112,7 @@ function initScanPdf(){
         var page=doc.addPage([Math.max(72,p.w*s),Math.max(72,p.h*s)]);
         page.drawImage(img,{x:0,y:0,width:p.w*s,height:p.h*s});
       }
-      var out=verifyPdfBytes(await doc.save());
+      var out=await doc.save();
       dlBlob(new Blob([out],{type:"application/pdf"}),"scan.pdf");
       say("Done — scan.pdf has "+d.pages.length+" page(s). It was built on this device; nothing was uploaded.");
     })().catch(function(e){say("Could not build the PDF: "+(e.message||String(e)));}).then(function(){btn.disabled=!d.pages.length;});
@@ -2244,7 +1898,7 @@ function labToRgb(L,a,b){
   function g(c){c=c<=0.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-0.055;return Math.max(0,Math.min(255,Math.round(c*255)));}
   return [g(R),g(G),g(B)];
 }
-function pptxEsc(s){return typeof xmlSafeText==="function"?xmlSafeText(s):String(s==null?"":s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function pptxEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function pptxSlideXml(title,bullets){
   var paras=bullets.map(function(b){return '<a:p><a:pPr lvl="1"/><a:r><a:rPr lang="en-GB" sz="1400"/><a:t>'+pptxEsc(b)+"</a:t></a:r></a:p>";}).join("");
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'
@@ -2524,7 +2178,7 @@ function runVideoTool(mode,files){
       var speed=parseFloat(($("geSpeed")&&$("geSpeed").value)||"1")||1;
       var newW=parseInt(($("geWidth")&&$("geWidth").value)||"",10);
       var dec=new ImageDecoder({data:ab,type:"image/gif"});
-      Promise.all([dec.tracks.ready,dec.completed]).then(function(){
+      dec.completed.then(function(){
         var track=dec.tracks.selectedTrack,count=track?track.frameCount:0;
         if(!count)throw new Error("ImageDecoder found no frames in this GIF.");
         var chain=Promise.resolve(),frames=[],delays=[];
@@ -2697,82 +2351,11 @@ function runAiColorize(f){
   img.onerror=function(){fileBusy(false);fileMsg("That file could not be read as an image.",false);};
   img.src=url;
 }
-var SETTINGS={theme:"cream",defaultCat:"",aiAuto:false,imgQ:"80"};
+var SETTINGS={theme:"cream",defaultCat:"",aiAuto:true,imgQ:"80"};
 var DL_URLS=[];
 var DL_FILES={};
 var SHARE_FILES_OK=false;
 try{SHARE_FILES_OK=!!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"],{type:"text/plain"})],"probe.txt",{type:"text/plain"})]}));}catch(e){}
-window.ST_HANDOFF_HANDLERS=window.ST_HANDOFF_HANDLERS||{};
-window.registerHandoffHandler=function(toolId,fn){window.ST_HANDOFF_HANDLERS[toolId]=fn;};
-window.ST_HANDOFF_FILE=null;
-window.handoffToTool=function(targetId,blob,name){
-  if(!targetId||!blob)return;
-  var file=null;
-  try{file=new File([blob],name||"file",{type:blob.type||"application/octet-stream"});}catch(e){file=blob;}
-  var mime=blob.type||"application/octet-stream";
-  window.ST_HANDOFF_FILE={blob:blob,name:name||"file",type:mime,toolId:targetId,file:file};
-  gotoTool(targetId);
-  setTimeout(function(){
-    var delivered=false;
-    var handler=window.ST_HANDOFF_HANDLERS&&window.ST_HANDOFF_HANDLERS[targetId];
-    if(typeof handler==="function"){
-      try{handler(file,blob,name);delivered=true;}catch(e){}
-    }
-    if(!delivered&&activeTool&&activeTool.id===targetId){
-      var dt=null;
-      try{dt=new DataTransfer();dt.items.add(file);}catch(e){}
-      if(activeTool.special==="image"&&$("imgFile")&&dt){
-        $("imgFile").files=dt.files;
-        $("imgFile").dispatchEvent(new Event("change",{bubbles:true}));
-        delivered=true;
-      }else if($("fileUI")&&!$("fileUI").hidden&&$("fileIn")&&dt){
-        $("fileIn").files=dt.files;
-        $("fileIn").dispatchEvent(new Event("change",{bubbles:true}));
-        if(typeof dzRenderChips==="function")dzRenderChips("file");
-        delivered=true;
-      }
-    }
-    if(typeof toast==="function")toast("Sent "+(name||"file")+" → "+(activeTool?tName(activeTool):targetId));
-  },80);
-};
-function copyImageBlobToClipboard(blob){
-  function doWrite(pngBlob){
-    if(!navigator.clipboard||!navigator.clipboard.write||typeof ClipboardItem==="undefined"){
-      if(typeof toast==="function")toast("Clipboard image copy isn’t supported in this browser — use Download instead.");
-      return;
-    }
-    navigator.clipboard.write([new ClipboardItem({"image/png":pngBlob})]).then(function(){
-      if(typeof toast==="function")toast("Image copied to clipboard!");
-    },function(){
-      if(typeof toast==="function")toast("Clipboard write was blocked — use Download instead.");
-    });
-  }
-  if(blob.type==="image/png"){doWrite(blob);return;}
-  var u=URL.createObjectURL(blob),im=new Image();
-  im.onload=function(){
-    var c=document.createElement("canvas");c.width=im.width;c.height=im.height;
-    c.getContext("2d").drawImage(im,0,0);
-    URL.revokeObjectURL(u);
-    c.toBlob(function(pb){if(pb)doWrite(pb);},"image/png");
-  };
-  im.onerror=function(){URL.revokeObjectURL(u);if(typeof toast==="function")toast("Could not prepare image for clipboard.");};
-  im.src=u;
-}
-function handoffTargetsFor(blob,name){
-  var mime=(blob&&blob.type||"").toLowerCase(),nm=(name||"").toLowerCase();
-  var list=[];
-  if(mime==="application/pdf"||/\.pdf$/.test(nm)){
-    list=[["pdf-studio","PDF Studio"],["pdf-compress","Compress PDF"]];
-  }else if(/^image\/(png|jpeg|jpg|webp)$/.test(mime)||/\.(png|jpe?g|webp)$/.test(nm)){
-    list=[["photo-editor","Photo Editor"],["image-compress","Image Compressor"]];
-  }else if(/^audio\//.test(mime)||/\.(wav|mp3|ogg|m4a)$/.test(nm)){
-    list=[["audio-studio","Audio Studio"],["spectrogram","Spectrogram"]];
-  }
-  return list.filter(function(pair){
-    if(activeTool&&activeTool.id===pair[0])return false;
-    return !!toolById(pair[0]);
-  });
-}
 function shareDlFile(url){
   var rec=DL_FILES[url];
   if(!rec){toast("That file is no longer staged — run the tool again.");return;}
@@ -2802,12 +2385,6 @@ dlBlob=function(blob,name){
     var a=document.createElement("a");a.className="act dl-link";a.href=url;a.download=name;
     a.textContent="⬇ Download "+name+" ("+sz+")";
     wrap.appendChild(a);
-    var isImg=/^image\/(png|jpeg|jpg|webp)$/i.test(blob.type||"")||/\.(png|jpe?g|webp)$/i.test(name||"");
-    if(isImg){
-      var cb=document.createElement("button");cb.type="button";cb.className="act2 dl-copy";cb.textContent="📋 Copy";
-      cb.addEventListener("click",function(){copyImageBlobToClipboard(blob);});
-      wrap.appendChild(cb);
-    }
     if(SHARE_FILES_OK){
       var sb=document.createElement("button");sb.type="button";sb.className="act2 dl-share";sb.textContent="Share / Save to Files";
       sb.addEventListener("click",function(){shareDlFile(url);});
@@ -2815,19 +2392,6 @@ dlBlob=function(blob,name){
     }
     var op=document.createElement("a");op.className="act2 dl-open";op.href=url;op.target="_blank";op.rel="noopener";op.textContent="Open";
     wrap.appendChild(op);
-    var targets=handoffTargetsFor(blob,name);
-    if(targets.length){
-      var ho=document.createElement("div");ho.className="dl-handoff";
-      var lbl=document.createElement("span");lbl.className="dl-handoff-lbl";lbl.textContent="Continue in…";
-      ho.appendChild(lbl);
-      targets.forEach(function(pair){
-        var pb=document.createElement("button");pb.type="button";pb.className="dl-handoff-pill";pb.textContent=pair[1];
-        pb.setAttribute("data-handoff",pair[0]);
-        pb.addEventListener("click",function(){window.handoffToTool(pair[0],blob,name);});
-        ho.appendChild(pb);
-      });
-      wrap.appendChild(ho);
-    }
     links.appendChild(wrap);DL_URLS.push(url);bar.hidden=false;
     try{bar.scrollIntoView({behavior:"smooth",block:"nearest"});}catch(e){try{bar.scrollIntoView();}catch(e2){}}
   }else{
@@ -3369,9 +2933,6 @@ function enterFocus(){
 }
 function exitFocus(){
   document.body.classList.remove("focus");
-  document.body.classList.remove("studio-focus");
-  document.body.classList.remove("drawer-open");
-  var drBtn=$("studioDrawerBtn");if(drBtn)drBtn.hidden=true;
   /* Leaving the tool view (Back, Home, category, Search, Blog, …)
      wipes the shared panel too: the previous tool's input, output,
      uploaded file, result and download bar must not be waiting when
@@ -3392,51 +2953,20 @@ var navLib="recent";
 function syncNav(){
   var c=document.body.classList,on=function(id,v){var b=$(id);if(b)b.classList.toggle("active",!!v);};
   if(typeof syncRoute==="function")syncRoute();
-  if(typeof updateSiteMeta==="function")updateSiteMeta();
   on("navHome",!c.contains("wb")&&!c.contains("focus")&&!c.contains("dirv")&&!c.contains("settings")&&!c.contains("library")&&!c.contains("blogv")&&!c.contains("pagev")&&!c.contains("catv")&&!c.contains("catsv")&&!c.contains("discv"));
   on("navDisc",c.contains("discv"));
   on("navAll",c.contains("catsv")||c.contains("catv")||c.contains("focus"));
   on("navSearch",c.contains("wb")&&!c.contains("focus"));
   on("navBlog",c.contains("blogv")||(c.contains("pagev")&&pageFrom==="blog"));
-  on("navRecent",c.contains("library")&&navLib==="recent");
-  on("navFav",c.contains("library")&&navLib==="fav");
-  var mob=document.querySelectorAll(".mtab");
-  for(var mi=0;mi<mob.length;mi++){
-    var k=mob[mi].getAttribute("data-mob");
-    var onM=k==="home"?(!c.contains("wb")&&!c.contains("focus")&&!c.contains("library")&&!c.contains("blogv")&&!c.contains("pagev")&&!c.contains("catv")&&!c.contains("catsv")&&!c.contains("discv")&&!c.contains("settings"))
-      :k==="cats"?(c.contains("catsv")||c.contains("catv")||c.contains("focus"))
-      :k==="blog"?(c.contains("blogv")||(c.contains("pagev")&&pageFrom==="blog"))
-      :k==="recent"?(c.contains("library")&&navLib==="recent")
-      :k==="fav"?(c.contains("library")&&navLib==="fav"):false;
-    mob[mi].classList.toggle("on",!!onM);
-  }
 }
 $("navHome").addEventListener("click",function(){goHome();syncNav();});
-if($("logoHome"))$("logoHome").addEventListener("click",function(){goHome();syncNav();});
 $("navAll").addEventListener("click",function(){openCategories();syncNav();});
 var _nsEl=$("navSearch");
 if(_nsEl)_nsEl.addEventListener("click",function(){openSearch();syncNav();});
-/* Discovery left the header. An unguarded lookup threw here and skipped
-   every listener below it — Blog, Recent, Favorites, and the mobile dock. */
-var _ndEl=$("navDisc");
-if(_ndEl)_ndEl.addEventListener("click",function(){openDiscovery();syncNav();});
+$("navDisc").addEventListener("click",function(){openDiscovery();syncNav();});
 var _dtb=$("discTeaserBtn");
 if(_dtb)_dtb.addEventListener("click",function(){openDiscovery();syncNav();});
 $("navBlog").addEventListener("click",function(){openBlog();syncNav();});
-if($("navRecent"))$("navRecent").addEventListener("click",function(){openLibrary("recent");syncNav();});
-if($("navFav"))$("navFav").addEventListener("click",function(){openLibrary("fav");syncNav();});
-document.addEventListener("click",function(e){
-  var t=e.target&&e.target.closest&&e.target.closest("[data-mob]");
-  if(!t)return;
-  var k=t.getAttribute("data-mob");
-  if(k==="home")goHome();
-  else if(k==="cats")openCategories();
-  else if(k==="blog")openBlog();
-  else if(k==="search"&&typeof window.openCmdPalette==="function"){window.openCmdPalette("");return;}
-  else if(k==="recent")openLibrary("recent");
-  else if(k==="fav")openLibrary("fav");
-  syncNav();
-});
 document.addEventListener("change",function(e){
   if(!e.target||!e.target.id)return;
   if(e.target.id==="sfMode"||e.target.id==="sfRegion"||e.target.id==="sfEdition"){if(typeof sfSyncUI==="function")sfSyncUI();}
@@ -3449,7 +2979,6 @@ function syncThemeSeg(){$("setThemeCream").classList.toggle("on",SETTINGS.theme=
 $("setThemeCream").addEventListener("click",function(){SETTINGS.theme="cream";document.documentElement.removeAttribute("data-theme");syncThemeSeg();setMsg2("Theme: Cream.");});
 $("setThemeDark").addEventListener("click",function(){SETTINGS.theme="dark";document.documentElement.setAttribute("data-theme","dark");syncThemeSeg();setMsg2("Theme: Dark.");});
 function syncAiSeg(){$("setAiAuto").classList.toggle("on",SETTINGS.aiAuto);$("setAiManual").classList.toggle("on",!SETTINGS.aiAuto);}
-syncAiSeg();
 $("setAiAuto").addEventListener("click",function(){SETTINGS.aiAuto=true;syncAiSeg();setMsg2("AI models: download automatically when an AI tool opens.");});
 $("setAiManual").addEventListener("click",function(){SETTINGS.aiAuto=false;syncAiSeg();setMsg2("AI models: download only when you press Run.");});
 (function(){
@@ -3469,7 +2998,7 @@ $("setImgQ").addEventListener("change",function(){
 });
 $("setClearFav").addEventListener("click",function(){favorites.length=0;renderFavs();syncFavBtn();setMsg2("Favorites cleared.");});
 $("setClearRecent").addEventListener("click",function(){
-  recentIds.length=0;saveRecentStorage();renderLibrary();
+  recentIds.length=0;renderLibrary();
   setMsg2("Recent cleared.");
 });
 $("setClearData").addEventListener("click",function(){
@@ -3495,7 +3024,7 @@ $("setClearDataYes").addEventListener("click",function(){
   MU_CLEARED=true;
   favorites.length=0;
   recentIds.length=0;
-  SETTINGS.theme="cream";SETTINGS.defaultCat="";SETTINGS.aiAuto=false;SETTINGS.imgQ="80";
+  SETTINGS.theme="cream";SETTINGS.defaultCat="";SETTINGS.aiAuto=true;SETTINGS.imgQ="80";
   document.documentElement.removeAttribute("data-theme");
   syncThemeSeg();syncAiSeg();
   var dc=$("setDefCat");if(dc)dc.value="";
@@ -3617,56 +3146,3 @@ fracture:{title:"Fractures — the 7th character (S codes, T codes)",codes:"7th 
 neoplasm:{title:"Neoplasm (C00–D49)",codes:"C codes malignant · D00–D09 in situ · D10–D36 benign · D37–D48 uncertain behaviour · Z85 personal history",lines:["Site is as specific as the documentation allows — subsite and laterality matter (breast quadrant, lung lobe, colon segment).","Behaviour is stated — primary malignant, secondary (metastatic TO the site), in situ, benign, or uncertain; 'mass'/'lesion' alone is not a neoplasm code.","Metastases: both the primary (if known/still present) and each secondary site are coded; unknown primary is C80.1.","Active vs history: a site under treatment or surveillance-directed therapy is active; 'history of' with no current treatment is Z85.-.","Encounter sequencing — chemo/immunotherapy encounters lead with Z51.1-, radiation with Z51.0, and the malignancy follows.","Pathology wording governs over the problem list when they disagree — query on conflict."]},
 pregnancy:{title:"Pregnancy (O codes, Chapter 15)",codes:"O codes take priority on the maternal record · Z3A.- weeks of gestation · 7th character for fetus identification on many O codes",lines:["Weeks of gestation documented — a Z3A code accompanies nearly every O code.","Trimester is derivable from the weeks and should match the O code's trimester character.","Pre-existing vs gestational is stated (pre-existing diabetes O24.1/O24.3 vs gestational O24.4; pre-existing hypertension O10 vs gestational O13/O14).","Conditions are identified as complicating pregnancy vs incidental — incidental conditions get their regular code plus Z33.1 where appropriate.","Many O codes need a 7th character identifying the fetus (0 = not applicable / single fetus, 1–5, 9).","Outcome of delivery (Z37) and method (O80/O82 etc.) belong on the delivery record — never on a newborn's chart."]},
 covid:{title:"COVID-19 (U07.1, U09.9)",codes:"U07.1 COVID-19 · U09.9 post-COVID condition (code manifestations first) · Z20.822 exposure · Z11.52 screening",lines:["U07.1 requires the provider's documented diagnosis — a positive lab result the provider has not adopted should be queried, per the Official Guidelines.","Manifestations are coded additionally (pneumonia J12.82, respiratory failure, etc.) and sequenced by the reason for the encounter.","Post-COVID conditions: the specific condition is coded first, then U09.9 — never U09.9 for an active infection.","Exposure without illness is Z20.822; screening of an asymptomatic patient is Z11.52; neither is U07.1.","History of COVID is Z86.16 once resolved with no residual condition."]}};
-/* Report-a-bug / request mail links: fill in the page, browser and screen at click time, never earlier. */
-document.addEventListener("click",function(e){
-  var a=e.target.closest&&e.target.closest("a[data-ctx-mail]");if(!a)return;
-  var kind=a.getAttribute("data-ctx-mail"),tool="";
-  try{if(typeof activeTool!=="undefined"&&activeTool)tool=activeTool.name+" ("+activeTool.id+")";}catch(err){}
-  var lines=kind==="bug"?["What I did:","","What I expected:","","What happened:","","---","Tool: "+tool,"Page: "+location.href.replace(/[?#].*$/,""),"Browser: "+navigator.userAgent,"Screen: "+screen.width+"x"+screen.height+", viewport "+innerWidth+"x"+innerHeight]:["The job I want to get done:","","What I start with and what I want at the end:","","---","Page: "+location.href.replace(/[?#].*$/,"")];
-  a.href=a.href.split("&body=")[0]+"&body="+encodeURIComponent(lines.join("\n"));
-});
-
-/* Mail fallbacks: not everyone has a desktop mail app, so each mailto link on a page gets webmail and copy options. */
-(function(){
-  if(typeof renderPage!=="function")return;
-  var orig=renderPage;
-  function parts(a){
-    var m=(a.getAttribute("href")||"").match(/^mailto:([^?]+)(?:\?(.*))?$/);if(!m)return null;
-    var q={};(m[2]||"").split("&").forEach(function(p){var i=p.indexOf("=");if(i>0)q[p.slice(0,i)]=decodeURIComponent(p.slice(i+1));});
-    return {to:m[1],subject:q.subject||"",body:q.body||""};
-  }
-  function fresh(a){
-    /* Run the click handler above without navigating, so the body carries the current page and browser details. */
-    var stop=function(ev){ev.preventDefault();};
-    a.addEventListener("click",stop);
-    try{a.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true}));}catch(err){}
-    a.removeEventListener("click",stop);
-    return parts(a);
-  }
-  function addFallbacks(){
-    document.querySelectorAll('a[href^="mailto:"]').forEach(function(a){
-      if(a.dataset.fb)return;
-      a.dataset.fb="1";
-      var p0=parts(a);if(!p0)return;
-      var wrap=document.createElement("div");wrap.className="mail-fb";
-      wrap.style.cssText="margin:6px 0 12px;font-size:13px;color:var(--ink-2)";
-      wrap.innerHTML='No mail app set up? Open in <a href="#" data-fb="gmail">Gmail</a>, <a href="#" data-fb="outlook">Outlook on the web</a> or <a href="#" data-fb="copy">copy the details</a>. Address: <b>'+p0.to.replace(/</g,"&lt;")+'</b>';
-      wrap.addEventListener("click",function(e){
-        var t=e.target.closest("a[data-fb]");if(!t)return;e.preventDefault();
-        var b=fresh(a)||p0,which=t.getAttribute("data-fb");
-        if(which==="copy"){
-          var txt="To: "+b.to+"\nSubject: "+b.subject+"\n\n"+b.body;
-          var done=function(){toast("Copied. Paste it into any mail app and send it to "+b.to);};
-          var fail=function(){toast("Could not copy. Send it to "+b.to);};
-          if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fail);else fail();
-        }else if(which==="gmail"){
-          window.open("https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(b.to)+"&su="+encodeURIComponent(b.subject)+"&body="+encodeURIComponent(b.body),"_blank","noopener");
-        }else{
-          window.open("https://outlook.office.com/mail/deeplink/compose?to="+encodeURIComponent(b.to)+"&subject="+encodeURIComponent(b.subject)+"&body="+encodeURIComponent(b.body),"_blank","noopener");
-        }
-      });
-      a.parentNode.insertBefore(wrap,a.nextSibling);
-    });
-  }
-  renderPage=function(){var r=orig.apply(this,arguments);try{addFallbacks();}catch(e){}return r;};
-})();
