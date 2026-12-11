@@ -288,7 +288,7 @@ function renderPage(key){
   var p=PAGES[key];if(!p)return;
   CURPAGE={v:"page",key:key};
   pageFrom="home";
-  $("pageBody").innerHTML='<h3 style="font-size:1.5rem;margin:0 0 6px">'+esc(p.title)+'</h3>'+p.body;
+  $("pageBody").innerHTML='<h1 style="font-size:1.5rem;font-weight:900;letter-spacing:-.02em;margin:0 0 6px">'+esc(p.title)+'</h1>'+p.body;
   if(key==="coffee"&&typeof window.fillSupportLinks==="function")window.fillSupportLinks();
 }
 function articleBySlug(slug){
