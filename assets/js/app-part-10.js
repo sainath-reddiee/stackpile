@@ -459,8 +459,8 @@ var DZONES={};
 var SP_PENDING_APPEND=null; /* {inputId, base:[File], toolId} set by Browse/drop on a multi-file tool */
 var SP_RUNNING=false;
 var SP_LAST_FILES={file:[],image:[]}; /* last validated queue per shell input */
-var SP_VERBS={"pdf-merge":"Merge PDFs","pdf-compress":"Compress PDF","pdf-split":"Split PDF","pdf-rotate":"Rotate PDF","pdf-delete":"Delete pages","pdf-reorder":"Reorder pages","pdf-watermark":"Add watermark","pdf-pagenum":"Add page numbers","pdf-word":"Convert to Word","pdf-to-docx":"Convert to Word","pdf-jpg":"Convert to images","jpg-pdf":"Create PDF","pdf-anyimg":"Create PDF","pdf-protect":"Protect PDF","pdf-unlock":"Unlock PDF","pdf-sign":"Sign PDF","pdf-extractimg":"Extract images","pdf-crop":"Crop PDF","pdf-resize":"Resize PDF","pdf-repair":"Repair PDF","pdf-text":"Extract text","zip-creator":"Create ZIP","zip-extract":"Extract ZIP","file-hash":"Hash file","file-compare":"Compare files","img-compare":"Compare images","docx-pdf":"Convert to PDF","xlsx-pdf":"Convert to PDF","pptx-pdf":"Convert to PDF"};
-var SP_MIN_FILES={"file-compare":2,"img-compare":2};
+var SP_VERBS={"pdf-merge":"Merge PDFs","pdf-compress":"Compress PDF","pdf-split":"Split PDF","pdf-rotate":"Rotate PDF","pdf-delete":"Delete pages","pdf-reorder":"Reorder pages","pdf-watermark":"Add watermark","pdf-pagenum":"Add page numbers","pdf-word":"Convert to Word","pdf-to-docx":"Convert to Word","pdf-jpg":"Convert to images","jpg-pdf":"Create PDF","pdf-anyimg":"Create PDF","pdf-protect":"Protect PDF","pdf-unlock":"Unlock PDF","pdf-sign":"Sign PDF","pdf-extractimg":"Extract images","pdf-crop":"Crop PDF","pdf-resize":"Resize PDF","pdf-repair":"Repair PDF","pdf-text":"Extract text","zip-creator":"Create ZIP","zip-extract":"Extract ZIP","file-hash":"Hash file","file-compare":"Compare files","img-compare":"Compare images","docx-pdf":"Convert to PDF","xlsx-pdf":"Convert to PDF","pptx-pdf":"Convert to PDF","pdf-changepw":"Change password","pdf-restrict":"Restrict permissions","pdf-redact":"Black out text","pdf-secure-redact":"Redact permanently","pdf-sanitize":"Sanitize PDF","pdf-sig-check":"Check signature","pdf-viewer":"Open PDF","pdf-info":"Show PDF info","pdf-inspect":"Inspect PDF","pdf-metadata":"Update metadata","pdf-size-analyzer":"Analyze size","pdf-font-inspector":"Inspect fonts","pdf-compare":"Compare PDFs"};
+var SP_MIN_FILES={"file-compare":2,"img-compare":2,"pdf-compare":2};
 function spVerb(t){
   if(!t)return tStr("runBtn");
   if(SP_VERBS[t.id])return SP_VERBS[t.id];
@@ -1743,7 +1743,7 @@ $("fileRun").addEventListener("click",function(e){
   if(typeof PDFLib==="undefined"&&mode!=="text"&&mode!=="jpg"&&mode!=="word"){fileMsg("The PDF library didn't load — check your connection and reload the page.",false);return;}
   fileMsg(tStr("dzWorking"),true);
   fileBusy(true);
-  runPdfTool(mode,files).then(function(){fileBusy(false);if(mode!=="text"&&mode!=="jpg"&&mode!=="png"&&mode!=="webp"&&mode!=="info"&&mode!=="inspect"&&mode!=="word"&&mode!=="extractimg"&&mode!=="wordcount"&&mode!=="html"&&mode!=="markdown"&&mode!=="json"&&mode!=="attachments"&&mode!=="compare"&&mode!=="viewer"&&mode!=="formfill"&&mode!=="removemeta"&&mode!=="metadata"&&mode!=="repair"&&mode!=="merge"&&mode!=="split"&&mode!=="compress"&&mode!=="rotate"&&mode!=="delete"&&mode!=="reorder"&&mode!=="watermark"&&mode!=="pagenum"&&mode!=="crop"&&mode!=="resize"&&mode!=="unlock"&&mode!=="bookmarks"&&mode!=="pagesizes"&&mode!=="sizeanalyze"&&mode!=="colorspace"&&mode!=="fontinspect"&&mode!=="screenshot"&&!(window.PDFX&&window.PDFX.noDone&&window.PDFX.noDone[mode]))fileMsg("Done — your file is ready: tap the Download button below to save it.",true);}).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
+  runPdfTool(mode,files).then(function(){fileBusy(false);if(mode!=="text"&&mode!=="jpg"&&mode!=="png"&&mode!=="webp"&&mode!=="info"&&mode!=="inspect"&&mode!=="word"&&mode!=="extractimg"&&mode!=="wordcount"&&mode!=="html"&&mode!=="markdown"&&mode!=="json"&&mode!=="attachments"&&mode!=="compare"&&mode!=="viewer"&&mode!=="formfill"&&mode!=="removemeta"&&mode!=="metadata"&&mode!=="repair"&&mode!=="merge"&&mode!=="split"&&mode!=="compress"&&mode!=="rotate"&&mode!=="delete"&&mode!=="reorder"&&mode!=="watermark"&&mode!=="pagenum"&&mode!=="crop"&&mode!=="resize"&&mode!=="unlock"&&mode!=="redact"&&mode!=="secureredact"&&mode!=="sanitize"&&mode!=="bookmarks"&&mode!=="pagesizes"&&mode!=="sizeanalyze"&&mode!=="colorspace"&&mode!=="fontinspect"&&mode!=="screenshot"&&!(window.PDFX&&window.PDFX.noDone&&window.PDFX.noDone[mode]))fileMsg("Done — your file is ready: tap the Download button below to save it.",true);}).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 });
 window.__FQ=null;
 function fqSyncInput(){
@@ -1829,7 +1829,7 @@ function fqRender(){
    every core tool shows the pages it is about to change, and gives them
    one result card: summary, Process another file, next-tool handoff.
    State lives in SP2 and is reset whenever the tool or file changes. */
-var SP2_CORE={"pdf-merge":1,"pdf-compress":1,"pdf-split":1,"pdf-rotate":1,"pdf-delete":1,"pdf-reorder":1,"pdf-watermark":1,"pdf-pagenum":1,"pdf-crop":1,"pdf-resize":1,"pdf-word":1,"pdf-to-docx":1,"pdf-text":1,"pdf-jpg":1,"pdf-tables":1,"pdf-pptx":1,"pdf-to-bmp":1};
+var SP2_CORE={"pdf-merge":1,"pdf-compress":1,"pdf-split":1,"pdf-rotate":1,"pdf-delete":1,"pdf-reorder":1,"pdf-watermark":1,"pdf-pagenum":1,"pdf-crop":1,"pdf-resize":1,"pdf-word":1,"pdf-to-docx":1,"pdf-text":1,"pdf-jpg":1,"pdf-tables":1,"pdf-pptx":1,"pdf-to-bmp":1,"pdf-protect":1,"pdf-unlock":1,"pdf-changepw":1,"pdf-restrict":1,"pdf-redact":1,"pdf-secure-redact":1,"pdf-sanitize":1,"pdf-sig-check":1,"pdf-viewer":1,"pdf-info":1,"pdf-inspect":1,"pdf-metadata":1,"pdf-size-analyzer":1,"pdf-font-inspector":1,"pdf-compare":1};
 var SP2_GRID={"pdf-delete":1,"pdf-reorder":1,"pdf-split":1,"pdf-rotate":1};
 var SP2_CAP=60; /* thumbnails rendered at most; the rest are counted, not drawn */
 var SP2=null;
@@ -1903,9 +1903,11 @@ function sp2InitTool(){
       el.addEventListener("change",function(){sp2OptsChanged(el);});
     });
   }
+  if(typeof sp4InitTool==="function")sp4InitTool();
   spSyncCtas();
 }
 function sp2OptsChanged(el){
+  if(typeof sp4OptsChanged==="function")sp4OptsChanged(el);
   if(!sp2IsCore())return;
   var id=activeTool.id;
   if(id==="pdf-rotate"&&el.id==="fpAngle"&&SP2&&SP2.pages){
@@ -1964,6 +1966,7 @@ function sp2OnFiles(key){
   SP2={toolId:activeTool.id,file:file,pages:0,pageW:0,pageH:0,thumbs:{},del:{},rot:{},order:null,textErr:null,failed:false,loading:true};
   sp2RenderShell();
   sp2LoadPreview(file);
+  if(typeof sp4OnFiles==="function")sp4OnFiles(file);
   spSyncCtas();
 }
 function sp2LoadPreview(file){
@@ -1996,9 +1999,10 @@ function sp2LoadPreview(file){
       })(n);
       return chain.then(function(){try{doc.destroy();}catch(e){}});
     });
-  }).catch(function(){
+  }).catch(function(err){
     if(SP2!==mine)return;
     mine.failed=true;mine.loading=false;
+    mine.protected=!!(err&&(err.name==="PasswordException"||/password/i.test(err.message||"")));
     sp2RenderShell();spSyncCtas();
   });
 }
@@ -2009,7 +2013,15 @@ function sp2HeadHTML(){
 }
 function sp2NoteText(){
   var id=SP2.toolId;
-  if(SP2.failed)return "Couldn't preview this PDF — it may be password-protected. You can still try the tool below.";
+  if(SP2.failed){
+    if(SP2.protected){
+      if(id==="pdf-unlock")return "This PDF is password-protected, so there's no preview — that's expected. Type its password below and press Unlock PDF.";
+      if(id==="pdf-viewer")return "This PDF is password-protected, so there's no preview yet — type its password below to open it.";
+      if(id==="pdf-changepw")return "This PDF is password-protected, so there's no preview — that's expected. Type the current password below.";
+      return "This PDF is password-protected, so there's no preview. Unlock it first, then use this tool on the unlocked copy.";
+    }
+    return "Couldn't preview this PDF — it may be damaged. You can still try the tool below.";
+  }
   if(SP2.loading)return "Opening your PDF…";
   if(id==="pdf-delete")return "Tap the pages you want to remove. Marked pages will be deleted.";
   if(id==="pdf-reorder")return "Drag pages into the order you want, or use the arrow buttons.";
@@ -2027,6 +2039,20 @@ function sp2NoteText(){
   if(id==="pdf-to-bmp")return "First page shown. BMP files are uncompressed and large — check the size estimate below before you convert.";
   if(id==="pdf-tables")return "First page shown. Rows of text are extracted as CSV — check the result before trusting it.";
   if(id==="pdf-pptx")return "First page shown. One text slide per page — layout and images are not carried over.";
+  if(id==="pdf-protect")return "First page shown. The copy will ask for the open password you set below; this original stays unchanged.";
+  if(id==="pdf-unlock")return "First page shown — this PDF opens without a password, so there may be nothing to unlock. Press Unlock PDF and the tool will check.";
+  if(id==="pdf-changepw")return "First page shown. The copy keeps every page and swaps in the new password.";
+  if(id==="pdf-restrict")return "First page shown. The copy still opens for everyone; the flags below tell readers what to allow.";
+  if(id==="pdf-redact")return "First page shown. Black boxes will cover the text — but the words stay inside the file (see the warning below).";
+  if(id==="pdf-secure-redact")return "First page shown. Pages are rebuilt as pictures so the named text is removed for real.";
+  if(id==="pdf-sanitize")return "First page shown. Metadata, attachments, scripts and annotations are stripped; page content is untouched.";
+  if(id==="pdf-sig-check")return "First page shown. The check looks for a digital signature and anything appended after signing.";
+  if(id==="pdf-viewer")return "Opening below…";
+  if(id==="pdf-info"||id==="pdf-inspect")return "First page shown. Press the button below to read what this file says about itself.";
+  if(id==="pdf-metadata")return "First page shown. Its current metadata is listed below — edit from that.";
+  if(id==="pdf-size-analyzer")return "First page shown. Press Analyze size to see where the bytes sit.";
+  if(id==="pdf-font-inspector")return "First page shown. Press Inspect fonts to list the fonts this file uses.";
+  if(id==="pdf-compare")return "First page of the first PDF shown. Choose a second PDF too, then press Compare PDFs.";
   return "";
 }
 function sp2RenderShell(){
@@ -2286,7 +2312,10 @@ function sp2RenderOverlay(){
     meta.textContent=SP2.file.name+" is "+fmtBytes(SP2.file.size)+" across "+spPageWord(SP2.pages)+".";
   }else{
     var outExt={"pdf-word":"docx","pdf-to-docx":"docx","pdf-text":"txt","pdf-tables":"csv","pdf-pptx":"pptx"}[id];
-    meta.textContent=outExt?("You will get "+spConvName(SP2.file,outExt,id==="pdf-tables"?"tables":null)+"."):"";
+    var outSuffix={"pdf-protect":"protected","pdf-unlock":"unlocked","pdf-changepw":"new-password","pdf-restrict":"restricted","pdf-redact":"blacked-out","pdf-secure-redact":"securely-redacted","pdf-sanitize":"sanitized","pdf-metadata":"metadata"}[id];
+    meta.textContent=outExt?("You will get "+spConvName(SP2.file,outExt,id==="pdf-tables"?"tables":null)+"."):
+      outSuffix?("You will get "+spOutName(SP2.file,outSuffix)+" · "+spPageWord(SP2.pages)+" · "+fmtBytes(SP2.file.size)+"."):
+      (spPageWord(SP2.pages)+" · "+fmtBytes(SP2.file.size)+".");
   }
   if(id==="pdf-jpg"||id==="pdf-to-bmp")spImgEstimate();
 }
@@ -2294,6 +2323,7 @@ function sp2RenderOverlay(){
    Returns null to keep the Batch 1 behaviour. */
 function sp2CtaState(fileCount){
   if(!sp2IsCore()||!fileCount)return null;
+  if(typeof sp4CtaState==="function"){var sp4v=sp4CtaState(fileCount);if(sp4v)return sp4v;}
   var id=activeTool.id;
   if(id==="pdf-watermark"){
     var txt=(($("fpText")&&$("fpText").value)||"").trim();
@@ -2357,7 +2387,21 @@ var SP2_NEXT={
   "pdf-anyimg":[["pdf-compress","Compress this PDF"],["pdf-merge","Merge it with another PDF"]],
   "docx-pdf":[["pdf-compress","Compress this PDF"],["pdf-merge","Merge it with another PDF"]],
   "pdf-epub":[["pdf-compress","Compress this PDF"],["pdf-text","Extract its text"]],
-  "ocr-search-pdf":[["pdf-text","Extract the text now"],["pdf-word","Convert to Word now"]]
+  "ocr-search-pdf":[["pdf-text","Extract the text now"],["pdf-word","Convert to Word now"]],
+  "pdf-protect":[["pdf-unlock","Unlock this copy"],["pdf-viewer","Open it in the viewer"]],
+  "pdf-unlock":[["pdf-protect","Protect it with a new password"],["pdf-compress","Compress this PDF"]],
+  "pdf-changepw":[["pdf-unlock","Unlock this copy"],["pdf-viewer","Open it in the viewer"]],
+  "pdf-restrict":[["pdf-protect","Lock it with an open password instead"],["pdf-info","Check its info"]],
+  "pdf-redact":[["pdf-secure-redact","Redact it for real instead"]],
+  "pdf-secure-redact":[["pdf-protect","Protect the redacted copy"],["pdf-compress","Compress this PDF"]],
+  "pdf-sanitize":[["pdf-info","Verify with PDF Info"],["pdf-protect","Protect the clean copy"]],
+  "pdf-sig-check":[["pdf-info","See its info"],["pdf-protect","Protect this PDF"]],
+  "pdf-info":[["pdf-metadata","Edit its metadata"],["pdf-protect","Protect this PDF"]],
+  "pdf-inspect":[["pdf-info","Shorter info read"],["pdf-size-analyzer","Where do the bytes sit?"]],
+  "pdf-metadata":[["pdf-info","Verify with PDF Info"],["pdf-sanitize","Strip everything instead"]],
+  "pdf-size-analyzer":[["pdf-compress","Compress this PDF"],["pdf-info","See its info"]],
+  "pdf-font-inspector":[["pdf-inspect","Structural view"],["pdf-info","See its info"]],
+  "pdf-compare":[["pdf-info","See the first PDF's info"]]
 };
 /* Batch 3 conversions: source-derived names, scanned-PDF guard, partial
    warnings and a rough image-size estimate shown before converting. */
@@ -2434,6 +2478,373 @@ function sp2ProcessAnother(){
   spSyncCtas();
   var zone=$("dz-file");
   if(zone)try{zone.scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}
+}
+
+/* ===== Batch 4 PDF UX: security + inspect confidence =====
+   Password fields that guard against typos (confirm, show/hide,
+   strength, a minimum length), plain-words diagnosis instead of raw
+   engine errors, verification summaries on results, and inspect
+   numbers that add up. The slice tools join SP2_CORE above, so they
+   share the Batch 2 preview + result pattern. */
+var SP4_SLICE={"pdf-protect":1,"pdf-unlock":1,"pdf-changepw":1,"pdf-restrict":1,"pdf-redact":1,"pdf-secure-redact":1,"pdf-sanitize":1,"pdf-sig-check":1,"pdf-viewer":1,"pdf-info":1,"pdf-inspect":1,"pdf-metadata":1,"pdf-size-analyzer":1,"pdf-font-inspector":1,"pdf-compare":1};
+var SP4_META=null; /* current metadata of the chosen file (pdf-metadata) */
+var SP4_VIEWER_FILE=null;
+function sp4IsSlice(){return !!(activeTool&&SP4_SLICE[activeTool.id]);}
+function sp4Val(id){var e=$(id);return e?e.value:"";}
+function sp4PwScore(pw){
+  pw=String(pw||"");
+  if(!pw)return {score:0,label:"",guidance:"",ok:false};
+  if(pw.length<4)return {score:0,label:"Too short",guidance:"Use at least 4 characters — 12 or more, or a few words together, is much safer. A 1-character password protects nothing.",ok:false};
+  var classes=0;
+  if(/[a-z]/.test(pw))classes++;
+  if(/[A-Z]/.test(pw))classes++;
+  if(/[0-9]/.test(pw))classes++;
+  if(/[^A-Za-z0-9]/.test(pw))classes++;
+  var common=/^(password|1234|123456|qwerty|letmein|admin|test|abcd|1111|0000)/i.test(pw);
+  var score=1;
+  if(pw.length>=8)score++;
+  if(pw.length>=12)score++;
+  if(classes>=3&&pw.length>=8)score++;
+  if(common)score=1;
+  score=Math.min(4,score);
+  var labels=["","Weak","OK","Strong","Very strong"];
+  var guide=score===1?"Short passwords are easy to guess. A longer one — 12+ characters or a few words — is much safer.":
+    score===2?"Decent. Longer is stronger: 12+ characters or a few words together.":
+    score===3?"Good password. Keep a copy somewhere safe — it cannot be recovered if forgotten.":
+    "Excellent. Keep a copy somewhere safe — it cannot be recovered if forgotten.";
+  if(common)guide="That is one of the first passwords a guesser tries. Pick something less predictable.";
+  return {score:score,label:labels[score],guidance:guide,ok:true};
+}
+function sp4StrengthHTML(pw){
+  var s=sp4PwScore(pw);
+  if(!pw)return "";
+  var bars="";
+  for(var i=1;i<=4;i++)bars+='<span class="sp4-bar'+(i<=s.score?" on s"+s.score:"")+'"></span>';
+  return '<span class="sp4-bars" aria-hidden="true">'+bars+'</span><strong>'+esc(s.label)+'</strong> <span>'+esc(s.guidance)+'</span>';
+}
+/* Reads the password fields for the active tool, paints strength +
+   mismatch feedback, and returns {valid,hint} for the CTA. */
+function sp4PwState(){
+  if(!activeTool)return {valid:true,hint:""};
+  var id=activeTool.id,user=sp4Val("qpUser"),confirm=sp4Val("qpUser2"),owner=sp4Val("qpOwner"),owner2=sp4Val("qpOwner2"),cur=sp4Val("qpCur");
+  var st=$("sp4Strength"),err=$("sp4PwErr");
+  function paint(pw){if(st)st.innerHTML=sp4StrengthHTML(pw);}
+  function mismatch(a,b,what){
+    if(err){
+      if(b&&a!==b){err.textContent="The two "+what+" passwords don't match yet — check for a typo.";err.hidden=false;}
+      else if(b&&a===b){err.textContent="Passwords match.";err.hidden=false;err.className="sp4-ok";}
+      else{err.textContent="";err.hidden=true;}
+      if(!(b&&a===b))err.className="sp4-err";
+    }
+  }
+  if(id==="pdf-protect"||id==="pdf-changepw"){
+    paint(user);mismatch(user,confirm,"open");
+    if(id==="pdf-changepw"&&!cur)return {valid:false,hint:"Type the current password first"};
+    if(!user)return {valid:false,hint:id==="pdf-changepw"?"Type the new open password":"Type the open password first"};
+    if(!sp4PwScore(user).ok)return {valid:false,hint:"Password is too short — use at least 4 characters (12+ is much safer)"};
+    if(!confirm)return {valid:false,hint:"Type the password again to confirm it"};
+    if(user!==confirm)return {valid:false,hint:"The two passwords don't match yet"};
+    if(owner&&owner.length<4)return {valid:false,hint:"The owner password is too short — use at least 4 characters, or leave it blank"};
+    return {valid:true,hint:""};
+  }
+  if(id==="pdf-restrict"){
+    paint(owner);mismatch(owner,owner2,"owner");
+    if(!owner)return {valid:false,hint:"Type the owner password first"};
+    if(!sp4PwScore(owner).ok)return {valid:false,hint:"Owner password is too short — use at least 4 characters (12+ is much safer)"};
+    if(!owner2)return {valid:false,hint:"Type the owner password again to confirm it"};
+    if(owner!==owner2)return {valid:false,hint:"The two owner passwords don't match yet"};
+    return {valid:true,hint:""};
+  }
+  return {valid:true,hint:""};
+}
+function sp4CtaState(fileCount){
+  if(!sp4IsSlice()||!fileCount)return null;
+  var id=activeTool.id;
+  if(id==="pdf-protect"||id==="pdf-changepw"||id==="pdf-restrict"){
+    var s=sp4PwState();
+    var label=id==="pdf-protect"?"Protect PDF":id==="pdf-changepw"?"Change password":"Restrict permissions";
+    return {label:label,disabled:!s.valid,hint:s.hint};
+  }
+  if(id==="pdf-redact"||id==="pdf-secure-redact"){
+    var term=sp4Val("fpText").trim();
+    if(!term)return {label:id==="pdf-redact"?"Black out text":"Redact permanently",disabled:true,hint:"Type the text to "+(id==="pdf-redact"?"black out":"redact")+" first"};
+    return null;
+  }
+  if(id==="pdf-metadata"){
+    var mode=sp4Val("fpMetaMode");
+    if(mode==="clear")return {label:"Clear metadata",disabled:false,hint:""};
+    var title=sp4Val("fpText").trim();
+    if(!title)return {label:"Update title",disabled:true,hint:"Type the new title first"};
+    if(SP4_META&&title===String(SP4_META.title||"").trim())return {label:"Update title",disabled:true,hint:"That is already the title — type a different one, or choose Clear"};
+    return {label:"Update title",disabled:false,hint:""};
+  }
+  return null;
+}
+function sp4InitTool(){
+  if(!sp4IsSlice())return;
+  SP4_META=null;SP4_VIEWER_FILE=null;
+  var opts=$("fileOpts");if(!opts)return;
+  Array.prototype.forEach.call(opts.querySelectorAll("[data-sp4-show]"),function(b){
+    b.addEventListener("click",function(){
+      var inp=$(b.getAttribute("data-sp4-show"));if(!inp)return;
+      var show=inp.type==="password";
+      inp.type=show?"text":"password";
+      b.textContent=show?"Hide":"Show";
+      b.setAttribute("aria-label",(show?"Hide":"Show")+" password");
+      inp.focus();
+    });
+  });
+  Array.prototype.forEach.call(opts.querySelectorAll("[data-sp4-goto]"),function(b){
+    b.addEventListener("click",function(){
+      var target=b.getAttribute("data-sp4-goto");
+      var fi=$("fileIn"),files=fi?dzFiles(fi):[];
+      if(files.length&&typeof window.handoffToTool==="function")window.handoffToTool(target,files[0],files[0].name);
+      else if(typeof gotoTool==="function")gotoTool(target);
+    });
+  });
+  Array.prototype.forEach.call(opts.querySelectorAll("[data-sp4-preset]"),function(b){
+    b.addEventListener("click",function(){
+      var p=b.getAttribute("data-sp4-preset");
+      var vals=p==="print"?{qpPrint:"full",qpModify:"none",qpCopy:"n",qpAnnot:"n"}:
+               p==="copy"?{qpPrint:"full",qpModify:"all",qpCopy:"n",qpAnnot:"y"}:
+               {qpPrint:"none",qpModify:"none",qpCopy:"n",qpAnnot:"n"};
+      Object.keys(vals).forEach(function(k){var e=$(k);if(e)e.value=vals[k];});
+      spSyncCtas();
+    });
+  });
+  sp4PwState();
+  spSyncCtas();
+}
+function sp4OptsChanged(el){
+  if(!sp4IsSlice())return;
+  sp4PwState();
+  spSyncCtas();
+}
+/* After a file is chosen: metadata shows the file's current values
+   (edit from truth, never a blind prefill); the viewer just opens. */
+function sp4OnFiles(file){
+  if(!sp4IsSlice()||!file)return;
+  var id=activeTool.id;
+  if(id==="pdf-metadata"){
+    var box=$("sp4MetaCurrent");
+    if(box)box.textContent="Reading the current metadata of "+file.name+"…";
+    sp4Info(file).then(function(info){
+      if(!activeTool||activeTool.id!=="pdf-metadata")return;
+      SP4_META=info;
+      if(box)box.innerHTML="<strong>Current metadata</strong> — Title: "+esc(info.title||"(none)")+" · Author: "+esc(info.author||"(none)")+" · Subject: "+esc(info.subject||"(none)")+" · Keywords: "+esc(info.keywords||"(none)")+" · Creator: "+esc(info.creator||"(none)")+" · Producer: "+esc(info.producer||"(none)");
+      var inp=$("fpText");
+      if(inp)inp.value=info.title||"";
+      spSyncCtas();
+    }).catch(function(){
+      if(box)box.textContent="Couldn't read this file's current metadata — it may be password-protected or damaged. Unlock or repair it first.";
+    });
+  }
+  if(id==="pdf-viewer"&&SP4_VIEWER_FILE!==file){
+    SP4_VIEWER_FILE=file;
+    setTimeout(function(){
+      if(activeTool&&activeTool.id==="pdf-viewer"&&!SP_RUNNING){
+        var run=$("fileRun");if(run&&!run.disabled)run.click();
+      }
+    },350);
+  }
+}
+/* True document info: load with updateMetadata:false so pdf-lib does
+   not rewrite Producer/Creator before we read them. */
+async function sp4Info(fileOrBytes){
+  var bytes;
+  if(fileOrBytes&&typeof fileOrBytes.arrayBuffer==="function")bytes=new Uint8Array(await fileOrBytes.arrayBuffer());
+  else bytes=fileOrBytes instanceof Uint8Array?fileOrBytes:new Uint8Array(fileOrBytes);
+  var doc=await PDFLib.PDFDocument.load(bytes.slice(),{updateMetadata:false,ignoreEncryption:true});
+  function g(fn){try{return fn.call(doc)||"";}catch(e){return "";}}
+  var head="";for(var i=0;i<Math.min(1024,bytes.length);i++)head+=String.fromCharCode(bytes[i]);
+  var vm=head.match(/%PDF-([\d.]+)/);
+  return {pages:doc.getPageCount(),title:g(doc.getTitle),author:g(doc.getAuthor),subject:g(doc.getSubject),
+    keywords:g(doc.getKeywords),creator:g(doc.getCreator),producer:g(doc.getProducer),
+    encrypted:typeof pdfBytesHasEncrypt==="function"&&pdfBytesHasEncrypt(bytes),
+    version:vm?vm[1]:"",size:bytes.length,
+    pageSizes:doc.getPages().map(function(p){var s=p.getSize();return {w:s.width,h:s.height,rot:p.getRotation().angle};})};
+}
+function sp4InfoLines(file,info,inspect){
+  var lines=[];
+  if(inspect)lines.push("PDF version (header): "+(info.version||"not found"));
+  lines.push("Pages: "+info.pages);
+  lines.push("Title: "+(info.title||"—"));
+  lines.push("Author: "+(info.author||"—"));
+  lines.push("Subject: "+(info.subject||"—"));
+  lines.push("Keywords: "+(info.keywords||"—"));
+  lines.push("Creator: "+(info.creator||"—"));
+  lines.push("Producer: "+(info.producer||"—"));
+  lines.push("Password-protected: "+(info.encrypted?"yes (encryption present)":"no"));
+  lines.push("File size: "+fmtBytes(file.size));
+  if(inspect){
+    lines.push("","Page sizes:");
+    info.pageSizes.forEach(function(s,i){lines.push("  Page "+(i+1)+": "+Math.round(s.w)+" × "+Math.round(s.h)+" pts · rotation "+s.rot+"°");});
+  }
+  return lines;
+}
+/* Size breakdown whose percentages sum to 100: stream payloads are
+   classified, and whatever is left is labelled as structure. */
+async function sp4SizeBreakdown(file){
+  var bytes=new Uint8Array(await file.arrayBuffer());
+  var doc=await PDFLib.PDFDocument.load(bytes.slice(),{updateMetadata:false,ignoreEncryption:true});
+  var contentRefs={};
+  doc.getPages().forEach(function(pg){
+    try{
+      var c=pg.node.get(PDFLib.PDFName.of("Contents"));
+      if(!c)return;
+      if(typeof c.size==="function"&&typeof c.get==="function"){for(var i=0;i<c.size();i++)contentRefs[String(c.get(i))]=1;}
+      else contentRefs[String(c)]=1;
+    }catch(e){}
+  });
+  var imgB=0,fontB=0,contentB=0,otherB=0,imgCount=0;
+  doc.context.enumerateIndirectObjects().forEach(function(pair){
+    var obj=pair[1],len=0;
+    try{if(obj&&obj.contents)len=obj.contents.length||0;}catch(e){}
+    if(!len)return;
+    var dict=obj&&obj.dict?obj.dict:null,subtype="",type="";
+    try{
+      if(dict){
+        var st=dict.get(PDFLib.PDFName.of("Subtype"));if(st)subtype=st.toString();
+        var tp=dict.get(PDFLib.PDFName.of("Type"));if(tp)type=tp.toString();
+      }
+    }catch(e){}
+    var isFont=false;
+    try{
+      if(dict&&(dict.get(PDFLib.PDFName.of("FontFile"))||dict.get(PDFLib.PDFName.of("FontFile2"))||dict.get(PDFLib.PDFName.of("FontFile3"))||dict.get(PDFLib.PDFName.of("Length1"))))isFont=true;
+    }catch(e){}
+    if(subtype.indexOf("Image")>=0){imgB+=len;imgCount++;}
+    else if(isFont||/FontDescriptor|Type1C|CIDFontType0C/.test(type+subtype))fontB+=len;
+    else if(contentRefs[String(pair[0])])contentB+=len;
+    else otherB+=len;
+  });
+  var total=file.size,streams=imgB+fontB+contentB+otherB;
+  var rest=Math.max(0,total-streams);
+  var denom=Math.max(total,streams);
+  function pct(b){return denom?(b/denom*100).toFixed(1):"0.0";}
+  var lines=["Total file size: "+fmtBytes(total)+" across "+spPageWord(doc.getPageCount())+" — average "+fmtBytes(total/Math.max(1,doc.getPageCount()))+" per page.","",
+    "Where the bytes sit:",
+    "• Embedded images: "+fmtBytes(imgB)+" ("+pct(imgB)+"%) · "+imgCount+" image stream(s)",
+    "• Page content (text and drawing instructions): "+fmtBytes(contentB)+" ("+pct(contentB)+"%)",
+    "• Embedded font programs: "+fmtBytes(fontB)+" ("+pct(fontB)+"%)",
+    "• Other streams (metadata, attachments, form data): "+fmtBytes(otherB)+" ("+pct(otherB)+"%)",
+    "• File structure and everything else (cross-reference table, object headers, dictionaries): "+fmtBytes(rest)+" ("+pct(rest)+"%)","",
+    imgB>total*0.6?"Images dominate this file — downscaling them is where the win is. Compress PDF re-saves losslessly; image-heavy scans shrink most by re-rendering at a lower quality.":
+    contentB>total*0.6?"Page content dominates — this is mostly text and drawing instructions, so there is little fat to trim.":
+    "No single culprit — the size is spread across the document."];
+  if(streams>total)lines.push("Note: stream payloads add up to more than the file size because some are stored compressed; percentages are of the payload total.");
+  return {lines:lines,pages:doc.getPageCount(),imgB:imgB,total:total};
+}
+function sp4RawFonts(bytes){
+  var s="",CH=65536;
+  for(var i=0;i<bytes.length;i+=CH)s+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(bytes.length,i+CH)));
+  var names={},m,re=/\/BaseFont\s*\/([A-Za-z0-9+\-._]+)/g;
+  while((m=re.exec(s))!==null){
+    var nm=m[1].replace(/#([0-9A-Fa-f]{2})/g,function(_,h){return String.fromCharCode(parseInt(h,16));});
+    names[nm]=1;
+  }
+  return Object.keys(names).sort();
+}
+var SP4_STANDARD_FONTS={"Helvetica":1,"Helvetica-Bold":1,"Helvetica-Oblique":1,"Helvetica-BoldOblique":1,"Times-Roman":1,"Times-Bold":1,"Times-Italic":1,"Times-BoldItalic":1,"Courier":1,"Courier-Bold":1,"Courier-Oblique":1,"Courier-BoldOblique":1,"Symbol":1,"ZapfDingbats":1};
+function sp4FontNote(name){
+  var base=name.replace(/^[A-Z]{6}\+/,"");
+  if(SP4_STANDARD_FONTS[base])return "standard font — built into PDF readers, not embedded in the file";
+  if(/^[A-Z]{6}\+/.test(name))return "embedded subset (only the characters used are included)";
+  return "embedded or referenced font program";
+}
+function sp4WordOverlap(a,b){
+  var ca={},cb={},ta=0,tb=0;
+  a.forEach(function(w){ca[w]=(ca[w]||0)+1;ta++;});
+  b.forEach(function(w){cb[w]=(cb[w]||0)+1;tb++;});
+  if(!ta&&!tb)return 100;
+  if(!ta||!tb)return 0;
+  var shared=0;
+  Object.keys(ca).forEach(function(w){shared+=Math.min(ca[w],cb[w]||0);});
+  return Math.round(2*shared/(ta+tb)*100);
+}
+/* Plain-words mapping for qpdf failures — raw engine text and exit
+   codes never reach the screen. */
+function sp4QpdfMessage(e,context){
+  var detail=String((e&&e.qpdfDetail)||""),msg=String((e&&e.message)||"");
+  if(/could not be downloaded|timed out|did not initialise|engine/i.test(msg)&&!(e&&e.qpdfExit!==undefined))
+    return "The password engine (a one-time ~1.3 MB download) couldn't load — check your connection and try again. Nothing was changed.";
+  if(context==="unlock"||context==="changepw"){
+    if((e&&e.qpdfExit===2)||/password/i.test(detail))
+      return context==="unlock"?"That password didn't open this file — check caps lock and try again. Nothing was changed.":
+        "That current password didn't open this file — check caps lock and try again. Nothing was changed.";
+  }
+  if(/password/i.test(detail))return "That password didn't open this file — check it and try again. Nothing was changed.";
+  return "This file couldn't be processed — it may be damaged, or use a kind of encryption this tool can't handle. Nothing was changed. Try Repair PDF for a damaged file.";
+}
+async function sp4VerifyProtected(out,pw){
+  try{
+    var dec=await qpdfRun(["--password="+pw,"/in.pdf","--decrypt","/out.pdf"],out.slice(),[pw]);
+    var doc=await PDFLib.PDFDocument.load(dec.slice(),{updateMetadata:false});
+    return doc.getPageCount();
+  }catch(e){return 0;}
+}
+function sp4PermLines(){
+  function lab(id,map){var v=sp4Val(id);return map[v]||v;}
+  return "Printing: "+lab("qpPrint",{full:"allowed (full quality)",low:"low resolution only",none:"blocked"})+
+    " · Editing: "+lab("qpModify",{all:"allowed",none:"blocked"})+
+    " · Copying text: "+lab("qpCopy",{y:"allowed",n:"blocked"})+
+    " · Comments: "+lab("qpAnnot",{y:"allowed",n:"blocked"})+".";
+}
+/* Viewer: opens straight away; a protected PDF gets a password
+   prompt in place, plus a handoff to Unlock carrying the file. */
+async function sp4ViewerOpen(file,bytes){
+  if(typeof pdfjsLib==="undefined")throw new Error("The PDF viewer engine didn't load — reload the page and try again.");
+  ensurePdfJsWorker();
+  var resV=$("fileResult");
+  function showPrompt(wrong){
+    var prev=$("spPreview");if(prev)prev.hidden=true;
+    resV.innerHTML='<div class="sp4-warn"><strong>This PDF is password-protected.</strong><p>Type its open password to read it here — the password stays on this device. Or send the file to Unlock PDF to remove the password for good.</p>'+
+      '<label class="f" for="vwPw">Open password</label><div class="sp4-pwrow"><input type="password" id="vwPw" placeholder="The password that opens this PDF" autocomplete="current-password"><button type="button" class="act2 sp4-show" data-sp4-show="vwPw">Show</button></div>'+
+      (wrong?'<p class="sp4-err" role="alert">That password didn\'t open this file — check caps lock and try again.</p>':"")+
+      '<div class="sp-result-actions"><button type="button" class="act" id="vwOpen">Open PDF</button><button type="button" class="act2" id="vwUnlock">Unlock it instead →</button><button type="button" class="act2" id="vwAgain">Choose another file</button></div></div>';
+    var show=resV.querySelector("[data-sp4-show]");
+    if(show)show.addEventListener("click",function(){var inp=$("vwPw");var s=inp.type==="password";inp.type=s?"text":"password";show.textContent=s?"Hide":"Show";inp.focus();});
+    $("vwOpen").addEventListener("click",function(){tryOpen($("vwPw").value);});
+    $("vwPw").addEventListener("keydown",function(e){if(e.key==="Enter")tryOpen($("vwPw").value);});
+    $("vwUnlock").addEventListener("click",function(){if(typeof window.handoffToTool==="function")window.handoffToTool("pdf-unlock",file,file.name);else gotoTool("pdf-unlock");});
+    $("vwAgain").addEventListener("click",function(){SP4_VIEWER_FILE=null;sp2ProcessAnother();});
+    fileMsg("This PDF is password-protected — type its password below to open it.",true);
+    setTimeout(function(){var i=$("vwPw");if(i)i.focus();},60);
+  }
+  async function tryOpen(pw){
+    var pdf;
+    try{
+      pdf=await pdfjsLib.getDocument({data:bytes.slice(),password:pw||undefined}).promise;
+    }catch(e){
+      if(e&&(e.name==="PasswordException"||/password/i.test(e.message||""))){showPrompt(!!pw);return;}
+      throw new Error("Couldn't read this file as a PDF — it may be damaged. Try Repair PDF, or choose a different copy.");
+    }
+    render(pdf);
+  }
+  function render(pdf){
+    var prev=$("spPreview");if(prev)prev.hidden=true;
+    resV.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="act2" id="vwPrev">‹ Prev</button><span class="mono" id="vwInfo" style="font-size:.9rem"></span><button type="button" class="act2" id="vwNext">Next ›</button><label class="f" style="margin:0" for="vwZoom">Zoom</label><select id="vwZoom"><option value="0.8">80%</option><option value="1.1" selected>110%</option><option value="1.5">150%</option><option value="2">200%</option></select><button type="button" class="act2" id="vwFull">Present (fullscreen)</button><button type="button" class="act2" id="vwAgain2">Process another file</button></div><div id="vwStage" style="overflow:auto;background:var(--code-bg);border-radius:10px;padding:10px;text-align:center"></div>';
+    var curV=1,stageV=document.getElementById("vwStage");
+    async function renderV(){
+      var pgV=await pdf.getPage(curV);
+      var scV=parseFloat((document.getElementById("vwZoom")||{}).value)||1.1;
+      var vpV=pgV.getViewport({scale:scV});
+      var cvV=document.createElement("canvas");cvV.width=vpV.width;cvV.height=vpV.height;cvV.style.maxWidth="100%";
+      var ctx=cvV.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cvV.width,cvV.height);
+      await pgV.render({canvasContext:ctx,viewport:vpV}).promise;
+      stageV.innerHTML="";stageV.appendChild(cvV);
+      document.getElementById("vwInfo").textContent="Page "+curV+" of "+pdf.numPages;
+      document.getElementById("vwPrev").disabled=curV<=1;
+      document.getElementById("vwNext").disabled=curV>=pdf.numPages;
+    }
+    document.getElementById("vwPrev").addEventListener("click",function(){if(curV>1){curV--;renderV();}});
+    document.getElementById("vwNext").addEventListener("click",function(){if(curV<pdf.numPages){curV++;renderV();}});
+    document.getElementById("vwZoom").addEventListener("change",renderV);
+    document.getElementById("vwFull").addEventListener("click",function(){var el=document.getElementById("vwStage");if(el&&el.requestFullscreen)el.requestFullscreen().catch(function(){fileMsg("Fullscreen was blocked by the browser.",false);});});
+    document.getElementById("vwAgain2").addEventListener("click",function(){SP4_VIEWER_FILE=null;try{pdf.destroy();}catch(e){}sp2ProcessAnother();});
+    renderV();
+    fileMsg("Viewing "+file.name+" locally — "+spPageWord(pdf.numPages)+". Present gives a fullscreen, presentation-style view.",true);
+  }
+  await tryOpen("");
 }
 
 "use strict";
@@ -2990,7 +3401,7 @@ function loadQpdf(){
   qpdfScriptPromise=new Promise(function(resolve,reject){
     var settled=false;
     var timer=setTimeout(function(){
-      if(!settled){settled=true;qpdfScriptPromise=null;reject(new Error("The qpdf WASM engine timed out while loading — check your connection and try again."));}
+      if(!settled){settled=true;qpdfScriptPromise=null;reject(new Error("The password engine timed out while loading — check your connection and try again. Nothing was changed."));}
     },15000);
     var s=document.createElement("script");
     s.src=QPDF_BASE+"qpdf.js";
@@ -2999,11 +3410,11 @@ function loadQpdf(){
     s.onload=function(){
       if(settled)return;settled=true;clearTimeout(timer);
       if(typeof window.Module==="function")resolve(window.Module);
-      else{qpdfScriptPromise=null;reject(new Error("The qpdf engine loaded but did not initialise."));}
+      else{qpdfScriptPromise=null;reject(new Error("The password engine loaded but did not initialise — reload the page and try again. Nothing was changed."));}
     };
     s.onerror=function(){
       if(settled)return;settled=true;clearTimeout(timer);
-      qpdfScriptPromise=null;reject(new Error("The qpdf WASM engine could not be downloaded — check your connection and try again."));
+      qpdfScriptPromise=null;reject(new Error("The password engine could not be downloaded — check your connection and try again. Nothing was changed."));
     };
     document.head.appendChild(s);
   });
@@ -3013,13 +3424,13 @@ function qpdfRun(args,inputBytes,secrets){
   return loadQpdf().then(function(createModule){
     return new Promise(function(resolve,reject){
       var done=false;
-      var timer=setTimeout(function(){if(!done){done=true;reject(new Error("The qpdf WASM runtime timed out while initialising."));}},15000);
+      var timer=setTimeout(function(){if(!done){done=true;reject(new Error("The password engine timed out while starting — try again. Nothing was changed."));}},15000);
       Promise.resolve(createModule({
         locateFile:function(f){return QPDF_BASE+f;},
         noInitialRun:true,
         print:function(){},
         printErr:function(){},
-        onAbort:function(what){if(!done){done=true;clearTimeout(timer);reject(new Error("qpdf aborted: "+String(what||"unknown")));}}
+        onAbort:function(what){if(!done){done=true;clearTimeout(timer);reject(new Error("The password engine stopped unexpectedly — try again. Nothing was changed."));}}
       })).then(function(mod){if(!done){done=true;clearTimeout(timer);resolve(mod);}},function(err){if(!done){done=true;clearTimeout(timer);reject(err);}});
     });
   }).then(function(mod){
@@ -3038,7 +3449,7 @@ function qpdfRun(args,inputBytes,secrets){
     if((code!==0&&code!==3)||!out||!out.length){
       var detail=logged.join(" ").replace(/\s+/g," ").trim();
       (secrets||[]).forEach(function(sec){if(sec)detail=detail.split(sec).join("•••");});
-      var err=new Error(detail?("qpdf: "+detail.slice(0,300)):("qpdf failed (exit "+code+")."));
+      var err=new Error("The password engine could not process this file.");
       err.qpdfExit=code;err.qpdfDetail=detail;
       throw err;
     }
@@ -3106,7 +3517,12 @@ async function pdfNormalizeBytes(bytes){
 }
 async function loadPdfForEdit(file){
   var bytes=await pdfReadBytes(file);
-  var norm=await pdfNormalizeBytes(bytes);
+  var norm;
+  try{norm=await pdfNormalizeBytes(bytes);}
+  catch(e){
+    if(e&&(e.name==="PasswordException"||/password/i.test(e.message||"")))throw new Error("This PDF is password-protected. Run Unlock PDF with its password first, then use this tool on the unlocked copy.");
+    throw new Error("Couldn't read this file as a PDF — it may be damaged. Try Repair PDF, or choose a different copy.");
+  }
   try{return await PDFLib.PDFDocument.load(norm,{updateFieldAppearances:false});}
   catch(e){
     try{return await PDFLib.PDFDocument.load(norm,{ignoreEncryption:true,updateFieldAppearances:false});}
@@ -3116,40 +3532,80 @@ async function loadPdfForEdit(file){
 function runQpdfTool(mode,f){
   function val(id){var e=$(id);return e?e.value:"";}
   var userPw=val("qpUser"),ownerPw=val("qpOwner"),curPw=val("qpCur");
-  var args=null,outName="protected.pdf",secrets=[userPw,ownerPw,curPw];
-  if(mode==="protect"){
-    if(!userPw){fileMsg("Enter a user (open) password first — that is the password the encrypted file will ask for.",false);return;}
-    if(!ownerPw)ownerPw=userPw;
-    args=["/in.pdf","--encrypt",userPw,ownerPw,val("qpBits")==="128"?"128":"256","--","/out.pdf"];
-    outName=f.name.replace(/\.pdf$/i,"")+"-protected.pdf";
-  }else if(mode==="changepw"){
-    if(!userPw){fileMsg("Enter the new user (open) password first.",false);return;}
-    if(!ownerPw)ownerPw=userPw;
-    args=["--password="+curPw,"/in.pdf","--encrypt",userPw,ownerPw,"256","--","/out.pdf"];
-    outName=f.name.replace(/\.pdf$/i,"")+"-new-password.pdf";
-  }else if(mode==="restrict"){
-    if(!ownerPw){fileMsg("Enter an owner password first — it guards the permission flags.",false);return;}
-    args=["/in.pdf","--encrypt","",ownerPw,"256","--print="+(val("qpPrint")||"none"),"--modify="+(val("qpModify")||"none"),"--extract="+(val("qpCopy")||"n"),"--annotate="+(val("qpAnnot")||"n"),"--","/out.pdf"];
-    outName=f.name.replace(/\.pdf$/i,"")+"-restricted.pdf";
-  }
-  if(!args){fileMsg("Unknown qpdf mode.",false);return;}
+  var state=(typeof sp4PwState==="function")?sp4PwState():{valid:true};
+  if(!state.valid){fileMsg(state.hint+".",false);return;}
+  var suffix=mode==="protect"?"protected":mode==="changepw"?"new-password":"restricted";
+  var outName=spOutName(f,suffix);
   fileBusy(true);
-  fileMsg("Loading the qpdf engine (one-time ~1.3 MB) and working locally…",true);
-  f.arrayBuffer().then(function(buf){
-    return qpdfRun(args,new Uint8Array(buf),secrets);
-  }).then(function(out){
-    dlBlob(new Blob([verifyPdfBytes(out)],{type:"application/pdf"}),outName);
-    var note=mode==="protect"?"Encrypted with AES-"+(val("qpBits")==="128"?"128":"256")+" by qpdf (WebAssembly) on this device — the copy asks for the user password you set. The original file is unchanged.":
-      mode==="changepw"?"Passwords replaced by qpdf (WebAssembly) on this device — content and layout are byte-preserved, only the encryption changed.":
-      "Permissions set by qpdf (WebAssembly) on this device — the file opens without a password; compliant readers honour the flags you chose. Permissions are advisory, not a lock.";
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+note+"</p>";
-    fileBusy(false);
-    fileMsg("Done — "+outName+" is ready: tap the Download button below to save it.",true);
+  fileMsg("Working locally — the password engine downloads once (~1.3 MB), then everything happens on this device…",true);
+  f.arrayBuffer().then(async function(buf){
+    var bytes=new Uint8Array(buf);
+    var encrypted=typeof pdfBytesHasEncrypt==="function"&&pdfBytesHasEncrypt(bytes);
+    if(mode==="protect"&&encrypted){
+      spResultShow({warn:true,title:"This PDF is already password-protected",
+        lines:[esc(f.name)+" already has encryption on it, so adding another password would not work. Change its password instead, or unlock it first and then protect the unlocked copy."],
+        next:[["pdf-changepw","Change its password",f,f.name],["pdf-unlock","Unlock it first",f,f.name]],
+        againLabel:"Choose another file",keep:true});
+      fileMsg("This PDF is already password-protected — nothing was changed. See the card above.",true);
+      return;
+    }
+    if(mode==="changepw"&&!encrypted){
+      spResultShow({warn:true,title:"This PDF has no password to change",
+        lines:[esc(f.name)+" opens without a password, so there is no current password to replace. Use Protect PDF to lock it with a new password."],
+        next:[["pdf-protect","Protect it with a password",f,f.name]],
+        againLabel:"Choose another file",keep:true});
+      fileMsg("This PDF has no password — nothing was changed. Protect it instead (card above).",true);
+      return;
+    }
+    if(mode==="restrict"&&encrypted){
+      spResultShow({warn:true,title:"This PDF is already encrypted",
+        lines:[esc(f.name)+" already has a password or permissions on it. Unlock it first, then set the permissions you want on the unlocked copy."],
+        next:[["pdf-unlock","Unlock it first",f,f.name]],
+        againLabel:"Choose another file",keep:true});
+      fileMsg("This PDF is already encrypted — nothing was changed. See the card above.",true);
+      return;
+    }
+    var args,secrets=[userPw,ownerPw,curPw];
+    if(mode==="protect"){
+      if(!ownerPw)ownerPw=userPw;
+      args=["/in.pdf","--encrypt",userPw,ownerPw,val("qpBits")==="128"?"128":"256","--","/out.pdf"];
+    }else if(mode==="changepw"){
+      if(!ownerPw)ownerPw=userPw;
+      args=["--password="+curPw,"/in.pdf","--encrypt",userPw,ownerPw,"256","--","/out.pdf"];
+    }else{
+      args=["/in.pdf","--encrypt","",ownerPw,"256","--print="+(val("qpPrint")||"none"),"--modify="+(val("qpModify")||"none"),"--extract="+(val("qpCopy")||"n"),"--annotate="+(val("qpAnnot")||"n"),"--","/out.pdf"];
+    }
+    var out=await qpdfRun(args,bytes.slice(),secrets);
+    var blob=new Blob([verifyPdfBytes(out)],{type:"application/pdf"});
+    dlBlob(blob,outName);
+    var verifyPw=mode==="restrict"?ownerPw:userPw;
+    var pages=await sp4VerifyProtected(out,verifyPw);
+    var pageTxt=pages?spPageWord(pages)+" · ":"";
+    if(mode==="protect"){
+      spResultShow({title:"Protected — "+outName+" is ready",
+        lines:[pageTxt+fmtBytes(f.size)+" → "+fmtBytes(blob.size)+" · AES-"+(val("qpBits")==="128"?"128":"256")+" encryption applied on this device. Anyone opening the copy must type the open password you set"+(val("qpOwner")?" (the owner password guards printing/copying permissions).":" (the same password also guards permissions)."),
+          pages?"Checked here: the copy re-opened with your password and all "+spPageWord(pages)+" are inside.":"The copy is encrypted; please test it below before sharing.",
+          "Test it: download the file and try opening it — it should ask for the password. Keep that password somewhere safe: if you forget it, the file cannot be opened and we cannot recover it. Your original "+esc(f.name)+" is unchanged."],
+        carryBlob:blob,carryName:outName});
+      fileMsg("Done — "+outName+" is ready: tap the Download button below, then test that it asks for your password.",true);
+    }else if(mode==="changepw"){
+      spResultShow({title:"Password changed — "+outName+" is ready",
+        lines:[pageTxt+fmtBytes(f.size)+" → "+fmtBytes(blob.size)+" · AES-256 encryption with the new password; content, text and layout are preserved exactly.",
+          pages?"Checked here: the copy re-opened with the new password and all "+spPageWord(pages)+" are inside. The old password no longer opens this copy.":"Please test the copy below before sharing.",
+          "Test it: download the file and open it with the new password. Keep it somewhere safe — if you forget it, the file cannot be opened and we cannot recover it. Your original is unchanged."],
+        carryBlob:blob,carryName:outName});
+      fileMsg("Done — "+outName+" is ready: tap the Download button below, then test the new password.",true);
+    }else{
+      spResultShow({title:"Permissions set — "+outName+" is ready",
+        lines:[pageTxt+fmtBytes(f.size)+" → "+fmtBytes(blob.size)+" · "+sp4PermLines(),
+          "The copy opens without a password. Readers that honour permissions will enforce these flags; a determined user with other tools can ignore them — permissions are advisory, not a lock. The owner password guards changing these settings, so keep it somewhere safe.",
+          "Test it: download the file, open it, and try the blocked actions in your reader."],
+        carryBlob:blob,carryName:outName});
+      fileMsg("Done — "+outName+" is ready: tap the Download button below to save it.",true);
+    }
   }).catch(function(e){
-    fileBusy(false);
-    if(e&&/password/i.test(e.message||""))fileMsg("qpdf could not open the file — the current password looks wrong. Nothing was changed.",false);
-    else fileMsg(e.message||String(e),false);
-  });
+    fileMsg(sp4QpdfMessage(e,mode),false);
+  }).then(function(){fileBusy(false);});
 }
 function runFileCrypt(f){
   var pw=(($("fcPw")&&$("fcPw").value)||"");
