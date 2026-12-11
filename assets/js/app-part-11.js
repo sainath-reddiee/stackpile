@@ -113,11 +113,33 @@ function runXlsx(f){
 }
 function runPdfSig(f){
   fileMsg(tStr("dzWorking"),true);
-  f.arrayBuffer().then(function(buf){
+  fileBusy(true);
+  f.arrayBuffer().then(async function(buf){
     var bytes=new Uint8Array(buf);
     var raw="";var CH=65536;
     for(var i=0;i<bytes.length;i+=CH)raw+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
-    var lines=["PDF signature check — "+f.name+" ("+fmtBytes(f.size)+")",""];
+    /* First: is this even a readable PDF? A corrupt file must never
+       get the same verdict as a valid unsigned one. */
+    var head=raw.slice(0,1024),tail=raw.slice(-1024);
+    var looksPdf=head.indexOf("%PDF-")>=0&&tail.indexOf("%%EOF")>=0;
+    var pages=0,readable=false;
+    if(looksPdf){
+      try{
+        var sdoc=await PDFLib.PDFDocument.load(bytes.slice(),{updateMetadata:false,ignoreEncryption:true});
+        pages=sdoc.getPageCount();readable=pages>0;
+      }catch(eSig){readable=false;}
+    }
+    if(!readable){
+      $("fileResult").innerHTML="";
+      spResultShow({warn:true,title:"Couldn't read this file as a PDF",
+        lines:["Checked "+esc(f.name)+" ("+fmtBytes(f.size)+"): it "+(looksPdf?"starts like a PDF but its insides could not be read — it is probably damaged or truncated.":"does not have a PDF header and ending, so it is not a readable PDF at all."),
+               "No signature verdict is possible on a file that cannot be read — this is not the same as “unsigned”. Try Repair PDF for a damaged file, or ask the sender for a fresh copy."],
+        next:[["pdf-repair","Try Repair PDF",f,f.name]],
+        againLabel:"Choose another file",keep:true});
+      fileMsg("Couldn't read this file as a PDF — no signature verdict is possible. See the card above.",true);
+      return;
+    }
+    var lines=["PDF signature check — "+f.name+" ("+fmtBytes(f.size)+" · "+spPageWord(pages)+")",""];
     var sigCount=(raw.match(/\/Type\s*\/Sig(?![a-zA-Z])/g)||[]).length;
     var fieldCount=(raw.match(/\/FT\s*\/Sig(?![a-zA-Z])/g)||[]).length;
     var ranges=[];var m;var re=/\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/g;
@@ -126,11 +148,14 @@ function runPdfSig(f){
     while((nm=nre.exec(raw))!==null&&names.length<8)names.push(nm[1]);
     var filters=[];var fre=/\/Filter\s*\/([A-Za-z0-9.]+)/g;var fm;
     while((fm=fre.exec(raw))!==null)if(filters.indexOf(fm[1])<0)filters.push(fm[1]);
+    var verdict;
     if(!sigCount&&!ranges.length){
-      lines.push("✗ No digital signature found in this file.");
+      verdict="No digital signature found";
+      lines.push("✗ No digital signature found in this file. The file itself is a readable PDF ("+spPageWord(pages)+") — it simply was never digitally signed.");
       lines.push("Signature form fields present: "+fieldCount+" (an unsigned signature field is just an empty box — it proves nothing).");
       lines.push("If someone signed this on paper and scanned it, that is an image of a signature, not a digital signature — it cannot be checked this way.");
     }else{
+      verdict="Digital signature found";
       lines.push("✓ Digital signature dictionaries found: "+sigCount);
       lines.push("Signature form fields: "+fieldCount);
       if(filters.length)lines.push("Signature handler(s): "+filters.join(", "));
@@ -140,13 +165,19 @@ function runPdfSig(f){
         lines.push("");
         lines.push("Signature "+(idx+1)+": byte range covers bytes 0–"+r[1]+" and "+r[2]+"–"+coveredEnd+" of "+bytes.length+".");
         if(coveredEnd>=bytes.length)lines.push("→ The signature covers the whole file as it stands. Nothing was appended after this signature.");
-        else lines.push("→ "+(bytes.length-coveredEnd)+" bytes were appended AFTER this signature was applied (an incremental update). That can be legitimate — a second signature, a form fill, a timestamp — or it can be an alteration. The signed portion itself is unchanged; only a reader that verifies the signature cryptographically (Acrobat, or your PDF viewer’s signature panel) can tell you whether the certificate is trusted.");
+        else lines.push("→ "+(bytes.length-coveredEnd)+" bytes were appended AFTER this signature was applied (an incremental update). That can be legitimate — a second signature, a form fill, a timestamp — or it can be an alteration. The signed portion itself is unchanged; only a reader that verifies the signature cryptographically (Acrobat, or your PDF viewer's signature panel) can tell you whether the certificate is trusted.");
       });
     }
     lines.push("");
-    lines.push("What this check is: a structural look at the signature dictionaries inside the file, done locally. What it is not: cryptographic verification of the certificate, the chain of trust, or legal validity — open the file in a full PDF reader’s signature panel for that.");
-    fileMsg(lines.join("\n"),true);
-  }).catch(function(e){fileMsg("Could not read that file: "+(e.message||String(e)),false);});
+    lines.push("What this check is: a structural look at the signature dictionaries inside the file, done locally. What it is not: cryptographic verification of the certificate, the chain of trust, or legal validity — open the file in a full PDF reader's signature panel for that.");
+    $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(lines.join("\n"))+"</pre>";
+    spResultShow({warn:!sigCount&&!ranges.length,title:verdict+" — "+f.name,
+      lines:[spPageWord(pages)+" · "+fmtBytes(f.size)+". "+(!sigCount&&!ranges.length?"The file is a readable PDF; it just carries no digital signature. Full detail below.":"Signature structure found; whether anything was appended after signing is detailed below. This is not a cryptographic trust check.")],
+      carryBlob:f,carryName:f.name});
+    fileMsg("Done — checked locally. "+verdict+". Details below.",true);
+  }).catch(function(e){
+    fileMsg("Could not read that file — try a different copy.",false);
+  }).then(function(){fileBusy(false);});
 }
 function runPptx(f){
   if(typeof JSZip==="undefined"){fileMsg("The ZIP library didn't load — check your connection and reload the page.",false);return;}
