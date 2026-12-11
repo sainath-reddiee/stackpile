@@ -1,13 +1,19 @@
 /* Stackpile tool: scan-pdf (PDF). Loaded on demand by assets/js/tool-lazy.js.
    Scanner UI: camera / phone-camera / photo import -> corner editor with
    auto edge detection (assets/js/scan-engine.js, loaded lazily) -> filters
-   -> page queue -> PDF or JPG export. Everything runs in this tab; photos
-   are never uploaded and never stored. If the engine fails to load the UI
-   degrades honestly: corners start at the full frame for hand placement,
-   filters are skipped with a message, and pages are cropped (not warped). */
+   -> page queue -> PDF or JPG export. Searchable mode runs OCR in this tab
+   (Tesseract.js, the same engine + CDN pattern as the OCR tools: the script
+   is the global one from index.html, re-requested once if it failed; worker,
+   core and per-language traineddata download on first OCR use and are then
+   cached by the browser) and writes an invisible Unicode text layer over
+   each page image. Everything runs in this tab; photos and recognised text
+   are never uploaded and never stored. If the scan engine fails to load the
+   UI degrades honestly: corners start at the full frame for hand placement,
+   filters are skipped with a message, and pages are cropped (not warped).
+   If OCR fails or is cancelled, the image-only PDF is still delivered. */
 "use strict";
 __lazyFill("scan-pdf",{id:"scan-pdf",cat:"PDF",name:"Scan to PDF",
- desc:"Scan paper pages into a PDF with your camera, your phone's camera app, or photos you already have. Page edges are detected on this device and you can drag the corners to fix them, straighten the page, and pick a Clean grey, Colour, Black & white or Original look per page before building an A4, Letter or fit-to-scan PDF — or downloading the pages as JPGs. Photos never leave this device, the camera runs only while this tool is open, and nothing is stored after you leave. Edge detection can miss on busy backgrounds, so check the corners before confirming each page; the PDF itself is image-only (run OCR → Searchable PDF next if you need selectable text).",
+ desc:"Scan paper pages into a PDF with your camera, your phone's camera app, or photos you already have. Page edges are detected on this device and you can drag the corners to fix them, straighten the page, and pick a Clean grey, Colour, Black & white or Original look per page before building an A4, Letter or fit-to-scan PDF — or downloading the pages as JPGs. Searchable mode (the default) runs OCR on this device in 22 languages including Hindi, Tamil and Telugu, so the PDF text is selectable and searchable, and also gives you the extracted text as a .txt; the OCR engine and language data download once on first use (English about 3 MB, other languages a few MB) and are then cached by your browser, but your photos and text never leave this device. The camera runs only while this tool is open and nothing is stored after you leave. Edge detection can miss on busy backgrounds, so check the corners before confirming each page; OCR can misread poor scans, so proofread anything critical, and pick the page language yourself — the engine cannot reliably auto-detect it.",
  noInput:true,widget:"scanpdf",
  extras:
   '<div id="wScanRoot">'
@@ -47,9 +53,24 @@ __lazyFill("scan-pdf",{id:"scan-pdf",cat:"PDF",name:"Scan to PDF",
  +'</div>'
  +'<fieldset style="border:2px solid var(--line);border-radius:14px;margin:14px 0 0;padding:10px 14px">'
  +'<legend style="font-weight:800;padding:0 6px">Text in the PDF</legend>'
- +'<label class="check" style="margin-right:14px"><input type="radio" name="wScanMode" value="image" checked> Image only</label>'
- +'<label class="check"><input type="radio" name="wScanMode" value="searchable"> Searchable (OCR after)</label>'
- +'<p class="msg" id="wScanModeHint" style="margin-top:4px">Image only builds the PDF now. Searchable builds the same PDF, then hands it to the OCR tool so the text becomes selectable.</p>'
+ +'<label class="check" style="margin-right:14px"><input type="radio" name="wScanMode" value="searchable" checked> Searchable (OCR in this tool)</label>'
+ +'<label class="check"><input type="radio" name="wScanMode" value="image"> Image only</label>'
+ +'<div id="wScanLangWrap" style="margin-top:8px;max-width:340px"><label class="f" for="wScanLang">OCR language</label>'
+ +'<select id="wScanLang" style="width:100%">'
+ +'<option value="eng" selected>English</option><option value="hin">Hindi (हिन्दी)</option>'
+ +'<option value="tam">Tamil (தமிழ்)</option><option value="tel">Telugu (తెలుగు)</option>'
+ +'<option value="kan">Kannada (ಕನ್ನಡ)</option><option value="mal">Malayalam (മലയാളം)</option>'
+ +'<option value="ben">Bengali (বাংলা)</option><option value="mar">Marathi (मराठी)</option>'
+ +'<option value="guj">Gujarati (ગુજરાતી)</option><option value="pan">Punjabi (ਪੰਜਾਬੀ)</option>'
+ +'<option value="urd">Urdu (اردو)</option><option value="ara">Arabic (العربية)</option>'
+ +'<option value="spa">Spanish</option><option value="fra">French</option>'
+ +'<option value="deu">German</option><option value="por">Portuguese</option>'
+ +'<option value="ita">Italian</option><option value="nld">Dutch</option>'
+ +'<option value="rus">Russian (Русский)</option><option value="jpn">Japanese (日本語)</option>'
+ +'<option value="kor">Korean (한국어)</option><option value="chi_sim">Chinese, Simplified (简体中文)</option>'
+ +'</select></div>'
+ +'<p class="msg" id="wScanModeHint" style="margin-top:4px">Searchable runs OCR on this device while building, so the PDF text can be selected, searched and copied, and you also get the extracted text as a .txt. First OCR use downloads the engine and language data once (English about 3 MB, other languages a few MB), then your browser caches them; your photos and text are never uploaded. Pick the page language — the engine cannot reliably auto-detect it. Image only skips OCR and builds faster.</p>'
+ +'<p class="msg" id="wScanManyWarn" hidden style="color:var(--err)"></p>'
  +'<p class="msg" id="wScanBwWarn" hidden style="color:var(--err)">Heads up: Black &amp; white pages can hurt OCR accuracy — Clean grey or Colour usually reads better. You can change a page filter with Edit corners.</p>'
  +'</fieldset>'
  +'<p class="msg" id="wScanEst" role="status"></p>'
@@ -59,9 +80,16 @@ __lazyFill("scan-pdf",{id:"scan-pdf",cat:"PDF",name:"Scan to PDF",
  +'<button type="button" class="act2" id="wScanShare" hidden disabled title="Build the PDF first, then share it">Share PDF</button>'
  +'</div>'
  +'<p class="msg" id="wScanExportHint">Add at least one page first.</p>'
+ +'<div id="wScanProgress" hidden style="border:2px solid var(--ink);border-radius:14px;background:var(--panel);padding:12px 14px;margin-top:12px;box-shadow:3px 3px 0 var(--ink)">'
+ +'<p class="msg" id="wScanStage" role="status" aria-live="polite" style="margin-top:0;font-weight:700">Working…</p>'
+ +'<div role="progressbar" id="wScanBarWrap" aria-label="Scan build progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height:16px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--panel)">'
+ +'<div id="wScanBar" style="height:100%;width:0%;background:var(--accent);transition:width .25s"></div></div>'
+ +'<div class="w-row"><button type="button" class="act2" id="wScanCancelOcr" hidden>Cancel OCR — keep image-only PDF</button></div>'
+ +'</div>'
+ +'<div id="wScanResult" hidden></div>'
  +'</div>'
  +'</div>',
- run:function(){return "Use the panel above: open the camera, take a photo with your phone camera, or add photos. Check the corners on each page, pick a look, then Build PDF. Everything stays on this device.";}});
+ run:function(){return "Use the panel above: open the camera, take a photo with your phone camera, or add photos. Check the corners on each page, pick a look, choose Searchable (OCR in this tool, pick the page language) or Image only, then build the PDF. OCR runs on this device; only the engine and language data download, once, on first use.";}});
 
 /* ================= scanner UI ================= */
 window.__scanPdfInit=function(){
@@ -78,8 +106,9 @@ window.__scanPdfInit=function(){
   var PRESET={clean:{b:6,c:14},colour:{b:0,c:6},bw:{b:4,c:20},original:{b:0,c:0}};
 
   var d={pages:[],pending:[],editor:null,stream:null,track:null,torchOn:false,
-         overlayTimer:null,engine:"loading",lastPdf:null,busy:false,dead:false,
-         dragIdx:-1,menuEl:null,seq:0};
+         overlayTimer:null,engine:"loading",lastPdf:null,lastTxt:null,busy:false,dead:false,
+         dragIdx:-1,menuEl:null,seq:0,
+         ocrCancelled:false,ocrWorker:null,ocrCancelPromise:null,ocrCancelResolve:null};
   if(typeof WIDGET!=="undefined"){WIDGET.data.scan=d;}
   var msg=$id("wScanMsg");
   function say(t,cls){if(msg){msg.textContent=t;msg.className="msg"+(cls?" "+cls:"");}}
@@ -748,7 +777,7 @@ window.__scanPdfInit=function(){
   }
 
   /* ---------- page queue ---------- */
-  function mode(){var r=document.querySelector('input[name="wScanMode"]:checked');return r?r.value:"image";}
+  function mode(){var r=document.querySelector('input[name="wScanMode"]:checked');return r?r.value:"searchable";}
   function qualityKey(){var s=$id("wScanQuality");return s?s.value:"balanced";}
   function closeMenu(){
     if(d.menuEl){d.menuEl.remove();d.menuEl=null;}
@@ -820,7 +849,7 @@ window.__scanPdfInit=function(){
     var build=$id("wScanBuild"),jpgs=$id("wScanJpgs");
     build.disabled=!n||d.busy;
     build.textContent=n
-      ?("Build PDF"+(mode()==="searchable"?" + OCR next":"")+" ("+n+" page"+(n>1?"s":"")+")")
+      ?((mode()==="searchable"?"Build searchable PDF":"Build PDF")+" ("+n+" page"+(n>1?"s":"")+")")
       :"Build PDF";
     jpgs.disabled=!n||d.busy;
     jpgs.textContent=n===1?"Download JPG":"Download JPGs";
@@ -830,6 +859,18 @@ window.__scanPdfInit=function(){
                  :"Build the PDF, or download the pages as JPGs. Nothing is uploaded either way.");
     var bwWarn=$id("wScanBwWarn");
     bwWarn.hidden=!(mode()==="searchable"&&d.pages.some(function(p){return p.filter==="bw";}));
+    var langWrap=$id("wScanLangWrap");
+    if(langWrap)langWrap.hidden=mode()!=="searchable";
+    var langSel=$id("wScanLang");if(langSel)langSel.disabled=d.busy;
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="wScanMode"]'),function(r){
+      r.disabled=d.busy;
+    });
+    var manyWarn=$id("wScanManyWarn");
+    if(manyWarn){
+      var showMany=mode()==="searchable"&&n>10;
+      manyWarn.hidden=!showMany;
+      if(showMany)manyWarn.textContent="OCR runs page by page on this device and can take roughly 10–60 seconds per page, so "+n+" pages may take several minutes. You can cancel OCR while it runs and still keep the image-only PDF.";
+    }
     list.innerHTML="";
     d.pages.forEach(function(p,i){
       var card=document.createElement("div");
@@ -881,6 +922,14 @@ window.__scanPdfInit=function(){
   Array.prototype.forEach.call(document.querySelectorAll('input[name="wScanMode"]'),function(r){
     r.addEventListener("change",renderQueue);
   });
+  var langSelect=$id("wScanLang");
+  if(langSelect){
+    if(window.__scanPdfOcrLang)langSelect.value=window.__scanPdfOcrLang;
+    langSelect.addEventListener("change",function(){
+      window.__scanPdfOcrLang=langSelect.value;
+      renderQueue();
+    });
+  }
   $id("wScanQuality").addEventListener("change",renderQueue);
   $id("wScanPageSize").addEventListener("change",function(){d.lastPdf=null;updateShare();renderQueue();});
 
@@ -928,25 +977,416 @@ window.__scanPdfInit=function(){
       if(err&&err.name!=="AbortError")say("Sharing did not work — use the Download button instead.","err");
     });
   });
+  /* ---------- OCR (Searchable mode) ----------
+     Same engine and loading pattern as the OCR tools (app-part-10/11):
+     Tesseract.js 5.0.5 from jsDelivr, normally already loaded globally by
+     index.html; if that script failed (offline first visit) we re-request
+     the exact same URL once. Worker, WASM core and the chosen language's
+     traineddata then download from the same CDN on first OCR use and are
+     cached by the browser (Tesseract caches language data in IndexedDB).
+     Recognition itself is on-device; photos and text are never uploaded.
+     There is no language auto-detect: Tesseract's OSD only reports script
+     and orientation, not which of these languages a page is in, so the
+     user picks (English by default, remembered in memory for this tab). */
+  var OCR_LANG_LABEL={eng:"English",hin:"Hindi",tam:"Tamil",tel:"Telugu",kan:"Kannada",
+    mal:"Malayalam",ben:"Bengali",mar:"Marathi",guj:"Gujarati",pan:"Punjabi",urd:"Urdu",
+    ara:"Arabic",spa:"Spanish",fra:"French",deu:"German",por:"Portuguese",ita:"Italian",
+    nld:"Dutch",rus:"Russian",jpn:"Japanese",kor:"Korean",chi_sim:"Chinese (Simplified)"};
+  function ocrLang(){var s=$id("wScanLang");return (s&&s.value)||"eng";}
+  function setProgress(pct,stage,showCancel){
+    var wrap=$id("wScanProgress");if(!wrap)return;
+    wrap.hidden=false;
+    pct=Math.max(0,Math.min(100,Math.round(pct)));
+    var bar=$id("wScanBar");if(bar)bar.style.width=pct+"%";
+    var bw=$id("wScanBarWrap");if(bw)bw.setAttribute("aria-valuenow",String(pct));
+    var st=$id("wScanStage");if(st&&stage)st.textContent=stage;
+    var c=$id("wScanCancelOcr");if(c)c.hidden=!showCancel;
+  }
+  function hideProgress(){var w=$id("wScanProgress");if(w)w.hidden=true;}
+  function loadTesseract(){
+    if(typeof Tesseract!=="undefined"&&Tesseract)return Promise.resolve(Tesseract);
+    if(window.__scanTesseractPromise)return window.__scanTesseractPromise;
+    window.__scanTesseractPromise=new Promise(function(resolve){
+      var done=false;
+      function finish(v){if(!done){done=true;resolve(v);}}
+      var s=document.createElement("script");
+      s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js";
+      s.integrity="sha384-sZlPHqJ8Pk1GMyFXfg9vOgDjyUZZe7wE2c0NoPg2z1vs2fmI4wOC0O1ONVyr73qa";
+      s.crossOrigin="anonymous";
+      s.onload=function(){finish((typeof Tesseract!=="undefined")?Tesseract:null);};
+      s.onerror=function(){window.__scanTesseractPromise=null;finish(null);};
+      document.head.appendChild(s);
+      setTimeout(function(){finish((typeof Tesseract!=="undefined")?Tesseract:null);},45000);
+    });
+    return window.__scanTesseractPromise;
+  }
+  var OCR_CANCELLED={scanOcrCancelled:true};
+  function raceCancel(promise){
+    return Promise.race([promise,d.ocrCancelPromise]);
+  }
+  $id("wScanCancelOcr").addEventListener("click",function(){
+    if(!d.busy||d.ocrCancelled)return;
+    d.ocrCancelled=true;
+    setProgress(parseInt(($id("wScanBarWrap")||{}).getAttribute&&$id("wScanBarWrap").getAttribute("aria-valuenow"),10)||0,
+      "Cancelling OCR — the image-only PDF will still be built…",false);
+    say("OCR cancelled — building the image-only PDF instead.");
+    if(d.ocrWorker&&d.ocrWorker.terminate){
+      try{var tp=d.ocrWorker.terminate();if(tp&&tp.catch)tp.catch(function(){});}catch(e){}
+    }
+    if(d.ocrCancelResolve)d.ocrCancelResolve(OCR_CANCELLED);
+  });
+  function wordsFromOcrData(data){
+    var words=[];
+    function push(w){
+      if(!w)return;
+      var text=String(w.text||"").trim();
+      var b=w.bbox;
+      if(!text||!b||!isFinite(b.x0)||!isFinite(b.y0)||!isFinite(b.x1)||!isFinite(b.y1))return;
+      words.push({text:text,bbox:{x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1},
+                  confidence:(typeof w.confidence==="number")?w.confidence:null});
+    }
+    if(data&&Array.isArray(data.words)&&data.words.length)data.words.forEach(push);
+    else if(data&&Array.isArray(data.blocks)){
+      data.blocks.forEach(function(block){
+        (block.paragraphs||[]).forEach(function(par){
+          (par.lines||[]).forEach(function(line){(line.words||[]).forEach(push);});
+        });
+      });
+    }
+    if(!words.length&&data&&typeof data.tsv==="string"){
+      data.tsv.split("\n").slice(1).forEach(function(row){
+        var c=row.split("\t");
+        if(c.length<12||c[0]!=="5")return;
+        var text=(c[11]||"").trim();if(!text)return;
+        var left=+c[6],top=+c[7],w=+c[8],h=+c[9];
+        if(!isFinite(left+top+w+h))return;
+        words.push({text:text,bbox:{x0:left,y0:top,x1:left+w,y1:top+h},
+                    confidence:isFinite(+c[10])?+c[10]:null});
+      });
+    }
+    return words;
+  }
+  /* Invisible Unicode text layer. Standard PDF fonts (Helvetica/WinAnsi)
+     cannot encode Hindi/Tamil/Telugu/etc., so words are written with a
+     Type0/CID font whose ToUnicode map carries the real characters; the
+     glyphs are never rendered (text rendering mode 3), so no embedded
+     font is needed for find/select/copy to return the OCR text. Falls
+     back to the existing tools' Helvetica + opacity 0 approach if the
+     low-level pdf-lib objects are unavailable. */
+  function buildUnicodeFont(doc,allWords){
+    try{
+      if(!PDFLib.PDFName||!PDFLib.PDFString||!doc.context||!doc.context.flateStream)return null;
+      var cidByChar={},chars=[];
+      allWords.forEach(function(w){
+        var text=w.text,i=0;
+        while(i<text.length){
+          var cp=text.codePointAt(i),ch=String.fromCodePoint(cp);
+          i+=ch.length;
+          if(!cidByChar[ch]){cidByChar[ch]=chars.length+1;chars.push(ch);}
+        }
+      });
+      if(!chars.length||chars.length>65000)return null;
+      function hex(n,len){var s=n.toString(16).toUpperCase();while(s.length<len)s="0"+s;return s;}
+      function utf16Hex(ch){
+        var s="";for(var i=0;i<ch.length;i++)s+=hex(ch.charCodeAt(i),4);return s;
+      }
+      var cmap="/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n"
+        +"/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n"
+        +"/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n"
+        +"1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n";
+      for(var start=0;start<chars.length;start+=100){
+        var slice=chars.slice(start,start+100);
+        cmap+=slice.length+" beginbfchar\n";
+        slice.forEach(function(ch,j){
+          cmap+="<"+hex(start+j+1,4)+"> <"+utf16Hex(ch)+">\n";
+        });
+        cmap+="endbfchar\n";
+      }
+      cmap+="endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n";
+      var cmapRef=doc.context.register(doc.context.flateStream(cmap));
+      var descriptorRef=doc.context.register(doc.context.obj({
+        Type:"FontDescriptor",FontName:"StackpileOCR",Flags:4,
+        FontBBox:[-100,-300,1200,1000],ItalicAngle:0,
+        Ascent:800,Descent:-200,CapHeight:700,StemV:80
+      }));
+      var descendantRef=doc.context.register(doc.context.obj({
+        Type:"Font",Subtype:"CIDFontType2",BaseFont:"StackpileOCR",
+        CIDSystemInfo:{Registry:PDFLib.PDFString.of("Adobe"),
+                       Ordering:PDFLib.PDFString.of("Identity"),Supplement:0},
+        FontDescriptor:descriptorRef,CIDToGIDMap:"Identity",DW:500
+      }));
+      var fontRef=doc.context.register(doc.context.obj({
+        Type:"Font",Subtype:"Type0",BaseFont:"StackpileOCR",
+        Encoding:"Identity-H",DescendantFonts:[descendantRef],ToUnicode:cmapRef
+      }));
+      return {ref:fontRef,encode:function(text){
+        var out="",i=0;
+        while(i<text.length){
+          var cp=text.codePointAt(i),ch=String.fromCodePoint(cp);
+          i+=ch.length;
+          out+=hex(cidByChar[ch]||0,4);
+        }
+        return out;
+      }};
+    }catch(e){return null;}
+  }
+  function drawInvisibleWords(doc,page,words,rect,imgW,imgH,unicodeFont,fallbackFont){
+    var sx=rect.w/imgW,sy=rect.h/imgH,placed=0;
+    var clean=words.map(function(w){
+      return {text:w.text.replace(/[\u0000-\u001F\u007F]/g,"").trim(),bbox:w.bbox};
+    }).filter(function(w){return w.text&&w.bbox.x1>w.bbox.x0&&w.bbox.y1>w.bbox.y0;});
+    if(unicodeFont&&page.node&&typeof page.node.addContentStream==="function"){
+      try{
+        var resources=page.node.Resources();
+        if(!resources){
+          resources=doc.context.obj({});
+          page.node.set(PDFLib.PDFName.of("Resources"),resources);
+        }
+        var fontDict=resources.lookup(PDFLib.PDFName.of("Font"));
+        if(!fontDict){
+          fontDict=doc.context.obj({});
+          resources.set(PDFLib.PDFName.of("Font"),fontDict);
+        }
+        fontDict.set(PDFLib.PDFName.of("FscanOcr"),unicodeFont.ref);
+        var ops=[];
+        clean.forEach(function(w){
+          var fs=Math.max(4,(w.bbox.y1-w.bbox.y0)*sy);
+          var x=rect.x+w.bbox.x0*sx;
+          var y=rect.y+rect.h-w.bbox.y1*sy;
+          var widthPt=Math.max(1,(w.bbox.x1-w.bbox.x0)*sx);
+          var estWidth=Math.max(1,fs*0.5*w.text.length);
+          var tz=Math.max(10,Math.min(500,widthPt/estWidth*100));
+          ops.push("BT /FscanOcr "+fs.toFixed(2)+" Tf 3 Tr "+tz.toFixed(1)+" Tz 1 0 0 1 "
+            +x.toFixed(2)+" "+y.toFixed(2)+" Tm <"+unicodeFont.encode(w.text)+"> Tj ET");
+          placed++;
+        });
+        if(ops.length){
+          var ref=doc.context.register(doc.context.flateStream(ops.join("\n")));
+          page.node.addContentStream(ref);
+        }
+        return placed;
+      }catch(e){placed=0;/* fall through to Helvetica */}
+    }
+    if(!fallbackFont)return 0;
+    clean.forEach(function(w){
+      var t=(typeof pdfSafeText==="function")
+        ?pdfSafeText(w.text).trim()
+        :w.text.replace(/[^\x20-\x7E\xA0-\xFF]/g,"").trim();
+      if(!t)return;
+      var fs=Math.max(4,(w.bbox.y1-w.bbox.y0)*sy);
+      try{
+        page.drawText(t,{x:rect.x+w.bbox.x0*sx,y:rect.y+rect.h-w.bbox.y1*sy,
+          size:fs,font:fallbackFont,color:PDFLib.rgb(1,1,1),opacity:0});
+        placed++;
+      }catch(e){}
+    });
+    return placed;
+  }
+  /* OCR every page sequentially on the exact filtered image the user saw
+     (re-rendered at OCR resolution, at least 2000px on the long side even
+     when the PDF quality is Smaller). Never throws for OCR problems: the
+     caller still builds the image-only PDF and reports what happened. */
+  async function runOcr(qk,lang){
+    var total=d.pages.length;
+    var out={perPage:[],failed:[],cancelled:false,engineError:null,
+             totalWords:0,confWeighted:0,confWords:0,pageConfSum:0,pageConfCount:0,
+             textParts:[]};
+    var label=OCR_LANG_LABEL[lang]||lang;
+    var ctx={page:0};
+    function logger(m){
+      if(!m||d.ocrCancelled)return;
+      var status=String(m.status||""),prog=(typeof m.progress==="number")?m.progress:0;
+      if(status.indexOf("recognizing")>=0||status.indexOf("recognising")>=0){
+        setProgress(25+((Math.max(1,ctx.page)-1+prog)/total)*65,
+          "OCR page "+Math.max(1,ctx.page)+" of "+total+" ("+label+")…",true);
+      }else if(status.indexOf("language")>=0){
+        setProgress(14+prog*8,"Downloading "+label+" language data (once, then cached)…",true);
+      }else if(status){
+        setProgress(10+prog*4,"Loading OCR engine…",true);
+      }
+    }
+    setProgress(8,"Loading OCR engine and "+label+" language data — first use downloads a few MB, then your browser caches them. Recognition stays on this device.",true);
+    var T=await raceCancel(loadTesseract());
+    if(T===OCR_CANCELLED||d.ocrCancelled){out.cancelled=true;return out;}
+    if(!T){
+      out.engineError="The OCR engine could not be downloaded (you may be offline).";
+      return out;
+    }
+    var worker=null;
+    if(typeof T.createWorker==="function"){
+      try{
+        var created=T.createWorker(lang,undefined,{logger:logger,
+          errorHandler:function(){}});
+        created.then(function(w){
+          if(d.ocrCancelled&&w&&w.terminate){try{w.terminate();}catch(e){}}
+        },function(){});
+        worker=await raceCancel(created);
+      }catch(e){
+        if(d.ocrCancelled){out.cancelled=true;return out;}
+        out.engineError="The OCR engine or "+label+" language data could not be loaded"
+          +(e&&e.message?" ("+String(e.message).slice(0,120)+")":"")+".";
+        return out;
+      }
+      if(worker===OCR_CANCELLED||d.ocrCancelled){
+        out.cancelled=true;
+        if(worker&&worker!==OCR_CANCELLED&&worker.terminate){
+          try{worker.terminate();}catch(e){}
+        }
+        return out;
+      }
+      d.ocrWorker=worker;
+    }
+    var ocrDim=Math.min(2600,Math.max(2000,QUALITY[qk].maxDim));
+    try{
+      for(var i=0;i<total;i++){
+        if(d.ocrCancelled){out.cancelled=true;break;}
+        ctx.page=i+1;
+        setProgress(25+(i/total)*65,"OCR page "+(i+1)+" of "+total+" ("+label+")…",true);
+        say("OCR page "+(i+1)+" of "+total+" — recognition runs on this device.");
+        var canvas;
+        try{canvas=processCanvas(d.pages[i],ocrDim);}
+        catch(e){
+          out.failed.push(i+1);out.perPage.push(null);
+          out.textParts.push("[OCR failed on this page]");
+          continue;
+        }
+        var res;
+        try{
+          var job=worker
+            ?worker.recognize(canvas,{},{text:true,blocks:true,tsv:true})
+            :T.recognize(canvas,lang,{logger:logger});
+          res=await raceCancel(job);
+        }catch(e){
+          if(d.ocrCancelled){out.cancelled=true;break;}
+          out.failed.push(i+1);out.perPage.push(null);
+          out.textParts.push("[OCR failed on this page]");
+          continue;
+        }
+        if(res===OCR_CANCELLED||d.ocrCancelled){out.cancelled=true;break;}
+        var data=(res&&res.data)||{};
+        var words=wordsFromOcrData(data);
+        var text=String(data.text||"").trim();
+        if(!text&&words.length)text=words.map(function(w){return w.text;}).join(" ");
+        out.perPage.push({words:words,text:text,canvasW:canvas.width,canvasH:canvas.height});
+        out.textParts.push(text);
+        out.totalWords+=words.length;
+        words.forEach(function(w){
+          if(typeof w.confidence==="number"&&w.confidence>=0){
+            out.confWeighted+=w.confidence;out.confWords++;
+          }
+        });
+        if(typeof data.confidence==="number"&&data.confidence>=0){
+          out.pageConfSum+=data.confidence;out.pageConfCount++;
+        }
+      }
+    }finally{
+      if(worker&&worker.terminate){
+        try{var tp=worker.terminate();if(tp&&tp.catch)tp.catch(function(){});}catch(e){}
+      }
+      if(d.ocrWorker===worker)d.ocrWorker=null;
+    }
+    if(d.ocrCancelled)out.cancelled=true;
+    return out;
+  }
+  function downloadBlobNow(blob,name){
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;a.download=name;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},4000);
+  }
+  /* Result card inside the widget: stats, extracted-text preview with Copy,
+     PDF + TXT downloads, Scan more. Compress/Protect (and OCR handoff when
+     OCR did not complete) stay on the shared spResultShow card. */
+  function showScanResult(o){
+    var host=$id("wScanResult");if(!host)return;
+    var hasText=typeof o.text==="string"&&o.text.length>0;
+    host.innerHTML=
+      '<div style="border:2px solid var(--ink);border-radius:16px;background:var(--panel);padding:14px;margin-top:14px;box-shadow:3px 3px 0 var(--ink)">'
+     +'<h3 style="margin:0 0 6px">'+escH(o.title)+'</h3>'
+     +o.lines.map(function(l){return '<p class="msg" style="margin-top:4px">'+l+'</p>';}).join("")
+     +(hasText
+        ?'<details id="wScanTextDetails" style="margin-top:8px"><summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center">Extracted text preview</summary>'
+         +'<pre id="wScanTextPreview" style="white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;border:2px solid var(--line);border-radius:12px;padding:10px;margin:6px 0;font:inherit;font-size:.92rem">'+escH(o.text)+'</pre></details>'
+        :"")
+     +'<div class="w-row">'
+     +'<button type="button" class="act" id="wScanDlPdf">Download PDF</button>'
+     +(hasText?'<button type="button" class="act2" id="wScanDlTxt">Download .txt</button>'
+               +'<button type="button" class="act2" id="wScanCopyText">Copy text</button>':"")
+     +'<button type="button" class="act2" id="wScanMore">Scan more pages</button>'
+     +'</div>'
+     +'<p class="msg" id="wScanResultMsg" role="status" aria-live="polite"></p>'
+     +'</div>';
+    host.hidden=false;
+    var rmsg=$id("wScanResultMsg");
+    $id("wScanDlPdf").addEventListener("click",function(){
+      if(d.lastPdf)downloadBlobNow(d.lastPdf.blob,d.lastPdf.name);
+    });
+    if(hasText){
+      $id("wScanDlTxt").addEventListener("click",function(){
+        if(d.lastTxt)downloadBlobNow(d.lastTxt.blob,d.lastTxt.name);
+      });
+      $id("wScanCopyText").addEventListener("click",function(){
+        function done(ok){
+          if(rmsg)rmsg.textContent=ok?"Extracted text copied."
+            :"Copy did not work in this browser — open the preview, select the text, and copy it, or download the .txt.";
+        }
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(o.text).then(function(){done(true);},function(){done(false);});
+        }else done(false);
+      });
+    }
+    $id("wScanMore").addEventListener("click",function(){
+      say("Add more pages — your "+d.pages.length+" page"+(d.pages.length>1?"s are":" is")+" still in the queue below.");
+      var cap=$id("wScanCapture");
+      if(cap)try{cap.scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}
+    });
+    try{host.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
+  }
+
   $id("wScanBuild").addEventListener("click",function(){
     if(!d.pages.length||d.busy)return;
     if(typeof PDFLib==="undefined"){say("The PDF engine failed to load — reload the page and try again.","err");return;}
-    d.busy=true;renderQueue();
+    d.busy=true;d.ocrCancelled=false;d.ocrWorker=null;
+    d.ocrCancelPromise=new Promise(function(resolve){d.ocrCancelResolve=resolve;});
+    renderQueue();
     var qk=qualityKey(),sizeKey=$id("wScanPageSize").value,name=fileName();
     var searchable=mode()==="searchable";
-    say("Building the PDF…");
+    var lang=ocrLang(),langLabel=OCR_LANG_LABEL[lang]||lang;
+    var pageCount=d.pages.length;
+    var resultHost=$id("wScanResult");if(resultHost){resultHost.hidden=true;resultHost.innerHTML="";}
+    say(searchable?"Building the searchable PDF — OCR runs on this device…":"Building the PDF…");
+    setProgress(2,"Preparing page images…",false);
     (async function(){
+      var outs=[];
+      for(var i=0;i<pageCount;i++){
+        setProgress(2+(i/pageCount)*6,"Preparing page "+(i+1)+" of "+pageCount+"…",false);
+        outs.push(await pageBlob(d.pages[i],qk));
+      }
+      var ocr=null;
+      if(searchable)ocr=await runOcr(qk,lang);
+      var ocrDone=!!(ocr&&!ocr.cancelled&&!ocr.engineError);
+      setProgress(92,"Building the PDF…",false);
       var doc=await PDFLib.PDFDocument.create();
-      for(var i=0;i<d.pages.length;i++){
-        say("Building page "+(i+1)+" of "+d.pages.length+"…");
-        var out=await pageBlob(d.pages[i],qk);
+      var allWords=[];
+      if(ocrDone)ocr.perPage.forEach(function(pp){
+        if(pp)pp.words.forEach(function(w){allWords.push(w);});
+      });
+      var unicodeFont=allWords.length?buildUnicodeFont(doc,allWords):null;
+      var fallbackFont=null;
+      if(allWords.length&&!unicodeFont){
+        try{fallbackFont=await doc.embedFont(PDFLib.StandardFonts.Helvetica);}catch(e){}
+      }
+      var placedWords=0;
+      for(var j=0;j<pageCount;j++){
+        var out=outs[j];
         var img=await doc.embedJpg(await out.blob.arrayBuffer());
-        var pw,ph;
+        var pw,ph,rect,page;
         if(sizeKey==="fit"){
           var s=Math.min(1,842/Math.max(out.w,out.h));
           pw=Math.max(72,out.w*s);ph=Math.max(72,out.h*s);
-          var fitPage=doc.addPage([pw,ph]);
-          fitPage.drawImage(img,{x:0,y:0,width:pw,height:ph});
+          page=doc.addPage([pw,ph]);
+          rect={x:0,y:0,w:pw,h:ph};
         }else{
           var base=sizeKey==="letter"?[612,792]:[595.28,841.89];
           pw=out.w>out.h?base[1]:base[0];
@@ -954,30 +1394,94 @@ window.__scanPdfInit=function(){
           var margin=18;
           var scale=Math.min((pw-margin*2)/out.w,(ph-margin*2)/out.h);
           var dw=out.w*scale,dh=out.h*scale;
-          var page=doc.addPage([pw,ph]);
-          page.drawImage(img,{x:(pw-dw)/2,y:(ph-dh)/2,width:dw,height:dh});
+          page=doc.addPage([pw,ph]);
+          rect={x:(pw-dw)/2,y:(ph-dh)/2,w:dw,h:dh};
+        }
+        page.drawImage(img,{x:rect.x,y:rect.y,width:rect.w,height:rect.h});
+        if(ocrDone&&ocr.perPage[j]&&ocr.perPage[j].words.length){
+          placedWords+=drawInvisibleWords(doc,page,ocr.perPage[j].words,rect,
+            ocr.perPage[j].canvasW,ocr.perPage[j].canvasH,unicodeFont,fallbackFont);
         }
       }
       var bytes=(typeof verifyPdfBytes==="function")?verifyPdfBytes(await doc.save()):await doc.save();
       var blob=new Blob([bytes],{type:"application/pdf"});
       d.lastPdf={blob:blob,name:name};
       if(typeof dlBlob==="function")dlBlob(blob,name);
+      setProgress(100,"Done.",false);
       var sizeLabel=sizeKey==="fit"?"Fit to scan":(sizeKey==="letter"?"Letter":"A4");
       var lines=[
-        d.pages.length+" page"+(d.pages.length>1?"s":"")+" · "+fmtB(blob.size)+" · "+sizeLabel+" · "+QUALITY[qk].label+" quality",
+        pageCount+" page"+(pageCount>1?"s":"")+" · "+fmtB(blob.size)+" · "+sizeLabel+" · "+QUALITY[qk].label+" quality",
         "Filters: "+filterSummary()+".",
         "Built on this device — nothing was uploaded. Tap the Download button below to save "+escH(name)+", or download the pages as JPGs instead."
       ];
-      if(searchable)lines.push("Next step for selectable text: “Make it searchable (OCR)” hands this PDF to the OCR tool.");
-      if(searchable&&d.pages.some(function(p){return p.filter==="bw";}))
-        lines.push("Note: Black &amp; white pages can hurt OCR accuracy — Clean grey or Colour usually reads better.");
+      var next=[["pdf-compress","Compress this PDF"],
+                ["pdf-protect","Protect with a password"]];
+      var cardTitle="Your scan is ready — "+name;
+      var cardLines=lines.slice();
+      var fullText=null;
+      if(searchable&&ocrDone){
+        var meanConf=ocr.confWords?ocr.confWeighted/ocr.confWords
+          :(ocr.pageConfCount?ocr.pageConfSum/ocr.pageConfCount:null);
+        var stats=pageCount+" page"+(pageCount>1?"s":"")+" · "+placedWords+" word"
+          +(placedWords===1?"":"s")+" in the text layer · OCR confidence "
+          +(meanConf===null?"not reported":Math.round(meanConf)+"%")
+          +" · "+langLabel;
+        lines.splice(1,0,stats);
+        cardLines.splice(1,0,escH(stats)+".");
+        if(ocr.failed.length){
+          var failLine="OCR failed on page"+(ocr.failed.length>1?"s ":" ")+ocr.failed.join(", ")
+            +" — "+(ocr.failed.length>1?"those pages are":"that page is")
+            +" image-only in this PDF; the other pages are searchable.";
+          lines.push(failLine);cardLines.push(escH(failLine));
+        }
+        if(placedWords<ocr.totalWords){
+          var dropLine="OCR recognised "+ocr.totalWords+" words but only "+placedWords
+            +" could be placed in the PDF text layer; the .txt below has the full recognised text.";
+          lines.push(dropLine);cardLines.push(escH(dropLine));
+        }
+        if(!ocr.totalWords){
+          var noneLine="OCR found no readable text on these pages, so this PDF has no selectable text. Check the page language, lighting and filter (Clean grey or Colour usually reads best), then build again.";
+          lines.push(noneLine);cardLines.push(escH(noneLine));
+        }
+        var ocrLine="Searchable: the invisible text layer is exactly what OCR read on this device, errors included — proofread names, numbers and totals.";
+        lines.push(ocrLine);cardLines.push(escH(ocrLine));
+        if(d.pages.some(function(p){return p.filter==="bw";})){
+          var bwLine="Note: Black & white pages can hurt OCR accuracy — Clean grey or Colour usually reads better.";
+          lines.push(bwLine);cardLines.push(escH(bwLine));
+        }
+        fullText=pageCount>1
+          ?ocr.textParts.map(function(t,idx){
+              return "----- Page "+(idx+1)+" -----\n"+(t||"[no text recognised on this page]");
+            }).join("\n\n")
+          :(ocr.textParts[0]||"");
+        var txtName=name.replace(/\.pdf$/i,"")+".txt";
+        d.lastTxt={blob:new Blob([fullText],{type:"text/plain;charset=utf-8"}),
+                   name:txtName,text:fullText};
+        cardTitle="Your searchable scan is ready — "+name;
+      }else if(searchable&&ocr&&ocr.cancelled){
+        d.lastTxt=null;
+        var cancelLine="OCR was cancelled, so this PDF is image-only (no selectable text). Build again with Searchable to retry, or hand it to the OCR tool below.";
+        lines.push(cancelLine);cardLines.push(escH(cancelLine));
+        cardTitle="Image-only scan ready (OCR cancelled) — "+name;
+        next=[["ocr-search-pdf","Make it searchable (OCR)"]].concat(next);
+      }else if(searchable&&ocr&&ocr.engineError){
+        d.lastTxt=null;
+        var errLine=ocr.engineError+" This PDF is image-only (no selectable text) — check your connection and build again with Searchable, or hand it to the OCR tool below. Nothing was uploaded.";
+        lines.push(errLine);cardLines.push(escH(errLine));
+        cardTitle="Image-only scan ready (OCR unavailable) — "+name;
+        next=[["ocr-search-pdf","Make it searchable (OCR)"]].concat(next);
+      }else{
+        d.lastTxt=null;
+        next=[["ocr-search-pdf","Make it searchable (OCR)"]].concat(next);
+      }
+      if(searchable){
+        showScanResult({title:cardTitle,lines:cardLines,text:fullText});
+      }
       if(typeof spResultShow==="function"){
         spResultShow({
-          title:"Your scan is ready — "+name,
+          title:cardTitle,
           lines:lines,
-          next:[["ocr-search-pdf","Make it searchable (OCR)"],
-                ["pdf-compress","Compress this PDF"],
-                ["pdf-protect","Protect with a password"]],
+          next:next,
           carryBlob:blob,carryName:name,
           againLabel:"Scan more pages",keep:true,
           onAgain:function(){
@@ -987,11 +1491,13 @@ window.__scanPdfInit=function(){
           }
         });
       }
-      say("Done — "+name+" has "+d.pages.length+" page(s) and was built on this device.");
+      say(searchable&&ocrDone
+        ?"Done — "+name+" is searchable ("+placedWords+" words) and was built on this device."
+        :"Done — "+name+" has "+pageCount+" page(s) and was built on this device.");
     })().catch(function(e){
       say("Could not build the PDF: "+(e&&e.message?e.message:String(e)),"err");
     }).then(function(){
-      d.busy=false;updateShare();renderQueue();
+      d.busy=false;d.ocrWorker=null;hideProgress();updateShare();renderQueue();
     });
   });
   $id("wScanJpgs").addEventListener("click",function(){
@@ -1026,10 +1532,16 @@ window.__scanPdfInit=function(){
   /* ---------- cleanup on tool exit ---------- */
   function cleanup(){
     d.dead=true;
+    d.ocrCancelled=true;
+    if(d.ocrWorker&&d.ocrWorker.terminate){
+      try{var tp=d.ocrWorker.terminate();if(tp&&tp.catch)tp.catch(function(){});}catch(e){}
+      d.ocrWorker=null;
+    }
+    if(d.ocrCancelResolve)d.ocrCancelResolve(OCR_CANCELLED);
     stopCamera();
     closeMenu();
     d.pages.forEach(function(p){if(p.thumbUrl)URL.revokeObjectURL(p.thumbUrl);});
-    d.pages=[];d.pending=[];d.editor=null;d.lastPdf=null;
+    d.pages=[];d.pending=[];d.editor=null;d.lastPdf=null;d.lastTxt=null;
   }
   if(typeof WIDGET!=="undefined")WIDGET.stops.push(cleanup);
 
