@@ -1,0 +1,627 @@
+/**
+ * Build the prerendered body HTML the edge middleware injects into the
+ * served shell, so crawlers and no-JS visitors see each route's real
+ * content instead of an empty SPA shell.
+ *
+ * Outputs (all generated, never edit by hand):
+ *   assets/prerender/chunk-<n>.json   n = 0..95, route assigned by
+ *                                     fnv1a32(path) % 96 (must match
+ *                                     functions/_middleware.js exactly)
+ *   assets/prerender/chunk-blog.json  only /blog (too big to hash-share)
+ *   assets/prerender/chunk-home.json  only / and /categories
+ *   assets/prerender/manifest.json    per-chunk sha256/bytes/routes, so a
+ *                                     push can skip unchanged chunks
+ *   functions/prerender-meta.js       { build, chunks: 96, headCats } —
+ *                                     the category rail HTML is identical
+ *                                     on every route, so it ships once
+ *                                     here and the middleware splices it
+ *                                     into #headCats on injected routes
+ *
+ * Chunk shape: { "v": 1, "build": "<buildId>", "routes": {
+ *   "/blog/x": { "b": "pagev", "s": { "pageBody": "<html>" },
+ *                "a": { "focusCat": { "href": "/pdf" } } } } }
+ * b = <body> class string ("" for home), s = slot id -> final innerHTML
+ * (text slots are pre-escaped here), a = optional slot id -> attributes
+ * to set (only focusCat href; #calcGuide's `hidden` is stripped by the
+ * middleware whenever it splices that slot). Routes flagged x:1 in
+ * route-meta.js (noindex: /search /recent /favorites /settings and the
+ * *-deferred tools + guides) are excluded — they stay meta-only.
+ *
+ * buildId is the first 12 hex chars of sha256 over the canonical JSON of
+ * all route records (paths sorted). Same content -> same buildId ->
+ * byte-identical outputs; no timestamps anywhere. The middleware refuses
+ * a chunk whose build does not match prerender-meta.js, so a stale or
+ * mixed deployment fails open to today's meta-only page.
+ *
+ * How it renders: the whole app is loaded in a Node vm in exact
+ * index.html script order (data:/CDN scripts skipped — they serve tool
+ * execution, not rendering) with a minimal fake DOM, the lazy tool
+ * registry is filled for real via window.loadAllTools() backed by a
+ * disk-reading synchronous XMLHttpRequest stub, and each route is
+ * rendered with the app's real renderers, reading back the slots they
+ * write. Exceptions, each guarded by a source assertion below so drift
+ * fails loudly instead of silently shipping stale markup:
+ *   - selectTool() itself is not called per tool (it auto-runs samples,
+ *     inits widgets, bumps localStorage usage); its slot assignments are
+ *     replicated 1:1 from app-part-10.js selectTool + app-part-13.js
+ *     enterFocus, using the real helpers/builders.
+ *   - tool-docs.js builders live in an IIFE and are not exported, so
+ *     their exact source is sliced out by brace-matching and evaluated
+ *     in the app context; the bodies are stacked into #howTo.
+ *   - /page/coffee support links are DOM-appended by support.js, not
+ *     innerHTML; the equivalent markup is serialised from the live
+ *     STACKPILE_SUPPORT config and substituted into the page body.
+ *   - Article `mins` is state-dependent (estimate until the lazy body
+ *     is built, then exact). Cold-load snapshots are restored for /blog
+ *     and /discovery so records match a cold browser load and do not
+ *     depend on render order (verified by a shuffled second pass).
+ *
+ * A per-route render failure skips that route (it stays meta-only, as
+ * today) and is reported prominently; it never fails the whole build.
+ * Structural problems (slot id missing/duplicated in index.html, boot
+ * error, source drift, oversize route/chunk, noindex route leaking in)
+ * fail loudly with a non-zero exit and write nothing.
+ *
+ * Run: node scripts/generate-prerender.js
+ * Regenerate after adding tools or articles, alongside
+ * generate-route-meta.js and generate-sitemap.js:
+ *   node scripts/generate-route-meta.js && node scripts/generate-sitemap.js && node scripts/generate-prerender.js
+ */
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const zlib = require("zlib");
+const crypto = require("crypto");
+
+const ROOT = path.join(__dirname, "..");
+const CHUNK_COUNT = 96;
+const MAX_ROUTE_BODY = 512 * 1024; // total slot HTML bytes per route
+const MAX_CHUNK = 640 * 1024; // chunk JSON bytes (chunk-home is ~533 KB)
+/* Routes too big to share a hash chunk get a fixed own chunk and are
+   excluded from the hash chunks. / and /categories share chunk-home. */
+const OWN_CHUNK = { "/blog": "chunk-blog.json", "/": "chunk-home.json", "/categories": "chunk-home.json" };
+/* Every slot id this generator can emit (incl. shared headCats). Each
+   must occur exactly once in index.html — the middleware splices by
+   first match and deliberately does no runtime uniqueness scan. */
+const ALL_SLOTS = [
+  "pageBody", "blogList", "blogCount", "toolName", "toolDesc", "toolTags",
+  "toolExtras", "fileOpts", "calcGuide", "howTo", "catTitle", "catSub", "catEditorial",
+  "catFeatured", "catPopular", "catAll", "catTagChips", "catFilterMeta",
+  "discPicks", "discThemes", "discGuides", "dirGrid", "catChips", "headCats",
+  "focusName", "focusCat", "quickGrid", "studioGrid", "commonTasks",
+  "pileDeck", "mostUsed", "homeTagChips", "homeFilterMeta",
+];
+/* Slots the browser fills via textContent: recorded raw, pre-escaped
+   here so the middleware can splice every slot as innerHTML. */
+const TEXT_SLOTS = new Set(["catTitle", "catSub", "blogCount", "focusName", "focusCat", "toolName", "toolDesc"]);
+
+const failures = []; // hard assertion failures -> exit 1, write nothing
+function assert(cond, msg) { if (!cond) failures.push(msg); }
+const bytes = (s) => Buffer.byteLength(s, "utf8");
+const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
+function escText(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+/* FNV-1a 32-bit over path char codes — identical to the middleware's
+   fnv1a() in functions/_middleware.js. Do not change one without the other. */
+function fnv1a(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i) & 0xff;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Shell + route table + source-drift assertions                       */
+/* ------------------------------------------------------------------ */
+const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+for (const id of ALL_SLOTS) {
+  const n = indexHtml.split('id="' + id + '"').length - 1;
+  assert(n === 1, 'slot id "' + id + '" occurs ' + n + " times in index.html (expected exactly 1)");
+}
+const routes = JSON.parse(
+  fs.readFileSync(path.join(ROOT, "functions/route-meta.js"), "utf8")
+    .replace(/^export default /, "").replace(/;\s*$/, "")
+).routes;
+
+/* The selectTool/enterFocus slot replication below must still match the
+   app source. If any needle disappears, update the replication (and
+   this list) instead of shipping drifted markup. */
+const part10 = fs.readFileSync(path.join(ROOT, "assets/js/app-part-10.js"), "utf8");
+const part13 = fs.readFileSync(path.join(ROOT, "assets/js/app-part-13.js"), "utf8");
+for (const needle of [
+  '$("toolName").textContent=tName(activeTool);',
+  'fcEl.setAttribute("href","/"+spCatSlug(activeTool.cat));',
+  '$("toolDesc").textContent=toolI18nEntry(activeTool)?toolI18nEntry(activeTool)[1]:activeTool.desc;',
+  'toolTags(activeTool).map(function(g){return "<span>"+esc(tagLabel(g))+"</span>";}).join("");',
+  '$("toolExtras").innerHTML=activeTool.extras||"";',
+  '$("fileOpts").innerHTML=activeTool.fileOpts||"";',
+  "var isStudioFocus=!!STUDIO_FOCUS_TOOLS[activeTool.id];",
+]) assert(part10.includes(needle), "selectTool replication drift: app-part-10.js no longer contains: " + needle);
+assert(
+  part13.includes('$("focusName").textContent=tName(activeTool);$("focusCat").textContent=tStr("catPrefix")+tCat(activeTool.cat);'),
+  "enterFocus replication drift: app-part-13.js focusName/focusCat line changed"
+);
+/* The isFile special list is replicated too; compare the sets. */
+const FILE_SPECIALS = ["pdf", "pdfsig", "qpdf", "filecrypt", "exif", "file", "ocr", "docx", "xlsx", "pptx", "video", "aiimg", "aiaudio", "aipdf", "audiotool", "videotool", "batchimg", "spectro", "aicolor"];
+const isFileLine = (part10.match(/var isFile=\(activeTool\.special[^;]*;/) || [""])[0];
+const srcSpecials = [...isFileLine.matchAll(/activeTool\.special==="([^"]+)"/g)].map((m) => m[1]);
+assert(
+  JSON.stringify([...srcSpecials].sort()) === JSON.stringify([...FILE_SPECIALS].sort()),
+  "selectTool isFile specials drift: source has [" + srcSpecials.join(",") + "], generator replicates [" + FILE_SPECIALS.join(",") + "]"
+);
+
+/* ------------------------------------------------------------------ */
+/* Fake DOM                                                            */
+/* ------------------------------------------------------------------ */
+let elSeq = 0;
+function makeEl(id) {
+  id = id || "";
+  const qsCache = new Map();
+  const el = {
+    _seq: elSeq++, id, children: [], dataset: {}, className: "",
+    innerHTML: "", textContent: "", value: "", hidden: false,
+    disabled: false, checked: false, placeholder: "", title: "",
+    href: "", src: "", type: "", files: [], options: [], selectedIndex: 0,
+    tagName: "DIV", nodeType: 1, offsetWidth: 0, offsetHeight: 0,
+    clientWidth: 0, clientHeight: 0, scrollWidth: 0, scrollHeight: 0, scrollTop: 0, scrollLeft: 0,
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; } },
+    classList: {
+      _s: new Set(),
+      add(...c) { c.forEach((x) => this._s.add(x)); },
+      remove(...c) { c.forEach((x) => this._s.delete(x)); },
+      toggle(c, f) { if (f === undefined) f = !this._s.has(c); f ? this._s.add(c) : this._s.delete(c); return f; },
+      contains(c) { return this._s.has(c); },
+    },
+    _attrs: {},
+    setAttribute(k, v) { this._attrs[k] = String(v); },
+    getAttribute(k) { return k in this._attrs ? this._attrs[k] : null; },
+    hasAttribute(k) { return k in this._attrs; },
+    removeAttribute(k) { delete this._attrs[k]; },
+    addEventListener() {}, removeEventListener() {},
+    appendChild(c) { this.children.push(c); if (c && typeof c === "object") c.parentNode = this; return c; },
+    insertBefore(c) { this.children.push(c); if (c && typeof c === "object") c.parentNode = this; return c; },
+    removeChild(c) { return c; }, replaceChild(c) { return c; }, remove() {},
+    cloneNode() { return makeEl(id); },
+    /* A created element's innerHTML children exist in a browser, so
+       querySelector returns a (cached) element; querySelectorAll returns []
+       because every renderer use of it is event wiring only. */
+    querySelector(sel) { if (!qsCache.has(sel)) qsCache.set(sel, makeEl("")); return qsCache.get(sel); },
+    querySelectorAll() { return []; },
+    closest() { return null; }, contains() { return false; },
+    focus() {}, blur() {}, click() {}, scrollIntoView() {}, scrollBy() {},
+    setSelectionRange() {}, select() {}, dispatchEvent() { return true; },
+    getBoundingClientRect() { return { top: 0, left: 0, width: 0, height: 0, bottom: 0, right: 0 }; },
+    getContext() { return new Proxy({}, { get: (t, p) => (p === "canvas" ? el : () => ({ width: 0, data: new Uint8ClampedArray(4) })) }); },
+    firstChild: null, lastChild: null, nextSibling: null, previousSibling: null,
+    firstElementChild: null, lastElementChild: null,
+  };
+  el.parentNode = {
+    insertBefore(c) { return c; }, appendChild(c) { return c; },
+    replaceChild(c) { return c; }, removeChild(c) { return c; },
+    querySelector() { return makeEl(""); }, querySelectorAll() { return []; },
+    classList: el.classList,
+  };
+  el.parentElement = el.parentNode;
+  return el;
+}
+
+const els = new Map();
+const getEl = (id) => { if (!els.has(id)) els.set(id, makeEl(id)); return els.get(id); };
+const body = makeEl("body"); body.tagName = "BODY";
+const docQsCache = new Map();
+const documentStub = {
+  body, documentElement: makeEl("html"), head: makeEl("head"), title: "",
+  readyState: "complete", hidden: false, visibilityState: "visible", activeElement: null,
+  currentScript: { src: "https://stackpile.dev/assets/js/tool-lazy.js" },
+  getElementById: getEl,
+  querySelector(sel) { if (!docQsCache.has(sel)) docQsCache.set(sel, makeEl("")); return docQsCache.get(sel); },
+  querySelectorAll() { return []; },
+  createElement() { return makeEl(""); },
+  createTextNode(t) { return { textContent: t }; },
+  addEventListener() {}, removeEventListener() {}, execCommand() { return true; }, cookie: "",
+};
+const store = new Map();
+const localStorage = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => store.set(k, String(v)),
+  removeItem: (k) => store.delete(k), clear() { store.clear(); },
+};
+class XHR {
+  open(m, url) { this.url = url; }
+  send() {
+    try {
+      const u = new URL(this.url);
+      this.responseText = fs.readFileSync(path.join(ROOT, u.pathname), "utf8");
+      this.status = 200;
+    } catch { this.status = 404; this.responseText = ""; }
+  }
+}
+const sandbox = {
+  console, document: documentStub, localStorage, sessionStorage: localStorage,
+  XMLHttpRequest: XHR,
+  navigator: { userAgent: "node-prerender", language: "en", clipboard: null, canShare: () => false, share: async () => {}, mediaDevices: {} },
+  location: { protocol: "https:", pathname: "/", search: "", hash: "", href: "https://stackpile.dev/", origin: "https://stackpile.dev" },
+  history: { replaceState() {}, pushState() {}, back() {} },
+  matchMedia: (q) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {} }),
+  MutationObserver: class { observe() {} disconnect() {} },
+  ResizeObserver: class { observe() {} disconnect() {} },
+  IntersectionObserver: class { observe() {} disconnect() {} unobserve() {} },
+  Event: class { constructor(t, o) { this.type = t; Object.assign(this, o); } },
+  CustomEvent: class { constructor(t, o) { this.type = t; Object.assign(this, o); } },
+  fetch: async () => { throw new Error("fetch disabled in prerender generator"); },
+  requestAnimationFrame: () => 0, cancelAnimationFrame() {},
+  setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
+  alert() {}, confirm: () => false, prompt: () => null, scrollTo() {},
+  innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1,
+  URL, Blob, File, TextEncoder, TextDecoder, atob, btoa, crypto: globalThis.crypto,
+  getComputedStyle: () => ({ getPropertyValue: () => "" }),
+  DOMParser: class { parseFromString() { return documentStub; } },
+  XMLSerializer: class { serializeToString() { return ""; } },
+  Image: class {}, Audio: class {},
+  Worker: class { postMessage() {} terminate() {} },
+  DataTransfer: class { constructor() { this.items = { add() {} }; this.files = []; } },
+};
+sandbox.window = sandbox; sandbox.self = sandbox; sandbox.globalThis = sandbox;
+sandbox.addEventListener = () => {}; sandbox.removeEventListener = () => {};
+const ctx = vm.createContext(sandbox);
+const run = (code, name) => vm.runInContext(code, ctx, { filename: name, timeout: 60000 });
+
+/* ------------------------------------------------------------------ */
+/* Load the app in index.html script order                             */
+/* ------------------------------------------------------------------ */
+const boot = { loaded: 0, skipped: [], errors: [] };
+for (const m of indexHtml.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
+  const attrs = m[1], bodyText = m[2];
+  const srcM = attrs.match(/src="([^"]+)"/);
+  if (srcM) {
+    const src = srcM[1];
+    /* data: libs and CDN scripts (JsBarcode/Tesseract/KaTeX) serve tool
+       execution and widget init, never a captured slot. */
+    if (src.startsWith("data:") || src.startsWith("http")) { boot.skipped.push(src.slice(0, 80)); continue; }
+    const rel = src.split("?")[0];
+    try { run(fs.readFileSync(path.join(ROOT, rel), "utf8"), rel); boot.loaded++; }
+    catch (e) { boot.errors.push(rel + ": " + String(e && e.message || e).slice(0, 300)); }
+  } else if (bodyText.trim() && !/ld\+json/.test(attrs)) {
+    const name = "inline:" + bodyText.trim().slice(0, 40).replace(/\s+/g, " ");
+    try { run(bodyText, name); boot.loaded++; }
+    catch (e) { boot.errors.push(name + ": " + String(e && e.message || e).slice(0, 300)); }
+  }
+}
+assert(boot.errors.length === 0, "app boot errors in vm (rendering would be unfaithful):\n  " + boot.errors.join("\n  "));
+
+/* Discovery guides read ARTICLES directly; on a cold /discovery load
+   nothing has called getAllArticles()/enrichHelperArticles() yet, so
+   helper-article mins are still the literal values, not the enriched
+   estimate /blog shows. Capture them before any probe calls
+   getAllArticles(). */
+run('window.__discMins=(typeof ARTICLES!=="undefined"?ARTICLES:[]).map(function(a){return [a,a.mins];})', "discMinsSnapshot");
+const lazyStats = JSON.parse(run("JSON.stringify(window.loadAllTools())", "loadAllTools"));
+const registry = JSON.parse(run(`JSON.stringify({
+  tools: TOOLS.length,
+  dupIds: TOOLS.length - new Set(TOOLS.map(t=>t.id)).size,
+  docs: Object.keys(window.TOOL_DOCS||{}).length,
+  articles: getAllArticles().length,
+  curLang: CUR_LANG
+})`, "registry"));
+assert(registry.dupIds === 0, "duplicate tool ids in registry: " + registry.dupIds);
+assert(registry.curLang === "en", 'CUR_LANG is "' + registry.curLang + '", expected "en" (prerender is English)');
+
+/* Article `mins` is an estimate until the lazy body is built, then
+   exact. A cold direct load of /blog shows estimates; rendering article
+   routes first would silently switch the blog cards to exact values.
+   Snapshot the cold estimates and restore them before rendering /blog
+   so the record matches cold-browser output and is order-independent. */
+run("window.__minsSnapshot=getAllArticles().map(function(a){return [a, a.mins];})", "minsSnapshot");
+const restoreMins = () => run("window.__minsSnapshot.forEach(function(p){p[0].mins=p[1];})", "restoreMins");
+const restoreDiscMins = () => run("window.__discMins.forEach(function(p){p[0].mins=p[1];})", "restoreDiscMins");
+
+/* Slice the real tool-docs builders out of their IIFE (not exported).
+   Extraction throws loudly if a builder is renamed/restructured. */
+function extractFn(src, name) {
+  const m = new RegExp("function " + name + "\\s*\\(").exec(src);
+  if (!m) throw new Error("tool-docs builder not found: " + name);
+  let i = src.indexOf("{", m.index), depth = 0, q = null, escCh = false;
+  for (let j = i; j < src.length; j++) {
+    const c = src[j];
+    if (q) {
+      if (escCh) escCh = false;
+      else if (c === "\\") escCh = true;
+      else if (c === q) q = null;
+    } else if (c === '"' || c === "'" || c === "`") q = c;
+    else if (c === "{") depth++;
+    else if (c === "}") { depth--; if (depth === 0) return src.slice(m.index, j + 1); }
+  }
+  throw new Error("unbalanced braces extracting " + name);
+}
+const tdSrc = fs.readFileSync(path.join(ROOT, "assets/js/tool-docs.js"), "utf8");
+const TD_BUILDERS = ["docsFor", "relatedFor", "relatedHtml", "list", "guideHtml", "cheatHtml", "recipesHtml", "faqHtml"];
+run(TD_BUILDERS.map((n) => extractFn(tdSrc, n)).join("\n"), "tool-docs-builders(sliced)");
+
+/* Coffee support block: serialisation of what support.js
+   fillSupportLinks() DOM-appends into #supportLinks, driven by the live
+   STACKPILE_SUPPORT config. The serialised form covers PayPal + QR with
+   GitHub empty; if the config gains a GitHub link (or loses PayPal/QR)
+   this fails loudly so the serialisation is extended deliberately. */
+const support = JSON.parse(run("JSON.stringify(window.STACKPILE_SUPPORT||{})", "supportConfig"));
+assert(!!support.paypal, "STACKPILE_SUPPORT.paypal is empty — coffee support serialisation needs updating");
+assert(!!support.paypalQr, "STACKPILE_SUPPORT.paypalQr is empty — coffee support serialisation needs updating");
+assert(!support.github, "STACKPILE_SUPPORT.github is now set — extend the coffee support serialisation in this generator");
+const COFFEE_SUPPORT_HTML =
+  '<div id="supportLinks"><h3>Chip in directly</h3>' +
+  '<div class="actions"><a class="act" href="' + support.paypal + '" target="_blank" rel="noopener noreferrer">Support with PayPal</a></div>' +
+  '<figure class="support-qr"><img src="' + support.paypalQr + '" width="200" height="200" loading="lazy" alt="QR code that opens the Stackpile PayPal page">' +
+  "<figcaption>Or scan with your phone camera or PayPal app</figcaption></figure>" +
+  '<p class="art-meta">Payments are handled entirely by the provider you choose. Stackpile never sees your payment details. Support is optional and does not unlock anything: every tool stays free.</p></div>';
+
+/* ------------------------------------------------------------------ */
+/* Rendering                                                           */
+/* ------------------------------------------------------------------ */
+function resetState() {
+  run(`HOMEF={tags:[],sort:"rec"};SEARCHF={tags:[],sort:"rec"};CATVIEW={cat:null,filter:"",sort:"rec",tags:[]};
+       BLOG_FILTER="";dirState={cat:"",q:"",price:""};deckOpen=null;USAGE={};MU_CLEARED=false;activeTool=null;ROUTEQ=null;`, "reset");
+  for (const el of els.values()) { el.innerHTML = ""; el.textContent = ""; el.hidden = false; el._attrs = {}; el.children = []; }
+  body.classList._s.clear();
+}
+function capture(ids) {
+  const slots = {};
+  for (const id of ids) {
+    const el = getEl(id);
+    const v = TEXT_SLOTS.has(id) ? el.textContent : el.innerHTML;
+    if (v) slots[id] = v;
+  }
+  return slots;
+}
+const HOME_SLOTS = ["quickGrid", "studioGrid", "commonTasks", "mostUsed", "pileDeck", "homeTagChips", "homeFilterMeta"];
+
+/* Returns { cls, slots, attrs? } with raw (unescaped) text slots;
+   finalise() escapes and shapes the chunk record. */
+function renderRoute(p, meta) {
+  resetState();
+  const kind = meta.k;
+  if (kind === "home") {
+    run("renderChrome()", "renderChrome");
+    return { cls: "", slots: capture(HOME_SLOTS) };
+  }
+  if (kind === "article") {
+    const slug = p.slice("/blog/".length);
+    /* Article page always shows exact mins (body built before mins is
+       read); force it explicitly so a prior restoreMins() cannot leak
+       the estimate into the article record. */
+    run(`(function(){var a=articleBySlug(${JSON.stringify(slug)});var d=a&&Object.getOwnPropertyDescriptor(a,"body");if(a&&d&&d.get)a.mins=artMins(a.body);})()`, "exactMins");
+    run(`renderArticle(${JSON.stringify(slug)})`, "renderArticle");
+    return { cls: "pagev", slots: capture(["pageBody"]) };
+  }
+  if (kind === "category") {
+    const cat = run(`(function(){var m={};toolCats().forEach(function(c){m[catSlug(c[0])]=c[0];});return m[${JSON.stringify(p.slice(1))}]||null;})()`, "catLookup");
+    if (!cat) throw new Error("no category for slug " + p);
+    run(`CATVIEW.cat=${JSON.stringify(cat)};renderCatView()`, "renderCatView");
+    return { cls: "catv", slots: capture(["catTitle", "catSub", "catEditorial", "catFeatured", "catPopular", "catAll", "catTagChips", "catFilterMeta"]) };
+  }
+  if (kind === "tool") {
+    const id = p.slice("/tool/".length);
+    /* Slot assignments replicated from selectTool (app-part-10.js) +
+       enterFocus (app-part-13.js); helpers/builders are the real ones.
+       toolExtras is the pre-init extras HTML (widget init fills preset
+       buttons on boot and replaces innerHTML first, so no duplication).
+       Sample input/output is deliberately excluded: it can be
+       nondeterministic and is not indexable content. */
+    const out = JSON.parse(run(`(function(){
+      var t=toolById(${JSON.stringify(id)}); if(!t) return JSON.stringify({missing:true});
+      activeTool=t;
+      var slots={};
+      slots.focusName=tName(t);
+      slots.focusCat=tStr("catPrefix")+tCat(t.cat);
+      slots.toolName=tName(t);
+      slots.toolDesc=toolI18nEntry(t)?toolI18nEntry(t)[1]:t.desc;
+      var tags=toolTags(t).map(function(g){return "<span>"+esc(tagLabel(g))+"</span>";}).join("");
+      if(tags)slots.toolTags=tags;
+      if(t.extras)slots.toolExtras=t.extras;
+      var isFile=(${FILE_SPECIALS.map((s) => `t.special===${JSON.stringify(s)}`).join("||")});
+      if(isFile&&t.fileOpts)slots.fileOpts=t.fileOpts;
+      buildCalcGuide();
+      var cg=$("calcGuide"); if(cg.innerHTML)slots.calcGuide=cg.innerHTML;
+      buildHowTo(); /* real: basics + appendToolGuide into #howTo */
+      var how=$("howTo").innerHTML;
+      var d=docsFor(t), rel=relatedFor(t,d);
+      if(d){
+        how+=guideHtml(t,d,"");
+        if(d.cheat&&d.cheat.length)how+="<h4>Cheatsheet</h4>"+cheatHtml(d);
+        if(d.recipes&&d.recipes.length)how+="<h4>Recipes</h4>"+recipesHtml(d);
+        if(d.faq&&d.faq.length)how+="<h4>FAQ</h4>"+faqHtml(d);
+      }
+      if(rel.length)how+="<h4>Related tools</h4>"+relatedHtml(rel);
+      how+='<a class="td-relbtn td-guidebtn" href="/blog/'+esc(t.id)+'" data-article="'+esc(t.id)+'">Read the guide</a>';
+      slots.howTo=how;
+      return JSON.stringify({slots:slots,cat:t.cat,studioFocus:!!(typeof STUDIO_FOCUS_TOOLS!=="undefined"&&STUDIO_FOCUS_TOOLS[t.id])});
+    })()`, "renderTool"));
+    if (out.missing) throw new Error("tool not in registry: " + id);
+    return {
+      cls: out.studioFocus ? "focus studio-focus" : "focus",
+      slots: out.slots,
+      attrs: { focusCat: { href: run(`"/"+spCatSlug(${JSON.stringify(out.cat)})`, "focusCatHref") } },
+    };
+  }
+  if (kind === "page") {
+    if (p === "/blog") { restoreMins(); run("renderBlog()", "renderBlog"); return { cls: "blogv", slots: capture(["blogList", "blogCount"]) }; }
+    if (p === "/categories") { run("renderChrome()", "renderChrome"); return { cls: "catsv", slots: capture(HOME_SLOTS) }; }
+    if (p === "/discovery") { restoreDiscMins(); run("renderDiscovery()", "renderDiscovery"); return { cls: "discv", slots: capture(["discPicks", "discThemes", "discGuides"]) }; }
+    if (p === "/directory") { run("renderChips();renderDir()", "renderDir"); return { cls: "dirv", slots: capture(["catChips", "dirGrid"]) }; }
+    if (p.startsWith("/page/")) {
+      const key = p.slice("/page/".length);
+      run(`renderPage(${JSON.stringify(key)})`, "renderPage");
+      const slots = capture(["pageBody"]);
+      if (key === "coffee" && slots.pageBody) {
+        const needle = '<div id="supportLinks" hidden><h3>Chip in directly</h3></div>';
+        if (!slots.pageBody.includes(needle)) throw new Error("coffee supportLinks needle not found in page body");
+        slots.pageBody = slots.pageBody.replace(needle, COFFEE_SUPPORT_HTML);
+      }
+      return { cls: "pagev", slots };
+    }
+    throw new Error("unhandled page route " + p);
+  }
+  throw new Error("unhandled kind " + kind + " for " + p);
+}
+
+/* Shared category rail: identical on every route, shipped once in
+   functions/prerender-meta.js instead of copied into every record. */
+resetState();
+run("renderChrome()", "renderChrome(headCats)");
+const headCats = getEl("headCats").innerHTML || "";
+assert(headCats.length > 0, "headCats rendered empty — shared rail would ship blank");
+
+/* ------------------------------------------------------------------ */
+/* Render every indexable route                                        */
+/* ------------------------------------------------------------------ */
+/* Shape a raw render into the chunk record { b, s, a? }: text slots
+   pre-escaped, slot keys sorted, "a" omitted when empty. Key order is
+   fixed so JSON.stringify is the canonical form buildId hashes. */
+function finalise(rec) {
+  const s = {};
+  for (const id of Object.keys(rec.slots).sort()) {
+    s[id] = TEXT_SLOTS.has(id) ? escText(rec.slots[id]) : rec.slots[id];
+  }
+  const out = { b: rec.cls, s };
+  if (rec.attrs && Object.keys(rec.attrs).length) out.a = rec.attrs;
+  return out;
+}
+const bodyBytes = (rec) => Object.values(rec.s).reduce((n, v) => n + bytes(v), 0);
+
+const allPaths = Object.keys(routes).sort();
+const skipped = []; // { path, reason } — explicit, never silent
+const records = new Map(); // path -> finalised record
+for (const p of allPaths) {
+  if (routes[p].x) { skipped.push({ path: p, reason: "noindex (x:1 in route-meta)" }); continue; }
+  try {
+    const rec = finalise(renderRoute(p, routes[p]));
+    if (!Object.keys(rec.s).length || bodyBytes(rec) === 0) {
+      skipped.push({ path: p, reason: "rendered empty (no slot content)" });
+      continue;
+    }
+    records.set(p, rec);
+  } catch (e) {
+    skipped.push({ path: p, reason: "render error: " + String(e && e.message || e).slice(0, 300) });
+  }
+}
+const renderSkips = skipped.filter((s) => !s.reason.startsWith("noindex"));
+
+/* Determinism / order-independence self-check: re-render every route in
+   shuffled order and require byte-identical records. Catches app state
+   leaking between routes (the article-mins trap class). */
+{
+  let seed = 123456789;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const shuffled = [...records.keys()].sort(() => rnd() - 0.5);
+  const nondet = [];
+  for (const p of shuffled) {
+    try {
+      if (JSON.stringify(finalise(renderRoute(p, routes[p]))) !== JSON.stringify(records.get(p))) nondet.push(p);
+    } catch (e) { nondet.push(p + " (error on 2nd pass: " + e.message + ")"); }
+  }
+  assert(nondet.length === 0, "nondeterministic records on shuffled re-render: " + nondet.slice(0, 10).join(", ") + (nondet.length > 10 ? " … (" + nondet.length + " total)" : ""));
+}
+
+/* ------------------------------------------------------------------ */
+/* Assertions on the record set                                        */
+/* ------------------------------------------------------------------ */
+for (const p of allPaths) {
+  assert(records.has(p) || skipped.some((s) => s.path === p), "route neither rendered nor explicitly skipped: " + p);
+}
+for (const [p, rec] of records) {
+  assert(!routes[p].x, "noindex route leaked into records: " + p);
+  const bb = bodyBytes(rec);
+  assert(bb <= MAX_ROUTE_BODY, "route body " + bb + " bytes exceeds " + MAX_ROUTE_BODY + " cap: " + p);
+  for (const id of Object.keys(rec.s)) {
+    assert(ALL_SLOTS.includes(id) && id !== "headCats", "unexpected slot id " + id + " in record for " + p);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Chunking                                                            */
+/* ------------------------------------------------------------------ */
+const canonical = {};
+for (const p of [...records.keys()].sort()) canonical[p] = records.get(p);
+const buildId = sha256(Buffer.from(JSON.stringify(canonical), "utf8")).slice(0, 12);
+
+const chunkRoutes = new Map(); // filename -> { path: record } (paths inserted sorted)
+for (let n = 0; n < CHUNK_COUNT; n++) chunkRoutes.set("chunk-" + n + ".json", {});
+chunkRoutes.set("chunk-blog.json", {});
+chunkRoutes.set("chunk-home.json", {});
+for (const p of Object.keys(canonical)) {
+  const file = OWN_CHUNK[p] || "chunk-" + (fnv1a(p) % CHUNK_COUNT) + ".json";
+  chunkRoutes.get(file)[p] = canonical[p];
+}
+
+const outputs = new Map(); // repo-relative path -> Buffer
+const manifestChunks = {};
+let totalBytes = 0, totalGzip = 0;
+for (const file of [...chunkRoutes.keys()].sort()) {
+  const buf = Buffer.from(JSON.stringify({ v: 1, build: buildId, routes: chunkRoutes.get(file) }), "utf8");
+  assert(buf.length <= MAX_CHUNK, "chunk " + file + " is " + buf.length + " bytes, exceeds " + MAX_CHUNK + " cap");
+  outputs.set(path.join("assets", "prerender", file), buf);
+  const gz = zlib.gzipSync(buf, { level: 9 }).length;
+  manifestChunks[file] = { sha256: sha256(buf), bytes: buf.length, routes: Object.keys(chunkRoutes.get(file)).length };
+  totalBytes += buf.length;
+  totalGzip += gz;
+}
+const manifest = {
+  build: buildId,
+  chunks: manifestChunks,
+  totals: { routes: records.size, bytes: totalBytes, gzipBytes: totalGzip },
+};
+outputs.set(path.join("assets", "prerender", "manifest.json"), Buffer.from(JSON.stringify(manifest, null, 2) + "\n", "utf8"));
+outputs.set(
+  path.join("functions", "prerender-meta.js"),
+  Buffer.from("export default " + JSON.stringify({ build: buildId, chunks: CHUNK_COUNT, headCats }) + ";\n", "utf8")
+);
+
+/* ------------------------------------------------------------------ */
+/* Report, then write (only if every hard assertion passed)            */
+/* ------------------------------------------------------------------ */
+const byKind = {};
+for (const p of records.keys()) byKind[routes[p].k] = (byKind[routes[p].k] || 0) + 1;
+const chunkSizes = Object.values(manifestChunks).map((c) => c.bytes).sort((a, b) => a - b);
+const hashChunkSizes = Object.entries(manifestChunks)
+  .filter(([f]) => /^chunk-\d+\.json$/.test(f)).map(([, c]) => c.bytes).sort((a, b) => a - b);
+const median = (a) => (a.length ? a[Math.floor(a.length / 2)] : 0);
+
+console.log("prerender: build " + buildId);
+console.log("  app: " + boot.loaded + " scripts loaded, " + boot.skipped.length + " skipped (data:/CDN), " +
+  registry.tools + " tools (lazy " + JSON.stringify(lazyStats) + "), " + registry.docs + " tool docs, " + registry.articles + " articles");
+console.log("  routes: " + records.size + " rendered of " + allPaths.length + " in route-meta " +
+  JSON.stringify(byKind) + "; " + skipped.length + " skipped (" +
+  skipped.filter((s) => s.reason.startsWith("noindex")).length + " noindex, " + renderSkips.length + " render/empty)");
+console.log("  headCats: " + bytes(headCats) + " bytes (shared, in functions/prerender-meta.js)");
+console.log("  chunks: " + chunkSizes.length + " files, min " + chunkSizes[0] + " / median " + median(chunkSizes) +
+  " / max " + chunkSizes[chunkSizes.length - 1] + " bytes" +
+  " (hash chunks median " + median(hashChunkSizes) + ", max " + hashChunkSizes[hashChunkSizes.length - 1] + ")");
+console.log("  totals: " + totalBytes + " bytes raw, " + totalGzip + " gzip (sum of per-chunk gzip-9)");
+
+if (renderSkips.length) {
+  console.log("\n  *** WARNING: " + renderSkips.length + " route(s) SKIPPED and will stay meta-only: ***");
+  for (const s of renderSkips) console.log("  ***   " + s.path + " — " + s.reason);
+}
+
+if (failures.length) {
+  console.error("\nprerender: " + failures.length + " assertion failure(s) — NOTHING WRITTEN:");
+  for (const f of failures) console.error("  - " + f);
+  process.exit(1);
+}
+
+for (const [rel, buf] of outputs) {
+  const abs = path.join(ROOT, rel);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, buf);
+}
+/* Remove stale generated files from an older chunking scheme so they
+   are not deployed/pushed forever. Only our own file patterns. */
+const prerenderDir = path.join(ROOT, "assets", "prerender");
+for (const f of fs.readdirSync(prerenderDir)) {
+  if (/^chunk-.*\.json$/.test(f) && !outputs.has(path.join("assets", "prerender", f))) {
+    fs.unlinkSync(path.join(prerenderDir, f));
+    console.log("  removed stale " + f);
+  }
+}
+console.log("  wrote " + outputs.size + " files (assets/prerender/*, functions/prerender-meta.js)");

@@ -21,6 +21,9 @@ Live origin: **https://stackpile.dev** (Cloudflare Pages). To change the domain,
   `node scripts/generate-sitemap.js`
 
   In Search Console, add the property for `https://stackpile.dev`, verify ownership, then submit `https://stackpile.dev/sitemap.xml`.
+- `functions/route-meta.js` + `assets/prerender/` + `functions/prerender-meta.js` — per-route SEO meta and prerendered body HTML that the edge middleware (`functions/_middleware.js`) injects into the served shell, so crawlers and no-JS visitors see each route's real title, description and content. Generated files, never edit by hand. Regenerate after adding tools or articles, together with the sitemap:
+
+  `node scripts/generate-route-meta.js && node scripts/generate-sitemap.js && node scripts/generate-prerender.js`
 
 ## Run it locally
 
