@@ -2078,41 +2078,90 @@ function initSvgPng(){
   var msg=$("wSvgMsg"),prev=$("wSvgPrev");
   function say(t){if(msg)msg.textContent=t;}
   var svgText="",srcName="";
+  function syncRenderBtn(){
+    var btn=$("wSvgRender"),hint=$("wSvgHint");
+    var ta=$("wSvgCode");
+    var has=!!(svgText||(ta&&ta.value.trim()));
+    if(btn)btn.disabled=!has;
+    if(hint)hint.textContent=has?"Ready — press Render PNG.":"Choose a .svg file or paste SVG markup first — Render PNG becomes available then.";
+  }
+  function chosenWidth(naturalW){
+    var sel=($("wSvgW")&&$("wSvgW").value)||"1024";
+    if(sel==="custom"){
+      var cw=parseInt(($("wSvgCustomW")&&$("wSvgCustomW").value)||"",10);
+      return Math.max(16,Math.min(12000,cw||1024));
+    }
+    if(sel.indexOf("x")===0){
+      var mult=parseFloat(sel.slice(1))||1;
+      return Math.max(16,Math.min(12000,Math.round((naturalW||512)*mult)));
+    }
+    return parseInt(sel,10)||1024;
+  }
   function render(){
-    if(!svgText){say("Paste SVG markup or choose a .svg file first.");return;}
-    var w=parseInt(($("wSvgW")&&$("wSvgW").value)||"1024",10)||1024;
+    var ta=$("wSvgCode");
+    if(ta&&ta.value.trim())svgText=ta.value;
+    if(!svgText){say("Paste SVG markup or choose a .svg file first.");syncRenderBtn();return;}
     var blob=new Blob([svgText],{type:"image/svg+xml;charset=utf-8"});
     var url=URL.createObjectURL(blob);var im=new Image();
     im.onload=function(){
-      var iw=im.naturalWidth||im.width||w,ih=im.naturalHeight||im.height||w;
-      if(!iw||!ih){var vb=svgText.match(/viewBox\s*=\s*"([\d.\s-]+)"/);if(vb){var p=vb[1].trim().split(/\s+/);iw=+p[2]||w;ih=+p[3]||w;}else{iw=w;ih=w;}}
+      var iw=im.naturalWidth||im.width||0,ih=im.naturalHeight||im.height||0;
+      if(!iw||!ih){var vb=svgText.match(/viewBox\s*=\s*"([\d.\s-]+)"/);if(vb){var p=vb[1].trim().split(/\s+/);iw=+p[2]||512;ih=+p[3]||512;}else{iw=512;ih=512;}}
+      var w=chosenWidth(iw);
       var cv=document.createElement("canvas");cv.width=w;cv.height=Math.max(1,Math.round(w*ih/iw));
       var ctx=cv.getContext("2d");
-      if(($("wSvgBg")&&$("wSvgBg").value)==="white"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);}
+      var bg=($("wSvgBg")&&$("wSvgBg").value)||"transparent";
+      if(bg==="white"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);}
+      else if(bg==="black"){ctx.fillStyle="#000000";ctx.fillRect(0,0,cv.width,cv.height);}
+      else if(bg==="custom"){ctx.fillStyle=($("wSvgBgColor")&&$("wSvgBgColor").value)||"#ffffff";ctx.fillRect(0,0,cv.width,cv.height);}
       ctx.drawImage(im,0,0,cv.width,cv.height);
       URL.revokeObjectURL(url);
-      prev.innerHTML="";var pv=new Image();pv.src=cv.toDataURL("image/png");pv.style.maxWidth="100%";pv.style.borderRadius="12px";prev.appendChild(pv);
+      prev.innerHTML="";
+      var pv=new Image();pv.src=cv.toDataURL("image/png");pv.alt="Rendered PNG preview";
+      pv.style.maxWidth="100%";pv.style.borderRadius="12px";pv.style.border="2px solid var(--ink)";
+      if(bg==="transparent")pv.className="spb4-checker";
+      prev.appendChild(pv);
       cv.toBlob(function(b){
-        if(!b)return;
+        if(!b){say("This browser could not encode that PNG — try a smaller width.");return;}
         var outName=spConvName({name:srcName||"svg.svg"},"png","");
         dlBlob(b,outName);
-        say("Rendered "+outName+" at "+cv.width+"×"+cv.height+" px · "+fmtBytes(b.size)+" — the PNG download is in the Download bar. External images referenced inside the SVG cannot load (browser security), so self-contained SVGs work best.");
+        say("Rendered "+outName+" at "+cv.width+"×"+cv.height+" px · "+fmtBytes(b.size)+" — the PNG download is in the Download bar. "
+          +(bg==="transparent"?"Transparency is preserved (checkerboard shows through in the preview). ":"Background is "+bg+". ")
+          +"External images referenced inside the SVG cannot load (browser security), so self-contained SVGs work best.");
         spWidgetNext(msg,b,outName,(typeof SP2_NEXT!=="undefined"&&SP2_NEXT["svg-png"])||[],
-          function(){svgText="";srcName="";var ta=$("wSvgCode");if(ta){ta.value="";ta.focus();}prev.innerHTML="";say("Paste SVG markup or choose a .svg file.");},"Convert another SVG");
+          function(){svgText="";srcName="";var t2=$("wSvgCode");if(t2){t2.value="";t2.focus();}prev.innerHTML="";var chip=$("wSvgChip");if(chip)chip.textContent="";say("Paste SVG markup or choose a .svg file.");syncRenderBtn();},"Convert another SVG");
       },"image/png");
     };
     im.onerror=function(){URL.revokeObjectURL(url);say("That SVG could not be rendered — check the markup is a complete <svg> document.");};
     im.src=url;
   }
-  $("wSvgFile").addEventListener("change",function(){
-    var f=this.files&&this.files[0];this.value="";if(!f)return;
-    f.text().then(function(t){svgText=t;srcName=f.name;var ta=$("wSvgCode");if(ta)ta.value=t;say("SVG loaded — press Render PNG.");});
-  });
-  $("wSvgRender").addEventListener("click",function(){
-    var ta=$("wSvgCode");if(ta&&ta.value.trim())svgText=ta.value;
-    render();
-  });
+  function loadFile(f){
+    if(!f)return;
+    if(!/\.svg$/i.test(f.name)&&f.type!=="image/svg+xml"){say("“"+f.name+"” isn't an SVG file — this tool needs a .svg file or pasted SVG markup, so it wasn't loaded.");return;}
+    f.text().then(function(t){
+      svgText=t;srcName=f.name;
+      var ta=$("wSvgCode");if(ta)ta.value=t;
+      var chip=$("wSvgChip");if(chip)chip.textContent=f.name+" · "+fmtBytes(f.size);
+      say("SVG loaded — press Render PNG.");syncRenderBtn();
+    }).catch(function(){say("“"+f.name+"” could not be read — try choosing it again.");});
+  }
+  var fileInput=$("wSvgFile");
+  if(fileInput)fileInput.addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";loadFile(f);});
+  var zone=$("wSvgDrop");
+  if(zone){
+    ["dragenter","dragover"].forEach(function(ev){zone.addEventListener(ev,function(e){e.preventDefault();zone.style.outline="2px dashed var(--ink)";zone.style.outlineOffset="4px";});});
+    ["dragleave","drop"].forEach(function(ev){zone.addEventListener(ev,function(e){e.preventDefault();zone.style.outline="";zone.style.outlineOffset="";});});
+    zone.addEventListener("drop",function(e){var files=e.dataTransfer&&e.dataTransfer.files;if(files&&files.length)loadFile(files[0]);});
+  }
+  var taEl=$("wSvgCode");
+  if(taEl)taEl.addEventListener("input",syncRenderBtn);
+  var bgSel=$("wSvgBg");
+  if(bgSel)bgSel.addEventListener("change",function(){var c=$("wSvgBgColorWrap");if(c)c.hidden=bgSel.value!=="custom";});
+  var wSel=$("wSvgW");
+  if(wSel)wSel.addEventListener("change",function(){var c=$("wSvgCustomWrap");if(c)c.hidden=wSel.value!=="custom";});
+  $("wSvgRender").addEventListener("click",render);
+  syncRenderBtn();
 }
+
 function initWhiteboard(){
   var cv=$("wWbCanvas");if(!cv)return;
   var ctx=cv.getContext("2d");
@@ -2708,7 +2757,7 @@ function gifLzw(indices){
     else{
       emit(prev,codeSize);
       dict[key]=next++;
-      if(next-1>(1<<codeSize)&&codeSize<12)codeSize++;
+      if(next-1>=(1<<codeSize)&&codeSize<12)codeSize++;
       if(next>4094){emit(clear,codeSize);dict={};next=eoi+1;codeSize=minCode+1;}
       prev=k;
     }
@@ -2717,7 +2766,7 @@ function gifLzw(indices){
   if(curBits>0)bytes.push(curByte&255);
   return bytes;
 }
-function gifEncode(frames,w,h,delayCs){
+function gifEncode(frames,w,h,delayCs,loop){
   var out=[];
   function pushB(b){out.push(b&255);}
   function pushStr(s){for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i)&255);}
@@ -2725,7 +2774,8 @@ function gifEncode(frames,w,h,delayCs){
   pushB(w&255);pushB((w>>8)&255);pushB(h&255);pushB((h>>8)&255);
   pushB(0xF7);pushB(0);pushB(0);
   var pal=gifPalette();for(var p=0;p<pal.length;p++)pushB(pal[p]);
-  pushB(0x21);pushB(0xFF);pushB(11);pushStr("NETSCAPE2.0");pushB(3);pushB(1);pushB(0);pushB(0);pushB(0);
+  if(loop==null)loop=0;
+  if(loop>=0){pushB(0x21);pushB(0xFF);pushB(11);pushStr("NETSCAPE2.0");pushB(3);pushB(1);pushB(loop&255);pushB((loop>>8)&255);pushB(0);}
   frames.forEach(function(idx){
     pushB(0x21);pushB(0xF9);pushB(4);pushB(0);pushB(delayCs&255);pushB((delayCs>>8)&255);pushB(0);pushB(0);
     pushB(0x2C);pushB(0);pushB(0);pushB(0);pushB(0);pushB(w&255);pushB((w>>8)&255);pushB(h&255);pushB((h>>8)&255);pushB(0);
@@ -2940,7 +2990,7 @@ function runBatchImage(files){
   var maxW=parseInt(($("biWidth")&&$("biWidth").value)||"",10);
   var fmt=($("biFormat")&&$("biFormat").value)||"";
   var q=Math.max(10,Math.min(100,parseInt(($("biQuality")&&$("biQuality").value)||"82",10)))/100;
-  var zip=new JSZip(),report=[],chain=Promise.resolve(),okCount=0,inBytes=0,outBytes=0;
+  var zip=new JSZip(),report=[],chain=Promise.resolve(),okCount=0,inBytes=0,outBytes=0,usedNames={},failedNames=[],renamed=0,formatChanged=[];
   Array.prototype.forEach.call(files,function(f,idx){
     chain=chain.then(function(){
       return new Promise(function(resolve){
@@ -2948,32 +2998,59 @@ function runBatchImage(files){
         img.onload=function(){
           var scale=maxW&&img.width>maxW?maxW/img.width:1;
           var cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
-          cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-          var useFmt=fmt||(f.type==="image/png"||f.type==="image/webp"||f.type==="image/jpeg"?f.type:"image/jpeg");
+          var ctx=cv.getContext("2d");
+          var keepMap={"image/png":"image/png","image/webp":"image/webp","image/jpeg":"image/jpeg"};
+          var useFmt=fmt||keepMap[f.type]||"image/png";
           var ext=useFmt==="image/png"?"png":(useFmt==="image/webp"?"webp":"jpg");
+          if(useFmt==="image/jpeg"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);}
+          ctx.drawImage(img,0,0,cv.width,cv.height);
           cv.toBlob(function(blob){
-            if(blob){var base=f.name.replace(/\.[^.]+$/,"");zip.file(base+"."+ext,blob);okCount++;inBytes+=f.size;outBytes+=blob.size;report.push(f.name+": "+fmtBytes(f.size)+" → "+fmtBytes(blob.size)+" · "+cv.width+"×"+cv.height+" "+ext.toUpperCase());}
-            else report.push(f.name+": could not be encoded in this browser — skipped.");
+            if(blob){
+              var base=f.name.replace(/\.[^.]+$/,"");
+              var outName=base+"."+ext;
+              if(typeof spDedupeName==="function"){var deduped=spDedupeName(outName,usedNames);if(deduped!==outName)renamed++;outName=deduped;}
+              else if(usedNames[outName]){outName=base+"-2."+ext;renamed++;}
+              usedNames[outName]=1;
+              zip.file(outName,blob);okCount++;inBytes+=f.size;outBytes+=blob.size;
+              var note="";
+              if(!fmt&&!keepMap[f.type]){note=" — format changed to PNG still (no canvas encoder for "+(f.type||"that format")+"; animation/vector not kept)";formatChanged.push(f.name);}
+              else if(fmt&&f.type&&f.type!==useFmt&&(f.type==="image/gif"||f.type==="image/svg+xml")){note=" — became a still "+ext.toUpperCase()+" (animation/vector not kept)";formatChanged.push(f.name);}
+              if(blob.size>f.size)note+=" — bigger than the original";
+              report.push("✓ "+f.name+" → "+outName+": "+fmtBytes(f.size)+" → "+fmtBytes(blob.size)+" · "+cv.width+"×"+cv.height+" "+ext.toUpperCase()+note);
+            }
+            else{failedNames.push(f.name);report.push("✗ "+f.name+": could not be encoded in this browser — skipped.");}
             URL.revokeObjectURL(url);resolve();
           },useFmt,q);
         };
-        img.onerror=function(){report.push(f.name+": could not be read as an image — skipped.");URL.revokeObjectURL(url);resolve();};
+        img.onerror=function(){failedNames.push(f.name);report.push("✗ "+f.name+": could not be read as an image — skipped. Try a JPG or PNG copy.");URL.revokeObjectURL(url);resolve();};
         img.src=url;
       });
     });
   });
   chain.then(function(){
-    return zip.generateAsync({type:"blob"}).then(function(zb){
+    if(!okCount){
       fileBusy(false);
-      spImgResult({slot:"file",file:files[0],blob:zb,name:"images-processed.zip",carryBlob:null,
-        againLabel:"Process more images",
-        title:"Batch done — "+okCount+" of "+files.length+" images in the ZIP",
-        lines:[okCount+(okCount===1?" image":" images")+" processed · "+fmtBytes(inBytes)+" in → "+fmtBytes(outBytes)+" out"+spImgPct(inBytes,outBytes)+" · ZIP "+fmtBytes(zb.size)+". Per-file details below."],
-        previewHtml:'<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(report.join("\n"))+"</pre>"});
-      fileMsg("Done — images-processed.zip is ready — tap the Download button below to save it ("+okCount+" of "+files.length+" images processed).",true);
-    });
+      fileMsg("None of those "+files.length+" file(s) could be processed ("+failedNames.join(", ")+") — no ZIP was made. Check the files open as images, or convert them to JPG/PNG first, then try again.",false);
+      var sr=$("spResult");if(sr){sr.innerHTML="";sr.hidden=true;}
+      return null;
+    }
+    return zip.generateAsync({type:"blob"});
+  }).then(function(zb){
+    if(!zb)return;
+    fileBusy(false);
+    var lines=[okCount+" of "+files.length+" images in the ZIP · "+fmtBytes(inBytes)+" in → "+fmtBytes(outBytes)+" out"+spImgPct(inBytes,outBytes)+" · ZIP "+fmtBytes(zb.size)+". Per-file details below."];
+    if(failedNames.length)lines.push("✗ "+failedNames.length+" couldn't be processed and "+(failedNames.length===1?"is":"are")+" not in the ZIP: "+esc(failedNames.join(", "))+". The rest succeeded.");
+    if(renamed)lines.push(renamed+" duplicate name(s) kept apart with -2/-3 suffixes — no file overwrote another.");
+    if(fmt==="image/jpeg")lines.push("JPG flattens transparency onto white; animated GIFs became still pictures.");
+    spImgResult({slot:"file",file:files[0],blob:zb,name:"images-processed.zip",carryBlob:null,
+      againLabel:"Process more images",
+      title:"Batch done — "+okCount+" of "+files.length+" images in the ZIP",
+      lines:lines,
+      previewHtml:'<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(report.join("\n"))+"</pre>"});
+    fileMsg("Done — images-processed.zip is ready — tap the Download button below to save it ("+okCount+" of "+files.length+" images processed"+(failedNames.length?", "+failedNames.length+" skipped":"")+").",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
+
 function pickMime(list){
   if(typeof MediaRecorder==="undefined")return "";
   for(var i=0;i<list.length;i++){try{if(MediaRecorder.isTypeSupported(list[i]))return list[i];}catch(e){}}

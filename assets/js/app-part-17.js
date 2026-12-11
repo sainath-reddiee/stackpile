@@ -28,7 +28,7 @@ __lt("social-and-marketing/whatsapp-link",{id:"whatsapp-link",cat:"Social & Mark
 __lt("pdf/pdf-sig-check",{id:"pdf-sig-check",cat:"PDF",name:"PDF Signature Checker",desc:"Check whether a PDF carries a real digital signature and whether anything was appended after it was signed — the structural check that catches a contract edited after signing. Not a cryptographic verification: the tool says exactly what it can and cannot prove."},["special","fileAccept","sample"]),
 __lt("utilities/barcode-scanner",{id:"barcode-scanner",cat:"Utilities",name:"Barcode & QR Scanner",desc:"Scan a QR code, EAN, UPC or Code 128 with the camera, or from an image file — decoded by your browser's own BarcodeDetector, so the image never leaves the device. Needs Chrome, Edge or Android Chrome; the tool says so plainly on browsers without a detector."},["widget","extras","sample"]),
 __lt("images/passport-photo",{id:"passport-photo",cat:"Images",name:"Passport Photo Maker",desc:"Crop a portrait to the exact passport / ID photo size at 300 DPI — US & India 2×2 in, UK / EU 35×45 mm, Canada 50×70 mm, China 33×48 mm. Zoom and slide until head and shoulders fill the frame, then download the finished JPEG. Photo rules differ by authority and change — check the current spec before you submit."},["widget","extras","sample"]),
-__lt("images/svg-png",{id:"svg-png",cat:"Images",name:"SVG → PNG Converter",desc:"Rasterise SVG markup or a .svg file to a PNG at the width you choose — the icon, logo or diagram as a crisp raster for slides, docs and app stores. The browser renders the vector itself, so edges stay sharp at any size."},["widget","extras","sample"]),
+__lt("images/svg-png",{id:"svg-png",cat:"Images",name:"SVG → PNG Converter",desc:"Rasterise SVG markup or a .svg file to a PNG at the width you choose — the icon, logo or diagram as a crisp raster for slides, docs and app stores. The browser renders the vector itself, so edges stay sharp at any size, and transparency is preserved unless you pick a background."},["widget","extras","sample"]),
 __lt("design/whiteboard",{id:"whiteboard",cat:"Design",name:"Whiteboard",desc:"A plain sketch pad in the browser — pen, colours, eraser, and a PNG export for the quick diagram, the maths working, the idea you need to show someone. Deliberately simple; nothing is saved or uploaded."},["widget","extras","sample"])
 );
 var BIP39W="abandon ability able about above absent absorb abstract absurd abuse access accident account accuse achieve acid acoustic acquire across act action actor actress actual adapt add addict address adjust admit adult advance advice aerobic affair afford afraid again age agent agree ahead aim air airport aisle alarm album alcohol alert alien all alley allow almost alone alpha already also alter always amateur amazing among amount amused analyst anchor ancient anger angle angry animal ankle announce annual another answer antenna antique anxiety any apart apology appear apple approve april arch arctic area arena argue arm armed armor army around arrange arrest arrive arrow art artefact artist artwork ask aspect assault asset assist assume asthma athlete atom attack attend attitude attract auction audit august aunt author auto autumn average avocado avoid awake aware away awesome awful awkward axis baby bachelor bacon badge bag balance balcony ball bamboo banana banner bar barely bargain barrel base basic basket battle beach bean beauty because become beef before begin behave behind believe below belt bench benefit best betray better between beyond bicycle bid bike bind biology bird birth bitter black blade blame blanket blast bleak bless blind blood blossom blouse blue blur blush board boat body boil bomb bone bonus book boost border boring borrow boss bottom bounce box boy bracket brain brand brass brave bread breeze brick bridge brief bright bring brisk broccoli broken bronze broom brother brown brush bubble buddy budget buffalo build bulb bulk bullet bundle bunker burden burger burst bus business busy butter buyer buzz cabbage cabin cable cactus cage cake call calm camera camp can canal cancel candy cannon canoe canvas canyon capable capital captain car carbon card cargo carpet carry cart case cash casino castle casual cat catalog catch category cattle caught cause caution cave ceiling celery cement census century cereal certain chair chalk champion change chaos chapter charge chase chat cheap check cheese chef cherry chest chicken chief child chimney choice choose chronic chuckle chunk churn cigar cinnamon circle citizen city civil claim clap clarify claw clay clean clerk clever click client cliff climb clinic clip clock clog close cloth cloud clown club clump cluster clutch coach coast coconut code coffee coil coin collect color column combine come comfort comic common company concert conduct confirm congress connect consider control convince cook cool copper copy coral core corn correct cost cotton couch country couple course cousin cover coyote crack cradle craft cram crane crash crater crawl crazy cream credit creek crew cricket crime crisp critic crop cross crouch crowd crucial cruel cruise crumble crunch crush cry crystal cube culture cup cupboard curious current curtain curve cushion custom cute cycle dad damage damp dance danger daring dash daughter dawn day deal debate debris decade december decide decline decorate decrease deer defense define defy degree delay deliver demand demise denial dentist deny depart depend deposit depth deputy derive describe desert design desk despair destroy detail detect develop device devote diagram dial diamond diary dice diesel diet differ digital dignity dilemma dinner dinosaur direct dirt disagree discover disease dish dismiss disorder display distance divert divide divorce dizzy doctor document dog doll dolphin domain donate donkey donor door dose double dove draft dragon drama drastic draw dream dress drift drill drink drip drive drop drum dry duck dumb dune during dust dutch duty dwarf dynamic eager eagle early earn earth easily east easy echo ecology economy edge edit educate effort egg eight either elbow elder electric elegant element elephant elevator elite else embark embody embrace emerge emotion employ empower empty enable enact end endless endorse enemy energy enforce engage engine enhance enjoy enlist enough enrich enroll ensure enter entire entry envelope episode equal equip era erase erode erosion error erupt escape essay essence estate eternal ethics evidence evil evoke evolve exact example excess exchange excite exclude excuse execute exercise exhaust exhibit exile exist exit exotic expand expect expire explain expose express extend extra eye eyebrow fabric face faculty fade faint faith fall false fame family famous fan fancy fantasy farm fashion fat fatal father fatigue fault favorite feature february federal fee feed feel female fence festival fetch fever few fiber fiction field figure file film filter final find fine finger finish fire firm first fiscal fish fit fitness fix flag flame flash flat flavor flee flight flip float flock floor flower fluid flush fly foam focus fog foil fold follow food foot force forest forget fork fortune forum forward fossil foster found fox fragile frame frequent fresh friend fringe frog front frost frown frozen fruit fuel fun funny furnace fury future gadget gain galaxy gallery game gap garage garbage garden garlic garment gas gasp gate gather gauge gaze general genius genre gentle genuine gesture ghost giant gift giggle ginger giraffe girl give glad glance glare glass glide glimpse globe gloom glory glove glow glue goat goddess gold good goose gorilla gospel gossip govern gown grab grace grain grant grape grass gravity great green grid grief grit grocery group grow grunt guard guess guide guilt guitar gun gym habit hair half hammer hamster hand happy harbor hard harsh harvest hat have hawk hazard head health heart heavy hedgehog height hello helmet help hen hero hidden high hill hint hip hire history hobby hockey hold hole holiday hollow home honey hood hope horn horror horse hospital host hotel hour hover hub huge human humble humor hundred hungry hunt hurdle hurry hurt husband hybrid ice icon idea identify idle ignore ill illegal illness image imitate immense immune impact impose improve impulse inch include income increase index indicate indoor industry infant inflict inform inhale inherit initial inject injury inmate inner innocent input inquiry insane insect inside inspire install intact interest into invest invite involve iron island isolate issue item ivory jacket jaguar jar jazz jealous jeans jelly jewel job join joke journey joy judge juice jump jungle junior junk just kangaroo keen keep ketchup key kick kid kidney kind kingdom kiss kit kitchen kite kitten kiwi knee knife knock know lab label labor ladder lady lake lamp language laptop large later latin laugh laundry lava law lawn lawsuit layer lazy leader leaf learn leave lecture left leg legal legend leisure lemon lend length lens leopard lesson letter level liar liberty library license life lift light like limb limit link lion liquid list little live lizard load loan lobster local lock logic lonely long loop lottery loud lounge love loyal lucky luggage lumber lunar lunch luxury lyrics machine mad magic magnet maid mail main major make mammal man manage mandate mango mansion manual maple marble march margin marine market marriage mask mass master match material math matrix matter maximum maze meadow mean measure meat mechanic medal media melody melt member memory mention menu mercy merge merit merry mesh message metal method middle midnight milk million mimic mind minimum minor minute miracle mirror misery miss mistake mix mixed mixture mobile model modify mom moment monitor monkey monster month moon moral more morning mosquito mother motion motor mountain mouse move movie much muffin mule multiply muscle museum mushroom music must mutual myself mystery myth naive name napkin narrow nasty nation nature near neck need negative neglect neither nephew nerve nest net network neutral never news next nice night noble noise nominee noodle normal north nose notable note nothing notice novel now nuclear number nurse nut oak obey object oblige obscure observe obtain obvious occur ocean october odor off offer office often oil okay old olive olympic omit once one onion online only open opera opinion oppose option orange orbit orchard order ordinary organ orient original orphan ostrich other outdoor outer output outside oval oven over own owner oxygen oyster ozone pact paddle page pair palace palm panda panel panic panther paper parade parent park parrot party pass patch path patient patrol pattern pause pave payment peace peanut pear peasant pelican pen penalty pencil people pepper perfect permit person pet phone photo phrase physical piano picnic picture piece pig pigeon pill pilot pink pioneer pipe pistol pitch pizza place planet plastic plate play please pledge pluck plug plunge poem poet point polar pole police pond pony pool popular portion position possible post potato pottery poverty powder power practice praise predict prefer prepare present pretty prevent price pride primary print priority prison private prize problem process produce profit program project promote proof property prosper protect proud provide public pudding pull pulp pulse pumpkin punch pupil puppy purchase purity purpose purse push put puzzle pyramid quality quantum quarter question quick quit quiz quote rabbit raccoon race rack radar radio rail rain raise rally ramp ranch random range rapid rare rate rather raven raw razor ready real reason rebel rebuild recall receive recipe record recycle reduce reflect reform refuse region regret regular reject relax release relief rely remain remember remind remove render renew rent reopen repair repeat replace report require rescue resemble resist resource response result retire retreat return reunion reveal review reward rhythm rib ribbon rice rich ride ridge rifle right rigid ring riot ripple risk ritual rival river road roast robot robust rocket romance roof rookie room rose rotate rough round route royal rubber rude rug rule run runway rural sad saddle sadness safe sail salad salmon salon salt salute same sample sand satisfy satoshi sauce sausage save say scale scan scare scatter scene scheme school science scissors scorpion scout scrap screen script scrub sea search season seat second secret section security seed seek segment select sell seminar senior sense sentence series service session settle setup seven shadow shaft shallow share shed shell sheriff shield shift shine ship shiver shock shoe shoot shop short shoulder shove shrimp shrug shuffle shy sibling sick side siege sight sign silent silk silly silver similar simple since sing siren sister situate six size skate sketch ski skill skin skirt skull slab slam sleep slender slice slide slight slim slogan slot slow slush small smart smile smoke smooth snack snake snap sniff snow soap soccer social sock soda soft solar soldier solid solution solve someone song soon sorry sort soul sound soup source south space spare spatial spawn speak special speed spell spend sphere spice spider spike spin spirit split spoil sponsor spoon sport spot spray spread spring spy square squeeze squirrel stable stadium staff stage stairs stamp stand start state stay steak steel stem step stereo stick still sting stock stomach stone stool story stove strategy street strike strong struggle student stuff stumble style subject submit subway success such sudden suffer sugar suggest suit summer sun sunny sunset super supply supreme sure surface surge surprise surround survey suspect sustain swallow swamp swap swarm swear sweet swift swim swing switch sword symbol symptom syrup system table tackle tag tail talent talk tank tape target task taste tattoo taxi teach team tell ten tenant tennis tent term test text thank that theme then theory there they thing this thought three thrive throw thumb thunder ticket tide tiger tilt timber time tiny tip tired tissue title toast tobacco today toddler toe together toilet token tomato tomorrow tone tongue tonight tool tooth top topic topple torch tornado tortoise toss total tourist toward tower town toy track trade traffic tragic train transfer trap trash travel tray treat tree trend trial tribe trick trigger trim trip trophy trouble truck true truly trumpet trust truth try tube tuition tumble tuna tunnel turkey turn turtle twelve twenty twice twin twist two type typical ugly umbrella unable unaware uncle uncover under undo unfair unfold unhappy uniform unique unit universe unknown unlock until unusual unveil update upgrade uphold upon upper upset urban urge usage use used useful useless usual utility vacant vacuum vague valid valley valve van vanish vapor various vast vault vehicle velvet vendor venture venue verb verify version very vessel veteran viable vibrant vicious victory video view village vintage violin virtual virus visa visit visual vital vivid vocal voice void volcano volume vote voyage wage wagon wait walk wall walnut want warfare warm warrior wash wasp waste water wave way wealth weapon wear weasel weather web wedding weekend weird welcome west wet whale what wheat wheel when where whip whisper wide width wife wild will win window wine wing wink winner winter wire wisdom wise wish witness wolf woman wonder wood wool word work world worry worth wrap wreck wrestle wrist write wrong yard year yellow you young youth zebra zero zone zoo".split(" ");
@@ -39,7 +39,7 @@ function bip39Sha256(buf){
 function bip39Bits(bytes){var s="";for(var i=0;i<bytes.length;i++)s+=("00000000"+bytes[i].toString(2)).slice(-8);return s;}
 TOOLS.push(
 __lt("security/bip39",{id:"bip39",cat:"Security",name:"BIP39 Mnemonic Generator & Validator",desc:"Generate a real BIP39 seed phrase (12 or 24 words) from your browser's secure random generator, or validate a phrase and recover its entropy. Uses the official 2,048-word English list from the BIP-0039 spec, verified against its published test vectors. Safety: a generated phrase IS a wallet seed — anyone who sees it controls the funds. Generate only on a device you trust, never type a real wallet's phrase into any website (use validation offline), and for real money use a hardware wallet."},["sample","extras","run"]),
-__lt("pdf/pdf-split-bookmark",{id:"pdf-split-bookmark",cat:"PDF",name:"Split PDF by Bookmarks",desc:"Split a PDF at its top-level bookmarks (the outline a reader shows in its sidebar) — one PDF per chapter or section, delivered as a ZIP. The document never leaves your device; if it has no bookmarks, the tool says so and points you at split-by-text instead."},["special","pdfMode","fileAccept","sample"]),
+__lt("pdf/pdf-split-bookmark",{id:"pdf-split-bookmark",cat:"PDF",name:"Split PDF by Bookmarks",desc:"Split a PDF at its top-level bookmarks (the outline a reader shows in its sidebar) — one PDF per chapter or section, delivered as a ZIP. Pages before the first bookmark are kept as a first part unless you choose otherwise. The document never leaves your device; if it has no bookmarks, the tool says so and points you at split-by-text instead."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdfa-check",{id:"pdfa-check",cat:"PDF",name:"PDF/A Readiness Checker (Basic)",desc:"A structural readiness check for PDF/A archiving — version, XMP metadata, encryption, JavaScript, embedded files and a font-embedding heuristic — plus a prep copy with the XMP identification added. Labelled limits: this is not a certified PDF/A conversion; that needs a Ghostscript-class engine, and the tool says exactly what it cannot do."},["special","pdfMode","fileAccept","sample"])
 );
 TOOLS.push(
@@ -72,8 +72,8 @@ __lt("utilities/flashcard-maker",{id:"flashcard-maker",cat:"Utilities",name:"Fla
 __lt("utilities/meeting-planner",{id:"meeting-planner",cat:"Utilities",name:"Meeting Planner (from a UTC time)",desc:"One meeting time in UTC, shown across the world's working time zones — who gets it at 9 am and who gets it at midnight. Conversions are exact for the date, daylight saving included, via the browser's time-zone database."},["sample","extras","noInput","run"]),
 __lt("utilities/bingo-card",{id:"bingo-card",cat:"Utilities",name:"Bingo Card Generator",desc:"A fresh 5×5 bingo card — B 1–15, I 16–30, N 31–45, G 46–60, O 61–75, FREE in the middle — for game nights, classrooms and workshop icebreakers. Every Run deals a new card."},["sample","noInput","run"]),
 __lt("utilities/dead-pixel",{id:"dead-pixel",cat:"Utilities",name:"Dead Pixel Test",desc:"Fill the panel with flat colours — black, white, red, green, blue and more — so a dead or stuck pixel stands out as the one dot that does not change. Click the panel (or Next) to step through; Full screen gives the cleanest look."},["sample","noInput","widget","extras","run"]),
-__lt("images/base64-image",{id:"base64-image",cat:"Images",name:"Base64 → Image",desc:"Turn a Base64 string (or a full data: URL) back into an image file and download it — the reverse of Image to Base64, for payloads pulled out of JSON, CSS and logs."},["sample","run"]),
-__lt("images/image-watermark",{id:"image-watermark",cat:"Images",name:"Image Watermark",desc:"Stamp text on a photo — a corner credit or a tiled proof pattern — drawn locally on a canvas. The original file is untouched; the watermarked copy downloads as PNG."},["special","imgMode","sample","extras"]),
+__lt("images/base64-image",{id:"base64-image",cat:"Images",name:"Base64 → Image",desc:"Turn a Base64 string (or a full data: URL) back into an image file and download it — the reverse of Image to Base64, for payloads pulled out of JSON, CSS and logs. You see the decoded picture before you download it."},["extras","sample","run"]),
+__lt("images/image-watermark",{id:"image-watermark",cat:"Images",name:"Image Watermark",desc:"Stamp text or a logo on a photo — nine positions or a tiled proof pattern, with a live preview, opacity and size controls — drawn locally on a canvas. The original file is untouched; photos download as JPG, transparency stays PNG. One image or a whole batch."},["special","imgMode","sample","extras"]),
 __lt("images/favicon-set",{id:"favicon-set",cat:"Images",name:"Favicon Set Generator",desc:"From one image, the whole favicon kit in a ZIP: favicon.ico (16/32/48), PNG icons, apple-touch-icon, Android 192/512 icons, a web app manifest and the HTML snippet that links them — centre-cropped to square, all locally."},["special","imgMode","sample"]),
 __lt("pdf/pdf-json",{id:"pdf-json",cat:"PDF",name:"PDF → JSON",desc:"Export a PDF as structured JSON — file info, metadata and the text of every page as data — for pipelines, search indexing and LLM prep. Built from the text layer via PDF.js; scanned-image PDFs are flagged so you can run OCR first."},["special","pdfMode","fileAccept","sample"]),
 __lt("pdf/pdf-split-size",{id:"pdf-split-size",cat:"PDF",name:"Split PDF by File Size",desc:"Split a PDF into sequential parts that each stay under a target size — email limits and upload caps. Parts are packed page by page; a single page that alone exceeds the target ships on its own and is flagged in the result."},["special","pdfMode","fileAccept","fileOpts","sample"]),
@@ -1151,23 +1151,23 @@ function currentRoute(){
   return "/"+q;
 }
 TOOLS.push(
-__lt("images/img-crop",{id:"img-crop",cat:"Images",name:"Image Cropper (Any Ratio)",desc:"Crop an image to any aspect ratio or a free region: pick a ratio (1:1, 4:5, 3:2, 16:9, 9:16) for a centred crop, or set the region yourself in percent of width and height. Drawn locally on a canvas; the original file is untouched."},["special","imgMode","sample","extras"]),
+__lt("images/img-crop",{id:"img-crop",cat:"Images",name:"Image Cropper (Any Ratio)",desc:"Crop an image visually: drag the box on the picture, pull its handles, or type exact pixels — free shape or a locked ratio (1:1, 4:5, 3:2, 16:9, 9:16). Drawn locally on a canvas; the original file is untouched."},["special","imgMode","sample","extras"]),
 __lt("images/img-stripmeta",{id:"img-stripmeta",cat:"Images",name:"Remove Image Metadata (EXIF Stripper)",desc:"Strip EXIF, GPS and camera metadata from a photo by re-encoding its pixels — the metadata blocks simply are not carried into the new file. Verify with the EXIF Viewer before and after. Re-encoding is the honest trade: a JPG re-saves at the quality you pick."},["special","imgMode","sample","extras"]),
 __lt("images/img-effects",{id:"img-effects",cat:"Images",name:"Image Effects Studio",desc:"Twenty-one one-click effects on a local canvas: film presets (Noir, Warm, Matte), Sepia, Duotone, Posterize, Threshold, Emboss, Edge Detection, Pencil Sketch, Halftone, Tint, Vignette, Film Grain, Blur, Gamma, Hue Shift and Solarize — with a strength slider so an effect can be a hint or a sledgehammer."},["special","imgMode","sample","extras"]),
 __lt("images/img-cbsim",{id:"img-cbsim",cat:"Images",name:"Colour Blindness Simulator (Image)",desc:"See a photo, screenshot or chart as a reader with a colour-vision deficiency does: protanopia, deuteranopia, tritanopia, achromatopsia and the two common -anomaly forms, simulated with the standard Brettel / Machado-style matrices on a local canvas. For palette colours, the HEX simulator in Design does the same job per swatch."},["special","imgMode","sample","extras"]),
-__lt("images/img-circle",{id:"img-circle",cat:"Images",name:"Circle Crop",desc:"Centre-crop an image to a square, then cut it to a circle with a transparent surround — avatars and profile photos, exported as PNG so the corners stay transparent."},["special","imgMode","sample"]),
+__lt("images/img-circle",{id:"img-circle",cat:"Images",name:"Circle Crop",desc:"Cut an image to a circle with a transparent surround — drag the circle to choose which part stays. Avatars and profile photos, exported as PNG so the corners stay transparent."},["special","imgMode","sample"]),
 __lt("images/img-border",{id:"img-border",cat:"Images",name:"Add Border & Frame",desc:"Put a photo in a frame: padding in a background colour, a solid border line, and an optional soft shadow — the clean bordered look for posts, listings and print. Drawn locally; exported as PNG."},["special","imgMode","sample","extras"]),
 __lt("images/img-caption",{id:"img-caption",cat:"Images",name:"Add Caption Bar to Image",desc:"Add a clean caption bar above or below an image — the editorial strip used for listings, before/afters and social posts — with your text, bar colour and text colour. The photo itself is not drawn on; the bar is added canvas around it."},["special","imgMode","sample","extras"]),
-__lt("images/img-bgremove",{id:"img-bgremove",cat:"Images",name:"Background Remover (Colour Key)",desc:"Make a plain background transparent by colour key: sample the corner colour automatically, or key out white, green-screen green or blue, with a tolerance slider for soft edges and spill control. This is chroma keying for logos, product shots on plain backdrops and signatures — for messy real-world photo backgrounds, the AI Background Removal tool in AI Tools is the right engine."},["special","imgMode","sample","extras"]),
+__lt("images/img-bgremove",{id:"img-bgremove",cat:"Images",name:"Background Remover (Colour Key)",desc:"Make a plain background transparent by colour key: sample the corner colour automatically, or key out white, green-screen green or blue, with tolerance and edge-softness sliders, a before/after preview over a checkerboard, and the option to replace the background with a colour instead. This is chroma keying for logos, product shots on plain backdrops and signatures — for messy real-world photo backgrounds, the AI Background Removal tool in AI Tools is the right engine."},["special","imgMode","sample","extras"]),
 __lt("images/img-sigextract",{id:"img-sigextract",cat:"Images",name:"Signature Extractor",desc:"Lift a handwritten signature off a photo of paper: everything brighter than the threshold becomes transparent, the ink stays as dark pixels on transparency — a clean signature PNG for documents. Photograph the signature flat, in good light, for the cleanest edge."},["special","imgMode","sample","extras"]),
 __lt("images/img-winframe",{id:"img-winframe",cat:"Images",name:"Window Frame Mockup (macOS · Windows)",desc:"Drop a screenshot into an operating-system window frame — macOS with its traffic-light buttons or Windows with its title bar and window controls — for docs, changelogs and store listings. Drawn locally; the Device Mockup Studio covers phones, tablets and laptops."},["special","imgMode","sample","extras"]),
 __lt("images/img-viewer",{id:"img-viewer",cat:"Images",name:"Image Viewer",desc:"Open an image and actually look at it: zoom in and out, reset to fit, and read its dimensions — a quiet viewer for checking a photo or screenshot before you share it. The image is shown from your device only."},["special","fileAccept","sample"]),
 __lt("images/img-dimensions",{id:"img-dimensions",cat:"Images",name:"Image Dimensions & Details",desc:"Width, height, aspect ratio, megapixels, file size and format of an image — the numbers every upload form, ad spec and print brief asks for, read locally in a second."},["special","fileAccept","sample"]),
 __lt("images/img-compare",{id:"img-compare",cat:"Images",name:"Image Compare (Difference View)",desc:"Compare two versions of an image: a side-by-side composite, a difference view that lights up what changed, and the share of pixels that differ. Pick the original first, then the edited version — same dimensions work best; the smaller is scaled up to match."},["special","fileMultiple","fileAccept","sample"]),
-__lt("images/img-combine",{id:"img-combine",cat:"Images",name:"Image Combiner & Stitcher",desc:"Join images into one: side by side, stacked vertically (the long-screenshot stitch), or in a grid — with a gap and background colour of your choice. Product comparisons, before/afters and chat-screenshot stitches, drawn locally and exported as one PNG."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
-__lt("images/contact-sheet",{id:"contact-sheet",cat:"Images",name:"Contact Sheet Maker",desc:"Lay out many images in one captioned grid — the photographer's contact sheet: each frame labelled with its file name, ready to review, print or send for picks. Built locally as one PNG."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
-__lt("images/batch-transform",{id:"batch-transform",cat:"Images",name:"Batch Rotate, Flip & Crop",desc:"Fix a whole folder of images in one pass: rotate every file, flip horizontally or vertically, and crop each to the same aspect ratio — then download them all as one ZIP. The batch companion to the single-image tools."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
-__lt("images/gif-maker",{id:"gif-maker",cat:"Images",name:"GIF Maker (Images → GIF)",desc:"Turn a sequence of images into an animated GIF: pick the frames in play order, set the width and frame delay, and the hub's own GIF encoder assembles it locally — no upload, no watermark."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
+__lt("images/img-combine",{id:"img-combine",cat:"Images",name:"Image Combiner & Stitcher",desc:"Join images into one: side by side, stacked vertically (the long-screenshot stitch), or in a grid — match the smallest size or keep originals, with gap, alignment and background of your choice. Product comparisons, before/afters and chat-screenshot stitches, drawn locally."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
+__lt("images/contact-sheet",{id:"contact-sheet",cat:"Images",name:"Contact Sheet Maker",desc:"Lay out many images in one captioned grid — the photographer's contact sheet: each frame labelled with its file name on a cell background you choose, ready to review, print or send for picks. Built locally as one PNG."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
+__lt("images/batch-transform",{id:"batch-transform",cat:"Images",name:"Batch Rotate, Flip & Crop",desc:"Fix a whole folder of images in one pass: rotate every file, flip horizontally or vertically, and crop each to the same aspect ratio — then download them all as one ZIP. With nothing to change, files are copied unchanged instead of being re-encoded bigger."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
+__lt("images/gif-maker",{id:"gif-maker",cat:"Images",name:"GIF Maker (Images → GIF)",desc:"Turn a sequence of images into an animated GIF: pick the frames in play order, set the width, frame delay and looping, and the hub's own GIF encoder assembles it locally — no upload, no watermark."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
 __lt("images/wallpaper-gen",{id:"wallpaper-gen",cat:"Images",name:"Wallpaper & Background Generator",desc:"Generate a background image at any size: mesh gradients, linear gradients, noise grain, dots, grids, stripes, waves and checks in your two colours — for slides, posts, stream overlays and phone wallpapers. Drawn on a local canvas and downloaded as PNG."},["sample","noInput","extras","run"]),
 __lt("media/audio-inspect",{id:"audio-inspect",cat:"Media",name:"Audio Inspector",desc:"Format, duration, sample rate, channels, peak and RMS level and approximate bitrate of an audio file — decoded locally with WebAudio, so the numbers describe the actual samples, not the file extension."},["special","audioMode","fileAccept","sample"]),
 __lt("media/audio-waveform",{id:"audio-waveform",cat:"Media",name:"Waveform Viewer",desc:"Render an audio file's waveform as a PNG — the shape of the sound, channel 1, drawn locally from the decoded samples. For frequency-over-time, the Spectrogram Viewer is its sibling."},["special","audioMode","fileAccept","sample"]),
@@ -1222,58 +1222,97 @@ function runImageMode4(f,mode,msg){
   var url=URL.createObjectURL(f),img=new Image();
   img.onload=function(){
     function done(){URL.revokeObjectURL(url);}
-    function finish(cv,name,label,mime){
+    function finish(cv,name,label,mime,extraLines){
       cv.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not produce that image.";msg.className="msg err";done();return;}
         var out=URL.createObjectURL(blob);
         var outName=spImgName(f,name);
+        var lines=[spImgSummary(f,img.width,img.height,blob,cv.width,cv.height)];
+        (extraLines||[]).forEach(function(n){lines.push(n);});
         spImgResult({file:f,blob:blob,name:outName,previewUrl:out,previewAlt:label+" version of your image",
           title:label+" — "+outName+" is ready",
-          lines:[spImgSummary(f,img.width,img.height,blob,cv.width,cv.height)]});
+          lines:lines});
         msg.textContent="Done — use the Download bar below.";msg.className="msg ok";done();
-      },mime||"image/png");
+      },mime||"image/png",(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100);
     }
     function baseCanvas(w,h){var cv=document.createElement("canvas");cv.width=w||img.width;cv.height=h||img.height;return cv;}
     function hexRgb(hex){var n=parseInt((hex||"#000000").slice(1),16);return [n>>16&255,n>>8&255,n&255];}
     if(mode==="crop42"){
-      var ratio=parseFloat(($("icRatio")&&$("icRatio").value)||"")||0;
       var sx,sy,sw,sh;
-      if(ratio){
-        var wpct=Math.max(5,Math.min(100,parseFloat(($("icW")&&$("icW").value)||"90")||90));
-        sw=img.width*wpct/100;sh=sw/ratio;
-        if(sh>img.height){sh=img.height;sw=sh*ratio;}
-        sx=(img.width-sw)/2;sy=(img.height-sh)/2;
+      var pxX=parseFloat(($("icPxX")&&$("icPxX").value)||""),pxY=parseFloat(($("icPxY")&&$("icPxY").value)||"");
+      var pxW=parseFloat(($("icPxW")&&$("icPxW").value)||""),pxH=parseFloat(($("icPxH")&&$("icPxH").value)||"");
+      if(isFinite(pxW)&&pxW>0&&isFinite(pxH)&&pxH>0){
+        sw=Math.min(img.width,pxW);sh=Math.min(img.height,pxH);
+        sx=Math.max(0,Math.min(img.width-sw,isFinite(pxX)?pxX:0));
+        sy=Math.max(0,Math.min(img.height-sh,isFinite(pxY)?pxY:0));
       }else{
-        var px=parseFloat(($("icX")&&$("icX").value)||"0")||0,py=parseFloat(($("icY")&&$("icY").value)||"0")||0;
-        var pw=parseFloat(($("icRW")&&$("icRW").value)||"100")||100,ph=parseFloat(($("icRH")&&$("icRH").value)||"100")||100;
-        sx=img.width*px/100;sy=img.height*py/100;sw=img.width*Math.min(pw,100-px)/100;sh=img.height*Math.min(ph,100-py)/100;
+        var ratio=parseFloat(($("icRatio")&&$("icRatio").value)||"")||0;
+        if(ratio){
+          var wpct=Math.max(5,Math.min(100,parseFloat(($("icW")&&$("icW").value)||"90")||90));
+          sw=img.width*wpct/100;sh=sw/ratio;
+          if(sh>img.height){sh=img.height;sw=sh*ratio;}
+          sx=(img.width-sw)/2;sy=(img.height-sh)/2;
+        }else{
+          var px=parseFloat(($("icX")&&$("icX").value)||"0")||0,py=parseFloat(($("icY")&&$("icY").value)||"0")||0;
+          var pw=parseFloat(($("icRW")&&$("icRW").value)||"100")||100,ph=parseFloat(($("icRH")&&$("icRH").value)||"100")||100;
+          sx=img.width*px/100;sy=img.height*py/100;sw=img.width*Math.min(pw,100-px)/100;sh=img.height*Math.min(ph,100-py)/100;
+        }
       }
       var cvC=baseCanvas(Math.max(1,Math.round(sw)),Math.max(1,Math.round(sh)));
-      cvC.getContext("2d").drawImage(img,sx,sy,sw,sh,0,0,cvC.width,cvC.height);
-      finish(cvC,"cropped.png","Cropped");return;
+      var ctxC=cvC.getContext("2d");
+      var alphaC=(typeof spAlphaOf==="function")?spAlphaOf(f,img):false;
+      var choiceC=($("icFmt")&&$("icFmt").value)||"auto";
+      var mimeC=(typeof spB3bFmt==="function")?spB3bFmt(f,img,alphaC,choiceC):"image/png";
+      if(mimeC==="image/jpeg"){ctxC.fillStyle="#ffffff";ctxC.fillRect(0,0,cvC.width,cvC.height);}
+      ctxC.drawImage(img,sx,sy,sw,sh,0,0,cvC.width,cvC.height);
+      var extC=mimeC==="image/jpeg"?"jpg":mimeC==="image/webp"?"webp":"png";
+      var linesC=[];
+      if(typeof spB3bFmtNote==="function")linesC.push(spB3bFmtNote(f,img,alphaC,choiceC));
+      if(alphaC&&mimeC==="image/jpeg")linesC.push("Transparency was flattened onto white (JPG cannot keep it).");
+      finish(cvC,"cropped."+extC,"Cropped",mimeC,linesC);return;
     }
     if(mode==="stripmeta"){
       var fmt=($("smFmt")&&$("smFmt").value)||"image/jpeg";
       var cvS=baseCanvas();var ctxS=cvS.getContext("2d");
       if(fmt==="image/jpeg"){ctxS.fillStyle="#ffffff";ctxS.fillRect(0,0,cvS.width,cvS.height);}
       ctxS.drawImage(img,0,0);
-      cvS.toBlob(function(blob){
-        if(!blob){msg.textContent="This browser could not re-encode that image.";msg.className="msg err";done();return;}
-        var out=URL.createObjectURL(blob),ext=fmt==="image/png"?"png":"jpg";
-        var outNameS=spConvName(f,ext,"clean");
-        spImgResult({file:f,blob:blob,name:outNameS,previewUrl:out,previewAlt:"Your image re-encoded without metadata",
-          title:"Metadata removed — "+outNameS+" is ready",
-          lines:[spImgSummary(f,img.width,img.height,blob,cvS.width,cvS.height),
-                 "The new file was drawn pixel-by-pixel onto a fresh canvas, so EXIF, GPS, XMP and thumbnail blocks are simply absent. Verify it in the EXIF Viewer to confirm."]});
-        msg.textContent="Done — metadata stripped.";msg.className="msg ok";done();
-      },fmt,(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100);
+      /* Inventory the source bytes first, so the result can state
+         exactly what was removed instead of asking for trust. */
+      var scanPromise=(typeof spB4MetaScan==="function")
+        ? f.arrayBuffer().then(function(buf){return spB4MetaScan(new Uint8Array(buf));}).catch(function(){return null;})
+        : Promise.resolve(null);
+      scanPromise.then(function(scan){
+        cvS.toBlob(function(blob){
+          if(!blob){msg.textContent="This browser could not re-encode that image.";msg.className="msg err";done();return;}
+          blob.arrayBuffer().then(function(outBuf){
+            var outBytes=new Uint8Array(outBuf);
+            var clean=(typeof spB4MetaClean==="function")?spB4MetaClean(outBytes):null;
+            var out=URL.createObjectURL(blob),ext=fmt==="image/png"?"png":"jpg";
+            var outNameS=spConvName(f,ext,"clean");
+            var linesSm=[spImgSummary(f,img.width,img.height,blob,cvS.width,cvS.height)];
+            if(scan&&scan.items.length){
+              linesSm.push("Removed from "+esc(f.name)+": "+esc(scan.items.join("; "))+".");
+            }else if(scan){
+              linesSm.push("No EXIF, GPS, XMP or text metadata was found in "+esc(f.name)+" to begin with — the copy is still re-encoded clean.");
+            }
+            linesSm.push(clean===true
+              ? "Verified: the new file's bytes contain no EXIF/GPS/XMP/text metadata blocks (the browser may embed a standard sRGB colour profile — it carries no personal data). Double-check any time in the EXIF Viewer (next step below)."
+              : "The new file was drawn pixel-by-pixel onto a fresh canvas, so metadata blocks are not carried over. Verify it in the EXIF Viewer (next step below).");
+            if(fmt==="image/jpeg")linesSm.push("Saved as JPG at quality "+(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)+"% — transparency, if any, was flattened onto white.");
+            spImgResult({file:f,blob:blob,name:outNameS,previewUrl:out,previewAlt:"Your image re-encoded without metadata",
+              title:"Metadata removed — "+outNameS+" is ready",
+              lines:linesSm});
+            msg.textContent="Done — metadata stripped.";msg.className="msg ok";done();
+          }).catch(function(){msg.textContent="This browser could not verify the cleaned file.";msg.className="msg err";done();});
+        },fmt,(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100);
+      });
       return;
     }
     if(mode==="circlecrop"){
       var side=Math.min(img.width,img.height);
       var cvCi=baseCanvas(side,side),ctxCi=cvCi.getContext("2d");
       ctxCi.beginPath();ctxCi.arc(side/2,side/2,side/2,0,7);ctxCi.clip();
-      ctxCi.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,side,side);
+      var circOff=window.__spCircOff||{fx:0.5,fy:0.5};ctxCi.drawImage(img,(img.width-side)*circOff.fx,(img.height-side)*circOff.fy,side,side,0,0,side,side);
       finish(cvCi,"circle.png","Circle-cropped");return;
     }
     if(mode==="cbsim"){
@@ -1392,30 +1431,24 @@ function runImageMode4(f,mode,msg){
       finish(cvCp,"captioned.png","Caption bar added");return;
     }
     if(mode==="bgremove"){
-      var keySel=($("bgKey")&&$("bgKey").value)||"auto";
-      var tol=parseFloat(($("bgTol")&&$("bgTol").value)||"48")||48;
-      var cvK=baseCanvas(),ctxK=cvK.getContext("2d");ctxK.drawImage(img,0,0);
-      var idK;try{idK=ctxK.getImageData(0,0,cvK.width,cvK.height);}catch(e){msg.textContent="Could not read pixels from that image.";msg.className="msg err";done();return;}
-      var dK=idK.data,key;
-      if(keySel==="white")key=[255,255,255];
-      else if(keySel==="green")key=[0,255,0];
-      else if(keySel==="blue")key=[0,0,255];
-      else if(keySel==="custom")key=hexRgb(($("bgColor")&&$("bgColor").value)||"#ffffff");
-      else{
-        var corners=[[0,0],[cvK.width-1,0],[0,cvK.height-1],[cvK.width-1,cvK.height-1]],ar=0,ag=0,ab=0;
-        corners.forEach(function(cn){var ci=(cn[1]*cvK.width+cn[0])*4;ar+=dK[ci];ag+=dK[ci+1];ab+=dK[ci+2];});
-        key=[ar/4,ag/4,ab/4];
-      }
-      var isGreenBlue=(keySel==="green"||keySel==="blue");
-      for(var iK=0;iK<dK.length;iK+=4){
-        var dr=dK[iK]-key[0],dg=dK[iK+1]-key[1],db=dK[iK+2]-key[2];
-        var dist=Math.sqrt(dr*dr+dg*dg+db*db);
-        if(dist<tol)dK[iK+3]=0;
-        else if(dist<tol*1.9)dK[iK+3]=Math.round(dK[iK+3]*(dist-tol)/(tol*0.9));
-        if(isGreenBlue&&dK[iK+3]>0){var dom=keySel==="green"?dK[iK+1]:dK[iK+2];var other=Math.max(dK[iK],keySel==="green"?dK[iK+2]:dK[iK+1]);if(dom>other){if(keySel==="green")dK[iK+1]=other;else dK[iK+2]=other;}}
-      }
-      ctxK.putImageData(idK,0,0);
-      finish(cvK,"background-removed.png","Background keyed out (PNG with transparency)");return;
+      var oK=(typeof spBgOpts==="function")?spBgOpts():
+        {keySel:($("bgKey")&&$("bgKey").value)||"auto",color:($("bgColor")&&$("bgColor").value)||"#ffffff",
+         tol:parseFloat(($("bgTol")&&$("bgTol").value)||"48")||48,feather:43,out:"transparent",outColor:"#ffffff",fmt:"auto"};
+      var resK;
+      try{resK=spBgKeyCanvas(img,img.width,img.height,oK);}
+      catch(e){msg.textContent="Could not read pixels from that image.";msg.className="msg err";done();return;}
+      var pctK=Math.round(resK.pct);
+      var linesK=["Key colour "+spBgRgbHex(resK.key)+" · "+pctK+"% of the image became "+
+        (oK.out==="transparent"?"transparent.":"the new background.")];
+      if(pctK<2)linesK.push("⚠ Almost nothing matched that colour — this may not be a plain background. Try Auto, raise the tolerance, or use the AI Background Removal tool for messy photos.");
+      else if(pctK>95)linesK.push("⚠ Almost everything matched — the subject is probably the same colour as the background. Lower the tolerance and run again.");
+      var mimeK=oK.out==="transparent"?"image/png":(oK.fmt==="image/png"?"image/png":"image/jpeg");
+      var extK=mimeK==="image/jpeg"?"jpg":"png";
+      var labelK=oK.out==="transparent"?"Background keyed out (PNG with transparency)":
+        "Background replaced with "+(oK.out==="white"?"white":oK.outColor);
+      linesK.push(oK.out==="transparent"?"Downloads as a transparent PNG cut-out — chain it into Add a watermark or the compressor below.":
+        "Downloads as "+(mimeK==="image/jpeg"?"JPG":"PNG")+" on the new background colour.");
+      finish(resK.canvas,"background-removed."+extK,labelK,mimeK,linesK);return;
     }
     if(mode==="sigextract"){
       var thS=parseFloat(($("sigThresh")&&$("sigThresh").value)||"200")||200;
@@ -1572,23 +1605,53 @@ function runImgCombine(files){
   if(files.length<2){fileMsg("Choose at least two images to combine.",false);return;}
   fileBusy(true);fileMsg("Combining…",true);
   var layout=($("cbLayout")&&$("cbLayout").value)||"side";
-  var gap=parseInt(($("cbGap")&&$("cbGap").value)||"12",10)||0;
+  var gap=Math.max(0,parseInt(($("cbGap")&&$("cbGap").value)||"12",10)||0);
   var bg=($("cbBg")&&$("cbBg").value)||"#ffffff";
-  Promise.all(Array.prototype.map.call(files,function(f){return b42LoadImage(f);})).then(function(rs){
-    var imgs=rs.map(function(r){return r.img;});
-    var cv=document.createElement("canvas"),ctx;
+  var sizeMode=($("cbSize")&&$("cbSize").value)||"match";
+  var align=($("cbAlign")&&$("cbAlign").value)||"centre";
+  var outFmt=($("cbFormat")&&$("cbFormat").value)||"image/png";
+  Promise.allSettled(Array.prototype.map.call(files,function(f){return b42LoadImage(f).then(function(r){return {f:f,img:r.img,url:r.url};});})).then(function(rs){
+    var ok=rs.filter(function(r){return r.status==="fulfilled";}).map(function(r){return r.value;});
+    var failedNames=[];
+    rs.forEach(function(r,i){if(r.status!=="fulfilled")failedNames.push(files[i].name);});
+    if(ok.length<2){
+      fileBusy(false);
+      fileMsg("Only "+ok.length+" of "+files.length+" images could be read"+(failedNames.length?" (couldn't read: "+failedNames.join(", ")+")":"")+" — combining needs at least two readable images. Try JPG or PNG copies.",false);
+      return;
+    }
+    var imgs=ok.map(function(r){return r.img;});
+    var cv=document.createElement("canvas"),ctx,semantics="";
+    function alignOff(container,item){return align==="start"?0:align==="end"?container-item:Math.round((container-item)/2);}
     if(layout==="side"){
-      var Hc=Math.min.apply(null,imgs.map(function(im){return im.height;}));
-      var widths=imgs.map(function(im){return Math.round(im.width*Hc/im.height);});
-      cv.width=widths.reduce(function(a,b){return a+b;},0)+gap*(imgs.length-1);cv.height=Hc;
-      ctx=cv.getContext("2d");ctx.fillStyle=bg;ctx.fillRect(0,0,cv.width,cv.height);
-      var x=0;imgs.forEach(function(im,i){ctx.drawImage(im,x,0,widths[i],Hc);x+=widths[i]+gap;});
+      if(sizeMode==="keep"){
+        var Hk=Math.max.apply(null,imgs.map(function(im){return im.height;}));
+        cv.width=imgs.reduce(function(a,im){return a+im.width;},0)+gap*(imgs.length-1);cv.height=Hk;
+        ctx=cv.getContext("2d");ctx.fillStyle=bg;ctx.fillRect(0,0,cv.width,cv.height);
+        var xk=0;imgs.forEach(function(im){ctx.drawImage(im,xk,alignOff(Hk,im.height));xk+=im.width+gap;});
+        semantics="Original sizes kept; row height = tallest image ("+Hk+" px), alignment "+align+".";
+      }else{
+        var Hc=Math.min.apply(null,imgs.map(function(im){return im.height;}));
+        var widths=imgs.map(function(im){return Math.max(1,Math.round(im.width*Hc/im.height));});
+        cv.width=widths.reduce(function(a,b){return a+b;},0)+gap*(imgs.length-1);cv.height=Hc;
+        ctx=cv.getContext("2d");ctx.fillStyle=bg;ctx.fillRect(0,0,cv.width,cv.height);
+        var x=0;imgs.forEach(function(im,i){ctx.drawImage(im,x,0,widths[i],Hc);x+=widths[i]+gap;});
+        semantics="Every image scaled to the shortest height ("+Hc+" px) so the row lines up — nothing cropped.";
+      }
     }else if(layout==="stack"){
-      var Wc=Math.min.apply(null,imgs.map(function(im){return im.width;}));
-      var heights=imgs.map(function(im){return Math.round(im.height*Wc/im.width);});
-      cv.width=Wc;cv.height=heights.reduce(function(a,b){return a+b;},0)+gap*(imgs.length-1);
-      ctx=cv.getContext("2d");ctx.fillStyle=bg;ctx.fillRect(0,0,cv.width,cv.height);
-      var y=0;imgs.forEach(function(im,i){ctx.drawImage(im,0,y,Wc,heights[i]);y+=heights[i]+gap;});
+      if(sizeMode==="keep"){
+        var Wk=Math.max.apply(null,imgs.map(function(im){return im.width;}));
+        cv.width=Wk;cv.height=imgs.reduce(function(a,im){return a+im.height;},0)+gap*(imgs.length-1);
+        ctx=cv.getContext("2d");ctx.fillStyle=bg;ctx.fillRect(0,0,cv.width,cv.height);
+        var yk=0;imgs.forEach(function(im){ctx.drawImage(im,alignOff(Wk,im.width),yk);yk+=im.height+gap;});
+        semantics="Original sizes kept; column width = widest image ("+Wk+" px), alignment "+align+".";
+      }else{
+        var Wc=Math.min.apply(null,imgs.map(function(im){return im.width;}));
+        var heights=imgs.map(function(im){return Math.max(1,Math.round(im.height*Wc/im.width));});
+        cv.width=Wc;cv.height=heights.reduce(function(a,b){return a+b;},0)+gap*(imgs.length-1);
+        ctx=cv.getContext("2d");ctx.fillStyle=bg;ctx.fillRect(0,0,cv.width,cv.height);
+        var y=0;imgs.forEach(function(im,i){ctx.drawImage(im,0,y,Wc,heights[i]);y+=heights[i]+gap;});
+        semantics="Every image scaled to the narrowest width ("+Wc+" px) so the column lines up — nothing cropped.";
+      }
     }else{
       var cols=Math.ceil(Math.sqrt(imgs.length)),rows=Math.ceil(imgs.length/cols);
       var cellW=Math.min.apply(null,imgs.map(function(im){return im.width;})),cellH=Math.round(cellW*0.75);
@@ -1600,52 +1663,73 @@ function runImgCombine(files){
         ctx.save();ctx.beginPath();ctx.rect(cx,cy,cellW,cellH);ctx.clip();
         ctx.drawImage(im,cx+(cellW-dw)/2,cy+(cellH-dh)/2,dw,dh);ctx.restore();
       });
+      semantics="Grid cells "+cellW+"×"+cellH+" px (from the smallest image); each image centre-cropped to fill its cell.";
     }
-    rs.forEach(function(r){URL.revokeObjectURL(r.url);});
+    ok.forEach(function(r){URL.revokeObjectURL(r.url);});
     cv.toBlob(function(blob){
       fileBusy(false);
       if(!blob){fileMsg("This browser could not produce the combined image.",false);return;}
       var u=URL.createObjectURL(blob);
-      var outNameCb=spConvName(files[0],"png","combined");
-      var inBytesCb=Array.prototype.reduce.call(files,function(s,x){return s+x.size;},0);
-      spImgResult({slot:"file",file:files[0],blob:blob,name:outNameCb,previewUrl:u,previewAlt:"Combined image",
+      var extCb=outFmt==="image/jpeg"?"jpg":"png";
+      var outNameCb=spConvName(ok[0].f,extCb,"combined");
+      var inBytesCb=ok.reduce(function(s,r){return s+r.f.size;},0);
+      var linesCb=[ok.length+" of "+files.length+" images · "+fmtBytes(inBytesCb)+" in → "+cv.width+"×"+cv.height+" · "+fmtBytes(blob.size)+spImgPct(inBytesCb,blob.size)+". "+semantics+" Gap "+gap+" px, background "+bg+(outFmt==="image/jpeg"?"; JPG flattens transparency onto that background":"")+"."];
+      if(failedNames.length)linesCb.push("✗ Couldn't be read and left out: "+esc(failedNames.join(", "))+". The rest combined fine.");
+      spImgResult({slot:"file",file:ok[0].f,blob:blob,name:outNameCb,previewUrl:u,previewAlt:"Combined image",
         againLabel:"Combine more images",
-        title:"Combined "+imgs.length+" images — "+outNameCb+" is ready",
-        lines:[imgs.length+" images · "+fmtBytes(inBytesCb)+" in → "+cv.width+"×"+cv.height+" · "+fmtBytes(blob.size)+spImgPct(inBytesCb,blob.size)+"."]});;
+        title:"Combined "+ok.length+" of "+files.length+" images — "+outNameCb+" is ready",
+        lines:linesCb});
       fileMsg("Done — combined image is ready: tap the Download button below to save it.",true);
-    },"image/png");
+    },outFmt,outFmt==="image/jpeg"?0.92:undefined);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
 function runContactSheet(files){
   if(!files.length){fileMsg("Choose the images for the sheet first.",false);return;}
   fileBusy(true);fileMsg("Building the sheet…",true);
-  var cols=parseInt(($("csCols")&&$("csCols").value)||"4",10)||4;
-  Promise.all(Array.prototype.map.call(files,function(f){return b42LoadImage(f).then(function(r){return {img:r.img,url:r.url,name:f.name};});})).then(function(items){
-    var cellW=360,cellH=270,capH=30;
+  var colsReq=parseInt(($("csCols")&&$("csCols").value)||"4",10)||4;
+  var cellBg=($("csBg")&&$("csBg").value)||"#ffffff";
+  var captions=!(($("csCap")&&$("csCap").value)==="");
+  Promise.allSettled(Array.prototype.map.call(files,function(f){return b42LoadImage(f).then(function(r){return {img:r.img,url:r.url,name:f.name,f:f};});})).then(function(rs){
+    var items=rs.filter(function(r){return r.status==="fulfilled";}).map(function(r){return r.value;});
+    var failedNames=[];
+    rs.forEach(function(r,i){if(r.status!=="fulfilled")failedNames.push(files[i].name);});
+    if(!items.length){
+      fileBusy(false);
+      fileMsg("None of those "+files.length+" file(s) could be read as images ("+failedNames.join(", ")+") — no sheet was made. Try JPG or PNG copies.",false);
+      return;
+    }
+    var cols=Math.max(1,Math.min(colsReq,items.length));
+    var cellW=360,cellH=270,capH=captions?30:0;
     var rows=Math.ceil(items.length/cols);
     var cv=document.createElement("canvas");cv.width=cols*cellW+(cols+1)*10;cv.height=rows*(cellH+capH)+(rows+1)*10;
     var ctx=cv.getContext("2d");ctx.fillStyle="#fffdf7";ctx.fillRect(0,0,cv.width,cv.height);
+    var darkCell=cellBg==="#171310";
     items.forEach(function(it,i){
       var cx=10+(i%cols)*(cellW+10),cy=10+Math.floor(i/cols)*(cellH+capH+10);
       var sc=Math.min(cellW/it.img.width,cellH/it.img.height),dw=it.img.width*sc,dh=it.img.height*sc;
-      ctx.fillStyle="#171310";ctx.fillRect(cx,cy,cellW,cellH);
+      ctx.fillStyle=cellBg;ctx.fillRect(cx,cy,cellW,cellH);
       ctx.drawImage(it.img,cx+(cellW-dw)/2,cy+(cellH-dh)/2,dw,dh);
-      ctx.fillStyle="#26190e";ctx.font="600 15px Arial, sans-serif";ctx.textAlign="center";
-      var nm=it.name;while(ctx.measureText(nm).width>cellW-12&&nm.length>4)nm=nm.slice(0,-2);
-      if(nm!==it.name)nm=nm.trim()+"…";
-      ctx.fillText(nm,cx+cellW/2,cy+cellH+21);
+      if(captions){
+        ctx.fillStyle="#26190e";ctx.font="600 15px Arial, sans-serif";ctx.textAlign="center";
+        var nm=it.name;while(ctx.measureText(nm).width>cellW-12&&nm.length>4)nm=nm.slice(0,-2);
+        if(nm!==it.name)nm=nm.trim()+"…";
+        ctx.fillText(nm,cx+cellW/2,cy+cellH+21);
+      }
       URL.revokeObjectURL(it.url);
     });
     cv.toBlob(function(blob){
       fileBusy(false);
       if(!blob){fileMsg("This browser could not produce the contact sheet.",false);return;}
       var u=URL.createObjectURL(blob);
-      var outNameCs=spConvName(files[0],"png","contact-sheet");
-      var inBytesCs=Array.prototype.reduce.call(files,function(s,x){return s+x.size;},0);
-      spImgResult({slot:"file",file:files[0],blob:blob,name:outNameCs,previewUrl:u,previewAlt:"Contact sheet of your images",
+      var outNameCs=spConvName(items[0].f,"png","contact-sheet");
+      var inBytesCs=items.reduce(function(s,it){return s+it.f.size;},0);
+      var linesCs=[items.length+" of "+files.length+(items.length===1?" image":" images")+" · "+fmtBytes(inBytesCs)+" in → "+cols+" across × "+rows+" down · "+cv.width+"×"+cv.height+" · "+fmtBytes(blob.size)+spImgPct(inBytesCs,blob.size)+". Cell background "+(darkCell?"dark":cellBg)+"; transparency sits on that colour, frames fitted whole (never cropped)"+(captions?", file-name captions on":"; captions off")+"."];
+      if(cols!==colsReq)linesCs.push("Columns reduced to "+cols+" because there are only "+items.length+" readable image(s).");
+      if(failedNames.length)linesCs.push("✗ Couldn't be read and left out: "+esc(failedNames.join(", "))+". The rest are on the sheet.");
+      spImgResult({slot:"file",file:items[0].f,blob:blob,name:outNameCs,previewUrl:u,previewAlt:"Contact sheet of your images",
         againLabel:"Make another sheet",
         title:"Contact sheet ready — "+outNameCs,
-        lines:[items.length+(items.length===1?" image":" images")+" · "+fmtBytes(inBytesCs)+" in → "+cols+" across · "+cv.width+"×"+cv.height+" · "+fmtBytes(blob.size)+spImgPct(inBytesCs,blob.size)+"."]});
+        lines:linesCs});
       fileMsg("Done — contact sheet is ready: tap the Download button below to save it.",true);
     },"image/png");
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
@@ -1656,65 +1740,115 @@ function runBatchTransform(files){
   var rot=parseInt(($("btRotate")&&$("btRotate").value)||"0",10)||0;
   var flip=($("btFlip")&&$("btFlip").value)||"";
   var ratio=parseFloat(($("btRatio")&&$("btRatio").value)||"")||0;
-  var zip=new JSZip(),chain=Promise.resolve(),doneCount=0,failedNames=[];
+  var fmtChoice=($("btFormat")&&$("btFormat").value)||"";
+  var noOp=!rot&&!flip&&!ratio;
+  var zip=new JSZip(),chain=Promise.resolve(),doneCount=0,failedNames=[],usedNames={},renamed=0,report=[],copiedCount=0,formatChanged=[];
+  function dedupe(outName){
+    if(typeof spDedupeName==="function"){var d=spDedupeName(outName,usedNames);if(d!==outName)renamed++;return d;}
+    if(usedNames[outName]){renamed++;outName=outName.replace(/(\.[^.]+)$/,"-2$1");}
+    usedNames[outName]=1;return outName;
+  }
   Array.prototype.forEach.call(files,function(f){
     chain=chain.then(function(){
+      if(noOp&&!fmtChoice){
+        /* Nothing to do: copy the original bytes — re-encoding a JPG
+           photo as PNG here used to inflate the ZIP several times over. */
+        return f.arrayBuffer().then(function(buf){
+          var outName=dedupe(f.name);
+          zip.file(outName,buf);doneCount++;copiedCount++;
+          report.push("✓ "+f.name+" → "+outName+": copied unchanged ("+fmtBytes(f.size)+")");
+        }).catch(function(){failedNames.push(f.name);report.push("✗ "+f.name+": could not be read — skipped.");});
+      }
       return b42LoadImage(f).then(function(r){
         var img=r.img;
         var sw=img.width,sh=img.height;
-        if(ratio){var tw=sw,th=sw/ratio;if(th>sh){th=sh;tw=sh*ratio;}var sx0=(sw-tw)/2,sy0=(sh-th)/2;}
-        else{var tw=sw,th=sh,sx0=0,sy0=0;}
+        var tw,th,sx0,sy0;
+        if(ratio){tw=sw;th=sw/ratio;if(th>sh){th=sh;tw=sh*ratio;}sx0=(sw-tw)/2;sy0=(sh-th)/2;}
+        else{tw=sw;th=sh;sx0=0;sy0=0;}
         var swap=rot===90||rot===270;
-        var cv=document.createElement("canvas");cv.width=Math.round(swap?th:tw);cv.height=Math.round(swap?tw:th);
+        var cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(swap?th:tw));cv.height=Math.max(1,Math.round(swap?tw:th));
         var ctx=cv.getContext("2d");
+        var keepMap={"image/png":"image/png","image/webp":"image/webp","image/jpeg":"image/jpeg"};
+        var useFmt=fmtChoice||keepMap[f.type]||"image/png";
+        var ext=useFmt==="image/png"?"png":useFmt==="image/webp"?"webp":"jpg";
+        if(useFmt==="image/jpeg"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);}
         ctx.translate(cv.width/2,cv.height/2);
         ctx.rotate(rot*Math.PI/180);
         if(flip==="h")ctx.scale(-1,1);if(flip==="v")ctx.scale(1,-1);
         ctx.drawImage(img,sx0,sy0,tw,th,-tw/2,-th/2,tw,th);
         URL.revokeObjectURL(r.url);
-        return new Promise(function(res){cv.toBlob(function(b){if(b){var nm=f.name.replace(/\.[^.]+$/,"")+".png";zip.file(nm,b);doneCount++;}res();},"image/png");});
-      }).catch(function(){failedNames.push(f.name);});
+        return new Promise(function(res){cv.toBlob(function(b){
+          if(b){
+            var outName=dedupe(f.name.replace(/\.[^.]+$/,"")+"."+ext);
+            zip.file(outName,b);doneCount++;
+            var note="";
+            if(!fmtChoice&&!keepMap[f.type]){note=" — became a PNG still (animation/vector not kept)";formatChanged.push(f.name);}
+            report.push("✓ "+f.name+" → "+outName+": "+fmtBytes(f.size)+" → "+fmtBytes(b.size)+" · "+cv.width+"×"+cv.height+" "+ext.toUpperCase()+note);
+          }else{failedNames.push(f.name);report.push("✗ "+f.name+": could not be encoded — skipped.");}
+          res();
+        },useFmt,useFmt==="image/png"?undefined:0.92);});
+      }).catch(function(){failedNames.push(f.name);report.push("✗ "+f.name+": could not be read as an image — skipped. Try a JPG or PNG copy.");});
     });
   });
   chain.then(function(){
-    if(!doneCount)throw new Error("None of those files could be read as images.");
+    if(!doneCount)throw new Error("None of those "+files.length+" file(s) could be processed ("+failedNames.join(", ")+") — no ZIP was made. Check the files open as images, or convert them to JPG/PNG first.");
     return zip.generateAsync({type:"blob"});
   }).then(function(zb){
     fileBusy(false);
     var inBytesBt=Array.prototype.reduce.call(files,function(s,x){return s+x.size;},0);
+    var what=noOp?(copiedCount===doneCount?"copied unchanged (no rotation, flip or crop chosen — no re-encode, no inflation)":"re-encoded in the format you chose, dimensions unchanged")
+      :"transformed (rotate "+rot+"°"+(flip?", flip "+flip:"")+(ratio?", cropped to ratio "+ratio:"")+")";
+    var linesBt=[doneCount+" of "+files.length+(doneCount===1?" image":" images")+" "+what+" · "+fmtBytes(inBytesBt)+" in → "+fmtBytes(zb.size)+" ZIP"+spImgPct(inBytesBt,zb.size)+". Per-file details below."];
+    if(failedNames.length)linesBt.push("✗ "+failedNames.length+" couldn't be processed and "+(failedNames.length===1?"is":"are")+" not in the ZIP: "+esc(failedNames.join(", "))+". The rest succeeded.");
+    if(renamed)linesBt.push(renamed+" duplicate name(s) kept apart with -2/-3 suffixes — no file overwrote another.");
     spImgResult({slot:"file",file:files[0],blob:zb,name:"batch-transformed.zip",carryBlob:null,
       againLabel:"Transform more images",
       title:"Batch transformed — "+doneCount+" of "+files.length+" images in the ZIP",
-      lines:[doneCount+(doneCount===1?" image":" images")+" transformed (rotate "+rot+"°"+(flip?", flip "+flip:"")+(ratio?", cropped to ratio "+ratio:"")+") and zipped as PNGs · "+fmtBytes(inBytesBt)+" in → "+fmtBytes(zb.size)+spImgPct(inBytesBt,zb.size)+"."+(failedNames.length?" Couldn’t be read and skipped: "+esc(failedNames.join(", "))+".":"")],
-      previewHtml:""});
+      lines:linesBt,
+      previewHtml:'<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(report.join("\n"))+"</pre>"});
     fileMsg("Done — the ZIP is ready: tap the Download button below to save it.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
 function runGifMaker(files){
   if(files.length<2){fileMsg("Choose at least two images — they become the frames, in the order picked.",false);return;}
   fileBusy(true);fileMsg("Encoding GIF…",true);
-  var targetW=parseInt(($("gmWidth")&&$("gmWidth").value)||"480",10)||480;
+  var targetW=Math.max(40,Math.min(1600,parseInt(($("gmWidth")&&$("gmWidth").value)||"480",10)||480));
   var delay=parseInt(($("gmDelay")&&$("gmDelay").value)||"20",10)||20;
-  Promise.all(Array.prototype.map.call(files,function(f){return b42LoadImage(f);})).then(function(rs){
-    var first=rs[0].img;
+  var loopVal=($("gmLoop")&&$("gmLoop").value)||"0";
+  var loop=loopVal==="once"?-1:(parseInt(loopVal,10)||0);
+  Promise.allSettled(Array.prototype.map.call(files,function(f){return b42LoadImage(f).then(function(r){return {f:f,img:r.img,url:r.url};});})).then(function(rs){
+    var ok=rs.filter(function(r){return r.status==="fulfilled";}).map(function(r){return r.value;});
+    var failedNames=[];
+    rs.forEach(function(r,i){if(r.status!=="fulfilled")failedNames.push(files[i].name);});
+    if(ok.length<2){
+      fileBusy(false);
+      fileMsg("Only "+ok.length+" of "+files.length+" images could be read"+(failedNames.length?" (couldn't read: "+failedNames.join(", ")+")":"")+" — a GIF needs at least two readable frames. Try JPG or PNG copies.",false);
+      return;
+    }
+    var first=ok[0].img;
     var W=targetW,H=Math.max(2,Math.round(first.height*(targetW/first.width)));
     var cv=document.createElement("canvas");cv.width=W;cv.height=H;var ctx=cv.getContext("2d");
-    var frames=rs.map(function(r){
+    var conformed=ok.some(function(r){return Math.abs(r.img.width/r.img.height-first.width/first.height)>0.01;});
+    var frames=ok.map(function(r){
       ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
       var sc=Math.max(W/r.img.width,H/r.img.height),dw=r.img.width*sc,dh=r.img.height*sc;
       ctx.drawImage(r.img,(W-dw)/2,(H-dh)/2,dw,dh);
       URL.revokeObjectURL(r.url);
       return gifQuantize(ctx.getImageData(0,0,W,H).data);
     });
-    var bytes=gifEncode(frames,W,H,delay);
+    var bytes=gifEncode(frames,W,H,delay,loop);
     var blob=new Blob([bytes],{type:"image/gif"}),u=URL.createObjectURL(blob);
     fileBusy(false);
-    var outNameG=spConvName(files[0],"gif","animation");
-    var inBytesG=Array.prototype.reduce.call(files,function(s,x){return s+x.size;},0);
-    spImgResult({slot:"file",file:files[0],blob:blob,name:outNameG,previewUrl:u,previewAlt:"Animated GIF made from your images",
+    var outNameG=spConvName(ok[0].f,"gif","animation");
+    var inBytesG=ok.reduce(function(s,r){return s+r.f.size;},0);
+    var loopText=loop<0?"plays once":loop===0?"loops forever":"plays "+(loop+1)+" times";
+    var linesG=[frames.length+" frames from "+ok.length+" of "+files.length+" images · "+fmtBytes(inBytesG)+" in → "+W+"×"+H+" GIF · "+fmtBytes(blob.size)+spImgPct(inBytesG,blob.size)+". Frame delay "+(delay*10)+" ms, "+loopText+". Frame order: "+esc(ok.map(function(r){return r.f.name;}).join(" → "))+"."];
+    if(conformed)linesG.push("Frames with a different shape were centre-cropped to the first frame's shape ("+first.width+"×"+first.height+") on white — reorder the queue if another frame should set the shape.");
+    if(failedNames.length)linesG.push("✗ Couldn't be read and left out: "+esc(failedNames.join(", "))+". The rest became frames.");
+    spImgResult({slot:"file",file:ok[0].f,blob:blob,name:outNameG,previewUrl:u,previewAlt:"Animated GIF made from your images",
       againLabel:"Make another GIF",
       title:"GIF ready — "+outNameG,
-      lines:[frames.length+" frames from "+files.length+" images · "+fmtBytes(inBytesG)+" in → "+W+"×"+H+" GIF · "+fmtBytes(blob.size)+spImgPct(inBytesG,blob.size)+"."]});
+      lines:linesG});
     fileMsg("Done — GIF encoded locally. Use the Download bar below.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
