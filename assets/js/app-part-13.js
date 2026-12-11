@@ -2639,7 +2639,7 @@ function runAudioTool(mode,files){
     }else if(mode==="tempo"){
       var tRate=parseFloat(($("atRate")&&$("atRate").value)||"1.25")||1.25;
       var nChT=buf.numberOfChannels,outT=ctx.createBuffer(nChT,Math.max(1,Math.round(buf.length/tRate)),sr);
-      for(var cT=0;cT<nChT;cT++){var stT=olaStretch(buf.getChannelData(cT),tRate);outT.getChannelData(cT).set(stT.subarray(0,outT.length));}
+      for(var cT=0;cT<nChT;cT++){var stT=olaStretch(buf.getChannelData(cT),1/tRate);outT.getChannelData(cT).set(stT.subarray(0,outT.length));}
       done(wavBlobFromBuffer(outT),"tempo-"+tRate+"x.wav","Tempo changed to "+tRate+"× with pitch preserved (overlap-add time-stretch, the same engine the Pitch Shifter uses in reverse). New duration "+outT.duration.toFixed(1)+" s (was "+buf.duration.toFixed(1)+" s) · exported as WAV. Extreme rates smear transients — that is the algorithm, not a bug.");
     }else if(mode==="silence"){
       var thDb=parseFloat(($("asThresh")&&$("asThresh").value)||"-45")||-45;

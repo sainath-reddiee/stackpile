@@ -392,7 +392,7 @@ function rewritePage(html, path, m) {
 // ==================== Prerender body injection ====================
 // Pre-rendered body HTML for allowlisted routes, generated at build time
 // into chunked static JSON under /assets/prerender/ and spliced into the
-// shell's empty slot elements at the edge, so crawlers (and first paint)
+// shell's slot elements at the edge, so crawlers (and first paint)
 // see real content instead of an empty SPA shell. The app hydrates over
 // it as before; bots and users get identical HTML (no UA sniffing).
 //
@@ -631,12 +631,34 @@ function locateSlot(html, headEnd, id) {
   const m = openTag.match(/^<([a-z][a-z0-9]*)\b[^>]*>$/);
   if (!m) return null;
   const closeTag = "</" + m[1] + ">";
-  const closeAt = html.indexOf(closeTag, tagEnd + 1);
-  if (closeAt < 0) return null;
-  const inner = html.slice(tagEnd + 1, closeAt);
-  // Shell slots are empty, except focusCat ("Category"). Only replace
-  // empty / short text placeholders; anything else means shell drift.
-  if (inner.length > 32 || inner.indexOf("<") >= 0) return null;
+  // Balanced close-tag match: several shell slots ship pre-filled with
+  // baked home/rail HTML for first paint (#headCats, #quickGrid,
+  // #studioGrid, #commonTasks, #pileDeck, #mostUsed, #homeTagChips),
+  // and that markup nests same-name elements (divs inside #pileDeck).
+  // The slot's real close is where same-tag depth returns to zero;
+  // other tags, void elements, self-closing tags and comments do not
+  // change depth. Injection replaces the baked inner wholesale, and
+  // the app re-renders these slots on boot, so hydration still yields
+  // exactly one copy. Fail closed (null) on unbalanced markup or an
+  // implausibly large inner.
+  const VOID = new Set(["area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"]);
+  const tagRe = /<!--[^]*?-->|<\/?([a-z][a-z0-9]*)\b[^>]*?(\/?)>/g;
+  tagRe.lastIndex = tagEnd + 1;
+  let depth = 1;
+  let closeAt = -1;
+  let tm;
+  while ((tm = tagRe.exec(html)) !== null) {
+    if (tm[1] === undefined) continue; // comment
+    if (tm[1] !== m[1]) continue;
+    if (tm[0][1] === "/") {
+      depth--;
+      if (depth === 0) { closeAt = tm.index; break; }
+    } else if (tm[2] !== "/" && !VOID.has(tm[1])) {
+      depth++;
+    }
+    if (tm.index - tagEnd > 512 * 1024) return null;
+  }
+  if (closeAt < 0 || closeAt - tagEnd > 512 * 1024) return null;
   // calcGuide ships `hidden`; injected content must be visible pre-JS.
   const loc = {
     tagStart,

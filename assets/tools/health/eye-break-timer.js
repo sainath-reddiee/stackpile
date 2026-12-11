@@ -14,10 +14,11 @@ window.eyeShow=function(){
 };
 window.eyeToggle=function(){
   var s=window.eyeState;
-  if(s.running){s.left=Math.max(0,s.left-Math.floor((Date.now()-s.t0)/1000));s.running=false;var b=$("eyeMain");if(b)b.textContent="Resume";window.eyeShow();return;}
+  if(s.running){s.left=Math.max(0,s.left-Math.floor((Date.now()-s.t0)/1000));s.running=false;clearInterval(s.timer);s.timer=null;var b=$("eyeMain");if(b)b.textContent="Resume";window.eyeShow();return;}
   s.t0=Date.now();s.running=true;
   var b2=$("eyeMain");if(b2)b2.textContent="Pause";
-  s.timer=window.eyeReg(setInterval(function(){
+  clearInterval(s.timer);s.timer=window.eyeReg(setInterval(function(){
+    if(!s.running)return;
     var left=Math.max(0,s.left-Math.floor((Date.now()-s.t0)/1000));
     if(left<=0){
       window.eyeBeep();
@@ -30,7 +31,7 @@ window.eyeToggle=function(){
   window.eyeShow();
 };
 window.eyeReset=function(){
-  var s=window.eyeState;clearInterval(s.timer);s.running=false;s.phase="work";s.left=20*60;s.cycles=0;
+  var s=window.eyeState;clearInterval(s.timer);s.timer=null;s.running=false;s.phase="work";s.left=20*60;s.cycles=0;
   var b=$("eyeMain");if(b)b.textContent="Start";
   window.eyeShow();
 };
