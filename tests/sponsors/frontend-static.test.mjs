@@ -69,6 +69,25 @@ describe("frontend sponsor placements", () => {
       "ref=stackpile is not appended to sponsor outbound links");
   });
 
+  test("prices render only while checkout enabled; on hold pricing is by email", () => {
+    assert.match(sponsorNamedText, /pricesVisible\(\)/,
+      "no pricesVisible gate in sponsor frontend");
+    assert.match(sponsorNamedText, /pricing by email enquiry/,
+      "no email-enquiry pricing wording while on hold");
+    // Every public money() render is behind the gate (admin panel excepted:
+    // it renders booking amounts from the token-gated admin API).
+    const moneyLines = sponsorNamedText.split("\n")
+      .filter((l) => /money\(/.test(l) && !/function money/.test(l));
+    for (const line of moneyLines) {
+      assert.ok(/pricesVisible|priceUsd|amountUsd/.test(line),
+        `ungated public price render: ${line.trim()}`);
+    }
+    // The static Sponsors page body must not bake in placeholder prices.
+    assert.doesNotMatch(frontendText,
+      /\$(79|199|49|119|99|249|59|149)\s*\/\s*(30|90) days/,
+      "placeholder price baked into static page/frontend copy");
+  });
+
   test("contract prices are shown or fetched from the sponsor API", () => {
     const pricesShown = Object.values(EXPECTED_SLOTS)
       .flatMap((p) => [p[30], p[90]])

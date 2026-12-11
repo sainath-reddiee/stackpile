@@ -204,6 +204,32 @@ describe("checkout gating at the handler", { skip: skipReason }, () => {
     void env;
   });
 
+  test("public API + availability hide prices while checkout disabled/on hold", async () => {
+    const { db } = await setup();
+    const disabledEnv = { SPONSORS_DB: db };
+    const { status, body } = await publicActive(disabledEnv);
+    assert.equal(status, 200);
+    assert.equal(body.checkoutEnabled, false);
+    assert.equal(body.slots.length, 4, "4 slots still listed");
+    for (const slot of body.slots) {
+      assert.ok(slot.id && slot.label, "slot metadata kept");
+      assert.equal("prices" in slot, false,
+        `${slot.id} exposed prices while on hold: ${JSON.stringify(slot)}`);
+    }
+    assert.doesNotMatch(JSON.stringify(body.slots), /\b(79|199|49|119|99|249|59|149)\b/,
+      "placeholder price amount leaked in public slots");
+    if (handlers.availability) {
+      const res = await handlers.availability({
+        request: new Request(
+          `https://stackpile.dev/api/sponsors/availability?slotId=home-strip&startDate=${isoToday(30)}&durationDays=30`),
+        env: disabledEnv, params: {},
+      });
+      const avail = await res.json();
+      assert.equal(avail.checkoutEnabled, false);
+      assert.equal(avail.price, null, "availability exposed a price while on hold");
+    }
+  });
+
   test("accepted intake with checkout disabled -> 503, nothing reserved", async () => {
     const { db } = await setup();
     const res = await handlers.bookings({

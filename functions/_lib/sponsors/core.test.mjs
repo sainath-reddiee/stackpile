@@ -4,7 +4,8 @@ import { createHmac, randomBytes } from "node:crypto";
 import test from "node:test";
 import {
   SLOTS, addDays, canTransition, checkoutConfig, dateRange, isCheckoutConfigured,
-  parseDodoEvent, priceFor, productEnvName, validateBooking, verifyDodoSignature,
+  parseDodoEvent, priceFor, productEnvName, publicSlots, validateBooking,
+  verifyDodoSignature,
 } from "./core.js";
 
 const TODAY = "2026-12-11";
@@ -24,6 +25,18 @@ test("slots and prices", () => {
   assert.equal(priceFor("guide-category", 90), 149);
   assert.equal(priceFor("nope", 30), null);
   assert.equal(productEnvName("guide-category", 90), "DODO_PRODUCT_GUIDE_CATEGORY_90");
+});
+
+test("publicSlots hides prices while checkout disabled/on hold", () => {
+  for (const slot of publicSlots()) {
+    assert.equal("prices" in slot, false, `${slot.id} exposed prices while on hold`);
+    assert.equal("currency" in slot, false);
+    assert.ok(slot.id && slot.label && slot.placement, "slot metadata kept");
+  }
+  assert.deepEqual(publicSlots(false), publicSlots());
+  const shown = publicSlots(true);
+  assert.equal(shown[0].prices[30], 79);
+  assert.equal(shown[0].currency, "USD");
 });
 
 test("dates", () => {

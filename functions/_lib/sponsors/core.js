@@ -68,14 +68,21 @@ export function productEnvName(slotId, durationDays) {
   );
 }
 
-export function publicSlots() {
-  return SLOTS.map((s) => ({
-    id: s.id,
-    label: s.label,
-    placement: s.placement,
-    prices: { 30: s.prices[30], 90: s.prices[90] },
-    currency: CURRENCY,
-  }));
+/**
+ * Public slot listing. Prices are config (above) but are only exposed
+ * publicly while checkout is enabled; while sponsor slots are on hold /
+ * checkout is disabled the public API omits price amounts entirely and
+ * pricing is handled by email enquiry. Enabling checkout restores them.
+ */
+export function publicSlots(includePrices = false) {
+  return SLOTS.map((s) => {
+    const slot = { id: s.id, label: s.label, placement: s.placement };
+    if (includePrices) {
+      slot.prices = { 30: s.prices[30], 90: s.prices[90] };
+      slot.currency = CURRENCY;
+    }
+    return slot;
+  });
 }
 
 // ---------------------------------------------------------------- dates ---
