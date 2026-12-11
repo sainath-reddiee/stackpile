@@ -15,18 +15,27 @@
       })();
     </script>
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
-    <title>Stackpile — browser-local tools</title>
-    <meta name="description" content="911+ free tools for PDF, images, data engineering, SQL, and developers — everything runs in your browser. No account, no upload." />
-    <link rel="canonical" href="https://stackpile.pages.dev/" />
-    <meta property="og:title" content="Stackpile — tools that stay on your device" />
-    <meta property="og:description" content="Merge PDFs, compress images, format SQL, build pipelines — 911+ tools with zero uploads." />
+    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+    <meta name="theme-color" content="#faf1e2" />
+    <title>Stackpile: free browser tools for PDF, data, SQL and developers</title>
+    <meta name="description" content="900+ free tools for PDF, images, data engineering, SQL and developers. Everything runs in your browser. No account, no upload." />
+    <link rel="canonical" href="https://stackpile.dev/" />
+    <meta property="og:site_name" content="Stackpile" />
+    <meta property="og:title" content="Stackpile: tools that stay on your device" />
+    <meta property="og:description" content="Merge PDFs, compress images, format SQL, build pipelines. 900+ tools with zero uploads." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://stackpile.pages.dev/" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Stackpile" />
-    <meta name="twitter:description" content="911+ browser-local tools — PDF, images, data engineering, SQL, and more." />
-    <meta name="twitter:url" content="https://stackpile.pages.dev/" />
+    <meta property="og:url" content="https://stackpile.dev/" />
+    <meta property="og:image" content="https://stackpile.dev/assets/img/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Stackpile: every tool in your data stack, one pile." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Stackpile: tools that stay on your device" />
+    <meta name="twitter:description" content="900+ browser-local tools for PDF, images, data engineering, SQL and more." />
+    <meta name="twitter:url" content="https://stackpile.dev/" />
+    <meta name="twitter:image" content="https://stackpile.dev/assets/img/og-image.png" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://stackpile.dev/#site","name":"Stackpile","url":"https://stackpile.dev/","description":"Free browser-based tools for PDF, images, data engineering, SQL and developers. Files stay on your device.","inLanguage":"en"},{"@type":"WebApplication","name":"Stackpile","url":"https://stackpile.dev/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -585,7 +594,7 @@
       body.catv .content>#catView{display:block}
 
       /* ===== Batch 26: Blog + supporting pages (Privacy, Security, Contact,
-         Buy me a coffee, Sponsors) are real views in the hub, switched the
+         Support, Sponsors) are real views in the hub, switched the
          same way as Settings/Library — body classes blogv / pagev. The old
          footer info block is deleted; the footer is now only a link row to
          these pages. ===== */
@@ -1497,9 +1506,34 @@
     </style>
     <link rel="stylesheet" href="assets/css/tool-docs.css" />
     <link rel="stylesheet" href="assets/css/recent-files.css" />
+    <link rel="stylesheet" href="assets/css/rail.css" />
   </head>
     <body>
     <div class="layout">
+      <aside class="rail" id="rail" aria-label="Site navigation">
+        <div class="rail-top">
+          <button type="button" class="rail-logo" data-mob="home" aria-label="Stackpile home"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true"><rect x="3.5" y="22" width="25" height="6" rx="3" fill="#241a10"/><rect x="6" y="14.5" width="20" height="6" rx="3" fill="#fb8b24"/><rect x="8.5" y="7" width="15" height="6" rx="3" fill="#0e7a5f"/><circle cx="25.4" cy="10" r="2.2" fill="#f2517c"/></svg><span class="rl rail-word">Stackpile</span></button>
+          <button type="button" class="ri rail-toggle" id="railToggle" data-tip="Expand sidebar" aria-label="Expand sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button>
+        </div>
+        <div class="rail-scroll">
+          <nav class="rail-group" aria-label="Main">
+            <button type="button" class="ri" data-mob="home" data-mirror="navHome" data-tip="Home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg><span class="rl" data-i18n="navHome">Home</span></button>
+            <button type="button" class="ri" data-mob="cats" data-mirror="navAll" data-tip="Categories" aria-label="Categories"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span class="rl" data-i18n="categories">Categories</span></button>
+            <button type="button" class="ri" data-mob="blog" data-mirror="navBlog" data-tip="Blog and guides" aria-label="Blog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V19.5H7a2 2 0 0 1-2-2z"/><path d="M9 9h5M9 13h5"/></svg><span class="rl" data-i18n="navBlog">Blog</span></button>
+            <button type="button" class="ri" data-mob="recent" data-mirror="navRecent" data-tip="Recent" aria-label="Recent"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="rl" data-i18n="footRecent">Recent</span></button>
+            <button type="button" class="ri" data-mob="fav" data-mirror="navFav" data-tip="Favorites" aria-label="Favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9 6.7 19.7l1.1-5.9L3.5 9.7l5.9-.8z"/></svg><span class="rl" data-i18n="footFav">Favorites</span></button>
+          </nav>
+          <div class="rail-sep" aria-hidden="true"></div>
+          <div class="rail-label">Categories</div>
+          <nav class="rail-group rail-cats" id="headCats" aria-label="Tool categories"></nav>
+        </div>
+        <div class="rail-bottom">
+          <button type="button" class="ri ri-coffee" data-nav-page="coffee" data-tip="Support Stackpile" aria-label="Support Stackpile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg><span class="rl">Support</span></button>
+          <button type="button" class="ri" data-nav-page="contact" data-tip="Contact" aria-label="Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.4"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5"/></svg><span class="rl" data-i18n="footContact">Contact</span></button>
+          <button type="button" class="ri" data-nav-page="about" data-tip="About Stackpile" aria-label="About"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg><span class="rl">About</span></button>
+          <button type="button" class="ri" data-nav-page="privacy" data-tip="Privacy and security" aria-label="Privacy and security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.2v5.3c0 4.2 2.7 7.4 7 9 4.3-1.6 7-4.8 7-9V6.2z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg><span class="rl" data-i18n="footPrivacy">Privacy</span></button>
+        </div>
+      </aside>
       <div class="top-shell">
         <header class="site-head">
           <button type="button" class="logo logo-btn" id="logoHome" aria-label="Stackpile home">
@@ -1902,9 +1936,23 @@
             </div>
           </section>
 
+          <section class="home-faq" id="homeFaq" aria-labelledby="homeFaqH">
+            <div class="sec-head"><h2 id="homeFaqH">Questions people ask</h2><span class="rule"></span></div>
+            <div class="faq-list">
+              <details><summary>What is Stackpile?</summary><p>Stackpile is a free hub of 900+ browser-based tools for PDF, images, data formats, SQL, data engineering, developers, text, security, finance and medical coding reference. There is no account to create and no installer to run. Open a tool and use it.</p></details>
+              <details><summary>Are my files uploaded anywhere?</summary><p>No. Tools run in your browser tab, so the files and text you work with stay on your device. A few tools download a library, engine or model the first time you use them, the page loads its fonts from Google Fonts, and DNS Lookup sends the hostname you type to a public resolver. None of those requests carry your files or text. The <button type="button" class="lnk" data-nav-page="privacy">Privacy page</button> lists every case.</p></details>
+              <details><summary>Is it really free?</summary><p>Yes. There is no sign-up, no watermark and no per-file limit. The site is supported by optional purchases of the Data Engineer Kit and by clearly labelled sponsor slots, which never affect how tools are ranked. See <button type="button" class="lnk" data-nav-page="coffee">Support Stackpile</button> and <button type="button" class="lnk" data-nav-page="sponsors">Sponsors</button>.</p></details>
+              <details><summary>Does it work offline?</summary><p>Once the page has loaded, most tools keep working without a connection, because the processing happens in your browser. Tools that fetch an engine or an on-device AI model need to download it once first, and each one says so before it runs.</p></details>
+              <details><summary>Who makes Stackpile?</summary><p>Stackpile is built and maintained by Sainath, a data engineer, as a one-person project alongside the Data Engineer Hub blog. You can reach out through the <button type="button" class="lnk" data-nav-page="contact">Contact page</button>.</p></details>
+              <details><summary>Is stackpile.dev the official Stackpile website?</summary><p>Yes. stackpile.dev is the official address. Sites at other addresses that use the Stackpile name are not affiliated with it.</p></details>
+              <details><summary>Can I rely on the results?</summary><p>Tools are tested, but you are responsible for checking an output before it goes into production, an invoice, a filing or a claim. Medical coding, finance and policy tools are reference aids, not professional advice. Read the <button type="button" class="lnk" data-nav-page="terms">Terms</button> for the details.</p></details>
+            </div>
+          </section>
+
           <footer class="site-foot" id="siteFoot">
             <div class="foot-brand">
               <b>Stackpile</b>
+              <span class="foot-made">Made by Sainath, a data engineer. <a href="https://stackpile.dev/">stackpile.dev</a> is the only official Stackpile site.</span>
               <span class="foot-note" data-i18n="footNote2">Your files and text stay on this device and there is no account. Most tools work offline once loaded. A few download a library, engine or model on first use (public CDNs or Hugging Face), the page loads Google Fonts, and DNS Lookup asks a public resolver. Nothing you enter is sent to a Stackpile server.</span>
               <span class="foot-stats" id="footStats" aria-live="off"></span>
             </div>
@@ -2687,5 +2735,7 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="assets/js/search-engine.js"></script>
 <script src="assets/js/recent-files.js"></script>
 <script src="assets/js/shell-extras.js"></script>
+<script src="assets/js/support.js"></script>
+<script src="assets/js/rail.js"></script>
   </body>
 </html>

@@ -5,7 +5,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const ORIGIN = process.env.SITE_ORIGIN || "https://stackpile.pages.dev";
+const ORIGIN = process.env.SITE_ORIGIN || "https://stackpile.dev";
 const ROOT = path.join(__dirname, "..");
 const JS_DIR = path.join(ROOT, "assets", "js");
 

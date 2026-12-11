@@ -1,0 +1,110 @@
+/* Left sidebar rail (desktop). Icon rail by default, expands to show labels.
+   Loaded after the inline styles so it wins the cascade without more !important
+   than the old header rules already force. Below 901px the rail is hidden and the
+   existing top nav and bottom tab bar are used instead. */
+.rail{display:none}
+.rail-tip{position:fixed;left:0;top:0;transform:translateY(-50%);background:var(--ink);color:#fff;padding:6px 11px;border-radius:9px;font-size:.8rem;font-weight:700;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:300;box-shadow:3px 3px 0 rgba(38,25,14,.18)}
+.rail-tip.on{opacity:1}
+
+@media (min-width:901px){
+  :root{--rail-w:84px}
+  body.rail-open{--rail-w:248px}
+
+  .layout{padding-left:var(--rail-w)!important}
+  .rail{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:var(--rail-w);z-index:60;background:var(--panel);border-right:1.5px solid var(--line);padding:14px 0 10px;overflow:hidden}
+
+  /* header: the sidebar now owns the logo, the nav pills, language and settings */
+  .head-nav{display:none!important}
+  .site-head .logo-btn{display:none!important}
+  .site-head .head-actions{display:flex!important;margin-left:auto}
+  .site-head{max-width:none!important;margin:0!important;padding:12px 28px!important}
+  .site-head .side-search{max-width:640px!important;margin:0!important}
+
+  .rail-top{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 16px 12px}
+  .rail-logo{appearance:none;display:flex;align-items:center;justify-content:center;gap:10px;width:52px;height:52px;min-height:0;margin:0;padding:0;background:#fff;border:var(--border);border-radius:15px;cursor:pointer;color:var(--ink);font:inherit}
+  .rail-logo:hover{background:var(--yellow-soft)}
+  .rail-word{font-family:"Nunito","Inter",sans-serif;font-weight:900;font-size:1.12rem;letter-spacing:-.02em}
+
+  .rail-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 16px;scrollbar-width:none}
+  .rail-scroll::-webkit-scrollbar{display:none}
+  .rail-group{display:flex;flex-direction:column;gap:2px}
+  .rail-sep{height:1.5px;background:var(--line);margin:10px 4px}
+  .rail-bottom{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px 0;border-top:1.5px solid var(--line)}
+
+  .ri,.rail .hnav{appearance:none;position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:52px;height:44px;min-height:0;margin:0 auto;padding:0;border:0;border-radius:14px;background:transparent;box-shadow:none;color:var(--ink);cursor:pointer;font:inherit;font-weight:700;font-size:.92rem;text-align:left;white-space:nowrap;transform:none}
+  .ri svg{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .ri:hover,.rail .hnav:hover{background:var(--panel-2);transform:none;box-shadow:none}
+  .ri:focus-visible,.rail .hnav:focus-visible,.rail-logo:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .ri.on{background:var(--ink);color:#fff}
+  .ri.on:hover{background:var(--ink)}
+  .ri-coffee{background:var(--yellow-soft)}
+  .ri-coffee:hover{background:var(--yellow)}
+
+  /* category buttons are rendered by the app (class hnav) into #headCats */
+  .rail .hnav{height:42px}
+  .rail .hnav.on{background:var(--yellow-soft);box-shadow:inset 0 0 0 2px var(--ink)}
+  .rail .hnav .cat-ico{width:30px;height:30px;flex:0 0 30px;border-radius:9px;font-size:.62rem}
+
+  /* labels stay in the accessibility tree but are hidden while the rail is narrow */
+  .rl,.rk,.rail .hnav>span:not(.cat-ico){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .rail-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* expanded */
+  body.rail-open .rail-top{flex-direction:row;justify-content:space-between;align-items:center;padding:0 16px 12px 18px}
+  body.rail-open .rail-logo{width:auto;height:48px;padding:0 14px 0 10px}
+  body.rail-open .rail-toggle{margin:0;width:44px}
+  body.rail-open .ri,body.rail-open .rail .hnav{width:100%;justify-content:flex-start;padding:0 12px}
+  body.rail-open .rail .hnav{padding:0 8px}
+  body.rail-open .rl,body.rail-open .rk,body.rail-open .rail .hnav>span:not(.cat-ico),body.rail-open .rail-label{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto}
+  body.rail-open .rl{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  body.rail-open .rk{flex:0 0 auto;font-size:.66rem;font-weight:800;color:var(--ink-2);border:1.5px solid var(--line);border-radius:6px;padding:1px 6px}
+  body.rail-open .rail-label{display:block;margin:2px 12px 8px;font-size:.72rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}
+  body.rail-open .rail .hnav>span:nth-child(2){flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.9rem}
+  body.rail-open .rail .hnav>.cnt{flex:0 0 auto;font-size:.76rem;font-weight:800;color:var(--ink-2)}
+  body.rail-open .rail-bottom{align-items:stretch}
+  body.rail-open .rail-sep{margin:12px 6px}
+
+  @media (prefers-reduced-motion:no-preference){
+    .layout{transition:padding-left .18s ease}
+    .rail{transition:width .18s ease}
+  }
+}
+@media (max-width:900px){
+  .rail,.rail-tip{display:none!important}
+}
+@media print{
+  .rail,.rail-tip{display:none!important}
+  .layout{padding-left:0!important}
+}
+
+/* ===== Home FAQ and footer credit ===== */
+.home-faq{margin:44px 0 0}
+.home-faq .faq-list{max-width:860px;margin-top:6px}
+.home-faq details{border-bottom:1.5px solid var(--line)}
+.home-faq summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 2px;font-weight:800;font-size:1.04rem;min-height:0}
+.home-faq summary::-webkit-details-marker{display:none}
+.home-faq summary::after{content:"+";flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--ink);border-radius:50%;font-weight:800;line-height:1;background:var(--panel)}
+.home-faq details[open] summary::after{content:"\2212";background:var(--yellow)}
+.home-faq summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.home-faq details p{margin:0 0 18px;max-width:70ch;color:var(--ink-2);line-height:1.6}
+.home-faq .lnk,.site-foot .lnk{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:0}
+.site-foot .foot-made{display:block;margin-top:6px;color:var(--ink);font-size:.86rem;font-weight:600}
+.site-foot .foot-made a{font-weight:800}
+
+/* ===== Coffee reminder popup ===== */
+.coffee-pop{position:fixed;right:22px;bottom:22px;z-index:120;width:min(340px,calc(100vw - 32px));background:var(--panel);border:var(--border);border-radius:18px;box-shadow:var(--shadow-lg);padding:16px 18px 16px;animation:cpIn .25s ease-out}
+.coffee-pop b{display:block;font-family:"Nunito","Inter",sans-serif;font-weight:900;font-size:1.08rem;padding-right:28px}
+.coffee-pop p{margin:6px 0 12px;color:var(--ink-2);font-size:.9rem;line-height:1.5}
+.coffee-pop .cp-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.coffee-pop .cp-no{appearance:none;background:none;border:0;padding:0;min-height:0;font:inherit;font-weight:700;color:var(--ink-2);text-decoration:underline;cursor:pointer}
+.coffee-pop .cp-x{appearance:none;position:absolute;top:8px;right:8px;width:30px;height:30px;min-height:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:1.3rem;line-height:1;cursor:pointer}
+.coffee-pop .cp-x:hover{background:var(--panel-2)}
+@media (max-width:720px){.coffee-pop{bottom:100px;right:16px}}
+@media (prefers-reduced-motion:reduce){.coffee-pop{animation:none}}
+@keyframes cpIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media print{.coffee-pop{display:none!important}}
+
+/* ===== Support page QR ===== */
+.support-qr{margin:14px 0 4px;display:inline-block;text-align:center}
+.support-qr img{display:block;width:200px;height:200px;border:var(--border);border-radius:16px;background:#fff}
+.support-qr figcaption{margin-top:6px;font-size:.82rem;font-weight:700;color:var(--ink-2)}

@@ -5,7 +5,7 @@ Every tool in your data stack, one pile. A client-side tools hub: 915 tools
 business, files, utilities and more) that all run in the browser. Nothing
 leaves the device.
 
-Live origin: **https://stackpile.pages.dev** (Cloudflare Pages). A custom domain can be swapped later by changing `SITE_ORIGIN` in `assets/js/app-part-13.js` and the default in `scripts/generate-sitemap.js`, then regenerating the sitemap.
+Live origin: **https://stackpile.dev** (Cloudflare Pages). To change the domain, update `SITE_ORIGIN` in `assets/js/app-part-13.js`, the canonical and `og:` URLs in the `<head>` of `index.html`, and the default in `scripts/generate-sitemap.js`, then regenerate the sitemap.
 
 ### SEO (Google Search Console)
 
@@ -13,11 +13,11 @@ Live origin: **https://stackpile.pages.dev** (Cloudflare Pages). A custom domain
 - `_redirects` — Cloudflare Pages SPA fallback (`/* /index.html 200`). Real files (`/assets/*`, `robots.txt`, `sitemap.xml`, `llms.txt`) are served as themselves.
 - `llms.txt` — short index for coding agents.
 - `robots.txt` — allows crawlers and points to the sitemap.
-- `sitemap.xml` — home, categories, every tool, and blog guides on the pages.dev origin (no `/#/` URLs). Regenerate after adding tools:
+- `sitemap.xml` — home, categories, every tool, and blog guides on the stackpile.dev origin (no `/#/` URLs). Regenerate after adding tools:
 
   `node scripts/generate-sitemap.js`
 
-  In Search Console, add the property for `https://stackpile.pages.dev`, verify ownership, then submit `https://stackpile.pages.dev/sitemap.xml`.
+  In Search Console, add the property for `https://stackpile.dev`, verify ownership, then submit `https://stackpile.dev/sitemap.xml`.
 
 ## Run it locally
 

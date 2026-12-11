@@ -26,6 +26,7 @@ function applyLang(code){
   document.documentElement.lang=CUR_LANG;
   document.documentElement.dir=(CUR_LANG==="ar"||CUR_LANG==="ur"||CUR_LANG==="fa")?"rtl":"ltr";
   document.title=dict.pageTitle||"Stackpile";
+  if(typeof updateSiteMeta==="function")updateSiteMeta();
   Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"),function(el){
     var k=el.getAttribute("data-i18n");if(dict[k])el.textContent=dict[k];
   });
