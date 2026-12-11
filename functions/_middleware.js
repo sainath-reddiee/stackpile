@@ -421,10 +421,11 @@ function rewritePage(html, path, m) {
 // meta-only middleware. Widening rollout is one line each: add exact
 // paths to PRERENDER_PATHS and/or route kinds ("article", "tool",
 // "category", "page", "home") to PRERENDER_KINDS.
-// SHIP STATE (Phase 3 rollback test): both allowlists empty — injection
-// fully off, meta-only output. Restored to all kinds immediately after.
+// SHIP STATE (Phase 2b, rollback-tested in Phase 3): all indexable kinds
+// — article, category, page, home and tool. Noindex routes stay meta-only
+// regardless of kind.
 const PRERENDER_PATHS = new Set([]);
-const PRERENDER_KINDS = new Set([]);
+const PRERENDER_KINDS = new Set(["article", "category", "page", "home", "tool"]);
 const PRERENDER_MAX_BODY = 512 * 1024;  // total slot HTML per route
 const PRERENDER_MAX_CHUNK = 640 * 1024; // chunk JSON size
 const PRERENDER_MAX_SLOTS = 30;         // slot edits per route (incl. headCats)
