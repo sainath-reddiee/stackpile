@@ -366,14 +366,13 @@ run(TD_BUILDERS.map((n) => extractFn(tdSrc, n)).join("\n"), "tool-docs-builders(
 /* Coffee support block: serialisation of what support.js
    fillSupportLinks() DOM-appends into #supportLinks, driven by the live
    STACKPILE_SUPPORT config. The serialised form covers PayPal + Buy Me a
-   Coffee, each with QR, GitHub empty; if the config gains a GitHub link
+   Coffee (PayPal with QR; coffee is button-only), GitHub empty; if the config gains a GitHub link
    (or loses a provider/QR) this fails loudly so the serialisation is
    extended deliberately. */
 const support = JSON.parse(run("JSON.stringify(window.STACKPILE_SUPPORT||{})", "supportConfig"));
 assert(!!support.paypal, "STACKPILE_SUPPORT.paypal is empty — coffee support serialisation needs updating");
 assert(!!support.paypalQr, "STACKPILE_SUPPORT.paypalQr is empty — coffee support serialisation needs updating");
 assert(!!support.coffee, "STACKPILE_SUPPORT.coffee is empty — coffee support serialisation needs updating");
-assert(!!support.coffeeQr, "STACKPILE_SUPPORT.coffeeQr is empty — coffee support serialisation needs updating");
 assert(!support.github, "STACKPILE_SUPPORT.github is now set — extend the coffee support serialisation in this generator");
 const COFFEE_SUPPORT_HTML =
   '<div id="supportLinks"><h3>Chip in directly</h3>' +
@@ -382,8 +381,6 @@ const COFFEE_SUPPORT_HTML =
   '<a class="act" href="' + support.coffee + '" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></div>' +
   '<figure class="support-qr"><img src="' + support.paypalQr + '" width="200" height="200" loading="lazy" alt="QR code that opens the Stackpile PayPal page">' +
   "<figcaption>Scan for PayPal</figcaption></figure>" +
-  '<figure class="support-qr"><img src="' + support.coffeeQr + '" width="200" height="200" loading="lazy" alt="QR code that opens the Stackpile Buy Me a Coffee page">' +
-  "<figcaption>Scan for Buy Me a Coffee</figcaption></figure>" +
   '<p class="art-meta">Payments are handled entirely by the provider you choose. Stackpile never sees your payment details. Support is optional and does not unlock anything: every tool stays free.</p></div>';
 
 /* ------------------------------------------------------------------ */

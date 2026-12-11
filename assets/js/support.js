@@ -12,7 +12,6 @@ window.STACKPILE_SUPPORT={
   paypal:"https://www.paypal.me/PSATYASAINATHREDDY",
   paypalQr:"/assets/img/paypal-qr.png",
   coffee:"https://www.buymeacoffee.com/sainath_reddy",
-  coffeeQr:"/assets/img/bmc-qr.svg",
   github:""
 };
 
@@ -62,7 +61,6 @@ window.STACKPILE_SUPPORT={
       box.appendChild(fig);
     }
     if(p)qrFigure(c.paypalQr,"QR code that opens the Stackpile PayPal page","Scan for PayPal");
-    if(b)qrFigure(c.coffeeQr,"QR code that opens the Stackpile Buy Me a Coffee page","Scan for Buy Me a Coffee");
     var note=document.createElement("p");
     note.className="art-meta";
     note.textContent="Payments are handled entirely by the provider you choose. Stackpile never sees your payment details. Support is optional and does not unlock anything: every tool stays free.";
