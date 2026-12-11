@@ -14,25 +14,48 @@ async function runPdfTool(mode,files){
     if(typeof pdfjsLib==="undefined")throw new Error("PDF.js didn't load — check your connection and reload.");
     ensurePdfJsWorker();
     var pdata42=(await pdfReadBytes(files[0])).slice();
-    var pdoc42=await pdfjsLib.getDocument({data:pdata42}).promise;
+    var rawFonts=sp4RawFonts(pdata42); /* before pdf.js detaches the buffer */
+    var pdoc42;
+    try{pdoc42=await pdfjsLib.getDocument({data:pdata42}).promise;}
+    catch(e42){
+      if(e42&&(e42.name==="PasswordException"||/password/i.test(e42.message||"")))throw new Error("This PDF is password-protected. Unlock it first, then use this tool on the unlocked copy.");
+      throw new Error("Couldn't read this file as a PDF — it may be damaged. Try Repair PDF, or choose a different copy.");
+    }
     try{
       if(mode==="fontinspect"){
-        var fonts42={};
+        var fonts42={},textChars=0;
         for(var fp=1;fp<=pdoc42.numPages;fp++){
           var pg42=await pdoc42.getPage(fp);
-          await pg42.getTextContent();
-          var objs42=pg42.commonObjs._objs||{};
+          var tc42=await pg42.getTextContent();
+          tc42.items.forEach(function(it){textChars+=(it.str||"").replace(/\s/g,"").length;});
+          try{await pg42.getOperatorList();}catch(eOp){}
+          var objs42=(pg42.commonObjs&&pg42.commonObjs._objs)||{};
           Object.keys(objs42).forEach(function(k){
             var o=objs42[k];
-            if(o&&o.name){var nm=String(o.name);fonts42[nm]=fonts42[nm]||{pages:{},fallback:!!o.fallbackName&&o.fallbackName!==o.name};fonts42[nm].pages[fp]=1;}
+            if(o&&o.name&&typeof o.name==="string"){var nm=String(o.name);fonts42[nm]=fonts42[nm]||{pages:{}};fonts42[nm].pages[fp]=1;}
           });
         }
-        var fnames=Object.keys(fonts42).sort();
-        var flines=["Fonts found: "+fnames.length+" across "+pdoc42.numPages+" page(s).",""];
-        if(!fnames.length)flines.push("No font objects were exposed by the renderer — the document may carry no text layer (a pure scan), or its fonts are referenced in a way PDF.js does not surface.");
-        fnames.forEach(function(nm){var fnt=fonts42[nm];flines.push("• "+nm+" — on page(s) "+Object.keys(fnt.pages).join(", ")+(fnt.fallback?" — a fallback font was substituted for display":""));});
-        flines.push("","Names are the embedded font program names (a prefix like ABCDEF+ means a subset). Whether a font is embedded cannot always be told from the name alone — pair with the PDF Inspector for structure.");
+        var fnames=rawFonts.length?rawFonts:Object.keys(fonts42).sort();
+        var flines=[];
+        if(fnames.length){
+          flines.push("Fonts used: "+fnames.length+" across "+spPageWord(pdoc42.numPages)+".","");
+          fnames.forEach(function(nm){
+            var pages42=fonts42[nm]?Object.keys(fonts42[nm].pages):[];
+            flines.push("• "+nm+" — "+sp4FontNote(nm)+(pages42.length?" · seen on page(s) "+pages42.join(", "):""));
+          });
+          flines.push("","A name like ABCDEF+Helvetica is an embedded subset: only the characters actually used are stored in the file. Standard fonts (Helvetica, Times, Courier…) are built into PDF readers, so they are not embedded — the file stays small and every reader can show them.");
+        }else if(textChars>0){
+          flines.push("Couldn't list the fonts in this PDF.","",
+            "The file has readable text ("+textChars+" characters), so it does use fonts — but they are stored in a compressed part of the file this inspector cannot read. That is a limit of the check, not a fault in your file. The PDF Inspector gives the structural view.");
+        }else{
+          flines.push("No fonts to list — and no readable text either.","",
+            "This looks like a scanned or image-only PDF: pages are pictures, so there are no font programs to inspect. Run OCR first if you need the words as text.");
+        }
         $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(flines.join("\n"))+"</pre>";
+        spResultShow({warn:!fnames.length,title:fnames.length?("Fonts in "+files[0].name+": "+fnames.length):"Font check finished",
+          lines:[fnames.length?(fnames.join(", ")+" · "+spPageWord(pdoc42.numPages)+" · "+fmtBytes(files[0].size)+". Details below."):
+                 (textChars>0?"The file has text but its font list is stored compressed, so it couldn't be read here. Details below.":"No readable text and no fonts — this looks like a scanned, image-only PDF.")],
+          carryBlob:files[0],carryName:files[0].name});
         fileMsg("Done — fonts inspected locally.",true); return;
       }
       var spage=parseInt(($("fpText")&&$("fpText").value)||"1",10)||1;
@@ -110,44 +133,74 @@ async function runPdfTool(mode,files){
     var fileBytes=await pdfReadBytes(files[0]);
     if(mode==="unlock"){
       var pwU=(($("fpText")&&$("fpText").value)||"");
-      /* Batch 9: try qpdf first — a lossless decrypt that preserves text, layout and
-         metadata exactly. Fall back to the PDF.js raster rebuild only when the qpdf
-         engine itself cannot be loaded; a wrong password is reported, not retried. */
+      var unlockName=spOutName(files[0],"unlocked");
+      var wasEncrypted=typeof pdfBytesHasEncrypt==="function"&&pdfBytesHasEncrypt(fileBytes);
+      if(!wasEncrypted){
+        spResultShow({warn:true,title:"This PDF has no password — nothing to remove",
+          lines:["Checked "+esc(files[0].name)+" ("+fmtBytes(files[0].size)+"): there is no encryption on it, so it already opens for anyone. No copy was made, because there was nothing to unlock.",
+                 "Want to lock it instead? Protect PDF adds an open password. Or choose another file to check."],
+          next:[["pdf-protect","Protect it with a password",files[0],files[0].name]],
+          againLabel:"Process another file",keep:true});
+        fileMsg("This PDF has no password — nothing to remove. See the card above.",true); return;
+      }
+      /* qpdf first: a lossless decrypt. The raster rebuild is only a
+         fallback for when the password engine itself cannot load. */
       try{
         var qpdfOut=await qpdfRun(["--password="+pwU,"/in.pdf","--decrypt","/out.pdf"],fileBytes.slice(),[pwU]);
-        stagePdf(qpdfOut,"unlocked.pdf");
-        $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Password removed by qpdf (WebAssembly) on this device — unlocked.pdf is a lossless decrypt: text stays selectable, layout and metadata are preserved, and there is no encryption left on the copy.</p>';
-        fileMsg("Done — unlocked.pdf is ready — tap the Download button below to save it; no password on the copy.",true); return;
+        var unlockBlob=stagePdf(qpdfOut,unlockName);
+        var unlockPages=0;
+        try{var udoc=await PDFLib.PDFDocument.load(qpdfOut.slice(),{updateMetadata:false});unlockPages=udoc.getPageCount();}catch(eU2){}
+        var stillEnc=typeof pdfBytesHasEncrypt==="function"&&pdfBytesHasEncrypt(qpdfOut);
+        spResultShow({title:"Unlocked — "+unlockName+" is ready",
+          lines:[(unlockPages?spPageWord(unlockPages)+" · ":"")+fmtBytes(files[0].size)+" → "+fmtBytes(unlockBlob.size)+". The password was removed losslessly on this device: text stays selectable, layout and metadata are preserved.",
+                 stillEnc?"Note: an encryption marker is still present in the copy — test it before relying on it.":"Checked here: no encryption is left on the copy"+(unlockPages?", and all "+spPageWord(unlockPages)+" open without a password":"")+". Test it: download and open the file — it should not ask for a password."],
+          carryBlob:unlockBlob,carryName:unlockName});
+        fileMsg("Done — "+unlockName+" is ready: tap the Download button below. No password on the copy.",true); return;
       }catch(qe){
         if(qe&&qe.qpdfExit!==undefined){
-          if(/password/i.test(qe.qpdfDetail||""))throw new Error("That password did not open the PDF. Unlock only works with the correct password — it removes a password you know, it cannot crack one.");
-          throw new Error("qpdf could not decrypt this file ("+(qe.qpdfDetail||"unsupported encryption").slice(0,200)+"). Nothing was changed.");
+          if(!pwU)throw new Error("This PDF needs its open password — type it above, then press Unlock PDF. Nothing was changed.");
+          throw new Error(sp4QpdfMessage(qe,"unlock"));
         }
-        /* qpdf engine unavailable (offline / CDN blocked): fall through to the raster path. */
+        /* Password engine unavailable (offline / CDN blocked): raster fallback below. */
       }
       var pdfU;
-      try{ pdfU=await pdfjsLib.getDocument({data:fileBytes.slice(),password:pwU}).promise; }
-      catch(eU){ if(eU&&(eU.name==="PasswordException"||/password/i.test(eU.message||"")))throw new Error("That password did not open the PDF. Unlock only works with the correct password — it removes a password you know, it cannot crack one."); throw eU; }
-      try{
-      var ndU=await PDFLib.PDFDocument.create();
-      for(var up=1;up<=pdfU.numPages;up++){
-        var upage=await pdfU.getPage(up);
-        var uvp1=upage.getViewport({scale:1});
-        var uvp2=upage.getViewport({scale:2});
-        var ucv=document.createElement("canvas"); ucv.width=uvp2.width; ucv.height=uvp2.height;
-        var uctx=ucv.getContext("2d"); uctx.fillStyle="#ffffff"; uctx.fillRect(0,0,ucv.width,ucv.height);
-        await upage.render({canvasContext:uctx,viewport:uvp2}).promise;
-        var ujpeg=await new Promise(function(res){ucv.toBlob(res,"image/jpeg",0.92);});
-        var uimg=await ndU.embedJpg(await ujpeg.arrayBuffer());
-        var upg=ndU.addPage([uvp1.width,uvp1.height]);
-        upg.drawImage(uimg,{x:0,y:0,width:uvp1.width,height:uvp1.height});
+      try{ pdfU=await pdfjsLib.getDocument({data:fileBytes.slice(),password:pwU||undefined}).promise; }
+      catch(eU){
+        if(eU&&(eU.name==="PasswordException"||/password/i.test(eU.message||"")))
+          throw new Error(pwU?"That password didn't open this file — check caps lock and try again. Nothing was changed.":"This PDF needs its open password — type it above, then press Unlock PDF. Nothing was changed.");
+        throw new Error("Couldn't read this file as a PDF — it may be damaged. Try Repair PDF, or choose a different copy.");
       }
-      await saveDoc(ndU,"unlocked.pdf");
+      var rasterBlob,rasterPages=pdfU.numPages;
+      try{
+        var ndU=await PDFLib.PDFDocument.create();
+        for(var up=1;up<=pdfU.numPages;up++){
+          var upage=await pdfU.getPage(up);
+          var uvp1=upage.getViewport({scale:1});
+          var uvp2=upage.getViewport({scale:2});
+          var ucv=document.createElement("canvas"); ucv.width=uvp2.width; ucv.height=uvp2.height;
+          var uctx=ucv.getContext("2d"); uctx.fillStyle="#ffffff"; uctx.fillRect(0,0,ucv.width,ucv.height);
+          await upage.render({canvasContext:uctx,viewport:uvp2}).promise;
+          var ujpeg=await new Promise(function(res){ucv.toBlob(res,"image/jpeg",0.92);});
+          var uimg=await ndU.embedJpg(await ujpeg.arrayBuffer());
+          var upg=ndU.addPage([uvp1.width,uvp1.height]);
+          upg.drawImage(uimg,{x:0,y:0,width:uvp1.width,height:uvp1.height});
+        }
+        rasterBlob=await saveDoc(ndU,unlockName);
       }finally{try{pdfU.destroy();}catch(e){}}
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Password removed — unlocked.pdf has no password. Honest cost: the pages were rebuilt as high-resolution images (the only way to rebuild an unencrypted copy in a browser), so text is no longer selectable or searchable in the copy. If the PDF only had a permissions (owner) password and opens without one, the other PDF tools here already copy its pages without any password.</p>';
-      fileMsg("Done — unlocked.pdf is ready — tap the Download button below to save it; no password on the copy.",true); return;
+      spResultShow({warn:true,title:"Unlocked — "+unlockName+" is ready (picture rebuild)",
+        lines:[spPageWord(rasterPages)+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(rasterBlob.size)+". The password engine couldn't load (check your connection), so the pages were rebuilt as high-resolution pictures instead.",
+               "Honest cost: text in the copy is no longer selectable or searchable. If that matters, reconnect and run Unlock again for the lossless copy. Either way, the copy has no password."],
+        carryBlob:rasterBlob,carryName:unlockName});
+      fileMsg("Done — "+unlockName+" is ready: tap the Download button below. No password on the copy (picture rebuild — see the card).",true); return;
     }
-    var pdf=await pdfjsLib.getDocument({data:fileBytes.slice()}).promise;
+    if(mode==="viewer"){await sp4ViewerOpen(files[0],fileBytes);return;}
+    var pdf;
+    try{pdf=await pdfjsLib.getDocument({data:fileBytes.slice()}).promise;}
+    catch(ePdf){
+      if(ePdf&&(ePdf.name==="PasswordException"||/password/i.test(ePdf.message||"")))
+        throw new Error("This PDF is password-protected. Unlock it first (Unlock PDF, with its password), then use this tool on the unlocked copy.");
+      throw new Error("Couldn't read this file as a PDF — it may be damaged. Try Repair PDF, or choose a different copy.");
+    }
     var keepPdfAlive=false;
     try{
     if(mode==="splittext"){
@@ -423,43 +476,49 @@ async function runPdfTool(mode,files){
       fileMsg("Done — attachments listed locally, nothing uploaded.",true); return;
     }
     if(mode==="compare"){
-      if(!files[1])throw new Error("Choose TWO PDFs to compare (this tool takes multiple files).");
-      var pdf2=await pdfjsLib.getDocument({data:(await pdfReadBytes(files[1])).slice()}).promise;
-      try{
-      async function pageTextOf(pdoc,p){var pg=await pdoc.getPage(p);var tc=await pg.getTextContent();return tc.items.map(function(it){return it.str;}).join(" ").replace(/\s+/g," ").trim();}
-      var nMax=Math.max(pdf.numPages,pdf2.numPages),same=[],diff=[],wordsA=0,wordsB=0;
-      for(var cp=1;cp<=nMax;cp++){
-        var ta=cp<=pdf.numPages?await pageTextOf(pdf,cp):null;
-        var tb=cp<=pdf2.numPages?await pageTextOf(pdf2,cp):null;
-        if(ta!==null)wordsA+=ta.split(/\s+/).filter(Boolean).length;
-        if(tb!==null)wordsB+=tb.split(/\s+/).filter(Boolean).length;
-        if(ta!==null&&ta===tb)same.push(cp);else diff.push(cp);
+      if(!files[1])throw new Error("Choose TWO PDFs to compare — add a second file above.");
+      var pdf2;
+      try{pdf2=await pdfjsLib.getDocument({data:(await pdfReadBytes(files[1])).slice()}).promise;}
+      catch(eC2){
+        if(eC2&&(eC2.name==="PasswordException"||/password/i.test(eC2.message||"")))throw new Error("The second PDF ("+files[1].name+") is password-protected. Unlock it first, then compare the unlocked copy.");
+        throw new Error("Couldn't read the second file ("+files[1].name+") as a PDF — it may be damaged.");
       }
+      var pagesA=pdf.numPages,pagesB=pdf2.numPages;
+      async function pageTextOf(pdoc,p){var pg=await pdoc.getPage(p);var tc=await pg.getTextContent();return tc.items.map(function(it){return it.str;}).join(" ").replace(/\s+/g," ").trim();}
+      var nMax=Math.max(pagesA,pagesB),same=[],diff=[],wordsA=0,wordsB=0,allA=[],allB=[];
+      try{
+        for(var cp=1;cp<=nMax;cp++){
+          var ta=cp<=pagesA?await pageTextOf(pdf,cp):null;
+          var tb=cp<=pagesB?await pageTextOf(pdf2,cp):null;
+          if(ta!==null){var wa=ta.split(/\s+/).filter(Boolean);wordsA+=wa.length;allA=allA.concat(wa.map(function(w){return w.toLowerCase();}));}
+          if(tb!==null){var wb=tb.split(/\s+/).filter(Boolean);wordsB+=wb.length;allB=allB.concat(wb.map(function(w){return w.toLowerCase();}));}
+          if(ta!==null&&ta===tb)same.push(cp);else diff.push(cp);
+        }
       }finally{try{pdf2.destroy();}catch(e){}}
-      var sim=nMax?Math.round(same.length/nMax*100):0;
-      $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(["Text-layer similarity: "+sim+"% ("+same.length+" of "+nMax+" pages identical)","","First PDF: "+pdf.numPages+" pages · "+wordsA.toLocaleString()+" words","Second PDF: "+pdf2.numPages+" pages · "+wordsB.toLocaleString()+" words","","Pages that differ (or exist in only one file): "+(diff.length?diff.join(", "):"none"),"","Compared by extracted text, page by page — layout, images and formatting changes are not detected. Scanned-image PDFs have no text layer to compare."])+"</pre>";
-      fileMsg("Done — compared locally by text layer.",true); return;
+      var pagePct=nMax?Math.round(same.length/nMax*100):0;
+      var overlap=sp4WordOverlap(allA,allB);
+      var noText=!wordsA&&!wordsB;
+      var clines=[
+        "Pages with identical text: "+same.length+" of "+nMax+" ("+pagePct+"%)",
+        "Word overlap: "+overlap+"% — share of words the two files have in common, counting repeats and ignoring order. This is the gentler number: changing a few words barely moves it, while the page count above drops a whole page.",
+        "",
+        "First PDF ("+files[0].name+"): "+spPageWord(pagesA)+" · "+wordsA.toLocaleString()+" words",
+        "Second PDF ("+files[1].name+"): "+spPageWord(pagesB)+" · "+wordsB.toLocaleString()+" words",
+        "",
+        "Pages that differ (or exist in only one file): "+(diff.length?diff.join(", "):"none"),
+        "",
+        noText?"Neither file has a text layer (scanned images?), so there were no words to compare — the page match above only says both are empty of text.":
+        "Compared by extracted text, page by page — layout, images and formatting changes are not detected. Scanned-image PDFs have no text layer to compare."];
+      $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(clines.join("\n"))+"</pre>";
+      spResultShow({warn:noText,title:noText?"No text to compare":"Compared "+files[0].name+" with "+files[1].name,
+        lines:[same.length+" of "+nMax+" pages have identical text ("+pagePct+"%) · word overlap "+overlap+"% · "+wordsA.toLocaleString()+" vs "+wordsB.toLocaleString()+" words."+(diff.length?" Differing page(s): "+diff.join(", ")+".":" Every page matches.")],
+        carryBlob:files[0],carryName:files[0].name});
+      fileMsg("Done — compared locally by text layer. Details below.",true); return;
     }
     if(mode==="viewer"){
       keepPdfAlive=true;
-      var resV=$("fileResult");
-      resV.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="act2" id="vwPrev">‹ Prev</button><span class="mono" id="vwInfo" style="font-size:.9rem"></span><button type="button" class="act2" id="vwNext">Next ›</button><label class="f" style="margin:0" for="vwZoom">Zoom</label><select id="vwZoom"><option value="0.8">80%</option><option value="1.1" selected>110%</option><option value="1.5">150%</option><option value="2">200%</option></select><button type="button" class="act2" id="vwFull">Present (fullscreen)</button></div><div id="vwStage" style="overflow:auto;background:var(--code-bg);border-radius:10px;padding:10px;text-align:center"></div>';
-      var curV=1,stageV=document.getElementById("vwStage");
-      async function renderV(){
-        var pgV=await pdf.getPage(curV);
-        var scV=parseFloat((document.getElementById("vwZoom")||{}).value)||1.1;
-        var vpV=pgV.getViewport({scale:scV});
-        var cvV=document.createElement("canvas");cvV.width=vpV.width;cvV.height=vpV.height;cvV.style.maxWidth="100%";
-        await pgV.render({canvasContext:cvV.getContext("2d"),viewport:vpV}).promise;
-        stageV.innerHTML="";stageV.appendChild(cvV);
-        document.getElementById("vwInfo").textContent="Page "+curV+" of "+pdf.numPages;
-      }
-      document.getElementById("vwPrev").addEventListener("click",function(){if(curV>1){curV--;renderV();}});
-      document.getElementById("vwNext").addEventListener("click",function(){if(curV<pdf.numPages){curV++;renderV();}});
-      document.getElementById("vwZoom").addEventListener("change",renderV);
-      document.getElementById("vwFull").addEventListener("click",function(){var el=document.getElementById("vwStage");if(el&&el.requestFullscreen)el.requestFullscreen().catch(function(){fileMsg("Fullscreen was blocked by the browser.",false);});});
-      await renderV();
-      fileMsg("Done — viewing locally. Present gives a fullscreen, presentation-style view.",true); return;
+      await sp4ViewerOpen(files[0],fileBytes);
+      return;
     }
     if(mode==="redact"){
       var termR=(($("fpText")&&$("fpText").value)||"").trim();
@@ -476,14 +535,20 @@ async function runPdfTool(mode,files){
           }
         });
       }
-      if(!hitsR.length)throw new Error("That text was not found in the text layer — scanned-image PDFs have no text layer to search.");
+      if(!hitsR.length)throw new Error("“"+termR+"” was not found in the text layer — check the spelling, and note scanned-image PDFs have no text layer to search. Nothing was changed.");
       var rdoc=await loadPdfForEdit(files[0]);
       var rpages=rdoc.getPages();
       hitsR.forEach(function(h){var pgR=rpages[h.page];if(pgR)pgR.drawRectangle({x:h.x,y:h.y,width:h.w,height:h.h,color:PDFLib.rgb(0,0,0)});});
       var rbytes=await rdoc.save();
-      stagePdf(rbytes,"blacked-out.pdf");
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+hitsR.length+' black box(es) drawn over the matching text. IMPORTANT: this is a VISUAL blackout — the boxes cover the text on the page, but the original text is still inside the file and can be recovered. Do not use it for legal or sensitive redaction; true redaction removes the text from the content stream and needs a server-grade editor.</p>';
-      fileMsg("Done — visual blackout saved as blacked-out.pdf (read the warning).",true); return;
+      var redactName=spOutName(files[0],"blacked-out");
+      var redactBlob=stagePdf(rbytes,redactName);
+      $("fileResult").innerHTML="";
+      spResultShow({warn:true,title:"Blacked out visually — "+redactName+" is ready",
+        lines:[hitsR.length+" black box(es) drawn over “"+esc(termR)+"” · "+spPageWord(pdf.numPages)+" · "+fmtBytes(redactBlob.size)+".",
+               "WARNING: the words are still inside the file under the boxes and can be copied out by anyone. Do not use this copy for legal or sensitive redaction — use Secure PDF Redaction, which removes the text for real."],
+        next:[["pdf-secure-redact","Redact it for real instead",files[0],files[0].name]],
+        carryBlob:redactBlob,carryName:redactName});
+      fileMsg("Done — "+redactName+" is ready: tap the Download button below. Read the warning first — the text is covered, not removed.",true); return;
     }
     if(mode==="secureredact"){
       var termS=(($("fpText")&&$("fpText").value)||"").trim();
@@ -515,10 +580,22 @@ async function runPdfTool(mode,files){
         var spg=ndS.addPage([svp1.width,svp1.height]);
         spg.drawImage(simg,{x:0,y:0,width:svp1.width,height:svp1.height});
       }
-      if(!totalHits)throw new Error("That text was not found in the text layer — nothing was redacted. Scanned-image PDFs have no text layer to search; the pages were NOT rebuilt.");
-      await saveDoc(ndS,"securely-redacted.pdf");
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+totalHits+' occurrence(s) permanently redacted. Every page was rasterised at 200 DPI and rebuilt image-only: the redacted text is removed, not covered — and so is ALL other text (nothing in the copy is selectable or searchable). That is the stated cost of secure redaction in a browser.</p>';
-      fileMsg("Done — securely-redacted.pdf is ready — tap the Download button below to save it (image-only, 200 DPI).",true); return;
+      if(!totalHits)throw new Error("“"+termS+"” was not found in the text layer — nothing was redacted and the pages were NOT rebuilt. Check the spelling; scanned-image PDFs have no text layer to search.");
+      var secureName=spOutName(files[0],"securely-redacted");
+      var secureBlob=await saveDoc(ndS,secureName);
+      var secureBytes=new Uint8Array(await secureBlob.arrayBuffer());
+      var termStillThere=false;
+      try{
+        var hay="";for(var hb=0;hb<secureBytes.length;hb+=65536)hay+=String.fromCharCode.apply(null,secureBytes.subarray(hb,Math.min(secureBytes.length,hb+65536)));
+        termStillThere=hay.toLowerCase().indexOf(termS.toLowerCase())>=0;
+      }catch(eHay){}
+      $("fileResult").innerHTML="";
+      spResultShow({warn:termStillThere,title:"Redacted for real — "+secureName+" is ready",
+        lines:[totalHits+" occurrence(s) of “"+esc(termS)+"” removed · "+spPageWord(pdf.numPages)+" rebuilt as 200 DPI pictures · "+fmtBytes(files[0].size)+" → "+fmtBytes(secureBlob.size)+".",
+               termStillThere?"Checked the file bytes: the text still appears somewhere in the copy — do not share it; try again or use a different tool.":
+               "Checked here: “"+esc(termS)+"” does not appear anywhere in the copy's bytes — it was removed, not covered. The honest cost: ALL text is gone from the copy (nothing selectable or searchable), because every page is now a picture."],
+        carryBlob:secureBlob,carryName:secureName});
+      fileMsg("Done — "+secureName+" is ready: tap the Download button below (image-only, 200 DPI).",true); return;
     }
     if(mode==="pptx"){
       var slides=[],pptxEmpty=[],pptxChars=0,pptxTrunc=0;
@@ -1040,29 +1117,12 @@ async function runPdfTool(mode,files){
       report42(plines); return;
     }
     if(mode==="sizeanalyze"){
-      var totalB=files[0].size,imgB=0,fontB=0,contentB=0,otherB=0,imgCount=0;
-      var ctx42=doc.context;
-      ctx42.enumerateIndirectObjects().forEach(function(pair){
-        var obj=pair[1],len=0;
-        try{if(obj&&obj.contents)len=obj.contents.length||0;}catch(e){}
-        if(!len)return;
-        var dict=obj&&obj.dict?obj.dict:null;
-        var subtype="",type="";
-        try{if(dict){var st=dict.get(PDFLib.PDFName.of("Subtype"));if(st)subtype=st.toString();var tp=dict.get(PDFLib.PDFName.of("Type"));if(tp)type=tp.toString();}}catch(e){}
-        if(subtype.indexOf("Image")>=0){imgB+=len;imgCount++;}
-        else if(type.indexOf("Font")>=0||subtype.indexOf("Type1")>=0||subtype.indexOf("TrueType")>=0||subtype.indexOf("CIDFont")>=0||subtype.indexOf("Font")>=0)fontB+=len;
-        else if(type.indexOf("Page")>=0||type.indexOf("Pages")>=0)contentB+=len;
-        else otherB+=len;
-      });
-      function pct42(b){return totalB?(b/totalB*100).toFixed(1):"0.0";}
-      var slines=["Total file size: "+(totalB/1024).toFixed(1)+" KB across "+doc.getPageCount()+" page(s) — average "+(totalB/Math.max(1,doc.getPageCount())/1024).toFixed(1)+" KB per page.","",
-        "Where the bytes sit (stream payloads, before cross-reference overhead):",
-        "• Embedded images: "+(imgB/1024).toFixed(1)+" KB ("+pct42(imgB)+"% of file) · "+imgCount+" image stream(s)",
-        "• Font programs: "+(fontB/1024).toFixed(1)+" KB ("+pct42(fontB)+"%)",
-        "• Page content streams: "+(contentB/1024).toFixed(1)+" KB ("+pct42(contentB)+"%)",
-        "• Everything else (structure, metadata, annotations, unclassified streams): "+(otherB/1024).toFixed(1)+" KB ("+pct42(otherB)+"%)","",
-        imgB>totalB*0.6?"Images dominate this file — recompressing or downscaling them (Compress PDF re-saves losslessly; image-heavy scans shrink most by re-rendering at a lower DPI) is where the win is.":"No single culprit — the size is spread across the document."];
-      report42(slines); return;
+      var sizeRes=await sp4SizeBreakdown(files[0]);
+      $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(sizeRes.lines.join("\n"))+"</pre>";
+      spResultShow({title:"Size breakdown for "+files[0].name,
+        lines:[fmtBytes(sizeRes.total)+" across "+spPageWord(sizeRes.pages)+(sizeRes.imgB>sizeRes.total*0.6?" — images are most of it, so downscaling them is where the win is.":" — no single culprit; the full split is below and adds up to 100%.")],
+        carryBlob:files[0],carryName:files[0].name});
+      fileMsg("Done — size analyzed locally. The split below adds up to 100%.",true); return;
     }
     var seenCS={},annotTypes={},imgCS=0;
     doc.getPages().forEach(function(pg){
@@ -1220,9 +1280,13 @@ async function runPdfTool(mode,files){
     return;
   }
   if(mode==="info"){
-    var info=["Pages: "+doc.getPageCount(),"Title: "+(doc.getTitle()||"—"),"Author: "+(doc.getAuthor()||"—"),"Creator: "+(doc.getCreator()||"—"),"Producer: "+(doc.getProducer()||"—"),"File size: "+(files[0].size/1024).toFixed(1)+" KB"];
-    $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(info.join("\n"))+"</pre>";
-    fileMsg("Done.",true); return;
+    var infoRes=await sp4Info(files[0]);
+    var infoLines=sp4InfoLines(files[0],infoRes,false);
+    $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(infoLines.join("\n"))+"</pre>";
+    spResultShow({title:"Info for "+files[0].name,
+      lines:[spPageWord(infoRes.pages)+" · "+fmtBytes(files[0].size)+(infoRes.title?" · “"+esc(infoRes.title)+"”":" · no title set")+(infoRes.encrypted?" · password-protected":" · not password-protected")+". Producer and creator are read from the file itself, below."],
+      carryBlob:files[0],carryName:files[0].name});
+    fileMsg("Done — read locally from the file itself.",true); return;
   }
   if(mode==="rotate"){
     var totalR2=doc.getPageCount(),rotMap={},turnedR=0;
@@ -1311,16 +1375,33 @@ async function runPdfTool(mode,files){
     await saveDoc(doc,mode==="bates"?"bates.pdf":"header-footer.pdf"); return;
   }
   if(mode==="metadata"){
+    /* Reload without pdf-lib's metadata rewriting, so fields we do
+       not touch (producer, creator…) stay exactly as they were. */
+    try{doc=await PDFLib.PDFDocument.load(new Uint8Array(await files[0].arrayBuffer()).slice(),{updateMetadata:false,ignoreEncryption:true});}catch(eRM){}
+    var beforeMeta=null;
+    try{beforeMeta=await sp4Info(files[0]);}catch(eBM){}
     if(($("fpMetaMode")&&$("fpMetaMode").value)==="clear"){
       try{doc.setTitle("");doc.setAuthor("");doc.setSubject("");doc.setKeywords([]);doc.setCreator("");doc.setProducer("");}catch(e){}
       try{doc.catalog.delete(PDFLib.PDFName.of("Metadata"));}catch(e){}
-      await saveDoc(doc,"metadata-removed.pdf");
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Standard fields (title, author, subject, keywords, creator, producer) cleared and the XMP metadata stream removed. Note: save dates are re-stamped by the save itself, and embedded attachments or form data are not metadata and are untouched.</p>';
-      fileMsg("Done — metadata cleared — tap the Download button below to save the file.",true); return;
+      var clearName=spOutName(files[0],"metadata-cleared");
+      var clearBlob=await saveDoc(doc,clearName);
+      $("fileResult").innerHTML="";
+      spResultShow({title:"Metadata cleared — "+clearName+" is ready",
+        lines:[(beforeMeta?("Was: title “"+esc(beforeMeta.title||"(none)")+"” · author "+esc(beforeMeta.author||"(none)")+" · producer "+esc(beforeMeta.producer||"(none)")+". "):"")+"Now: title, author, subject, keywords, creator and producer are empty and the XMP stream is removed.",
+               "Honest limits: save dates are re-stamped by the save itself, and attachments or form data are not metadata, so they are untouched. Verify with PDF Info on the copy."],
+        carryBlob:clearBlob,carryName:clearName});
+      fileMsg("Done — "+clearName+" is ready: tap the Download button below to save it.",true); return;
     }
-    var title2=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim()); if(!title2)throw new Error("Enter a new title first.");
-    doc.setTitle(title2); doc.setCreator("Stackpile"); doc.setProducer("Stackpile"); doc.setModificationDate(new Date());
-    await saveDoc(doc,"metadata-updated.pdf"); return;
+    var title2=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim()); if(!title2)throw new Error("Type the new title first.");
+    doc.setTitle(title2); doc.setModificationDate(new Date());
+    var metaName=spOutName(files[0],"metadata");
+    var metaBlob=await saveDoc(doc,metaName);
+    $("fileResult").innerHTML="";
+    spResultShow({title:"Title updated — "+metaName+" is ready",
+      lines:["Title: “"+esc(beforeMeta?(beforeMeta.title||"(none)"):"(unknown)")+"” → “"+esc(title2)+"”. Author, subject, keywords, creator and producer were left exactly as they were.",
+             "Verify with PDF Info on the downloaded copy."],
+      carryBlob:metaBlob,carryName:metaName});
+    fileMsg("Done — "+metaName+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="editor"){
     var eTxt=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim());
@@ -1386,11 +1467,12 @@ async function runPdfTool(mode,files){
     fileMsg("Done — studio.pdf is ready — tap the Download button below to save it; the report is above.",true); return;
   }
   if(mode==="inspect"){
-    var buf=await files[0].arrayBuffer(); var headTxt=new TextDecoder("latin1").decode(buf.slice(0,16));
-    var vm=headTxt.match(/%PDF-([\d.]+)/);
-    var sizes=doc.getPages().map(function(p,i){var s=p.getSize();return "  Page "+(i+1)+": "+Math.round(s.width)+" × "+Math.round(s.height)+" pts · rotation "+p.getRotation().angle+"°";});
-    var insp=["PDF version (header): "+(vm?vm[1]:"not found"),"Pages: "+doc.getPageCount(),"File size: "+(files[0].size/1024).toFixed(1)+" KB","Title: "+(doc.getTitle()||"—"),"Author: "+(doc.getAuthor()||"—"),"Creator: "+(doc.getCreator()||"—"),"Producer: "+(doc.getProducer()||"—"),"Keywords: "+(doc.getKeywords()||"—"),"","Page sizes:"].concat(sizes);
-    $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(insp.join("\n"))+"</pre>";
+    var inspRes=await sp4Info(files[0]);
+    var inspLines=sp4InfoLines(files[0],inspRes,true);
+    $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(inspLines.join("\n"))+"</pre>";
+    spResultShow({title:"Inspection of "+files[0].name,
+      lines:["PDF "+(inspRes.version||"?")+" · "+spPageWord(inspRes.pages)+" · "+fmtBytes(files[0].size)+(inspRes.encrypted?" · encryption present":" · no encryption")+". Page sizes and the file's own producer/creator are below."],
+      carryBlob:files[0],carryName:files[0].name});
     fileMsg("Done — inspected locally.",true); return;
   }
   if(mode==="flatten"){
@@ -1629,9 +1711,14 @@ async function runPdfTool(mode,files){
       ndS.addPage(p);
     });
     ndS.setTitle(""); ndS.setAuthor(""); ndS.setSubject(""); ndS.setKeywords([]); ndS.setCreator(""); ndS.setProducer("");
-    await saveDoc(ndS,"sanitized.pdf");
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Rebuilt '+cpsS.length+' page(s) into a fresh document. Gone in the rebuild: all document metadata (title, author, creator, producer), the form-field catalogue, embedded file attachments, document-level JavaScript and open actions (they live in the catalogue, which is not copied), plus '+annS+' page annotation(s) — comments, highlights and link annotations — deleted explicitly. Page content, text and images are copied untouched. Honest limit: content-stream level items (e.g. JavaScript inside a form field action) are beyond a browser rebuild — for hostile files, use a server-grade sanitiser.</p>';
-    fileMsg("Done — sanitized.pdf is ready — tap the Download button below to save it.",true); return;
+    var sanName=spOutName(files[0],"sanitized");
+    var sanBlob=await saveDoc(ndS,sanName);
+    $("fileResult").innerHTML="";
+    spResultShow({title:"Sanitized — "+sanName+" is ready",
+      lines:[spPageWord(cpsS.length)+" rebuilt into a fresh document · "+fmtBytes(files[0].size)+" → "+fmtBytes(sanBlob.size)+". Gone in the rebuild: all metadata (title, author, creator, producer), the form-field catalogue, embedded attachments, document-level JavaScript and open actions, plus "+annS+" page annotation(s) — comments, highlights and links.",
+             "Page content, text and images are copied untouched. Honest limit: script hidden inside a form-field action is beyond a browser rebuild — for hostile files, use a server-grade sanitiser. Verify the copy with PDF Info."],
+      carryBlob:sanBlob,carryName:sanName});
+    fileMsg("Done — "+sanName+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="removeannots"){
     var annR=0;
