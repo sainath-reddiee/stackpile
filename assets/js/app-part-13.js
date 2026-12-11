@@ -348,7 +348,8 @@ document.addEventListener("click",function(e){
   else if(a.hasAttribute("data-nav-cat")){openCategory(a.getAttribute("data-nav-cat"));if(typeof syncNav==="function")syncNav();}
   else if(a.hasAttribute("data-nav-page")){var k=a.getAttribute("data-nav-page");if(k==="blog")openBlog();else openPage(k);syncNav();}
   else if(a.hasAttribute("data-nav-view")){var w=a.getAttribute("data-nav-view");
-    if(w==="dir")openDirectory();
+    if(w==="disc")openDiscovery();
+    else if(w==="dir")openDirectory();
     else if(w==="settings")openSettings();
     else if(w==="fav")openLibrary("fav");
     else if(w==="recent")openLibrary("recent");
