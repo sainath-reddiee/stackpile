@@ -365,7 +365,7 @@ var CATEDITORIAL={
 "Agent Skills":{purpose:"Browse, compare and bundle agent skills — presented in plain language, with in-hub ways to work each one.",body:'<p>Agent skills are reusable instruction packs that teach an AI coding agent how to do a job well. This category collects them by topic — data engineering, orchestration, lakehouse formats and more — and presents each one in plain language: what it does, when to reach for it, and how to work it with tools inside this hub. Start in the <a href="/tool/agent-skills-explorer" data-goto="agent-skills-explorer">Agent Skills Explorer &amp; Bundle Builder</a> to search the collection and assemble a bundle.</p><p>From there, <a href="/tool/agent-skills-starter-packs" data-goto="agent-skills-starter-packs">Starter Packs</a> group skills for common stacks, <a href="/tool/agent-skills-templates" data-goto="agent-skills-templates">Templates</a> give you contracts and plans to copy, and the <a href="/tool/agent-skills-lifecycle" data-goto="agent-skills-lifecycle">Skill Lifecycle</a> walks a skill from spec to shipped. Everything is read and built locally in your browser; the <a href="/blog/agent-skills-explorer" data-article="agent-skills-explorer">Explorer guide</a> is a good orientation.</p>'},
 "Medical Coding":{purpose:"Reference aids for medical coders — lookups, validators and audit helpers that run on your own files.",body:'<p>This category supports the reference side of medical coding work: checking code structure, comparing code sets year over year, reading remittance and denial files, and preparing audit samples. Tools such as the <a href="/tool/med-validator" data-goto="med-validator">ICD-10-CM Code Validator</a>, <a href="/tool/med-code-compare" data-goto="med-code-compare">Code Compare</a> and <a href="/tool/med-denial-analyzer" data-goto="med-denial-analyzer">Denial Analyzer</a> work on files you open or paste, and that data stays in your browser tab.</p><p>Several tools are bring-your-own-file by design, because licensed code sets belong to their publishers; the <a href="/tool/med-cpt" data-goto="med-cpt">CPT tool</a> explains that split. Everything here is a reference aid only — it does not replace the official code books, payer policy, or a qualified coder’s judgement, and final coding decisions remain yours. The <a href="/blog/med-validator" data-article="med-validator">validator guide</a> shows the checks it runs.</p>'},
 "Health":{purpose:"Small, honest health calculators and timers — reference numbers you can check, computed on your device.",body:'<p>Health tools here answer the small questions people actually type into a search box: what a blood-pressure reading falls into, how much water to aim for, what heart-rate zone a workout sits in, or when to rest your eyes. The <a href="/tool/bp-checker" data-goto="bp-checker">Blood Pressure Checker</a> places a reading in its category, the <a href="/tool/water-intake" data-goto="water-intake">Water Intake Calculator</a> estimates a daily target, and the <a href="/tool/heart-rate-zones" data-goto="heart-rate-zones">Heart Rate Zone Calculator</a> turns age into training zones.</p><p>Timers are part of the category too: the <a href="/tool/eye-break-timer" data-goto="eye-break-timer">20-20-20 Eye Break Timer</a> for screen work and the <a href="/tool/breathing-exercise" data-goto="breathing-exercise">Breathing Exercise</a> for a one-minute reset. A simple routine is to check a number, read what it means, then set the timer that helps you act on it. Everything is calculated locally — no health data is uploaded or stored by the site.</p><p>These are general reference calculators, not medical advice and not a diagnosis. Readings vary through the day and formulas are population averages, so use the results to decide what to discuss with a clinician, not to replace one. The <a href="/blog/bp-checker" data-article="bp-checker">Blood Pressure Checker guide</a> explains the categories it uses.</p>'},
-"PDF":{purpose:"Merge, split, compress, convert and repair PDFs — on your device, with no upload and no watermark.",body:'<p>This is the largest document bench on Stackpile: the full set of PDF jobs people usually hand to an upload site, done locally instead. Combine files with <a href="/tool/pdf-merge" data-goto="pdf-merge">Merge PDF</a>, shrink one with <a href="/tool/pdf-compress" data-goto="pdf-compress">Compress PDF</a>, pull pages out with <a href="/tool/pdf-split" data-goto="pdf-split">Split PDF</a>, or turn a scan into text with <a href="/tool/pdf-text" data-goto="pdf-text">PDF to Text</a>. Your documents never leave the browser tab.</p><p>Beyond the basics there are editors, annotators, form tools, redaction, signing, page numbering, watermarks and converters to Word, Excel, images and Markdown. A common flow is merge, then compress to a target size, then add page numbers before sending. Where a tool is partial — for example keeping text rather than layout — it says so on the tool itself. Start with the <a href="/blog/pdf-compress" data-article="pdf-compress">Compress PDF guide</a> if file size is your problem.</p>'},
+"PDF":{purpose:"Merge, split, compress, convert and repair PDFs — on your device, with no upload and no watermark.",body:'<p>This is the largest document bench on Stackpile: the full set of PDF jobs people usually hand to an upload site, done locally instead. Combine files with <a href="/tool/pdf-merge" data-goto="pdf-merge">Merge PDF</a>, shrink one with <a href="/tool/pdf-compress" data-goto="pdf-compress">Compress PDF</a>, pull pages out with <a href="/tool/pdf-split" data-goto="pdf-split">Split PDF</a>, or turn a scan into text with <a href="/tool/pdf-text" data-goto="pdf-text">PDF to Text</a>. Your documents never leave the browser tab.</p><p>Beyond the basics there are editors, annotators, form tools, redaction, signing, page numbering, watermarks and converters to Word, images, text and Markdown (table rows can be extracted as CSV). A common flow is merge, then compress to a target size, then add page numbers before sending. Where a tool is partial — for example keeping text rather than layout — it says so on the tool itself. Start with the <a href="/blog/pdf-compress" data-article="pdf-compress">Compress PDF guide</a> if file size is your problem.</p>'},
 "Images":{purpose:"Compress, resize, convert and edit images locally — including batch jobs that come back as a ZIP.",body:'<p>Image tools here cover the jobs between taking a photo and using it: compressing to an exact size for a form or portal, resizing and cropping, converting formats, removing metadata, and light editing. <a href="/tool/image-compress" data-goto="image-compress">Image Compressor</a> and <a href="/tool/image-resize" data-goto="image-resize">Image Resizer</a> handle the everyday cases, <a href="/tool/passport-photo" data-goto="passport-photo">Passport Photo</a> prepares a correctly sized print sheet, and <a href="/tool/img-stripmeta" data-goto="img-stripmeta">Strip Image Metadata</a> removes EXIF details before you share a picture.</p><p>For many files at once, <a href="/tool/batch-image" data-goto="batch-image">Batch Image Processor</a> applies one job to a whole set and returns a ZIP. There is also a <a href="/tool/photo-editor" data-goto="photo-editor">Photo Editor</a> studio for adjustments. Everything runs in your browser, so photos are not uploaded. The <a href="/blog/image-compress" data-article="image-compress">Image Compressor guide</a> explains quality versus size.</p>'},
 "Media":{purpose:"Trim, convert and inspect audio and video in the browser — plus subtitles, OCR and recording.",body:'<p>Media tools handle the small audio and video jobs that do not justify installing an editor: trimming a clip, extracting audio from video, converting formats, normalising volume, and checking what a file actually contains. Start with <a href="/tool/audio-trim" data-goto="audio-trim">Audio Trimmer</a>, <a href="/tool/video-extract-audio" data-goto="video-extract-audio">Extract Audio from Video</a> or <a href="/tool/video-compress" data-goto="video-compress">Compress Video</a>, and inspect anything odd with the metadata tools before you share it.</p><p>Subtitles have their own set — generate, shift and convert SRT and VTT with tools like <a href="/tool/srt-shift" data-goto="srt-shift">SRT Shifter</a> — and <a href="/tool/ocr" data-goto="ocr">OCR</a> pulls text out of images and scans. Processing happens on your device; note that video conversion re-encodes in real time, so long clips take a while. The <a href="/blog/ocr" data-article="ocr">OCR guide</a> covers getting clean text from a scan.</p>'},
 "Files":{purpose:"Inspect, hash, split, join, encrypt and convert files — including looking inside archives without extracting them.",body:'<p>This category is about files themselves rather than their contents: what type a file really is, whether two copies are identical, how to split a large file for sending, and how to protect one with encryption. Check a mystery download with the <a href="/tool/file-type" data-goto="file-type">File Type Detector</a>, compare copies with <a href="/tool/file-compare" data-goto="file-compare">File Compare</a>, or browse a ZIP’s contents with the <a href="/tool/archive-browser" data-goto="archive-browser">Archive Browser</a> before extracting anything.</p><p>For moving data around, <a href="/tool/file-splitter" data-goto="file-splitter">File Splitter</a> and <a href="/tool/file-joiner" data-goto="file-joiner">File Joiner</a> work as a pair, and <a href="/tool/file-encrypt" data-goto="file-encrypt">Encrypt File</a> protects a file with a password using AES-256-GCM. Hashing and EXIF tools round out the set. Everything runs locally, which matters when the file is sensitive. The <a href="/blog/file-encrypt" data-article="file-encrypt">Encrypt File guide</a> explains the format.</p>'},
@@ -585,7 +585,7 @@ function dzSyncFromMsg(key){
     if(isErr&&SP_RUNNING){
       if(typeof clearDlBar==="function")clearDlBar();
       var fr=$("fileResult");if(fr&&key==="file"&&!(window.__FQ&&__FQ.files&&__FQ.files.length))fr.innerHTML="";
-      var sr=$("spResult");if(sr&&key==="file"){sr.innerHTML="";sr.hidden=true;}
+      var sr=$("spResult");if(sr&&key==="file"&&!sr.dataset.spKeep){sr.innerHTML="";sr.hidden=true;}
       var ir=$("imgResult");if(ir&&key==="image")ir.innerHTML="";
     }
     SP_RUNNING=false;
@@ -1829,7 +1829,7 @@ function fqRender(){
    every core tool shows the pages it is about to change, and gives them
    one result card: summary, Process another file, next-tool handoff.
    State lives in SP2 and is reset whenever the tool or file changes. */
-var SP2_CORE={"pdf-merge":1,"pdf-compress":1,"pdf-split":1,"pdf-rotate":1,"pdf-delete":1,"pdf-reorder":1,"pdf-watermark":1,"pdf-pagenum":1,"pdf-crop":1,"pdf-resize":1};
+var SP2_CORE={"pdf-merge":1,"pdf-compress":1,"pdf-split":1,"pdf-rotate":1,"pdf-delete":1,"pdf-reorder":1,"pdf-watermark":1,"pdf-pagenum":1,"pdf-crop":1,"pdf-resize":1,"pdf-word":1,"pdf-to-docx":1,"pdf-text":1,"pdf-jpg":1,"pdf-tables":1,"pdf-pptx":1,"pdf-to-bmp":1};
 var SP2_GRID={"pdf-delete":1,"pdf-reorder":1,"pdf-split":1,"pdf-rotate":1};
 var SP2_CAP=60; /* thumbnails rendered at most; the rest are counted, not drawn */
 var SP2=null;
@@ -1944,6 +1944,7 @@ function sp2OptsChanged(el){
     }
     sp2RenderGridState();
   }
+  if(id==="pdf-jpg"||id==="pdf-to-bmp")spImgEstimate();
   if(id==="pdf-split")sp2RenderSplit();
   if(id==="pdf-watermark")sp2RenderOverlay();
   if(id==="pdf-crop")sp2RenderOverlay();
@@ -2019,6 +2020,13 @@ function sp2NoteText(){
   if(id==="pdf-pagenum")return "First page shown — “Page 1 of "+SP2.pages+"” will sit at the foot of every page.";
   if(id==="pdf-crop")return "First page shown — the dashed line is what stays after trimming.";
   if(id==="pdf-resize")return "First page shown.";
+  if(id==="pdf-word")return "First page shown. This converter keeps the editable text in reading order — layout, tables and columns are not kept.";
+  if(id==="pdf-to-docx")return "First page shown. This converter keeps paragraphs and page breaks — layout, tables and columns are not kept.";
+  if(id==="pdf-text")return "First page shown. The readable text layer is extracted — scanned pages with no text layer will be flagged, not silently skipped.";
+  if(id==="pdf-jpg")return "First page shown. Choose format and quality below — the size estimate updates before you convert.";
+  if(id==="pdf-to-bmp")return "First page shown. BMP files are uncompressed and large — check the size estimate below before you convert.";
+  if(id==="pdf-tables")return "First page shown. Rows of text are extracted as CSV — check the result before trusting it.";
+  if(id==="pdf-pptx")return "First page shown. One text slide per page — layout and images are not carried over.";
   return "";
 }
 function sp2RenderShell(){
@@ -2276,7 +2284,11 @@ function sp2RenderOverlay(){
     meta.textContent="Pages are about "+Math.round(SP2.pageW)+" × "+Math.round(SP2.pageH)+" points now. They will be scaled to fit "+target.replace(/\s*\(.*\)\s*/,"")+" — scaled, never cropped.";
   }else if(id==="pdf-compress"){
     meta.textContent=SP2.file.name+" is "+fmtBytes(SP2.file.size)+" across "+spPageWord(SP2.pages)+".";
+  }else{
+    var outExt={"pdf-word":"docx","pdf-to-docx":"docx","pdf-text":"txt","pdf-tables":"csv","pdf-pptx":"pptx"}[id];
+    meta.textContent=outExt?("You will get "+spConvName(SP2.file,outExt,id==="pdf-tables"?"tables":null)+"."):"";
   }
+  if(id==="pdf-jpg"||id==="pdf-to-bmp")spImgEstimate();
 }
 /* CTA truth for core tools: label, disabled state and the reason.
    Returns null to keep the Batch 1 behaviour. */
@@ -2333,27 +2345,72 @@ var SP2_NEXT={
   "pdf-watermark":[["pdf-protect","Protect it with a password"],["pdf-compress","Compress this PDF"]],
   "pdf-pagenum":[["pdf-watermark","Add a watermark"],["pdf-compress","Compress this PDF"]],
   "pdf-crop":[["pdf-compress","Compress this PDF"],["pdf-merge","Merge it with another PDF"]],
-  "pdf-resize":[["pdf-compress","Compress this PDF"],["pdf-merge","Merge it with another PDF"]]
+  "pdf-resize":[["pdf-compress","Compress this PDF"],["pdf-merge","Merge it with another PDF"]],
+  "pdf-word":[["pdf-to-docx","Need paragraphs + page breaks instead?"],["pdf-text","Extract plain text instead"]],
+  "pdf-to-docx":[["pdf-word","Need plain reading-order text instead?"],["pdf-text","Extract plain text instead"]],
+  "pdf-text":[["pdf-word","Convert to Word instead"],["pdf-tables","Extract tables as CSV"]],
+  "pdf-tables":[["pdf-text","Extract all text instead"],["pdf-word","Convert to Word"]],
+  "pdf-jpg":[["jpg-pdf","Turn images back into a PDF"],["pdf-compress","Compress the PDF instead"]],
+  "pdf-to-bmp":[["pdf-jpg","Smaller images (JPG/PNG) instead"]],
+  "pdf-pptx":[["pdf-jpg","Page images instead"],["pdf-text","Extract plain text"]],
+  "jpg-pdf":[["pdf-compress","Compress this PDF"],["pdf-merge","Merge it with another PDF"]],
+  "pdf-anyimg":[["pdf-compress","Compress this PDF"],["pdf-merge","Merge it with another PDF"]],
+  "docx-pdf":[["pdf-compress","Compress this PDF"],["pdf-merge","Merge it with another PDF"]],
+  "pdf-epub":[["pdf-compress","Compress this PDF"],["pdf-text","Extract its text"]],
+  "ocr-search-pdf":[["pdf-text","Extract the text now"],["pdf-word","Convert to Word now"]]
 };
+/* Batch 3 conversions: source-derived names, scanned-PDF guard, partial
+   warnings and a rough image-size estimate shown before converting. */
+function spConvName(file,ext,suffix){return spBaseName(file&&file.name)+(suffix?"-"+suffix:"")+"."+ext;}
+function spEmptyPagesNote(empty,total){
+  if(!empty||!empty.length)return "";
+  return empty.length+" of "+spPageWord(total)+" had no readable text (page"+(empty.length===1?" ":"s ")+empty.join(", ")+") — those pages contribute nothing. They may be scans; run OCR on them first if you need their words.";
+}
+function spScannedShow(file,total){
+  spResultShow({warn:true,title:"This looks like a scanned PDF — no readable text inside",
+    lines:["Checked "+spPageWord(total||1)+" of "+esc(file?file.name:"your file")+" and found no text layer to convert, so no empty file was made. The pages are pictures of text, not text itself.",
+           "Run OCR first — it reads the pictures and adds a searchable text layer. Then convert again. The OCR tool reads the first 5 pages of a PDF."],
+    next:[["ocr-search-pdf","Run OCR on this file →"],["pdf-jpg","Convert pages to images instead"]],
+    carryBlob:file,carryName:file?file.name:"document.pdf",againLabel:"Choose another file",keep:true});
+  fileMsg("This looks like a scanned PDF — no readable text inside. No empty file was made; run OCR first (button in the card above).",false);
+}
+function spImgEstimate(){
+  var el=$("spEst");if(!el)return;
+  if(!SP2||!SP2.pages||!SP2.pageW){el.textContent="Choose a PDF and the rough output size will be estimated here before you convert.";return;}
+  var isBmp=activeTool&&activeTool.id==="pdf-to-bmp";
+  var fmt=isBmp?"bmp":(($("fpText")&&$("fpText").value)||"jpg");
+  var qual=(($("fpQuality")&&$("fpQuality").value)||"screen");
+  var scale=qual==="print"?(isBmp?2:2.5):(isBmp?1:1.5);
+  var rangeTxt=(($("fpRange")&&$("fpRange").value)||"").trim();
+  var count=SP2.pages;
+  if(rangeTxt){var parsed=spParsePages(rangeTxt,SP2.pages);count=parsed.error?0:parsed.pages.length;}
+  if(!count){el.textContent="Fix the page range — the estimate needs valid pages.";return;}
+  var px=SP2.pageW*scale*SP2.pageH*scale;
+  var perPx=fmt==="bmp"?3:fmt==="png"?0.6:fmt==="webp"?0.07:0.1;
+  var est=px*perPx*count;
+  el.textContent="Rough estimate: "+count+(count===1?" image":" images")+" at "+(qual==="print"?"Print":"Screen")+" quality ≈ "+fmtBytes(est)+" total"+(fmt==="bmp"?" — BMP is uncompressed, so it is always large; JPG or PNG is far smaller":"")+(est>10*1024*1024?". That is a big download — Screen quality or fewer pages will shrink it.":". Actual size depends on the pages.");
+}
 function spResultShow(opts){
   var box=$("spResult");if(!box)return;
   opts=opts||{};
-  var next=(activeTool&&SP2_NEXT[activeTool.id])||[];
+  var next=opts.next||(activeTool&&SP2_NEXT[activeTool.id])||[];
   var html='<div class="sp-result-card'+(opts.warn?" warn":"")+'"><strong class="sp-result-title">'+esc(opts.title||"Done")+'</strong>';
   (opts.lines||[]).forEach(function(line){html+='<p>'+line+'</p>';});
-  html+='<div class="sp-result-actions"><button type="button" class="act2" data-sp-again="1">Process another file</button>';
+  html+='<div class="sp-result-actions"><button type="button" class="act2" data-sp-again="1">'+esc(opts.againLabel||"Process another file")+'</button>';
   next.forEach(function(pair){
     html+='<button type="button" class="act2" data-sp-next="'+pair[0]+'">'+esc(pair[1])+' →</button>';
   });
   html+='</div></div>';
-  box.innerHTML=html;box.hidden=false;
+  box.innerHTML=html;box.hidden=false;if(opts.keep)box.dataset.spKeep="1";else delete box.dataset.spKeep;
   var again=box.querySelector("[data-sp-again]");
-  if(again)again.addEventListener("click",function(){sp2ProcessAnother();});
+  if(again)again.addEventListener("click",function(){if(opts.onAgain)opts.onAgain();else sp2ProcessAnother();});
   Array.prototype.forEach.call(box.querySelectorAll("[data-sp-next]"),function(b){
     b.addEventListener("click",function(){
       var target=b.getAttribute("data-sp-next");
-      if(opts.carryBlob&&typeof window.handoffToTool==="function"){
-        window.handoffToTool(target,opts.carryBlob,opts.carryName||"document.pdf");
+      var pair=null;next.forEach(function(p){if(p[0]===target)pair=p;});
+      var carry=(pair&&pair[2])||opts.carryBlob,carryName=(pair&&pair[3])||opts.carryName||"document.pdf";
+      if(carry&&typeof window.handoffToTool==="function"){
+        window.handoffToTool(target,carry,carryName);
       }else if(typeof gotoTool==="function"){
         gotoTool(target);
       }
@@ -3327,7 +3384,7 @@ function runFileJoin(files){
 }
 function runOcr(f){
   if(activeTool&&activeTool.ocrMode==="search"){runOcrSearchPdf(f);return;}
-  if(typeof Tesseract==="undefined"){fileMsg("The OCR engine didn't load — check your connection and reload the page.",false);return;}
+  if(typeof Tesseract==="undefined"){fileMsg("OCR couldn't run — the engine downloads on first use and didn't load. Check your connection, then press the button again; your file is still chosen and nothing was uploaded.",false);return;}
   fileMsg("OCR running — language data downloads once, then recognition is on-device. Allow 10–60 seconds…",true);
   function showResult(txt,conf){
     $("fileResult").innerHTML='<label class="f">Recognised text'+(conf!==null?" ("+Math.round(conf)+"% mean confidence)":"")+'</label><textarea class="out" readonly style="min-height:260px">'+esc(txt)+'</textarea>';
