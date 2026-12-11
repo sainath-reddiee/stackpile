@@ -17,38 +17,57 @@ TOOL_DOCS["text-pdf"]={
 TOOL_DOCS["pdf-merge"]={
  lead:"Combine several PDFs into one file. You can reorder or remove files in a list first, with each file's page count and first-page thumbnail shown. Files never leave your device.",
  steps:["Choose two or more PDF files.","Use Earlier, Later and Remove in the list to set the order.","Press Merge PDFs and download the merged file, named after your first file."],
- tips:["Check the thumbnails and page counts before merging so the order is right the first time.","Merged files are appended whole, so trim unwanted pages first with Delete PDF Pages."],
- traps:["Password-protected PDFs must be unlocked first (see Unlock PDF).","Bookmarks and form data from the source files may not carry over."],
+ tips:["Check the thumbnails and page counts before merging so the order is right the first time.","Merged files are appended whole, so trim unwanted pages first with Delete PDF Pages.","Worked example: a 3-page cover letter, a 5-page report and a 2-page appendix merge into one 10-page file, in that queue order, named after the cover letter with a merged suffix."],
+ traps:["Password-protected PDFs must be unlocked first (see Unlock PDF).","Bookmarks and form data from the source files may not carry over.","Symptom: 'This PDF is password-protected' stops the merge. Cause: one queued file needs its open password. Fix: run that file through Unlock PDF, then queue the unlocked copy in its place.","Symptom: 'Couldn't read this file as a PDF' names a damaged input rather than a wrong order. Fix: try Repair PDF on that one file, or swap in a fresh copy, before merging again."],
  cheat:[{t:"Joining PDFs in other ways",c:["Goal","Tool"],r:[["Alternate pages of two files","pdf-altmerge"],["Front and back scans","pdf-interleave"],["Insert one file inside another","pdf-insert-pages"],["Combine images into a PDF","jpg-pdf"]]}],
- faq:[["Is there a file limit?","The tool does not state one. Very large files are limited by your browser's memory."]],
+ faq:[["Is there a file limit?","No fixed count or size cap is stated in the tool. Every queued file is loaded and copied in your browser tab, so the practical ceiling is that device's memory; very large sets are safer merged in two smaller batches."],
+["Can I merge only some pages of a file?","Not inside Merge PDF, which appends each file whole. First extract the pages you want with Split PDF in Extract a page range mode, or trim the extras with Delete PDF Pages, then queue the trimmed copy."],
+["What order do the pages end up in?","Pages follow the queue exactly: all pages of the first file, then all pages of the second, and so on. Use Earlier and Later beside a file to move it, and check its thumbnail and page count before pressing Merge PDFs."],
+["Does merging shrink the file or change quality?","Neither is the goal here. Pages are copied into a new PDF without re-rendering, so text stays selectable and images keep their quality; the result is roughly the inputs combined. Run Compress PDF afterwards if the merged file is too big to send."],
+["Are my PDFs uploaded to a server?","No. The queue, thumbnails and page copying all happen in this browser tab, and the merged file is offered as a local download. Closing the tab discards the working copies; only the file you download is kept."],
+["Merge, alternate-merge or interleave: which one?","Use Merge PDF for whole files end to end. Alternate-Merge interleaves pages from two files one-for-one, Interleave PDFs is built for front-and-back scan batches, and Insert Pages drops one file inside another at a chosen page."]],
  related:["pdf-split","pdf-altmerge","pdf-insert-pages","pdf-reorder","pdf-studio"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs PDF2Go","vs-pdf2go"],["Stackpile vs Soda PDF","vs-sodapdf"]]};
 
 TOOL_DOCS["pdf-split"]={
- lead:"Split a PDF six ways: extract a page range as one PDF, custom ranges as one file each, equal parts, every page on its own, fixed-size parts, or two halves. A live list shows the files you will get before you run it, and in Custom mode you can click Cut after on a page thumbnail to set cut points.",
- steps:["Choose a PDF.","Pick the split mode.","Range: pages such as 1-3,5. Custom: ranges such as 1-3,5,8-10, one file each, or click Cut after on thumbnails. Equal: how many parts. Parts: pages per part.","Check the live file list, then run and download each file or the ZIP."],
- tips:["Custom ranges may overlap or skip pages; each range is its own file exactly as typed.","Equal parts differ by at most one page; earlier parts get the extra page.","When a split makes several files, download each one on its own or all together as a ZIP."],
- traps:["A page number outside the document stops the split with a plain error naming the page.","The pages box is switched off for Every page and Two halves modes.","Repeating the same custom range is refused, because it would make the same file twice."],
- cheat:[{t:"Split modes",c:["Mode","Output"],r:[["Extract a page range","One PDF with those pages"],["Custom ranges","One PDF per range, plus a ZIP"],["Equal parts","N files, as equal as possible, plus a ZIP"],["Every page as its own PDF","One PDF per page, plus a ZIP"],["Fixed-size parts","One PDF per part, plus a ZIP"],["Two halves","Two PDFs, plus a ZIP of both"]]},M4_RNG],
- faq:[["Which tool splits by file size or bookmarks?","Use Split PDF by File Size or Split PDF by Bookmarks. Split by Text Search covers keyword matches."]],
+ lead:"Split a PDF in four ways: extract a page range as one PDF, save every page as its own PDF, cut it into fixed-size parts, or split it into two halves. A live list shows the files you will get before you run it.",
+ steps:["Choose a PDF.","Pick a Split mode: Extract a page range, Every page as its own PDF, Fixed-size parts, or Two halves.","For range mode enter pages such as 1-3,5 (the box starts at 1-3). For Fixed-size parts, replace that with how many pages each part should hold.","Check the live list of files you will get, then run and download the PDF or ZIP."],
+ tips:["Range mode merges all listed pages into a single output file in ascending order.","When a split makes several files, download each one on its own or all together as a ZIP.","Worked example: a 25-page report in Fixed-size parts at 10 pages per part gives three files holding pages 1-10, 11-20 and 21-25; the last part is short rather than padded."],
+ traps:["A page number outside the document stops the split with a plain error naming the page.","The pages box is only used in range and parts modes; it is switched off for the other two.","Symptom: 'Page 30 isn't in this PDF - it has 25 pages.' Cause: a range entry runs past the end. Fix: correct that number; the tool refuses to guess or silently drop it.","Symptom: 'Type how many pages each part should hold, like 2.' Cause: Fixed-size parts still has a range such as 1-3 in the box. Fix: replace it with one whole number between 1 and the page count."],
+ cheat:[{t:"Split modes",c:["Mode","Output"],r:[["Extract a page range","One PDF, named after your file and the pages"],["Every page as its own PDF","One PDF per page, plus a ZIP of them all"],["Fixed-size parts","One PDF per part, plus a ZIP of them all"],["Two halves","Two PDFs, plus a ZIP of both"]]},M4_RNG],
+ faq:[["Which split mode should I choose?","Extract a page range when you want selected pages as one PDF. Every page as its own PDF suits page-by-page filing, Fixed-size parts suits email-sized chunks, and Two halves is the quick front-half, back-half cut."],
+["Which tool splits by file size?","Use Split PDF by File Size when each part must stay under a megabyte limit. Split by Bookmarks cuts at chapter headings, and Split by Text Search keeps pages containing a word; this tool only counts pages."],
+["What happens with an odd page count in Two halves?","The first half takes the extra page. A 25-page file becomes pages 1-13 and 14-25, because the split point rounds up. A one-page PDF cannot be halved at all and the tool says there is nothing to split."],
+["How are the output files named and delivered?","Parts are named after your file plus their pages, such as report-pages-11-20.pdf. Up to 12 parts are offered as separate downloads plus a ZIP; beyond 12, everything arrives inside the ZIP so your browser is not flooded."],
+["Does splitting reduce quality or break selectable text?","No. Pages are copied into new PDFs untouched, so text remains selectable and images are not re-encoded. That also means a part holding one huge scanned page can still be large; Compress PDF is the tool for shrinking."],
+["Is the original PDF changed or uploaded?","Neither. Splitting reads the file in your browser and builds the parts locally for download. Your original stays exactly as it was, so you can re-run with different ranges until the parts look right."]],
  related:["pdf-chunks","pdf-split-half","pdf-split-size","pdf-split-bookmark","pdf-delete"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Soda PDF","vs-sodapdf"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-compress"]={
  lead:"Shrink a PDF either by a lossless re-save, or by re-rendering every page as a JPEG at Screen, Balanced or Press quality. The smallest honest result wins, and a bigger file is never pushed as the download.",
- steps:["Choose a PDF.","Pick a level: Lossless, Screen, Balanced or Press quality.","Press Compress PDF and compare the before and after sizes.","Download the compressed file, or keep your original if the tool says it is already optimised."],
- tips:["Try lossless first. It keeps text and images intact.","Use Screen for email and on-screen reading, Press when print quality matters."],
- traps:["Quality levels turn pages into images, so text is no longer selectable or searchable.","If nothing beats your original, the tool says so and leads with keep your original instead of a download.","Scanned PDFs barely shrink with the lossless option."],
+ steps:["Choose a PDF.","Pick a Compression level: Lossless, Screen - smallest, Balanced (selected by default) or Press quality.","Press Compress PDF and compare the before and after sizes.","Download the compressed file, or keep your original if the tool says it is already optimised."],
+ tips:["Try lossless first. It keeps text and images intact.","Use Screen for email and on-screen reading, Press when print quality matters.","Worked example: an A4 page at Screen's 100 DPI renders about 827 x 1169 pixels, while Balanced at 150 DPI renders about 1240 x 1754. That pixel jump is why Balanced stays sharper and usually lands larger."],
+ traps:["Quality levels turn pages into images, so text is no longer selectable or searchable.","If nothing beats your original, the tool says so and leads with keep your original instead of a download.","Scanned PDFs barely shrink with the lossless option.","Symptom: 'Already optimised - keep your original.' Cause: even the smallest result was no smaller than your file, common with text-only PDFs. Fix: keep the original, or drop to Screen if you have not tried it.","Symptom: the compressed copy will not let you select or search text. Cause: Screen, Balanced and Press rebuild pages as JPEG pictures. Fix: use Lossless, which only tidies the file structure and leaves the text layer alone."],
  cheat:[{t:"Compression presets",c:["Preset","Resolution","JPEG quality"],r:[["Lossless re-save","unchanged","unchanged"],["Screen","100 DPI","55%"],["Balanced","150 DPI","72%"],["Press","220 DPI","85%"]]}],
- faq:[["Why did my file get bigger?","Re-encoding pages as images can outweigh the original, especially for text-heavy PDFs. The tool says so when it happens."]],
+ faq:[["Which level should I pick for an upload limit?","Start with Balanced, the default at 150 DPI and 72% JPEG quality. If the result still misses your limit, re-run at Screen (100 DPI, 55%). There is no exact target-size box, so check the after size against your limit each run."],
+["Why did my file get bigger?","Re-encoding pages as images can outweigh the original, especially for text-heavy PDFs whose words cost almost nothing to store. The tool compares honestly: if nothing beats your original, it says so and leads with keeping the original instead."],
+["What does Lossless actually change?","Lossless re-saves the PDF with object streams, tidying how the file's internal pieces are packed. Text, images and layout are untouched and stay selectable. Savings are often small, and scanned PDFs barely shrink this way."],
+["Why does a quality level sometimes keep my text selectable?","The lossless re-save is always tried alongside the re-encode, and the smallest result wins. When lossless beats Screen, Balanced or Press, you get the lossless copy with full quality, and the result card tells you that is what happened."],
+["Can I compress a password-protected PDF?","Unlock it first. A locked file cannot be re-rendered or re-saved here, so run Unlock PDF with its open password, compress the unlocked copy, then protect it again afterwards if it still needs a password."],
+["Does the PDF leave my device to be compressed?","No. Rendering, JPEG re-encoding and the size comparison all run in your browser, and the smaller file is handed back as a download. That matters for contracts and ID scans you would not send to a stranger's server."]],
  related:["pdf-size-analyzer","pdf-grayscale","pdf-rasterize","pdf-split-size","pdf-info"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"],["Stackpile vs PDF2Go","vs-pdf2go"]]};
 
 TOOL_DOCS["pdf-rotate"]={
  lead:"Turn pages the right way up. See every page as a thumbnail, rotate single pages or all of them by 90, 180 or 270 degrees. The rotation is added to each page's existing rotation.",
- steps:["Choose a PDF and see its pages.","Tap Turn on single pages, or choose an angle to rotate every page.","Press Rotate and download the turned file."],
- tips:["Use 90 for pages that are sideways clockwise, 270 for the opposite direction.","For an odd angle such as 5 degrees, use Rotate PDF by Custom Degrees."],
- traps:["The button stays switched off until at least one page is turned, so an unchanged copy is never produced by accident."],
+ steps:["Choose a PDF; its pages appear as thumbnails.","Tap Turn on single pages, or choose an angle to rotate every page.","Press Rotate and download the turned file."],
+ tips:["Use 90 for pages that are sideways clockwise, 270 for the opposite direction.","For an odd angle such as 5 degrees, use Rotate PDF by Custom Degrees.","Worked example: a scan already stored at 90 degrees, turned another 90 here, ends at 180 because angles add to the existing rotation. Four quarter turns on one page bring it back upright."],
+ traps:["The button stays switched off until at least one page is turned, so an unchanged copy is never produced by accident.","Symptom: 'Turn a page first - tap Turn on a page, or choose an angle for all pages.' Cause: no page has a pending turn. Fix: tap Turn under one thumbnail, or pick 90, 180 or 270 in Rotate every page by.","Symptom: the page turned the wrong way and now faces left instead of right. Cause: 90 and 270 are opposite quarter turns. Fix: re-run the original choosing the other angle, rather than turning the wrong copy further."],
  cheat:[{t:"Rotation angles",c:["Angle","Result"],r:[["90","Quarter turn clockwise"],["180","Upside down"],["270","Quarter turn counterclockwise"]]}],
- faq:[["Can I rotate only some pages?","Yes. Tap Turn under just those pages; the angle badge shows how far each page will turn."]],
- related:["pdf-rotate-custom","pdf-studio","pdf-reorder","pdf-crop"]};
+ faq:[["Can I rotate only some pages?","Yes. Tap Turn under just those pages in the thumbnail strip; the badge on each page shows how far it will turn, and untouched pages are copied across exactly as they were. Mixed angles in one run are fine."],
+["What is the difference between 90 right and 90 left?","The Rotate every page by menu offers 90 degrees right, 180 degrees, and 90 degrees left (stored as 270). Pick right when page tops point left, left when tops point right, and 180 for fully upside-down scans."],
+["Does rotating blur the page or break the text?","No. Rotation here only changes each page's stored rotation value; nothing is re-rendered or re-encoded. Text stays selectable, images keep their resolution, and the file size barely moves, which the result card shows side by side."],
+["My PDF is mirrored, not rotated. What fixes that?","Use Flip PDF Pages instead. Rotating turns a page while text still reads normally; mirroring reverses left and right like a reflection, which rotation can never undo. Flip offers Horizontal, Vertical or Both for that job."],
+["Can I straighten a slightly crooked scan, like 3 degrees?","Not with these quarter turns. Rotate PDF by Custom Degrees turns pages by any angle for small deskew-style corrections, while this tool is deliberately limited to 90, 180 and 270 so uprighting sideways pages stays one tap."]],
+ related:["pdf-rotate-custom","pdf-studio","pdf-reorder","pdf-crop"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Sejda","vs-sejda"]]};
 TOOL_DOCS["pdf-flip"]={
  lead:"Mirror PDF pages horizontally, vertically or both, for transfer printing, iron-on designs and fixing mirrored scans. Flip all pages, odd or even pages, or a page range. Text stays selectable but reads backwards on flipped pages, exactly as it will print.",
  steps:["Choose a PDF.","Pick Horizontal, Vertical or Both, and which pages to flip.","Run and download the flipped copy."],
@@ -69,57 +88,81 @@ TOOL_DOCS["pdf-flip"]={
 
 TOOL_DOCS["pdf-watermark"]={
  lead:"Stamp a text or image watermark on chosen pages of a PDF. Set the font, size, colour, opacity and rotation, place it in a nine-position grid or tile it across the page, and put it behind or in front of the content.",
- steps:["Choose a PDF. For an image watermark, pick a PNG or JPG together with it.","Pick Text or Image, then set position or tiling, opacity, rotation and layer.","Optionally limit it to pages like 1,3-5.","Run and download the watermarked copy."],
- tips:["Tiling with low opacity is the hardest mark to crop out.","Behind-content marks sit under the page, so body text stays crisp. A page with a solid background can hide a behind mark, so check the copy.","For a bordered workflow label such as APPROVED, use Add a Stamp to a PDF."],
- traps:["Characters outside the standard Latin set may be dropped or substituted.","A watermark is a visual mark. The underlying page content is unchanged and can still be copied.","Behind-content copies are rebuilt page by page, so links, annotations and form fields do not carry over."],
+ steps:["Choose a PDF. For an image watermark, pick a PNG or JPG together with it in the same picker.","Pick Text or Image, then set position or tiling, size, opacity, rotation and layer. Defaults are CONFIDENTIAL, centred, 44 pt, 28 percent opacity, rotated 35 degrees, in front.","Optionally limit it to pages like 1,3-5, then press Add watermark and download the copy."],
+ tips:["Tiling with low opacity is the hardest mark to crop out, because it repeats across the whole page.","Behind-content marks sit under the page, so body text stays crisp. A page with a solid background can hide a behind mark, so check the copy.","Worked example: an image watermark at Size 60 is drawn 240 points wide, about 85 mm, with its height scaled in proportion, so a wide logo stays wide rather than being squashed square."],
+ traps:["Characters outside the standard Latin set may be dropped or substituted in a text mark.","A watermark is a visual mark. The underlying page content is unchanged and can still be copied, so pair it with Protect PDF if the file itself must be locked.","Symptom: 'Choose the watermark image too' asks for one PNG or JPG in the same picker. Cause: Image kind is selected but only the PDF was picked. Fix: select both files together, or switch back to Text.","Symptom: 'This tool watermarks one PDF at a time' names a second PDF. Cause: two documents were picked instead of a document plus an image. Fix: remove one, or merge the PDFs first and watermark the merged file."],
  cheat:[{t:"Watermark choices",c:["Choice","Effect"],r:[["Text","Your words in Helvetica, Times or Courier"],["Image","A PNG or JPG logo or signature scan"],["Tile","The mark repeats across the whole page"],["Behind","Under the content; rebuilt pages, no links or fields"],["In front","Over the content; original pages untouched underneath"]]}],
- faq:[["Can I watermark only some pages?","Yes. Type pages like 1,3-5 in the Pages box, or leave it blank for every page."],["How big is an image watermark?","Its width is four times the Size value, so Size 44 gives about 176 pt wide."]],
- related:["pdf-stamp","pdf-add-image","pdf-header-footer","pdf-pagenum"]};
+ faq:[["Can I watermark only some pages?","Yes. Type pages like 1,3-5 in the Pages box, or leave it blank for every page. The result card confirms how many of the total pages were stamped, so a typo in the range is easy to spot."],
+["How big is an image watermark?","Its width is four times the Size value, so Size 44 gives about 176 points wide and Size 100 gives about 400. Height follows the image's own proportions, and rotation and opacity apply just as they do to text."],
+["Behind or in front: which layer should I pick?","In front is the default and keeps the original pages untouched underneath, with links and fields intact. Behind looks subtler, but pages are rebuilt, so links, annotations and form fields do not carry into the copy."],
+["What opacity and rotation read well without shouting?","The defaults, 28 percent opacity at 35 degrees, suit a centred DRAFT or CONFIDENTIAL. Drop toward 12 to 18 percent for a background logo feel, or set rotation 0 for a neat footer-style mark in a corner position."],
+["Can someone remove the watermark afterwards?","A determined editor can, because the page content itself is unchanged and text stays selectable. Treat the mark as a deterrent and a label, not as security; passwords come from Protect PDF, removal of text from Secure PDF Redaction."]],
+ related:["pdf-stamp","pdf-add-image","pdf-header-footer","pdf-pagenum","pdf-protect"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs PDF2Go","vs-pdf2go"]]};
 
 TOOL_DOCS["pdf-pagenum"]={
  lead:"Add page numbers in six positions with plain, Page X of Y, roman or your own template. Set the start number, leave the cover unnumbered, mirror left and right for double-sided printing, and pick the font, size and colour.",
- steps:["Choose a PDF.","Pick the position and number style. For your own template, use {n} and {total}.","Set the start number and styling, and tick Skip the first page for a cover.","Run and download the numbered copy."],
- tips:["Run it after deleting or merging pages so the totals are correct.","Roman numerals suit front matter. Run the tool twice on split parts for roman front matter plus arabic body.","For legal-style numbering with a prefix, use Bates Numbering."],
- traps:["Skip the first page still counts it, so with start 1 the second page shows 2.","The Y in X of Y is the last number shown, so starting at 5 on a 3 page file ends at 7.","Existing numbers printed in the document are not removed."],
+ steps:["Choose a PDF.","Pick the position and number style. Bottom centre and Page X of Y are the defaults; for your own template, use {n} and {total}.","Set Start numbering at, font, size and distance from the edge, and tick Skip the first page for a cover.","Press Add page numbers and download the numbered copy."],
+ tips:["Run it after deleting or merging pages so the totals are correct.","Roman numerals suit front matter. Run the tool twice on split parts for roman front matter plus arabic body.","Worked example: a 12-page report with Skip the first page ticked and start 1 leaves the cover bare, shows Page 2 of 12 on the second page, and stamps 11 pages in all."],
+ traps:["Skip the first page still counts it, so with start 1 the second page shows 2.","The Y in X of Y is the last number shown, so starting at 5 on a 3 page file ends at 7.","Existing numbers printed in the document are not removed, so check the footer area before stamping over it.","Symptom: 'Your template needs {n} in it - that is where each page number goes.' Cause: a custom template with no placeholder would print identical text everywhere. Fix: write something like - {n} - and run again.","Symptom: 'Nothing was stamped - this PDF has one page and Skip the first page is on.' Cause: the only page is the skipped cover. Fix: untick Skip the first page, or add the rest of the document first."],
  cheat:[{t:"Number styles",c:["Style","Page 3 of 12 shows"],r:[["Page X of Y","Page 3 of 12"],["Just the number","3"],["X of Y","3 of 12"],["Roman","iii or III"],["Your template","Whatever you type around {n}"]]}],
- faq:[["Can numbering start from another number?","Yes. Set Start numbering at, for example 5 to continue from an earlier part."]],
- related:["pdf-bates","pdf-header-footer","pdf-datestamp","pdf-toc"]};
+ faq:[["Can numbering start from another number?","Yes. Set Start numbering at, for example 5 to continue from an earlier part. Totals follow the last number shown, so a 10-page part starting at 5 ends at Page 14 of 14, not Page 10 of 10."],
+["How do I number a report with an unnumbered cover?","Tick Skip the first page and keep the start at 1. The cover stays bare but still counts, so the first content page reads Page 2 of Y, matching how printed reports usually number their covers."],
+["What is the mirror option for?","Mirror left and right on even pages swaps a left or right position on alternate pages, keeping numbers on the outer edge of a double-sided printout. It has no visible effect on a centred position."],
+["Page numbers or Bates numbering: which do I need?","Use this tool for reader-friendly numbers, roman front matter and custom templates. Bates Numbering adds a fixed prefix with zero-padded sequence numbers, the legal and disclosure style, on every page of a production set."],
+["Can I put the title and date beside the number?","Not here; this tool stamps one label per page. PDF Header and Footer fills left, centre and right zones at top and bottom, with {page}, {pages}, {date} and {filename} tokens in any zone."]],
+ related:["pdf-bates","pdf-header-footer","pdf-datestamp","pdf-toc"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-sign"]={
- lead:"Add a typed signature to the last page of a PDF, with a signed-electronically date, for quick internal approvals. It is not a certificate-based digital signature.",
- steps:["Choose a PDF.","Type your name in the signature box.","Run and download signed.pdf."],
- tips:["Use it for informal approvals and sign-off copies.","Add a visible workflow label with Add a Stamp to a PDF if needed."],
- traps:["The signature is plain text drawn on the page. It has no cryptographic value.","Certificate-based signing is deliberately not offered here. Use a server or desktop signer for that."],
- cheat:[{t:"What the mark contains",c:["Item","Value"],r:[["Signature text","Your name, in italic serif"],["Position","Last page, bottom right"],["Second line","Signed electronically with today's date"]]}],
- faq:[["Is this legally binding?","The tool makes no such claim. It only draws text, so check your organisation's policy before relying on it."]],
- related:["pdf-stamp","pdf-sig-check","pdf-add-image","pdf-protect"]};
+ lead:"Add a typed signature to a chosen page of a PDF, click where it should sit, and pick a size, with an optional signed-electronically date line. For quick internal approvals; it is not a certificate-based digital signature.",
+ steps:["Choose a PDF.","Type your name in Your name (signature).","Set Sign on page (blank means the last page), pick Small, Medium or Large, and click the spot where the signature should sit.","Leave Add the Signed electronically date line ticked or untick it, then press Sign PDF and download the signed copy."],
+ tips:["Use it for informal approvals and sign-off copies.","Add a visible workflow label with Add a Stamp to a PDF if needed.","Worked example: on a 6-page agreement, leave Sign on page blank to sign page 6, choose Medium (20 pt, the default), and click above the signature line; Small is 14 pt and Large is 28 pt."],
+ traps:["The signature is plain text drawn on the page. It has no cryptographic value.","Certificate-based signing is deliberately not offered here. Use a server or desktop signer for that.","Symptom: 'Page 9 isn't in this PDF - it has 6 pages.' Cause: Sign on page points past the end. Fix: enter a page that exists, or clear the box so the last page is signed.","Symptom: the name landed at the bottom right instead of where you wanted. Cause: no click position was set on the preview. Fix: click the target spot first; without a click the tool falls back to that corner."],
+ cheat:[{t:"Signature settings",c:["Setting","Choices","Pick it when"],r:[["Sign on page","Blank, or a page number","Blank signs the last page; a number signs an approval box mid-document"],["Signature size","Small 14 pt, Medium 20 pt, Large 28 pt","Medium suits most lines; Large for a cover sign-off"],["Date line","Ticked or unticked","Ticked adds Signed electronically with today's date under the name"]]}],
+ faq:[["Is this legally binding?","The tool makes no such claim. It draws your typed name as text, with no certificate, private key or tamper evidence behind it. Check your organisation's policy, and use a certificate-based signer where a verifiable signature is required."],
+["Can I sign a page other than the last one?","Yes. Type its number in Sign on page, or leave the box blank for the last page. Then click on the preview where the name should sit; the result card confirms which page of how many was signed."],
+["Can I use a photo of my handwritten signature?","Not in this tool, which types your name in italic serif. To place a signature image instead, use Add Image to PDF with a PNG or JPG of the signature, positioned on the page you choose."],
+["How do I check whether a PDF already has a real digital signature?","Use Check PDF Signature, which looks for certificate-based signature fields. A typed name from this tool will not register there, because it is ordinary page text rather than a signature field with a certificate chain."],
+["Should I password-protect the signed copy?","Often, yes, if it travels by email. Protect PDF adds an open password to the signed copy so only the recipient can open it. Share that password by a different channel, not in the same message."]],
+ related:["pdf-stamp","pdf-sig-check","pdf-add-image","pdf-protect"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs iLovePDF","vs-ilovepdf"]]};
 
 TOOL_DOCS["pdf-text"]={
- lead:"Extract all readable text from a PDF using PDF.js, locally in your browser. Useful for contracts, invoices and reports.",
- steps:["Choose a PDF.","Run the tool.","Copy or download the extracted text."],
- tips:["Run PDF Word Count to see words per page first.","Use PDF to Markdown or PDF to JSON when you want structure."],
- traps:["Scanned PDFs hold images, not text, so extraction returns little or nothing without OCR.","Reading order in multi-column layouts can be mixed up."],
+ lead:"Extract the readable text layer from a PDF using PDF.js, locally in your browser, for contracts, invoices and reports. Copy it, or download a .txt named after your file, with word and character counts.",
+ steps:["Choose a PDF.","Leave Pages blank for the whole document, or type pages such as 2, 4-5.","Press Extract text, then copy the result or download the .txt file."],
+ tips:["Run PDF Word Count to see words per page first.","Use PDF to Markdown or PDF to JSON when you want structure.","Worked example: Pages set to 2, 4-5 on a 12-page report extracts 3 pages only, and the result reports the word and character counts for those pages, not the whole file."],
+ traps:["Scanned PDFs hold images, not text, so extraction returns little or nothing without OCR.","Reading order in multi-column layouts can be mixed up.","Symptom: 'This looks like a scanned PDF - no readable text inside.' Cause: fewer than 10 non-space characters were found, so no empty file was made. Fix: run OCR to add a text layer, then extract again.","Symptom: some pages come out blank while others read fine. Cause: those pages are scanned images inside an otherwise digital file. Fix: note the flagged page numbers and OCR just that document before re-extracting."],
  cheat:[{t:"Other text exports",c:["Format","Tool"],r:[["Markdown","pdf-markdown"],["HTML","pdf-html"],["JSON","pdf-json"],["XML","pdf-to-xml"],["Word","pdf-to-docx"],["RTF","pdf-rtf"]]}],
- faq:[["Why is the output empty?","The PDF is probably a scan. It has no text layer to read."]],
- related:["pdf-wordcount","pdf-markdown","pdf-json","pdf-tables","pdf-to-docx"]};
+ faq:[["Why is the output empty?","The PDF is probably a scan: its pages are pictures of words, with no text layer underneath to read. The tool flags this instead of handing you an empty file, and points you to OCR, which reads the first 5 pages."],
+["Can I extract only a few pages?","Yes. Type them in the Pages box, for example 2, 4-5, and only those pages are read. Leave it blank for every page. A page number past the end stops the run with an error naming that page."],
+["Why do columns and tables come out jumbled?","A PDF stores positioned glyphs, not paragraphs, so extraction joins text in the order it is stored. Multi-column pages can interleave, and tables lose their grid; Extract Tables from PDF is the better route for tabular data."],
+["PDF to Text, Word or Markdown: which output do I want?","Choose Text for plain words to paste or search, PDF to Word for an editable .docx in reading order, and PDF to Markdown when headings and lists should survive as markup for notes or a website."],
+["Is the document uploaded for extraction?","No. PDF.js reads the text layer inside your browser tab, and the .txt is generated locally for download. Nothing about the contract or invoice you are extracting is sent anywhere by this tool."]],
+ related:["pdf-wordcount","pdf-markdown","pdf-json","pdf-tables","pdf-to-docx","ocr-search-pdf"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
 
 TOOL_DOCS["pdf-jpg"]={
- lead:"Render pages of a PDF as downloadable images in JPG, PNG or WebP. One tool covers the three formats.",
- steps:["Choose a PDF.","Pick JPG, PNG or WebP.","Run and download the images."],
- tips:["Choose PNG for crisp text and diagrams, JPG for the smallest photos, WebP for web use.","Use PDF Page Screenshot to capture just a region."],
- traps:["Only the first pages are rendered, so very long documents are not fully converted in one run.","Rendered text is part of the image and cannot be selected."],
- cheat:[{t:"Choosing a format",c:["Format","Best for","Compression"],r:[["JPG","Photos, smallest files","Lossy"],["PNG","Text, diagrams, screenshots","Lossless"],["WebP","Web pages","Lossy or lossless"]]}],
- faq:[["How do I get every page?","Use PDF to Long Image for one tall picture, or PDF to BMP, which exports all pages in a ZIP."]],
- related:["pdf-longimage","pdf-screenshot","pdf-to-bmp","pdf-extractimg","jpg-pdf"]};
+ lead:"Render pages of a PDF as downloadable JPG, PNG or WebP images, at Screen or Print quality, for all pages or chosen ones. A rough size estimate shows before you convert, and each image is named after your PDF.",
+ steps:["Choose a PDF.","Pick an Image format (JPG, PNG or WebP) and a Quality: Screen for sharing, Print for sharper pages.","Leave Pages blank for every page, or type pages such as 2, 4-5. Choose One ZIP or Separate image files under Download as.","Check the rough size estimate, press Convert to images, and download the ZIP or files."],
+ tips:["Choose PNG for crisp text and diagrams, JPG for the smallest photos, WebP for web use.","Use PDF Page Screenshot to capture just a region.","Worked example: an A4 page renders about 893 x 1263 pixels at Screen quality (1.5x) and about 1488 x 2105 at Print (2.5x). Print carries roughly 2.8 times the pixels, so expect a much larger ZIP."],
+ traps:["Rendered text is part of the image and cannot be selected or searched.","The preview shows only the first 5 converted pages; the ZIP still contains every page you asked for.","Symptom: 'The ZIP library didn't load - needed to bundle multiple pages.' Cause: that helper script was blocked or you are offline. Fix: switch Download as to Separate image files, or reload the page and retry.","Symptom: images look soft when zoomed or printed. Cause: Screen quality renders at 1.5x, meant for sharing. Fix: re-run those pages at Print quality, or pick PNG for text-heavy pages."],
+ cheat:[{t:"Format and quality choices",c:["Choice","Best for","Trade-off"],r:[["JPG","Photos, smallest files","Lossy; edges around text can smudge"],["PNG","Text, diagrams, screenshots","Lossless and crisp, but larger"],["WebP","Web pages","Small files; older software may not open it"],["Screen quality","Sharing and chat","1.5x render, smaller total"],["Print quality","Printing and zooming","2.5x render, larger total"]]}],
+ faq:[["How do I get every page as an image?","Leave Pages blank and every page is converted, delivered as one ZIP by default. The on-screen preview stops at 5 pages to keep the tab light, but the result card confirms the full count inside the ZIP."],
+["JPG, PNG or WebP for a scanned document?","Pick JPG when file size matters most, PNG when small print must stay crisp, and WebP when the images are headed for a web page. The estimate line updates as you switch, so compare totals before converting."],
+["Can I extract the photos embedded in a PDF instead?","That is a different job. This tool renders whole pages, borders and all; Extract Images from PDF pulls out the original embedded pictures at their stored resolution, without the surrounding page."],
+["What are the image files named?","Each one is named after your PDF plus its page number, such as report-page-4.jpg, and the ZIP follows the same base name. That keeps a 40-page conversion sortable long after it leaves your downloads folder."],
+["Are the pages rendered on a server?","No. PDF.js draws each page onto a canvas in your browser and encodes the image there. The PDF itself never leaves the device, which suits ID cards and signed pages you only need as pictures."]],
+ related:["pdf-longimage","pdf-screenshot","pdf-to-bmp","pdf-extractimg","jpg-pdf"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs PDF2Go","vs-pdf2go"]]};
 
 TOOL_DOCS["jpg-pdf"]={
  lead:"Join JPG, PNG or WebP images into one PDF. Choose fit-to-image pages or A4 and US Letter pages with margin and orientation.",
- steps:["Choose one or more images.","Set Page (Fit image, A4 or US Letter), Orientation and Margin in millimetres.","Run and download the PDF."],
- tips:["Fit image keeps each photo's own shape, which suits mixed sizes.","On A4 or Letter the image is centred and never stretched."],
- traps:["Images are placed in the order you select them.","Formats other than JPG and PNG are drawn in as PNG pages, so the file can be larger."],
+ steps:["Choose one or more images.","Set Page (Fit image, A4 or US Letter), Orientation (Portrait or Landscape) and Margin in millimetres (10 by default, 0 to 40).","Press Create PDF and download the file, named after your first image."],
+ tips:["Fit image keeps each photo's own shape, which suits mixed sizes.","On A4 or Letter the image is centred and never stretched.","Worked example: A4 portrait with the default 10 mm margin leaves a 190 x 277 mm area for the image. A wide photo fills the 190 mm width and centres vertically in the remaining space."],
+ traps:["Images are placed in the order you select them.","Formats other than JPG and PNG are drawn in as PNG pages, so the file can be larger.","Symptom: a tall phone photo looks small on A4 with big side gaps. Cause: the whole image must fit inside the margin box without stretching. Fix: switch Page to Fit image, or use Landscape for wide shots.","Symptom: the PDF is far larger than the photos you picked. Cause: WebP and similar formats are re-drawn as PNG pages. Fix: convert those images to JPG first, or compress the finished PDF afterwards."],
  cheat:[{t:"Page option effects",c:["Page","Behaviour"],r:[["Fit image","Page matches image size"],["A4","210 x 297 mm page, image centred"],["US Letter","216 x 279 mm page, image centred"]]},M4_SZ],
- faq:[["Which tool handles SVG, GIF or BMP?","Any Image to PDF decodes formats the browser can display."]],
- related:["pdf-anyimg","scan-pdf","pdf-add-image","pdf-merge","pdf-cbz"]};
+ faq:[["Which images can I join into one PDF?","JPG, PNG and WebP are the intended inputs, one page per image in picker order. For SVG, GIF or BMP, use Any Image to PDF instead, which decodes the formats your browser can display with the same page options."],
+["Fit image, A4 or US Letter: which page setting?","Fit image makes each page match its photo, best for mixed sizes and screenshots. A4 (210 x 297 mm) or US Letter (216 x 279 mm) gives uniform pages for printing or form uploads, with the image centred inside your margin."],
+["Why is my photo smaller than the page on A4?","The image is scaled to fit inside the margin box and never stretched or cropped, so a photo whose shape differs from A4 leaves empty bands. Reduce the Margin toward 0 mm to use more of the page."],
+["How do I reorder pages or fix one bad photo?","Page order follows the order you selected the images, so re-pick them in the right sequence, or fix the result afterwards with Reorder PDF Pages. Delete PDF Pages removes a page that should not be there."],
+["Are my photos uploaded to build the PDF?","No. The images are embedded into the PDF inside your browser and the file downloads locally. Camera photos with location data stay on the device; only the PDF you save carries the pictures you chose."]],
+ related:["pdf-anyimg","scan-pdf","pdf-add-image","pdf-merge","pdf-cbz"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
 
 TOOL_DOCS["pdf-info"]={
  lead:"Show a PDF's page count, title, author, creator, producer and file size without opening it elsewhere.",
@@ -160,11 +203,15 @@ TOOL_DOCS["file-info"]={
 TOOL_DOCS["pdf-delete"]={
  lead:"Remove pages from a PDF. Tap the page thumbnails you want gone, or type numbers and ranges, then re-save the rest locally.",
  steps:["Choose a PDF and see its pages.","Tap the pages to delete, or type them, for example 2,4-5.","Press Delete pages and download the shorter file."],
- tips:["The count under the pages shows how many will remain before you run it.","Use Extract Odd/Even or Split PDF to keep pages rather than remove them."],
- traps:["The tool refuses to delete every page.","A page number outside the document is named in a plain error, never silently ignored."],
+ tips:["The count under the pages shows how many will remain before you run it.","Use Extract Odd/Even or Split PDF to keep pages rather than remove them.","Worked example: deleting 2,4-5 from a 12-page file removes 3 pages and leaves 9, renumbered by position. The result card states the before and after counts and which pages went."],
+ traps:["The tool refuses to delete every page.","A page number outside the document is named in a plain error, never silently ignored.","Symptom: 'That would delete every page - keep at least one.' Cause: the tapped pages cover the whole document. Fix: untap one page; a zero-page PDF is not a valid output.","Symptom: '5-2 runs backwards - write the smaller page first, like 2-5.' Cause: a range was typed high to low. Fix: flip it; ranges must run from the smaller page number to the larger."],
  cheat:[M4_RNG],
- faq:[["Is the original file changed?","No. A new file is produced for download."]],
- related:["pdf-split","pdf-reorder","pdf-remove-blank","pdf-odd-even","pdf-editor"]};
+ faq:[["Is the original file changed?","No. The remaining pages are copied into a new file for download, named after yours with a pages-removed suffix. Your original keeps every page, so a mistaken deletion is fixed by simply running the tool again."],
+["Tap pages or type numbers: which is safer?","Tapping thumbnails suits visual checks, like spotting blank scans. Typing suits known ranges, such as 2,4-5. Either way the count of pages that will remain updates before you commit, so glance at it before pressing Delete pages."],
+["How do I remove only blank pages from a scan?","Use Remove Blank Pages, which detects empty pages for you. Delete PDF Pages is manual: it removes exactly the pages you tap or type, blank or not, and never guesses which pages you meant."],
+["Does deleting pages shrink the file much?","Usually by roughly the share of pages removed, since surviving pages are copied untouched rather than re-encoded. Deleting 3 of 12 pages might save about a quarter, less if the removed pages were light text pages."],
+["Can I delete pages from a password-protected PDF?","Unlock it first with its open password, delete pages from the unlocked copy, then protect the shorter file again if needed. A locked file cannot have its pages copied out here."]],
+ related:["pdf-split","pdf-reorder","pdf-remove-blank","pdf-odd-even","pdf-editor"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs iLovePDF","vs-ilovepdf"]]};
 
 TOOL_DOCS["pdf-bates"]={
  lead:"Stamp sequential Bates numbers for legal and records work, with prefix and suffix, padding width, start number and six positions. Pick several PDFs and the sequence continues across files in picker order.",
@@ -177,21 +224,29 @@ TOOL_DOCS["pdf-bates"]={
 
 TOOL_DOCS["pdf-header-footer"]={
  lead:"Add headers and footers in left, centre and right zones on every page. Any zone can hold the {page}, {pages}, {date} and {filename} tokens. Leave the cover bare, mirror zones on even pages, and pick the font, size and colour.",
- steps:["Choose a PDF.","Type into any of the six zones. Tokens like {page} are filled in per page.","Tick Leave the first page bare for a cover, or mirror zones for double-sided printing.","Run and download the stamped copy."],
- tips:["A common set is filename top left, date top right, and Page {page} of {pages} bottom centre.","Keep each zone short. Long left and right zones can meet in the middle."],
- traps:["Unsupported characters may be substituted.","The header and footer are drawn over the page. If the document already has tight margins, increase the distance from the edge or shrink the size."],
+ steps:["Choose a PDF.","Type into any of the six zones, for example the title top left, {date} top right and Page {page} of {pages} bottom centre.","Set font, size and distance from the edge, and tick Leave the first page bare or mirroring if needed.","Press Add header and footer and download the stamped copy."],
+ tips:["A common set is filename top left, date top right, and Page {page} of {pages} bottom centre.","Keep each zone short. Long left and right zones can meet in the middle, especially at larger sizes.","Worked example: on a 9-page file named quarterly-report, footer centre Page {page} of {pages} prints Page 1 of 9 through Page 9 of 9, while {filename} prints quarterly-report without the extension."],
+ traps:["Unsupported characters may be substituted, because the stamp uses standard PDF fonts.","The header and footer are drawn over the page. If the document already has tight margins, increase the distance from the edge or shrink the size.","Symptom: 'Type a header, a footer, or both first - any of the six zones will do.' Cause: all six zones were left empty. Fix: fill at least one zone; tokens alone, such as {page}, count as content.","Symptom: 'Nothing was stamped - this PDF has one page and Leave the first page bare is on.' Cause: the only page is the excluded cover. Fix: untick that option, or stamp the full document instead."],
  cheat:[{t:"Tokens",c:["Token","Becomes"],r:[["{page}","This page number"],["{pages}","Total pages"],["{date}","Today, for example 11 Dec 2026"],["{filename}","The file name without .pdf"]]}],
- faq:[["Can the first page stay bare?","Yes. Tick Leave the first page bare and page numbers in tokens still count it."]],
- related:["pdf-pagenum","pdf-bates","pdf-datestamp","pdf-watermark"]};
+ faq:[["Can the first page stay bare?","Yes. Tick Leave the first page bare and page numbers in tokens still count it, so the second page shows Page 2. That suits covers and title pages while keeping the numbering honest."],
+["Header and footer, or Add Page Numbers: which one?","Use this tool when zones need titles, dates or file names beside the number, with mirroring for double-sided printing. Add Page Numbers is simpler for a single label, and offers roman numerals and custom templates."],
+["What does mirroring do to my zones?","On even pages the left and right zones swap, so a title stays on the outer edge of a double-sided printout. Centre zones are unaffected, and single-sided reading copies usually leave mirroring off."],
+["Can I stamp only some pages, not the whole file?","Only the first page can be excluded here; every other page is stamped. For a section-only header, split the PDF, stamp that part, and merge the pieces back together."],
+["Will the stamp cover existing text?","It is drawn over the page at your chosen distance from the edge, 28 points by default at 10 pt. If the document's own margins are tight, raise the distance or drop the size and check page one."]],
+ related:["pdf-pagenum","pdf-bates","pdf-datestamp","pdf-watermark"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-metadata"]={
- lead:"Edit every metadata field a PDF carries: title, author, subject, keywords, creator, producer and the creation and modification dates. Or clear all of it, including the XMP stream, before sharing. Current values are shown first, so you edit from truth.",
- steps:["Choose a PDF and read its current metadata.","Pick Edit the fields or Clear ALL metadata.","Change any fields; emptying a field clears it. Dates use the date boxes.","Run, download, and verify with PDF Info."],
- tips:["Clear metadata before sending a file externally.","Keywords are typed comma separated, such as invoice, 2026, hyd.","The result card reads the saved file back and shows before and after per field."],
- traps:["Editing removes the XMP stream, so no stale copy of the old values rides along.","An empty date box leaves that stored date unchanged; it does not clear it.","Names or dates written inside the page content, attachments and form data are not metadata and stay untouched."],
- cheat:[{t:"Fields",c:["Field","Editable","Cleared by Clear ALL"],r:[["Title","Yes","Yes"],["Author","Yes","Yes"],["Subject / Keywords","Yes","Yes"],["Creator / Producer","Yes","Yes"],["Creation / modification dates","Yes","Reset to 1 Jan 1970"],["XMP metadata stream","Removed on save","Removed"],["Attachments, form data","No","Not touched"]]}],
- faq:[["Need a deeper clean?","Use Sanitize PDF, which also drops attachments, JavaScript and annotations."]],
- related:["pdf-info","pdf-sanitize","pdf-inspect","pdf-remove-annotations"]};
+ lead:"See a PDF's current metadata first, then set its title or clear all of it before sharing. Clearing removes title, author, subject, keywords, creator, producer and the XMP stream.",
+ steps:["Choose a PDF and read the current metadata shown above the controls.","Pick Set the title or Clear ALL metadata.","For Set mode, type the new title; the box starts from the file's current title.","Press Update metadata, download, and verify the copy with PDF Info."],
+ tips:["Clear metadata before sending a file externally, especially one drafted under a working title with your name as author.","Check the result with PDF Info or PDF Inspector rather than trusting the file name.","Worked example: to share a report with a clean title but no author, run Clear ALL metadata first, then run Set the title on the cleared copy; the author stays empty because Set touches the title only."],
+ traps:["Save dates are re-stamped by the save itself, so a cleared file still shows when this copy was written.","Attachments and form data are not metadata, so they stay. Sanitize PDF is the deeper clean.","Symptom: 'Type the new title first.' Cause: Set the title is selected but the title box was emptied. Fix: type the title, or switch the Action to Clear ALL metadata if blank is what you want.","Symptom: the author is still there after setting a title. Cause: Set mode leaves author, subject, keywords, creator and producer exactly as they were. Fix: clear all metadata first, then set the title on that copy."],
+ cheat:[{t:"Fields affected by Clear",c:["Field","Cleared"],r:[["Title","Yes"],["Author","Yes"],["Subject / Keywords","Yes"],["Creator / Producer","Yes"],["XMP metadata stream","Removed"],["Attachments, form data","Not touched"]]}],
+ faq:[["Can I edit the author, subject or keywords?","Not individually here. The tool offers two honest actions: set the title, leaving every other field untouched, or clear all metadata including the XMP stream. That covers the common jobs of fixing a title and scrubbing a file."],
+["What exactly does Clear ALL metadata remove?","Title, author, subject, keywords, creator and producer are emptied and the XMP metadata stream is deleted. The result card shows the old title, author and producer beside the cleared state, so you can confirm what went."],
+["Does clearing metadata remove attachments or comments?","No. Embedded attachments, form data and annotations are document content, not metadata, and they survive a clear. Use Sanitize PDF to drop attachments, JavaScript and annotations as well, then verify with PDF Info."],
+["Will the file name change when I set a title?","The download keeps a name based on your file, with a metadata suffix, whatever title you type. The title is what readers and search results display, so set it to the document's real name, not the file name."],
+["Is the PDF uploaded for inspection?","No. The current metadata is read in your browser, the edit is made locally, and the updated file is a download. That matters when the metadata itself, such as an author name, is the sensitive part."]],
+ related:["pdf-info","pdf-sanitize","pdf-inspect","pdf-remove-annotations"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pin-gen"]={
  lead:"Generate random numeric PINs using the browser's secure random generator. Pick the length and how many to produce.",
@@ -230,13 +285,17 @@ TOOL_DOCS["pdf-inspect"]={
  related:["pdf-info","pdf-pagesizes","pdf-font-inspector","pdf-size-analyzer","pdfa-check"]};
 
 TOOL_DOCS["pdf-flatten"]={
- lead:"Flatten a PDF in one of four named modes: Forms only bakes form values into the page, Full flatten rebuilds every page as a picture, Strip and flatten removes annotations and bakes forms, and Stealth clears identifying metadata with neutral producer and dates. Several PDFs can be flattened in one batch.",
- steps:["Choose one or more PDFs.","Pick the flatten mode; the note under the picker says what it keeps and gives up.","Run the tool.","Download each flattened file, or all of them as a ZIP."],
- tips:["Forms only is the everyday choice for a filled form you are sending out.","Full flatten is the strongest freeze; use it when nothing may be copied or edited.","The result card counts form fields and annotations before and after, read back from the copy."],
- traps:["Flattened form values can no longer be edited, in any mode.","Full flatten loses selectable and searchable text and usually makes the file bigger.","Stealth cannot remove names written inside the page content itself.","A form field with no stored appearance may show blank after flattening; check the copy."],
- cheat:[{t:"Flatten modes",c:["Mode","Forms","Annotations","Text","Metadata"],r:[["Forms only","Baked in","Kept","Selectable","Kept"],["Full flatten","Frozen as pictures","Frozen as pictures","Not selectable","Title kept"],["Strip and flatten","Baked in","Removed","Selectable","Kept"],["Stealth","Baked in","Kept","Selectable","Cleared, neutral dates"]]}],
- faq:[["Will text stay selectable?","Yes in Forms only, Strip and flatten, and Stealth. No in Full flatten, where pages are pictures."]],
- related:["pdf-formfill","pdf-remove-annotations","pdf-rasterize","pdf-sanitize"]};
+ lead:"Re-save a PDF through a fresh document so form fields bake into the page, as far as pdf-lib allows. It runs locally.",
+ steps:["Choose a PDF, ideally one whose form you have already filled.","Press Run; there are no settings to choose.","Download flattened.pdf and click where a field used to be to confirm it no longer edits."],
+ tips:["Flatten before sharing a filled-in form so values cannot be changed by the next reader.","Fill first with Fill PDF Form or PDF Studio, check every value, and only then flatten the copy you send.","Worked example: a 2-page application with 14 filled fields, name, date, three checkboxes and the rest, comes back as a 2-page flattened.pdf showing the same values as ordinary page content."],
+ traps:["Support depends on what pdf-lib can flatten. Annotations may not all be baked in, so comments can survive as comments.","Flattened form data can no longer be edited, so keep the unflattened original if corrections are likely.","Symptom: a field still accepts typing in your reader. Cause: that field type could not be flattened by the library, so it was copied across live. Fix: use PDF Rasterize to freeze every page as an image instead.","Symptom: 'Couldn't read this file as a PDF - it may be damaged.' Cause: the input could not be opened at all, before flattening even starts. Fix: try Repair PDF, or Unlock PDF first if the form is password-protected."],
+ cheat:[{t:"Related fixes",c:["Goal","Tool"],r:[["Remove comments and highlights","pdf-remove-annotations"],["Freeze everything as images","pdf-rasterize"],["Fill form fields first","pdf-formfill"]]}],
+ faq:[["Will text stay selectable after flattening?","Yes. Flattening bakes field appearances into the page content without rendering pages as pictures, so ordinary text remains selectable and searchable. Only the editable field layer goes away, which is the point of the tool."],
+["What is the difference between flattening and rasterizing?","Flattening keeps crisp vector text and images, and only removes editability of form fields. Rasterize turns every page into a picture, freezing annotations and layout too, at the cost of selectable text and usually a larger file."],
+["Does flattening remove comments and highlights?","Not reliably. It targets form fields; annotations may not all be baked in. Remove PDF Annotations deletes comments, highlights and link annotations outright, and Sanitize PDF goes further still."],
+["Can I unflatten a PDF later?","No. Once values are baked into the page there is no field data to restore, which is why the original should be kept. If a value turns out wrong, correct it in the original form and flatten a fresh copy."],
+["Should I flatten before signing or after?","Fill, flatten, then sign the flattened copy with Sign PDF, so the signature sits on the final values. Signing first and flattening afterwards risks disturbing the signed appearance, and the values could still have been edited."]],
+ related:["pdf-formfill","pdf-remove-annotations","pdf-rasterize","pdf-sanitize"],compare:[["Stackpile vs Soda PDF","vs-sodapdf"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-odd-even"]={
  lead:"Keep only the odd pages or only the even pages of a PDF, useful for duplex scanning and booklet fixes.",
@@ -303,21 +362,29 @@ TOOL_DOCS["xlsx-csv"]={
 
 TOOL_DOCS["pdf-word"]={
  lead:"Convert a PDF to a Word .docx holding the extracted text in reading order, one section per page. Layout, tables and columns are not preserved.",
- steps:["Choose a PDF.","Run the tool.","Download the .docx."],
- tips:["Best for text-heavy files you want to re-edit.","Proofread the result against the PDF."],
- traps:["PDF stores positioned glyphs, not paragraphs, so layout is lost.","Scanned PDFs have no text layer: the tool flags them and points you to OCR instead of making an empty file."],
+ steps:["Choose a PDF.","Convert everything, or limit it in the Pages box with entries like 2, 4-5.","Press Convert to Word and download the .docx."],
+ tips:["Best for text-heavy files you want to re-edit.","Proofread the result against the PDF.","Worked example: converting pages 2, 4-5 of a 12-page contract gives a .docx built from those 3 pages only. The result card reports the paragraph count and which pages were used."],
+ traps:["PDF stores positioned glyphs, not paragraphs, so layout is lost.","Scanned PDFs have no text layer: the tool flags them and points you to OCR instead of making an empty file.","Symptom: 'This looks like a scanned PDF - no readable text inside.' Cause: under 10 non-space characters were found, so no empty .docx was made. Fix: run OCR first, then convert the searchable copy.","Symptom: the Word file is one long stream with tables flattened. Cause: this export keeps reading-order text only. Fix: use PDF to DOCX for paragraphs and page breaks, or Extract Tables for CSV data."],
  cheat:[{t:"Machine-readable alternatives",c:["Format","Tool"],r:[["Plain text","pdf-text"],["JSON","pdf-json"],["XML","pdf-to-xml"],["CSV tables","pdf-tables"],["Another Word export","pdf-to-docx"]]}],
- faq:[["Is there a PDF to Excel option?","No. Use Extract Tables from PDF for CSV, which is reviewable before use."]],
- related:["pdf-to-docx","pdf-text","pdf-rtf","pdf-tables","pdf-markdown"]};
+ faq:[["PDF to Word or PDF to DOCX: what is the difference?","This tool gives the plainest editable text in reading order, one section per page. PDF to DOCX keeps paragraphs and page breaks instead, which suits documents you will keep editing as documents rather than mine for words."],
+["Will tables, columns and images survive conversion?","No. Layout, tables and columns are not preserved, and images are not carried over; you get the words in reading order. For table data use Extract Tables from PDF, which produces reviewable CSV instead."],
+["Can I convert only part of a long PDF?","Yes. Type the pages in the Pages box, such as 2, 4-5, and only those are converted. Leave it blank for the whole document. This is handy when one chapter of a report needs re-editing."],
+["Is there a PDF to Excel option?","No direct spreadsheet export is offered here. Use Extract Tables from PDF to get CSV, open that in Excel or Sheets, and review the columns before trusting any totals in your own workbook."],
+["Is the PDF uploaded to convert it?","No. The text layer is read and the .docx is assembled inside your browser, then downloaded locally. Sensitive contracts never travel to a conversion server, and closing the tab discards the working copy."]],
+ related:["pdf-to-docx","pdf-text","pdf-rtf","pdf-tables","pdf-markdown","ocr-search-pdf"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
 
 TOOL_DOCS["docx-pdf"]={
  lead:"Turn a .docx into a PDF on your device, built from the document paragraphs as text only. Fonts, tables, images and exact layout are not preserved.",
- steps:["Choose a .docx file.","Run the tool.","Download the PDF."],
- tips:["Good for quick, text-only copies of a document.","For exact fidelity, export a PDF from Word itself."],
- traps:["Fonts, tables, images and exact layout are not preserved.","Characters outside Latin-1 are dropped."],
+ steps:["Choose a real .docx file, the kind Word and Google Docs save.","Press Convert to PDF.","Download the PDF, named after your document, and check headings and lists read sensibly."],
+ tips:["Good for quick, text-only copies of a document when the words matter and the design does not.","For exact fidelity, export a PDF from Word itself; no browser converter can promise pixel-identical layout.","Worked example: a 40-paragraph memo becomes an A4 PDF in Helvetica at 11 pt, wrapped at about 92 characters a line, with roughly 47 lines fitting each page before a new one starts."],
+ traps:["Fonts, tables, images and exact layout are not preserved; table cell text arrives as plain paragraph text.","Characters outside Latin-1 are dropped, so scripts such as Devanagari or Tamil will not appear in the copy.","Symptom: 'isn't a readable Word (.docx) file - it may be renamed, damaged, or an older .doc.' Cause: the file is not a genuine .docx package. Fix: re-save it as .docx in Word or Google Docs, then retry.","Symptom: headings look like ordinary lines. Cause: paragraph text is kept but styles are not applied, by design. Fix: use Markdown to PDF for styled headings, or export from Word for the real design."],
  cheat:[{t:"Output profile",c:["Setting","Value"],r:[["Page","A4"],["Font","Helvetica"],["Content","Paragraph text only"]]}],
- faq:[["Does it keep headings?","Only as text. Styles are not applied."]],
- related:["docx-text","xlsx-pdf","pptx-pdf","odf-pdf","md-pdf"]};
+ faq:[["Does it keep headings, bold and lists?","Only as text. Heading words and list items appear as plain paragraphs in Helvetica, without sizes, bold or bullet styling. The result card counts the paragraphs converted, so missing sections are easy to notice."],
+["What happens to tables and images in my document?","Images are left out entirely, and table contents flatten into paragraph text without rows, columns or borders. If the table is the point of the document, export the PDF from Word or rebuild it with a spreadsheet tool."],
+["Can I convert an old .doc file?","No. The older binary .doc format cannot be read here, and the tool says so plainly instead of failing silently. Open it in Word or LibreOffice, save as .docx, and convert that file."],
+["Is my document uploaded for conversion?","No. The .docx package is opened and the PDF is built in your browser, then offered as a download. That suits contracts and letters you would not send to a converter website."],
+["Which tool gives a styled PDF from text?","Markdown to PDF renders headings, lists, quotes, code blocks and simple tables on A4. For a designed document, the honest route remains exporting from the word processor that created it."]],
+ related:["docx-text","xlsx-pdf","pptx-pdf","odf-pdf","md-pdf"],compare:[["Stackpile vs CloudConvert","vs-cloudconvert"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["xlsx-pdf"]={
  lead:"Turn the first worksheet of an .xlsx into a PDF table on your device. Values are read with JSZip and drawn with pdf-lib.",
@@ -338,22 +405,26 @@ TOOL_DOCS["pdf-split-text"]={
  related:["pdf-split","pdf-split-bookmark","pdf-chunks","pdf-text"]};
 
 TOOL_DOCS["pdf-nup"]={
- lead:"Put 2, 4, 6, 8, 9 or 16 pages on each sheet, or use a custom columns by rows grid, on A4 or US Letter in portrait or landscape. Margins, spacing between pages, an optional border and the reading order are yours to set.",
- steps:["Choose a PDF.","Pick pages per sheet, or Custom grid and set columns and rows.","Pick paper, orientation, margin, spacing, reading order and border.","Optionally list the pages to include, then run and download."],
- tips:["4 or 6 per sheet suits slide handouts; 9 or 16 suits contact sheets.","Down-then-across order helps when sheets will be cut into columns.","For fold-and-staple booklets use PDF Booklet instead."],
- traps:["Pages are scaled down to fit their cells, so small text gets smaller still.","A grid with big margins on small paper is refused plainly rather than producing unreadable sheets.","Only the pages you list are included when the pages box is filled."],
- cheat:[{t:"Preset grids",c:["Per sheet","Grid","Auto orientation"],r:[["2","2 x 1","Landscape"],["4","2 x 2","Portrait"],["6","2 x 3","Portrait"],["8","2 x 4","Portrait"],["9","3 x 3","Portrait"],["16","4 x 4","Portrait"]]}],
- faq:[["What reading order do I get?","Across then down by default: 1 2 3 on the first row. Switch to down then across for column order."]],
+ lead:"Impose a PDF 2-up or 4-up per sheet for handouts, booklet drafts and paper-saving prints.",
+ steps:["Choose a PDF.","Pick 2-up or 4-up.","Run and download n-up.pdf."],
+ tips:["Use 4-up for slide handouts.","For fold-and-staple booklets use PDF Booklet instead."],
+ traps:["Pages are scaled down to fit, so small text gets smaller still.","Sheets are fixed A4, not matched to the original page size."],
+ cheat:[{t:"Layouts",c:["Option","Sheet","Grid"],r:[["2-up","A4 landscape, 842 x 595 pt","2 columns, 1 row"],["4-up","A4 portrait, 595 x 842 pt","2 columns, 2 rows"]]}],
+ faq:[["Pages are in reading order?","Yes, left to right and then top to bottom on each sheet."]],
  related:["pdf-booklet","pdf-resize","pdf-posterize","pdf-margins"]};
 
 TOOL_DOCS["pdf-crop"]={
- lead:"Crop PDF pages three ways: drag a box on the first-page preview, type a margin for each side in points, or auto-crop the white space around the content. Apply it to all pages, odd or even pages, or a page range.",
- steps:["Choose a PDF.","Drag on the preview to draw the area to keep, or type left, right, top and bottom margins.","Or switch to Auto-crop white space and set the breathing room to keep.","Pick which pages it applies to, run, and download."],
- tips:["72 points equal one inch, so 36 is half an inch.","Auto-crop is made for scans with big white borders; blank pages are left alone and named in the result.","Odd and even scopes help when facing pages have different gutters."],
- traps:["Margins that would leave under 50 points of page are refused, naming the page.","Cropping sets the visible page box; the trimmed area can still exist inside the file."],
+ lead:"Trim the same margin, in points, from every side of every page. It removes scanner borders and excess white space.",
+ steps:["Choose a PDF.","Enter the margin to trim from each side in points; the box starts at 36, which is half an inch.","Press Crop PDF and download the cropped copy, then check a page with content near the edge."],
+ tips:["72 points equal one inch, so 18 is a quarter inch and 36 is half an inch, about 12.7 mm.","Start smaller than you think you need. You can always crop the original again with a bigger number.","Worked example: trimming 36 points from an A4 page of 595 by 842 points leaves a visible page of 523 by 770 points, because 72 points come off the width and the height."],
+ traps:["The crop box is changed, so the hidden area may still exist inside the file. Cropping is not redaction; use Secure PDF Redaction to remove sensitive content for real.","Symptom: 'That margin is too large for a page in this PDF' names the page size in points. Cause: the trim would leave under 50 points in one direction. Fix: lower the margin, especially for mixed-size files.","Symptom: 'Type the margin to trim from each side, in points (72 points = 1 inch).' Cause: the box is empty, negative or not a number. Fix: enter a plain number such as 24, with no unit letters."],
  cheat:[{t:"Margin conversion",c:["Points","Inches","Millimetres"],r:[["18","0.25","6.4"],["36","0.5","12.7"],["54","0.75","19.1"],["72","1","25.4"]]}],
- faq:[["Can I add margins instead?","Yes, use Add Margins to PDF."]],
- related:["pdf-margins","pdf-resize","pdf-divide","pdf-scanclean"]};
+ faq:[["Can I trim different amounts from each side?","No. One number is taken from all four sides of every page, which suits even scanner borders. For uneven edges, crop in two passes on the result, or use PDF Studio where pages can be handled individually."],
+["Does cropping shrink the file or blur anything?","Neither, in the usual case. Only each page's crop box changes, so content is not re-rendered and text stays selectable. The file size barely moves; Compress PDF is the tool when size is the problem."],
+["Can I add margins instead of removing them?","Yes, use Add Margins to PDF, which pads every page with white space. Resize PDF Pages is different again: it re-pages onto A4, Letter or another standard size, scaling content to fit without cutting it."],
+["Will cropped-off text still be searchable?","It can be. The content outside the crop box may remain in the file even though readers do not show it, so never crop away an account number and call it removed. Secure redaction rebuilds pages without that text."],
+["What margin suits a typical phone scan?","Try 24 to 36 points, roughly 8 to 13 mm per side, then inspect the darkest page edge. If page numbers or handwriting sit near the border, drop to 12 or 18 points so nothing real is clipped."]],
+ related:["pdf-margins","pdf-resize","pdf-divide","pdf-scanclean","pdf-secure-redact"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-chunks"]={
  lead:"Split a PDF into fixed-size chunks, for example 10 pages each. It is handy for email-attachment limits and batch processing.",
@@ -366,21 +437,29 @@ TOOL_DOCS["pdf-chunks"]={
 
 TOOL_DOCS["pdf-extractimg"]={
  lead:"Pull the embedded raster images out of a PDF, such as charts, scans and photos, with page and pixel size for each, duplicate removal, a tiny-image filter and original JPEG bytes where possible.",
- steps:["Choose a PDF.","Optionally set a page list, a minimum size and the save format.","Run the tool and download images one by one or as the ZIP."],
- tips:["Use PDF to Image if you want the pages themselves as pictures.","Keep Remove duplicates on when a logo repeats on every page.","The minimum-size filter drops icons and spacers in one pass."],
- traps:["Vector art and some compressed formats cannot be returned as pixels. The tool tells you when it finds none.","Up to 200 images are kept per run; the result says how many more were found so a page range can reach them."],
+ steps:["Choose a PDF.","Optionally set a Pages list like 2, 4-6, a Skip tiny images threshold, and the Save as format.","Press Extract images, then download images one by one or together as extracted-images.zip."],
+ tips:["Keep Remove duplicates ticked when a logo repeats on every page; untick it only if you truly want every copy.","Original JPEG where possible hands back untouched photo bytes; PNG always is lossless, JPEG always is smaller but re-encoded.","Worked example: a 30-page report with the same logo on each page plus 6 distinct photos keeps 7 images with duplicates removed, not 36, and the result card reports the 29 duplicates dropped."],
+ traps:["Vector art is not an embedded image, so logos drawn as shapes and chart lines will not appear in the gallery.","Symptom: 'No embedded raster images found on the chosen pages.' Cause: the graphics are vectors, text, or JPEG2000 and JBIG2 encodings that cannot be handed back as pixels. Fix: render whole pages with PDF to Image instead.","Symptom: 'Only the first 200 kept images are shown' with more found. Cause: the per-run cap of 200 kept images. Fix: narrow the Pages list or raise the tiny-image threshold, then run again for the rest."],
  cheat:[{t:"Choosing an image tool",c:["Need","Tool"],r:[["Embedded pictures","pdf-extractimg"],["Whole pages as images","pdf-jpg"],["One page region","pdf-screenshot"],["One tall image","pdf-longimage"]]}],
- faq:[["Why did it find nothing?","The page graphics may be vectors or text rather than embedded images."]],
- related:["pdf-jpg","pdf-screenshot","pdf-size-analyzer","pdf-colorspace"]};
+ faq:[["Why did it find nothing in my PDF?","The page graphics may be vector shapes or live text rather than embedded raster images, or use JPEG2000 or JBIG2 encoding. Nothing is wrong with the file; use PDF to Image when you want the pages themselves as pictures."],
+["Which Save as setting should I choose?","Original JPEG where possible is the default and returns untouched photo bytes when it can, with PNG for the rest. Pick PNG always for lossless screenshots and diagrams, JPEG always when small files matter more than exact pixels."],
+["What does the tiny-image filter actually skip?","It drops images whose shorter side is under 50, 100, 200 or 400 pixels, depending on the option you pick. Keep every size is the default; 100 px clears most icons and spacers while keeping real figures."],
+["How many images can one run return?","Up to 200 kept images per run, after duplicate removal and the size filter. If more were found, the result says how many, so a narrower page range or a higher minimum size can reach the remainder."],
+["Do extracted images keep their original resolution?","Yes. Each image comes out at its stored pixel size, shown in the gallery as width by height with its page number, rather than being scaled to how large it appeared on the page."]],
+ related:["pdf-jpg","pdf-screenshot","pdf-size-analyzer","pdf-colorspace"],compare:[["Stackpile vs PDF2Go","vs-pdf2go"],["Stackpile vs Sejda","vs-sejda"]]};
 
 TOOL_DOCS["pdf-reorder"]={
  lead:"Put pages in a new order. Drag the page thumbnails, use the arrow buttons, or type the order; pages you leave out of a typed order keep their relative order at the end.",
- steps:["Choose a PDF and see its pages.","Drag pages into place, or type the new order, for example 3,1,2.","Press Reorder pages and download the reordered file."],
- tips:["List only the pages you want to move to the front.","Use Reverse PDF Pages to flip the whole order."],
- traps:["A duplicate or out-of-range page number stops the reorder with a plain error naming it.","It reorders but never deletes. Use Delete PDF Pages to remove."],
+ steps:["Choose a PDF and see its pages as thumbnails.","Drag pages into place, tap the arrow buttons, or type the new order in the box, for example 3,1,2.","Press Reorder pages and download the reordered copy."],
+ tips:["List only the pages you want to move to the front; the rest follow in their old relative order.","Use Reverse PDF Pages to flip the whole order, and Duplicate PDF Pages when a page must appear twice.","Worked example: on an 8-page scan, typing 8,1 gives 8, 1, 2, 3, 4, 5, 6, 7, so the signed last page becomes the cover and nothing is dropped."],
+ traps:["It reorders but never deletes. Use Delete PDF Pages to remove pages first, then reorder what remains.","Symptom: 'Page 4 is listed twice - each page can appear once.' Cause: a typed order repeats a number, often after dragging as well. Fix: remove the repeat, or clear the box and drag only.","Symptom: 'Page 9 isn't in this PDF - it has 8 pages.' Cause: the typed order was written for a longer version of the file. Fix: correct that number; the tool will not silently skip it."],
  cheat:[{t:"Examples for a 5-page file",c:["Order entered","Result"],r:[["3,1,2","3, 1, 2, 4, 5"],["5","5, 1, 2, 3, 4"],["2,1","2, 1, 3, 4, 5"]]}],
- faq:[["Can I duplicate a page?","Use Duplicate PDF Pages for repeats."]],
- related:["pdf-reverse","pdf-delete","pdf-duplicate","pdf-studio"]};
+ faq:[["Drag, arrows or typing: which is fastest?","Dragging suits a few pages you can see. The arrow buttons move one page a step at a time, handy on touch screens. Typing wins on long files: list the pages that move to the front and let the rest follow."],
+["Can I duplicate or delete a page here?","No. Each page appears exactly once in the result, and no page is removed. Duplicate PDF Pages repeats pages, Delete PDF Pages removes them, and PDF Studio does reorder, duplicate and delete in one workspace."],
+["What happens if I leave the order box empty?","The pages keep their current order, so you simply get a re-saved copy. That is a safe way to check the download path, but type at least one page number, or drag a thumbnail, for a real change."],
+["Does reordering change quality or selectable text?","No. Pages are copied into a fresh PDF in the new sequence without being rendered as pictures, so text stays selectable and images keep their resolution. The result card shows the new order and both file sizes."],
+["Are my pages uploaded while I sort them?","No. Thumbnails, dragging and the page copying all happen in this browser tab, and the reordered file arrives as a local download. Closing the tab discards the working copy; your original file is untouched."]],
+ related:["pdf-reverse","pdf-delete","pdf-duplicate","pdf-studio","pdf-merge"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Sejda","vs-sejda"]]};
 
 TOOL_DOCS["pdf-reverse"]={
  lead:"Flip the page order so the last page comes first. Handy for stacks scanned in reverse.",
@@ -410,13 +489,17 @@ TOOL_DOCS["pdf-margins"]={
  related:["pdf-crop","pdf-resize","pdf-bgcolor","pdf-nup"]};
 
 TOOL_DOCS["pdf-resize"]={
- lead:"Re-page a PDF onto A4, US Letter, A3, A5, US Legal or a custom size in points. Scale each page to fit the new sheet, or keep its real size and pad it with white space.",
- steps:["Choose a PDF.","Pick a paper size, or Custom size and type width and height in points.","Pick Scale to fit or Keep size and pad.","Run and download the resized file."],
- tips:["Use it to unify mixed page sizes before printing.","Pad mode suits adding print margins without shrinking the content.","Check small text after scaling a large page down."],
- traps:["Aspect ratio is kept in scale mode, so pages with a different shape get white bands.","Pad mode cannot shrink: a page bigger than the sheet stops the run, naming the page, instead of being cropped."],
+ lead:"Re-page a PDF onto a standard paper size. Each page is scaled to fit and centred, never cropped.",
+ steps:["Choose a PDF.","Pick A4, US Letter, A3, A5 or US Legal; A4 at 595 by 842 points is the default.","Press Resize PDF and download the resized copy, checking small text if pages shrank."],
+ tips:["Use it to unify mixed page sizes before printing, so the printer stops rescaling page by page.","Check small text after scaling a large page down, and check margins after scaling a small page up.","Worked example: an A3 page at 842 by 1191 points resized to A4 scales by about 0.71, so 12 pt text prints near 8.5 pt; the same page to A5 would halve it to about 6 pt."],
+ traps:["Aspect ratio is kept, so pages with a different shape get white bands rather than being stretched.","Pages are not rotated to match orientation, so a landscape page stays landscape-shaped on a portrait sheet.","Symptom: wide white bands above and below the content. Cause: the source page shape differs from the target, and fitting without cropping leaves the gap. Fix: pick a closer size, or crop margins first with Crop PDF Margins.","Symptom: 'Couldn't read this file as a PDF - it may be damaged.' Cause: the input could not be opened before resizing. Fix: try Repair PDF, or Unlock PDF first if the file is password-protected."],
  cheat:[M4_SZ],
- faq:[["Is content cropped?","No. Scale mode fits and centres; pad mode adds white space. Neither crops."]],
- related:["pdf-pagesizes","pdf-margins","pdf-crop","pdf-nup","pdf-posterize"]};
+ faq:[["Is content cropped when pages shrink?","No. Each page is scaled to fit inside the new size and centred, so nothing is cut off. The cost is white bands when shapes differ, and smaller text when a big page is fitted onto a small one."],
+["A4 or US Letter: how much difference does it make?","A4 is 595 by 842 points and Letter is 612 by 792, so Letter is wider and shorter. Resizing between them scales by roughly 0.94 to 0.97 and leaves modest bands; pick the size your printer and readers actually use."],
+["Does resizing change text quality or selectability?","Pages are embedded as page content, not rendered as pictures, so text stays selectable and vector art stays crisp at the new size. Scanned pages scale as images, so enlarging a low-resolution scan will look soft."],
+["Can I resize to a custom size?","Only the five standard sizes are offered: A4, US Letter, A3, A5 and US Legal. For trimming white space instead, Crop PDF Margins removes a set margin; Add Margins to PDF pads pages larger."],
+["What about mixed sizes in one document?","Every page is fitted to the same target, which is exactly how a mixed bundle becomes a uniform print run. PDF Page Sizes lists each page's current dimensions first if you want to see the mix."]],
+ related:["pdf-pagesizes","pdf-margins","pdf-crop","pdf-nup","pdf-posterize"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-datestamp"]={
  lead:"Print today's date at the foot of every page, for received-on and filed-on stamps on paperwork.",
@@ -473,13 +556,17 @@ TOOL_DOCS["pdf-booklet"]={
  related:["pdf-nup","pdf-resize","pdf-reorder","pdf-posterize"]};
 
 TOOL_DOCS["pdf-formfill"]={
- lead:"List a PDF's fillable AcroForm fields, then fill text fields and checkboxes using name=value lines.",
- steps:["Choose a PDF and run with the box empty to list fields.","Type one field-name=value per line.","Run again and download filled-form.pdf."],
- tips:["Copy field names exactly as listed.","Flatten the result if you want to lock the values."],
- traps:["Flat or scanned PDFs have no fields, and the tool errors.","Only text fields and checkboxes are handled."],
- cheat:[{t:"Fill syntax",c:["Line","Effect"],r:[["name=Asha","Sets a text field"],["agree=yes","Checks a checkbox"],["agree=no","Unchecks it"]]},{t:"Checkbox true values",c:["Accepted","Meaning"],r:[["true, yes, on, 1","Checked"],["anything else","Unchecked"]]}],
- faq:[["How do I create a form?","Use Fillable PDF Form Creator."]],
- related:["pdf-form-creator","pdf-flatten","pdf-editor","pdf-studio"]};
+ lead:"List a PDF's fillable AcroForm fields with plain-words types, then fill text, checkbox, choice and radio fields using name=value lines.",
+ steps:["Choose a PDF and press Fill form / list fields with the box empty to list its fields and current values.","Type one field-name=value per line, copying names exactly as listed.","Run again and download the filled copy, checking the result card for any lines that matched nothing."],
+ tips:["Copy field names exactly as listed, including underscores; matching is literal, not fuzzy.","Choice and radio fields take one of their listed options, spelled exactly as shown.","Worked example: lines full_name=Asha Verma, agree=yes and plan=Annual fill three fields in one run, and the card reports filled 3 of however many fields the form holds."],
+ traps:["Flat or scanned PDFs have no fields, and the tool errors instead of inventing boxes to type in.","Button and signature fields are listed but cannot be filled here.","Symptom: 'This PDF has no fillable form fields (AcroForm).' Cause: the form is flat print-and-write, or a scan. Fix: add text with PDF Studio, or create real fields with Fillable PDF Form Creator.","Symptom: 'Nothing was filled - no new file was made' lists fields not found. Cause: every typed name missed, usually a typo or a renamed field. Fix: copy names from the field list below the card and run again."],
+ cheat:[{t:"Fill syntax",c:["Line","Effect"],r:[["name=Asha","Sets a text field"],["agree=yes","Checks a checkbox"],["agree=no","Unchecks it"],["plan=Annual","Picks a listed choice option"]]}],
+ faq:[["How do I create a form instead of filling one?","Use Fillable PDF Form Creator to place text fields and checkboxes on a PDF, then share that file. This tool is the other half: it reads an existing AcroForm and writes values into it."],
+["Which field types can I fill?","Text fields including multi-line ones, checkboxes with yes or no, and choice, choice-list and radio fields using one of their listed options. Buttons and signature fields are reported as not fillable here."],
+["What happens if I mistype a field name?","That line is reported by name as not found, and the fill is labelled partial, so a typo never looks like success. If nothing at all matched, no new file is made and the field list is shown again."],
+["How do I lock the filled values afterwards?","Run the filled copy through Flatten PDF, which bakes field values into the page so the next reader cannot edit them. Keep the unflattened filled copy if you might need corrections."],
+["Can I see current values before changing them?","Yes. The empty-box run lists each field with its type, its options where relevant, and its current value, so you can fill only what needs changing and leave the rest untouched."]],
+ related:["pdf-form-creator","pdf-flatten","pdf-editor","pdf-studio"],compare:[["Stackpile vs Soda PDF","vs-sodapdf"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-attachments"]={
  lead:"List and download the files embedded inside a PDF, such as spreadsheets, source files and signed copies, via PDF.js.",
@@ -501,30 +588,42 @@ TOOL_DOCS["pdf-compare"]={
 
 TOOL_DOCS["pdf-redact"]={
  lead:"Draw black boxes over every occurrence of a word or phrase. This is a visual blackout only, and the original text stays inside the file.",
- steps:["Choose a PDF.","Enter the text to black out.","Run and download the result."],
- tips:["Use Secure PDF Redaction for sensitive content.","Test that the text cannot be selected or searched before sharing."],
- traps:["The original text can still be recovered from the file. Never use this for legal or sensitive redaction.","Only exact text matches are covered."],
+ steps:["Choose a PDF.","Enter the exact word or phrase to black out, for example an account number or a name.","Press Black out text and read the warning on the result card before downloading."],
+ tips:["Use Secure PDF Redaction for anything sensitive; this tool is for visual tidying, mock-ups and printouts.","Matching ignores case, so one run covers both the capitalised heading and the lowercase mention.","Worked example: blacking out a fictional reference like INV-2041 that appears in the header, the payment line and the footer draws 3 boxes in one run, and the result card counts them."],
+ traps:["The original text can still be recovered from the file by copying under the boxes. Never use this for legal or sensitive redaction.","Only exact text matches in the text layer are covered. A scanned page has nothing to search.","Symptom: 'was not found in the text layer - check the spelling' and nothing was changed. Cause: the phrase differs from the stored text, or the PDF is a scan. Fix: copy the wording from Extract PDF Text, or OCR first.","Symptom: 'Enter the text to black out first.' Cause: the box was left empty. Fix: type one word or phrase per run, and repeat on the result for a second term."],
  cheat:[{t:"Choosing a redaction tool",c:["Tool","Is the text removed?"],r:[["pdf-redact","No, covered only"],["pdf-secure-redact","Yes, pages rebuilt as images"],["pdf-rasterize","Yes, everything becomes pixels"]]}],
- faq:[["How do I truly redact?","Use Secure PDF Redaction, which rebuilds pages as images."]],
- related:["pdf-secure-redact","pdf-rasterize","pdf-replace-text","aadhaar-pan"]};
+ faq:[["How do I truly redact a PDF?","Use Secure PDF Redaction, which rebuilds every page as a 200 DPI picture with the boxes burned into the pixels, so the named text is gone from the file. The trade-off is that no text anywhere stays selectable."],
+["Why does this visual version exist at all?","For harmless jobs: hiding a price in a screenshot, preparing a training example, or printing a copy where the underlying file never leaves your hands. It is fast and keeps the rest of the text selectable."],
+["Does it cover every occurrence or just the first?","Every occurrence the text layer reports, on every page, in one run. The result card states how many black boxes were drawn, so compare that count with the mentions you expected before sharing the copy."],
+["What if the words are split across lines?","A phrase broken by a line wrap may be stored as separate fragments and missed. Black out the distinctive single word instead, such as the surname or the number, and check the result page by page."],
+["Can I black out a signature or a photo?","No, this tool searches text only. PDF Studio's Secure Redact tab lets you drag boxes over anything, including signatures and images, and burns them into the affected pages on export."]],
+ related:["pdf-secure-redact","pdf-rasterize","pdf-replace-text","aadhaar-pan","pdf-studio"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
 
 TOOL_DOCS["pdf-repair"]={
  lead:"Recover a mildly damaged PDF by writing its pages into a fresh file, which fixes broken cross-reference tables and bad offsets.",
- steps:["Choose the damaged PDF.","Run the tool.","Download the rebuilt file."],
- tips:["Open the result and check every page.","Keep the original in case the repair loses content."],
- traps:["Severe corruption is beyond a browser, and the tool says so when it cannot open the file.","Form fields and bookmarks may not survive."],
+ steps:["Choose the damaged PDF.","Press Repair PDF; the tool tries several readers, including a decrypting pass for owner-locked files.","Download repaired.pdf, open it, and check every page before relying on it."],
+ tips:["Open the result and check every page, especially the last one, where truncation shows first.","Keep the original in case the repair loses content that a desktop tool could still recover.","Worked example: a 20-page file whose cross-reference table points at wrong offsets can come back as a clean 20-page repaired.pdf, because the pages themselves were intact and only the index was broken."],
+ traps:["Severe corruption is beyond a browser, and the tool says so when it cannot open the file at all.","Form fields and bookmarks may not survive being copied into the fresh file.","Symptom: 'This PDF could not be opened cleanly in the browser.' Cause: damage beyond broken references and offsets, such as a truncated download. Fix: re-download the file, then try a desktop repair tool if it still fails.","Symptom: the repaired copy opens but asks for no password you expected. Cause: an owner-password file was rebuilt without its restrictions. Fix: re-apply protection with Protect PDF if the copy still needs locking."],
  cheat:[{t:"Typical damage",c:["Symptom","Fixable here"],r:[["Broken cross-reference table","Often"],["Bad object offsets","Often"],["Truncated download","Rarely"],["Encrypted with unknown password","No"]]}],
- faq:[["A file will not open at all. What now?","Try re-downloading it, then try a desktop repair tool."]],
- related:["pdf-inspect","pdf-sanitize","pdf-unlock","pdf-info"]};
+ faq:[["A file will not open at all. What now?","Try re-downloading it first, because an interrupted download is the commonest cause. If a fresh copy still fails here, the damage is beyond browser repair and a desktop or server-grade repair tool is the next step."],
+["What kinds of damage does this actually fix?","Structural damage: broken cross-reference tables, bad object offsets, and similar index problems where the page content survives. Pages are copied into a fresh, cleanly written file, which is why readers stop complaining about it."],
+["Can repair recover a password-protected PDF?","Not without the password. If you know the open password, Unlock PDF removes it properly. Repair may rebuild owner-locked files that open freely, but it is not a password-cracking tool and does not pretend to be."],
+["What might be lost in the rebuilt copy?","Bookmarks, form fields and other document-level structures may not survive the page copy, even when every page looks right. Compare page count and spot-check links and fields before deleting the damaged original."],
+["How do I check whether a PDF is damaged or just odd?","PDF Inspector and PDF Info report page count, version, encryption and producer from the file itself. If they read it happily, the problem may be one reader; if they cannot, repair or re-download."]],
+ related:["pdf-inspect","pdf-sanitize","pdf-unlock","pdf-info"],compare:[["Stackpile vs PDF24","vs-pdf24"],["Stackpile vs Sejda","vs-sejda"]]};
 
 TOOL_DOCS["pdf-unlock"]={
  lead:"Enter a PDF's open password and get back an unencrypted copy. It uses qpdf compiled to WebAssembly and cannot crack or guess a password.",
- steps:["Choose the protected PDF.","Enter the open password.","Run and download the unlocked file."],
- tips:["The primary path is lossless, so text and layout are preserved.","Only unlock files you are entitled to open."],
- traps:["If qpdf cannot load, a fallback rebuilds pages as images, and text is no longer selectable.","A forgotten password cannot be recovered."],
+ steps:["Choose the protected PDF.","Enter the open password (the Show button reveals it while you check for typos).","Press Unlock PDF and download the unlocked copy."],
+ tips:["The primary path is lossless, so text and layout are preserved.","Only unlock files you are entitled to open.","Worked example: a 20-page statement locked with a known password comes back as 20 pages with selectable text and metadata intact, checked to carry no encryption, ready for merging or archiving."],
+ traps:["If qpdf cannot load, a fallback rebuilds pages as images, and text is no longer selectable.","A forgotten password cannot be recovered.","Symptom: 'That password didn't open this file - check caps lock and try again.' Cause: the password does not match this PDF. Fix: retype it carefully with Show on; nothing was changed by the failed attempt.","Symptom: 'This PDF has no password - nothing to remove.' Cause: the file was never encrypted, so no copy was made. Fix: use the file as it is, or Protect PDF if you meant to lock it."],
  cheat:[{t:"Password tools",c:["Task","Tool"],r:[["Add an open password","pdf-protect"],["Change a password","pdf-changepw"],["Set permissions","pdf-restrict"],["Remove a known password","pdf-unlock"]]}],
- faq:[["Is the file uploaded?","No. The password and file stay on your device."]],
- related:["pdf-protect","pdf-changepw","pdf-restrict","pdf-repair"]};
+ faq:[["Is the file uploaded?","No. The password and file stay on your device; decryption runs locally with qpdf compiled to WebAssembly. The only download involved is that password engine itself, about 1.3 MB, fetched once from a CDN."],
+["Can this crack or guess a password I forgot?","No. It removes a password you already know and can type. There is no guessing, brute force or recovery service behind it, so a forgotten open password means asking the sender for the password or a fresh copy."],
+["Will the unlocked copy keep selectable text?","Yes on the normal path: qpdf decrypts losslessly, preserving text, layout and metadata, and the tool checks no encryption remains. Only if that engine cannot load does it rebuild pages as pictures, and it warns you clearly."],
+["What is the difference between unlock, change password and restrict?","Unlock removes the open password entirely. Change PDF Password swaps it for a new one, and Restrict PDF Permissions keeps the file openable while flagging printing or copying limits for readers that honour them."],
+["The file opens fine but printing is blocked. Is this the tool?","Probably not: that is a permissions restriction rather than an open password. If the file truly has no open password, this tool tells you there is nothing to remove instead of pretending it did something."]],
+ related:["pdf-protect","pdf-changepw","pdf-restrict","pdf-repair"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Sejda","vs-sejda"]]};
 
 TOOL_DOCS["zip-extract"]={
  lead:"Open a ZIP and browse it like a folder, with a filterable tree, compressed and uncompressed sizes, inline previews, and one-click extraction of any file or the whole archive.",
@@ -600,12 +699,16 @@ TOOL_DOCS["hex-view"]={
 
 TOOL_DOCS["pdf-protect"]={
  lead:"Encrypt a PDF with a real open password using AES-256 (revision 6) or AES-128, applied locally by qpdf compiled to WebAssembly.",
- steps:["Choose a PDF.","Enter a user (open) password and an optional owner password.","Pick AES-256 or AES-128.","Run and download the protected PDF."],
- tips:["Use AES-256 unless an older reader needs AES-128.","Store the password separately from the file."],
- traps:["qpdf WASM, about 1.3 MB, is fetched once from a CDN.","A forgotten password cannot be recovered."],
+ steps:["Choose a PDF.","Enter an Open password of at least 4 characters (12 or more is much safer), type it again to confirm, and add an Owner password only if you want one.","Pick AES-256 (recommended) or AES-128 for older readers.","Press Protect PDF, download the protected copy, and test that it asks for the password."],
+ tips:["Use AES-256 unless an older reader needs AES-128.","Store the password separately from the file.","Worked example: locking a 6-page payslip with a 14-character passphrase gives an AES-256 copy that asks for that passphrase on open, while your original payslip stays unchanged and unprotected on disk."],
+ traps:["qpdf WASM, about 1.3 MB, is fetched once from a CDN.","There is no recovery route for a forgotten password.","Symptom: 'This PDF is already password-protected.' Cause: the file already carries encryption, so a second password cannot be layered on. Fix: change its password instead, or unlock it first and protect the unlocked copy.","Symptom: the Protect button stays disabled with a password hint. Cause: the open password is under 4 characters, unconfirmed, or the two entries differ. Fix: follow the hint; the strength meter scores length and variety."],
  cheat:[{t:"Encryption options",c:["Option","Notes"],r:[["AES-256","Recommended"],["AES-128","For older readers"],["User password","Needed to open the file"],["Owner password","Optional, controls permissions"]]}],
- faq:[["Is the file uploaded?","The tool says the file and password never leave your device."]],
- related:["pdf-changepw","pdf-restrict","pdf-unlock","file-encrypt"]};
+ faq:[["Is the file uploaded?","No. Encryption is applied on this device by qpdf compiled to WebAssembly, and neither the file nor the password is sent anywhere. The engine itself, about 1.3 MB, downloads once from a CDN before first use."],
+["Open password or owner password: which do I need?","The open password is needed to open the file at all, and is the one most people want. The optional owner password guards printing and copying permissions in readers that honour them; leave it blank to reuse the open password."],
+["AES-256 or AES-128?","Choose AES-256, the recommended default, for anything you send today. AES-128 exists for older readers that cannot open AES-256 files; it is a compatibility fallback, not a speed or size choice worth making otherwise."],
+["Does a password stop the recipient sharing the contents?","No. Anyone who knows the open password can read, copy and forward the contents. Protection controls who can open the copy, not what they do afterwards, so share the password by a separate channel from the file."],
+["What if I forget the password later?","The protected copy cannot be opened and the password cannot be recovered by this tool or anyone else. Keep your unprotected original somewhere safe, or store the password in a password manager before you rely on the copy."]],
+ related:["pdf-changepw","pdf-restrict","pdf-unlock","file-encrypt"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
 
 TOOL_DOCS["pdf-changepw"]={
  lead:"Replace a PDF's passwords: enter the current open password and get the same document re-encrypted with new passwords, with content and layout preserved exactly.",
@@ -708,48 +811,68 @@ TOOL_DOCS["batch-renamer"]={
 
 TOOL_DOCS["pdf-editor"]={
  lead:"Page-level edits in one pass: stamp overlay text on chosen pages and optionally delete pages, then download the edited PDF. It does not retype existing text.",
- steps:["Choose a PDF.","Enter overlay text, the pages (all, 1 or 1-3), the position and the font size.","Optionally list pages to delete.","Run and download edited.pdf."],
- tips:["Use Diagonal for a draft mark and Top or Bottom for notes.","Give it overlay text, pages to delete, or both."],
- traps:["Existing text is stored as positioned glyphs, so it cannot be edited in place.","The tool errors if you give it nothing to do, or ask to delete every page."],
+ steps:["Choose a PDF.","Enter overlay text, the pages (all, 1 or 1-3), the position and the font size, which starts at 11 pt.","Optionally list pages to delete, such as 2,4-5.","Press Edit PDF and download the edited copy."],
+ tips:["Use Diagonal for a draft mark and Top or Bottom for notes; diagonal text is drawn at least 28 pt so it stays readable.","Give it overlay text, pages to delete, or both; either half works on its own.","Worked example: overlaying DRAFT diagonally on all pages of a 9-page draft while deleting pages 2 and 9 returns a 7-page copy, and the overlay page numbers count after those deletions."],
+ traps:["Existing text is stored as positioned glyphs, so it cannot be edited in place here.","Overlay page numbers are counted after deletions, which surprises people who planned both against the original numbering.","Symptom: 'Give the editor something to do: overlay text, pages to delete, or both.' Cause: both boxes were left empty. Fix: type an overlay, list pages to delete, or fill in both before running.","Symptom: 'That would delete every page - keep at least one.' Cause: the delete list covers the whole document. Fix: shorten the list; to discard a file entirely, just do not share it."],
  cheat:[{t:"Settings",c:["Setting","Choices"],r:[["Pages","all, 1, 1-3"],["Position","Top centre, Bottom centre, Diagonal"],["Font size","6 to 72 pt"],["Delete pages","for example 2,4-5"]]}],
- faq:[["Where can I change existing wording?","Replace Text in PDF covers simple find-and-replace."]],
+ faq:[["Where can I change existing wording?","Replace Text in PDF covers simple find-and-replace of a word, name or number. For click-and-place edits, highlights, signatures and stamps in one workspace, PDF Studio is the fuller editor; this tool is the quick overlay pass."],
+["Why is my diagonal text bigger than the size I set?","Diagonal marks are drawn at a minimum of 28 pt, rotated 35 degrees at 30 percent opacity, so a draft stamp stays legible. Set 28 pt or more if you want exact control; smaller values are raised to 28."],
+["Can I add a header to only the first page?","Yes. Put the text in Overlay text, set Overlay on pages to 1, and choose Top centre. For running headers with page numbers, dates and file names on every page, PDF Header and Footer is built for that."],
+["Does the overlay cover or replace the text under it?","It is drawn over the page, centred at the top, bottom or diagonally, and the original text remains selectable underneath. For a label with a border, such as APPROVED, use Add a Stamp to a PDF instead."],
+["What order do deletion and overlay happen in?","Deletions first, then the overlay is placed using the new page numbering. The result card spells out both, for example the overlay pages, the deleted pages, and the page count before and after."]],
  related:["pdf-replace-text","pdf-studio","pdf-annotator","pdf-delete","pdf-watermark"],compare:[["Stackpile vs Soda PDF","vs-sodapdf"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-studio"]={
  lead:"An all-in-one local PDF workspace: organise pages, edit and annotate, fill forms, add signatures and stamps, and securely redact, with session recovery.",
- steps:["Add PDFs or images, or try the demo.","Organise pages in step 1: reorder, rotate, duplicate or extract.","Edit and annotate in step 2.","Use Secure Redact in step 3, then download the finished PDF."],
- tips:["Resume session restores your last work if the tab closed.","Secure Redact rebuilds only redacted pages as images."],
- traps:["Secure Redact turns affected pages into images with no selectable text.","A discarded session cannot be restored."],
+ steps:["Add PDFs or images, add a blank page, or try the demo PDF with its sample form fields.","Organise in step 1: reorder, rotate, duplicate, delete or extract selected pages, and set an optional watermark.","Edit and annotate in step 2, fill any detected form fields, then use Secure Redact in step 3 if needed.","Press Download finished PDF, or Export Securely Redacted PDF from the redaction tab."],
+ tips:["Resume session restores your last work from this device's browser storage if the tab closed unexpectedly.","Secure Redact rebuilds only redacted pages as images, so untouched pages stay crisp and selectable.","Worked example: combine a 4-page report with 2 scanned images, delete 1 page and duplicate the summary, and the workspace holds 6 pages ready to annotate before one download."],
+ traps:["Secure Redact turns affected pages into images with no selectable text, by design.","A discarded session cannot be restored, and Remove all pages clears the saved draft too.","Symptom: 'No text matching' your search 'was found in the PDF text layer.' Cause: Find and Mark searches stored text, and scanned pages have none. Fix: drag redaction boxes over the words manually on that page.","Symptom: the Download finished PDF button is greyed out with 'Add at least one page first'. Cause: the workspace is empty, or every page was removed. Fix: add a PDF or image, a blank page, or the demo."],
  cheat:[{t:"Studio stages",c:["Stage","What it does"],r:[["1. Organize Pages","Combine, reorder, rotate, duplicate, extract"],["2. Edit and Annotate","Text, highlights, form fill, signatures, stamps"],["3. Secure Redact","Burn redactions into selected pages"]]}],
- faq:[["Is anything uploaded?","The tool says it is 100% local."]],
+ faq:[["Is anything uploaded while I work in the studio?","No. Pages, annotations and redactions are processed on this device, and the autosaved draft lives in your browser's local storage for crash recovery. Discard the session or remove all pages to clear that saved draft."],
+["Studio or the single-purpose tools: which should I use?","Use the studio when a job needs several steps, such as merging, reordering, signing and redacting one document. Single tools like Merge PDF or Watermark PDF are faster for one job and expose finer settings."],
+["Can I combine PDFs and images together?","Yes. Add PDFs and images in any mix, insert blank A4 pages, then drag pages into order. Selected pages can also be extracted to a new PDF without disturbing the main workspace."],
+["What happens to form fields in the studio?","Detected AcroForm fields are listed for filling in both the organise and edit stages. Values you change are written into the exported PDF, so check them before downloading the finished file."],
+["How is studio redaction different from Secure PDF Redaction?","Here you drag boxes anywhere, or search and auto-mark a term across pages, and only pages with boxes are rasterised at double size on export. The standalone tool rebuilds every page, losing all selectable text."]],
  related:["pdf-editor","pdf-secure-redact","pdf-merge","pdf-annotator","pdf-reorder"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"],["Stackpile vs Sejda","vs-sejda"]]};
 
 TOOL_DOCS["pdf-annotator"]={
- lead:"Add a highlight band, an outline box or a margin note to one page at the position you give, in points from the bottom left. The result is saved as a new file.",
- steps:["Choose a PDF and the annotation type.","Enter page, X, Y, width and height.","For a note, enter the text.","Run and download annotated.pdf."],
- tips:["A4 is 595 x 842 points, with the origin at the bottom left.","Use PDF Studio for click-and-place annotation."],
- traps:["The marks are drawn on the page, not editable annotation objects.","The tool errors if the page number does not exist."],
+ lead:"Add a highlight band, an outline box or a margin note to one page. Click the page preview to place it, or give the position in points from the bottom left; the result is saved as a new file.",
+ steps:["Choose a PDF and the annotation type: Highlight band, Outline box or Margin note.","Click the page preview where the mark should go, then fine-tune page, X, Y, width and height if needed. Defaults are page 1, X 48, Y 700, width 300, height 16.","For a note, enter the text, then press Add annotation and download the annotated copy."],
+ tips:["A4 is 595 by 842 points with the origin at the bottom left, so a larger Y sits higher on the page.","Use PDF Studio for click-and-place annotation with many marks, colours and freehand drawing in one session.","Worked example: a highlight at X 48, Y 700, width 300 and height 16 covers a 300-point line near the top of an A4 page, starting 48 points, about 17 mm, from the left edge."],
+ traps:["The marks are drawn on the page, not editable annotation objects, so Remove PDF Annotations cannot take them off.","One mark per run; run the tool again on the result to add another.","Symptom: 'That box falls off page 1' gives the page size and where the box would end. Cause: X plus width or Y plus height runs past the edge. Fix: click the preview to place it inside, or shrink the box.","Symptom: 'Position and size must be numbers, with width and height at least 4 pt.' Cause: a box was emptied or set too small. Fix: enter plain numbers, or click the page preview and let it fill them in."],
  cheat:[{t:"Annotation types",c:["Type","Look"],r:[["Highlight band","Translucent yellow rectangle"],["Outline box","Red rectangle border"],["Margin note","Pale yellow label with your text"]]},M4_SZ],
- faq:[["What are the defaults?","X 48, Y 700, width 300 and height 16, on page 1."]],
- related:["pdf-studio","pdf-editor","pdf-stamp","pdf-remove-annotations"]};
+ faq:[["What are the default position and size?","Page 1, X 48 and Y 700 points from the bottom left, width 300 and height 16 points. That lands a highlight near the top of an A4 page; clicking the preview moves it and updates the numbers."],
+["Can the recipient remove my highlight?","No. The band, box or note is drawn into the page content, so it shows in every reader and cannot be deleted like a reader comment. Keep the original if you need a clean copy later."],
+["How do I annotate several places?","Run the tool once per mark, each time on the previous result, or switch to PDF Studio, where highlights, underlines, shapes, freehand marks and text can be placed across pages before one download."],
+["Why did my note get wider than the width I set?","A margin note box grows to fit its text at 11 pt plus padding, so the words are never clipped. If it then runs off the page, the tool refuses and asks you to click further left or shorten the note."],
+["Highlight here or in a PDF reader: what differs?","Reader highlights are annotation objects that can be listed, edited and removed. These marks are permanent page ink, better for sharing a marked copy that must look identical everywhere it is opened."]],
+ related:["pdf-studio","pdf-editor","pdf-stamp","pdf-remove-annotations"],compare:[["Stackpile vs Soda PDF","vs-sodapdf"],["Stackpile vs Sejda","vs-sejda"]]};
 
 TOOL_DOCS["pdf-secure-redact"]={
  lead:"Real redaction: pages are rasterised at 200 DPI, black boxes are burned into the pixels over the text you name, and the PDF is rebuilt as image-only so the text is gone.",
- steps:["Choose a PDF.","Enter the text to permanently redact.","Run and download the redacted PDF.","Open it and confirm the text is gone."],
- tips:["Test by trying to select or search the redacted words.","Keep the original in a safe place."],
- traps:["The whole text layer is lost, so nothing stays selectable or searchable.","Quality is 200 DPI and the file gets bigger."],
- cheat:[{t:"Redaction compared",c:["Tool","Result"],r:[["pdf-redact","Visual box, text remains"],["pdf-secure-redact","Text removed, pages become images"]]}],
- faq:[["Can I OCR it afterwards?","Do that on a non-sensitive copy only."]],
- related:["pdf-redact","pdf-rasterize","pdf-studio","aadhaar-pan"]};
+ steps:["Choose a PDF.","Enter the exact text to permanently redact, such as an account number or a name.","Press Redact permanently, then open the copy and try to select or search the redacted words."],
+ tips:["Test the copy by searching for the term and by copying a paragraph; both should find nothing.","Keep the original in a safe place, because the redacted copy cannot be undone or edited as text.","Worked example: redacting a name that appears 4 times in a 6-page letter rebuilds all 6 pages as 200 DPI pictures, burns 4 boxes, and reports the size change from original to copy."],
+ traps:["The whole text layer is lost, so nothing in the copy stays selectable or searchable, even on pages with no redactions.","Quality is 200 DPI and the file usually gets bigger, because every page becomes a JPEG picture.","Symptom: 'was not found in the text layer - nothing was redacted and the pages were NOT rebuilt.' Cause: spelling mismatch, or a scanned PDF with no text layer. Fix: check the exact wording, or drag boxes in PDF Studio instead.","Symptom: 'Checked the file bytes: the text still appears somewhere in the copy - do not share it.' Cause: the term survived somewhere, perhaps in metadata. Fix: do not send that copy; clear metadata and redact again."],
+ cheat:[{t:"Redaction compared",c:["Tool","Result"],r:[["pdf-redact","Visual box, text remains"],["pdf-secure-redact","Text removed, pages become images"],["pdf-studio","Drag boxes; only redacted pages rebuilt"]]}],
+ faq:[["How do I know the text is really gone?","The tool checks the finished file's bytes for your term and reports the verdict on the result card. You can confirm yourself: searching or selecting text in the copy finds nothing, because every page is now a picture."],
+["Why does the whole document lose selectable text?","Rebuilding every page as an image is what guarantees the named words cannot be copied out from under a box. PDF Studio's redaction is gentler: only pages with boxes are rebuilt, and untouched pages stay crisp vector."],
+["Can I redact several different terms?","One term per run here. Run the tool again on the result for a second name or number, accepting another rebuild, or use PDF Studio to search and auto-mark several terms before a single export."],
+["Can I OCR the redacted copy to get text back?","Only on a non-sensitive copy, and never as a way to recover what was removed. OCR would also make any missed mention searchable again, so check every page visually before the copy leaves your hands."],
+["What about metadata, attachments and hidden layers?","This tool rebuilds pages as pictures, so page text is gone, but document metadata is a separate concern. Run Clear ALL metadata or Sanitize PDF on the copy when author names or attachments also need to go."]],
+ related:["pdf-redact","pdf-rasterize","pdf-studio","aadhaar-pan","pdf-metadata"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
 
 TOOL_DOCS["pdf-pptx"]={
  lead:"Convert a PDF to a PowerPoint file with one text slide per page, built locally as a real .pptx. Slides carry text as title plus bullets only.",
- steps:["Choose a PDF.","Run the tool.","Download the .pptx."],
- tips:["Best for pulling the outline of a text-heavy PDF into slides.","Rework the design in PowerPoint."],
- traps:["Layout, images, tables and positioning are not faithful.","Scanned PDFs yield no text."],
+ steps:["Choose a PDF with a real text layer.","Press Run; there are no settings, because each page becomes one slide.","Download the .pptx and rework the design, images and charts in PowerPoint."],
+ tips:["Best for pulling the outline of a text-heavy PDF into slides you will redesign anyway.","The first line of each page becomes the slide title, so pages with clear headings convert cleanest.","Worked example: a 12-page briefing becomes 12 slides; a dense page with 18 lines keeps its title plus 12 bullets, and the result card warns that the extra lines were left off."],
+ traps:["Layout, images, tables and positioning are not faithful; only text crosses over.","Scanned PDFs yield no text, so they are flagged for OCR instead of becoming empty slides.","Symptom: 'This looks like a scanned PDF - no readable text inside.' Cause: the pages are pictures of text, under 10 characters in total. Fix: run OCR first, then convert the searchable copy to slides.","Symptom: a slide ends mid-list with lines missing. Cause: bullets are capped at 12 per slide, each trimmed to 220 characters, and titles to 90. Fix: split dense pages in the PDF, or paste the overflow from Extract PDF Text."],
  cheat:[{t:"Conversions out of PDF",c:["Target","Tool"],r:[["PowerPoint","pdf-pptx"],["Word","pdf-to-docx"],["RTF","pdf-rtf"],["Plain text","pdf-text"]]}],
- faq:[["Do images carry over?","No."]],
- related:["pptx-pdf","pdf-to-docx","pdf-text","pdf-markdown"]};
+ faq:[["Do images and charts carry over to the slides?","No. Slides carry the page text as a title plus up to 12 bullets, and nothing else. Extract Images from PDF can pull the embedded pictures out separately so you can place them on the new slides yourself."],
+["How is each slide built from a page?","Lines are rebuilt from the text layer in reading order. The first line, trimmed to 90 characters, becomes the title; the next 12 lines become bullets, each trimmed to 220 characters. A page with no further text says so."],
+["What if some pages are scanned and others are text?","The conversion proceeds and the result card names the pages with under 10 characters of text, so you know which slides are hollow. OCR those pages first if their content matters to the deck."],
+["Can I convert a slide deck PDF back to editable slides?","Only the words. A PDF exported from PowerPoint converts to one text slide per page without backgrounds, shapes or placement. It is an outline recovery tool, not a round-trip editor for the original design."],
+["Which tool turns slides back into a PDF?","PowerPoint to PDF converts a .pptx into a text-based PDF, one page per slide, with the same honest limits. For exact appearance, export the PDF from PowerPoint itself."]],
+ related:["pptx-pdf","pdf-to-docx","pdf-text","pdf-markdown","ocr-search-pdf"],compare:[["Stackpile vs PDF2Go","vs-pdf2go"],["Stackpile vs CloudConvert","vs-cloudconvert"]]};
 
 TOOL_DOCS["pptx-text"]={
  lead:"Extract every slide's text from a .pptx locally, in slide order with speaker notes included. Download the text or a text-only PDF.",
@@ -788,10 +911,10 @@ TOOL_DOCS["bip39"]={
  related:["random-string","pin-gen","encrypt-text","rsa-gen"]};
 
 TOOL_DOCS["pdf-split-bookmark"]={
- lead:"Split a PDF at its top-level bookmarks, producing one PDF per chapter or section, named from the bookmark titles and delivered with a ZIP. Pages before the first bookmark are kept as a first part unless you choose to attach or leave them out.",
- steps:["Choose a PDF with bookmarks.","Choose what happens to pages before the first bookmark.","Run the tool.","Download each section, or all of them as the ZIP."],
- tips:["Use PDF Bookmarks to check or write the outline first.","Keep the pre-bookmark pages as a first part when the cover and contents matter."],
- traps:["If the PDF has no bookmarks, the tool says so and points you at split-by-text.","Only top-level bookmarks define the splits.","Leaving pre-bookmark pages out is warned about in the result; they are in none of the files."],
+ lead:"Split a PDF at its top-level bookmarks, producing one PDF per chapter or section, delivered as a ZIP. The document stays on your device.",
+ steps:["Choose a PDF with bookmarks.","Run the tool.","Download the ZIP of sections."],
+ tips:["Use PDF Bookmarks to check or write the outline first.","File names come from the bookmark titles."],
+ traps:["If the PDF has no bookmarks, the tool says so and points you at split-by-text.","Only top-level bookmarks define the splits."],
  cheat:[{t:"Splitting by structure",c:["Source","Tool"],r:[["Bookmarks","pdf-split-bookmark"],["Search term","pdf-split-text"],["Page count","pdf-chunks"],["Target size","pdf-split-size"]]}],
  faq:[["How do I add bookmarks?","Use PDF Bookmarks (View and Edit)."]],
  related:["pdf-bookmarks","pdf-split-text","pdf-split","pdf-to-zip"]};
@@ -870,12 +993,16 @@ TOOL_DOCS["pdf-remove-annotations"]={
 
 TOOL_DOCS["pdf-insert-pages"]={
  lead:"Insert a blank page, or every page of a second PDF, at any position in a PDF. Use it for cover sheets, annexes and separator pages.",
- steps:["Pick the main PDF, and optionally a second PDF, in the same picker.","Enter the page to insert after (0 = before page 1, blank = at the end).","Run and download inserted.pdf."],
- tips:["Pick only one file to insert a blank page.","The blank page matches the size of the neighbouring page."],
- traps:["The position must be between 0 and the page count.","With two files, the first is the main document."],
+ steps:["Pick the main PDF first, and optionally a second PDF whose pages will be inserted, in the same picker.","Enter the page to insert after: 0 means before page 1, and blank means at the end.","Press Insert pages and download the combined copy, checking the join point."],
+ tips:["Pick only one file to insert a blank page, sized to match the neighbouring page.","Order in the picker matters: the first file is the main document, the second is the insert.","Worked example: inserting a 3-page annex after page 4 of a 10-page report gives 13 pages, with the annex as new pages 5, 6 and 7 and the old page 5 following as page 8."],
+ traps:["The position must be between 0 and the page count; there is no inserting into the middle of a page.","With two files, the first is the main document, so picking the annex first inverts the whole result.","Symptom: 'Enter a page number between 0 and 10 - the new page(s) go after it.' Cause: the position is beyond the end, negative or not a number. Fix: use 0 for the front, a page within the count, or blank for the end.","Symptom: the annex became the document and the report sits inside it. Cause: the files were picked in reverse order. Fix: pick the main PDF first and the pages to insert second, then run again."],
  cheat:[{t:"Position values",c:["Value","Insert where"],r:[["0","Before page 1"],["3","After page 3"],["blank","At the end"]]}],
- faq:[["Can I add a whole document in the middle?","Yes, pick it as the second file."]],
- related:["pdf-merge","pdf-altmerge","pdf-reorder","pdf-toc"]};
+ faq:[["Can I add a whole document in the middle?","Yes. Pick it as the second file and set the position to the page it should follow; all of its pages are inserted in order. The result card names both files and the new total page count."],
+["How big is the blank page it inserts?","It matches the size of the neighbouring page, so a blank separator in an A4 report is A4 and in a Letter file is Letter. Pick one file only, and set the position where the blank should land."],
+["Insert Pages or Merge PDF: which do I need?","Merge appends whole files end to end and suits combining several documents in a queue. Insert Pages is for one document going inside another at a chosen page, or for a single blank separator."],
+["Can I insert selected pages of the second PDF?","Not directly; every page of the second file is inserted. Trim it first with Split PDF in Extract a page range mode or Delete PDF Pages, then insert the trimmed copy."],
+["Does inserting change the original pages?","No. Original pages from both files are copied untouched into the new document, so text stays selectable and quality is unchanged. Only the page sequence and total count differ from the inputs."]],
+ related:["pdf-merge","pdf-altmerge","pdf-reorder","pdf-toc","pdf-split"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Sejda","vs-sejda"]]};
 
 TOOL_DOCS["pdf-add-image"]={
  lead:"Place an image, such as a logo, stamp graphic or signature scan, at the bottom right of the first, last or every page of a PDF.",
@@ -1086,12 +1213,16 @@ TOOL_DOCS["pdf-rasterize"]={
 
 TOOL_DOCS["pdf-to-docx"]={
  lead:"Convert a PDF into a genuine Word .docx. The text layer becomes real Word paragraphs, one page-section after another, in a package Word and Google Docs open natively.",
- steps:["Choose a PDF.","Run the tool.","Download the .docx."],
- tips:["Best for text you need to edit.","Proofread against the original."],
- traps:["Layout, tables and columns do not survive.","Scanned PDFs have no text."],
- cheat:[{t:"Other Word routes",c:["Route","Tool"],r:[["PDF to DOCX","pdf-to-docx"],["PDF to Word, text sections","pdf-word"],["PDF to RTF","pdf-rtf"]]}],
- faq:[["Why not keep layout?","PDF stores positioned glyphs, not paragraphs."]],
- related:["pdf-word","pdf-rtf","pdf-text","pdf-pptx"]};
+ steps:["Choose a PDF.","Optionally set Pages, such as 2, 4-5, to convert part of the document; blank means every page.","Press Convert to Word and download the .docx, then proofread it against the original."],
+ tips:["Best for text you need to edit, where paragraph breaks and page breaks matter more than appearance.","Lines are grouped by their vertical position, so a clean single-column document converts most faithfully.","Worked example: converting pages 2 and 4-5 of a 9-page report produces 3 page-sections in the .docx, with a page break after each, and the result card names the pages used."],
+ traps:["Layout, tables and columns do not survive, because a PDF stores positioned glyphs, not paragraphs.","Scanned PDFs have no text layer, so there is nothing to convert until OCR has run.","Symptom: 'This looks like a scanned PDF - no readable text inside' and no empty file was made. Cause: under 10 characters of text were found. Fix: run OCR to add a searchable layer, then convert again.","Symptom: 'Page 12 isn't in this PDF - it has 9 pages.' Cause: the Pages box names a page beyond the end. Fix: correct the range; backwards ranges like 5-2 are also refused with an explanation."],
+ cheat:[{t:"Other Word routes",c:["Route","Tool"],r:[["PDF to DOCX, paragraphs kept","pdf-to-docx"],["PDF to Word, reading-order text","pdf-word"],["PDF to RTF","pdf-rtf"],["Scanned PDF first","ocr-search-pdf"]]}],
+ faq:[["PDF to DOCX or PDF to Word: what is the difference?","This tool groups lines into paragraphs and keeps a page break per PDF page, suiting documents you will restructure. PDF to Word gives plainer reading-order text in one flow, which some people prefer for quick copy-editing."],
+["Why are tables and columns scrambled?","A PDF records where each glyph sits, not that cells belong to a table or text to a column. Reading order is reconstructed from positions, so multi-column pages interleave. Extract PDF Tables is the tool for tabular data."],
+["Do images and fonts carry into the .docx?","No. The output is editable paragraphs in a standard Word package, without the original images, fonts or positioning. Keep the PDF beside it when appearance matters, and paste images back from Extract Images from PDF if needed."],
+["Can I convert only the pages I need?","Yes. The Pages box accepts lists and ranges like 2, 4-5, and the result card confirms which pages of the total were converted. Leaving it blank converts the whole document, page break by page break."],
+["What happens with a scanned contract?","It is flagged rather than converted into an empty document. Run OCR first, which reads the first 5 pages and adds a searchable text layer, then convert; split longer scans and OCR them in batches."]],
+ related:["pdf-word","pdf-rtf","pdf-text","pdf-pptx","ocr-search-pdf"],compare:[["Stackpile vs PDF2Go","vs-pdf2go"],["Stackpile vs CloudConvert","vs-cloudconvert"]]};
 
 TOOL_DOCS["pdf-bgcolor"]={
  lead:"Put a colour behind every page of a PDF: soft cream for reading, a tint for handouts, or near black for an inverted look. Page content stays on top untouched.",
