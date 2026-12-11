@@ -4624,7 +4624,8 @@ document.addEventListener("click",function(e){
       var p0=parts(a);if(!p0)return;
       var wrap=document.createElement("div");wrap.className="mail-fb";
       wrap.style.cssText="margin:6px 0 12px;font-size:13px;color:var(--ink-2)";
-      wrap.innerHTML='No mail app set up? Open in <a href="#" data-fb="gmail">Gmail</a>, <a href="#" data-fb="outlook">Outlook on the web</a> or <a href="#" data-fb="copy">copy the details</a>. Address: <b>'+p0.to.replace(/</g,"&lt;")+'</b>';
+      var shown=(a.textContent||"").indexOf(p0.to)>-1;
+      wrap.innerHTML='No mail app set up? Open in <a href="#" data-fb="gmail">Gmail</a>, <a href="#" data-fb="outlook">Outlook on the web</a> or <a href="#" data-fb="copy">copy the details</a>'+(shown?'.':'. Address: <b>'+p0.to.replace(/</g,"&lt;")+'</b>');
       wrap.addEventListener("click",function(e){
         var t=e.target.closest("a[data-fb]");if(!t)return;e.preventDefault();
         var b=fresh(a)||p0,which=t.getAttribute("data-fb");
