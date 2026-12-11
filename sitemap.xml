@@ -775,6 +775,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/body-fat</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/bp-checker</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/braille</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -782,6 +794,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/breakeven</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/breathing-exercise</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -830,6 +848,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/cagr</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/calories-burned</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -1615,6 +1639,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/eye-break-timer</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/fact-designer</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -1957,6 +1987,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/heart-rate-zones</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/heat-index</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -2102,6 +2138,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/ics-gen</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/ideal-weight</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -4063,6 +4105,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/period-tracker</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/pet-age</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -4208,6 +4256,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/proportion</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/protein-intake</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -4939,6 +4993,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/steps-km</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/stopwatch</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -5450,6 +5510,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/warehouse-compare</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/water-intake</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -6217,6 +6283,18 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/body-fat</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/bp-checker</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/braille</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -6224,6 +6302,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/breakeven</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/breathing-exercise</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -6272,6 +6356,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/cagr</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/calories-burned</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -7057,6 +7147,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/eye-break-timer</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/fact-designer</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -7399,6 +7495,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/heart-rate-zones</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/heat-index</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -7544,6 +7646,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/ics-gen</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/ideal-weight</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -9505,6 +9613,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/period-tracker</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/pet-age</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -9650,6 +9764,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/proportion</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/protein-intake</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -10375,6 +10495,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/steps-km</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/stopwatch</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -10886,6 +11012,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/warehouse-compare</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/water-intake</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>

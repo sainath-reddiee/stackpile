@@ -274,6 +274,61 @@
   "name": "UPI QR Code Generator",
   "file": "money/upi-qr.js"
  },
+ "body-fat": {
+  "cat": "Health",
+  "name": "Body Fat Calculator",
+  "file": "health/body-fat.js"
+ },
+ "bp-checker": {
+  "cat": "Health",
+  "name": "Blood Pressure Checker",
+  "file": "health/bp-checker.js"
+ },
+ "breathing-exercise": {
+  "cat": "Health",
+  "name": "Breathing Exercise",
+  "file": "health/breathing-exercise.js"
+ },
+ "calories-burned": {
+  "cat": "Health",
+  "name": "Calories Burned Calculator",
+  "file": "health/calories-burned.js"
+ },
+ "eye-break-timer": {
+  "cat": "Health",
+  "name": "20-20-20 Eye Break Timer",
+  "file": "health/eye-break-timer.js"
+ },
+ "heart-rate-zones": {
+  "cat": "Health",
+  "name": "Heart Rate Zone Calculator",
+  "file": "health/heart-rate-zones.js"
+ },
+ "ideal-weight": {
+  "cat": "Health",
+  "name": "Ideal Weight Calculator",
+  "file": "health/ideal-weight.js"
+ },
+ "period-tracker": {
+  "cat": "Health",
+  "name": "Period & Ovulation Calculator",
+  "file": "health/period-tracker.js"
+ },
+ "protein-intake": {
+  "cat": "Health",
+  "name": "Protein Intake Calculator",
+  "file": "health/protein-intake.js"
+ },
+ "steps-km": {
+  "cat": "Health",
+  "name": "Steps to km Calculator",
+  "file": "health/steps-km.js"
+ },
+ "water-intake": {
+  "cat": "Health",
+  "name": "Water Intake Calculator",
+  "file": "health/water-intake.js"
+ },
  "slug": {
   "cat": "Text",
   "name": "Slug Generator",

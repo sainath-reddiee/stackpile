@@ -421,6 +421,14 @@ finArticle("home-loan-eligibility","Home loan eligibility: your income sets the 
 finArticle("salary-hike","Salary hike: judge the offer on the new annual figure","A 10% hike on ₹1,00,000 a month is ₹10,000 more a month and ₹1,20,000 more a year — a new annual salary of ₹13,20,000. The percentage is the headline; the annual figure is the offer.","Use it the moment an offer or appraisal lands, before you answer: the new monthly and annual numbers are what you live on.","The gross rise is not the take-home rise: a hike that pushes taxable income past ₹12 lakh starts attracting tax under the new regime. And judge it against inflation — 10% against 6% inflation is a 4% real rise.",3,"Money"),
 finArticle("take-home-salary","Take-home salary: the monthly credit is the number that matters","At ₹15 lakh gross, the new regime takes ₹97,500 of tax and leaves ₹1,16,875 a month. At ₹12.75 lakh gross, the rebate covers everything and the tax is zero. The difference between gross and take-home is the whole negotiation.","Use it on every offer letter: CTC includes EPF, gratuity and benefits you never see monthly, but this is the number that pays the rent.","The ₹12 lakh line has a safety net: just above it, marginal relief caps the tax at the amount above ₹12 lakh. And EPF and professional tax are not in this figure — your payslip take-home will be lower still.",3,"Money"),
 finArticle("loan-compare","Loan comparison: the EMI hides the difference, the total shows it","₹10 lakh for 5 years at 9% costs ₹2,45,501 of interest; at 8.5% it costs ₹2,30,992. The EMIs differ by ₹241 a month — which is why lenders quote EMI, and why you should compare total interest instead.","Use it whenever two offers land on your desk: same amount, different rate or tenure, one verdict.","Add processing fees to the total before you sign: a cheaper rate with a big fee can still lose. And stretching the tenure to cut the EMI is the most expensive discount in lending.",3,"Money"),
+finArticle("protein-intake","Protein: the 0.8 to 2.0 grams per kilo range, and why the spread matters","The RDA is 0.8 g per kilo, but that is a floor to avoid deficiency, not a target for someone who trains. A moderately active 70 kg person needs about 98 g a day, and spreading it over meals matters as much as the total - the body builds muscle best with 25 to 40 g per meal.","Use it when setting a daily protein target, checking whether a diet is short, or sizing a supplement habit against food first.","Protein is the most expensive macro, so do not buy powder before counting food: a week of honest tracking usually finds the 20 to 30 g gap for free.",3,"Health"),
+finArticle("bp-checker","Blood pressure: why the bottom number decides the category as often as the top one","A reading of 120/80 looks borderline normal, but the AHA calls it Stage 1 - the diastolic 80 crosses the line, and the higher of the two numbers decides the category. Knowing the bands before a check-up turns a result into a fact instead of a surprise.","Use it after any blood pressure reading, home or clinic, to place it in the AHA bands and see the mean arterial and pulse pressure beside it.","One reading is noise: pressure moves 10 to 20 points through the day. Retake it seated, rested, with the right cuff size, and watch the trend over a week.",3,"Health"),
+finArticle("steps-km","Steps to kilometres: your height sets the stride, and the stride sets the distance","Ten thousand steps is 7.10 km at 172 cm tall, but only 6.60 km at 160 cm and 7.60 km at 185 cm - the same step count covers different ground because stride length scales with height, about 0.413 times height.","Use it to turn a phone step count into a distance, or a distance goal into a step goal, before a walk or a challenge.","Compare days by steps, not kilometres: the conversion is an average, so the step count is the honest number and the distance is the translation.",3,"Health"),
+finArticle("water-intake","Water: 35 ml per kilo, plus what exercise and heat take out","A 70 kg person needs about 2.45 litres before exercise, and a moderate workout adds half a litre on top - which is why a flat two-litre rule under-serves active people and over-serves small ones. The honest range is 30 to 40 ml per kilo, plus extras.","Use it to set a daily fluid target that fits your weight and your day, instead of borrowing someone else's number.","Food, tea and coffee all count toward fluid, and thirst plus urine colour beat any number. If a doctor has ever limited your fluids, their limit wins over this calculator.",3,"Health"),
+finArticle("body-fat","Body fat by tape measure: the Navy method, and why it works in inches","The US Navy formula reads body fat from waist, neck, hip and height - but it is defined in inches, so a metric version must divide by 2.54 first. Skip that step and the answer comes out about 26 points too high. A man with an 85 cm waist and 38 cm neck at 172 cm reads 17.5 percent, in the fitness band.","Use it to track body fat over months with nothing but a tape measure, measuring the same spots the same way each time.","Measure twice and average: a 1 cm tape error moves the answer by about a point. The trend over months is the signal; any single reading is an estimate within 3 to 4 points.",3,"Health"),
+finArticle("ideal-weight","Ideal weight: one formula, one range, and why the range is the better guide","Devine says a 172 cm man should weigh 67.7 kg, but the healthy BMI range for that height is 54.7 to 73.7 kg - a 19 kg band that admits build, muscle and age, which the single number ignores. Aim for the band, not the point.","Use it for a quick sanity check on a weight goal, or to see whether a target weight sits inside the healthy range for your height.","Devine was written for drug dosing, not for life goals. If your weight is outside the range but your waist, blood pressure and blood tests are fine, ask a clinician before chasing the number.",3,"Health"),
+finArticle("heart-rate-zones","Heart rate zones: 220 minus age, and what each zone is for","At age 30 the max is 190 and Zone 2 - the aerobic base where most training time belongs - is 114 to 133 beats per minute. The formula is a population average with a 10 to 15 beat spread, so treat the edges as soft and back them up with the talk test.","Use it to set training zones for running, cycling or any cardio, and to check whether easy days are actually easy.","Most people train too hard on easy days and too easy on hard days. If you can talk in full sentences you are in Zone 2; if you can only manage short phrases you have drifted into Zone 4.",3,"Health"),
+finArticle("calories-burned","Calories burned: the MET formula, and why the activity matters more than the time","Running burns 343 kcal in 30 minutes at 70 kg; brisk walking burns about 123 in the same time. The formula is MET times weight times hours, and the activity sets the MET - 3.5 for walking, 9.8 for running - so picking the activity is the whole decision.","Use it to compare activities honestly, to size a workout against a food choice, or to check whether a tracker number is plausible.","MET values are averages: hills, speed and fitness all move the real number. Use the output to compare options, not to balance a daily food budget to the calorie.",3,"Health"),
 finArticle("mortgage-calc","Mortgage maths: when the interest costs more than the house loan","On a ₹40 lakh loan at 8.5% over 20 years, the interest is about ₹43.3 lakh — more than the amount borrowed. That is not a bank trick; it is what two decades of compounding against you looks like, and it is why down payment and tenure deserve more attention than the EMI.","Use it when comparing home-loan tenures or deciding how much down payment to stretch for. Run 15, 20 and 25 years side by side before you choose.","The monthly payment here is principal and interest only. Stamp duty, registration, interiors and maintenance are real costs of buying — budget them separately, not hopefully."),
 finArticle("sip-calc","SIP maths: time does the heavy lifting, not the amount","₹10,000 a month at 12% for 10 years builds about ₹23.2 lakh from ₹12 lakh invested. Stretch it to 15 years and the same SIP reaches about ₹50 lakh — the extra five years add more than the first ten produced. Compounding is back-loaded, and the SIP calculator makes that visible.","Use it when setting or reviewing a mutual-fund SIP, and when someone asks whether starting small is 'worth it' — the honest answer is that starting early beats starting big.","The return is an illustration, not a promise: equity returns arrive unevenly, and the projection is pre-tax. A step-up SIP (raising the amount yearly) beats a flat one at the same starting amount."),
 finArticle("compound-interest","Compound interest: the exponent is the whole story","₹1 lakh at 8% becomes ₹2,15,893 in 10 years — the interest out-earns the principal. Nothing about that required cleverness, only time: at a steady rate, each year multiplies rather than adds, and the Rule of 72 (72 ÷ rate) tells you the doubling time at a glance.","Use it to translate any 'X% per year' claim — a chit, a deposit, a pitch — into the final number a reader can actually judge.","Steady rates are a planning fiction; real returns wobble. Use the output to compare options on equal footing, and compare against inflation before calling anything 'growth'."),
@@ -3698,6 +3706,232 @@ var CALC_GUIDES={
   ["Fees",40,"Processing fees and insurance sit outside the EMI and change the ranking."]
  ],
  article:"loan-compare"
+},
+"protein-intake":{
+ inputs:[
+  ["Body weight (kg)","Your weight in kilograms. Protein need scales with body mass, so this is the number the whole answer hangs on."],
+  ["Activity level","How much you move and train. The factor runs from 0.8 g/kg for a desk job to 2.0 g/kg for heavy training - the RDA floor is 0.8 g/kg."]
+ ],
+ personas:[
+  ["Engineer","The formula is target = weight x factor. At 70 kg and moderate activity that is 70 x 1.4 = 98 g/day - and splitting it across meals matters, because the body uses about 25-40 g per meal best."],
+  ["Analyst","Compare the target with what you actually eat for a week before changing anything - most people are 20-30 g short without knowing it."],
+  ["Finance","Protein is the most expensive macro per calorie, so the target stops you overspending on supplements you do not need."],
+  ["Manager","A single number per day is easy to track: aim for the target, spread over 3-4 meals, and re-check when your weight changes by 5 kg."]
+ ],
+ example:"<p><b>The setup:</b> 70 kg, moderately active (3-5 days a week) - the calculator's defaults.</p><p><b>Target: 98 g/day.</b> Working: 70 x 1.4 = 98. Typical range: 56-140 g/day (0.8-2.0 g/kg). <b>Per meal: about 33 g across 3 meals.</b></p><p><b>The spread matters:</b> 98 g in one meal is not the same as 98 g spread out - the body builds muscle best with 25-40 g per meal.</p>",
+ compare:{h:["Activity","Factor (g/kg)","Target at 70 kg","Reading"],
+  rows:[
+   ["Sedentary","0.8","56 g","The RDA floor"],
+   ["Lightly active","1.0","70 g","Desk job with some walking"],
+   ["Moderately active","1.4","98 g","The balanced default"],
+   ["Athlete","2.0","140 g","Heavy training only"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Body weight",90,"Linear: every extra kilo adds the full factor in grams."],
+  ["Activity level",85,"The factor more than doubles from sedentary to athlete - it is the whole decision."],
+  ["Goal",40,"Muscle gain pushes toward the top of the range; the calculator uses activity as the proxy."],
+  ["Meal split",35,"Same daily total, better use when spread over 3-4 meals."]
+ ],
+ article:"protein-intake"
+},
+"bp-checker":{
+ inputs:[
+  ["Systolic (top number, mmHg)","The pressure when the heart beats. 120 or above starts to matter, even if the bottom number is fine."],
+  ["Diastolic (bottom number, mmHg)","The pressure between beats. 80 or above puts the reading in Stage 1 on its own."]
+ ],
+ personas:[
+  ["Engineer","The category is the higher of the two numbers: 120/80 is Stage 1 because the diastolic 80 crosses the line, even though the systolic 120 alone would be Elevated."],
+  ["Analyst","One reading is noise - pressure moves 10-20 points through the day. The trend across a week is the signal."],
+  ["Finance","A home cuff costs less than one clinic visit and gives the trend a clinician actually wants to see."],
+  ["Manager","Know the bands before a check-up: Normal, Elevated, Stage 1, Stage 2, Crisis - so the result is a fact, not a surprise."]
+ ],
+ example:"<p><b>The setup:</b> 120/80 - the calculator's defaults.</p><p><b>Category: Stage 1 hypertension.</b> The systolic 120 alone would be Elevated, but the diastolic 80 crosses into Stage 1, and the higher number decides.</p><p><b>Mean arterial pressure: 93.3 mmHg.</b> Working: (120 + 2 x 80) / 3. Pulse pressure: 40 mmHg.</p>",
+ compare:{h:["Reading","AHA category","What it means"],
+  rows:[
+   ["118/76","Normal","Below 120 and below 80"],
+   ["125/78","Elevated","Systolic 120-129, diastolic below 80"],
+   ["135/85","Stage 1","130-139 or 80-89"],
+   ["145/92","Stage 2","140 or higher, or 90 or higher"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Diastolic number",85,"The quieter number decides the category as often as the top one - 120/80 is Stage 1, not Elevated."],
+  ["Time of day",60,"Readings run higher in the morning and after coffee, food or exercise."],
+  ["Cuff and posture",55,"A wrong cuff size or an unsupported arm can add 5-10 points."],
+  ["Trend over days",70,"A week of readings beats any single number for the decision a clinician makes."]
+ ],
+ article:"bp-checker"
+},
+"steps-km":{
+ inputs:[
+  ["Steps","The count from your phone or watch. 10,000 is the familiar default, not a medical target."],
+  ["Height (cm)","Sets your stride length: taller people cover more ground per step. Stride is estimated as height x 0.413."]
+ ],
+ personas:[
+  ["Engineer","The formula is distance = steps x height x 0.413. At 172 cm that is a 71 cm stride, so 10,000 steps is 7.10 km."],
+  ["Analyst","Compare days by steps, not by kilometres - the conversion is an average, so the step count is the honest number."],
+  ["Finance","No device needed: the maths turns any step count into a distance for free."],
+  ["Manager","7 km is about 85 minutes of walking - the number that turns a step goal into time in the diary."]
+ ],
+ example:"<p><b>The setup:</b> 10,000 steps at 172 cm tall - the calculator's defaults.</p><p><b>Stride: 71.0 cm.</b> Working: 172 x 0.413 = 71.0 cm per step.</p><p><b>Distance: 7.10 km.</b> Working: 10,000 x 71.0 cm = 710,000 cm = 7.10 km. <b>Walking time at 5 km/h: about 85 minutes.</b></p>",
+ compare:{h:["Steps","Distance at 172 cm","Walking time"],
+  rows:[
+   ["5,000","3.55 km","About 43 min"],
+   ["7,500","5.33 km","About 64 min"],
+   ["10,000","7.10 km","About 85 min"],
+   ["15,000","10.66 km","About 128 min"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Step count",95,"Linear: double the steps, double the distance."],
+  ["Height",70,"Stride scales with height - the same 10,000 steps is 6.6 km at 160 cm and 7.6 km at 185 cm."],
+  ["Pace",40,"Faster walking lengthens the stride a little, so the estimate is closest at a normal pace."],
+  ["Terrain",25,"Hills and uneven ground change stride length, so the average drifts on rough walks."]
+ ],
+ article:"steps-km"
+},
+"water-intake":{
+ inputs:[
+  ["Body weight (kg)","The base of the calculation: 35 ml per kg is the middle of the usual 30-40 ml range."],
+  ["Exercise today","Adds 250 ml for light exercise, 500 ml for a moderate session, 1,000 ml for a long or intense one."],
+  ["Weather","Adds 500 ml on a hot or humid day, when sweat losses climb."]
+ ],
+ personas:[
+  ["Engineer","The formula is target = weight x 35 ml + exercise + heat. At 70 kg with a moderate workout that is 2,450 + 500 = 2,950 ml."],
+  ["Analyst","The range matters more than the point: 30-40 ml per kg is 2.10-2.80 litres at 70 kg, so a single number is a guide, not a quota."],
+  ["Finance","A 500 ml bottle makes the target countable: 2.95 litres is about 6 bottles."],
+  ["Manager","Front-load the day: a glass with each meal and one mid-morning and mid-afternoon covers the target without thinking about it."]
+ ],
+ example:"<p><b>The setup:</b> 70 kg, moderate exercise, normal weather - the calculator's defaults.</p><p><b>Target: 2.95 litres.</b> Working: 70 x 35 ml = 2,450 ml, plus 500 ml for exercise = 2,950 ml. <b>About 12 glasses of 250 ml.</b></p><p><b>Usual range: 2.10-2.80 litres</b> before the exercise extra - the target sits just above it because of the workout.</p>",
+ compare:{h:["Weight","Base (35 ml/kg)","With a workout","Reading"],
+  rows:[
+   ["50 kg","1.75 L","2.25 L","About 7 glasses base"],
+   ["70 kg","2.45 L","2.95 L","The default case"],
+   ["90 kg","3.15 L","3.65 L","About 13 glasses base"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Body weight",90,"Linear: the base is 35 ml for every kilo."],
+  ["Exercise",70,"A hard session can add a full litre - the biggest single extra."],
+  ["Heat and humidity",55,"Sweat losses climb fast on hot days, even without exercise."],
+  ["Food and other drinks",40,"Meals, tea and coffee all add water, so the target is total fluid, not plain water alone."]
+ ],
+ article:"water-intake"
+},
+"body-fat":{
+ inputs:[
+  ["Sex","Picks the formula: men use waist and neck, women add hip. The two formulas are different, so this choice changes the maths."],
+  ["Waist (cm, at navel)","Measured at the navel, tape level, without sucking in. The single biggest input."],
+  ["Neck (cm)","Measured just below the Adam's apple. It stands in for frame size."],
+  ["Hip (cm, women only)","Measured at the widest point. Only used in the female formula."],
+  ["Height (cm)","Converted to inches inside the formula - the US Navy method is defined in inches."]
+ ],
+ personas:[
+  ["Engineer","The Navy formula works in inches: your cm values are divided by 2.54 first. For a man it is 86.010 x log10(waist - neck) - 70.041 x log10(height) + 36.76."],
+  ["Analyst","Repeat each measurement twice and average them - a 1 cm tape error moves the answer by about a point."],
+  ["Finance","A tape measure is free and usually within 3-4 points of a lab scan, which is the cheap way to track a trend."],
+  ["Manager","Track the trend monthly, not the single number - tape estimates wobble, trends do not lie as easily."]
+ ],
+ example:"<p><b>The setup:</b> man, waist 85 cm, neck 38 cm, height 172 cm - the calculator's defaults.</p><p><b>Body fat: 17.5%.</b> In inches: waist 33.5, neck 15.0, height 67.7. Working: 86.010 x log10(33.5 - 15.0) - 70.041 x log10(67.7) + 36.76.</p><p><b>Band: Fitness</b> (men: athletes 6-13%, fitness 14-17%, average 18-24%).</p>",
+ compare:{h:["Man, 172 cm","Waist","Body fat","Band"],
+  rows:[
+   ["Neck 38 cm","80 cm","13.3%","Athletes"],
+   ["Neck 38 cm","85 cm","17.5%","Fitness"],
+   ["Neck 38 cm","95 cm","24.7%","Average"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Waist",95,"The dominant input - every centimetre moves the answer."],
+  ["Neck",45,"A thicker neck lowers the estimate, because it stands in for frame and muscle."],
+  ["Height",40,"Taller people read slightly leaner at the same waist."],
+  ["Measuring technique",60,"Tape position and tension matter as much as the formula - measure twice, same spot, same tension."]
+ ],
+ article:"body-fat"
+},
+"ideal-weight":{
+ inputs:[
+  ["Sex","Picks the Devine base: 50 kg for men, 45.5 kg for women, before height is added."],
+  ["Height (cm)","The only measurement. Every inch over 5 feet adds 2.3 kg in the Devine formula."]
+ ],
+ personas:[
+  ["Engineer","Devine is 50 + 2.3 x inches over 5 feet for men. At 172 cm (67.7 in) that is 50 + 2.3 x 7.7 = 67.7 kg."],
+  ["Analyst","Read the BMI range beside the single number: 54.7-73.7 kg at 172 cm tells you more than 67.7 kg alone."],
+  ["Finance","One formula, no device, no cost - the cheapest weight check there is."],
+  ["Manager","A range beats a target: aiming for a band survives holidays and bad weeks better than a single kilo."]
+ ],
+ example:"<p><b>The setup:</b> man, 172 cm - the calculator's defaults.</p><p><b>Ideal weight (Devine): 67.7 kg.</b> Working: 172 cm = 67.7 inches, 7.7 inches over 5 feet x 2.3 = 17.7 kg, plus 50 kg.</p><p><b>Healthy range (WHO BMI 18.5-24.9): 54.7-73.7 kg.</b> The Devine number sits inside the range, as it should.</p>",
+ compare:{h:["Height","Devine (man)","Healthy BMI range"],
+  rows:[
+   ["160 cm","56.9 kg","47.4-63.7 kg"],
+   ["172 cm","67.7 kg","54.7-73.7 kg"],
+   ["185 cm","79.5 kg","63.3-85.2 kg"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Height",95,"The only input - every centimetre adds about 0.9 kg to the Devine number."],
+  ["Sex",50,"The base differs by 4.5 kg between the male and female formulas."],
+  ["Build and muscle",60,"Devine ignores both, which is why the BMI range beside it is the better guide."],
+  ["Age",25,"The formula has no age term - healthy weight shifts a little with age, and a clinician reads it in context."]
+ ],
+ article:"ideal-weight"
+},
+"heart-rate-zones":{
+ inputs:[
+  ["Age (years)","Sets max heart rate: 220 minus age. A 30-year-old gets 190 bpm; a 50-year-old gets 170 bpm."]
+ ],
+ personas:[
+  ["Engineer","Max = 220 - age, and every zone is a percentage of it: Zone 2 is 60-70%, so 114-133 bpm at age 30."],
+  ["Analyst","220 minus age is a population average with a 10-15 beat spread - treat the zone edges as soft, not exact."],
+  ["Finance","No watch needed for the maths, though a watch makes holding a zone much easier."],
+  ["Manager","Zone 2 is where most training time belongs: steady, conversational, and sustainable for an hour."]
+ ],
+ example:"<p><b>The setup:</b> age 30 - the calculator's defaults.</p><p><b>Max heart rate: 190 bpm.</b> Working: 220 - 30 = 190.</p><p><b>Zone 2 (aerobic base, 60-70%): 114-133 bpm.</b> Zone 1: 95-114. Zone 3: 133-152. Zone 4: 152-171. Zone 5: 171-190.</p>",
+ compare:{h:["Zone","% of max","At age 30","At age 50"],
+  rows:[
+   ["Zone 1 Recovery","50-60%","95-114","85-102"],
+   ["Zone 2 Aerobic base","60-70%","114-133","102-119"],
+   ["Zone 3 Tempo","70-80%","133-152","119-136"],
+   ["Zone 4 Threshold","80-90%","152-171","136-153"],
+   ["Zone 5 Maximum","90-100%","171-190","153-170"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Age",95,"The only input - every year lowers the max by one beat and drags every zone down with it."],
+  ["Fitness",50,"Fitter people hold higher zones longer, but their max barely moves."],
+  ["Formula limits",60,"220 minus age can be 10-15 beats off for an individual - a lab test is the exact version."],
+  ["Effort feel",45,"The talk test backs up the numbers: Zone 2 lets you talk in full sentences, Zone 4 does not."]
+ ],
+ article:"heart-rate-zones"
+},
+"calories-burned":{
+ inputs:[
+  ["Activity","Sets the MET value: walking is 3.5, running 9.8, cycling 7.5, swimming 6.0. MET is the energy cost of the activity."],
+  ["Body weight (kg)","Heavier bodies burn more for the same activity - the formula multiplies MET by weight."],
+  ["Duration (minutes)","How long you kept going. Calories scale linearly with time."]
+ ],
+ personas:[
+  ["Engineer","The formula is calories = MET x weight x hours. Running at 9.8 MET, 70 kg, 30 minutes: 9.8 x 70 x 0.5 = 343 kcal."],
+  ["Analyst","MET values are averages from the Compendium of Physical Activities - compare activities with them, but do not treat the total as exact."],
+  ["Finance","Walking is free and burns about 245 kcal an hour at 70 kg - the cheapest calorie burn there is."],
+  ["Manager","Duration beats intensity for total burn: an hour of walking out-burns 20 minutes of running."]
+ ],
+ example:"<p><b>The setup:</b> running, 70 kg, 30 minutes - the calculator's defaults.</p><p><b>Calories burned: 343 kcal.</b> Working: 9.8 MET x 70 kg x 0.5 hours = 343 kcal. <b>Rate: about 686 kcal per hour at this pace.</b></p><p><b>Same 30 minutes walking instead: about 123 kcal</b> - running burns nearly three times as much in the same time.</p>",
+ compare:{h:["Activity, 30 min at 70 kg","MET","Calories"],
+  rows:[
+   ["Walking, brisk","3.5","About 123 kcal"],
+   ["Yoga","3.0","About 105 kcal"],
+   ["Cycling, moderate","7.5","About 263 kcal"],
+   ["Running","9.8","343 kcal"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Activity choice",90,"MET runs from 3.0 to 9.8 here - the activity is the biggest lever on the answer."],
+  ["Body weight",75,"Linear: 20% heavier means about 20% more calories for the same session."],
+  ["Duration",80,"Linear too: double the time, double the burn."],
+  ["Intensity within the activity",45,"Running faster than the assumed pace burns more than the MET average - speed is hidden inside the number."]
+ ],
+ article:"calories-burned"
 },
 "mortgage-calc":{
  inputs:[
