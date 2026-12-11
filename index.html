@@ -2376,7 +2376,7 @@ window.QRCode={toString:function(text,opts,cb){
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js" integrity="sha384-sZlPHqJ8Pk1GMyFXfg9vOgDjyUZZe7wE2c0NoPg2z1vs2fmI4wOC0O1ONVyr73qa" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
-<script>window.__SPV="20261211-1657";</script>
+<script>window.__SPV="20261211-1707";</script>
 <script src="/assets/js/tool-lazy.js?v=ff86263a"></script>
 <script>
 "use strict";
@@ -2603,7 +2603,7 @@ __lt("pdf/pdf-to-epub",{id:"pdf-to-epub",cat:"PDF",name:"PDF → EPUB Ebook",des
 __lt("pdf/jpg-pdf",{id:"jpg-pdf",cat:"PDF",name:"Image to PDF",desc:"Join JPG, PNG or WebP images into one PDF. Fit keeps the photo shape; A4 and US Letter centre the image on the page with a margin and never stretch it. Need SVG, BMP or GIF? Any Image to PDF handles those with the same page options."},["special","pdfMode","fileMultiple","fileAccept","sample","extras"]),
 __lt("pdf/pdf-info",{id:"pdf-info",cat:"PDF",name:"PDF Info & Metadata",desc:"What a PDF says about itself: pages, title, author, subject, keywords, creator, producer, whether it is password-protected, and file size — read from the file itself, without opening it elsewhere."},["special","pdfMode","fileAccept","sample"]),
 /* ===== India tools (ihatepdf) ===== */
-__lt("business-and-finance/gst-invoice",{id:"gst-invoice",cat:"Business & Finance",name:"GST Invoice Generator",desc:"Build an Indian GST invoice: items in, CGST + SGST split, totals and a printable invoice out — generated locally."},["sample","extras","run"]),
+__lt("business-and-finance/gst-invoice",{id:"gst-invoice",cat:"Business & Finance",name:"GST Invoice Generator",desc:"Build a complete Indian GST tax invoice in your browser: seller, buyer, invoice and item sections with a row editor, GSTIN format and checksum validation, CGST + SGST or IGST decided by state and place of supply, per-item HSN/SAC and rates (0/5/12/18/28), amount in words, tax summary, UPI QR, logo and signature, themes, a live A4 preview, a compliance checklist, and PDF or print export. Nothing is uploaded; saving your profile, templates and history is off unless you explicitly turn it on."},["sample","noInput","widget","extras","run"]),
 __lt("business-and-finance/gst-calc",{id:"gst-calc",cat:"Business & Finance",name:"GST Calculator",desc:"Add or remove GST at 5 / 12 / 18 / 28% — shows the tax split both ways."},["sample","extras","noInput","run"]),
 __lt("security/aadhaar-pan",{id:"aadhaar-pan",cat:"Security",name:"Aadhaar / PAN Privacy Scanner & Redact",desc:"Scan pasted text for Aadhaar numbers, PAN, Indian mobile numbers and emails, rate the privacy risk, and get a redacted copy safe to share."},["sample","run"]),
 /* ===== Images / Files / Media ===== */
@@ -3052,7 +3052,7 @@ __lt("images/batch-image",{id:"batch-image",cat:"Images",name:"Batch Image Proce
 __lt("data-and-formats/csv-studio",{id:"csv-studio",cat:"Data & Formats",name:"CSV Studio (Spreadsheet Workspace)",desc:"A real CSV workbench: open a file or paste CSV, edit cells in the grid, filter and sort, profile every column (type, stats, distribution, outliers), clean (trim, dedupe, drop empty rows, rename, split a column, fill blanks), chart it (bar, line, histogram, scatter, pie) and export as CSV, JSON or SQL INSERTs — all in one uncluttered studio."},["sample","noInput","hideTextUI","widget","extras","run"]),
 __lt("data-and-formats/json-studio",{id:"json-studio",cat:"Data & Formats",name:"JSON Studio (Full Workspace)",desc:"The full split-pane JSON workbench: validate live with exact line and column, beautify or minify, explore a searchable collapsible tree, query with JSONPath, generate JSON Schema, and convert to YAML, CSV, TypeScript or SQL — all local."},["sample","noInput","hideTextUI","widget","extras","run"]),
 __lt("text/latex-editor",{id:"latex-editor",cat:"Text",name:"LaTeX Editor (Live Preview)",desc:"Write LaTeX with a live typeset preview: sections, paragraphs and maths ($…$ and \\[…\\]) render as you type via KaTeX, and the .tex source downloads for a full compile. Honest scope: the preview covers structure and maths — a print-perfect PDF still needs a TeX engine (the BusyTeX WASM build is ~100 MB+, so it is not bundled); your .tex is the real deliverable."},["sample","widget","extras","run"]),
-__lt("business-and-finance/resume-builder",{id:"resume-builder",cat:"Business & Finance",name:"Résumé Builder (Layout Studio)",desc:"Build a clean one-page résumé in a layout studio: fill the form, watch the styled preview update, then download the styled HTML résumé file plus a plain-text version for ATS paste-ins."},["sample","noInput","widget","extras","run"]),
+__lt("business-and-finance/resume-builder",{id:"resume-builder",cat:"Business & Finance",name:"Résumé Builder (Layout Studio)",desc:"Build a résumé in a layout studio: five templates (classic, modern sidebar, compact, minimal, bold band), sections you can add, remove, reorder and show or hide, design controls for colour, font, size, spacing, margins and dividers, a review panel with completeness score, ATS basics, bullet lint and optional job-description keyword coverage, a live A4 preview, and PDF, DOCX, LaTeX, JSON, HTML, plain-text and print export with JSON import. Starter content is fictional; autosave is off unless you turn it on, and nothing is uploaded."},["sample","noInput","widget","extras","run"]),
 __lt("pdf/pdf-editor",{id:"pdf-editor",cat:"PDF",name:"PDF Editor (Page-Level Suite)",desc:"A page-level editor suite in one pass: stamp overlay text on chosen pages (header, footer note, draft mark) and optionally delete pages — then download the edited PDF. This is the honest client-side counterpart of a full PDF Text Editor: text already inside a PDF is stored as positioned glyphs, not editable words, so true in-place retyping of existing text needs a server-grade editor and is deferred rather than faked; this suite covers the page-level edits that can be done honestly."},["special","pdfMode","fileAccept","sample","fileOpts"]),
 __lt("pdf/pdf-studio",{id:"pdf-studio",cat:"PDF",name:"PDF Studio (Combined Workspace)",desc:"The all-in-one Pro PDF workspace: organize pages (combine PDFs & images, reorder, rotate, duplicate, extract), edit & annotate in split-pane with Zoom, Visual Text Replacement, AcroForm filling, signatures & stamps, plus selective per-page Secure Redact (burns redactions at 2× only on redacted pages while keeping other pages crisp vector) and IndexedDB session recovery — 100% local."},["sample","noInput","hideTextUI","widget","extras"]),
 __lt("pdf/pdf-annotator",{id:"pdf-annotator",cat:"PDF",name:"Annotate PDF (Highlight / Note / Box)",desc:"Annotate a PDF page: a translucent highlight band, an outline box, or a margin note. Choose the page and click where the mark should go — the number boxes fine-tune it, and it cannot land off the page. Marks are drawn onto the page itself (not reader comments), so they show everywhere but cannot be removed with Remove PDF Annotations."},["special","pdfMode","fileAccept","sample","fileOpts"]),
@@ -3107,7 +3107,7 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="/assets/js/app-part-15.js?v=26236e5e"></script>
 <script src="/assets/js/app-part-16.js?v=6fbd5ec1"></script>
 <script src="/assets/js/app-part-17.js?v=5cdd3cec"></script>
-<script src="/assets/js/app-02.js?v=2745985f"></script>
+<script src="/assets/js/app-02.js?v=eb4d3847"></script>
 <script src="/assets/js/lang-extra.js?v=5fc6dce6"></script>
 <script src="/assets/js/studios-pro.js?v=2afc2e21"></script>
 <script src="/assets/js/pdf-extras.js?v=76af4a22"></script>
@@ -3126,20 +3126,20 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="/assets/js/sponsors.js?v=5bc806f6"></script>
 <script src="/assets/js/docs/developer.js?v=3ca52e77"></script>
 <script src="/assets/js/docs/data-text.js?v=0aecab57"></script>
-<script src="/assets/js/docs/more-1.js?v=0501c4ee"></script>
+<script src="/assets/js/docs/more-1.js?v=65ee5c2e"></script>
 <script src="/assets/js/docs/more-2.js?v=fb0db3bc"></script>
-<script src="/assets/js/docs/more-3.js?v=2c703371"></script>
-<script src="/assets/js/docs/more-4.js?v=a7c29d78"></script>
+<script src="/assets/js/docs/more-3.js?v=7174e0b5"></script>
+<script src="/assets/js/docs/more-4.js?v=6834fab8"></script>
 <script src="/assets/js/docs/more-5.js?v=24fe8a84"></script>
-<script src="/assets/js/docs/more-6.js?v=a0c85106"></script>
-<script src="/assets/js/docs/more-7.js?v=513c6a25"></script>
+<script src="/assets/js/docs/more-6.js?v=73834ca7"></script>
+<script src="/assets/js/docs/more-7.js?v=c34b4e79"></script>
 <script src="/assets/js/docs/office.js?v=e6d80355"></script>
 <script src="/assets/js/docs/med-ri-a.js?v=c43d641b"></script>
 <script src="/assets/js/docs/med-ri-b.js?v=0c0381af"></script>
 <script src="/assets/js/docs/med-ri-c.js?v=b0ec8632"></script>
 <script src="/assets/js/docs/med-ri-d.js?v=12c144be"></script>
 <script src="/assets/js/docs/security-utilities.js?v=d62bf626"></script>
-<script src="/assets/js/docs/business-design.js?v=9cebad2b"></script>
+<script src="/assets/js/docs/business-design.js?v=44c504c7"></script>
 <script src="/assets/js/docs/money-1.js?v=f72da7d4"></script>
 <script src="/assets/js/docs/money-2.js?v=da68bc44"></script>
 <script src="/assets/js/docs/health-1.js?v=7f211f31"></script>
