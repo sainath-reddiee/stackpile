@@ -2376,7 +2376,7 @@ window.QRCode={toString:function(text,opts,cb){
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js" integrity="sha384-sZlPHqJ8Pk1GMyFXfg9vOgDjyUZZe7wE2c0NoPg2z1vs2fmI4wOC0O1ONVyr73qa" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
-<script>window.__SPV="20261211-1642";</script>
+<script>window.__SPV="20261211-1649";</script>
 <script src="/assets/js/tool-lazy.js?v=ff86263a"></script>
 <script>
 "use strict";
@@ -2795,7 +2795,7 @@ __lt("pdf/pdf-formfill",{id:"pdf-formfill",cat:"PDF",name:"Fill PDF Form",desc:"
 __lt("pdf/pdf-attachments",{id:"pdf-attachments",cat:"PDF",name:"PDF Attachments",desc:"List and download the files embedded inside a PDF (spreadsheets, source files, signed copies) via PDF.js."},["special","pdfMode","fileAccept","sample"]),
 __lt("pdf/pdf-compare",{id:"pdf-compare",cat:"PDF",name:"Compare Two PDFs",desc:"Pick two PDFs and compare them page by page on their text layer: which pages have identical text, how much the words overlap, word counts, and exactly which pages differ. Layout and image changes are not detected."},["special","pdfMode","fileAccept","fileMultiple","sample"]),
 __lt("pdf/pdf-redact",{id:"pdf-redact",cat:"PDF",name:"Black Out Text in PDF (visual)",desc:"Draw black boxes over every occurrence of a word or phrase. WARNING: this is a visual blackout only — the original text stays inside the file and can be recovered by anyone. Never use it for legal or sensitive redaction; use Secure PDF Redaction to remove the text for real."},["special","pdfMode","fileAccept","fileOpts","sample"]),
-__lt("pdf/auto-redact-pii",{id:"auto-redact-pii",cat:"PDF",name:"Auto-Redact Personal Data (PII)",desc:"Scan a PDF for personal data — emails, phone numbers, Aadhaar (Verhoeff-checked), PAN, Luhn-checked cards, IFSC, UPI ids, dates of birth, passport-like numbers, IP addresses and links carrying tokens — review every find, then redact the ticked ones for real: pages with redactions are rebuilt as pictures with black boxes burned in, so the text is removed from the file, not just covered (those pages lose all selectable text; untouched pages are copied as-is). Patterns miss names, addresses and context-only details, so always review the result yourself. Scanned PDFs have no text layer to scan — run OCR first. Everything runs in this tab; nothing is uploaded."},["noInput","widget","extras","run"]),
+__lt("pdf/auto-redact-pii",{id:"auto-redact-pii",cat:"PDF",name:"Auto-Redact Personal Data (PII)",desc:"Scan a PDF for personal data — emails, phone numbers, Aadhaar (Verhoeff-checked), PAN, Luhn-checked cards, IFSC, UPI ids, IBANs (mod-97 checked), US SSNs, dates of birth, passport-like numbers, IP addresses, links carrying tokens and your own custom pattern — review every find, then redact the ticked ones for real: pages with redactions are rebuilt as pictures with black boxes burned in, so the text is removed from the file, not just covered (those pages lose all selectable text; untouched pages are copied as-is). Patterns miss names, addresses and context-only details, so always review the result yourself. Scanned PDFs have no text layer to scan — run OCR first. Everything runs in this tab; nothing is uploaded."},["noInput","widget","extras","run"]),
 __lt("pdf/handwriting-pdf",{id:"handwriting-pdf",cat:"PDF",name:"Handwriting to PDF",desc:"Turn photos or scans of handwriting into a clean, typed PDF. Add page photos (or a PDF — its pages are rendered on this device), pick the writing language, and OCR reads the handwriting here in your browser: the OCR engine and language data download once on first use (English about 3 MB, other languages a few MB), then your browser caches them, but your photos and text are never uploaded. Handwriting OCR is imperfect — neat, well-lit writing reads far better than fast cursive — so every page's recognised text is shown in an editable box for you to check and fix before anything is typeset. Then add a title and date, pick a font size and A4 or Letter, and download the typed PDF or the plain .txt. Reads English, Hindi, Tamil, Telugu and 18 more languages; pick the language yourself, the engine cannot reliably auto-detect it."},["noInput","widget","extras","run"]),
 __lt("pdf/pdf-repair",{id:"pdf-repair",cat:"PDF",name:"Repair PDF (basic)",desc:"Recover a mildly damaged PDF by re-writing its pages into a fresh file — fixes broken cross-reference tables and bad offsets. Severe corruption is beyond a browser; the tool says so honestly when it can't open the file at all."},["special","pdfMode","fileAccept","sample"]),
 __lt("pdf/pdf-unlock",{id:"pdf-unlock",cat:"PDF",name:"Unlock PDF (remove known password)",desc:"Enter the PDF's open password and get back a copy with no password — text, layout and metadata preserved, all on this device. It removes a password you know; it cannot crack or guess one. If the file has no password, the tool will tell you instead of pretending."},["special","pdfMode","fileAccept","fileOpts","sample"]),
@@ -3057,6 +3057,9 @@ __lt("pdf/pdf-editor",{id:"pdf-editor",cat:"PDF",name:"PDF Editor (Page-Level Su
 __lt("pdf/pdf-studio",{id:"pdf-studio",cat:"PDF",name:"PDF Studio (Combined Workspace)",desc:"The all-in-one Pro PDF workspace: organize pages (combine PDFs & images, reorder, rotate, duplicate, extract), edit & annotate in split-pane with Zoom, Visual Text Replacement, AcroForm filling, signatures & stamps, plus selective per-page Secure Redact (burns redactions at 2× only on redacted pages while keeping other pages crisp vector) and IndexedDB session recovery — 100% local."},["sample","noInput","hideTextUI","widget","extras"]),
 __lt("pdf/pdf-annotator",{id:"pdf-annotator",cat:"PDF",name:"Annotate PDF (Highlight / Note / Box)",desc:"Annotate a PDF page: a translucent highlight band, an outline box, or a margin note. Choose the page and click where the mark should go — the number boxes fine-tune it, and it cannot land off the page. Marks are drawn onto the page itself (not reader comments), so they show everywhere but cannot be removed with Remove PDF Annotations."},["special","pdfMode","fileAccept","sample","fileOpts"]),
 __lt("pdf/pdf-secure-redact",{id:"pdf-secure-redact",cat:"PDF",name:"Secure PDF Redaction (removes the text)",desc:"The honest secure redaction: every page is rebuilt as a picture (200 DPI) with black boxes burned in over the text you name, so the redacted text is GONE, not just covered. Exact limit: the rebuild loses the whole text layer (nothing stays selectable or searchable) and the file gets bigger."},["special","pdfMode","fileAccept","sample","fileOpts"]),
+__lt("pdf/pdf-privacy-scan",{"id": "pdf-privacy-scan", "cat": "PDF", "name": "PDF Privacy Risk Scanner", "desc": "Before you share a PDF, scan it for what travels with it: metadata, embedded files, JavaScript and open actions, links, filled form fields, hidden layers, white or tiny hidden text, and GPS markers from embedded photos. You get a 0-100 risk score, severity findings worst-first, and one-click fixes that carry the file into Sanitize, Metadata, Flatten or Auto-Redact. Everything runs on this device."},["special","pdfMode","fileAccept","fileOpts","sample"]),
+__lt("pdf/pdf-redaction-check",{"id": "pdf-redaction-check", "cat": "PDF", "name": "Redaction Checker", "desc": "Check whether a redacted PDF is actually redacted: detects black boxes and redaction annotations, tests whether text under them is still extractable, and flags leftover metadata, attachments, scripts and annotations - with a PASS, FAIL or INCONCLUSIVE verdict and per-page findings. Honest limit: no checker can prove pixel-level removal, so eyeball the pages too."},["special","pdfMode","fileAccept","fileOpts","sample"]),
+__lt("pdf/pdf-remove-restrictions",{"id": "pdf-remove-restrictions", "cat": "PDF", "name": "Remove PDF Restrictions (Owner Password)", "desc": "Diagnose and remove owner-password restrictions - the printing, copying and editing blocks on a PDF that opens for anyone. If the file is restrictions-only, the blocks come off losslessly with no password; if it has a real open password, the tool says so plainly instead of pretending. Only use it on files you own or are authorised to change."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-pptx",{id:"pdf-pptx",cat:"PDF",name:"PDF to PPTX (Text Slides)",desc:"One text slide per PDF page, built as a real .pptx on this device. Exact limit: slides carry the page text as a title plus bullets only (max 12 per slide) — layout, images, tables and positioning are NOT carried over. Scanned PDFs with no text layer are flagged for OCR instead of becoming empty slides."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("media/video-gif",{id:"video-gif",cat:"Media",name:"Video to GIF",desc:"Turn a short clip into an animated GIF, encoded locally: frames are sampled from the video and packed with a built-in GIF89a encoder (256-colour palette). Best for clips up to ~10 seconds — GIFs balloon fast beyond that."},["special","videoMode","fileAccept","sample","fileOpts"]),
 __lt("media/gif-editor",{id:"gif-editor",cat:"Media",name:"GIF Editor (Resize / Speed / Split)",desc:"Inspect a GIF's frames, resize it, change its playback speed or split its frames to PNGs. Frame decoding uses the browser's ImageDecoder where available (Chrome/Edge); elsewhere it falls back to reporting the GIF and extracting the first frame honestly."},["special","videoMode","fileAccept","sample","fileOpts"]),
@@ -3096,16 +3099,16 @@ __lt("text/column-extract",{id:"column-extract",cat:"Text",name:"Column Extracto
    One copy of ICD-10-CM serves the three tools that used to embed their own. */
 var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",__MEDDATA_3="assets/data/med-pcs27.js",__MEDDATA_4="assets/data/med-cm27.js";
 </script>
-<script src="/assets/js/app-part-10.js?v=fc3a0eb0"></script>
+<script src="/assets/js/app-part-10.js?v=a892b865"></script>
 <script src="/assets/js/app-part-11.js?v=6603473b"></script>
-<script src="/assets/js/app-part-12.js?v=dd84c2eb"></script>
-<script src="/assets/js/app-part-13.js?v=a1b911f6"></script>
+<script src="/assets/js/app-part-12.js?v=609e2f4b"></script>
+<script src="/assets/js/app-part-13.js?v=01dc9837"></script>
 <script src="/assets/js/app-part-14.js?v=de8312c5"></script>
 <script src="/assets/js/app-part-15.js?v=26236e5e"></script>
-<script src="/assets/js/app-part-16.js?v=13c4cfff"></script>
-<script src="/assets/js/app-part-17.js?v=9cccc2b5"></script>
-<script src="/assets/js/app-02.js?v=a78fe050"></script>
-<script src="/assets/js/lang-extra.js?v=e06e2e85"></script>
+<script src="/assets/js/app-part-16.js?v=6fbd5ec1"></script>
+<script src="/assets/js/app-part-17.js?v=fe565a03"></script>
+<script src="/assets/js/app-02.js?v=eb4d3847"></script>
+<script src="/assets/js/lang-extra.js?v=5fc6dce6"></script>
 <script src="/assets/js/studios-pro.js?v=2afc2e21"></script>
 <script src="/assets/js/pdf-extras.js?v=76af4a22"></script>
 <script src="/assets/js/office-formula.js?v=053247bf"></script>
@@ -3121,27 +3124,27 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="/assets/js/med-ri-c.js?v=599b0b9d"></script>
 <script src="/assets/js/med-ri-d.js?v=e0b007fa"></script>
 <script src="/assets/js/sponsors.js?v=5bc806f6"></script>
-<script src="/assets/js/docs/developer.js?v=6ce7ff59"></script>
-<script src="/assets/js/docs/data-text.js?v=a0ddfe82"></script>
-<script src="/assets/js/docs/more-1.js?v=73067314"></script>
-<script src="/assets/js/docs/more-2.js?v=0135c70f"></script>
-<script src="/assets/js/docs/more-3.js?v=cae9ec45"></script>
-<script src="/assets/js/docs/more-4.js?v=19036894"></script>
+<script src="/assets/js/docs/developer.js?v=3ca52e77"></script>
+<script src="/assets/js/docs/data-text.js?v=0aecab57"></script>
+<script src="/assets/js/docs/more-1.js?v=0501c4ee"></script>
+<script src="/assets/js/docs/more-2.js?v=fb0db3bc"></script>
+<script src="/assets/js/docs/more-3.js?v=2c703371"></script>
+<script src="/assets/js/docs/more-4.js?v=a7c29d78"></script>
 <script src="/assets/js/docs/more-5.js?v=24fe8a84"></script>
-<script src="/assets/js/docs/more-6.js?v=a056afbf"></script>
-<script src="/assets/js/docs/more-7.js?v=b356614b"></script>
-<script src="/assets/js/docs/office.js?v=28a59d48"></script>
+<script src="/assets/js/docs/more-6.js?v=a0c85106"></script>
+<script src="/assets/js/docs/more-7.js?v=513c6a25"></script>
+<script src="/assets/js/docs/office.js?v=e6d80355"></script>
 <script src="/assets/js/docs/med-ri-a.js?v=c43d641b"></script>
 <script src="/assets/js/docs/med-ri-b.js?v=0c0381af"></script>
 <script src="/assets/js/docs/med-ri-c.js?v=b0ec8632"></script>
 <script src="/assets/js/docs/med-ri-d.js?v=12c144be"></script>
-<script src="/assets/js/docs/security-utilities.js?v=3e795a00"></script>
-<script src="/assets/js/docs/business-design.js?v=105c2d60"></script>
+<script src="/assets/js/docs/security-utilities.js?v=d62bf626"></script>
+<script src="/assets/js/docs/business-design.js?v=9cebad2b"></script>
 <script src="/assets/js/docs/money-1.js?v=f72da7d4"></script>
 <script src="/assets/js/docs/money-2.js?v=da68bc44"></script>
-<script src="/assets/js/docs/health-1.js?v=102986de"></script>
-<script src="/assets/js/docs/students-prod.js?v=18329c55"></script>
-<script src="/assets/js/tool-docs.js?v=387e5206"></script>
+<script src="/assets/js/docs/health-1.js?v=7f211f31"></script>
+<script src="/assets/js/docs/students-prod.js?v=ec5cb92e"></script>
+<script src="/assets/js/tool-docs.js?v=3dc886c8"></script>
 <script src="/assets/js/search-engine.js?v=5ac48370"></script>
 <script src="/assets/js/recent-files.js?v=fa001c01"></script>
 <script src="/assets/js/shell-extras.js?v=e820cad3"></script>
