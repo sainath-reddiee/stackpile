@@ -11,8 +11,12 @@
  *
  * Safety: it only touches successful GET responses with a text/html
  * content-type, only for routes present in the table, and any failure
- * returns the original response untouched. It never changes the page
- * body, scripts or behaviour — only <head> meta.
+ * returns the original response untouched.
+ *
+ * It also splices pre-rendered body HTML into the shell's empty slot
+ * elements for allowlisted routes (see "Prerender body injection"
+ * below; kill switch = empty both allowlists). Every failure there
+ * fails open to the meta-only page.
  *
  * It also closes the SPA fallback's soft-200 hole (the _redirects rule
  * serves index.html with HTTP 200 for every unknown path):
@@ -31,6 +35,7 @@
  * behaviour rather than 404-ing the whole site.
  */
 import META from "./route-meta.js";
+import PRERENDER_META from "./prerender-meta.js";
 
 const ORIGIN = "https://stackpile.dev";
 const OG_IMAGE = ORIGIN + "/assets/img/og-image.png";
@@ -357,6 +362,371 @@ function rewrite(html, path, m) {
   return out;
 }
 
+
+// Head-slice rewrite: every rewrite() target lives in <head> (~140KB of
+// the 1.64MB shell), so run the regexes on the head slice only and
+// concatenate the untouched body — ~10x less CPU against the Workers
+// 10ms/request budget. Output is byte-identical to rewrite(html, ...)
+// on the real shell for all 2,119 routes (harness-verified). If the
+// head ever loses an expected marker (shell drift), fall back to the
+// original full-document rewrite rather than silently skipping meta.
+const HEAD_MARKERS = [
+  "<title>",
+  'name="description"',
+  'rel="canonical"',
+  'property="og:',
+  'name="twitter:',
+  "application/ld+json",
+];
+function rewritePage(html, path, m) {
+  const headEnd = html.indexOf("</head>");
+  if (headEnd < 0) return rewrite(html, path, m);
+  const head = html.slice(0, headEnd + 7);
+  for (const marker of HEAD_MARKERS) {
+    if (head.indexOf(marker) < 0) return rewrite(html, path, m);
+  }
+  return rewrite(head, path, m) + html.slice(headEnd + 7);
+}
+
+
+// ==================== Prerender body injection ====================
+// Pre-rendered body HTML for allowlisted routes, generated at build time
+// into chunked static JSON under /assets/prerender/ and spliced into the
+// shell's empty slot elements at the edge, so crawlers (and first paint)
+// see real content instead of an empty SPA shell. The app hydrates over
+// it as before; bots and users get identical HTML (no UA sniffing).
+//
+// Data contract (generator: scripts/*, do not hand-edit chunks):
+//   assets/prerender/chunk-<n>.json   n = fnv1a32(path) % PRERENDER_META.chunks
+//   assets/prerender/chunk-blog.json  /blog only (body too big to share)
+//   assets/prerender/chunk-home.json  / and /categories only
+//   chunk JSON: {"v":1,"build":"<buildId>","routes":{path:entry}}
+//   entry: {"b":"<body classes>","s":{slotId:innerHTML},
+//           "a":{slotId:{attr:value}}}        ("a" optional)
+//   functions/prerender-meta.js (generated, imported above):
+//     {"build":"<buildId>","chunks":96,"headCats":"<category rail HTML>"}
+//   headCats is spliced into #headCats on every injected route.
+// Fixed chunk filenames (no content hash): a chunk whose build id does
+// not match prerender-meta.js is ignored, so a stale cached chunk or a
+// mixed deploy fails open to the meta-only page instead of serving a
+// wrong body. Caps: chunk <=640KB, route slot HTML <=512KB, <=30 slots.
+//
+// KILL SWITCH: empty BOTH allowlists below and redeploy — injection
+// stops entirely (no chunk fetches) and output is byte-identical to the
+// meta-only middleware. Widening rollout is one line each: add exact
+// paths to PRERENDER_PATHS and/or route kinds ("article", "tool",
+// "category", "page", "home") to PRERENDER_KINDS.
+// SHIP STATE (first push): one exact path, no kinds.
+const PRERENDER_PATHS = new Set(["/blog/vs-ilovepdf"]);
+const PRERENDER_KINDS = new Set([]);
+const PRERENDER_MAX_BODY = 512 * 1024;  // total slot HTML per route
+const PRERENDER_MAX_CHUNK = 640 * 1024; // chunk JSON size
+const PRERENDER_MAX_SLOTS = 30;         // slot edits per route (incl. headCats)
+const PRERENDER_CACHE_MAX = 4;          // parsed chunks per isolate (LRU)
+const PRERENDER_FAIL_TTL_MS = 60 * 1000;
+const SLOT_IDS = new Set([
+  "pageBody", "blogList", "blogCount", "toolName", "toolDesc", "toolTags",
+  "toolExtras", "calcGuide", "howTo", "catTitle", "catSub", "catEditorial",
+  "catFeatured", "catPopular", "catAll", "catTagChips", "catFilterMeta",
+  "discPicks", "discThemes", "discGuides", "dirGrid", "headCats", "focusName",
+  "focusCat", "quickGrid", "studioGrid", "commonTasks", "pileDeck", "mostUsed",
+  "catStrip", "catChips", "homeTagChips", "fileOpts",
+]);
+const BODY_CLASSES = new Set([
+  "wb", "focus", "pagev", "blogv", "catv", "catsv", "discv", "dirv",
+  "library", "lib-fav", "lib-recent", "settings", "studio-focus",
+]);
+// Attribute edits ("a") are deliberately narrow: href only, site-local
+// path values only (focusCat's category link is the use case).
+const ATTR_VALUE_RE = /^\/[a-z0-9/-]*$/;
+
+// Defensive shape check on the generated meta. Static import means a
+// MISSING prerender-meta.js fails the deploy build (previous deployment
+// stays live) rather than failing per-request; a present-but-malformed
+// one disables prerendering here and the meta rewrite carries on.
+const PRERENDER_OK =
+  !!PRERENDER_META &&
+  typeof PRERENDER_META === "object" &&
+  typeof PRERENDER_META.build === "string" &&
+  PRERENDER_META.build.length > 0 &&
+  Number.isInteger(PRERENDER_META.chunks) &&
+  PRERENDER_META.chunks >= 1 &&
+  PRERENDER_META.chunks <= 1024 &&
+  typeof PRERENDER_META.headCats === "string" &&
+  PRERENDER_META.headCats.length > 0 &&
+  PRERENDER_META.headCats.length <= PRERENDER_MAX_BODY;
+
+function prerenderAllowed(path, m) {
+  return PRERENDER_OK && (PRERENDER_PATHS.has(path) || PRERENDER_KINDS.has(m.k));
+}
+
+// FNV-1a 32-bit over char codes — generator must implement identically.
+function fnv1a(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i) & 0xff;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+function chunkFileForPath(path) {
+  if (path === "/blog") return "chunk-blog.json";
+  if (path === "/" || path === "/categories") return "chunk-home.json";
+  return "chunk-" + (fnv1a(path) % PRERENDER_META.chunks) + ".json";
+}
+
+// Module-scope LRU: chunk filename -> {at, data|null}. data=null is a
+// cached failure (TTL above) so a broken chunk is not re-fetched and
+// re-parsed on every request. The in-chunk build check guards
+// correctness across deploys (new deployment = new isolates anyway).
+const chunkCache = new Map();
+
+async function loadChunk(env, origin, file) {
+  const hit = chunkCache.get(file);
+  if (hit) {
+    if (hit.data || Date.now() - hit.at < PRERENDER_FAIL_TTL_MS) {
+      chunkCache.delete(file);
+      chunkCache.set(file, hit); // LRU touch
+      return hit.data;
+    }
+    chunkCache.delete(file);
+  }
+  let data = null;
+  try {
+    const url = origin + "/assets/prerender/" + file;
+    // Fresh Request: no forwarded cookies/headers from the page request.
+    const res = await env.ASSETS.fetch(new Request(url, { method: "GET" }));
+    if (res && res.status === 200) {
+      const cl = Number(res.headers.get("content-length") || 0);
+      if (!cl || cl <= PRERENDER_MAX_CHUNK) {
+        const text = await res.text();
+        if (text.length <= PRERENDER_MAX_CHUNK) {
+          const parsed = JSON.parse(text);
+          if (
+            parsed &&
+            parsed.v === 1 &&
+            parsed.build === PRERENDER_META.build &&
+            parsed.routes &&
+            typeof parsed.routes === "object"
+          ) {
+            data = parsed;
+          }
+        }
+      } else if (res.body) {
+        try { await res.body.cancel(); } catch (e) {}
+      }
+    } else if (res && res.body) {
+      try { await res.body.cancel(); } catch (e) {}
+    }
+  } catch (e) {
+    data = null;
+  }
+  chunkCache.set(file, { at: Date.now(), data });
+  while (chunkCache.size > PRERENDER_CACHE_MAX) {
+    chunkCache.delete(chunkCache.keys().next().value);
+  }
+  return data;
+}
+
+// Validate one route entry and merge in the headCats constant.
+// Returns {bodyClass, slots:[[id, innerHTML|null, attrs|null], ...]}
+// (innerHTML null = attribute-only edit, keep placeholder inner) or
+// null on any violation — injection is all-or-nothing.
+function validEntry(entry) {
+  if (!entry || typeof entry !== "object") return null;
+  if (typeof entry.b !== "string") return null;
+  const cls = entry.b.trim(); // "" is valid (home route: no body class)
+  if (cls && cls.split(/\s+/).some((c) => !BODY_CLASSES.has(c))) return null;
+  const s = entry.s === undefined ? {} : entry.s;
+  const a = entry.a === undefined ? {} : entry.a;
+  if (!s || typeof s !== "object" || Array.isArray(s)) return null;
+  if (!a || typeof a !== "object" || Array.isArray(a)) return null;
+  const byId = new Map();
+  let total = PRERENDER_META.headCats.length;
+  for (const [id, html] of Object.entries(s)) {
+    if (!SLOT_IDS.has(id) || typeof html !== "string") return null;
+    total += html.length;
+    if (total > PRERENDER_MAX_BODY) return null;
+    byId.set(id, [id, html, null]);
+  }
+  for (const [id, attrs] of Object.entries(a)) {
+    if (!SLOT_IDS.has(id) || !attrs || typeof attrs !== "object" || Array.isArray(attrs)) {
+      return null;
+    }
+    const clean = {};
+    for (const [name, value] of Object.entries(attrs)) {
+      if (name !== "href" || typeof value !== "string" || !ATTR_VALUE_RE.test(value)) {
+        return null;
+      }
+      clean[name] = value;
+    }
+    if (!Object.keys(clean).length) return null;
+    const slot = byId.get(id) || [id, null, null];
+    slot[2] = clean;
+    byId.set(id, slot);
+  }
+  // headCats constant wins over any entry copy; counts as a slot edit.
+  const hc = byId.get("headCats");
+  if (hc) {
+    total -= hc[1] ? hc[1].length : 0;
+    hc[1] = PRERENDER_META.headCats;
+  } else {
+    byId.set("headCats", ["headCats", PRERENDER_META.headCats, null]);
+  }
+  if (total > PRERENDER_MAX_BODY || byId.size > PRERENDER_MAX_SLOTS) return null;
+  return { bodyClass: cls, slots: [...byId.values()] };
+}
+
+// Splice slots + body class into the shell. All-or-nothing: any slot
+// that cannot be matched exactly aborts injection (returns null) so a
+// drifted shell never yields a half-filled visible view.
+//
+// Slot offsets are cached per isolate after the first successful locate
+// and re-verified with startsWith on every request (the shell is
+// byte-identical within a deployment; head length varies per route, so
+// verification failure simply falls back to a full search). NOTE: no
+// runtime uniqueness scan for id="..." — that full-document re-scan
+// measured ~1ms/slot locally against a 10ms CPU budget. Uniqueness of
+// slot ids in the shell must be asserted by the generator/CI instead
+// (verified: each of the 33 ids occurs exactly once in the current
+// shell); the empty-inner check below still guards against splicing
+// into a script string.
+const slotOffsetCache = new Map(); // id -> {tagStart, tagEnd, openTag, newOpen, closeAt, closeTag}
+let bodyOffsetCache = null;        // {bodyAt, bodyTag, headEnd}
+
+function locateSlot(html, headEnd, id) {
+  const cached = slotOffsetCache.get(id);
+  if (
+    cached &&
+    html.startsWith(cached.openTag, cached.tagStart) &&
+    html.startsWith(cached.closeTag, cached.closeAt)
+  ) {
+    return cached;
+  }
+  const needle = 'id="' + id + '"';
+  const idAt = html.indexOf(needle, headEnd);
+  if (idAt < 0) return null;
+  const tagStart = html.lastIndexOf("<", idAt);
+  if (tagStart < headEnd || idAt - tagStart > 512) return null;
+  const tagEnd = html.indexOf(">", idAt);
+  if (tagEnd < 0 || tagEnd - tagStart > 512) return null;
+  const openTag = html.slice(tagStart, tagEnd + 1);
+  const m = openTag.match(/^<([a-z][a-z0-9]*)\b[^>]*>$/);
+  if (!m) return null;
+  const closeTag = "</" + m[1] + ">";
+  const closeAt = html.indexOf(closeTag, tagEnd + 1);
+  if (closeAt < 0) return null;
+  const inner = html.slice(tagEnd + 1, closeAt);
+  // Shell slots are empty, except focusCat ("Category"). Only replace
+  // empty / short text placeholders; anything else means shell drift.
+  if (inner.length > 32 || inner.indexOf("<") >= 0) return null;
+  // calcGuide ships `hidden`; injected content must be visible pre-JS.
+  const loc = {
+    tagStart,
+    tagEnd,
+    openTag,
+    newOpen: openTag.replace(/\shidden(?=[\s>])/, ""),
+    closeAt,
+    closeTag,
+  };
+  slotOffsetCache.set(id, loc);
+  return loc;
+}
+
+// Set/replace validated attributes on an opening tag. Values are
+// pre-validated to ^/[a-z0-9/-]*$ so no escaping is needed.
+function applyAttrs(openTag, attrs) {
+  let out = openTag;
+  for (const [name, value] of Object.entries(attrs)) {
+    const re = new RegExp("\\s" + name + '="[^"]*"');
+    if (re.test(out)) {
+      out = out.replace(re, " " + name + '="' + value + '"');
+    } else if (out.endsWith("/>")) {
+      out = out.slice(0, -2) + " " + name + '="' + value + '" />';
+    } else {
+      out = out.slice(0, -1) + " " + name + '="' + value + '">';
+    }
+  }
+  return out;
+}
+
+function injectBody(html, entry) {
+  const edits = []; // {start, end, text} replace html[start:end] with text
+  // body class (offset cached + verified, same scheme as slots)
+  let bodyAt, bodyTag;
+  if (bodyOffsetCache && html.startsWith(bodyOffsetCache.bodyTag, bodyOffsetCache.bodyAt)) {
+    ({ bodyAt, bodyTag } = bodyOffsetCache);
+  } else {
+    const headEnd = html.indexOf("</head>");
+    if (headEnd < 0) return null;
+    bodyAt = html.indexOf("<body", headEnd);
+    if (bodyAt < 0) return null;
+    const bodyTagEnd = html.indexOf(">", bodyAt);
+    if (bodyTagEnd < 0 || bodyTagEnd - bodyAt > 256) return null;
+    bodyTag = html.slice(bodyAt, bodyTagEnd + 1);
+    bodyOffsetCache = { bodyAt, bodyTag, headEnd };
+  }
+  let newBodyTag;
+  const classMatch = bodyTag.match(/\sclass="([^"]*)"/);
+  if (!entry.bodyClass) {
+    newBodyTag = classMatch ? bodyTag.replace(/\sclass="[^"]*"/, "") : bodyTag;
+  } else if (classMatch) {
+    const merged = (classMatch[1] + " " + entry.bodyClass).trim();
+    newBodyTag = bodyTag.replace(/\sclass="[^"]*"/, ' class="' + merged + '"');
+  } else if (/^<body(\s[^>]*)?>$/.test(bodyTag)) {
+    newBodyTag = bodyTag.replace(/^<body/, '<body class="' + entry.bodyClass + '"');
+  } else {
+    return null;
+  }
+  edits.push({ start: bodyAt, end: bodyAt + bodyTag.length, text: newBodyTag });
+  const headEnd = bodyOffsetCache.headEnd;
+  for (const [id, slotHtml, attrs] of entry.slots) {
+    const loc = locateSlot(html, headEnd, id);
+    if (!loc) return null; // incl. headCats: abort all-or-nothing
+    const newOpen = attrs ? applyAttrs(loc.newOpen, attrs) : loc.newOpen;
+    if (slotHtml === null) {
+      // Attribute-only edit: keep the placeholder inner content.
+      edits.push({ start: loc.tagStart, end: loc.tagEnd + 1, text: newOpen });
+    } else {
+      edits.push({ start: loc.tagStart, end: loc.closeAt, text: newOpen + slotHtml });
+    }
+  }
+  edits.sort((x, y) => x.start - y.start);
+  // Rope concatenation, not join(): join copies the whole 1.64MB shell
+  // here; concatenation defers flattening to the runtime's single
+  // UTF-8 encode of the response body (measured ~4ms saved locally).
+  let out = "";
+  let pos = 0;
+  for (const e of edits) {
+    if (e.start < pos) return null; // overlapping edits
+    out += html.slice(pos, e.start) + e.text;
+    pos = e.end;
+  }
+  out += html.slice(pos);
+  return out;
+}
+
+// Test-only hooks (harmless in production: nothing external can call
+// them; Pages routes only on onRequest*). The harness uses these to
+// widen/narrow the allowlists and reset isolate caches between cases.
+export const __prerenderTest = {
+  reset() {
+    chunkCache.clear();
+    slotOffsetCache.clear();
+    bodyOffsetCache = null;
+  },
+  setAllowlists(paths, kinds) {
+    PRERENDER_PATHS.clear();
+    for (const p of paths || []) PRERENDER_PATHS.add(p);
+    PRERENDER_KINDS.clear();
+    for (const k of kinds || []) PRERENDER_KINDS.add(k);
+  },
+  chunkFileForPath,
+  validEntry,
+  injectBody,
+  rewritePage,
+};
+
 export async function onRequest(context) {
   // Decide first: redirects and 404s are answered here without calling
   // next(), so the SPA fallback never serves a soft-200 for them. Any
@@ -387,6 +757,27 @@ export async function onRequest(context) {
   } catch (e) {
     // Fall through and serve the request the original way.
   }
+  // Start the prerender chunk fetch now so it overlaps next(); it never
+  // rejects (loadChunk fails open to null). Only for known, allowlisted,
+  // indexable routes on GET — 404/301/noindex/HEAD/non-allowlisted
+  // routes never fetch a chunk.
+  let chunkPromise = null;
+  try {
+    if (
+      decision.action === "route" &&
+      context.request.method === "GET" &&
+      context.env &&
+      context.env.ASSETS &&
+      url
+    ) {
+      const m0 = META.routes && META.routes[decision.path];
+      if (m0 && !m0.x && prerenderAllowed(decision.path, m0)) {
+        chunkPromise = loadChunk(context.env, url.origin, chunkFileForPath(decision.path));
+      }
+    }
+  } catch (e) {
+    chunkPromise = null;
+  }
   let res;
   try {
     res = await context.next();
@@ -405,11 +796,36 @@ export async function onRequest(context) {
     const m = META.routes && META.routes[path];
     if (!m) return res;
     const html = await res.text();
-    const out = rewrite(html, path, m);
+    let out = rewritePage(html, path, m);
+    let injected = false;
+    if (chunkPromise && !m.x) {
+      // Inner try: injection failure must return the meta-rewritten
+      // page, never fall through to the outer catch (res body is
+      // already consumed there).
+      try {
+        const chunk = await chunkPromise;
+        const entry = chunk && validEntry(chunk.routes[path]);
+        if (entry) {
+          const withBody = injectBody(out, entry);
+          if (withBody) {
+            out = withBody;
+            injected = true;
+          }
+        }
+      } catch (e) {
+        /* keep meta-only output */
+      }
+    }
     if (out === html && !m.x) return res;
     const headers = new Headers(res.headers);
     headers.delete("content-length");
     headers.delete("content-encoding");
+    if (injected) {
+      // Shell ETag/Last-Modified no longer describe this body; keeping
+      // them would let revalidation 304 a stale prerendered body.
+      headers.delete("etag");
+      headers.delete("last-modified");
+    }
     if (m.x) headers.set("x-robots-tag", "noindex");
     return new Response(out, { status: res.status, statusText: res.statusText, headers });
   } catch (e) {
