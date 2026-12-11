@@ -258,7 +258,9 @@ function search(raw,limit){
   }
   Object.keys(per).forEach(function(i){
     var o=per[i],t=INDEX.tools[i];
-    var score=o.total*(o.m===n?1:0.35*(o.m/n));
+    /* Image UX B6: multi-word queries must narrow. A tool matching only
+       one word of "convert image" is noise, not a result. */
+    var score=o.total*(o.m===n?1:0.16*(o.m/n));
     if(dl){
       var parts=String(t.name||"").toLowerCase().split(/\s*(?:→|⇄|->| to )\s*/);
       if(parts.length>=2){
@@ -281,6 +283,74 @@ function search(raw,limit){
     if(toks.indexOf("word")>=0&&(t.id==="pdf-word"||t.id==="docx-pdf"||t.id==="pdf-to-docx"))score+=t.id==="pdf-word"?9:6;
     if(toks.indexOf("redact")>=0&&(t.id==="pdf-secure-redact"||t.id==="pdf-redact"||t.id==="pdf-studio"))score+=t.id==="pdf-secure-redact"?12:t.id==="pdf-redact"?10:5;
     if(toks.indexOf("sign")>=0&&t.id==="pdf-sign")score+=8;
+    /* Image UX B6: image intent, mirroring the PDF pin above. A bare
+       "image" is a browse of the everyday image jobs — compress, resize,
+       convert, crop first — not an alphabetical accident. "crop" means
+       the general cropper first. Favicon/background agree with the
+       command palette because both engines read this score. */
+    var IMG_POP=["image-compress","image-resize","image-convert","img-crop","photo-editor","img-bgremove","passport-photo","image-watermark","batch-image","img-dimensions","img-viewer","image-rotate","favicon-set","meme-generator","img-stripmeta","img-compare","print-size"];
+    var imgPopIdx=IMG_POP.indexOf(t.id);
+    var imgPop=imgPopIdx<0?0:(IMG_POP.length-imgPopIdx);
+    var hasTok=function(w){return toks.indexOf(w)>=0;};
+    if(q==="image"||q==="images"||q==="picture"||q==="pictures"||q==="pic"){
+      if(imgPop)score+=imgPop*1.35;
+      if(t.cat==="Images")score+=2.5;
+    }
+    if(q==="photo"||q==="photos"){
+      if(t.id==="photo-editor")score+=16;
+      else if(t.id==="passport-photo")score+=9;
+      else if(imgPop)score+=imgPop*0.7;
+    }
+    if(hasTok("crop")||hasTok("crops")||hasTok("cropping")){
+      if(t.id==="img-crop")score+=16;
+      else if(t.id==="image-cropsquare")score+=7;
+      else if(t.id==="img-circle")score+=6;
+      else if(t.id==="photo-editor")score+=5;
+      else if(t.id==="batch-transform")score+=4;
+      else if(q==="crop"&&(t.id==="pdf-crop"||t.id==="video-crop"))score*=0.55;
+    }
+    if(hasTok("favicon")){
+      if(t.id==="favicon-set")score+=12;
+      else if(t.id==="app-icon-gen")score+=4;
+      else if(t.id==="favicon-svg")score+=2;
+    }
+    if(hasTok("background")){
+      if(t.id==="ai-bgremove")score+=14;
+      else if(t.id==="img-bgremove")score+=10;
+      else if(t.id==="ai-personseg")score+=5;
+      else if(t.id==="wallpaper-gen")score+=3;
+      else if(t.id==="thumbnail-outline")score*=0.6;
+    }
+    if((hasTok("compress")||hasTok("shrink")||hasTok("reduce")||hasTok("smaller"))&&(hasTok("image")||hasTok("photo")||hasTok("picture"))){
+      if(t.id==="image-compress")score+=14;
+      else if(t.id==="batch-image")score+=7;
+      else if(t.id==="image-resize")score+=6;
+      else if(t.id==="image-convert")score+=5;
+      else if(t.id==="image-blur"||t.id==="img-compare"||t.id==="image-ascii")score*=0.3;
+    }
+    if(hasTok("resize")&&(hasTok("image")||hasTok("photo")||hasTok("picture"))){
+      if(t.id==="image-resize")score+=14;
+      else if(t.id==="batch-image")score+=6;
+      else if(t.id==="image-compress")score+=5;
+      else if(t.id==="image-blur"||t.id==="img-compare"||t.id==="image-ascii")score*=0.3;
+    }
+    if((hasTok("convert")||hasTok("converter"))&&(hasTok("image")||hasTok("photo")||hasTok("picture"))){
+      if(t.id==="image-convert")score+=14;
+      else if(t.id==="batch-image")score+=6;
+      else if(t.id==="svg-png")score+=5;
+      else if(t.id==="image-to-bmp")score+=4;
+    }
+    if((hasTok("jpg")||hasTok("jpeg")||hasTok("png")||hasTok("webp"))&&!hasTok("pdf")){
+      if(t.id==="image-convert")score+=7;
+      else if(t.id==="image-compress")score+=6;
+      else if(t.id==="image-resize")score+=5;
+      else if(t.id==="img-caption"||t.id==="img-stripmeta")score*=0.55;
+    }
+    if(hasTok("exif")){
+      if(t.id==="exif-viewer")score+=12;
+      else if(t.id==="img-stripmeta")score+=9;
+      else if(t.id==="img-dimensions")score+=5;
+    }
     /* Deferred pages are honest status pages, not tools: keep them
        findable by their own keywords, never near the top otherwise. */
     if(isDeferred(t)&&!/deskew|psd|xps|mobi|djvu|ocg|layer/.test(q))score*=0.04;
@@ -289,7 +359,7 @@ function search(raw,limit){
   });
   out.sort(function(a,b){return b.score-a.score||String(a.tool.name).localeCompare(String(b.tool.name));});
   if(out.length){
-    var cut=out[0].score*0.25;
+    var cut=out[0].score*(n>=2?0.3:0.25);
     out=out.filter(function(x){return x.score>=cut;}).slice(0,400);
   }
   CACHE.q=q;CACHE.res=out;

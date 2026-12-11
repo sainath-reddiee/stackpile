@@ -1145,7 +1145,10 @@ $("topSearch").addEventListener("input",function(){
     [["annotate pdf","edit pdf","fill pdf"],["pdf-editor","pdf-annotator","pdf-formfill","pdf-studio"]],
     [["shrink image","compress image","optimize image","smaller photo","webp"],["image-compress","image-resize","image-convert"]],
     [["mockup","screenshot","frame","beautify","product shot"],["screenshot-studio","device-mockup-studio"]],
-    [["crop","filter","photo","retouch","adjust","polaroid"],["photo-editor"]],
+    [["crop","crop image","trim image","cut image"],["img-crop","image-cropsquare","photo-editor"]],
+    [["filter","photo","retouch","adjust","polaroid"],["photo-editor"]],
+    [["remove background","background remover","background"],["ai-bgremove","img-bgremove"]],
+    [["favicon"],["favicon-set","favicon-svg"]],
     [["spreadsheet","table","csv","excel","columns"],["csv-studio"]],
     [["format json","pretty json","jsonpath","json tree"],["json-studio","json-format"]],
     [["video","gif","clip","trim video","compress video"],["video-studio","video-gif","video-compress","video-trim"]],
@@ -3146,12 +3149,13 @@ function runBatchImage(files){
     if(failedNames.length)lines.push("✗ "+failedNames.length+" couldn't be processed and "+(failedNames.length===1?"is":"are")+" not in the ZIP: "+esc(failedNames.join(", "))+". The rest succeeded.");
     if(renamed)lines.push(renamed+" duplicate name(s) kept apart with -2/-3 suffixes — no file overwrote another.");
     if(fmt==="image/jpeg")lines.push("JPG flattens transparency onto white; animated GIFs became still pictures.");
-    spImgResult({slot:"file",file:files[0],blob:zb,name:"images-processed.zip",carryBlob:null,
+    var zipNameBi=spConvName(files[0],"zip","images-processed");
+    spImgResult({slot:"file",file:files[0],blob:zb,name:zipNameBi,carryBlob:null,
       againLabel:"Process more images",
       title:"Batch done — "+okCount+" of "+files.length+" images in the ZIP",
       lines:lines,
       previewHtml:'<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(report.join("\n"))+"</pre>"});
-    fileMsg("Done — images-processed.zip is ready — tap the Download button below to save it ("+okCount+" of "+files.length+" images processed"+(failedNames.length?", "+failedNames.length+" skipped":"")+").",true);
+    fileMsg("Done — "+zipNameBi+" is ready — tap the Download button below to save it ("+okCount+" of "+files.length+" images processed"+(failedNames.length?", "+failedNames.length+" skipped":"")+").",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
 
@@ -3511,9 +3515,14 @@ function handoffTargetsFor(blob,name){
   if(mime==="application/pdf"||/\.pdf$/.test(nm)){
     list=[["pdf-studio","PDF Studio"],["pdf-compress","Compress PDF"]];
   }else if(mime==="image/gif"||/\.gif$/.test(nm)){
-    list=[["gif-editor","GIF Editor"],["img-viewer","Image Viewer"]];
+    list=[["gif-editor","GIF Editor"],["img-viewer","Image Viewer"],["image-convert","Convert to a still"]];
   }else if(mime==="image/bmp"||/\.bmp$/.test(nm)){
-    list=[["image-convert","Convert format"],["image-compress","Image Compressor"]];
+    list=[["image-convert","Convert format"],["img-dimensions","Check its details"],["image-compress","Image Compressor"]];
+  }else if(mime==="application/zip"||/\.zip$/.test(nm)){
+    /* Image UX B6: a ZIP can be opened by Extract ZIP (carried), and the
+       batch tools are the sensible next stop for making another one
+       (goto only — a ZIP cannot be fed to a single-image tool). */
+    list=[["zip-extract","Extract this ZIP"],["batch-image","Process a batch instead",false]];
   }else if(mime==="image/svg+xml"||/\.svg$/.test(nm)){
     list=[["svg-png","SVG to PNG"],["favicon-set","Favicon Set"]];
   }else if(/^image\/(png|jpeg|jpg|webp)$/.test(mime)||/\.(png|jpe?g|webp)$/.test(nm)){
@@ -3521,9 +3530,8 @@ function handoffTargetsFor(blob,name){
   }else if(/^audio\//.test(mime)||/\.(wav|mp3|ogg|m4a)$/.test(nm)){
     list=[["audio-studio","Audio Studio"],["spectrogram","Spectrogram"]];
   }
-  /* ZIP outputs get no generic pills: no single-file tool can open a
-     batch archive, so a pill would promise a handoff that cannot land.
-     Batch tools carry their own labelled next steps on the result card. */
+  /* Batch tools carry their own labelled next steps on the result card,
+     which suppress these generic pills (see the SP2_NEXT check above). */
   return list.filter(function(pair){
     if(activeTool&&activeTool.id===pair[0])return false;
     return !!toolById(pair[0]);
@@ -3571,6 +3579,24 @@ dlBlob=function(blob,name,opts){
     }
     var op=document.createElement("a");op.className="act2 dl-open";op.href=url;op.target="_blank";op.rel="noopener";op.textContent="Open";
     wrap.appendChild(op);
+    /* Image UX B6 (parity floor): delete a staged result, and say plainly
+       how long staged results live. */
+    var del=document.createElement("button");del.type="button";del.className="act2 dl-delete";
+    del.textContent="✕ Delete";del.setAttribute("aria-label","Delete staged result "+name);
+    del.addEventListener("click",function(){
+      if(wrap.parentNode)wrap.parentNode.removeChild(wrap);
+      var ix2=DL_URLS.indexOf(url);if(ix2>=0)DL_URLS.splice(ix2,1);
+      delete DL_FILES[url];try{URL.revokeObjectURL(url);}catch(e){}
+      if(links&&!links.children.length&&bar)bar.hidden=true;
+      if(typeof toast==="function")toast("Deleted "+name+" from this tab.");
+    });
+    wrap.appendChild(del);
+    if(bar&&!bar.querySelector(".dl-retention")){
+      var rn=document.createElement("span");rn.className="dl-retention";
+      rn.style.cssText="flex:1 1 100%;font-size:.82rem;color:var(--ink-2)";
+      rn.textContent="Staged on this device only — nothing was uploaded. Closing or reloading this tab deletes staged results; use ✕ Delete to remove one now.";
+      bar.appendChild(rn);
+    }
     var targets=handoffTargetsFor(blob,name);
     if(targets.length){
       var ho=document.createElement("div");ho.className="dl-handoff";
@@ -3579,7 +3605,10 @@ dlBlob=function(blob,name,opts){
       targets.forEach(function(pair){
         var pb=document.createElement("button");pb.type="button";pb.className="dl-handoff-pill";pb.textContent=pair[1];
         pb.setAttribute("data-handoff",pair[0]);
-        pb.addEventListener("click",function(){window.handoffToTool(pair[0],blob,name);});
+        pb.addEventListener("click",function(){
+          if(pair.length>2&&pair[2]===false){if(typeof gotoTool==="function")gotoTool(pair[0]);}
+          else window.handoffToTool(pair[0],blob,name);
+        });
         ho.appendChild(pb);
       });
       wrap.appendChild(ho);
