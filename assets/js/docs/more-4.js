@@ -57,6 +57,14 @@ TOOL_DOCS["pdf-flip"]={
  cheat:[{t:"Flip choices",c:["Choice","Result"],r:[["Horizontal","Left and right swap"],["Vertical","Top and bottom swap"],["Both","Left-right and top-bottom swap"]]}],
  faq:[["Is this the same as rotate?","No. Rotating turns the page and text still reads normally. Mirroring reverses it, like a reflection."]],
  related:["pdf-rotate","pdf-rotate-custom","pdf-crop","pdf-reorder"]};
+TOOL_DOCS["pdf-flip"]={
+ lead:"Mirror PDF pages horizontally, vertically or both, for transfer printing, iron-on designs and fixing mirrored scans. Flip all pages, odd or even pages, or a page range. Text stays selectable but reads backwards on flipped pages, exactly as it will print.",
+ steps:["Choose a PDF.","Pick Horizontal, Vertical or Both, and which pages to flip.","Run and download the flipped copy."],
+ tips:["Horizontal is the iron-on and T-shirt transfer setting.","Both is a half turn plus a mirror, which fixes scans that came out upside down and mirrored.","Flip only the design pages with a range like 2,4-6 and leave text pages readable."],
+ traps:["Flipped text reads backwards on screen too. That is correct for transfer printing, not a fault.","Pages are rebuilt as embedded copies, so links and annotations do not carry over."],
+ cheat:[{t:"Flip choices",c:["Choice","Result"],r:[["Horizontal","Left and right swap"],["Vertical","Top and bottom swap"],["Both","Left-right and top-bottom swap"]]}],
+ faq:[["Is this the same as rotate?","No. Rotating turns the page and text still reads normally. Mirroring reverses it, like a reflection."]],
+ related:["pdf-rotate","pdf-rotate-custom","pdf-crop","pdf-reorder"]};
 
 
 TOOL_DOCS["pdf-watermark"]={

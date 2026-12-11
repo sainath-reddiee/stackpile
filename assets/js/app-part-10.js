@@ -1864,7 +1864,7 @@ $("fileRun").addEventListener("click",function(e){
   if(typeof PDFLib==="undefined"&&mode!=="text"&&mode!=="jpg"&&mode!=="word"){fileMsg("The PDF library didn't load — check your connection and reload the page.",false);return;}
   fileMsg(tStr("dzWorking"),true);
   fileBusy(true);
-  runPdfTool(mode,files).then(function(){fileBusy(false);if(mode!=="text"&&mode!=="jpg"&&mode!=="png"&&mode!=="webp"&&mode!=="info"&&mode!=="inspect"&&mode!=="word"&&mode!=="extractimg"&&mode!=="wordcount"&&mode!=="html"&&mode!=="markdown"&&mode!=="json"&&mode!=="attachments"&&mode!=="compare"&&mode!=="viewer"&&mode!=="formfill"&&mode!=="removemeta"&&mode!=="metadata"&&mode!=="repair"&&mode!=="merge"&&mode!=="split"&&mode!=="compress"&&mode!=="rotate"&&mode!=="delete"&&mode!=="reorder"&&mode!=="watermark"&&mode!=="pagenum"&&mode!=="crop"&&mode!=="resize"&&mode!=="unlock"&&mode!=="redact"&&mode!=="secureredact"&&mode!=="sanitize"&&mode!=="bookmarks"&&mode!=="pagesizes"&&mode!=="sizeanalyze"&&mode!=="colorspace"&&mode!=="fontinspect"&&mode!=="screenshot"&&mode!=="sign"&&mode!=="annotator"&&mode!=="addimage"&&mode!=="stamp"&&mode!=="editor"&&mode!=="headerfooter"&&mode!=="insertpages"&&mode!=="interleave"&&mode!=="altmerge"&&mode!=="blankpages"&&mode!=="tocpage"&&mode!=="splittext"&&mode!=="toxml"&&mode!=="tozip"&&!(window.PDFX&&window.PDFX.noDone&&window.PDFX.noDone[mode]))fileMsg("Done — your file is ready: tap the Download button below to save it.",true);}).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
+  runPdfTool(mode,files).then(function(){fileBusy(false);if(mode!=="text"&&mode!=="jpg"&&mode!=="png"&&mode!=="webp"&&mode!=="info"&&mode!=="inspect"&&mode!=="word"&&mode!=="extractimg"&&mode!=="wordcount"&&mode!=="html"&&mode!=="markdown"&&mode!=="json"&&mode!=="attachments"&&mode!=="compare"&&mode!=="viewer"&&mode!=="formfill"&&mode!=="removemeta"&&mode!=="metadata"&&mode!=="repair"&&mode!=="merge"&&mode!=="split"&&mode!=="compress"&&mode!=="rotate"&&mode!=="delete"&&mode!=="reorder"&&mode!=="watermark"&&mode!=="pagenum"&&mode!=="crop"&&mode!=="resize"&&mode!=="unlock"&&mode!=="redact"&&mode!=="secureredact"&&mode!=="sanitize"&&mode!=="bookmarks"&&mode!=="pagesizes"&&mode!=="sizeanalyze"&&mode!=="colorspace"&&mode!=="fontinspect"&&mode!=="screenshot"&&mode!=="sign"&&mode!=="annotator"&&mode!=="addimage"&&mode!=="stamp"&&mode!=="editor"&&mode!=="headerfooter"&&mode!=="bates"&&mode!=="flipmirror"&&mode!=="insertpages"&&mode!=="interleave"&&mode!=="altmerge"&&mode!=="blankpages"&&mode!=="tocpage"&&mode!=="splittext"&&mode!=="toxml"&&mode!=="tozip"&&!(window.PDFX&&window.PDFX.noDone&&window.PDFX.noDone[mode]))fileMsg("Done — your file is ready: tap the Download button below to save it.",true);}).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 });
 window.__FQ=null;
 function fqSyncInput(){
@@ -1950,7 +1950,7 @@ function fqRender(){
    every core tool shows the pages it is about to change, and gives them
    one result card: summary, Process another file, next-tool handoff.
    State lives in SP2 and is reset whenever the tool or file changes. */
-var SP2_CORE={"pdf-merge":1,"pdf-compress":1,"pdf-split":1,"pdf-rotate":1,"pdf-delete":1,"pdf-reorder":1,"pdf-watermark":1,"pdf-pagenum":1,"pdf-crop":1,"pdf-resize":1,"pdf-word":1,"pdf-to-docx":1,"pdf-text":1,"pdf-jpg":1,"pdf-tables":1,"pdf-pptx":1,"pdf-to-bmp":1,"pdf-protect":1,"pdf-unlock":1,"pdf-changepw":1,"pdf-restrict":1,"pdf-redact":1,"pdf-secure-redact":1,"pdf-sanitize":1,"pdf-sig-check":1,"pdf-viewer":1,"pdf-info":1,"pdf-inspect":1,"pdf-metadata":1,"pdf-size-analyzer":1,"pdf-font-inspector":1,"pdf-compare":1,"pdf-sign":1,"pdf-annotator":1,"pdf-add-image":1,"pdf-stamp":1,"pdf-editor":1,"pdf-header-footer":1,"pdf-formfill":1,"pdf-screenshot":1,"pdf-insert-pages":1,"pdf-interleave":1,"pdf-altmerge":1,"pdf-remove-blank":1,"pdf-toc":1,"pdf-split-text":1,"pdf-markdown":1,"pdf-html":1,"pdf-json":1,"pdf-to-xml":1,"pdf-to-zip":1};
+var SP2_CORE={"pdf-bates":1,"pdf-flip":1,"pdf-merge":1,"pdf-compress":1,"pdf-split":1,"pdf-rotate":1,"pdf-delete":1,"pdf-reorder":1,"pdf-watermark":1,"pdf-pagenum":1,"pdf-crop":1,"pdf-resize":1,"pdf-word":1,"pdf-to-docx":1,"pdf-text":1,"pdf-jpg":1,"pdf-tables":1,"pdf-pptx":1,"pdf-to-bmp":1,"pdf-protect":1,"pdf-unlock":1,"pdf-changepw":1,"pdf-restrict":1,"pdf-redact":1,"pdf-secure-redact":1,"pdf-sanitize":1,"pdf-sig-check":1,"pdf-viewer":1,"pdf-info":1,"pdf-inspect":1,"pdf-metadata":1,"pdf-size-analyzer":1,"pdf-font-inspector":1,"pdf-compare":1,"pdf-sign":1,"pdf-annotator":1,"pdf-add-image":1,"pdf-stamp":1,"pdf-editor":1,"pdf-header-footer":1,"pdf-formfill":1,"pdf-screenshot":1,"pdf-insert-pages":1,"pdf-interleave":1,"pdf-altmerge":1,"pdf-remove-blank":1,"pdf-toc":1,"pdf-split-text":1,"pdf-markdown":1,"pdf-html":1,"pdf-json":1,"pdf-to-xml":1,"pdf-to-zip":1};
 var SP2_GRID={"pdf-delete":1,"pdf-reorder":1,"pdf-split":1,"pdf-rotate":1};
 var SP2_CAP=60; /* thumbnails rendered at most; the rest are counted, not drawn */
 var SP2=null;
@@ -2071,7 +2071,7 @@ function sp2OptsChanged(el){
   }
   if(id==="pdf-jpg"||id==="pdf-to-bmp")spImgEstimate();
   if(id==="pdf-split")sp2RenderSplit();
-  if(id==="pdf-watermark")sp2RenderOverlay();
+  if(id==="pdf-watermark"||id==="pdf-pagenum"||id==="pdf-bates"||id==="pdf-flip"||id==="pdf-header-footer")sp2RenderOverlay();
   if(id==="pdf-crop")sp2RenderOverlay();
   if(id==="pdf-resize")sp2RenderOverlay();
   spSyncCtas();
@@ -2084,7 +2084,7 @@ function sp2OnFiles(key){
   var r=$("spResult");if(r){r.innerHTML="";r.hidden=true;}
   if(activeTool.id==="pdf-merge"){SP2=null;return;} /* queue grid is Merge's preview */
   if(!files.length){sp2Reset();if(typeof sp5InitTool==="function")sp5InitTool();spSyncCtas();return;}
-  var file=(typeof sp5PickPdf==="function"&&activeTool.id==="pdf-add-image")?sp5PickPdf(files):files[0];
+  var file=(typeof sp5PickPdf==="function"&&(activeTool.id==="pdf-add-image"||activeTool.id==="pdf-watermark"))?sp5PickPdf(files):files[0];
   if(SP2&&SP2.file===file&&SP2.toolId===activeTool.id){
     if(typeof sp5OnFiles==="function")sp5OnFiles(file);
     if(typeof sp5SlotHTML==="function"){
@@ -2164,8 +2164,10 @@ function sp2NoteText(){
   if(id==="pdf-rotate")return "Tap ↻ on a page to turn just that page, or choose an angle below to turn every page.";
   if(id==="pdf-split")return "This is what you will get — the list updates as you change the options below.";
   if(id==="pdf-compress")return "First page shown. Pick a level below — the result is only offered if it is actually smaller.";
-  if(id==="pdf-watermark")return "First page shown with your watermark text over it.";
-  if(id==="pdf-pagenum")return "First page shown — “Page 1 of "+SP2.pages+"” will sit at the foot of every page.";
+  if(id==="pdf-watermark")return "First page shown - the line under it says where the watermark will land.";
+  if(id==="pdf-pagenum")return "First page shown - the line under it previews your number style and position.";
+  if(id==="pdf-bates")return "First page of the first PDF shown. Pick more PDFs and the sequence continues across them in picker order.";
+  if(id==="pdf-flip")return "First page shown unflipped - flipped pages will read backwards, exactly as they print.";
   if(id==="pdf-crop")return "First page shown — the dashed line is what stays after trimming.";
   if(id==="pdf-resize")return "First page shown.";
   if(id==="pdf-word")return "First page shown. This converter keeps the editable text in reading order — layout, tables and columns are not kept.";
@@ -2446,12 +2448,37 @@ function sp2RenderOverlay(){
   if(!meta)return;
   var id=SP2.toolId;
   if(id==="pdf-watermark"){
+    var wmKind=(($("fpKind")&&$("fpKind").value)||"text");
     var txt=(($("fpText")&&$("fpText").value)||"").trim();
-    if(ov){ov.className="sp-overlay sp-ov-watermark";ov.textContent=txt;}
-    meta.textContent=txt?"“"+txt+"” will be stamped diagonally across all "+SP2.pages+" pages.":"Type the watermark text below.";
+    var wmPos=(($("fpPos")&&$("fpPos").value)||"center").replace(/-/g," ");
+    var wmTile=$("fpTile")&&$("fpTile").checked;
+    var wmLayer=(($("fpLayer")&&$("fpLayer").value)||"front");
+    if(ov){ov.className="sp-overlay sp-ov-watermark";ov.textContent=wmKind==="image"?"":txt;ov.style.opacity=wmKind==="image"?"0":"";}
+    meta.textContent=wmKind==="image"?("Your image will be stamped "+(wmTile?"tiled across the page":("at the "+wmPos))+", "+(wmLayer==="behind"?"behind":"in front of")+" the content. Pick the image together with the PDF.")
+      :txt?("\u201c"+txt+"\u201d will be stamped "+(wmTile?"tiled across the page":("at the "+wmPos))+" of the chosen pages, "+(wmLayer==="behind"?"behind":"in front of")+" the content.")
+      :"Type the watermark text below, or switch the kind to Image.";
   }else if(id==="pdf-pagenum"){
-    if(ov){ov.className="sp-overlay sp-ov-pagenum";ov.textContent="Page 1 of "+SP2.pages;}
-    meta.textContent="Every page gets its number at the foot, like the one shown.";
+    var pnT=(($("fpTemplate")&&$("fpTemplate").value)||"page-of");
+    var pnStart=parseInt((($("fpStart")&&$("fpStart").value)||"1"),10);if(isNaN(pnStart))pnStart=1;
+    var pnPos=(($("fpPos")&&$("fpPos").value)||"bottom-center").replace(/-/g," ");
+    var pnLast=pnStart+SP2.pages-1;
+    var pnEx=pnT==="plain"?String(pnStart):pnT==="x-of-y"?(pnStart+" of "+pnLast):pnT==="page-x"?("Page "+pnStart):pnT==="roman"||pnT==="roman-upper"?"roman numerals":pnT==="custom"?((($("fpCustom")&&$("fpCustom").value)||"").replace(/\{n\}/g,String(pnStart)).replace(/\{total\}/g,String(pnLast))||"your template"):("Page "+pnStart+" of "+pnLast);
+    if(ov){ov.className="sp-overlay sp-ov-pagenum";ov.textContent=pnEx;ov.style.opacity="";}
+    meta.textContent="\u201c"+pnEx+"\u201d at the "+pnPos+" of "+SP2.pages+" pages"+(($("fpSkipFirst")&&$("fpSkipFirst").checked)?" (first page left bare, still counted)":"")+".";
+  }else if(id==="pdf-bates"){
+    var btPre=(($("fpText")&&$("fpText").value)||"");
+    var btSuf=(($("fpSuffix")&&$("fpSuffix").value)||"");
+    var btStart=parseInt((($("fpStart")&&$("fpStart").value)||"1"),10);if(isNaN(btStart))btStart=1;
+    var btPad=parseInt((($("fpPad")&&$("fpPad").value)||"6"),10)||6;
+    var btPos=(($("fpPos")&&$("fpPos").value)||"bottom-right").replace(/-/g," ");
+    var btEx=btPre+String(btStart).padStart(Math.min(12,Math.max(1,btPad)),"0")+btSuf;
+    if(ov){ov.className="sp-overlay sp-ov-pagenum";ov.textContent=btEx;ov.style.opacity="";}
+    meta.textContent="First label \u201c"+btEx+"\u201d at the "+btPos+", counting up page by page"+(SP2.pages?(" across "+SP2.pages+" pages in this file"):"")+". More PDFs continue the sequence.";
+  }else if(id==="pdf-flip"){
+    var fmKind=(($("fpKind")&&$("fpKind").value)||"horizontal");
+    var fmScope=(($("fpScope")&&$("fpScope").value)||"all");
+    if(ov){ov.className="sp-overlay";ov.textContent="";ov.style.opacity="0";}
+    meta.textContent=(fmKind==="both"?"Both-ways mirror":fmKind==="vertical"?"Top-to-bottom mirror":"Left-to-right mirror")+" on "+(fmScope==="all"?"all "+SP2.pages+" pages":fmScope==="range"?"the pages you list below":fmScope+" pages")+". Flipped text reads backwards, as it prints.";
   }else if(id==="pdf-crop"){
     var mg=parseFloat(($("fpText")&&$("fpText").value)||"");
     if(ov){
@@ -2479,22 +2506,22 @@ function sp2RenderOverlay(){
     meta.textContent=eTxt?("\u201c"+eTxt+"\u201d at the "+(ePos==="diag"?"diagonal":ePos)+" of the chosen pages"+(ePos==="diag"&&eSize<28?" — diagonal marks are drawn at least 28 pt so they stay readable (you set "+eSize+" pt)":"")+". You will get "+sp5OutName()+".")
       :"Type the overlay text below, or list pages to delete. You will get "+sp5OutName()+".";
   }else if(id==="pdf-header-footer"){
-    var hTxt=(($("fpText")&&$("fpText").value)||"").trim();
-    var fTxt=(($("fpFooter")&&$("fpFooter").value)||"").trim();
-    var align=(($("fpPos")&&$("fpPos").value)||"left");
-    function tok(t){return t.replace(/\{page\}/g,"1").replace(/\{pages\}/g,String(SP2.pages));}
+    function zone(id2){var e=$(id2);return e?e.value.trim():"";}
+    var zones=[["fpHL","header left"],["fpHC","header centre"],["fpHR","header right"],["fpFL","footer left"],["fpFC","footer centre"],["fpFR","footer right"]];
+    var used=zones.filter(function(z){return zone(z[0]);});
+    function tok(t){return t.replace(/\{page\}/g,"1").replace(/\{pages\}/g,String(SP2.pages)).replace(/\{date\}/g,"today").replace(/\{filename\}/g,SP2.file.name.replace(/\.pdf$/i,""));}
     if(ov){
-      ov.className="sp-overlay sp5-ov-hf";
-      ov.innerHTML=(hTxt?'<span class="sp5-ov-head" style="text-align:'+align+'">'+esc(tok(hTxt))+"</span>":"")
-        +(fTxt?'<span class="sp5-ov-foot" style="text-align:'+align+'">'+esc(tok(fTxt))+"</span>":"");
+      ov.className="sp-overlay sp5-ov-hf";ov.style.opacity="";
+      ov.innerHTML='<span class="sp5-ov-head">'+esc([zone("fpHL"),zone("fpHC"),zone("fpHR")].filter(Boolean).map(tok).join("  ·  "))+'</span>'
+        +'<span class="sp5-ov-foot">'+esc([zone("fpFL"),zone("fpFC"),zone("fpFR")].filter(Boolean).map(tok).join("  ·  "))+"</span>";
     }
-    meta.textContent=(hTxt||fTxt)?((hTxt?"Header \u201c"+hTxt+"\u201d":"No header")+" · "+(fTxt?"footer \u201c"+fTxt+"\u201d":"no footer")+" · "+align+"-aligned on all "+SP2.pages+" pages. {page} and {pages} are replaced per page. You will get "+sp5OutName()+".")
-      :"Type a header, a footer, or both below. You will get "+sp5OutName()+".";
+    meta.textContent=used.length?(used.map(function(z){return z[1]+" \u201c"+zone(z[0])+"\u201d";}).join(" · ")+" on "+SP2.pages+" pages"+(($("fpSkipFirst")&&$("fpSkipFirst").checked)?" (first page left bare)":"")+". {page}, {pages}, {date} and {filename} are filled in per page. You will get "+sp5OutName()+".")
+      :"Type into any header or footer zone below. You will get "+sp5OutName()+".";
   }else if(id==="pdf-compress"){
     meta.textContent=SP2.file.name+" is "+fmtBytes(SP2.file.size)+" across "+spPageWord(SP2.pages)+".";
   }else{
     var outExt={"pdf-word":"docx","pdf-to-docx":"docx","pdf-text":"txt","pdf-tables":"csv","pdf-pptx":"pptx","pdf-markdown":"md","pdf-html":"html","pdf-json":"json","pdf-to-xml":"xml","pdf-to-zip":"zip"}[id];
-    var outSuffix={"pdf-protect":"protected","pdf-unlock":"unlocked","pdf-changepw":"new-password","pdf-restrict":"restricted","pdf-redact":"blacked-out","pdf-secure-redact":"securely-redacted","pdf-sanitize":"sanitized","pdf-metadata":"metadata","pdf-formfill":"filled","pdf-insert-pages":"pages-inserted","pdf-interleave":"interleaved","pdf-altmerge":"alternated","pdf-remove-blank":"no-blank-pages","pdf-toc":"with-contents","pdf-split-text":"matching-pages"}[id];
+    var outSuffix={"pdf-protect":"protected","pdf-unlock":"unlocked","pdf-changepw":"new-password","pdf-restrict":"restricted","pdf-redact":"blacked-out","pdf-secure-redact":"securely-redacted","pdf-sanitize":"sanitized","pdf-metadata":"metadata","pdf-formfill":"filled","pdf-insert-pages":"pages-inserted","pdf-interleave":"interleaved","pdf-altmerge":"alternated","pdf-remove-blank":"no-blank-pages","pdf-toc":"with-contents","pdf-split-text":"matching-pages","pdf-flip":"flipped","pdf-bates":"bates","pdf-watermark":"watermarked","pdf-pagenum":"numbered"}[id];
     meta.textContent=outExt?("You will get "+spConvName(SP2.file,outExt,id==="pdf-tables"?"tables":id==="pdf-to-zip"?"pages":null)+" · "+spPageWord(SP2.pages)+"."):
       outSuffix?("You will get "+spOutName(SP2.file,outSuffix)+" · "+spPageWord(SP2.pages)+" · "+fmtBytes(SP2.file.size)+"."):
       (spPageWord(SP2.pages)+" · "+fmtBytes(SP2.file.size)+".");
@@ -2509,10 +2536,15 @@ function sp2CtaState(fileCount){
   if(typeof sp5CtaState==="function"){var sp5v=sp5CtaState(fileCount);if(sp5v)return sp5v;}
   var id=activeTool.id;
   if(id==="pdf-watermark"){
+    var wmKind2=(($("fpKind")&&$("fpKind").value)||"text");
     var txt=(($("fpText")&&$("fpText").value)||"").trim();
-    if(!txt)return {label:"Add watermark",disabled:true,hint:"Type the watermark text first"};
+    if(wmKind2==="text"&&!txt)return {label:"Add watermark",disabled:true,hint:"Type the watermark text first, or switch the kind to Image"};
     return null;
   }
+  if(id==="pdf-flip"&&(($("fpScope")&&$("fpScope").value)==="range")&&!(($("fpRange")&&$("fpRange").value)||"").trim())
+    return {label:"Flip pages",disabled:true,hint:"Type the pages to flip, like 2,4-6 - or choose All pages"};
+  if(id==="pdf-pagenum"&&(($("fpTemplate")&&$("fpTemplate").value)==="custom")&&!(($("fpCustom")&&$("fpCustom").value)||"").trim())
+    return {label:"Add page numbers",disabled:true,hint:"Type your template with {n} in it, for example - {n} -"};
   if(!SP2||SP2.toolId!==id||SP2.failed||SP2.loading||!SP2.pages)return null;
   if(id==="pdf-delete"){
     if(SP2.textErr)return {label:"Delete pages",disabled:true,hint:SP2.textErr};
@@ -2591,6 +2623,8 @@ var SP2_NEXT={
   "pdf-stamp":[["pdf-sign","Sign it instead"],["pdf-watermark","Add a watermark"]],
   "pdf-editor":[["pdf-annotator","Annotate a page"],["pdf-compress","Compress this PDF"]],
   "pdf-header-footer":[["pdf-pagenum","Add page numbers"],["pdf-watermark","Add a watermark"]],
+  "pdf-bates":[["pdf-merge","Merge the set first"],["pdf-compress","Compress this PDF"]],
+  "pdf-flip":[["pdf-rotate","Rotate instead"],["pdf-compress","Compress this PDF"]],
   "pdf-formfill":[["pdf-flatten","Flatten the filled form"],["pdf-sign","Sign it"]],
   "pdf-screenshot":[["pdf-jpg","Convert every page to images"],["pdf-crop","Crop PDF margins"]],
   "pdf-insert-pages":[["pdf-merge","Merge PDFs instead"],["pdf-compress","Compress this PDF"]],
@@ -2693,7 +2727,7 @@ function sp2ProcessAnother(){
    app-part-12.js. The rest of the slice joins SP2_CORE above, so it
    shares the Batch 2 preview + result pattern. */
 var SP5_PLACE={"pdf-sign":1,"pdf-annotator":1,"pdf-add-image":1,"pdf-stamp":1,"pdf-screenshot":1};
-var SP5_SLICE={"pdf-sign":1,"pdf-annotator":1,"pdf-add-image":1,"pdf-stamp":1,"pdf-editor":1,"pdf-header-footer":1,"pdf-formfill":1,"pdf-screenshot":1,"pdf-insert-pages":1,"pdf-interleave":1,"pdf-altmerge":1,"pdf-remove-blank":1,"pdf-toc":1,"pdf-split-text":1,"pdf-markdown":1,"pdf-html":1,"pdf-json":1,"pdf-to-xml":1,"pdf-to-zip":1};
+var SP5_SLICE={"pdf-watermark":1,"pdf-sign":1,"pdf-annotator":1,"pdf-add-image":1,"pdf-stamp":1,"pdf-editor":1,"pdf-header-footer":1,"pdf-formfill":1,"pdf-screenshot":1,"pdf-insert-pages":1,"pdf-interleave":1,"pdf-altmerge":1,"pdf-remove-blank":1,"pdf-toc":1,"pdf-split-text":1,"pdf-markdown":1,"pdf-html":1,"pdf-json":1,"pdf-to-xml":1,"pdf-to-zip":1};
 var SP5=null; /* {toolId,file,page,x,y,placed,large:{},imgAspect,imgName} x/y = fractions from top-left */
 function sp5IsPlace(){return !!(activeTool&&SP5_PLACE[activeTool.id]);}
 function sp5Val(id){var e=$(id);return e?e.value:"";}
@@ -2710,14 +2744,14 @@ function sp5Slots(id){
   return {"pdf-insert-pages":["Main PDF","Pages to insert (optional — leave out for one blank page)"],
     "pdf-interleave":["Fronts PDF (odd pages)","Backs PDF (even pages)"],
     "pdf-altmerge":["First PDF (A)","Second PDF (B)"],
-    "pdf-add-image":["Main PDF","Image to place (PNG or JPG)"]}[id]||null;
+    "pdf-add-image":["Main PDF","Image to place (PNG or JPG)"],"pdf-watermark":["Main PDF","Watermark image (only for an image watermark)"]}[id]||null;
 }
 function sp5SlotHTML(){
   var slots=activeTool&&sp5Slots(activeTool.id);if(!slots)return "";
   var files=sp5Files(),rows=[];
   slots.forEach(function(label,i){
     var f=null;
-    if(activeTool.id==="pdf-add-image"){
+    if(activeTool.id==="pdf-add-image"||activeTool.id==="pdf-watermark"){
       f=i===0?sp5PickPdf(files):files.filter(function(x){return x!==sp5PickPdf(files);})[0];
     }else f=files[i];
     rows.push('<div class="sp5-slot"><strong>'+esc(label)+':</strong> '+(f?esc(f.name)+" · "+fmtBytes(f.size):'<span class="sp5-slot-empty">not chosen yet</span>')+'</div>');
@@ -2996,8 +3030,8 @@ function sp5CtaState(fileCount){
     return {label:"Sign PDF",disabled:true,hint:"Type your name first — that is what will be signed"};
   if(id==="pdf-stamp"&&!sp5Val("fpText").trim())
     return {label:"Stamp PDF",disabled:true,hint:"Type the stamp text first (for example APPROVED)"};
-  if(id==="pdf-header-footer"&&!sp5Val("fpText").trim()&&!sp5Val("fpFooter").trim())
-    return {label:"Add header & footer",disabled:true,hint:"Type a header, a footer, or both"};
+  if(id==="pdf-header-footer"&&!["fpHL","fpHC","fpHR","fpFL","fpFC","fpFR","fpText","fpFooter"].some(function(z){return sp5Val(z).trim();}))
+    return {label:"Add header & footer",disabled:true,hint:"Type into any header or footer zone first"};
   if(id==="pdf-editor"&&!sp5Val("fpText").trim()&&!sp5Val("fpDel").trim())
     return {label:"Edit PDF",disabled:true,hint:"Type overlay text, list pages to delete, or both"};
   if(id==="pdf-split-text"&&!sp5Val("fpText").trim())
@@ -3030,7 +3064,7 @@ function sp5CtaState(fileCount){
 /* One defined PDF count + high-usage-first order for the PDF category.
    Rule: tools whose category is PDF (103, including the 2 honestly
    deferred pages, badged "Not available yet" and ordered last). */
-var SP5_PDF_ORDER=["pdf-merge","pdf-compress","pdf-split","pdf-word","jpg-pdf","pdf-jpg","pdf-rotate","pdf-protect","pdf-unlock","pdf-sign","pdf-text","pdf-editor","pdf-studio","pdf-delete","pdf-reorder","pdf-watermark","pdf-pagenum","pdf-crop","pdf-resize","pdf-redact","pdf-secure-redact","pdf-annotator","pdf-formfill","pdf-add-image","pdf-stamp","pdf-header-footer","pdf-insert-pages","pdf-extractimg","pdf-tables","pdf-to-docx","docx-pdf","xlsx-pdf","pptx-pdf","pdf-pptx","scan-pdf","pdf-anyimg","pdf-viewer","pdf-info","pdf-inspect","pdf-metadata","pdf-compare","pdf-repair","pdf-sanitize","pdf-changepw","pdf-restrict","pdf-sig-check"];
+var SP5_PDF_ORDER=["pdf-merge","pdf-compress","pdf-split","pdf-word","jpg-pdf","pdf-jpg","pdf-rotate","pdf-flip","pdf-protect","pdf-unlock","pdf-sign","pdf-text","pdf-editor","pdf-studio","pdf-delete","pdf-reorder","pdf-watermark","pdf-pagenum","pdf-crop","pdf-resize","pdf-redact","pdf-secure-redact","pdf-annotator","pdf-formfill","pdf-add-image","pdf-stamp","pdf-header-footer","pdf-bates","pdf-insert-pages","pdf-extractimg","pdf-tables","pdf-to-docx","docx-pdf","xlsx-pdf","pptx-pdf","pdf-pptx","scan-pdf","pdf-anyimg","pdf-viewer","pdf-info","pdf-inspect","pdf-metadata","pdf-compare","pdf-repair","pdf-sanitize","pdf-changepw","pdf-restrict","pdf-sig-check"];
 function sp5PdfOrder(list){
   return list.slice().sort(function(a,b){
     var da=/deferred$/.test(a.id)?1:0,db=/deferred$/.test(b.id)?1:0;

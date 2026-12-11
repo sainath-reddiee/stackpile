@@ -504,6 +504,11 @@
   "name": "Rotate PDF",
   "file": "pdf/pdf-rotate.js"
  },
+ "pdf-flip": {
+  "cat": "PDF",
+  "name": "Flip / Mirror PDF Pages",
+  "file": "pdf/pdf-flip.js"
+ },
  "pdf-watermark": {
   "cat": "PDF",
   "name": "Watermark PDF",
