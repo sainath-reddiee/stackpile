@@ -1,0 +1,165 @@
+/**
+ * Build llms-full.txt (full tool catalog for agents) and tools.md
+ * (Markdown catalog) from the tool registry in assets/js/*.js,
+ * index.html and the blog articles in app-part-13.js.
+ * Run: node scripts/generate-llms-full.js
+ * Regenerate after adding tools, the same way as sitemap.xml.
+ */
+const fs = require("fs");
+const path = require("path");
+
+const ORIGIN = process.env.SITE_ORIGIN || "https://stackpile.dev";
+const ROOT = path.join(__dirname, "..");
+const JS_DIR = path.join(ROOT, "assets", "js");
+
+const CAT_ORDER = [
+  "Data & Formats", "SQL & Databases", "Data Engineering", "Developer",
+  "AI Tools", "Agent Skills", "Medical Coding", "PDF", "Images", "Media",
+  "Files", "Text", "Security", "Design", "Business & Finance",
+  "Social & Marketing", "Utilities", "Office",
+];
+
+function unesc(s) {
+  return (s || "").replace(/\\"/g, '"').replace(/\\\\/g, "\\").replace(/\\n/g, " ").replace(/\\t/g, " ");
+}
+function cleanText(s) {
+  return unesc(s).replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, " ").trim();
+}
+/* Extract the {...} object starting at pos (brace-matching, string-aware
+   for both ' and " quotes, so desc strings with braces do not break it). */
+function extractObject(text, pos) {
+  let depth = 0, quote = null, esc = false;
+  for (let i = pos; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      if (esc) esc = false;
+      else if (c === "\\") esc = true;
+      else if (c === quote) quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'") { quote = c; continue; }
+    if (c === "{") depth++;
+    else if (c === "}") { depth--; if (depth === 0) return text.slice(pos, i + 1); }
+  }
+  return "";
+}
+function field(obj, key) {
+  const m = obj.match(new RegExp(key + ':"((?:[^"\\\\]|\\\\.)*)"'));
+  return m ? m[1] : "";
+}
+function collectTools() {
+  const tools = new Map();
+  const files = [];
+  for (const name of fs.readdirSync(JS_DIR)) {
+    if (
+      !/^app-part-\d+\.js$/.test(name) &&
+      name !== "app-02.js" &&
+      name !== "studios-pro.js" &&
+      name !== "pdf-extras.js" &&
+      !/^office-(sheet|doc|slides-ui|convert)\.js$/.test(name)
+    )
+      continue;
+    files.push({ file: path.join(JS_DIR, name), defCat: /^office-/.test(name) ? "Office" : "" });
+  }
+  files.push({ file: path.join(ROOT, "index.html"), defCat: "" });
+  for (const { file, defCat } of files) {
+    const text = fs.readFileSync(file, "utf8");
+    const re = /\{id:"([^"]+)"/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const id = m[1];
+      if (tools.has(id)) continue;
+      const obj = extractObject(text, m.index);
+      const cat = cleanText(field(obj, "cat")) || defCat;
+      const name = cleanText(field(obj, "name")) || id;
+      const desc = cleanText(field(obj, "desc"));
+      tools.set(id, { id, cat, name, desc });
+    }
+  }
+  /* tools split into assets/tools/*.js are listed in the manifest */
+  try {
+    Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "assets", "tools", "manifest.json"), "utf8"))).forEach((id) => {
+      if (!tools.has(id)) tools.set(id, { id, cat: "", name: id, desc: "" });
+    });
+  } catch (e) {}
+  /* one-pair converters are rows in a table: ["csv","xlsx","Title","desc"] */
+  try {
+    const conv = fs.readFileSync(path.join(JS_DIR, "office-convert.js"), "utf8");
+    const pr = /\[\"([a-z]+)\",\"([a-z]+)\",\"[^\"]+\",\"/g;
+    let pm;
+    while ((pm = pr.exec(conv))) {
+      const id = "oc-" + pm[1] + "-" + pm[2];
+      if (!tools.has(id))
+        tools.set(id, { id, cat: "Office", name: pm[1].toUpperCase() + " to " + pm[2].toUpperCase(), desc: "Convert " + pm[1] + " files to " + pm[2] + " in the browser." });
+    }
+  } catch (e) {}
+  return [...tools.values()];
+}
+function collectArticles() {
+  const arts = [];
+  try {
+    const text = fs.readFileSync(path.join(JS_DIR, "app-part-13.js"), "utf8");
+    const re = /\{slug:"([^"]+)"/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const obj = extractObject(text, m.index);
+      const title = cleanText(field(obj, "title"));
+      const excerpt = cleanText(field(obj, "excerpt"));
+      if (title) arts.push({ slug: m[1], title, excerpt });
+    }
+  } catch (e) {}
+  return arts;
+}
+function trunc(s, n) {
+  return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s;
+}
+
+const tools = collectTools();
+const articles = collectArticles();
+const cats = [...new Set(tools.map((t) => t.cat || "Other"))].sort((a, b) => {
+  const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
+  if (ia >= 0 && ib >= 0) return ia - ib;
+  if (ia >= 0) return -1;
+  if (ib >= 0) return 1;
+  return a.localeCompare(b);
+});
+
+/* llms-full.txt */
+let full = "# Stackpile — full tool catalog\n\n";
+full += "> Stackpile is a static hub of browser-local tools for PDF, images, data engineering, SQL, developer work, and finance. There is no account and no upload. Every tool runs in the browser. Public paths are `/tool/<id>`, `/blog/<slug>`, `/categories`, and `/<category-slug>`. An old `#/...` URL is rewritten once to that path.\n\n";
+full += "Short index: " + ORIGIN + "/llms.txt — Markdown catalog: " + ORIGIN + "/tools.md — Full sitemap: " + ORIGIN + "/sitemap.xml\n\n";
+for (const cat of cats) {
+  const list = tools.filter((t) => (t.cat || "Other") === cat).sort((a, b) => a.name.localeCompare(b.name));
+  full += "## " + cat + " (" + list.length + ")\n\n";
+  for (const t of list) {
+    full += "- " + t.name + " (" + ORIGIN + "/tool/" + t.id + ")" + (t.desc ? ": " + trunc(t.desc, 220) : "") + "\n";
+  }
+  full += "\n";
+}
+if (articles.length) {
+  full += "## Blog\n\n";
+  for (const a of articles)
+    full += "- " + a.title + " (" + ORIGIN + "/blog/" + a.slug + ")" + (a.excerpt ? ": " + trunc(a.excerpt, 200) : "") + "\n";
+  full += "- Short guides for every tool live at " + ORIGIN + "/blog/<tool-id>; the guide index is " + ORIGIN + "/blog\n\n";
+}
+fs.writeFileSync(path.join(ROOT, "llms-full.txt"), full, "utf8");
+
+/* tools.md */
+let md = "# Stackpile — tool catalog\n\n";
+md += "Every tool runs in the browser. No account, no upload. Home: " + ORIGIN + " — Short agent index: [llms.txt](" + ORIGIN + "/llms.txt) — Full text catalog: [llms-full.txt](" + ORIGIN + "/llms-full.txt) — Sitemap: [sitemap.xml](" + ORIGIN + "/sitemap.xml)\n\n";
+for (const cat of cats) {
+  const list = tools.filter((t) => (t.cat || "Other") === cat).sort((a, b) => a.name.localeCompare(b.name));
+  md += "## " + cat + "\n\n";
+  for (const t of list) {
+    md += "- [" + t.name + "](" + ORIGIN + "/tool/" + t.id + ")" + (t.desc ? " — " + trunc(t.desc, 200) : "") + "\n";
+  }
+  md += "\n";
+}
+if (articles.length) {
+  md += "## Blog\n\n";
+  for (const a of articles)
+    md += "- [" + a.title + "](" + ORIGIN + "/blog/" + a.slug + ")" + (a.excerpt ? " — " + trunc(a.excerpt, 180) : "") + "\n";
+  md += "- Short guides for every tool live at " + ORIGIN + "/blog/<tool-id>; the guide index is [the blog](" + ORIGIN + "/blog)\n\n";
+}
+fs.writeFileSync(path.join(ROOT, "tools.md"), md, "utf8");
+console.log("Wrote llms-full.txt and tools.md —", tools.length, "tools,", articles.length, "guides,", cats.length, "categories");

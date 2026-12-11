@@ -24,6 +24,8 @@ const STATIC_PATHS = [
   "/page/bug",
   "/page/feature",
   "/page/terms",
+  "/page/refunds",
+  "/page/cookies",
   "/page/contact",
   "/page/coffee",
   "/page/sponsors",

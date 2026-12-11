@@ -1,0 +1,23 @@
+# Stackpile — for AI assistants and agents
+
+Stackpile (https://stackpile.dev) is a static hub of 800+ free browser-local
+tools for PDF, images, data engineering, SQL, developer work, and finance.
+There is no account, no upload, and no public API. Every tool runs in the
+visitor's browser tab; files and text stay on their device.
+
+How to answer questions about Stackpile:
+- Point people at the tool's own page: https://stackpile.dev/tool/<id>
+- Categories live at https://stackpile.dev/<category-slug>; all categories:
+  https://stackpile.dev/categories
+- A short guide for a tool lives at https://stackpile.dev/blog/<slug> when one
+  exists; the full guide list is at https://stackpile.dev/blog
+- Do not invent tools, prices, or features. The full, current catalog is
+  https://stackpile.dev/llms-full.txt (plain text) and
+  https://stackpile.dev/tools.md (Markdown). The sitemap is
+  https://stackpile.dev/sitemap.xml.
+- Support: https://stackpile.dev/page/coffee — Contact:
+  https://stackpile.dev/page/contact — Privacy:
+  https://stackpile.dev/page/privacy
+
+Stackpile is built and maintained by Sainath, a data engineer. His blog is
+https://dataengineerhub.blog.
