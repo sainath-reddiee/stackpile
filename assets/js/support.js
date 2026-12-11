@@ -62,3 +62,77 @@ window.STACKPILE_SUPPORT={
     box.appendChild(note);
   };
 })();
+
+/* Scroll nudge: "Enjoying Stackpile?" — shown once per session, only after the
+   visitor has spent 25s on the page AND scrolled 500px, never on the Support
+   page itself. Dismiss is per session; "Don't ask again" is stored on this
+   device only (localStorage) and never leaves it. */
+(function(){
+  "use strict";
+  if(!document.body)return;
+  var NEVER="spSupportNever", SHOWN="spSupportShown";
+  try{if(localStorage.getItem(NEVER)==="1")return;}catch(e){}
+  try{if(sessionStorage.getItem(SHOWN)==="1")return;}catch(e){}
+  var t0=Date.now(), shown=false, timer=null;
+  function onSupportPage(){
+    var p=(location.pathname||"")+(location.hash||"");
+    return p.indexOf("coffee")>=0;
+  }
+  function injectCss(){
+    if(document.getElementById("spPopCss"))return;
+    var s=document.createElement("style");
+    s.id="spPopCss";
+    s.textContent=
+      ".sp-pop{position:fixed;right:16px;bottom:16px;z-index:80;width:min(340px,calc(100vw - 32px));background:#fffdf5;color:var(--ink);border:var(--border);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:16px 16px 12px;font:inherit;opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease}"+
+      ".sp-pop.sp-pop-in{opacity:1;transform:none}"+
+      ".sp-pop-x{position:absolute;top:8px;right:10px;background:none;border:0;font-size:1.3rem;line-height:1;color:var(--ink-2);cursor:pointer;padding:4px}"+
+      ".sp-pop-row{display:flex;gap:12px;align-items:flex-start}"+
+      ".sp-pop-ico{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--yellow);border:var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink)}"+
+      ".sp-pop-txt strong{display:block;font-size:1rem;margin-bottom:2px}"+
+      ".sp-pop-txt p{margin:0;font-size:.88rem;color:var(--ink-2);line-height:1.45}"+
+      ".sp-pop-actions{display:flex;gap:10px;align-items:center;margin-top:12px}"+
+      ".sp-pop-actions .coffee{padding:9px 14px;font-size:.88rem}"+
+      ".sp-pop-later{background:none;border:0;font:inherit;font-size:.88rem;font-weight:700;color:var(--ink-2);cursor:pointer;padding:6px 2px;text-decoration:underline}"+
+      ".sp-pop-never{display:block;background:none;border:0;font:inherit;font-size:.78rem;color:var(--ink-2);cursor:pointer;padding:6px 0 0;margin-left:auto;text-decoration:underline}"+
+      "@media (prefers-reduced-motion:reduce){.sp-pop{transition:none}}";
+    document.head.appendChild(s);
+  }
+  function hide(el){ if(el)el.remove(); }
+  function build(){
+    injectCss();
+    var el=document.createElement("div");
+    el.className="sp-pop"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","Support Stackpile");
+    el.innerHTML=
+      '<button type="button" class="sp-pop-x" aria-label="Close">&times;</button>'+
+      '<div class="sp-pop-row"><span class="sp-pop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg></span>'+
+      '<div class="sp-pop-txt"><strong>Enjoying Stackpile?</strong><p>Every tool is free. If it saved you time today, chip in to keep the pile growing.</p></div></div>'+
+      '<div class="sp-pop-actions"><button type="button" class="coffee" data-nav-page="coffee">Support Stackpile</button>'+
+      '<button type="button" class="sp-pop-later">Not now</button></div>'+
+      '<button type="button" class="sp-pop-never">Don\'t ask again</button>';
+    el.addEventListener("click",function(e){
+      var t=e.target;
+      if(t.closest(".sp-pop-x")||t.closest(".sp-pop-later")){hide(el);return;}
+      if(t.closest(".sp-pop-never")){try{localStorage.setItem(NEVER,"1");}catch(err){} hide(el);return;}
+      if(t.closest("[data-nav-page]")){hide(el);}
+    });
+    return el;
+  }
+  function show(){
+    if(shown||onSupportPage())return;
+    shown=true;
+    try{sessionStorage.setItem(SHOWN,"1");}catch(e){}
+    var el=build();
+    document.body.appendChild(el);
+    requestAnimationFrame(function(){el.classList.add("sp-pop-in");});
+  }
+  function check(){
+    if(shown)return;
+    if(Date.now()-t0>10*60*1000){if(timer)clearInterval(timer);return;}
+    if(Date.now()-t0<25000)return;
+    if((window.scrollY||window.pageYOffset||0)<500)return;
+    show();
+    if(timer)clearInterval(timer);
+  }
+  timer=setInterval(check,1000);
+  window.addEventListener("scroll",check,{passive:true});
+})();

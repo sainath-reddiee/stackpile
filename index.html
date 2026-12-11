@@ -19,11 +19,11 @@
     <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
     <meta name="theme-color" content="#faf1e2" />
     <title>Stackpile: private PDF, data, SQL and developer tools in your browser</title>
-    <meta name="description" content="980+ professional tools for PDF, Office documents, images, data engineering, SQL and developers. Files are processed on your device and never uploaded. No account or installation." />
+    <meta name="description" content="1,000+ professional tools for PDF, Office documents, images, data engineering, SQL and developers. Files are processed on your device and never uploaded. No account or installation." />
     <link rel="canonical" href="https://stackpile.dev/" />
     <meta property="og:site_name" content="Stackpile" />
     <meta property="og:title" content="Stackpile: professional tools that keep your files on your device" />
-    <meta property="og:description" content="Merge PDFs, convert Office files, format SQL and build data pipelines. 980+ tools that process everything locally, with no uploads." />
+    <meta property="og:description" content="Merge PDFs, convert Office files, format SQL and build data pipelines. 1,000+ tools that process everything locally, with no uploads." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://stackpile.dev/" />
     <meta property="og:image" content="https://stackpile.dev/assets/img/og-image.png" />
@@ -32,10 +32,10 @@
     <meta property="og:image:alt" content="Stackpile: every tool in your data stack, one pile." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Stackpile: professional tools that keep your files on your device" />
-    <meta name="twitter:description" content="980+ tools for PDF, documents, data engineering, SQL and developers. Processed locally, never uploaded." />
+    <meta name="twitter:description" content="1,000+ tools for PDF, documents, data engineering, SQL and developers. Processed locally, never uploaded." />
     <meta name="twitter:url" content="https://stackpile.dev/" />
     <meta name="twitter:image" content="https://stackpile.dev/assets/img/og-image.png" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://stackpile.dev/#site","name":"Stackpile","url":"https://stackpile.dev/","description":"980+ professional tools for PDF, Office documents, images, data engineering, SQL and developers. Files are processed on your device and never uploaded.","inLanguage":"en"},{"@type":"WebApplication","name":"Stackpile","url":"https://stackpile.dev/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://stackpile.dev/#site","name":"Stackpile","url":"https://stackpile.dev/","description":"1,000+ professional tools for PDF, Office documents, images, data engineering, SQL and developers. Files are processed on your device and never uploaded.","inLanguage":"en"},{"@type":"WebApplication","name":"Stackpile","url":"https://stackpile.dev/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -89,6 +89,27 @@
       .side-foot{margin-top:14px}
       .coffee{display:inline-flex;align-items:center;gap:8px;background:var(--yellow);border:var(--border);border-radius:999px;padding:10px 18px;font-weight:800;font-size:.9rem;color:var(--ink);cursor:pointer;min-height:2.25rem;box-shadow:3px 3px 0 var(--ink)}
       .coffee:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+      .head-support{padding:8px 14px;font-size:.88rem}
+      .head-support svg{flex:0 0 auto}
+      @media (max-width:880px){.head-support .hs-t{display:none}.head-support{padding:8px 10px}}
+      .foot-ai{flex:1 1 100%;margin-top:18px;border-top:var(--border);padding-top:16px}
+      .foot-ai-sec{margin-bottom:14px}
+      .foot-ai-label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a6d3b;margin-bottom:8px}
+      .foot-ai-btns{display:flex;flex-wrap:wrap;gap:8px}
+      .foot-ai-btn{display:inline-flex;align-items:center;gap:6px;background:#fff;border:var(--border);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9rem;color:var(--ink);text-decoration:none;box-shadow:2px 2px 0 var(--ink)}
+      .foot-ai-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+      .foot-ai-links{margin:0;font-size:.92rem;color:var(--ink-2);line-height:1.7}
+      .foot-ai-links a{color:var(--ink)}
+      .foot-copy{margin:14px 0 0;font-size:.88rem;color:var(--ink-2)}
+      .foot-copy a{color:var(--ink)}
+      .foot-policies{margin:8px 0 0;font-size:.88rem;color:var(--ink-2)}
+      /* ScrollLaunch-style flow rows: the label sits inline at the start of
+         its link flow instead of on a line of its own, so each section reads
+         as one compact paragraph. Used by For agents and From the maker. */
+      .foot-ai-sec--flow .foot-ai-label{display:inline;margin:0 10px 0 0}
+      .foot-ai-sec--flow .foot-ai-links{display:inline}
+      .foot-ai-sec--flow .foot-ai-item:not(:last-child)::after{margin-left:6px;margin-right:6px}
+      .foot-ai-sec + .foot-ai-sec{border-top:1px solid rgba(38,25,14,.10);padding-top:14px}
       .side-links{display:flex;gap:14px;padding:10px 6px 0;font-size:.8rem}
       .side-links a{color:var(--ink-2);text-decoration:none}
       .cats-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
@@ -1447,6 +1468,29 @@
       .site-head .head-actions{order:4;display:flex;gap:6px;flex:0 0 auto;margin-left:0}
       .site-head .head-actions .lang-btn{width:42px;height:42px}
       .site-foot{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;margin:48px 0 8px;padding:18px 0 8px;border-top:1.5px solid var(--line);background:transparent}
+      /* Footer link rows: each link is a flex item and the "·" separator is
+         attached to the preceding item, so a separator can never start a
+         wrapped line. Applies at every width; on desktop the rows fit on
+         one line, on phones they wrap cleanly. */
+      .foot-ai-links{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:4px}
+      .foot-ai-links .foot-ai-item:not(:last-child)::after{content:"·";margin-left:6px;color:var(--ink-2)}
+      .foot-policies{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:6px}
+      .foot-policies .foot-ai-item:not(:last-child)::after{content:"·";margin-left:6px;color:var(--ink-2)}
+      .foot-copy .nobr{white-space:nowrap}
+      @media (max-width:800px){
+        /* Mobile footer: single full-width column. Three competing display
+           rules for .site-foot sit above (flex, grid, flex); the ≤800px grid
+           rule is dead because the later flex rule wins its display. Forcing
+           the 1-column grid here, after all of them, guarantees .foot-ai is
+           never squeezed into a narrow column on a phone. */
+        .site-foot{display:grid;grid-template-columns:1fr;gap:18px 0;align-items:start}
+        .foot-ai-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+        .foot-ai-btn{justify-content:center}
+        .foot-ai-btn:last-child{grid-column:1/-1}
+        .foot-policies{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:6px}
+        .foot-ai-sec--flow .foot-ai-links{font-size:.88rem}
+        .foot-ai-label{white-space:nowrap}
+      }
       .head-text{appearance:none;background:none;border:0;box-shadow:none;border-radius:0;padding:6px 8px;margin:0;min-height:0;font:inherit;font-weight:700;font-size:.92rem;color:var(--ink-2);cursor:pointer}
       .head-text:hover{color:var(--ink);text-decoration:underline}
       .cat-strip{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 2px 18px;padding:0}
@@ -1593,6 +1637,7 @@
             <kbd id="cmdKbd" role="button" tabindex="0" title="Open Command Palette (Ctrl+K)">⌘K</kbd>
           </label>
           <div class="head-actions">
+            <button type="button" class="coffee head-support" data-nav-page="coffee" aria-label="Support Stackpile" title="Support Stackpile"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg><span class="hs-t">Support</span></button>
             <button class="head-text head-icon" id="langBtn" type="button" aria-haspopup="dialog" aria-label="Language" title="Language"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9s1.3-6.300 3.9-9z"/></svg></button>
             <button class="head-text head-icon" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
           </div>
@@ -1613,7 +1658,7 @@
               <div class="hero-left">
                 <h1 class="hero home-h" data-i18n-html="heroH">Work with files and data <span class="hl">without uploading them.</span></h1>
                 <div class="hero-find">
-                  <span class="hero-note"><span class="dot" aria-hidden="true"></span>980+ tools for PDF, Office, data, SQL and developers. Everything runs on your device, with no account.</span>
+                  <span class="hero-note"><span class="dot" aria-hidden="true"></span>1,000+ tools for PDF, Office, data, SQL and developers. Everything runs on your device, with no account.</span>
                 </div>
               </div>
               <div class="drop-card" id="dropCard">
@@ -1978,7 +2023,7 @@
           <section class="home-faq" id="homeFaq" aria-labelledby="homeFaqH">
             <div class="sec-head"><h2 id="homeFaqH">Frequently asked questions</h2><span class="rule"></span></div>
             <div class="faq-list">
-              <details><summary>What is Stackpile?</summary><p>Stackpile is a workspace of 980+ tools for PDF, Office documents, images, data formats, SQL, data engineering, development, security, finance and medical coding reference. Every tool runs in your browser, so there is nothing to install and no account to create.</p></details>
+              <details><summary>What is Stackpile?</summary><p>Stackpile is a workspace of 1,000+ tools for PDF, Office documents, images, data formats, SQL, data engineering, development, security, finance and medical coding reference. Every tool runs in your browser, so there is nothing to install and no account to create.</p></details>
               <details><summary>Are my files uploaded anywhere?</summary><p>No. Tools run in your browser tab, so the files and text you work with stay on your device. A few tools download a library, engine or model the first time you use them, the page loads its fonts from Google Fonts, and DNS Lookup sends the hostname you type to a public resolver. None of those requests carry your files or text. The <button type="button" class="lnk" data-nav-page="privacy">Privacy page</button> lists every case.</p></details>
               <details><summary>What does Stackpile cost?</summary><p>Using the tools costs nothing: there is no sign-up, no watermark and no per-file limit. The site is funded by optional purchases of the Data Engineer Kit and by clearly labelled sponsor slots, which never affect how tools are ranked. See <button type="button" class="lnk" data-nav-page="coffee">Support Stackpile</button> and <button type="button" class="lnk" data-nav-page="sponsors">Sponsors</button>.</p></details>
               <details><summary>Does it work offline?</summary><p>Once the page has loaded, most tools keep working without a connection, because processing happens in your browser. Tools that fetch an engine or an on-device AI model need to download it once first, and each one says so before it runs.</p></details>
@@ -2026,6 +2071,7 @@
                 <nav class="foot-col foot-links" aria-label="About">
                   <span data-i18n="footAbout">About</span>
                   <button type="button" class="foot-a" data-nav-page="about">About Stackpile</button>
+                  <button type="button" class="foot-a" data-nav-page="coffee">Support Stackpile</button>
                   <button type="button" class="foot-a" data-nav-page="contact" data-i18n="footContact">Contact</button>
                   <button type="button" class="foot-a" data-nav-page="sponsors">Advertise</button>
                 </nav>
@@ -2049,6 +2095,28 @@
               <p>Built with open-source software, each used under its own licence: SheetJS Community Edition (Apache-2.0), Mammoth (BSD-2-Clause), PptxGenJS (MIT), JSZip (MIT or GPL-3.0), pdf-lib (MIT), PDF.js (Apache-2.0), Tesseract.js (Apache-2.0) and others loaded on demand. Versions and licence files for bundled copies are listed in <code>assets/vendor/README.md</code>.</p>
               <p class="foot-kbd"><kbd>Ctrl</kbd> + <kbd>K</kbd> <span data-i18n="footKbd">opens search from any page.</span></p>
             </details>
+            <div class="foot-ai">
+              <div class="foot-ai-sec">
+                <span class="foot-ai-label">Ask AI about Stackpile</span>
+                <div class="foot-ai-btns">
+                  <a class="foot-ai-btn" href="https://chatgpt.com/?q=What%20is%20Stackpile%20at%20https%3A%2F%2Fstackpile.dev%3F%20What%20tools%20does%20it%20offer%20and%20how%20do%20they%20work%3F" target="_blank" rel="noopener">ChatGPT <span aria-hidden="true">↗</span></a>
+                  <a class="foot-ai-btn" href="https://claude.ai/new?q=What%20is%20Stackpile%20at%20https%3A%2F%2Fstackpile.dev%3F%20What%20tools%20does%20it%20offer%20and%20how%20do%20they%20work%3F" target="_blank" rel="noopener">Claude <span aria-hidden="true">↗</span></a>
+                  <a class="foot-ai-btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini <span aria-hidden="true">↗</span></a>
+                  <a class="foot-ai-btn" href="https://www.perplexity.ai/search?q=What%20is%20Stackpile%20at%20https%3A%2F%2Fstackpile.dev%3F%20What%20tools%20does%20it%20offer%20and%20how%20do%20they%20work%3F" target="_blank" rel="noopener">Perplexity <span aria-hidden="true">↗</span></a>
+                  <a class="foot-ai-btn" href="https://grok.com/?q=What%20is%20Stackpile%20at%20https%3A%2F%2Fstackpile.dev%3F%20What%20tools%20does%20it%20offer%20and%20how%20do%20they%20work%3F" target="_blank" rel="noopener">Grok <span aria-hidden="true">↗</span></a>
+                </div>
+              </div>
+              <div class="foot-ai-sec foot-ai-sec--flow">
+                <span class="foot-ai-label">For agents</span>
+                <p class="foot-ai-links"><span class="foot-ai-item"><a href="/llms.txt">llms.txt</a></span><span class="foot-ai-item"><a href="/llms-full.txt">llms-full.txt</a></span><span class="foot-ai-item"><a href="/ai.txt">ai.txt</a></span><span class="foot-ai-item"><a href="/tools.md">Markdown catalog</a></span><span class="foot-ai-item"><a href="/sitemap.xml">sitemap.xml</a></span><span class="foot-ai-item"><a href="/robots.txt">robots.txt</a></span></p>
+              </div>
+              <div class="foot-ai-sec foot-ai-sec--flow">
+                <span class="foot-ai-label">From the maker — Sainath</span>
+                <p class="foot-ai-links"><span class="foot-ai-item"><a href="https://dataengineerhub.blog" target="_blank" rel="noopener">dataengineerhub.blog</a></span></p>
+              </div>
+              <p class="foot-copy">© 2026 Stackpile. <span class="nobr">Built by <a href="https://dataengineerhub.blog" target="_blank" rel="noopener">Sainath</a>.</span></p>
+              <p class="foot-policies"><span class="foot-ai-item"><button type="button" class="foot-a" data-nav-page="terms">Terms of Service</button></span><span class="foot-ai-item"><button type="button" class="foot-a" data-nav-page="privacy">Privacy Policy</button></span><span class="foot-ai-item"><button type="button" class="foot-a" data-nav-page="refunds">Refund Policy</button></span><span class="foot-ai-item"><button type="button" class="foot-a" data-nav-page="cookies">Cookie Policy</button></span></p>
+            </div>
           </footer>
         </div>
       </div>
@@ -2242,6 +2310,53 @@ __lt("social-and-marketing/utm",{id:"utm",cat:"Social & Marketing",name:"UTM Lin
 __lt("social-and-marketing/post-counter",{id:"post-counter",cat:"Social & Marketing",name:"Post Length Checker",desc:"Check a draft post against platform limits — X, LinkedIn and Instagram captions."},["sample","run"]),
 __lt("business-and-finance/percentage",{id:"percentage",cat:"Business & Finance",name:"Percentage Calculator",desc:"The three percentage questions: what is X% of Y, X is what % of Y, and the % change from X to Y."},["sample","extras","noInput","run"]),
 __lt("business-and-finance/emi",{id:"emi",cat:"Business & Finance",name:"Loan EMI Calculator",desc:"Monthly EMI, total interest and total payable for a loan — home, car or personal."},["sample","extras","noInput","run"]),
+__lt("money/income-tax",{id:"income-tax",cat:"Money",name:"Income Tax Calculator - Old vs New Regime",desc:"Compare income tax under the old and new regimes for FY 2026-27, with rebate, marginal relief and 4% cess."},["sample","extras","noInput","run"]),
+__lt("money/rd-calc",{id:"rd-calc",cat:"Money",name:"RD Calculator",desc:"Post Office 5-year Recurring Deposit maturity: monthly deposits compounding quarterly at the notified rate."},["sample","extras","noInput","run"]),
+__lt("money/scss-calc",{id:"scss-calc",cat:"Money",name:"SCSS Calculator",desc:"Senior Citizen Savings Scheme: quarterly interest payout and total return on a 5-year deposit."},["sample","extras","noInput","run"]),
+__lt("money/mis-calc",{id:"mis-calc",cat:"Money",name:"Post Office MIS Calculator",desc:"Post Office Monthly Income Scheme: monthly payout and total return on a 5-year lump-sum deposit."},["sample","extras","noInput","run"]),
+__lt("money/nsc-calc",{id:"nsc-calc",cat:"Money",name:"NSC Calculator",desc:"National Savings Certificate maturity: a 5-year lump sum compounding annually at the notified rate."},["sample","extras","noInput","run"]),
+__lt("money/kvp-calc",{id:"kvp-calc",cat:"Money",name:"KVP Calculator",desc:"Kisan Vikas Patra: how a lump sum grows and how long it takes to double at the notified rate."},["sample","extras","noInput","run"]),
+__lt("money/ssy-calc",{id:"ssy-calc",cat:"Money",name:"Sukanya Samriddhi Calculator",desc:"Sukanya Samriddhi Yojana: maturity value for yearly deposits over 15 years, with interest running to year 21."},["sample","extras","noInput","run"]),
+__lt("money/epf-calc",{id:"epf-calc",cat:"Money",name:"EPF Calculator",desc:"EPF corpus projection: monthly contributions on basic plus DA, compounding monthly at the EPFO rate."},["sample","extras","noInput","run"]),
+__lt("money/nps-calc",{id:"nps-calc",cat:"Money",name:"NPS Calculator",desc:"NPS corpus projection with the lump-sum and annuity split at exit, and the monthly pension it buys."},["sample","extras","noInput","run"]),
+__lt("money/gratuity-calc",{id:"gratuity-calc",cat:"Money",name:"Gratuity Calculator",desc:"Gratuity under the Payment of Gratuity Act formula, with the Rs 20 lakh tax-free cap for private-sector staff."},["sample","extras","noInput","run"]),
+__lt("money/hra-calc",{id:"hra-calc",cat:"Money",name:"HRA Exemption Calculator",desc:"HRA exemption under section 10(13A): the least of HRA received, rent minus 10% of salary, and 50% or 40% of salary."},["sample","extras","noInput","run"]),
+__lt("money/leave-encashment",{id:"leave-encashment",cat:"Money",name:"Leave Encashment Calculator",desc:"Leave encashment at retirement: the exempt amount under section 10(10AA) and the taxable balance."},["sample","extras","noInput","run"]),
+__lt("money/gold-price",{id:"gold-price",cat:"Money",name:"Gold Jewellery Price Calculator",desc:"What a gold jewellery piece actually costs: gold value at your rate, making charges, and 3% GST — with the rate stamped and editable, because it moves every day."},["sample","extras","noInput","run"]),
+__lt("money/lakh-crore",{id:"lakh-crore",cat:"Money",name:"Lakh & Crore Converter",desc:"Convert between rupees, lakh, crore, thousand, million and billion — the Indian and international systems side by side, with the maths shown."},["sample","extras","noInput","run"]),
+__lt("money/ev-charging",{id:"ev-charging",cat:"Money",name:"EV Charging Cost Calculator",desc:"What a charge actually costs: units drawn from the wall (with charging loss), the bill at your tariff, and the cost per 100 km — home and public charging side by side."},["sample","extras","noInput","run"]),
+__lt("money/budget-503020",{id:"budget-503020",cat:"Money",name:"50/30/20 Budget Planner",desc:"Split your monthly take-home pay the 50/30/20 way: 50% needs, 30% wants, 20% savings and debt repayment — with monthly and daily figures."},["sample","extras","noInput","run"]),
+__lt("money/cc-payoff",{id:"cc-payoff",cat:"Money",name:"Credit Card Payoff Calculator",desc:"How long a card balance takes to clear at a fixed monthly payment — and how much interest the wait costs. The minimum payment is the slowest way out."},["sample","extras","noInput","run"]),
+__lt("money/expense-splitter",{id:"expense-splitter",cat:"Money",name:"Group Expense Splitter",desc:"Split a bill evenly, tip included: each person's exact share, rounded up to whole rupees, and what the rounding adds — so nobody argues over the last rupee."},["sample","extras","noInput","run"]),
+__lt("money/cash-counter",{id:"cash-counter",cat:"Money",name:"Cash Denomination Counter",desc:"Count the cash in hand: how many notes and coins of each denomination, what each stack is worth, and the total — the till-count and wallet-count check."},["sample","extras","noInput","run"]),
+__lt("money/lumpsum-calc",{id:"lumpsum-calc",cat:"Money",name:"Lumpsum Investment Calculator",desc:"What a one-time investment grows to at a steady yearly return — invested amount, maturity value and the gain, with the assumption stated plainly."},["sample","extras","noInput","run"]),
+__lt("money/swp-calc",{id:"swp-calc",cat:"Money",name:"SWP Calculator",desc:"How long a corpus lasts when you withdraw a fixed amount every month (Systematic Withdrawal Plan) — total withdrawn, what is left, and the month it runs out, if it does."},["sample","extras","noInput","run"]),
+__lt("money/home-loan-eligibility",{id:"home-loan-eligibility",cat:"Money",name:"Home Loan Eligibility Calculator",desc:"How much home loan you can get from your income: the FOIR rule, your existing EMIs, the rate and tenure you enter — and the loan that EMI supports."},["sample","extras","noInput","run"]),
+__lt("money/salary-hike",{id:"salary-hike",cat:"Money",name:"Salary Hike Calculator",desc:"What a percentage hike really means: new monthly pay, the extra per month and per year, and the new annual figure — before tax, so you can judge the offer as stated."},["sample","extras","noInput","run"]),
+__lt("money/upi-qr",{id:"upi-qr",cat:"Money",name:"UPI QR Code Generator",desc:"A QR code anyone can scan with any UPI app to pay you: your UPI ID, name, and an optional fixed amount and note. The code is built in this tab — nothing is uploaded."},["sample","extras","noInput","run"]),
+__lt("money/take-home-salary",{id:"take-home-salary",cat:"Money",name:"Take-Home Salary Calculator",desc:"Monthly take-home pay under the new income-tax regime for FY 2026-27: standard deduction, slabs, rebate, marginal relief, surcharge and cess — all shown line by line."},["sample","extras","noInput","run"]),
+__lt("money/loan-compare",{id:"loan-compare",cat:"Money",name:"Loan Comparison",desc:"Two loan offers side by side on the number that matters: total interest. Same amount, different rate or tenure — see which one really costs less."},["sample","extras","noInput","run"]),
+__lt("money/expense-tracker",{id:"expense-tracker",cat:"Money",name:"Expense Tracker",desc:"Log everyday spending and watch the total build up: by category, by month, all stored in this browser only — no account, nothing uploaded."},["noInput","widget","extras","run"]),
+__lt("health/protein-intake",{id:"protein-intake",cat:"Health",name:"Protein Intake Calculator",desc:"Daily protein target from body weight and activity, with the working shown. Reference ranges only, not medical advice."},["sample","extras","noInput","run"]),
+__lt("health/bp-checker",{id:"bp-checker",cat:"Health",name:"Blood Pressure Checker",desc:"Check a blood pressure reading against the AHA categories, with mean arterial pressure and pulse pressure. Reference ranges only, never a diagnosis."},["sample","extras","noInput","run"]),
+__lt("health/steps-km",{id:"steps-km",cat:"Health",name:"Steps to km Calculator",desc:"Turn a step count into kilometres from your height, with the stride maths shown."},["sample","extras","noInput","run"]),
+__lt("health/water-intake",{id:"water-intake",cat:"Health",name:"Water Intake Calculator",desc:"Daily water target from body weight, exercise and heat, with the maths shown. A general guide, not medical advice."},["sample","extras","noInput","run"]),
+__lt("health/body-fat",{id:"body-fat",cat:"Health",name:"Body Fat Calculator",desc:"Body fat percentage by the US Navy tape method, from waist, neck, hip and height. Reference ranges only, not medical advice."},["sample","extras","noInput","run"]),
+__lt("health/ideal-weight",{id:"ideal-weight",cat:"Health",name:"Ideal Weight Calculator",desc:"Ideal weight by the Devine formula plus the healthy BMI weight range for your height. Reference ranges only, not medical advice."},["sample","extras","noInput","run"]),
+__lt("health/period-tracker",{id:"period-tracker",cat:"Health",name:"Period & Ovulation Calculator",desc:"Next period, ovulation and fertile window from your last period and cycle length. Estimates only, stored on this device, never uploaded."},["sample","extras","noInput","run"]),
+__lt("health/heart-rate-zones",{id:"heart-rate-zones",cat:"Health",name:"Heart Rate Zone Calculator",desc:"Five training zones from your age and the standard max heart rate formula, with the maths shown. Reference ranges only, not medical advice."},["sample","extras","noInput","run"]),
+__lt("health/calories-burned",{id:"calories-burned",cat:"Health",name:"Calories Burned Calculator",desc:"Calories burned from activity, body weight and duration, using standard MET values, with the maths shown."},["sample","extras","noInput","run"]),
+__lt("health/breathing-exercise",{id:"breathing-exercise",cat:"Health",name:"Breathing Exercise",desc:"Guided box, 4-7-8 and coherent breathing, timed in this tab. A calm-down aid, not medical advice."},["noInput","widget","extras","run"]),
+__lt("health/eye-break-timer",{id:"eye-break-timer",cat:"Health",name:"20-20-20 Eye Break Timer",desc:"Every 20 minutes, look at something 20 feet away for 20 seconds. A live timer that counts work and break cycles in this tab."},["noInput","widget","extras","run"]),
+__lt("students/speed-distance-time",{id:"speed-distance-time",cat:"Students",name:"Speed, Distance & Time Calculator",desc:"Find the missing one of speed, distance and time, with the formula and the substitution shown step by step."},["sample","extras","noInput","run"]),
+__lt("students/multiplication-tables",{id:"multiplication-tables",cat:"Students",name:"Multiplication Tables",desc:"Print the times table for any number, 1 to 20, up to any limit you set. Say each line aloud, then cover the answers and test yourself."},["sample","extras","noInput","run"]),
+__lt("students/mental-maths",{id:"mental-maths",cat:"Students",name:"Mental Maths Practice",desc:"A fresh set of mental-maths questions each run: add, subtract, multiply, divide or a mix. Work them out in your head, then check the answers at the end."},["sample","extras","noInput","run"]),
+__lt("students/roman-numerals",{id:"roman-numerals",cat:"Students",name:"Roman Numeral Converter",desc:"Convert between ordinary numbers (1 to 3999) and Roman numerals, with the place-value breakdown shown so you can see how the numeral is built."},["sample","extras","noInput","run"]),
+__lt("productivity/cooking-converter",{id:"cooking-converter",cat:"Productivity",name:"Cooking Measurement Converter",desc:"Convert cups, tablespoons, millilitres, grams and ounces for the kitchen, with the maths shown. Weight to volume uses the ingredient you pick."},["sample","extras","noInput","run"]),
+__lt("productivity/shopping-list",{id:"shopping-list",cat:"Productivity",name:"Shopping List",desc:"A plain shopping list that lives only on this device, in this browser. Tick items off as you buy them; nothing is uploaded or synced."},["extras","noInput","run"]),
+__lt("productivity/interval-timer",{id:"interval-timer",cat:"Productivity",name:"Interval Timer — HIIT & Tabata",desc:"Work and rest intervals on repeat: set the work seconds, rest seconds and rounds, then start. It beeps at every switch and at the end."},["noInput","extras","run"]),
+__lt("productivity/alarm-clock",{id:"alarm-clock",cat:"Productivity",name:"Online Alarm Clock",desc:"Set an alarm for a time of day. It rings in this tab, so keep the tab open and audible. Shows the current time and how long until the alarm."},["noInput","extras","run"]),
+__lt("productivity/tally-counter",{id:"tally-counter",cat:"Productivity",name:"Tally Counter",desc:"A simple tap counter: +1 and -1 buttons and a reset. For counting people, laps, reps or anything you tally by hand."},["noInput","extras","run"]),
 __lt("text/slug",{id:"slug",cat:"Text",name:"Slug Generator",desc:"Turn a title into a clean URL slug for blog posts, docs pages and file names."},["sample","run"]),
 __lt("text/lorem",{id:"lorem",cat:"Text",name:"Lorem Ipsum Generator",desc:"Placeholder paragraphs for mockups, templates and layout tests."},["sample","extras","noInput","run"]),
 __lt("utilities/bytes",{id:"bytes",cat:"Utilities",name:"File Size Converter",desc:"Convert between bytes, KB, MB, GB and TB — decimal and binary (KiB, MiB, GiB) both shown."},["sample","run"]),
@@ -2799,6 +2914,10 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="assets/js/docs/med-ri-d.js"></script>
 <script src="assets/js/docs/security-utilities.js"></script>
 <script src="assets/js/docs/business-design.js"></script>
+<script src="assets/js/docs/money-1.js"></script>
+<script src="assets/js/docs/money-2.js"></script>
+<script src="assets/js/docs/health-1.js"></script>
+<script src="assets/js/docs/students-prod.js"></script>
 <script src="assets/js/tool-docs.js"></script>
 <script src="assets/js/search-engine.js"></script>
 <script src="assets/js/recent-files.js"></script>

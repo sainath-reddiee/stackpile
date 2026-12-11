@@ -273,8 +273,8 @@ var TAG_RULES=[
 ["calculator",/calculat|\bcalc\b|equation|solver/],
 ["finance",/invoice|\bemi\b|\bloan\b|\bgst\b|\btax\b|salary|interest|financ|budget|\bcost\b|\bprice\b|revenue/]
 ];
-var TAG_CAT_BASE={"SQL & Databases":["sql"],"PDF":["pdf","file"],"Images":["image"],"Files":["file"],"Security":["security","crypto"],"Text":["text"],"Data Engineering":["data"],"Medical Coding":["medical"],"Business & Finance":["finance"],"AI Tools":["ai"],"Agent Skills":["ai","data"]};
-var TAG_PRIORITY=["json","csv","sql","xml","yaml","toml","html","css","javascript","markdown","pdf","image","audio","video","file","text","data","regex","jwt","crypto","encoding","git","api","network","date","color","random","security","ai","finance","medical","url","generator","formatter","converter","validator","calculator"];
+var TAG_CAT_BASE={"SQL & Databases":["sql"],"PDF":["pdf","file"],"Images":["image"],"Files":["file"],"Security":["security","crypto"],"Text":["text"],"Data Engineering":["data"],"Medical Coding":["medical"],"Business & Finance":["finance"],"AI Tools":["ai"],"Agent Skills":["ai","data"],"Money":["finance"],"Health":["health"],"Students":["education"],"Productivity":["productivity"]};
+var TAG_PRIORITY=["json","csv","sql","xml","yaml","toml","html","css","javascript","markdown","pdf","image","audio","video","file","text","data","regex","jwt","crypto","encoding","git","api","network","date","color","random","security","ai","finance","medical","url","generator","formatter","converter","validator","calculator","health","education","productivity"];
 var TOOL_TAG_CACHE={};
 function toolTags(t){
   if(TOOL_TAG_CACHE[t.id])return TOOL_TAG_CACHE[t.id];

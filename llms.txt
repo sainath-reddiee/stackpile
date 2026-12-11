@@ -1,6 +1,6 @@
 # Stackpile
 
-> Stackpile is a workspace of 980+ browser-local tools for PDF, Office documents, images, data engineering, SQL, developer work, and finance. Files are processed on the user's device and never uploaded. There is no account. It is a Cloudflare Pages site: every tool runs in the browser. Public paths are `/tool/<id>`, `/blog/<slug>`, `/categories`, and `/<category-slug>`. An old `#/...` URL is rewritten once to that path.
+> Stackpile is a workspace of 1,000+ browser-local tools for PDF, Office documents, images, data engineering, SQL, developer work, and finance. Files are processed on the user's device and never uploaded. There is no account. It is a Cloudflare Pages site: every tool runs in the browser. Public paths are `/tool/<id>`, `/blog/<slug>`, `/categories`, and `/<category-slug>`. An old `#/...` URL is rewritten once to that path.
 
 Open `index.html`. Tools run client-side in the tab. There is no public API.
 
@@ -24,6 +24,7 @@ Open `index.html`. Tools run client-side in the tab. There is no public API.
 - [AI Tools](https://stackpile.dev/ai-tools)
 - [Agent Skills](https://stackpile.dev/agent-skills)
 - [Medical Coding](https://stackpile.dev/medical-coding)
+- [Health](https://stackpile.dev/health)
 - [PDF](https://stackpile.dev/pdf)
 - [Images](https://stackpile.dev/images)
 - [Media](https://stackpile.dev/media)
@@ -32,8 +33,12 @@ Open `index.html`. Tools run client-side in the tab. There is no public API.
 - [Security](https://stackpile.dev/security)
 - [Design](https://stackpile.dev/design)
 - [Business & Finance](https://stackpile.dev/business-finance)
+- [Money](https://stackpile.dev/money)
 - [Social & Marketing](https://stackpile.dev/social-marketing)
 - [Utilities](https://stackpile.dev/utilities)
+- [Students](https://stackpile.dev/students)
+- [Productivity](https://stackpile.dev/productivity)
+- [Office](https://stackpile.dev/office)
 
 ## Flagship tools
 
@@ -58,3 +63,5 @@ The full tool list is [sitemap.xml](https://stackpile.dev/sitemap.xml), regenera
 ## For agents
 
 Computation stays in the browser. There is no public API and nothing to upload. Filter state uses the query string (`tag`, `sort`) on `/`, `/search`, and category paths.
+
+Full catalog: [llms-full.txt](https://stackpile.dev/llms-full.txt) — Markdown catalog: [tools.md](https://stackpile.dev/tools.md) — Agent brief: [ai.txt](https://stackpile.dev/ai.txt)

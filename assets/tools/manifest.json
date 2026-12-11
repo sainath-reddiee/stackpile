@@ -139,6 +139,241 @@
   "name": "Loan EMI Calculator",
   "file": "business-and-finance/emi.js"
  },
+ "income-tax": {
+  "cat": "Money",
+  "name": "Income Tax Calculator - Old vs New Regime",
+  "file": "money/income-tax.js"
+ },
+ "rd-calc": {
+  "cat": "Money",
+  "name": "RD Calculator",
+  "file": "money/rd-calc.js"
+ },
+ "scss-calc": {
+  "cat": "Money",
+  "name": "SCSS Calculator",
+  "file": "money/scss-calc.js"
+ },
+ "mis-calc": {
+  "cat": "Money",
+  "name": "Post Office MIS Calculator",
+  "file": "money/mis-calc.js"
+ },
+ "nsc-calc": {
+  "cat": "Money",
+  "name": "NSC Calculator",
+  "file": "money/nsc-calc.js"
+ },
+ "kvp-calc": {
+  "cat": "Money",
+  "name": "KVP Calculator",
+  "file": "money/kvp-calc.js"
+ },
+ "ssy-calc": {
+  "cat": "Money",
+  "name": "Sukanya Samriddhi Calculator",
+  "file": "money/ssy-calc.js"
+ },
+ "epf-calc": {
+  "cat": "Money",
+  "name": "EPF Calculator",
+  "file": "money/epf-calc.js"
+ },
+ "nps-calc": {
+  "cat": "Money",
+  "name": "NPS Calculator",
+  "file": "money/nps-calc.js"
+ },
+ "gratuity-calc": {
+  "cat": "Money",
+  "name": "Gratuity Calculator",
+  "file": "money/gratuity-calc.js"
+ },
+ "hra-calc": {
+  "cat": "Money",
+  "name": "HRA Exemption Calculator",
+  "file": "money/hra-calc.js"
+ },
+ "leave-encashment": {
+  "cat": "Money",
+  "name": "Leave Encashment Calculator",
+  "file": "money/leave-encashment.js"
+ },
+ "budget-503020": {
+  "cat": "Money",
+  "name": "50/30/20 Budget Planner",
+  "file": "money/budget-503020.js"
+ },
+ "cash-counter": {
+  "cat": "Money",
+  "name": "Cash Denomination Counter",
+  "file": "money/cash-counter.js"
+ },
+ "cc-payoff": {
+  "cat": "Money",
+  "name": "Credit Card Payoff Calculator",
+  "file": "money/cc-payoff.js"
+ },
+ "ev-charging": {
+  "cat": "Money",
+  "name": "EV Charging Cost Calculator",
+  "file": "money/ev-charging.js"
+ },
+ "expense-splitter": {
+  "cat": "Money",
+  "name": "Group Expense Splitter",
+  "file": "money/expense-splitter.js"
+ },
+ "expense-tracker": {
+  "cat": "Money",
+  "name": "Expense Tracker",
+  "file": "money/expense-tracker.js"
+ },
+ "gold-price": {
+  "cat": "Money",
+  "name": "Gold Jewellery Price Calculator",
+  "file": "money/gold-price.js"
+ },
+ "home-loan-eligibility": {
+  "cat": "Money",
+  "name": "Home Loan Eligibility Calculator",
+  "file": "money/home-loan-eligibility.js"
+ },
+ "lakh-crore": {
+  "cat": "Money",
+  "name": "Lakh & Crore Converter",
+  "file": "money/lakh-crore.js"
+ },
+ "loan-compare": {
+  "cat": "Money",
+  "name": "Loan Comparison",
+  "file": "money/loan-compare.js"
+ },
+ "lumpsum-calc": {
+  "cat": "Money",
+  "name": "Lumpsum Investment Calculator",
+  "file": "money/lumpsum-calc.js"
+ },
+ "salary-hike": {
+  "cat": "Money",
+  "name": "Salary Hike Calculator",
+  "file": "money/salary-hike.js"
+ },
+ "swp-calc": {
+  "cat": "Money",
+  "name": "SWP Calculator",
+  "file": "money/swp-calc.js"
+ },
+ "take-home-salary": {
+  "cat": "Money",
+  "name": "Take-Home Salary Calculator",
+  "file": "money/take-home-salary.js"
+ },
+ "upi-qr": {
+  "cat": "Money",
+  "name": "UPI QR Code Generator",
+  "file": "money/upi-qr.js"
+ },
+ "body-fat": {
+  "cat": "Health",
+  "name": "Body Fat Calculator",
+  "file": "health/body-fat.js"
+ },
+ "bp-checker": {
+  "cat": "Health",
+  "name": "Blood Pressure Checker",
+  "file": "health/bp-checker.js"
+ },
+ "breathing-exercise": {
+  "cat": "Health",
+  "name": "Breathing Exercise",
+  "file": "health/breathing-exercise.js"
+ },
+ "calories-burned": {
+  "cat": "Health",
+  "name": "Calories Burned Calculator",
+  "file": "health/calories-burned.js"
+ },
+ "eye-break-timer": {
+  "cat": "Health",
+  "name": "20-20-20 Eye Break Timer",
+  "file": "health/eye-break-timer.js"
+ },
+ "heart-rate-zones": {
+  "cat": "Health",
+  "name": "Heart Rate Zone Calculator",
+  "file": "health/heart-rate-zones.js"
+ },
+ "ideal-weight": {
+  "cat": "Health",
+  "name": "Ideal Weight Calculator",
+  "file": "health/ideal-weight.js"
+ },
+ "period-tracker": {
+  "cat": "Health",
+  "name": "Period & Ovulation Calculator",
+  "file": "health/period-tracker.js"
+ },
+ "protein-intake": {
+  "cat": "Health",
+  "name": "Protein Intake Calculator",
+  "file": "health/protein-intake.js"
+ },
+ "steps-km": {
+  "cat": "Health",
+  "name": "Steps to km Calculator",
+  "file": "health/steps-km.js"
+ },
+ "water-intake": {
+  "cat": "Health",
+  "name": "Water Intake Calculator",
+  "file": "health/water-intake.js"
+ },
+ "alarm-clock": {
+  "cat": "Productivity",
+  "name": "Online Alarm Clock",
+  "file": "productivity/alarm-clock.js"
+ },
+ "cooking-converter": {
+  "cat": "Productivity",
+  "name": "Cooking Measurement Converter",
+  "file": "productivity/cooking-converter.js"
+ },
+ "interval-timer": {
+  "cat": "Productivity",
+  "name": "Interval Timer — HIIT & Tabata",
+  "file": "productivity/interval-timer.js"
+ },
+ "mental-maths": {
+  "cat": "Students",
+  "name": "Mental Maths Practice",
+  "file": "students/mental-maths.js"
+ },
+ "multiplication-tables": {
+  "cat": "Students",
+  "name": "Multiplication Tables",
+  "file": "students/multiplication-tables.js"
+ },
+ "roman-numerals": {
+  "cat": "Students",
+  "name": "Roman Numeral Converter",
+  "file": "students/roman-numerals.js"
+ },
+ "shopping-list": {
+  "cat": "Productivity",
+  "name": "Shopping List",
+  "file": "productivity/shopping-list.js"
+ },
+ "speed-distance-time": {
+  "cat": "Students",
+  "name": "Speed, Distance & Time Calculator",
+  "file": "students/speed-distance-time.js"
+ },
+ "tally-counter": {
+  "cat": "Productivity",
+  "name": "Tally Counter",
+  "file": "productivity/tally-counter.js"
+ },
  "slug": {
   "cat": "Text",
   "name": "Slug Generator",

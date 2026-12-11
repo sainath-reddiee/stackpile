@@ -82,8 +82,8 @@ $("pgCopy").addEventListener("click",function(){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,function(){$("pgOutput").select();document.execCommand("copy");done();});}
   else{$("pgOutput").select();document.execCommand("copy");done();}
 });
-var CATCOLORS={"Data & Formats":"#d9f99d","Data Engineering":"#a5f3fc","SQL & Databases":"#bfdbfe","Developer":"#ddd6fe","Text":"#fde68a","Images":"#a7f3d0","Media":"#fda4af","Files":"#d6d3cd","PDF":"#fecaca","Security":"#99f6e4","Design":"#fbcfe8","Social & Marketing":"#f9a8d4","Business & Finance":"#e7d8bd","Utilities":"#ffedd5","Medical Coding":"#bbf7d0","AI Tools":"#ddd6fe","Agent Skills":"#fcd34d"};
-var CATGLYPHS={"Data & Formats":"{}","Data Engineering":"DE","SQL & Databases":"SQL","Developer":"</>","Text":"T","Images":"IMG","Media":"\u25b6","Files":"\u25a3","PDF":"PDF","Security":"*","Design":"\u25d0","Social & Marketing":"@","Business & Finance":"%","Utilities":"\u2261","Medical Coding":"MC","AI Tools":"AI","Agent Skills":"SK"};
+var CATCOLORS={"Data & Formats":"#d9f99d","Data Engineering":"#a5f3fc","SQL & Databases":"#bfdbfe","Developer":"#ddd6fe","Text":"#fde68a","Images":"#a7f3d0","Media":"#fda4af","Files":"#d6d3cd","PDF":"#fecaca","Security":"#99f6e4","Design":"#fbcfe8","Social & Marketing":"#f9a8d4","Business & Finance":"#e7d8bd","Utilities":"#ffedd5","Medical Coding":"#bbf7d0","AI Tools":"#ddd6fe","Agent Skills":"#fcd34d","Money":"#34d399","Health":"#fb7185","Students":"#38bdf8","Productivity":"#fb923c"};
+var CATGLYPHS={"Data & Formats":"{}","Data Engineering":"DE","SQL & Databases":"SQL","Developer":"</>","Text":"T","Images":"IMG","Media":"\u25b6","Files":"\u25a3","PDF":"PDF","Security":"*","Design":"\u25d0","Social & Marketing":"@","Business & Finance":"%","Utilities":"\u2261","Medical Coding":"MC","AI Tools":"AI","Agent Skills":"SK","Money":"$","Health":"\u2764","Students":"A+","Productivity":"\u2713"};
 function catColor(c){return CATCOLORS[c]||"#e7e2d2";}
 function catGlyph(c){return CATGLYPHS[c]||initials(c);}
 function initials(n){var w=String(n).replace(/^(Apache|The)\s+/,"").split(/\s+/);return (w.length>1?(w[0][0]+w[1][0]):w[0].slice(0,2)).toUpperCase();}
@@ -276,10 +276,12 @@ security:{title:"Security",desc:"How Stackpile is built so your data never leave
 contact:{title:"Contact",desc:"How to reach the person behind Stackpile: bug reports, tool requests and sponsorship enquiries.",body:'<p>Stackpile is built and maintained by one person — Sainath, a data engineer — alongside the Data Engineer Hub blog. The fastest way to reach me is email.</p><h3>Email</h3><p><a href="mailto:hello@stackpile.dev">hello@stackpile.dev</a></p><p>Useful things to send: a tool that produced a wrong result (tool name, your input shape, what you expected), a price or dataset that has gone stale, a tool you wish existed, or an article you want written. Screenshots help; real patient data, production secrets and credentials never do — please keep those out of email too.</p><h3>Elsewhere</h3><ul><li>The blog: <a href="https://dataengineerhub.blog" target="_blank" rel="noopener">dataengineerhub.blog</a> — longer-form data engineering writing.</li><li>Sponsorship and advertising: the <button type="button" data-nav-page="sponsors" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Sponsors page</button> has the slots and the rules.</li><li>Supporting the hub: the <button type="button" data-nav-page="coffee" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Support page</button>.</li></ul><p>There is no support desk and no response-time promise — I read everything and reply when I can, usually within a few days.</p>'},
 coffee:{title:"Support Stackpile",desc:"Every Stackpile tool is free. Optional ways to support the project: PayPal and the Data Engineer Kit.",body:'<p>Every tool in the pile is free — no account, no watermark, no per-file limits, and no ads ranked above the tools. The hub costs time to build and maintain, and a little hosting. If it saved you time today, this is how you can say thanks.</p><div id="supportLinks" hidden><h3>Chip in directly</h3></div><h3>The Data Engineer Kit</h3><p>Another way to support Stackpile is the <a href="https://sainath34.gumroad.com/l/dataengineer_kit" target="_blank" rel="noopener">Data Engineer Kit on Gumroad</a> — my data-engineering reference kit, priced at $20+ on a pay-what-you-want basis. Buying it funds the next batch of tools and articles, and you get a kit worth having in return. Think of the amount above $20 as your thank-you.</p><h3>For companies</h3><p>If your team uses the hub and your company wants to support it — or reach the data engineers and medical coders who read here — the <button type="button" data-nav-page="sponsors" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer">Sponsors page</button> has labelled slots and the rules I hold them to.</p><p>Either way: thank you. The tools stay free regardless.</p>'},
 sponsors:{title:"Sponsors",body:'<p>Stackpile is read by data engineers, analysts and medical coders who come to get a job done. Sponsorship is a labelled slot on this page — a logo, a one-line description and a link. Nothing else is for sale: sponsors never influence tool rankings (Most Used is measured on your own device), never get user data (there is none to give), and are always labelled as sponsors.</p><div class="slot-grid"><div class="slot"><b>Slot 1 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div><div class="slot"><b>Slot 2 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div><div class="slot"><b>Slot 3 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div><div class="slot"><b>Slot 4 — Available</b><span>Your logo, one line about your product, and a link. Shown to every visitor of this page.</span></div></div><h3>Rates and booking</h3><p>Rates are quoted per slot per month and depend on placement and term — email <a href="mailto:hello@stackpile.dev?subject=Stackpile%20sponsorship">hello@stackpile.dev</a> with &ldquo;Stackpile sponsorship&rdquo; in the subject and I will send the current rate card. Slots are sold first-come, and a slot is never sold to a product I would not list in the Directory.</p>'},
-about:{title:"About Stackpile",desc:"Stackpile is a workspace of 980+ browser-based tools for data engineers, analysts, medical coders and developers. Files are processed on your device and never uploaded.",body:'<p>Stackpile is a workspace of 980+ browser-based tools for data engineers, analysts, medical coders, developers and anyone who needs to process a file or a piece of text quickly and privately. There is no account and no paywall.</p><h3>Who makes it</h3><p>Stackpile is built and maintained by Sainath, a data engineer, and published alongside the Data Engineer Hub blog. The official site is stackpile.dev. Sites at other addresses that use the Stackpile name are not affiliated with it.</p><h3>How it is funded</h3><p>Using the tools costs nothing. The project is supported by optional purchases of the Data Engineer Kit (see <button type="button" data-nav-page="coffee" class="lnk">Support page</button>) and by labelled sponsor slots (see <button type="button" data-nav-page="sponsors" class="lnk">Sponsors</button>). Neither affects what a tool does or how tools are ranked.</p><h3>How it works</h3><p>The site is a static page. Most tools run in your browser tab, so your files and text stay on your device. A few tools download a library, engine or model the first time you use them, and the page loads fonts from Google Fonts. The <button type="button" data-nav-page="privacy" class="lnk">Privacy page</button> lists exactly what leaves your device and when.</p><h3>Built on open source</h3><p>Office editing uses SheetJS Community Edition, Mammoth and PptxGenJS; PDF tools use pdf-lib and PDF.js; OCR uses Tesseract.js. Each is used under its own licence. Licence notes for the bundled copies are in <code>assets/vendor/README.md</code>.</p><h3>Accuracy</h3><p>Tools are tested, but outputs are your responsibility to check, especially for money, medical codes, legal text and anything that goes to production. See the <button type="button" data-nav-page="terms" class="lnk">Terms</button>.</p><h3>Get in touch</h3><p><button type="button" data-nav-page="bug" class="lnk">Report a bug</button> · <button type="button" data-nav-page="feature" class="lnk">Request a tool or feature</button> · <button type="button" data-nav-page="contact" class="lnk">Contact</button> · <button type="button" data-nav-page="sponsors" class="lnk">Advertise</button></p>'},
+about:{title:"About Stackpile",desc:"Stackpile is a workspace of 1,000+ browser-based tools for data engineers, analysts, medical coders and developers. Files are processed on your device and never uploaded.",body:'<p>Stackpile is a workspace of 1,000+ browser-based tools for data engineers, analysts, medical coders, developers and anyone who needs to process a file or a piece of text quickly and privately. There is no account and no paywall.</p><h3>Who makes it</h3><p>Stackpile is built and maintained by Sainath, a data engineer, and published alongside the Data Engineer Hub blog. The official site is stackpile.dev. Sites at other addresses that use the Stackpile name are not affiliated with it.</p><h3>How it is funded</h3><p>Using the tools costs nothing. The project is supported by optional purchases of the Data Engineer Kit (see <button type="button" data-nav-page="coffee" class="lnk">Support page</button>) and by labelled sponsor slots (see <button type="button" data-nav-page="sponsors" class="lnk">Sponsors</button>). Neither affects what a tool does or how tools are ranked.</p><h3>How it works</h3><p>The site is a static page. Most tools run in your browser tab, so your files and text stay on your device. A few tools download a library, engine or model the first time you use them, and the page loads fonts from Google Fonts. The <button type="button" data-nav-page="privacy" class="lnk">Privacy page</button> lists exactly what leaves your device and when.</p><h3>Built on open source</h3><p>Office editing uses SheetJS Community Edition, Mammoth and PptxGenJS; PDF tools use pdf-lib and PDF.js; OCR uses Tesseract.js. Each is used under its own licence. Licence notes for the bundled copies are in <code>assets/vendor/README.md</code>.</p><h3>Accuracy</h3><p>Tools are tested, but outputs are your responsibility to check, especially for money, medical codes, legal text and anything that goes to production. See the <button type="button" data-nav-page="terms" class="lnk">Terms</button>.</p><h3>Get in touch</h3><p><button type="button" data-nav-page="bug" class="lnk">Report a bug</button> · <button type="button" data-nav-page="feature" class="lnk">Request a tool or feature</button> · <button type="button" data-nav-page="contact" class="lnk">Contact</button> · <button type="button" data-nav-page="sponsors" class="lnk">Advertise</button></p>'},
 bug:{title:"Report a bug",body:'<p>Something gave a wrong result, crashed or looked broken? Tell us. The fastest reports include the tool name, what you entered, what you expected and what happened.</p><p><a class="act" data-ctx-mail="bug" href="mailto:contact@stackpile.dev?subject=Stackpile%20bug%20report">Write a bug report</a></p><p>The button opens your email app with the tool you were last using, your browser and your screen size filled in so we can reproduce it. You can edit or delete any of it before sending.</p><h3>Please leave out</h3><p>Real patient data, passwords, API keys, production secrets and anything confidential. Describe the shape of the data instead, for example "a CSV with 5 columns and a blank header".</p>'},
 feature:{title:"Request a tool or feature",body:'<p>Missing a converter, a calculator or an option? Describe the job you are trying to get done, not just the tool name. That helps decide whether it belongs in an existing tool or needs a new one.</p><p><a class="act" data-ctx-mail="feature" href="mailto:contact@stackpile.dev?subject=Stackpile%20tool%20or%20feature%20request">Write a request</a></p><h3>Useful details</h3><ul><li>What you start with (file type, rough size) and what you want at the end.</li><li>The site or app you are working around today, if any.</li><li>Whether it must work offline or on a phone.</li></ul><p>There is no promised response time or roadmap. Requests are read and the common ones get built.</p>'},
 terms:{title:"Terms of use",desc:"The terms for using Stackpile: free use, no warranty, not professional advice, acceptable use and how the terms can change.",body:'<p class="art-meta">Last updated 11 December 2026</p><p>These terms apply to your use of stackpile.dev (&ldquo;Stackpile&rdquo; or &ldquo;the site&rdquo;). By using the site you agree to them. If you do not agree, please do not use it.</p><h3>Using the tools</h3><p>Stackpile is free to use for personal and commercial work. No account is needed. You may link to the site and to individual tools.</p><h3>No warranty</h3><p>The site and its tools are provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;, without warranties of any kind, whether express or implied. That includes accuracy, fitness for a particular purpose, availability and non-infringement. Tools are tested, but they can still contain mistakes. You are responsible for checking a result before you rely on it, especially for money, medical codes, legal text and anything that goes to production.</p><h3>Not professional advice</h3><p>Calculators, medical coding references, legal and policy generators, and finance tools give general information only. They are not medical, legal, tax, financial or coding-compliance advice. Medical coding tools are a lookup aid, not a system of record. Never enter patient-identifiable information, passwords or production secrets into any tool.</p><h3>Limitation of liability</h3><p>To the extent the law allows, the maintainer of Stackpile is not liable for any indirect, incidental or consequential loss, or for loss of data, profit or business, arising from your use of the site or your inability to use it. Nothing in these terms limits liability that cannot be limited by law.</p><h3>Your content</h3><p>Your files and text stay yours. Tools process them in your browser, and Stackpile does not receive or store them, so these terms grant Stackpile no licence over your content. You are responsible for having the right to process the files you open.</p><h3>Acceptable use</h3><p>Do not use the site to break the law, to attack or probe other systems, or to overload it with automated requests. Do not try to interfere with how the site works, and do not present the site or its tools as your own work or resell them as such.</p><h3>Intellectual property and open source</h3><p>The Stackpile name, design and original text belong to its maintainer. Bundled open-source libraries keep their own licences, listed on the <button type="button" data-nav-page="about" class="lnk">About page</button> and in the vendor folder. Third-party product names and trademarks belong to their owners, and naming them is not an endorsement.</p><h3>Third-party services and links</h3><p>Some tools load a library, engine or model from a third party, and the Directory links to other websites. Those services are not controlled by Stackpile, their own terms and privacy policies apply, and Stackpile is not responsible for them.</p><h3>Sponsors</h3><p>Sponsor placements, if any are active, are labelled as sponsored. Sponsors do not influence how tools are ranked or listed.</p><h3>Availability and changes</h3><p>Tools may be changed, moved or removed at any time, and the site may be unavailable from time to time. These terms may be updated, and the &ldquo;last updated&rdquo; date above changes when they are. Using the site after a change means you accept the updated terms. Questions go through the <button type="button" data-nav-page="contact" class="lnk">Contact page</button>.</p>'},
+cookies:{title:"Cookie Policy",desc:"Stackpile sets no cookies. What your browser stores instead, what third parties may set, and how to clear it.",body:'<p class="art-meta">Last updated 11 December 2026</p><p>Stackpile sets no cookies. There is no cookie banner because there is nothing to consent to: no tracking cookies, no analytics cookies and no advertising cookies.</p><h3>What your browser stores instead</h3><p>To remember your place, Stackpile keeps a small amount of data in your browser using localStorage and IndexedDB. It stays on your device and is never sent to a Stackpile server, because there is no server that receives it.</p><ul><li>Recently opened tools, most-used counts and your theme choice.</li><li>Whether the sidebar is expanded, whether you dismissed a notice, and when the occasional support reminder was last shown.</li><li>The optional recent-files shelf. It is off until you turn it on in Settings, and it stores only file names, sizes and small thumbnails, never the files themselves.</li><li>Crash-recovery drafts. Some studios autosave work in progress to IndexedDB so a refresh does not lose it.</li></ul><p>Favourites are held in the open tab only and are gone when you close it.</p><h3>Third parties</h3><p>The page loads its fonts from Google Fonts, and some tools download a library, engine or model from a public CDN the first time you use them. Those providers may set their own cookies under their own policies; Stackpile does not control them. Following a link out — to the blog, to Gumroad, to PayPal or to a tool&rsquo;s official site — takes you to that provider&rsquo;s own cookie rules.</p><h3>Clearing it</h3><p>Remove everything Stackpile stored by clearing site data for stackpile.dev in your browser settings. The site keeps working afterwards; it simply forgets your preferences and recent tools. See the <button type="button" data-nav-page="privacy" class="lnk">Privacy page</button> for the full picture.</p>'},
+refunds:{title:"Refund Policy",desc:"Stackpile tools are free, so there is nothing to refund here. How refunds work for the Data Engineer Kit and for sponsorships.",body:'<p class="art-meta">Last updated 11 December 2026</p><p>Every tool on Stackpile is free to use. There is no purchase, no subscription and no payment on this site, so there is nothing to refund here.</p><h3>The Data Engineer Kit</h3><p>The Data Engineer Kit is sold through Gumroad on a pay-what-you-want basis, starting at $20. Stackpile does not process that payment and never sees your payment details. Refunds for the kit follow Gumroad&rsquo;s own refund policy — request one through Gumroad, or email <a href="mailto:hello@stackpile.dev">hello@stackpile.dev</a> and you will be pointed to the right place.</p><h3>Sponsorships</h3><p>Sponsor placements are arranged directly by email. If a placement did not run as agreed, email <a href="mailto:contact@stackpile.dev">contact@stackpile.dev</a> and it will be sorted out — including a refund or a replacement slot where one is owed.</p><h3>Questions</h3><p>Anything else about payments goes through the <button type="button" data-nav-page="contact" class="lnk">Contact page</button>.</p>'},
 audit:{title:"Full-Hub Audit",body:'<p class="art-meta">Audit run: 9 December 2026 · Node harness driving the hub&rsquo;s own code · This page is the report that pass produced</p><p class="art-meta">This report covers the tools that existed on 9 December 2026. Tools added since then were not part of this pass, so the totals below are not the current tool count.</p><p>Every tool in the hub was exercised by an automated harness that loads the hub&rsquo;s real code and drives each tool the way a visitor would: the sample input is run, empty input and invalid input are fed in, and every option variant is tried. Nothing here is a claim made from reading code — a tool is only marked passed where a run actually behaved correctly. Where the harness environment could not run a tool at all (no network, no real browser APIs), the tool is listed below as <b>not verified</b>, with the reason, instead of being waved through.</p><h3>The headline numbers</h3><ul><li><b>911 tools</b> in the hub today, <b>0 duplicate ids</b>.</li><li><b>910 tools exercised</b> in this pass — the 911th was added during the fix pass that followed (see Fixed in this pass).</li><li><b>843 passed</b> clean.</li><li><b>67 flagged</b>: 31 blocked by the test environment, 17 stub-only and still needing a live-browser probe, 19 weak notes from real runs. Every one of the 67 is named below.</li></ul><h3>How this pass ran</h3><ul><li><b>669 text tools</b> — sample run, empty input, invalid input, and every option variant (each select value, each toggle).</li><li><b>50 widget tools</b> — initialised against their real panel markup.</li><li><b>159 file tools and 32 image tools</b> — opened and kind-checked: panel, file picker and accepted file kind verified. They were <b>not</b> run end-to-end on real files in this pass, and this page does not claim they were.</li><li>The <b>15 Medical Coding tools</b> ran against the real bundled FY2027 datasets (ICD-10-CM, ICD-10-PCS, HCPCS).</li></ul><h3>Results by category</h3><table class="audit-tbl"><thead><tr><th>Category</th><th>Exercised</th><th>Passed</th><th>Flagged</th></tr></thead><tbody><tr><td>AI Tools</td><td>22</td><td>12</td><td>10</td></tr><tr><td>Agent Skills</td><td>93</td><td>93</td><td>0</td></tr><tr><td>Business & Finance</td><td>50</td><td>50</td><td>0</td></tr><tr><td>Data & Formats</td><td>65</td><td>58</td><td>7</td></tr><tr><td>Data Engineering</td><td>60</td><td>60</td><td>0</td></tr><tr><td>Design</td><td>39</td><td>38</td><td>1</td></tr><tr><td>Developer</td><td>160</td><td>136</td><td>24</td></tr><tr><td>Files</td><td>20</td><td>7</td><td>13</td></tr><tr><td>Images</td><td>45</td><td>45</td><td>0</td></tr><tr><td>Media</td><td>46</td><td>43</td><td>3</td></tr><tr><td>Medical Coding</td><td>15</td><td>11</td><td>4</td></tr><tr><td>PDF</td><td>96</td><td>95</td><td>1</td></tr><tr><td>SQL & Databases</td><td>14</td><td>13</td><td>1</td></tr><tr><td>Security</td><td>21</td><td>21</td><td>0</td></tr><tr><td>Social & Marketing</td><td>19</td><td>19</td><td>0</td></tr><tr><td>Text</td><td>60</td><td>59</td><td>1</td></tr><tr><td>Utilities</td><td>85</td><td>83</td><td>2</td></tr><tr class="audit-tot"><td>Total</td><td>910</td><td>843</td><td>67</td></tr></tbody></table><p>For the Files and Images categories, &ldquo;passed&rdquo; means the kind-check above — panel opened, picker and file kind verified — not a run on a real file.</p><h3>Blocked by the test environment — not verified (31)</h3><p>These tools could not complete a run because the harness has no network access and cannot download engines or models. Each one surfaced its own honest error or loading state — none produced fake output — but an honest error is not a pass, so all 31 stay unverified until a live run.</p><p><b>On-device AI models (10)</b> — the run timed out waiting for the model download:</p><ul><li><b>AI Sentiment Analysis (DistilBERT)</b></li><li><b>AI Semantic Search (MiniLM)</b></li><li><b>AI Named-Entity Finder &amp; Redactor (NER)</b></li><li><b>Ask a Document — Extractive QA</b></li><li><b>AI Zero-Shot Text Classification (MobileBERT)</b></li><li><b>AI Translation (OPUS-MT, offline)</b></li><li><b>AI Summarisation (DistilBART)</b></li><li><b>AI Local Chat (Qwen2.5-0.5B, desktop-first)</b></li><li><b>AI Code Helper (Qwen2.5-Coder-0.5B, desktop-first)</b></li><li><b>Kokoro Neural Text to Speech (on-device)</b></li></ul><p><b>Formatter engines fetched from a CDN (11)</b> — the engine download was blocked; each tool showed its own &ldquo;engine could not be downloaded&rdquo; message:</p><ul><li><b>Python Formatter &amp; Linter (Ruff)</b></li><li><b>Go Formatter (gofmt)</b></li><li><b>Bash &amp; Shell Formatter (shfmt)</b></li><li><b>SQL Formatter — sql-formatter Library (16 Dialects)</b></li><li><b>PHP Formatter (Prettier)</b></li><li><b>Java Formatter (clang-format)</b></li><li><b>C# Formatter (clang-format)</b></li><li><b>C / C++ Formatter (clang-format)</b></li><li><b>Rust Formatter (rustfmt)</b></li><li><b>Kotlin Formatter (ktfmt)</b></li><li><b>Swift Formatter (swift-format)</b></li></ul><ul><li><b>LESS → CSS Compiler</b> (Developer) — the Less compiler loads from a CDN; the run timed out in the harness.</li><li><b>DNS Lookup (over HTTPS)</b> (Developer) — both public resolvers were unreachable from the harness; the tool reported exactly that.</li><li><b>JSON → PDF</b> (PDF) and <b>HTML to PDF</b> (Developer) — the PDF library loads from a CDN and did not load in the harness; both tools reported it instead of failing silently.</li><li><b>Gzip / Zlib — Compress &amp; Decompress</b> (Developer) — the Compression Streams API does not exist in the harness; the tool detected that and said so.</li><li><b>XSLT Transformer</b> (Data &amp; Formats) — the harness has no XSLT processor; the tool detected that and said so.</li></ul><p><b>Medical dataset lookups (4)</b> — timed out in the harness while loading the bundled multi-megabyte datasets. The other 11 Medical Coding tools passed on the same datasets:</p><ul><li><b>ICD-10-CM Lookup (FY2027)</b></li><li><b>Code Validator (ICD-10-CM)</b></li><li><b>ICD-10-PCS Builder (FY2027)</b></li><li><b>HCPCS Level II Lookup (Jan 2027)</b></li></ul><h3>Stub-only — needs a live-browser probe (17)</h3><p>These tools depend on real browser APIs that the harness replaces with stubs. The stub could not do the job, so the run says nothing about the tool itself — each is marked not verified in this pass.</p><ul><li><b>XML Validator</b>, <b>XML Minifier</b>, <b>XML Diff</b>, <b>XML → Code — 9 Languages</b>, <b>XPath Tester &amp; XML Text Extractor</b>, <b>OPML Viewer</b> (all Data &amp; Formats) — the DOMParser/XML family. The stub DOM has no real DOMParser, so parsing crashed inside the harness (<code>doc.getElementsByTagName is not a function</code>), before the tools&rsquo; own logic ran.</li><li><b>HTML → Pug / JSX Converter</b> (Developer) — crashed reading the stub parse tree (<code>childNodes</code> of undefined).</li><li><b>BBCode ⇄ HTML Converter</b> (Developer) — the HTML → BBCode direction crashed on the stub DOM the same way; the BBCode → HTML direction passed.</li><li><b>HTML Table → Data</b> (Developer) — the stub DOM reported no <code>&lt;table&gt;</code> in the sample HTML.</li><li><b>SVG Viewer &amp; Inspector</b> (Design) — the sample SVG &ldquo;did not parse&rdquo; against the stub DOM.</li><li><b>Frequency Sweep Generator</b>, <b>DTMF Tone Generator (Audio)</b> (Media) and <b>Noise Generator (White · Pink · Brown)</b> (Utilities) — <code>OfflineAudioContext</code> does not exist in the harness.</li><li><b>Text to Speech (Browser Voice)</b> (Media) — <code>SpeechSynthesis</code> does not exist in the harness.</li><li><b>Strip HTML Tags</b> (Text) — decodes entities through a textarea element; the stub textarea does not decode, so the sample run came back empty.</li><li><b>Meeting Planner (from a UTC time)</b> (Utilities) — reads the selected options of a multi-select (<code>select.selectedOptions</code>); the stub reported none selected, so the run stopped at &ldquo;Select at least one time zone.&rdquo;</li><li><b>Query String Parser</b> (Developer) — <code>URLSearchParams</code> does not exist in the harness stub; every shipping browser has it.</li></ul><h3>Weak notes from real runs (19)</h3><p><b>No accept filter on the file picker (14)</b> — the run observed that these tools&rsquo; pickers declare no <code>accept</code> filter, so any file type can be picked. For most of them that is the point of the tool — a hasher or hex viewer should not refuse a file — but it is recorded as observed. Like all file tools in this pass, they were kind-checked, not run end-to-end on real files:</p><ul><li><b>File Info &amp; SHA-256 Hash</b></li><li><b>ZIP Creator</b></li><li><b>File Type Detector (magic bytes)</b></li><li><b>File Compare (hash)</b></li><li><b>Duplicate File Finder</b></li><li><b>Hex Viewer</b></li><li><b>Encrypt File (AES-256-GCM)</b></li><li><b>Decrypt File</b></li><li><b>File Splitter (ZIP of Parts)</b></li><li><b>File Joiner</b></li><li><b>File → Base64 (Any File)</b></li><li><b>File Hash / Checksum</b></li><li><b>Folder Overview &amp; Size Analyzer</b></li><li><b>Batch Rename (Real Files → ZIP)</b></li></ul><p><b>No sample to run (5)</b> — these tools define no sample input, so the sample run had nothing to exercise; they generate or reference on open:</p><ul><li><b>MongoDB ObjectId Generator</b> (Developer)</li><li><b>UUID v7 Generator</b> (Developer)</li><li><b>MAC Address Generator &amp; Validator</b> (Developer)</li><li><b>Keyboard Shortcuts Reference</b> (Developer)</li><li><b>Mock JSON Generator</b> (Developer) — fixed in this pass to open already run, like the other pure generators (see below).</li></ul><h3>Fixed in this pass</h3><ul><li><b>Multi-file workbench queue</b> (Merge PDF and the other multi-file tools): the tiny icon-only ↑ / ↓ / ✕ queue buttons are now labelled &ldquo;↑ Earlier&rdquo;, &ldquo;↓ Later&rdquo; and &ldquo;✕ Remove&rdquo; at the full 44px touch height, with Remove in the shared red danger style.</li><li><b>Sub-44px touch targets raised</b> to a uniform 2.75rem (44px): studio toolbars, tabs and presets, the file-type filter buttons, studio layer-row buttons, and the PDF Studio page-card buttons and select chip at every width.</li><li><b>Base64 Decode</b> now tolerates line breaks and spaces in pasted input, and answers bad input with a plain-words error instead of a raw &ldquo;Invalid character&rdquo;; <b>URL Decode</b> does the same for bad percent-encoding.</li><li><b>Mock JSON Generator</b> now opens and auto-runs, like the other pure generators.</li><li><b>New tool: Data Transfer Time Calculator</b> (Data Engineering) — a data size, or rows × row size, against a link speed with an efficiency allowance, with the same job priced from 10 Mbps to 100 Gbps. It was added during this fix pass, after the harness run, so it is the one tool of the 911 not exercised above; its arithmetic was checked by hand instead (500 GB at 100 Mbps = 40,000 seconds of raw transfer).</li></ul><h3>What is still not verified</h3><ul><li>The <b>48 tools</b> in the two sections above (31 environment-blocked + 17 stub-only) need a live-browser run before anyone calls them passed.</li><li>File and image tools were kind-checked in this pass, not run end-to-end on real files.</li><li>Everything else — the 843 — passed the runs described at the top of this page.</li></ul>'}
 };
 function renderPage(key){
@@ -341,9 +343,9 @@ function deArticle(toolId,title,intro,use,tip,mins){
   return {slug:toolId,tool:toolId,title:title,excerpt:intro,mins:mins||3,body:
    "<p>"+intro+"</p><h3>What it does</h3><p>"+esc(t?t.desc:"")+'</p><h3>When to use it</h3><p>'+use+'</p><h3>How to use it</h3><ul><li>Open the tool — the built-in sample runs immediately, so you can see the exact shape of the output before touching anything.</li><li>Replace the sample with your own table names, columns or numbers.</li><li>Copy the output, or download it as a file, and drop it straight into your project.</li></ul><h3>Good to know</h3><p>'+tip+"</p>"};
 }
-function finArticle(toolId,title,intro,use,tip,mins){
+function finArticle(toolId,title,intro,use,tip,mins,cat){
   var t=toolById(toolId);
-  return {slug:toolId,tool:toolId,cat:"Business & Finance",title:title,excerpt:intro,mins:mins||3,body:
+  return {slug:toolId,tool:toolId,cat:cat||"Business & Finance",title:title,excerpt:intro,mins:mins||3,body:
    "<p>"+intro+"</p><h3>What it does</h3><p>"+esc(t?t.desc:"")+'</p><h3>When to use it</h3><p>'+use+'</p><h3>How to use it</h3><ul><li>Open the calculator — it runs once with sensible defaults, so the shape of the answer is visible before you change anything.</li><li>Replace the defaults with your own amount, rate and period.</li><li>Read the guide under the calculator: it explains every input in plain words, works a full example with real numbers, and shows what drives the result.</li></ul><h3>Good to know</h3><p>'+tip+"</p>"};
 }
 var ARTICLES=[
@@ -395,6 +397,38 @@ deArticle("surrogate-key","Surrogate Key SQL Generator: hash keys that agree eve
 deArticle("spark-partition","Spark Partition & Shuffle Planner: partitions are the work","Spark jobs fail at the extremes: thousands of tiny partitions drowning in task overhead, or a handful of giant ones with one straggler holding the stage. The planner turns data size, row size and a target partition size into a count, the rows per partition, and the repartition / coalesce calls that get you there.","Use it alongside the executor sizing calculator when a job is slow: sizing sets the workers, this sets the work — and the mismatch between them is usually the problem.","spark.sql.shuffle.partitions is a separate knob from file partitions, and the default 200 fits almost nobody: set it from the data, not from habit."),
 deArticle("precommit-data","Pre-commit Config Generator: the same checks, locally and in CI","Checks that only run in CI are feedback at the slowest possible speed; checks that only run locally are optional. Pre-commit hooks run both — the generator assembles the config for a data project: SQLFluff for SQL, dbt-checkpoint for model descriptions and tests, and the standard hygiene hooks.","Use it when starting a data repo, and when a team's CI keeps failing on things a ten-second local hook would have caught.","Pin the hook revisions: an unpinned lint upgrade breaking every laptop on a Monday is how pre-commit gets uninstalled. Upgrade deliberately, in one PR."),
 finArticle("emi","Loan EMI, explained: why tenure quietly decides what a loan costs","An EMI is engineered to look small. The number that actually describes a loan is the total interest, and it is decided less by the rate than by the tenure you pick — the same ₹10 lakh at 9% costs ₹1.45 lakh of interest over 3 years and ₹3.51 lakh over 7.","Use it before signing any loan — home, car or personal — and whenever a lender offers to 'reduce your EMI', which almost always means lengthening the tenure and raising the total interest.","Compare offers on total interest plus fees, never on EMI alone. And model one prepayment a year before you sign: on long loans it is worth more than a small rate negotiation."),
+finArticle("income-tax","Income tax, old vs new regime: the Rs 12 lakh line that decides everything","Under the new regime a resident with taxable income up to Rs 12 lakh pays nil tax after the rebate, and a salary up to Rs 12.75 lakh is tax-free once the Rs 75,000 standard deduction is counted. The old regime only wins when your deductions are large enough to beat those wider slabs.","Use it at the start of the financial year to pick a regime, and again before filing, with your real deduction total in hand.","Run it twice: once with the deductions you can prove, once with the deductions you hope for. If the verdict flips between the two, your regime choice is not settled yet.",3,"Money"),
+finArticle("rd-calc","RD maths: why the first deposit earns five years of interest and the last earns one","A recurring deposit is not a fixed deposit with monthly payments. Each deposit earns for a different length of time, so the interest is far less than rate times total deposited, and the formula has to track every deposit separately.","Use it before starting a post office RD, or when comparing an RD against saving the same total in a lump-sum FD.","The post office RD term is 5 years at 6.7%, compounded quarterly. Treat the maturity figure as fixed: the rate is notified quarterly, but your deposit's rate is the one in force when you start.",3,"Money"),
+finArticle("scss-calc","SCSS, explained: Rs 30,750 a quarter on Rs 15 lakh, and what tax does to it","The Senior Citizen Savings Scheme pays 8.2%, the highest rate among the small savings schemes, and it pays it out every quarter instead of compounding it. On Rs 15 lakh that is Rs 30,750 every three months for five years, plus the deposit back at maturity.","Use it when planning retirement income: the quarterly payout is a budget line you can rely on, not a growth number to admire.","The interest is fully taxable, so the spendable quarterly figure is lower than Rs 30,750 for most retirees. Check the after-tax number before building a budget on it.",3,"Money"),
+finArticle("mis-calc","Post Office MIS: a monthly pay cheque from a lump sum, at 7.4%","The Monthly Income Scheme turns a lump sum into a fixed monthly payout: Rs 9 lakh pays Rs 5,550 a month for five years, and the Rs 9 lakh comes back at maturity. It is income, not growth, and the rate is set by the government every quarter.","Use it for money that must produce regular income for five years without touching the principal.","The payout is taxable and is not reinvested, so the monthly figure is the whole return. If you do not need the income, a compounding scheme keeps more of the return working.",3,"Money"),
+finArticle("nsc-calc","NSC, explained: Rs 10,000 becomes Rs 14,490 in five years, plus the 80C angle","The National Savings Certificate pays 7.7% compounded annually for a fixed five years. The rate is not the reason most people buy it: the investment qualifies under 80C, and the interest is deemed reinvested each year, so it qualifies too, except in the final year.","Use it when you need a 5-year tax-saving investment with a government guarantee and no market risk.","The interest is taxable even though you only receive it at maturity. Price NSC after tax against a 5-year FD before choosing on the rate alone.",3,"Money"),
+finArticle("kvp-calc","KVP, explained: your money doubles in 115 months, which is 7.5% a year","Kisan Vikas Patra doubles your money in 115 months at 7.5%. The doubling sounds dramatic until you annualise it: it is 7.5% a year, the same as the rate, and the interest is fully taxable with no 80C benefit.","Use it for a large lump sum that exceeds other schemes' caps and that you can leave alone for the best part of a decade.","Compare it after tax against NSC: NSC's 80C benefit usually wins for anyone with taxable income, even though the headline rates are close.",3,"Money"),
+finArticle("ssy-calc","Sukanya Samriddhi: Rs 1.5 lakh a year becomes Rs 71.8 lakh in 21 years","Sukanya Samriddhi pays 8.2%, the joint-highest small savings rate, and it is the only scheme where the deposit, the interest and the maturity are all tax-free. Deposits run 15 years; the balance then compounds untouched for six more years to maturity at 21.","Use it the year a girl child is born, or as soon after as possible: the 21-year clock starts at account opening, not at the first deposit.","Missing deposit years cannot be made up cheaply, and the last six years add nearly Rs 27 lakh on a full Rs 1.5 lakh yearly deposit. Start early and deposit every year.",3,"Money"),
+finArticle("epf-calc","EPF maths: how a Rs 50,000 basic becomes a Rs 73.8 lakh corpus","EPF takes 15.67% of basic plus DA every month, your 12% plus the employer's 3.67% EPF share, and compounds it monthly at 8.25%. Over 20 years on a Rs 50,000 basic that builds about Rs 73.8 lakh from Rs 23.8 lakh contributed: interest does two-thirds of the work.","Use it to see what your EPF will actually be worth at retirement, and to check whether a voluntary top-up is worth more than the same money elsewhere.","The calculator holds your basic flat, so it is a floor if your pay rises. The employer's other 8.33% goes to EPS pension, not into this balance.",3,"Money"),
+finArticle("nps-calc","NPS, explained: Rs 10,000 a month for 25 years, and the pension it buys","NPS compounds your monthly contribution at the return you assume, then splits the corpus at 60 into a lump sum and an annuity. At 10% for 25 years, Rs 10,000 a month builds about Rs 1.34 crore: a Rs 80.3 lakh tax-free lump sum and a pension of about Rs 26,758 a month.","Use it to set a monthly NPS contribution that produces the pension you actually want, working backwards from the monthly figure.","Only the first 60% of the corpus is tax-free as a lump sum, even though non-government subscribers may now take up to 80%. The annuity rate is set by the insurer at retirement, so the pension is an estimate.",3,"Money"),
+finArticle("gratuity-calc","Gratuity, explained: 15 days' pay per year, and the Rs 20 lakh line","Gratuity is 15 days' wages for every year of service, worked out on last drawn basic plus DA over a 26-day month. Twenty years at Rs 80,000 basic is Rs 9,23,077, and for private-sector staff it is fully tax-free up to the Rs 20 lakh lifetime cap.","Use it when planning a retirement payout or checking what an employer owes on exit after five or more years.","The Rs 20 lakh cap is a lifetime limit across all employers, not per job. A second job's gratuity shares the same cap.",3,"Money"),
+finArticle("hra-calc","HRA exemption: the least of three numbers, and why Bengaluru is not a metro","HRA exemption is the smallest of three figures: the HRA you receive, your rent less 10% of salary, and 50% of salary in a metro or 40% elsewhere. Bengaluru, Hyderabad, Pune and Gurugram are non-metro for HRA, at 40%, and treating them as metros is the classic over-claim.","Use it when comparing old and new regimes, since the exemption exists only under the old regime, and before quoting a rent figure to your employer.","Salary here means basic plus DA only. If your rent is low, the rent leg binds and no amount of HRA raises the exemption.",3,"Money"),
+finArticle("leave-encashment","Leave encashment at retirement: four numbers, and the smallest one wins","Leave encashment at retirement is exempt up to the least of four figures: the amount received, Rs 25 lakh, ten months' average salary, and the cash value of the unused leave. With 240 days of leave and a Rs 1 lakh average salary, the whole Rs 8 lakh can be exempt.","Use it when retiring or resigning with a large leave balance, to know how much of the cheque is taxable before it arrives.","Encashment while still in service is fully taxable, and the Rs 25 lakh cap is a lifetime limit across all employers. Government employees are fully exempt with no cap.",3,"Money"),
+finArticle("gold-price","Gold jewellery price: the board rate is only part of the bill","A 10 g 22K chain at ₹12,026 a gram is ₹1,20,260 of gold — but the bill is ₹1,36,255. Making charges and 3% GST add ₹15,995, and the making percentage is the only line you can negotiate.","Use it at the jeweller's counter, before you agree a price: enter the weight, the day's rate and the making percentage, and read the all-in total.","Making charges are quoted as a percent of the gold value, so a 'small' 20% is ₹24,000 on a 10 g piece. Negotiate the percentage, and always check today's rate first — it moves daily.",3,"Money"),
+finArticle("lakh-crore","Lakh, crore, million, billion: the unit is the whole conversion","1.25 crore is ₹1,25,00,000, or 125 lakh, or 12.5 million. The digits never change — only the word after them does — and that word is where expensive mistakes are made.","Use it whenever a number arrives in a unit you do not think in: property prices in lakh, valuations in crore, global reports in million and billion.","1 crore is 100 lakh. 1 million is 10 lakh. 1 billion is 100 crore. When someone says '1.5' with no unit, stop and ask — lakh, crore and million differ by factors of 10 and 100.",3,"Money"),
+finArticle("ev-charging","EV charging cost: the tariff decides the bill, not the car","Charging a 40 kWh battery from 20% to 80% costs about ₹187 at a home tariff of ₹7 a unit — and ₹480 at a public fast charger at ₹18 a unit. Same car, same charge, nearly three times the bill.","Use it before buying an EV, and before choosing where to charge: home charging is the whole economics of the car.","You pay for the units drawn from the wall, not the units stored: about 10% is lost as heat on AC charging. And compare cost per 100 km, not per charge — that is the number petrol cars are judged by.",3,"Money"),
+finArticle("budget-503020","The 50/30/20 budget: three multiplications, and the month is planned","On ₹1,00,000 take-home pay, 50/30/20 means ₹50,000 for needs, ₹30,000 for wants and ₹20,000 for savings. The split is the whole budget — and the diagnosis when it does not fit.","Use it on salary day, when the month's money is still whole: split it before the month spends it.","Pay the 20% savings line first, on salary day. What is left at month-end is not savings. And if needs alone cross 60%, the fix is rent or income, not willpower.",3,"Money"),
+finArticle("cc-payoff","Credit card payoff: the minimum payment is the slowest way out","₹50,000 at 36% APR clears in 13 months at ₹5,000 a month, costing ₹10,338 of interest. Pay ₹2,500 a month and the same balance takes 31 months and ₹27,497 of interest.","Use it the month a balance starts revolving: enter the balance, the APR on the statement, and the payment you can actually make.","A 36% APR grows the balance 3% every month. If the payment does not cover the month's interest, the balance never falls — raise the payment or move the debt to a cheaper loan.",3,"Money"),
+finArticle("cash-counter","Cash denomination counter: count the till, trust the total","Two ₹500 notes, one ₹200, three ₹100s, two ₹50s, one ₹20 and five ₹10s is ₹1,670 across 14 pieces. Counting by denomination turns a pile of cash into a number you can reconcile.","Use it at a till count, when splitting cash, or when a wallet's contents need a quick total before a trip.","Count the ₹500 notes first: each one is ₹500, so a one-note error there is the biggest error in the total. And ₹2,000 notes are not counted here — they were withdrawn from circulation.",3,"Money"),
+finArticle("lumpsum-calc","Lumpsum investing: the exponent is the whole story","₹1 lakh at 12% for 10 years becomes ₹3,10,585 — and the first five years add ₹76,234 while the next five add ₹1,34,351. Compounding is back-loaded, which is why staying invested matters more than picking the perfect year to enter.","Use it to translate any 'X% a year' claim into the final number you can judge — a deposit, a fund, a pitch.","A steady rate is a planning fiction: real returns wobble year to year. Use the output to compare options on equal footing, and compare against inflation before calling anything growth.",3,"Money"),
+finArticle("swp-calc","SWP: how long a corpus lasts when you draw a fixed amount monthly","A ₹50 lakh corpus paying ₹40,000 a month at 8% still holds ₹37,80,360 after 10 years. Raise the withdrawal to ₹60,000 and only ₹1,21,439 is left — the same corpus, nearly gone, because the withdrawal exceeds what the corpus earns each month.","Use it when planning retirement income: fix the corpus and the years first, then read off the monthly amount that survives.","The safe line is roughly the monthly return: at 8%, ₹50 lakh earns about ₹33,000 a month. Withdraw more than that and the corpus shrinks every month, faster at the end.",3,"Money"),
+finArticle("home-loan-eligibility","Home loan eligibility: your income sets the ceiling, FOIR sets the share","On ₹1,00,000 a month with no other EMIs, FOIR 50% allows a ₹50,000 EMI, which supports about ₹57,61,542 at 8.5% over 20 years. The eligibility is a ceiling, not a target — the total interest is ₹62,38,458, more than the loan itself.","Use it before house-hunting, so you shop in the price band a bank will actually fund.","Close a small loan before applying: ₹5,000 of existing EMI removes about ₹5.8 lakh of home-loan eligibility. And banks lend 75-90% of the property value — the down payment still comes from you.",3,"Money"),
+finArticle("salary-hike","Salary hike: judge the offer on the new annual figure","A 10% hike on ₹1,00,000 a month is ₹10,000 more a month and ₹1,20,000 more a year — a new annual salary of ₹13,20,000. The percentage is the headline; the annual figure is the offer.","Use it the moment an offer or appraisal lands, before you answer: the new monthly and annual numbers are what you live on.","The gross rise is not the take-home rise: a hike that pushes taxable income past ₹12 lakh starts attracting tax under the new regime. And judge it against inflation — 10% against 6% inflation is a 4% real rise.",3,"Money"),
+finArticle("take-home-salary","Take-home salary: the monthly credit is the number that matters","At ₹15 lakh gross, the new regime takes ₹97,500 of tax and leaves ₹1,16,875 a month. At ₹12.75 lakh gross, the rebate covers everything and the tax is zero. The difference between gross and take-home is the whole negotiation.","Use it on every offer letter: CTC includes EPF, gratuity and benefits you never see monthly, but this is the number that pays the rent.","The ₹12 lakh line has a safety net: just above it, marginal relief caps the tax at the amount above ₹12 lakh. And EPF and professional tax are not in this figure — your payslip take-home will be lower still.",3,"Money"),
+finArticle("loan-compare","Loan comparison: the EMI hides the difference, the total shows it","₹10 lakh for 5 years at 9% costs ₹2,45,501 of interest; at 8.5% it costs ₹2,30,992. The EMIs differ by ₹241 a month — which is why lenders quote EMI, and why you should compare total interest instead.","Use it whenever two offers land on your desk: same amount, different rate or tenure, one verdict.","Add processing fees to the total before you sign: a cheaper rate with a big fee can still lose. And stretching the tenure to cut the EMI is the most expensive discount in lending.",3,"Money"),
+finArticle("protein-intake","Protein: the 0.8 to 2.0 grams per kilo range, and why the spread matters","The RDA is 0.8 g per kilo, but that is a floor to avoid deficiency, not a target for someone who trains. A moderately active 70 kg person needs about 98 g a day, and spreading it over meals matters as much as the total - the body builds muscle best with 25 to 40 g per meal.","Use it when setting a daily protein target, checking whether a diet is short, or sizing a supplement habit against food first.","Protein is the most expensive macro, so do not buy powder before counting food: a week of honest tracking usually finds the 20 to 30 g gap for free.",3,"Health"),
+finArticle("bp-checker","Blood pressure: why the bottom number decides the category as often as the top one","A reading of 120/80 looks borderline normal, but the AHA calls it Stage 1 - the diastolic 80 crosses the line, and the higher of the two numbers decides the category. Knowing the bands before a check-up turns a result into a fact instead of a surprise.","Use it after any blood pressure reading, home or clinic, to place it in the AHA bands and see the mean arterial and pulse pressure beside it.","One reading is noise: pressure moves 10 to 20 points through the day. Retake it seated, rested, with the right cuff size, and watch the trend over a week.",3,"Health"),
+finArticle("steps-km","Steps to kilometres: your height sets the stride, and the stride sets the distance","Ten thousand steps is 7.10 km at 172 cm tall, but only 6.60 km at 160 cm and 7.60 km at 185 cm - the same step count covers different ground because stride length scales with height, about 0.413 times height.","Use it to turn a phone step count into a distance, or a distance goal into a step goal, before a walk or a challenge.","Compare days by steps, not kilometres: the conversion is an average, so the step count is the honest number and the distance is the translation.",3,"Health"),
+finArticle("water-intake","Water: 35 ml per kilo, plus what exercise and heat take out","A 70 kg person needs about 2.45 litres before exercise, and a moderate workout adds half a litre on top - which is why a flat two-litre rule under-serves active people and over-serves small ones. The honest range is 30 to 40 ml per kilo, plus extras.","Use it to set a daily fluid target that fits your weight and your day, instead of borrowing someone else's number.","Food, tea and coffee all count toward fluid, and thirst plus urine colour beat any number. If a doctor has ever limited your fluids, their limit wins over this calculator.",3,"Health"),
+finArticle("body-fat","Body fat by tape measure: the Navy method, and why it works in inches","The US Navy formula reads body fat from waist, neck, hip and height - but it is defined in inches, so a metric version must divide by 2.54 first. Skip that step and the answer comes out about 26 points too high. A man with an 85 cm waist and 38 cm neck at 172 cm reads 17.5 percent, in the fitness band.","Use it to track body fat over months with nothing but a tape measure, measuring the same spots the same way each time.","Measure twice and average: a 1 cm tape error moves the answer by about a point. The trend over months is the signal; any single reading is an estimate within 3 to 4 points.",3,"Health"),
+finArticle("ideal-weight","Ideal weight: one formula, one range, and why the range is the better guide","Devine says a 172 cm man should weigh 67.7 kg, but the healthy BMI range for that height is 54.7 to 73.7 kg - a 19 kg band that admits build, muscle and age, which the single number ignores. Aim for the band, not the point.","Use it for a quick sanity check on a weight goal, or to see whether a target weight sits inside the healthy range for your height.","Devine was written for drug dosing, not for life goals. If your weight is outside the range but your waist, blood pressure and blood tests are fine, ask a clinician before chasing the number.",3,"Health"),
+finArticle("heart-rate-zones","Heart rate zones: 220 minus age, and what each zone is for","At age 30 the max is 190 and Zone 2 - the aerobic base where most training time belongs - is 114 to 133 beats per minute. The formula is a population average with a 10 to 15 beat spread, so treat the edges as soft and back them up with the talk test.","Use it to set training zones for running, cycling or any cardio, and to check whether easy days are actually easy.","Most people train too hard on easy days and too easy on hard days. If you can talk in full sentences you are in Zone 2; if you can only manage short phrases you have drifted into Zone 4.",3,"Health"),
+finArticle("calories-burned","Calories burned: the MET formula, and why the activity matters more than the time","Running burns 343 kcal in 30 minutes at 70 kg; brisk walking burns about 123 in the same time. The formula is MET times weight times hours, and the activity sets the MET - 3.5 for walking, 9.8 for running - so picking the activity is the whole decision.","Use it to compare activities honestly, to size a workout against a food choice, or to check whether a tracker number is plausible.","MET values are averages: hills, speed and fitness all move the real number. Use the output to compare options, not to balance a daily food budget to the calorie.",3,"Health"),
 finArticle("mortgage-calc","Mortgage maths: when the interest costs more than the house loan","On a ₹40 lakh loan at 8.5% over 20 years, the interest is about ₹43.3 lakh — more than the amount borrowed. That is not a bank trick; it is what two decades of compounding against you looks like, and it is why down payment and tenure deserve more attention than the EMI.","Use it when comparing home-loan tenures or deciding how much down payment to stretch for. Run 15, 20 and 25 years side by side before you choose.","The monthly payment here is principal and interest only. Stamp duty, registration, interiors and maintenance are real costs of buying — budget them separately, not hopefully."),
 finArticle("sip-calc","SIP maths: time does the heavy lifting, not the amount","₹10,000 a month at 12% for 10 years builds about ₹23.2 lakh from ₹12 lakh invested. Stretch it to 15 years and the same SIP reaches about ₹50 lakh — the extra five years add more than the first ten produced. Compounding is back-loaded, and the SIP calculator makes that visible.","Use it when setting or reviewing a mutual-fund SIP, and when someone asks whether starting small is 'worth it' — the honest answer is that starting early beats starting big.","The return is an illustration, not a promise: equity returns arrive unevenly, and the projection is pre-tax. A step-up SIP (raising the amount yearly) beats a flat one at the same starting amount."),
 finArticle("compound-interest","Compound interest: the exponent is the whole story","₹1 lakh at 8% becomes ₹2,15,893 in 10 years — the interest out-earns the principal. Nothing about that required cleverness, only time: at a steady rate, each year multiplies rather than adds, and the Rule of 72 (72 ÷ rate) tells you the doubling time at a glance.","Use it to translate any 'X% per year' claim — a chit, a deposit, a pitch — into the final number a reader can actually judge.","Steady rates are a planning fiction; real returns wobble. Use the output to compare options on equal footing, and compare against inflation before calling anything 'growth'."),
@@ -441,7 +475,7 @@ function ensureHeadMeta(attr,key,val){
 }
 function updateSiteMeta(){
   var title="Stackpile: private PDF, data, SQL and developer tools in your browser";
-  var desc="980+ professional tools for PDF, Office documents, images, data engineering, SQL and developers. Files are processed on your device and never uploaded. No account or installation.";
+  var desc="1,000+ professional tools for PDF, Office documents, images, data engineering, SQL and developers. Files are processed on your device and never uploaded. No account or installation.";
   var url=SITE_ORIGIN+"/";
   if(document.body.classList.contains("focus")&&activeTool){
     title=(typeof tName==="function"?tName(activeTool):activeTool.name)+" — Stackpile";
@@ -479,8 +513,8 @@ $("favBtn").addEventListener("click",function(){
   if(i>=0)favorites.splice(i,1);else favorites.push(activeTool.id);
   syncFavBtn();renderFavs();
 });
-var CATPURPOSE={"Data & Formats":"Convert, clean, profile and inspect JSON, CSV, YAML and friends.","Data Engineering":"Generators and calculators for dbt, Airflow, SodaCL, PySpark, Kafka, Snowflake and the rest of the modern stack — pipelines only, nothing generic.","SQL & Databases":"Format, validate, convert and build SQL — plus the connection strings to run it against a real database.","Developer":"Everyday developer utilities — encode, decode, generate, test, schedule.","Text":"Count, clean, convert and compare text.","Images":"Compress, convert, resize and edit images in the browser.","Media":"Audio and video tools that never upload your files.","Files":"Inspect, convert and wrangle files of every kind.","PDF":"Merge, split, protect and transform PDFs — all on-device.","Security":"Hashes, passwords, tokens and encryption helpers.","Design":"Colours, gradients and CSS generators.","Social & Marketing":"Sizes, captions and assets for social posts.","Business & Finance":"Invoices, receipts and the money maths behind them — loans, interest, tax and returns.","Utilities":"Small tools that save small minutes, every day.","Medical Coding":"Made for my wife, a medical coder, and for coders and revenue integrity teams everywhere: ICD-10-CM, ICD-10-PCS and HCPCS reference, denial and remittance tools, audits and a personal code book. Official CMS/CDC data, version-stamped on every result, no patient data, ever.","AI Tools":"Open models running on-device — nothing you type leaves the tab.","Agent Skills":"Workflow skills for AI coding agents — the data-engineering pack (spec, plan, build, validate, backfill, ship) with its platform presets, personas and starter packs, browsable and bundleable here."};
-var CATORDER=["Data & Formats","SQL & Databases","Data Engineering","Developer","AI Tools","Agent Skills","Medical Coding","PDF","Images","Media","Files","Text","Security","Design","Business & Finance","Social & Marketing","Utilities"];
+var CATPURPOSE={"Data & Formats":"Convert, clean, profile and inspect JSON, CSV, YAML and friends.","Data Engineering":"Generators and calculators for dbt, Airflow, SodaCL, PySpark, Kafka, Snowflake and the rest of the modern stack — pipelines only, nothing generic.","SQL & Databases":"Format, validate, convert and build SQL — plus the connection strings to run it against a real database.","Developer":"Everyday developer utilities — encode, decode, generate, test, schedule.","Text":"Count, clean, convert and compare text.","Images":"Compress, convert, resize and edit images in the browser.","Media":"Audio and video tools that never upload your files.","Files":"Inspect, convert and wrangle files of every kind.","PDF":"Merge, split, protect and transform PDFs — all on-device.","Security":"Hashes, passwords, tokens and encryption helpers.","Design":"Colours, gradients and CSS generators.","Social & Marketing":"Sizes, captions and assets for social posts.","Business & Finance":"Invoices, receipts and the money maths behind them — loans, interest, tax and returns.","Utilities":"Small tools that save small minutes, every day.","Medical Coding":"Made for my wife, a medical coder, and for coders and revenue integrity teams everywhere: ICD-10-CM, ICD-10-PCS and HCPCS reference, denial and remittance tools, audits and a personal code book. Official CMS/CDC data, version-stamped on every result, no patient data, ever.","AI Tools":"Open models running on-device — nothing you type leaves the tab.","Agent Skills":"Workflow skills for AI coding agents — the data-engineering pack (spec, plan, build, validate, backfill, ship) with its platform presets, personas and starter packs, browsable and bundleable here.","Money":"Indian money maths \u2014 tax, savings schemes, loans and everyday budgets, with the rates stamped on every answer.","Health":"Everyday health numbers \u2014 protein, water, heart-rate zones and more. Reference ranges only, never a diagnosis.","Students":"Practice and converters for students \u2014 tables, mental maths, speed-distance-time and Roman numerals.","Productivity":"Small tools that keep the day moving \u2014 timers, alarms, lists and counters."};
+var CATORDER=["Data & Formats","SQL & Databases","Data Engineering","Developer","AI Tools","Agent Skills","Medical Coding","Health","PDF","Images","Media","Files","Text","Security","Design","Business & Finance","Money","Social & Marketing","Utilities","Students","Productivity"];
 function catSlug(c){return String(c).toLowerCase().replace(/[^a-z0-9]+/g,"-");}
 function shortDesc(t){return esc(tDesc(t));}
 var deckOpen=null;
@@ -2999,6 +3033,905 @@ var CALC_GUIDES={
   ["Prepayments",55,"Early principal cuts interest out of proportion to the amount — the cheapest 'return' most borrowers can earn."]
  ],
  article:"emi"
+},
+"income-tax":{
+ inputs:[
+  ["Gross annual salary (Rs)","Your total salary before any deduction. The calculator subtracts the standard deduction itself: Rs 75,000 under the new regime, Rs 50,000 under the old."],
+  ["Deductions under old regime (Rs)","Everything you claim only under the old regime, added together: 80C up to Rs 1.5 lakh, 80D health premium, HRA exemption, home-loan interest up to Rs 2 lakh and similar items. Leave it at zero to see the new regime win by default."],
+  ["Age group","The old regime gives higher nil slabs to seniors: Rs 3 lakh nil at 60 to 80, Rs 5 lakh nil above 80. The new regime has the same slabs at every age."]
+ ],
+ personas:[
+  ["Engineer","The break-even is a single number: if your old-regime deductions are small, the new regime wins. Run your real deduction total, not a hopeful one."],
+  ["Analyst","The Rs 12 lakh rebate is the cliff: taxable income of Rs 12 lakh pays nil tax under the new regime, and marginal relief caps the tax just above it."],
+  ["Finance","Compare total tax including the 4% cess, and remember surcharge above Rs 50 lakh is not in this figure."],
+  ["Manager","Salary up to Rs 12.75 lakh pays nil tax under the new regime once the Rs 75,000 standard deduction is counted."]
+ ],
+ example:"<p><b>The setup:</b> salary Rs 15,00,000, old-regime deductions Rs 1,50,000 (the calculator's defaults).</p><p><b>New regime:</b> taxable income Rs 14,25,000. Slab tax Rs 93,750, no rebate, plus 4% cess Rs 3,750 = <b>Rs 97,500</b>.</p><p><b>Old regime:</b> taxable income Rs 13,00,000. Slab tax Rs 2,02,500, plus 4% cess Rs 8,100 = <b>Rs 2,10,600</b>. The new regime saves Rs 1,13,100 here, because Rs 1.5 lakh of deductions is not enough to beat the new regime's wider slabs.</p>",
+ compare:{h:["Salary","New regime tax","Old regime tax (Rs 1.5L deductions)","Winner"],
+  rows:[
+   ["Rs 10,00,000","Nil (rebate)","Rs 75,400","New"],
+   ["Rs 15,00,000","Rs 97,500","Rs 2,10,600","New"],
+   ["Rs 25,00,000","Rs 3,19,800","Rs 5,22,600","New"],
+   ["Rs 50,00,000","Rs 10,99,800","Rs 13,02,600","New, before surcharge"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Old-regime deductions",90,"The whole comparison turns on this one number: large 80C, HRA and home-loan claims are the only way the old regime wins."],
+  ["The Rs 12 lakh rebate",75,"Under the new regime, taxable income up to Rs 12 lakh pays nil tax, so salary up to Rs 12.75 lakh is tax-free."],
+  ["Standard deduction",50,"Rs 75,000 under the new regime against Rs 50,000 under the old: a built-in Rs 25,000 head start for the new regime."],
+  ["Cess and surcharge",30,"4% cess applies to both; surcharge above Rs 50 lakh is not in this calculator and favours neither regime."]
+ ],
+ article:"income-tax"
+},
+"rd-calc":{
+ inputs:[
+  ["Monthly deposit (Rs)","The fixed amount you put in every month. Post office RD accepts Rs 100 a month and up, in multiples of Rs 10."],
+  ["Years","The term. Post office RD runs 5 years and can be extended; the calculator accepts 1 to 10."],
+  ["Rate (% p.a.)","The notified RD rate, compounded quarterly. The default 6.7% is the rate notified for 1 Apr to 30 Jun 2026."]
+ ],
+ personas:[
+  ["Engineer","The quarterly-compounding formula is the whole tool: deposits mid-quarter earn less than the headline rate suggests, which is why the effective yield is shown."],
+  ["Analyst","Compare the maturity against a fixed deposit of the same total: RD wins on discipline, FD wins on a lump sum you already hold."],
+  ["Finance","RD interest is taxable in the year it accrues, and there is no 80C benefit on RD deposits."],
+  ["Manager","A Rs 5,000 monthly RD is a forced-saving habit with a guaranteed outcome: about Rs 3.57 lakh after 5 years."]
+ ],
+ example:"<p><b>The setup:</b> Rs 5,000 a month for 5 years at 6.7%, compounded quarterly (the calculator's defaults).</p><p><b>Invested:</b> Rs 3,00,000. <b>Interest:</b> Rs 56,829. <b>Maturity value: Rs 3,56,829.</b></p><p><b>The shape:</b> the interest is only about 19% of what you put in, because each deposit earns for a different length of time: the first deposit works 5 years, the last one works one month.</p>",
+ compare:{h:["Monthly deposit","Invested (5 years)","Maturity at 6.7%","Interest"],
+  rows:[
+   ["Rs 1,000","Rs 60,000","Rs 71,366","Rs 11,366"],
+   ["Rs 5,000","Rs 3,00,000","Rs 3,56,829","Rs 56,829"],
+   ["Rs 10,000","Rs 6,00,000","Rs 7,13,658","Rs 1,13,658"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Monthly amount",85,"Linear: double the deposit, double the maturity."],
+  ["Term",70,"Longer terms let early deposits compound longer, so the interest share grows with tenure."],
+  ["Rate",55,"The rate is set quarterly by the government and has been 6.7% since early 2024."],
+  ["Deposit timing",25,"Deposits early in the month earn marginally more than late ones under quarterly compounding."]
+ ],
+ article:"rd-calc"
+},
+"scss-calc":{
+ inputs:[
+  ["Deposit (Rs)","The lump sum you place. SCSS caps it at Rs 30 lakh per person; the minimum is Rs 1,000."],
+  ["Rate (% p.a.)","The notified SCSS rate, paid quarterly. The default 8.2% is the rate notified for 1 Apr to 30 Jun 2026."]
+ ],
+ personas:[
+  ["Engineer","Interest is paid out, not compounded: the quarterly figure is simply deposit times rate divided by 4, every quarter, for 5 years."],
+  ["Analyst","At Rs 15 lakh the quarterly payout is Rs 30,750: a predictable income line for a retiree's budget, not a growth story."],
+  ["Finance","SCSS interest is fully taxable, and deposits up to Rs 1.5 lakh qualify under 80C."],
+  ["Manager","The 5-year lock-in with a 3-year extension option makes this a medium-term income decision, not a parking spot."]
+ ],
+ example:"<p><b>The setup:</b> Rs 15,00,000 at 8.2% for 5 years (the calculator's defaults).</p><p><b>Quarterly interest: Rs 30,750.</b> Yearly: Rs 1,23,000. <b>Total interest over 5 years: Rs 6,15,000</b>, and the Rs 15,00,000 deposit returns at maturity: <b>Rs 21,15,000</b> in total.</p>",
+ compare:{h:["Deposit","Quarterly interest","Total interest (5 years)","Back at maturity"],
+  rows:[
+   ["Rs 5,00,000","Rs 10,250","Rs 2,05,000","Rs 7,05,000"],
+   ["Rs 15,00,000","Rs 30,750","Rs 6,15,000","Rs 21,15,000"],
+   ["Rs 30,00,000","Rs 61,500","Rs 12,30,000","Rs 42,30,000"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Deposit size",90,"The payout is strictly proportional: every extra lakh adds Rs 2,050 a quarter at 8.2%."],
+  ["Rate",60,"8.2% is the highest rate among the small savings schemes, and it is reviewed quarterly."],
+  ["Tenure",40,"5 years, extendable by 3: the rate is locked only for the deposit's term, not forever."],
+  ["Tax on interest",35,"The payout is taxable income, so the after-tax quarterly figure is lower than Rs 30,750 for most retirees."]
+ ],
+ article:"scss-calc"
+},
+"mis-calc":{
+ inputs:[
+  ["Deposit (Rs)","The lump sum you place. MIS caps it at Rs 9 lakh for a single account and Rs 15 lakh for a joint account."],
+  ["Rate (% p.a.)","The notified MIS rate, paid monthly. The default 7.4% is the rate notified for 1 Apr to 30 Jun 2026."]
+ ],
+ personas:[
+  ["Engineer","Monthly payout is deposit times rate divided by 12: simple division, paid monthly, for 5 years."],
+  ["Analyst","At Rs 9 lakh the payout is Rs 5,550 a month: useful as a top-up income, not a salary replacement."],
+  ["Finance","MIS interest is taxable and is not reinvested, so the monthly figure is the whole return."],
+  ["Manager","The 5-year lock-in means this suits money you will not need as a lump sum for five years."]
+ ],
+ example:"<p><b>The setup:</b> Rs 9,00,000 at 7.4% for 5 years (the calculator's defaults).</p><p><b>Monthly payout: Rs 5,550.</b> Yearly: Rs 66,600. <b>Total payout over 5 years: Rs 3,33,000</b>, and the Rs 9,00,000 deposit returns at maturity: <b>Rs 12,33,000</b> in total.</p>",
+ compare:{h:["Deposit","Monthly payout","Total payout (5 years)","Back at maturity"],
+  rows:[
+   ["Rs 4,50,000","Rs 2,775","Rs 1,66,500","Rs 6,16,500"],
+   ["Rs 9,00,000","Rs 5,550","Rs 3,33,000","Rs 12,33,000"],
+   ["Rs 15,00,000","Rs 9,250","Rs 5,55,000","Rs 20,55,000"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Deposit size",90,"The payout scales exactly with the deposit: Rs 62 a month per Rs 10,000 at 7.4%."],
+  ["Rate",55,"7.4% is reviewed quarterly by the government."],
+  ["Tenure",35,"5 years fixed; premature closure is allowed with a penalty after one year."],
+  ["Tax on interest",40,"The monthly payout is taxable income, unlike the deposit itself."]
+ ],
+ article:"mis-calc"
+},
+"nsc-calc":{
+ inputs:[
+  ["Investment (Rs)","The lump sum. NSC starts at Rs 1,000 with no maximum limit."],
+  ["Rate (% p.a.)","The notified NSC rate, compounded annually. The default 7.7% is the rate notified for 1 Apr to 30 Jun 2026."]
+ ],
+ personas:[
+  ["Engineer","Annual compounding for 5 years: Rs 10,000 becomes about Rs 14,490, which is the official cross-check printed in the notification."],
+  ["Analyst","NSC's edge over a 5-year FD is the 80C deduction on the investment, not the rate itself."],
+  ["Finance","The interest is deemed reinvested each year, so it also qualifies under 80C except in the final year; the interest is still taxable."],
+  ["Manager","A 5-year lock-in with a government guarantee: this is a parking decision for tax-saving money, not a growth bet."]
+ ],
+ example:"<p><b>The setup:</b> Rs 1,00,000 at 7.7% for 5 years (the calculator's defaults).</p><p><b>Interest:</b> Rs 44,903. <b>Maturity value: Rs 1,44,903.</b> The cross-check: Rs 10,000 at this rate matures to about Rs 14,490.</p>",
+ compare:{h:["Investment","Maturity (5 years)","Interest","Effective gain"],
+  rows:[
+   ["Rs 10,000","Rs 14,490","Rs 4,490","44.9%"],
+   ["Rs 1,00,000","Rs 1,44,903","Rs 44,903","44.9%"],
+   ["Rs 1,50,000","Rs 2,17,355","Rs 67,355","44.9%"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Rate",70,"7.7% compounded annually for 5 years is the whole return: the gain is fixed once the rate is set."],
+  ["Tenure",50,"Fixed at 5 years; there is no early exit except on death or court order."],
+  ["80C benefit",45,"The investment qualifies under 80C, which is the real reason most people buy NSC over a bank FD."],
+  ["Tax on interest",30,"Interest is taxable each year even though it is paid only at maturity."]
+ ],
+ article:"nsc-calc"
+},
+"kvp-calc":{
+ inputs:[
+  ["Investment (Rs)","The lump sum. KVP starts at Rs 1,000 with no maximum limit."],
+  ["Months held","How long the money stays in. The notified maturity is 115 months, when the money doubles at 7.5%."],
+  ["Rate (% p.a.)","The notified KVP rate, compounded annually. The default 7.5% is the rate notified for 1 Apr to 30 Jun 2026."]
+ ],
+ personas:[
+  ["Engineer","Doubling time is ln(2) divided by ln(1 + rate): at 7.5% that is 115 months, which is exactly the notified maturity."],
+  ["Analyst","KVP's return is fully taxable with no 80C benefit, so compare it after tax against NSC or a 5-year FD."],
+  ["Finance","Premature encashment is allowed after 2.5 years, so the lock-in is softer than NSC's."],
+  ["Manager","A guaranteed doubling in under 10 years sounds large until you annualise it: 7.5% a year, the same as the rate."]
+ ],
+ example:"<p><b>The setup:</b> Rs 1,00,000 held 115 months at 7.5% (the calculator's defaults).</p><p><b>Value: about Rs 1,99,985</b> - the money doubles, as the notified 115-month maturity promises. Held only 60 months, the same Rs 1,00,000 would be about Rs 1,43,563.</p>",
+ compare:{h:["Months held","Value of Rs 1,00,000","Gain"],
+  rows:[
+   ["60 months","Rs 1,43,563","Rs 43,563"],
+   ["115 months","Rs 1,99,985","Rs 99,985"],
+   ["180 months","Rs 2,95,888","Rs 1,95,888"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Time held",85,"Compounding does the work: the second half of the doubling period adds far more than the first."],
+  ["Rate",60,"7.5% is reviewed quarterly; a rate change resets the doubling period for new deposits."],
+  ["Tax",40,"KVP interest is fully taxable with no 80C deduction, which cuts the after-tax return below NSC's."],
+  ["No upper limit",20,"There is no maximum investment, so KVP suits large lump sums that exceed other schemes' caps."]
+ ],
+ article:"kvp-calc"
+},
+"ssy-calc":{
+ inputs:[
+  ["Yearly deposit (Rs)","The amount deposited each financial year. SSY caps it at Rs 1,50,000 a year; the minimum is Rs 250."],
+  ["Rate (% p.a.)","The notified SSY rate, compounded annually. The default 8.2% is the rate notified for 1 Apr to 30 Jun 2026."]
+ ],
+ personas:[
+  ["Engineer","Deposits run 15 years, then the balance compounds untouched for 6 more years to maturity at 21: the last six years add nearly Rs 27 lakh on a Rs 1.5 lakh yearly deposit."],
+  ["Analyst","SSY is the highest-rate small savings scheme, and the only one where deposit, interest and maturity are all tax-free."],
+  ["Finance","The 80C deduction applies to the deposit, and the maturity is exempt: a rare triple tax benefit."],
+  ["Manager","Open it before the girl turns 10, deposit every year for 15 years, and let the 21-year clock do the rest."]
+ ],
+ example:"<p><b>The setup:</b> Rs 1,50,000 a year for 15 years at 8.2% (the calculator's defaults).</p><p><b>Deposited:</b> Rs 22,50,000. <b>Value after 15 years:</b> Rs 44,75,989. <b>Maturity at 21 years: Rs 71,82,119</b> - interest of Rs 49,32,119 on Rs 22.5 lakh deposited.</p>",
+ compare:{h:["Yearly deposit","Deposited (15 years)","Maturity (21 years)","Interest"],
+  rows:[
+   ["Rs 25,000","Rs 3,75,000","Rs 11,97,020","Rs 8,22,020"],
+   ["Rs 1,00,000","Rs 15,00,000","Rs 47,88,079","Rs 32,88,079"],
+   ["Rs 1,50,000","Rs 22,50,000","Rs 71,82,119","Rs 49,32,119"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Deposit discipline",85,"Missing years cannot be made up cheaply: the 15-year deposit window is the binding constraint."],
+  ["The 6 idle years",75,"Interest keeps compounding from year 15 to 21 with no new deposits: about 60% growth on the year-15 balance."],
+  ["Rate",60,"8.2% is the joint-highest small savings rate, reviewed quarterly."],
+  ["Tax-free status",50,"EEE treatment means the maturity figure is the take-home figure, unlike FD or NSC."]
+ ],
+ article:"ssy-calc"
+},
+"epf-calc":{
+ inputs:[
+  ["Monthly basic + DA (Rs)","Your basic pay plus dearness allowance. EPF is calculated on this, not on gross salary."],
+  ["Years to retirement","How many more years contributions run. The calculator assumes the same basic throughout, so treat the result as a floor if pay rises."],
+  ["Current EPF balance (Rs)","What is already in the account. It keeps compounding alongside the new contributions."],
+  ["EPF rate (% p.a.)","The EPFO rate, compounded monthly. The default 8.25% is the FY 2025-26 rate recommended by the Central Board of Trustees on 2 Mar 2026."]
+ ],
+ personas:[
+  ["Engineer","Monthly deposit is 15.67% of basic: your 12% plus the employer's 3.67% EPF share. The other 8.33% goes to EPS pension, not into this balance."],
+  ["Analyst","The corpus is dominated by compounding in the last decade: doubling the years roughly quadruples the corpus, not doubles it."],
+  ["Finance","EPF is tax-free on withdrawal after 5 years of continuous service, and employee contributions up to Rs 2.5 lakh a year keep the interest tax-free."],
+  ["Manager","A Rs 50,000 basic over 20 years builds about Rs 73.8 lakh from Rs 23.8 lakh contributed: the employer's share is doing a third of the work."]
+ ],
+ example:"<p><b>The setup:</b> basic plus DA Rs 50,000 a month, 20 years to go, current balance Rs 5,00,000, rate 8.25% (the calculator's defaults).</p><p><b>Monthly deposit:</b> Rs 7,835. <b>Total contributed:</b> Rs 23,80,400. <b>Interest:</b> Rs 50,02,182. <b>EPF corpus: Rs 73,82,582.</b></p>",
+ compare:{h:["Basic + DA","Monthly deposit","Corpus after 20 years (no starting balance)","Interest share"],
+  rows:[
+   ["Rs 25,000","Rs 3,918","Rs 23,96,875","61%"],
+   ["Rs 50,000","Rs 7,835","Rs 47,93,750","61%"],
+   ["Rs 1,00,000","Rs 15,670","Rs 95,87,500","61%"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Years left",90,"Time is the biggest lever: the last 5 years add more corpus than the first 10."],
+  ["Basic pay",80,"Contributions are a fixed share of basic, so every increment raises the deposit for all remaining years."],
+  ["Rate",55,"8.25% has held for three years running; a 0.5% change moves a 20-year corpus by about 6%."],
+  ["Current balance",35,"An existing balance compounds for the full remaining term, so it punches above its size."]
+ ],
+ article:"epf-calc"
+},
+"nps-calc":{
+ inputs:[
+  ["Monthly contribution (Rs)","What you put in every month. Employer contributions, if any, are on top of this figure."],
+  ["Years to age 60","How long the money compounds. NPS matures at 60, with deferral allowed to 75."],
+  ["Expected return (% p.a.)","Your assumed return, compounded monthly. NPS is market-linked: 10% is an assumption, not a promise."],
+  ["Lump sum at exit (%)","60% lump sum with 40% annuity is the government rule; non-government subscribers may now take up to 80% lump sum with 20% annuity under the Dec 2025 PFRDA amendment."],
+  ["Annuity rate (% p.a.)","The rate the insurer offers at retirement. 6% is a planning figure; the real rate is set when you buy the annuity."]
+ ],
+ personas:[
+  ["Engineer","The corpus formula is a monthly annuity-due at the assumed return: small return changes compound into lakhs over 25 years."],
+  ["Analyst","Only the first 60% of the corpus is tax-free as a lump sum, even if you take 80%: the extra 20% is taxable."],
+  ["Finance","Employee contributions get an extra Rs 50,000 deduction under 80CCD(1B) in the old regime, on top of 80C."],
+  ["Manager","Rs 10,000 a month for 25 years at 10% builds about Rs 1.34 crore: Rs 30 lakh contributed, Rs 1.04 crore of growth."]
+ ],
+ example:"<p><b>The setup:</b> Rs 10,000 a month for 25 years at 10%, 60% lump sum, 6% annuity rate (the calculator's defaults).</p><p><b>Corpus at 60: Rs 1,33,78,903.</b> Lump sum (60%): Rs 80,27,342, tax-free. Annuity amount (40%): Rs 53,51,561, buying a <b>monthly pension of about Rs 26,758</b> at 6%.</p>",
+ compare:{h:["Monthly contribution","Contributed (25 years)","Corpus at 10%","Monthly pension"],
+  rows:[
+   ["Rs 5,000","Rs 15,00,000","Rs 66,89,452","Rs 13,379"],
+   ["Rs 10,000","Rs 30,00,000","Rs 1,33,78,903","Rs 26,758"],
+   ["Rs 20,000","Rs 60,00,000","Rs 2,67,57,807","Rs 53,516"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Years to 60",90,"Starting 5 years earlier adds roughly 60% to the corpus at the same monthly amount."],
+  ["Expected return",80,"The return is the least certain input and the most powerful: 8% instead of 10% cuts the corpus by about a quarter."],
+  ["Monthly amount",70,"Linear, but it also raises the 80CCD(1B) deduction value in the old regime."],
+  ["Annuity rate",40,"Set by the insurer at retirement: a 1% lower annuity rate cuts the pension by about a sixth."]
+ ],
+ article:"nps-calc"
+},
+"gratuity-calc":{
+ inputs:[
+  ["Last drawn basic + DA per month (Rs)","Your final month's basic plus dearness allowance. Gratuity is calculated on this, not on gross salary."],
+  ["Years of service","Completed years with the employer. A part-year over 6 months counts as a full year."],
+  ["Sector","Government employees are fully exempt; private-sector staff are exempt up to the Rs 20 lakh lifetime cap."]
+ ],
+ personas:[
+  ["Engineer","The formula is 15 days' wages per year on a 26-day month: basic times 15 times years divided by 26."],
+  ["Analyst","Gratuity grows linearly with service, so it rewards staying: 20 years at Rs 80,000 basic is Rs 9,23,077."],
+  ["Finance","The Rs 20 lakh cap is a lifetime limit across all employers, so a second job's gratuity shares the same cap."],
+  ["Manager","Gratuity is payable within 30 days of it becoming due, with interest if the employer is late."]
+ ],
+ example:"<p><b>The setup:</b> last basic plus DA Rs 80,000 a month, 20 years of service, private sector (the calculator's defaults).</p><p><b>Gratuity payable: Rs 9,23,077</b> (80,000 x 15 x 20 / 26). <b>Tax-free: the full Rs 9,23,077</b>, since it is under the Rs 20 lakh cap. Taxable part: nil.</p>",
+ compare:{h:["Basic + DA","Years","Gratuity","Tax-free (private)"],
+  rows:[
+   ["Rs 50,000","20","Rs 5,76,923","Rs 5,76,923"],
+   ["Rs 80,000","20","Rs 9,23,077","Rs 9,23,077"],
+   ["Rs 1,50,000","25","Rs 21,63,462","Rs 20,00,000"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Last basic pay",85,"Gratuity is priced on the final salary, so late-career increments lift the whole amount."],
+  ["Years of service",80,"Linear: each extra year adds 15/26 of a month's basic."],
+  ["The Rs 20 lakh cap",50,"Only very long service at high pay crosses it; below it, gratuity is fully tax-free for private staff."],
+  ["Eligibility",30,"Five years of continuous service is the gate, waived on death or disablement."]
+ ],
+ article:"gratuity-calc"
+},
+"hra-calc":{
+ inputs:[
+  ["Basic + DA per year (Rs)","Your basic plus DA for the year. HRA exemption is worked out on this, not on gross salary."],
+  ["HRA received per year (Rs)","The HRA component your employer actually pays you in the year."],
+  ["Rent paid per year (Rs)","The rent you actually pay for the house you live in. You must live in rented accommodation to claim anything."],
+  ["City","Metro means Delhi, Mumbai, Chennai or Kolkata at 50% of salary; every other city is non-metro at 40%."]
+ ],
+ personas:[
+  ["Engineer","Exemption is the least of three numbers, so the binding one is usually rent less 10% of salary: raise the rent or the HRA and the exemption follows."],
+  ["Analyst","Bengaluru, Hyderabad, Pune and Gurugram are non-metro for HRA at 40%: treating them as metros is the classic over-claim."],
+  ["Finance","This exemption exists only under the old regime; under the new regime the full HRA is taxable, so it matters only when comparing regimes."],
+  ["Manager","Paying Rs 15,000 a month in rent on a Rs 6 lakh basic exempts Rs 1,20,000 of HRA a year in a metro city."]
+ ],
+ example:"<p><b>The setup:</b> basic plus DA Rs 6,00,000 a year, HRA received Rs 2,40,000, rent paid Rs 1,80,000, metro city (the calculator's defaults).</p><p><b>The three numbers:</b> HRA received Rs 2,40,000; rent less 10% of salary Rs 1,20,000; 50% of salary Rs 3,00,000. <b>Exempt HRA: Rs 1,20,000</b> (the least). <b>Taxable HRA: Rs 1,20,000.</b></p>",
+ compare:{h:["Rent per year","Exempt HRA (metro)","Exempt HRA (non-metro)","Taxable HRA (metro)"],
+  rows:[
+   ["Rs 1,20,000","Rs 60,000","Rs 60,000","Rs 1,80,000"],
+   ["Rs 1,80,000","Rs 1,20,000","Rs 1,20,000","Rs 1,20,000"],
+   ["Rs 3,60,000","Rs 2,40,000","Rs 2,40,000","Nil"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Rent paid",85,"Usually the binding leg: exemption cannot exceed rent less 10% of salary."],
+  ["HRA received",70,"The exemption cannot exceed the HRA actually paid, however high the rent."],
+  ["Metro or not",45,"50% versus 40% of salary: it only binds when the rent leg is generous."],
+  ["Regime choice",60,"Worthless under the new regime: the exemption only exists in the old regime."]
+ ],
+ article:"hra-calc"
+},
+"leave-encashment":{
+ inputs:[
+  ["Average monthly salary, last 10 months (Rs)","Basic plus DA averaged over the 10 months before retirement. This is the salary the exemption is measured against."],
+  ["Unused leave days","Leave standing to your credit at retirement. Only up to 30 days per year of service counts."],
+  ["Years of service","Completed years with the employer; it caps the leave days that count, at 30 per year."],
+  ["Amount received (Rs)","The encashment your employer actually pays you."]
+ ],
+ personas:[
+  ["Engineer","Exemption is the least of four numbers: amount received, Rs 25 lakh, 10 months' salary, and the cash value of the leave."],
+  ["Analyst","With 240 days of leave and a Rs 1 lakh average salary, the cash value is Rs 8 lakh: usually the binding leg for long-service staff."],
+  ["Finance","The Rs 25 lakh cap is a lifetime limit across all employers, and encashment while still in service is fully taxable."],
+  ["Manager","Government employees are fully exempt with no cap; private-sector staff get the least-of-four treatment."]
+ ],
+ example:"<p><b>The setup:</b> average salary Rs 1,00,000 a month, 240 unused leave days, 20 years of service, amount received Rs 8,00,000 (the calculator's defaults).</p><p><b>The four numbers:</b> amount Rs 8,00,000; cap Rs 25,00,000; 10 months' salary Rs 10,00,000; cash value of leave Rs 8,00,000. <b>Exempt: Rs 8,00,000</b> (the least). <b>Taxable: nil.</b></p>",
+ compare:{h:["Average salary","Leave days","Cash value of leave","Exempt (if received is higher)"],
+  rows:[
+   ["Rs 50,000","180","Rs 3,00,000","Rs 3,00,000"],
+   ["Rs 1,00,000","240","Rs 8,00,000","Rs 8,00,000"],
+   ["Rs 2,00,000","300","Rs 20,00,000","Rs 20,00,000"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Unused leave days",85,"The binding leg for most retirees: every unused day is worth 1/30 of a month's salary, up to 30 days a year."],
+  ["Average salary",75,"The last-10-months average sets both the 10-months leg and the per-day value."],
+  ["Amount received",55,"The exemption cannot exceed what the employer actually pays."],
+  ["The Rs 25 lakh cap",30,"Binds only at very high salaries with long leave balances."]
+ ],
+ article:"leave-encashment"
+},
+"gold-price":{
+ inputs:[
+  ["Weight (grams)","How heavy the piece is. Jewellers weigh in grams; a typical chain is 8-15 g, a bangle 10-20 g."],
+  ["Purity","22K (916) is the usual jewellery gold in India. 24K is pure but too soft for daily wear; 18K is harder and cheaper per gram."],
+  ["Rate per gram (₹)","The day's gold rate for the purity you picked. It moves daily — the default is the indicative IBJA-based 22K rate of ₹12,026/g on 11 Dec 2026. Change it to today's rate before you buy."],
+  ["Making charges (%)","The jeweller's charge for turning gold into jewellery, as a percent of the gold value. Usually 8-25% and negotiable, especially on plain gold."],
+ ],
+ personas:[
+  ["Buyer","Gold value is weight x rate. Everything above that is making charges plus 3% GST — that is where the price is won or lost."],
+  ["Analyst","Compare two jewellers on the all-in per-gram cost, not the headline rate: a low rate with 20% making charges loses to a fair rate with 10%."],
+  ["Finance","Making charges are the only negotiable line. On a 10 g piece, each 5% of making is about ₹6,000."],
+  ["Manager","Budget with the all-in figure (gold + making + GST), not the board rate — the board rate is only about 88% of what you pay at 10% making."]
+ ],
+ example:"<p><b>The setup:</b> a 10 g 22K chain at the indicative rate of ₹12,026/g (11 Dec 2026), making charges 10%.</p><p><b>Gold value: ₹1,20,260.</b> Making charges: ₹12,026. Subtotal: ₹1,32,286. <b>GST (3%): ₹3,969. Total to pay: ₹1,36,255</b> — about ₹13,626 per gram all-in.</p><p><b>The lesson:</b> the board rate is ₹1,20,260 of the bill; making plus GST add ₹15,995. Negotiate the making percentage, not the rate.</p>",
+ compare:{h:["Making charges","Total for 10 g 22K","All-in per gram","Reading"],
+  rows:[
+   ["0% (gold only + GST)","≈ ₹1,23,868","≈ ₹12,387","The floor: no jeweller sells at this"],
+   ["10%","≈ ₹1,36,255","≈ ₹13,626","The worked example"],
+   ["20%","≈ ₹1,48,641","≈ ₹14,864","High making: ₹12,386 extra"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Gold rate",90,"Set by the market every day; the single biggest line, and the one you cannot negotiate."],
+  ["Making charges",80,"The negotiable line: 8% versus 20% is ₹14,000 on a 10 g piece."],
+  ["Weight",70,"Linear: every extra gram costs the rate plus making plus GST."],
+  ["GST",30,"Fixed at 3% on gold value plus making — no negotiation, but easy to forget when budgeting."]
+ ],
+ article:"gold-price"
+},
+"lakh-crore":{
+ inputs:[
+  ["Amount","The number to convert, in the unit you picked."],
+  ["In","The unit your number is in: crore, lakh, rupees, thousand, million or billion."]
+ ],
+ personas:[
+  ["Engineer","1 crore = 100 lakh = 10,000,000 rupees. 1 million = 10 lakh; 1 billion = 100 crore. That is the whole conversion."],
+  ["Analyst","Indian news quotes crore; global reports quote million and billion. A $1 million deal is ₹8-9 crore at current rates — never quote one as the other."],
+  ["Finance","Property prices in lakh, company valuations in crore, government budgets in lakh crore: read the unit before the number."],
+  ["Manager","When someone says '1.5', ask '1.5 what?' — lakh, crore and million differ by factors of 10 and 100."]
+ ],
+ example:"<p><b>The setup:</b> 1.25 crore — a typical flat price in Hyderabad.</p><p><b>In rupees: ₹1,25,00,000.</b> In lakh: 125 lakh. In million: 12.5 million. In billion: 0.0125 billion.</p><p><b>The check:</b> 1.25 x 10,000,000 = 12,500,000. If your answer has the wrong number of zeros, the unit was wrong, not the maths.</p>",
+ compare:{h:["One unit","Rupees","In lakh","In crore"],
+  rows:[
+   ["1 lakh","₹1,00,000","1","0.01"],
+   ["10 lakh","₹10,00,000","10","0.1"],
+   ["1 crore","₹1,00,00,000","100","1"],
+   ["1 million","₹10,00,000","10","0.1"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["The unit",100,"Everything. The same digits mean ₹1 lakh, ₹1 crore or ₹1 million depending on the word after them."],
+  ["Zeros",70,"Indian grouping (lakh, crore) and international grouping (million, billion) put commas in different places."],
+  ["Exchange rate",40,"Only matters when converting to dollars: a crore is about $110,000-$120,000, and the rate moves."]
+ ],
+ article:"lakh-crore"
+},
+"ev-charging":{
+ inputs:[
+  ["Battery capacity (kWh)","The size of the battery: a Tata Nexon EV is about 40 kWh, a small city EV 20-25 kWh, a premium EV 70-80 kWh."],
+  ["Charge from / to (%)","The slice you are topping up. 20% to 80% is the usual daily window — fast, and kind to the battery."],
+  ["Tariff (₹ per unit/kWh)","What one unit of electricity costs you. Home charging is often ₹6-8; public fast charging is often ₹12-18. Editable — check your DISCOM slab."],
+  ["Charging loss (%)","Energy lost as heat between the wall and the battery, about 10% on AC home charging. You pay for the units drawn, not the units stored."],
+  ["Full-charge range (km)","The car's rated range on a full charge, used to turn the cost into a per-100-km figure."]
+ ],
+ personas:[
+  ["Engineer","Units drawn = battery x charge slice / (1 - loss). A 40 kWh battery charged 20-80% draws about 26.7 kWh at 10% loss, not 24."],
+  ["Analyst","Compare running cost per 100 km, not per charge: home charging lands near ₹78/100 km, public fast charging near ₹200/100 km at the same car."],
+  ["Finance","At ₹7 a unit, 15,000 km a year costs about ₹11,700 in electricity. A petrol car at the same distance costs roughly ₹1 lakh in fuel."],
+  ["Manager","The tariff is the lever, not the car: a home charger pays for itself in months if you charge at home every night."]
+ ],
+ example:"<p><b>The setup:</b> a 40 kWh battery, charged 20% to 80% at a home tariff of ₹7 a unit, 10% charging loss, 400 km full range.</p><p><b>Energy into the battery: 24 kWh.</b> Units drawn from the wall: 26.67 kWh. <b>Cost: ≈ ₹187.</b> Distance added: about 240 km, so <b>≈ ₹78 per 100 km</b>. A full 0-100% charge at the same tariff costs ≈ ₹311.</p><p><b>The comparison:</b> the same charge at a public fast charger at ₹18 a unit costs ₹480 — the tariff, not the car, decides the bill.</p>",
+ compare:{h:["Tariff","Cost of this charge","Per 100 km","Where"],
+  rows:[
+   ["₹7 / unit","≈ ₹187","≈ ₹78","Home charging"],
+   ["₹12 / unit","≈ ₹320","≈ ₹133","Public AC charging"],
+   ["₹18 / unit","≈ ₹480","≈ ₹200","Public fast charging"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Tariff",95,"Home versus public charging changes the bill 2-3x for the same energy."],
+  ["Charge slice",60,"Charging 20-80% costs 60% of a full charge; the slice you pick sets the bill."],
+  ["Charging loss",40,"About 10% on AC, less on DC: invisible on the dashboard, visible on the bill."],
+  ["Battery size",35,"Bigger battery, bigger bill per charge — but the same cost per kilometre."]
+ ],
+ article:"ev-charging"
+},
+"budget-503020":{
+ inputs:[
+  ["Monthly take-home pay (₹)","What actually lands in your account each month, after tax and deductions — not the CTC. The split applies to this number."]
+ ],
+ personas:[
+  ["Engineer","Needs 50%, wants 30%, savings 20%. Three multiplications, and the budget is written."],
+  ["Analyst","The ratio is the diagnosis: if needs are 70%, the fix is income or rent, not willpower — no amount of skipping coffee closes a 20-point gap."],
+  ["Finance","Pay the 20% savings line first, on salary day, before the month spends it. What is left at month-end is not savings."],
+  ["Manager","A budget that needs daily discipline fails. Automate the 20% and cap the 30% with one account for wants."]
+ ],
+ example:"<p><b>The setup:</b> ₹1,00,000 a month take-home.</p><p><b>Needs (50%): ₹50,000</b> — rent, groceries, bills, transport. <b>Wants (30%): ₹30,000</b> — eating out, streaming, travel. <b>Savings and debt repayment (20%): ₹20,000</b> — about ₹667 a day.</p><p><b>The check:</b> 50,000 + 30,000 + 20,000 = 1,00,000. If needs alone cross ₹60,000, the 50/30/20 split no longer fits: shrink wants first and protect the savings line.</p>",
+ compare:{h:["Take-home pay","Needs (50%)","Wants (30%)","Savings (20%)"],
+  rows:[
+   ["₹50,000","₹25,000","₹15,000","₹10,000"],
+   ["₹1,00,000","₹50,000","₹30,000","₹20,000"],
+   ["₹2,00,000","₹1,00,000","₹60,000","₹40,000"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Take-home pay",90,"The split is a percentage: a raise lifts all three buckets at once."],
+  ["Rent",85,"The biggest need for most people — in a metro it alone can break the 50% line."],
+  ["EMIs",70,"A car or personal-loan EMI sits in needs and squeezes everything else."],
+  ["Wants discipline",50,"Wants are the only bucket you can cut without moving house or changing jobs."]
+ ],
+ article:"budget-503020"
+},
+"cc-payoff":{
+ inputs:[
+  ["Card balance (₹)","What you owe on the card right now."],
+  ["APR — annual interest (%)","The card's yearly rate, printed on the statement. Indian credit cards commonly charge 36-42% a year — the highest rate most people ever pay."],
+  ["Monthly payment (₹)","What you pay each month. The minimum due is usually 5% of the balance and is the slowest way out."]
+ ],
+ personas:[
+  ["Engineer","Months = -ln(1 - balance x r / payment) / ln(1 + r), with r = APR / 1200. If the payment is below the first month's interest, the balance never falls."],
+  ["Analyst","Doubling the payment more than halves the interest: the early payments mostly feed interest, so every extra rupee early is worth more."],
+  ["Finance","A 36% APR means the balance grows 3% a month. Paying ₹5,000 on ₹50,000 clears it in 13 months; paying ₹2,500 takes 31 months and ₹27,497 of interest."],
+  ["Manager","Never revolve a card balance to protect cash flow: a personal loan at 12-14% is a third of the cost of card interest."]
+ ],
+ example:"<p><b>The setup:</b> ₹50,000 balance at 36% APR, paying ₹5,000 a month, no new spending.</p><p><b>First month's interest: ₹1,500.</b> The balance clears in <b>13 months</b>. Total paid: <b>≈ ₹60,338</b>. <b>Total interest: ≈ ₹10,338</b> — about 21% of the balance.</p><p><b>The trap:</b> pay only ₹2,500 a month and the same balance takes 31 months and ₹27,497 of interest. The minimum payment is how the bank makes its money.</p>",
+ compare:{h:["Monthly payment","Months to clear","Total interest","Total paid"],
+  rows:[
+   ["₹2,500","31","≈ ₹27,497","≈ ₹77,497"],
+   ["₹5,000","13","≈ ₹10,338","≈ ₹60,338"],
+   ["₹10,000","6","≈ ₹5,019","≈ ₹55,019"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Monthly payment",95,"The strongest lever: doubling the payment more than halves the interest."],
+  ["APR",85,"36-42% a year compounds monthly — the rate is why card debt is the most expensive common debt."],
+  ["Balance",60,"Linear: twice the balance at the same payment takes much more than twice as long."],
+  ["New spending",70,"Every new purchase restarts the clock. The calculator assumes zero new spending."]
+ ],
+ article:"cc-payoff"
+},
+"cash-counter":{
+ inputs:[
+  ["₹500 / ₹200 / ₹100 / ₹50 notes","How many of each note you have."],
+  ["₹20 / ₹10 notes","How many of each smaller note you have."],
+  ["₹5 / ₹2 / ₹1 coins","How many of each coin you have."]
+ ],
+ personas:[
+  ["Engineer","Total = sum of (count x denomination). Count the high denominations first — they carry the total, and an error there is a ₹500 error."],
+  ["Analyst","Count twice, in two passes: once by denomination, once by stacking. If the two totals disagree, recount the ₹500 and ₹100 stacks."],
+  ["Finance","A till count at open and close is how shortages are caught the same day instead of at month-end."],
+  ["Manager","For a shop, the count is the control: cash in hand minus the day's bills should equal the till float, to the rupee."]
+ ],
+ example:"<p><b>The setup:</b> the defaults — 2x ₹500, 1x ₹200, 3x ₹100, 2x ₹50, 1x ₹20, 5x ₹10.</p><p><b>The stacks:</b> ₹1,000 + ₹200 + ₹300 + ₹100 + ₹20 + ₹50 = <b>₹1,670 across 14 pieces</b>.</p><p><b>The check:</b> the ₹500 stack alone is ₹1,000 — more than half the total. A one-note error there moves the total by ₹500.</p>",
+ compare:{h:["Cash in hand","Notes and coins","Total"],
+  rows:[
+   ["The defaults","2x500, 1x200, 3x100, 2x50, 1x20, 5x10","₹1,670"],
+   ["One ₹500 and one ₹100","1x500, 1x100","₹600"],
+   ["Ten ₹100 notes","10x100","₹1,000"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["₹500 notes",90,"Each one is ₹500: a miscount here is the biggest error in the total."],
+  ["₹100 notes",60,"The workhorse of a till: count them in stacks of ten."],
+  ["Coins",20,"Small value, slow to count — count coins last, in rolls or piles of ten."]
+ ],
+ article:"cash-counter"
+},
+"lumpsum-calc":{
+ inputs:[
+  ["Amount invested (₹)","The one-time amount going in."],
+  ["Expected return per year (%)","The steady yearly return you are assuming — 12% is a common long-run equity assumption, 7% a common deposit-plus assumption. You enter it; the tool assumes nothing."],
+  ["Years invested","How long the money stays invested and compounding."]
+ ],
+ personas:[
+  ["Engineer","Maturity = amount x (1 + return/100)^years. The exponent is the whole story: the last five years add more than the first ten."],
+  ["Analyst","Compare options at the same rate and years: the ranking comes from the rate, and a 3% difference doubles the outcome over 20 years."],
+  ["Finance","The return is an illustration, not a promise: equity returns arrive unevenly, and the projection is pre-tax."],
+  ["Manager","Time beats timing: ₹1 lakh at 12% for 10 years is ₹3,10,585; starting five years earlier is worth more than finding a 15% return."]
+ ],
+ example:"<p><b>The setup:</b> ₹1,00,000 invested once at 12% a year for 10 years.</p><p><b>Value halfway (5 years): ≈ ₹1,76,234.</b> Maturity value: <b>≈ ₹3,10,585</b>. <b>Gain: ≈ ₹2,10,585</b> — the money grows about 3.1x.</p><p><b>The shape:</b> the first five years add ₹76,234; the next five add ₹1,34,351. Compounding is back-loaded, which is why staying invested matters more than picking the perfect year to enter.</p>",
+ compare:{h:["Return","₹1 lakh after 10 years","Gain","Reading"],
+  rows:[
+   ["8%","≈ ₹2,15,893","≈ ₹1,15,893","Deposit-like"],
+   ["12%","≈ ₹3,10,585","≈ ₹2,10,585","The worked example"],
+   ["15%","≈ ₹4,04,556","≈ ₹3,04,556","Strong equity run"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Years",95,"The strongest lever: compounding is back-loaded, so extra years add more than extra return."],
+  ["Return",85,"A few percent over decades is a multiple, not a margin."],
+  ["Amount",50,"Linear: twice in, twice out at the same rate and years."],
+  ["Tax and fees",40,"Both shave the effective return every year — a 1% fee costs far more than 1% over 20 years."]
+ ],
+ article:"lumpsum-calc"
+},
+"swp-calc":{
+ inputs:[
+  ["Corpus (₹)","The lump sum you are drawing from — a retirement corpus, typically."],
+  ["Monthly withdrawal (₹)","What you take out every month."],
+  ["Expected return per year (%)","The steady return the remaining corpus keeps earning. You enter it; the tool assumes nothing."],
+  ["Years of withdrawal","How long the withdrawals need to last."]
+ ],
+ personas:[
+  ["Engineer","Each month: balance = balance x (1 + return/1200) - withdrawal. If the withdrawal exceeds the monthly growth, the corpus shrinks every month."],
+  ["Analyst","The safe withdrawal line is roughly the monthly return: at 8%, a ₹50 lakh corpus earns about ₹33,000 a month — withdrawing ₹40,000 eats the corpus."],
+  ["Finance","Sequence matters: a bad first few years shortens the corpus faster than the average return suggests. Keep a year of withdrawals in something stable."],
+  ["Manager","Plan the withdrawal around the corpus, not the lifestyle: fix the corpus and the years first, then read off the monthly amount that survives."]
+ ],
+ example:"<p><b>The setup:</b> ₹50 lakh corpus, ₹40,000 a month withdrawn, 8% return, 10 years.</p><p><b>Total withdrawn: ₹48,00,000.</b> Corpus left after 10 years: <b>≈ ₹37,80,360</b>. The withdrawals were funded mostly by growth, so the corpus survives.</p><p><b>The edge:</b> raise the withdrawal to ₹60,000 and only ₹1,21,439 is left after 10 years — the same corpus, nearly gone, because ₹60,000 a month exceeds the ₹33,000 the corpus earns.</p>",
+ compare:{h:["Monthly withdrawal","Total withdrawn (10 yrs)","Corpus left","Reading"],
+  rows:[
+   ["₹30,000","₹36,00,000","≈ ₹56,09,820","Grows: below monthly return"],
+   ["₹40,000","₹48,00,000","≈ ₹37,80,360","The worked example"],
+   ["₹60,000","₹72,00,000","≈ ₹1,21,439","Nearly exhausted"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Monthly withdrawal",95,"The deciding lever: above the monthly return, the corpus shrinks every month."],
+  ["Return",80,"A higher return raises the sustainable withdrawal almost one-for-one."],
+  ["Corpus",70,"Linear: twice the corpus supports twice the withdrawal at the same return."],
+  ["Years",60,"Longer horizons punish high withdrawals hardest — the exhaustion curve is steep at the end."]
+ ],
+ article:"swp-calc"
+},
+"home-loan-eligibility":{
+ inputs:[
+  ["Monthly income (₹)","Your take-home or gross monthly income, as the bank counts it — usually net of tax."],
+  ["Existing EMIs a month (₹)","All current EMIs: car, personal loan, another home loan. They eat the same FOIR share."],
+  ["Interest rate (% a year)","The home-loan rate you expect. 8.5% is the indicative default — check your lender's actual rate."],
+  ["Tenure (years)","How long you will repay. Longer tenure raises eligibility but also total interest."],
+  ["FOIR — max EMI as % of income","Fixed Obligations to Income Ratio: the share of income banks allow for all EMIs. 50% is the common ceiling; some banks use 40-60%."]
+ ],
+ personas:[
+  ["Engineer","Max EMI = income x FOIR% - existing EMIs. Loan = EMI x ((1+r)^n - 1) / (r x (1+r)^n). A longer tenure raises the loan because the same EMI stretches over more months."],
+  ["Analyst","Compare banks on the sanctioned amount at the same FOIR: the difference is rate and tenure, and the rate is worth negotiating — 0.5% on ₹50 lakh over 20 years is about ₹3.5 lakh of interest."],
+  ["Finance","Eligibility is a ceiling, not a target: borrowing the maximum leaves no room for a rate rise or a bad year."],
+  ["Manager","Close a small loan before applying: ₹5,000 of existing EMI removes about ₹5.8 lakh of home-loan eligibility at 8.5% over 20 years."]
+ ],
+ example:"<p><b>The setup:</b> ₹1,00,000 a month income, no existing EMIs, 8.5% rate, 20 years, FOIR 50%.</p><p><b>Maximum EMI: ₹50,000.</b> Eligible home loan: <b>≈ ₹57,61,542</b>. Total interest over 20 years: ≈ ₹62,38,458 — more than the loan itself.</p><p><b>The trade:</b> at FOIR 40% the loan falls to ≈ ₹46,09,234. And the EMI is only the start: banks lend 75-90% of the property value, so the down payment and registration still come from you.</p>",
+ compare:{h:["FOIR","Max EMI","Eligible loan","Reading"],
+  rows:[
+   ["40%","₹40,000","≈ ₹46,09,234","Conservative banks"],
+   ["50%","₹50,000","≈ ₹57,61,542","The worked example"],
+   ["60%","₹60,000","≈ ₹69,13,850","Stretched: thin safety margin"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Income",90,"Eligibility is a multiple of income: a 10% raise lifts the loan about 10%."],
+  ["FOIR",75,"The bank's ceiling: 40% versus 60% moves the loan by 50%."],
+  ["Tenure",70,"20 years instead of 15 adds roughly a fifth to eligibility — and a lot of interest."],
+  ["Rate",60,"A lower rate supports a bigger loan at the same EMI."],
+  ["Existing EMIs",65,"Every rupee of old EMI removes about ₹115 of eligibility at 8.5% over 20 years."]
+ ],
+ article:"home-loan-eligibility"
+},
+"salary-hike":{
+ inputs:[
+  ["Current monthly salary (₹)","Your gross monthly pay now."],
+  ["Hike (%)","The percentage rise on offer."]
+ ],
+ personas:[
+  ["Engineer","New salary = current x (1 + hike/100). A 10% hike on ₹1,00,000 is ₹10,000 a month, ₹1,20,000 a year."],
+  ["Analyst","Judge a hike against inflation: 10% when prices rise 6% is a 4% real rise. A hike below inflation is a pay cut in real terms."],
+  ["Finance","The gross rise is not the take-home rise: a hike that pushes taxable income past ₹12 lakh starts attracting tax under the new regime."],
+  ["Manager","Compare offers on the new annual figure plus variable pay terms, not the hike percentage — 20% of a small base can still lose to 10% of a big one."]
+ ],
+ example:"<p><b>The setup:</b> ₹1,00,000 a month, 10% hike.</p><p><b>Increase: ₹10,000 a month, ₹1,20,000 a year.</b> New monthly salary: <b>₹1,10,000</b>. New annual salary: <b>₹13,20,000</b>.</p><p><b>The caveat:</b> gross, before tax. At ₹13,20,000 a year the new-regime tax is about ₹46,800 a year (marginal relief caps it, since taxable income is only ₹45,000 above the ₹12 lakh rebate line), so the take-home rise is smaller than ₹10,000 a month.</p>",
+ compare:{h:["Hike","New monthly pay","Extra per year","Reading"],
+  rows:[
+   ["5%","₹1,05,000","₹60,000","Below typical inflation-plus"],
+   ["10%","₹1,10,000","₹1,20,000","The worked example"],
+   ["20%","₹1,20,000","₹2,40,000","A strong move"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Current salary",90,"The hike is a percentage: the same 10% is ₹5,000 on a ₹50,000 pay and ₹20,000 on ₹2,00,000."],
+  ["Hike %",85,"Every extra percent is 1% of your pay, every month, every year."],
+  ["Tax",50,"Higher gross can cross the ₹12 lakh rebate line, so take-home rises slower than gross."],
+  ["Inflation",45,"A hike only counts after prices: 10% against 6% inflation is 4% real."]
+ ],
+ article:"salary-hike"
+},
+"take-home-salary":{
+ inputs:[
+  ["Annual gross salary (₹)","Your total yearly pay before tax: basic plus allowances plus variable pay, as the offer letter states it."]
+ ],
+ personas:[
+  ["Engineer","Taxable = gross - ₹75,000 standard deduction. Slabs: nil to ₹4 lakh, then 5/10/15/20/25/30% in ₹4 lakh bands. Rebate up to ₹60,000 if taxable income is ₹12 lakh or less; 4% cess on top."],
+  ["Analyst","The ₹12 lakh line is a cliff with a safety net: just above it, marginal relief caps the tax at the amount above ₹12 lakh."],
+  ["Finance","At ₹15 lakh gross the tax is ₹97,500 and take-home is ₹1,16,875 a month. The effective rate is 6.5% — the marginal rate is 15%. Know which one you are quoting."],
+  ["Manager","Offer letters quote CTC; this tool quotes the monthly credit. Always compare jobs on take-home, not CTC — CTC includes EPF, gratuity and benefits you never see monthly."]
+ ],
+ example:"<p><b>The setup:</b> ₹15,00,000 annual gross salary, new regime, FY 2026-27.</p><p><b>Standard deduction: ₹75,000. Taxable income: ₹14,25,000.</b> Slab tax: ₹20,000 + ₹40,000 + ₹33,750 = ₹93,750. No rebate (taxable income above ₹12 lakh). Cess (4%): ₹3,750. <b>Total tax: ₹97,500.</b></p><p><b>Annual take-home: ₹14,02,500. Monthly take-home: ₹1,16,875</b> — before EPF, professional tax and any other payslip deductions.</p>",
+ compare:{h:["Gross salary","Total tax","Monthly take-home","Reading"],
+  rows:[
+   ["₹12,75,000","₹0","₹1,06,250","Rebate covers it fully"],
+   ["₹15,00,000","₹97,500","₹1,16,875","The worked example"],
+   ["₹25,00,000","₹3,19,800","₹1,81,683","25% and 30% slabs bite"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Gross salary",95,"The slab you land in sets the marginal rate: 10% at ₹12 lakh, 30% above ₹24 lakh."],
+  ["Standard deduction",50,"₹75,000 off the top for every salaried person under the new regime."],
+  ["Rebate",70,"Up to ₹60,000 while taxable income stays at or below ₹12 lakh — a ₹12.75 lakh salary pays no tax."],
+  ["Cess and surcharge",30,"4% cess on every tax bill; surcharge only above ₹50 lakh of taxable income."]
+ ],
+ article:"take-home-salary"
+},
+"loan-compare":{
+ inputs:[
+  ["Loan A: amount / rate / tenure","The first offer: how much, at what yearly rate, for how many years."],
+  ["Loan B: amount / rate / tenure","The second offer, on the same three numbers."]
+ ],
+ personas:[
+  ["Engineer","EMI = P x r x (1+r)^n / ((1+r)^n - 1). Total interest = EMI x n - P. Compare the interest, not the EMI: a lower EMI usually just means a longer tenure."],
+  ["Analyst","A 0.5% rate difference on ₹10 lakh over 5 years is about ₹14,500 of interest. On ₹50 lakh over 20 years it is lakhs."],
+  ["Finance","Add processing fees to the total before comparing: a 'cheaper' rate with a 1% fee can still lose."],
+  ["Manager","The cheapest loan is not always the right one: a slightly dearer loan from a bank that allows free prepayment can end up cheaper."]
+ ],
+ example:"<p><b>The setup:</b> ₹10 lakh for 5 years — Loan A at 9%, Loan B at 8.5%.</p><p><b>Loan A:</b> EMI ₹20,758, total interest ₹2,45,501. <b>Loan B:</b> EMI ₹20,517, total interest ₹2,30,992.</p><p><b>Verdict: Loan B costs ₹14,509 less in interest.</b> The EMI differs by only ₹241 a month, which is why lenders quote EMI: the real difference hides in the total.</p>",
+ compare:{h:["Offer","EMI","Total interest","Reading"],
+  rows:[
+   ["A: ₹10L at 9%, 5 yrs","₹20,758","₹2,45,501","Higher rate"],
+   ["B: ₹10L at 8.5%, 5 yrs","₹20,517","₹2,30,992","Saves ₹14,509"],
+   ["A stretched: 9%, 7 yrs","₹16,089","₹3,51,483","Lower EMI, far more interest"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Interest rate",90,"Half a percent is ₹14,500 on a small loan and lakhs on a home loan."],
+  ["Tenure",85,"Longer tenure cuts the EMI and grows the interest — the classic trade."],
+  ["Principal",60,"Linear: the interest scales with the amount borrowed."],
+  ["Fees",40,"Processing fees and insurance sit outside the EMI and change the ranking."]
+ ],
+ article:"loan-compare"
+},
+"protein-intake":{
+ inputs:[
+  ["Body weight (kg)","Your weight in kilograms. Protein need scales with body mass, so this is the number the whole answer hangs on."],
+  ["Activity level","How much you move and train. The factor runs from 0.8 g/kg for a desk job to 2.0 g/kg for heavy training - the RDA floor is 0.8 g/kg."]
+ ],
+ personas:[
+  ["Engineer","The formula is target = weight x factor. At 70 kg and moderate activity that is 70 x 1.4 = 98 g/day - and splitting it across meals matters, because the body uses about 25-40 g per meal best."],
+  ["Analyst","Compare the target with what you actually eat for a week before changing anything - most people are 20-30 g short without knowing it."],
+  ["Finance","Protein is the most expensive macro per calorie, so the target stops you overspending on supplements you do not need."],
+  ["Manager","A single number per day is easy to track: aim for the target, spread over 3-4 meals, and re-check when your weight changes by 5 kg."]
+ ],
+ example:"<p><b>The setup:</b> 70 kg, moderately active (3-5 days a week) - the calculator's defaults.</p><p><b>Target: 98 g/day.</b> Working: 70 x 1.4 = 98. Typical range: 56-140 g/day (0.8-2.0 g/kg). <b>Per meal: about 33 g across 3 meals.</b></p><p><b>The spread matters:</b> 98 g in one meal is not the same as 98 g spread out - the body builds muscle best with 25-40 g per meal.</p>",
+ compare:{h:["Activity","Factor (g/kg)","Target at 70 kg","Reading"],
+  rows:[
+   ["Sedentary","0.8","56 g","The RDA floor"],
+   ["Lightly active","1.0","70 g","Desk job with some walking"],
+   ["Moderately active","1.4","98 g","The balanced default"],
+   ["Athlete","2.0","140 g","Heavy training only"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Body weight",90,"Linear: every extra kilo adds the full factor in grams."],
+  ["Activity level",85,"The factor more than doubles from sedentary to athlete - it is the whole decision."],
+  ["Goal",40,"Muscle gain pushes toward the top of the range; the calculator uses activity as the proxy."],
+  ["Meal split",35,"Same daily total, better use when spread over 3-4 meals."]
+ ],
+ article:"protein-intake"
+},
+"bp-checker":{
+ inputs:[
+  ["Systolic (top number, mmHg)","The pressure when the heart beats. 120 or above starts to matter, even if the bottom number is fine."],
+  ["Diastolic (bottom number, mmHg)","The pressure between beats. 80 or above puts the reading in Stage 1 on its own."]
+ ],
+ personas:[
+  ["Engineer","The category is the higher of the two numbers: 120/80 is Stage 1 because the diastolic 80 crosses the line, even though the systolic 120 alone would be Elevated."],
+  ["Analyst","One reading is noise - pressure moves 10-20 points through the day. The trend across a week is the signal."],
+  ["Finance","A home cuff costs less than one clinic visit and gives the trend a clinician actually wants to see."],
+  ["Manager","Know the bands before a check-up: Normal, Elevated, Stage 1, Stage 2, Crisis - so the result is a fact, not a surprise."]
+ ],
+ example:"<p><b>The setup:</b> 120/80 - the calculator's defaults.</p><p><b>Category: Stage 1 hypertension.</b> The systolic 120 alone would be Elevated, but the diastolic 80 crosses into Stage 1, and the higher number decides.</p><p><b>Mean arterial pressure: 93.3 mmHg.</b> Working: (120 + 2 x 80) / 3. Pulse pressure: 40 mmHg.</p>",
+ compare:{h:["Reading","AHA category","What it means"],
+  rows:[
+   ["118/76","Normal","Below 120 and below 80"],
+   ["125/78","Elevated","Systolic 120-129, diastolic below 80"],
+   ["135/85","Stage 1","130-139 or 80-89"],
+   ["145/92","Stage 2","140 or higher, or 90 or higher"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Diastolic number",85,"The quieter number decides the category as often as the top one - 120/80 is Stage 1, not Elevated."],
+  ["Time of day",60,"Readings run higher in the morning and after coffee, food or exercise."],
+  ["Cuff and posture",55,"A wrong cuff size or an unsupported arm can add 5-10 points."],
+  ["Trend over days",70,"A week of readings beats any single number for the decision a clinician makes."]
+ ],
+ article:"bp-checker"
+},
+"steps-km":{
+ inputs:[
+  ["Steps","The count from your phone or watch. 10,000 is the familiar default, not a medical target."],
+  ["Height (cm)","Sets your stride length: taller people cover more ground per step. Stride is estimated as height x 0.413."]
+ ],
+ personas:[
+  ["Engineer","The formula is distance = steps x height x 0.413. At 172 cm that is a 71 cm stride, so 10,000 steps is 7.10 km."],
+  ["Analyst","Compare days by steps, not by kilometres - the conversion is an average, so the step count is the honest number."],
+  ["Finance","No device needed: the maths turns any step count into a distance for free."],
+  ["Manager","7 km is about 85 minutes of walking - the number that turns a step goal into time in the diary."]
+ ],
+ example:"<p><b>The setup:</b> 10,000 steps at 172 cm tall - the calculator's defaults.</p><p><b>Stride: 71.0 cm.</b> Working: 172 x 0.413 = 71.0 cm per step.</p><p><b>Distance: 7.10 km.</b> Working: 10,000 x 71.0 cm = 710,000 cm = 7.10 km. <b>Walking time at 5 km/h: about 85 minutes.</b></p>",
+ compare:{h:["Steps","Distance at 172 cm","Walking time"],
+  rows:[
+   ["5,000","3.55 km","About 43 min"],
+   ["7,500","5.33 km","About 64 min"],
+   ["10,000","7.10 km","About 85 min"],
+   ["15,000","10.66 km","About 128 min"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Step count",95,"Linear: double the steps, double the distance."],
+  ["Height",70,"Stride scales with height - the same 10,000 steps is 6.6 km at 160 cm and 7.6 km at 185 cm."],
+  ["Pace",40,"Faster walking lengthens the stride a little, so the estimate is closest at a normal pace."],
+  ["Terrain",25,"Hills and uneven ground change stride length, so the average drifts on rough walks."]
+ ],
+ article:"steps-km"
+},
+"water-intake":{
+ inputs:[
+  ["Body weight (kg)","The base of the calculation: 35 ml per kg is the middle of the usual 30-40 ml range."],
+  ["Exercise today","Adds 250 ml for light exercise, 500 ml for a moderate session, 1,000 ml for a long or intense one."],
+  ["Weather","Adds 500 ml on a hot or humid day, when sweat losses climb."]
+ ],
+ personas:[
+  ["Engineer","The formula is target = weight x 35 ml + exercise + heat. At 70 kg with a moderate workout that is 2,450 + 500 = 2,950 ml."],
+  ["Analyst","The range matters more than the point: 30-40 ml per kg is 2.10-2.80 litres at 70 kg, so a single number is a guide, not a quota."],
+  ["Finance","A 500 ml bottle makes the target countable: 2.95 litres is about 6 bottles."],
+  ["Manager","Front-load the day: a glass with each meal and one mid-morning and mid-afternoon covers the target without thinking about it."]
+ ],
+ example:"<p><b>The setup:</b> 70 kg, moderate exercise, normal weather - the calculator's defaults.</p><p><b>Target: 2.95 litres.</b> Working: 70 x 35 ml = 2,450 ml, plus 500 ml for exercise = 2,950 ml. <b>About 12 glasses of 250 ml.</b></p><p><b>Usual range: 2.10-2.80 litres</b> before the exercise extra - the target sits just above it because of the workout.</p>",
+ compare:{h:["Weight","Base (35 ml/kg)","With a workout","Reading"],
+  rows:[
+   ["50 kg","1.75 L","2.25 L","About 7 glasses base"],
+   ["70 kg","2.45 L","2.95 L","The default case"],
+   ["90 kg","3.15 L","3.65 L","About 13 glasses base"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Body weight",90,"Linear: the base is 35 ml for every kilo."],
+  ["Exercise",70,"A hard session can add a full litre - the biggest single extra."],
+  ["Heat and humidity",55,"Sweat losses climb fast on hot days, even without exercise."],
+  ["Food and other drinks",40,"Meals, tea and coffee all add water, so the target is total fluid, not plain water alone."]
+ ],
+ article:"water-intake"
+},
+"body-fat":{
+ inputs:[
+  ["Sex","Picks the formula: men use waist and neck, women add hip. The two formulas are different, so this choice changes the maths."],
+  ["Waist (cm, at navel)","Measured at the navel, tape level, without sucking in. The single biggest input."],
+  ["Neck (cm)","Measured just below the Adam's apple. It stands in for frame size."],
+  ["Hip (cm, women only)","Measured at the widest point. Only used in the female formula."],
+  ["Height (cm)","Converted to inches inside the formula - the US Navy method is defined in inches."]
+ ],
+ personas:[
+  ["Engineer","The Navy formula works in inches: your cm values are divided by 2.54 first. For a man it is 86.010 x log10(waist - neck) - 70.041 x log10(height) + 36.76."],
+  ["Analyst","Repeat each measurement twice and average them - a 1 cm tape error moves the answer by about a point."],
+  ["Finance","A tape measure is free and usually within 3-4 points of a lab scan, which is the cheap way to track a trend."],
+  ["Manager","Track the trend monthly, not the single number - tape estimates wobble, trends do not lie as easily."]
+ ],
+ example:"<p><b>The setup:</b> man, waist 85 cm, neck 38 cm, height 172 cm - the calculator's defaults.</p><p><b>Body fat: 17.5%.</b> In inches: waist 33.5, neck 15.0, height 67.7. Working: 86.010 x log10(33.5 - 15.0) - 70.041 x log10(67.7) + 36.76.</p><p><b>Band: Fitness</b> (men: athletes 6-13%, fitness 14-17%, average 18-24%).</p>",
+ compare:{h:["Man, 172 cm","Waist","Body fat","Band"],
+  rows:[
+   ["Neck 38 cm","80 cm","13.3%","Athletes"],
+   ["Neck 38 cm","85 cm","17.5%","Fitness"],
+   ["Neck 38 cm","95 cm","24.7%","Average"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Waist",95,"The dominant input - every centimetre moves the answer."],
+  ["Neck",45,"A thicker neck lowers the estimate, because it stands in for frame and muscle."],
+  ["Height",40,"Taller people read slightly leaner at the same waist."],
+  ["Measuring technique",60,"Tape position and tension matter as much as the formula - measure twice, same spot, same tension."]
+ ],
+ article:"body-fat"
+},
+"ideal-weight":{
+ inputs:[
+  ["Sex","Picks the Devine base: 50 kg for men, 45.5 kg for women, before height is added."],
+  ["Height (cm)","The only measurement. Every inch over 5 feet adds 2.3 kg in the Devine formula."]
+ ],
+ personas:[
+  ["Engineer","Devine is 50 + 2.3 x inches over 5 feet for men. At 172 cm (67.7 in) that is 50 + 2.3 x 7.7 = 67.7 kg."],
+  ["Analyst","Read the BMI range beside the single number: 54.7-73.7 kg at 172 cm tells you more than 67.7 kg alone."],
+  ["Finance","One formula, no device, no cost - the cheapest weight check there is."],
+  ["Manager","A range beats a target: aiming for a band survives holidays and bad weeks better than a single kilo."]
+ ],
+ example:"<p><b>The setup:</b> man, 172 cm - the calculator's defaults.</p><p><b>Ideal weight (Devine): 67.7 kg.</b> Working: 172 cm = 67.7 inches, 7.7 inches over 5 feet x 2.3 = 17.7 kg, plus 50 kg.</p><p><b>Healthy range (WHO BMI 18.5-24.9): 54.7-73.7 kg.</b> The Devine number sits inside the range, as it should.</p>",
+ compare:{h:["Height","Devine (man)","Healthy BMI range"],
+  rows:[
+   ["160 cm","56.9 kg","47.4-63.7 kg"],
+   ["172 cm","67.7 kg","54.7-73.7 kg"],
+   ["185 cm","79.5 kg","63.3-85.2 kg"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Height",95,"The only input - every centimetre adds about 0.9 kg to the Devine number."],
+  ["Sex",50,"The base differs by 4.5 kg between the male and female formulas."],
+  ["Build and muscle",60,"Devine ignores both, which is why the BMI range beside it is the better guide."],
+  ["Age",25,"The formula has no age term - healthy weight shifts a little with age, and a clinician reads it in context."]
+ ],
+ article:"ideal-weight"
+},
+"heart-rate-zones":{
+ inputs:[
+  ["Age (years)","Sets max heart rate: 220 minus age. A 30-year-old gets 190 bpm; a 50-year-old gets 170 bpm."]
+ ],
+ personas:[
+  ["Engineer","Max = 220 - age, and every zone is a percentage of it: Zone 2 is 60-70%, so 114-133 bpm at age 30."],
+  ["Analyst","220 minus age is a population average with a 10-15 beat spread - treat the zone edges as soft, not exact."],
+  ["Finance","No watch needed for the maths, though a watch makes holding a zone much easier."],
+  ["Manager","Zone 2 is where most training time belongs: steady, conversational, and sustainable for an hour."]
+ ],
+ example:"<p><b>The setup:</b> age 30 - the calculator's defaults.</p><p><b>Max heart rate: 190 bpm.</b> Working: 220 - 30 = 190.</p><p><b>Zone 2 (aerobic base, 60-70%): 114-133 bpm.</b> Zone 1: 95-114. Zone 3: 133-152. Zone 4: 152-171. Zone 5: 171-190.</p>",
+ compare:{h:["Zone","% of max","At age 30","At age 50"],
+  rows:[
+   ["Zone 1 Recovery","50-60%","95-114","85-102"],
+   ["Zone 2 Aerobic base","60-70%","114-133","102-119"],
+   ["Zone 3 Tempo","70-80%","133-152","119-136"],
+   ["Zone 4 Threshold","80-90%","152-171","136-153"],
+   ["Zone 5 Maximum","90-100%","171-190","153-170"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Age",95,"The only input - every year lowers the max by one beat and drags every zone down with it."],
+  ["Fitness",50,"Fitter people hold higher zones longer, but their max barely moves."],
+  ["Formula limits",60,"220 minus age can be 10-15 beats off for an individual - a lab test is the exact version."],
+  ["Effort feel",45,"The talk test backs up the numbers: Zone 2 lets you talk in full sentences, Zone 4 does not."]
+ ],
+ article:"heart-rate-zones"
+},
+"calories-burned":{
+ inputs:[
+  ["Activity","Sets the MET value: walking is 3.5, running 9.8, cycling 7.5, swimming 6.0. MET is the energy cost of the activity."],
+  ["Body weight (kg)","Heavier bodies burn more for the same activity - the formula multiplies MET by weight."],
+  ["Duration (minutes)","How long you kept going. Calories scale linearly with time."]
+ ],
+ personas:[
+  ["Engineer","The formula is calories = MET x weight x hours. Running at 9.8 MET, 70 kg, 30 minutes: 9.8 x 70 x 0.5 = 343 kcal."],
+  ["Analyst","MET values are averages from the Compendium of Physical Activities - compare activities with them, but do not treat the total as exact."],
+  ["Finance","Walking is free and burns about 245 kcal an hour at 70 kg - the cheapest calorie burn there is."],
+  ["Manager","Duration beats intensity for total burn: an hour of walking out-burns 20 minutes of running."]
+ ],
+ example:"<p><b>The setup:</b> running, 70 kg, 30 minutes - the calculator's defaults.</p><p><b>Calories burned: 343 kcal.</b> Working: 9.8 MET x 70 kg x 0.5 hours = 343 kcal. <b>Rate: about 686 kcal per hour at this pace.</b></p><p><b>Same 30 minutes walking instead: about 123 kcal</b> - running burns nearly three times as much in the same time.</p>",
+ compare:{h:["Activity, 30 min at 70 kg","MET","Calories"],
+  rows:[
+   ["Walking, brisk","3.5","About 123 kcal"],
+   ["Yoga","3.0","About 105 kcal"],
+   ["Cycling, moderate","7.5","About 263 kcal"],
+   ["Running","9.8","343 kcal"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Activity choice",90,"MET runs from 3.0 to 9.8 here - the activity is the biggest lever on the answer."],
+  ["Body weight",75,"Linear: 20% heavier means about 20% more calories for the same session."],
+  ["Duration",80,"Linear too: double the time, double the burn."],
+  ["Intensity within the activity",45,"Running faster than the assumed pace burns more than the MET average - speed is hidden inside the number."]
+ ],
+ article:"calories-burned"
 },
 "mortgage-calc":{
  inputs:[

@@ -8,4 +8,6 @@ Self-hosted so the editors work without a CDN. Each file is loaded lazily, only 
 | mammoth.browser.min.js | Mammoth.js (docx to HTML) | 1.13.1 | BSD-2-Clause |
 | pptxgen.min.js | PptxGenJS (uses the site JSZip) | 4.0.1 | MIT |
 
-Their licence texts are available in the upstream npm packages. Update by re-copying the dist file and bumping this table.
+Their licence texts are bundled in this folder: LICENSE-APACHE-2.0.txt (SheetJS), LICENSE-BSD-2-Clause.txt (Mammoth), LICENSE-MIT.txt (PptxGenJS). Update by re-copying the dist file and bumping this table.
+
+Other libraries used by the hub are not bundled here: PDF tools use pdf-lib (MIT) and PDF.js (Apache-2.0), OCR uses Tesseract.js (Apache-2.0, loaded from jsDelivr), barcodes use JsBarcode (MIT) and maths uses KaTeX (MIT). Each is used under its own licence.

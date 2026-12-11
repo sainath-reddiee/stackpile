@@ -24,6 +24,8 @@ const STATIC_PATHS = [
   "/page/bug",
   "/page/feature",
   "/page/terms",
+  "/page/refunds",
+  "/page/cookies",
   "/page/contact",
   "/page/coffee",
   "/page/sponsors",
@@ -38,6 +40,7 @@ const CAT_SLUGS = [
   "ai-tools",
   "agent-skills",
   "medical-coding",
+  "health",
   "pdf",
   "images",
   "media",
@@ -46,8 +49,11 @@ const CAT_SLUGS = [
   "security",
   "design",
   "business-finance",
+  "money",
   "social-marketing",
   "utilities",
+  "students",
+  "productivity",
   "office",
 ];
 
