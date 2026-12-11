@@ -429,7 +429,6 @@
       .sp-card[role="button"]{cursor:pointer}
       .sp-card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
       .sp-card.marked{border-color:#c0392b;background:var(--pink-soft)}
-      .sp-card.sp-cut-after{border-color:var(--accent);box-shadow:3px 0 0 var(--accent)}
       .sp-card.marked img{opacity:.45;filter:grayscale(.6)}
       .sp-card.dimmed{opacity:.45}
       .sp-card.dragging{opacity:.5}
@@ -2377,7 +2376,7 @@ window.QRCode={toString:function(text,opts,cb){
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js" integrity="sha384-sZlPHqJ8Pk1GMyFXfg9vOgDjyUZZe7wE2c0NoPg2z1vs2fmI4wOC0O1ONVyr73qa" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
-<script>window.__SPV="20261211-1623";</script>
+<script>window.__SPV="20261211-1622";</script>
 <script src="/assets/js/tool-lazy.js?v=ff86263a"></script>
 <script>
 "use strict";
@@ -2589,7 +2588,7 @@ __lt("text/md-html",{id:"md-html",cat:"Text",name:"Markdown → HTML",desc:"Conv
 __lt("sql-and-databases/sql-to-csv-head",{id:"sql-to-csv-head",cat:"SQL & Databases",name:"Connection String Builder",desc:"Build Postgres / Snowflake / JDBC connection strings from parts — no more hunting the format at 2am."},["sample","run"]),
 /* ===== PDF suite — one copy of each tool, deduplicated across Jellykit + ihatepdf ===== */
 __lt("pdf/pdf-merge",{id:"pdf-merge",cat:"PDF",name:"Merge PDF",desc:"Combine multiple PDFs into one — pick the files, then reorder them in the workbench list (move up / down, remove, see each file's page count and first-page thumbnail) before you merge. Files never leave your device."},["special","pdfMode","fileMultiple","fileAccept","sample"]),
-__lt("pdf/pdf-split",{id:"pdf-split",cat:"PDF",name:"Split PDF",desc:"Six ways to split: extract a page range as one PDF, custom ranges as separate files, equal parts, every page on its own, fixed-size parts, or two halves — with a live list of the files you will get, and cut points you can click on the page thumbnails. All on-device."},["special","pdfMode","fileAccept","fileOpts","sample"]),
+__lt("pdf/pdf-split",{id:"pdf-split",cat:"PDF",name:"Split PDF",desc:"Four ways to split: extract a page range (e.g. 1-3,5) as one PDF, every page as its own PDF, fixed-size parts, or two halves — with a live list of the files you will get. All on-device."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-compress",{id:"pdf-compress",cat:"PDF",name:"Compress PDF",desc:"Shrink a PDF two ways: a lossless re-save with object streams, or a quality preset (Screen / eBook / Press) that re-renders pages as JPEGs at a chosen resolution — the way real compressors trade quality for size. Before and after sizes are shown; if the result would be bigger, the tool says so."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-rotate",{id:"pdf-rotate",cat:"PDF",name:"Rotate PDF",desc:"Turn pages the right way up — see every page, rotate one page or all of them by 90°, 180° or 270°, all on your device."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-flip",{id:"pdf-flip",cat:"PDF",name:"Flip / Mirror PDF Pages",desc:"Mirror PDF pages horizontally, vertically or both - for transfer printing, iron-on designs and fixing mirrored scans. Choose all pages, odd, even or a page range. Text stays selectable but reads backwards on flipped pages, exactly as printed."},["special","pdfMode","fileAccept","fileOpts","sample"]),
@@ -2635,7 +2634,7 @@ __lt("utilities/temp-convert",{id:"temp-convert",cat:"Utilities",name:"Temperatu
 __lt("pdf/pdf-delete",{id:"pdf-delete",cat:"PDF",name:"Delete PDF Pages",desc:"Remove pages from a PDF — tap the pages you want gone (or type numbers like 2,4-5) and re-save the rest, locally."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-bates",{id:"pdf-bates",cat:"PDF",name:"Bates Numbering",desc:"Stamp sequential Bates numbers for legal and records work: prefix and suffix, padding width, start number and six positions. Pick several PDFs and the sequence continues across files in picker order, with each file returned plus a ZIP."},["special","pdfMode","fileAccept","fileMultiple","fileOpts","sample"]),
 __lt("pdf/pdf-header-footer",{id:"pdf-header-footer",cat:"PDF",name:"PDF Header & Footer",desc:"Add headers and footers in left, centre and right zones on every page, with {page}, {pages}, {date} and {filename} tokens, a first-page exclusion, odd/even mirroring, and your choice of font, size and colour."},["special","pdfMode","fileAccept","fileOpts","sample"]),
-__lt("pdf/pdf-metadata",{id:"pdf-metadata",cat:"PDF",name:"PDF Metadata — Edit or Clear",desc:"See a PDF’s current metadata first, then edit title, author, subject, keywords, creator, producer and the creation/modification dates — or clear ALL of it, including the XMP stream, before sharing. Pair with PDF Info to verify the result."},["special","pdfMode","fileAccept","fileOpts","sample"]),
+__lt("pdf/pdf-metadata",{id:"pdf-metadata",cat:"PDF",name:"PDF Metadata — Edit or Clear",desc:"See a PDF's current metadata first, then set its title or clear ALL of it (title, author, subject, keywords, creator, producer and the XMP stream) before sharing. Pair with PDF Info to verify the result."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("images/image-resize",{id:"image-resize",cat:"Images",name:"Image Resizer",desc:"Resize in pixels, cm, mm or inches at a real DPI. Aspect lock fits the photo inside the box without stretching faces. Turn the lock off only when a form demands an exact width and height. Output is PNG, JPG or WebP."},["special","imgMode","sample","extras"]),
 __lt("images/image-grayscale",{id:"image-grayscale",cat:"Images",name:"Image to Greyscale",desc:"Convert a photo to black & white (greyscale) in the browser — docs, print previews, thumbnails."},["special","imgMode","sample"]),
 __lt("images/image-rotate",{id:"image-rotate",cat:"Images",name:"Rotate Image 90°",desc:"Rotate an image 90° clockwise — sideways phone photos and scanned pages, fixed locally."},["special","imgMode","sample"]),
@@ -2699,7 +2698,7 @@ __lt("media/srt-shift",{id:"srt-shift",cat:"Media",name:"Subtitle (SRT) Time Shi
 __lt("social-and-marketing/thread-splitter",{id:"thread-splitter",cat:"Social & Marketing",name:"Thread Splitter",desc:"Split a long post into numbered X/Threads-sized chunks at word boundaries — write long, post threaded."},["sample","extras","run"]),
 /* ===== BATCH 2 — PDF inspectors, India tools, image/audio long tail, key generators ===== */
 __lt("pdf/pdf-inspect",{id:"pdf-inspect",cat:"PDF",name:"PDF Inspector (Structure & Version)",desc:"The structural view of a PDF: version header, page count, every page size, metadata and whether encryption is present — fully local. For just the title/author details, PDF Info is the shorter read."},["special","pdfMode","fileAccept","sample"]),
-__lt("pdf/pdf-flatten",{id:"pdf-flatten",cat:"PDF",name:"Flatten PDF",desc:"Make a PDF uneditable in the way you choose: bake form fields in, freeze every page as a picture, strip annotations and flatten, or normalise producer and timestamps. Batch several PDFs at once — all on-device."},["special","pdfMode","fileAccept","fileMultiple","fileOpts","sample"]),
+__lt("pdf/pdf-flatten",{id:"pdf-flatten",cat:"PDF",name:"Flatten PDF",desc:"Re-save a PDF through a fresh document so annotations/form layers bake into pages as far as pdf-lib allows — local, no upload."},["special","pdfMode","fileAccept","sample"]),
 __lt("pdf/pdf-odd-even",{id:"pdf-odd-even",cat:"PDF",name:"Extract Odd / Even Pages",desc:"Split a PDF into its odd pages or even pages — duplex scanning and booklet fixes."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-split-half",{id:"pdf-split-half",cat:"PDF",name:"Split PDF in Half",desc:"Split a PDF into two files — first half and second half — each with its own Download button."},["special","pdfMode","fileAccept","sample"]),
 __lt("business-and-finance/pos-bill",{id:"pos-bill",cat:"Business & Finance",name:"POS Bill Generator",desc:"ihatepdf-style point-of-sale bill: item lines in, GST-split till receipt out — for shops and stalls, generated locally."},["sample","extras","run"]),
@@ -2776,15 +2775,15 @@ __lt("pdf/pdf-split-text",{id:"pdf-split-text",cat:"PDF",name:"Split PDF by Text
 __lt("media/video-frame",{id:"video-frame",cat:"Media",name:"Video Frame Extractor",desc:"Grab one frame of a video as a JPG at a chosen second — thumbnails and evidence stills without uploading the video anywhere. Full video re-encoding is not offered: ffmpeg.wasm is ~31 MB and slow, so this hub does frame capture only, honestly."},["special","fileAccept","fileOpts","sample"]),
 __lt("text/summarizer",{id:"summarizer",cat:"Text",name:"Extractive Summarizer (not AI)",desc:"Summarise text by scoring and selecting its most central sentences — a classic extractive algorithm running locally. This is NOT an LLM: it cannot paraphrase or understand, it picks the sentences that best represent the document's own words."},["sample","extras","run"]),
 /* ===== BATCH 5 — long-tail converters, generators and checkers (all local) ===== */
-__lt("pdf/pdf-nup",{id:"pdf-nup",cat:"PDF",name:"Pages Per Sheet (N-up)",desc:"Put 2, 4, 6, 8, 9 or 16 PDF pages on each sheet — or your own grid — on A4 or US Letter, portrait or landscape, with margins, spacing, an optional border around each page, and your choice of reading order. For handouts and paper-saving prints, fully local."},["special","pdfMode","fileAccept","fileOpts","sample"]),
-__lt("pdf/pdf-crop",{id:"pdf-crop",cat:"PDF",name:"Crop PDF Pages",desc:"Crop PDF pages by dragging a box on the preview, typing a margin for each side, or auto-cropping the white space around the content. Apply it to all pages, odd or even pages, or a page range. Cropping sets the visible page box; the hidden area can still exist in the file."},["special","pdfMode","fileAccept","fileOpts","sample"]),
+__lt("pdf/pdf-nup",{id:"pdf-nup",cat:"PDF",name:"PDF N-up (2 or 4 pages per sheet)",desc:"Impose a PDF 2-up or 4-up per sheet — handouts, booklet drafts and paper-saving prints, via pdf-lib, fully local."},["special","pdfMode","fileAccept","fileOpts","sample"]),
+__lt("pdf/pdf-crop",{id:"pdf-crop",cat:"PDF",name:"Crop PDF Margins",desc:"Trim the same margin (in points, 72pt = 1 inch) from every side of every page — removes scanner borders and excess white space."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-chunks",{id:"pdf-chunks",cat:"PDF",name:"Split PDF into Chunks",desc:"Split a PDF into fixed-size chunks (e.g. 10 pages each) — email-attachment limits and per-batch processing. Each part downloads in turn."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-extractimg",{id:"pdf-extractimg",cat:"PDF",name:"Extract Images from PDF",desc:"Pull the embedded raster images out of a PDF - charts, scans and photos - with a gallery showing page and pixel size for each. Duplicates are removed, tiny icons can be filtered out, a page range can be chosen, and JPEG images can be handed back as their original bytes. Up to 200 images per run; the tool says so if there are more."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-reorder",{id:"pdf-reorder",cat:"PDF",name:"Reorder PDF Pages (Organize)",desc:"Put pages in a new order — drag the page thumbnails, use the arrow buttons, or type the order. Files never leave your device."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-reverse",{id:"pdf-reverse",cat:"PDF",name:"Reverse PDF Pages",desc:"Flip the page order — last page first. Handy for stacks scanned in reverse."},["special","pdfMode","fileAccept","sample"]),
 __lt("pdf/pdf-duplicate",{id:"pdf-duplicate",cat:"PDF",name:"Duplicate PDF Pages",desc:"Repeat every page N times in place (page 1, page 1, page 2, page 2…) — handouts and multi-copy print runs."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-margins",{id:"pdf-margins",cat:"PDF",name:"Add Margins to PDF",desc:"Grow every page by a margin on all four sides — room for binding, punching or annotations — with the content untouched in the middle."},["special","pdfMode","fileAccept","fileOpts","sample"]),
-__lt("pdf/pdf-resize",{id:"pdf-resize",cat:"PDF",name:"Resize PDF Pages",desc:"Re-page a PDF onto A4, Letter, A3, A5, Legal or a custom size. Scale each page to fit the new sheet, or keep its size and pad it with white space — content is never cropped in scale mode."},["special","pdfMode","fileAccept","fileOpts","sample"]),
+__lt("pdf/pdf-resize",{id:"pdf-resize",cat:"PDF",name:"Resize PDF Pages",desc:"Re-page a PDF onto a standard paper size (A4, Letter, A3, A5, Legal), each page scaled to fit and centred — the content is scaled, never cropped."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-datestamp",{id:"pdf-datestamp",cat:"PDF",name:"Date Stamp a PDF",desc:"Print today's date at the foot of every page — received-on and filed-on stamps for paperwork."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-wordcount",{id:"pdf-wordcount",cat:"PDF",name:"PDF Word Count",desc:"Words, characters and reading time for a whole PDF and per page, counted from its text layer — the PDF counterpart of the text counter."},["special","pdfMode","fileAccept","sample"]),
 __lt("pdf/pdf-viewer",{id:"pdf-viewer",cat:"PDF",name:"PDF Viewer + Presentation Mode",desc:"Read a PDF right here — it opens as soon as you choose it. Page through it, zoom, present fullscreen, and open password-protected PDFs by typing their password. Nothing is uploaded; the file never leaves this tab."},["special","pdfMode","fileAccept","sample"]),
@@ -3088,14 +3087,14 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 </script>
 <script src="/assets/js/app-part-10.js?v=5b3d9cca"></script>
 <script src="/assets/js/app-part-11.js?v=6603473b"></script>
-<script src="/assets/js/app-part-12.js?v=bea81695"></script>
-<script src="/assets/js/app-part-13.js?v=e52b79c1"></script>
+<script src="/assets/js/app-part-12.js?v=dd84c2eb"></script>
+<script src="/assets/js/app-part-13.js?v=a1b911f6"></script>
 <script src="/assets/js/app-part-14.js?v=de8312c5"></script>
 <script src="/assets/js/app-part-15.js?v=26236e5e"></script>
-<script src="/assets/js/app-part-16.js?v=6fbd5ec1"></script>
-<script src="/assets/js/app-part-17.js?v=b2597884"></script>
+<script src="/assets/js/app-part-16.js?v=13c4cfff"></script>
+<script src="/assets/js/app-part-17.js?v=4603718b"></script>
 <script src="/assets/js/app-02.js?v=eb4d3847"></script>
-<script src="/assets/js/lang-extra.js?v=5fc6dce6"></script>
+<script src="/assets/js/lang-extra.js?v=e06e2e85"></script>
 <script src="/assets/js/studios-pro.js?v=2afc2e21"></script>
 <script src="/assets/js/pdf-extras.js?v=76af4a22"></script>
 <script src="/assets/js/office-formula.js?v=053247bf"></script>
@@ -3117,7 +3116,7 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="/assets/js/docs/more-2.js?v=0135c70f"></script>
 <script src="/assets/js/docs/more-3.js?v=cae9ec45"></script>
 <script src="/assets/js/docs/more-4.js?v=19036894"></script>
-<script src="/assets/js/docs/more-5.js?v=f9b3de13"></script>
+<script src="/assets/js/docs/more-5.js?v=bd1ba163"></script>
 <script src="/assets/js/docs/more-6.js?v=a056afbf"></script>
 <script src="/assets/js/docs/more-7.js?v=b356614b"></script>
 <script src="/assets/js/docs/office.js?v=28a59d48"></script>
