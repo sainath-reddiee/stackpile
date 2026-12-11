@@ -1043,9 +1043,12 @@ function runSpriteSheet(files){
     urls.forEach(function(u){URL.revokeObjectURL(u);});
     cv.toBlob(function(blob){
       if(!blob){fileMsg("The sprite sheet could not be rendered.",false);return;}
-      dlBlob(blob,"sprite-sheet.png");
+      var outNameSp=spConvName(list[0],"png","sprite-sheet");
       var prev=URL.createObjectURL(blob);
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+n+' image(s) → one sheet, '+cv.width+'×'+cv.height+' px, cells '+cellW+'×'+cellH+'. sprite-sheet.png is staged on the Download bar.</p><img src="'+prev+'" alt="Sprite sheet preview" style="max-width:100%;border:1px solid var(--line);border-radius:10px"><label class="f">CSS (with background-image: url(sprite-sheet.png))</label><textarea class="out" readonly style="min-height:130px">'+esc(css.join("\n"))+"</textarea>";
+      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+n+' image(s) → one sheet, '+cv.width+'×'+cv.height+' px, cells '+cellW+'×'+cellH+'. '+outNameSp+' is staged on the Download bar.</p><img src="'+prev+'" alt="Sprite sheet preview" style="max-width:100%;border:1px solid var(--line);border-radius:10px"><label class="f">CSS (with background-image: url('+outNameSp+'))</label><textarea class="out" readonly style="min-height:130px">'+esc(css.join("\n"))+"</textarea>";
+      spImgResult({slot:"file",file:list[0],blob:blob,name:outNameSp,keepPreview:true,againLabel:"Build another sheet",
+        title:"Sprite sheet ready — "+outNameSp,
+        lines:[n+(n===1?" image":" images")+" → one sheet, "+cv.width+"×"+cv.height+" px, cells "+cellW+"×"+cellH+" · "+fmtBytes(blob.size)+". The CSS for it is below the preview."]});
       fileMsg("Done — sprite sheet built locally.",true);
     },"image/png");
   }).catch(function(e){fileMsg(e.message||String(e),false);});
@@ -1077,8 +1080,11 @@ function runAppIcons(f){
       zip.file("README.txt","App icon set generated locally by Stackpile.\n\n"+sizes.map(function(s){return s[1]+" — "+s[2];}).join("\n")+"\n\nThe source image was centre-cropped to a square ("+side+"×"+side+" from "+im.width+"×"+im.height+").");
       return zip.generateAsync({type:"blob"});
     }).then(function(blob){
-      dlBlob(blob,"app-icons.zip");
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+sizes.length+' icons + manifest.webmanifest + README — app-icons.zip is staged on the Download bar below.</p>';
+      var zipNameAi=spConvName(f,"zip","app-icons");
+      spImgResult({slot:"file",file:f,blob:blob,name:zipNameAi,carryBlob:f,carryName:f.name,
+        title:"App icons ready — "+zipNameAi,
+        lines:[esc(f.name)+" · "+im.width+"×"+im.height+" · "+fmtBytes(f.size)+" → "+sizes.length+" icons + manifest.webmanifest + README in "+zipNameAi+" ("+fmtBytes(blob.size)+"). The source was centre-cropped to a square."],
+        previewHtml:""});
       fileMsg("Done — icon set generated locally.",true);
     }).catch(function(e){fileMsg(e.message||String(e),false);});
   };
@@ -1220,8 +1226,11 @@ function runImageMode4(f,mode,msg){
       cv.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not produce that image.";msg.className="msg err";done();return;}
         var out=URL.createObjectURL(blob);
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(label)+': '+fmtBytes(blob.size)+' · '+cv.width+'×'+cv.height+'</p><img src="'+out+'" alt="'+esc(label)+' version of your image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>';
-        msg.textContent="Done.";msg.className="msg ok";done();
+        var outName=spImgName(f,name);
+        spImgResult({file:f,blob:blob,name:outName,previewUrl:out,previewAlt:label+" version of your image",
+          title:label+" — "+outName+" is ready",
+          lines:[spImgSummary(f,img.width,img.height,blob,cv.width,cv.height)]});
+        msg.textContent="Done — use the Download bar below.";msg.className="msg ok";done();
       },mime||"image/png");
     }
     function baseCanvas(w,h){var cv=document.createElement("canvas");cv.width=w||img.width;cv.height=h||img.height;return cv;}
@@ -1251,7 +1260,11 @@ function runImageMode4(f,mode,msg){
       cvS.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not re-encode that image.";msg.className="msg err";done();return;}
         var out=URL.createObjectURL(blob),ext=fmt==="image/png"?"png":"jpg";
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Original: '+fmtBytes(f.size)+' ('+esc(f.type||"unknown type")+')<br>Re-encoded, metadata-free: '+fmtBytes(blob.size)+' · '+cvS.width+'×'+cvS.height+'</p><img src="'+out+'" alt="Your image re-encoded without metadata"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="stripped.'+ext+'">Download clean image</a></div><p class="mono" style="font-size:.85rem">The new file was drawn pixel-by-pixel onto a fresh canvas, so EXIF, GPS, XMP and thumbnail blocks are simply absent. Check it with the EXIF Viewer to confirm.</p>';
+        var outNameS=spConvName(f,ext,"clean");
+        spImgResult({file:f,blob:blob,name:outNameS,previewUrl:out,previewAlt:"Your image re-encoded without metadata",
+          title:"Metadata removed — "+outNameS+" is ready",
+          lines:[spImgSummary(f,img.width,img.height,blob,cvS.width,cvS.height),
+                 "The new file was drawn pixel-by-pixel onto a fresh canvas, so EXIF, GPS, XMP and thumbnail blocks are simply absent. Verify it in the EXIF Viewer to confirm."]});
         msg.textContent="Done — metadata stripped.";msg.className="msg ok";done();
       },fmt,(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100);
       return;
@@ -1500,6 +1513,9 @@ function runImgViewer(f){
     $("vwIn").addEventListener("click",function(){zoom=Math.min(6,zoom*1.3);apply();});
     $("vwOut").addEventListener("click",function(){zoom=Math.max(0.15,zoom/1.3);apply();});
     $("vwFit").addEventListener("click",function(){zoom=1;apply();});
+    spImgResult({slot:"file",file:f,noDl:true,keepPreview:true,carryBlob:f,carryName:f.name,
+      title:f.name+" — "+r.img.width+"×"+r.img.height,
+      lines:[esc(f.name)+" · "+r.img.width+"×"+r.img.height+" · "+fmtBytes(f.size)+" · "+esc(spImgFormat(f)||"image")+". Viewing locally — scroll inside the frame when zoomed."]});
     fileMsg("Done — viewing locally. Scroll inside the frame when zoomed.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
@@ -1511,7 +1527,10 @@ function runImgDimensions(f){
     function gcd(a,b){return b?gcd(b,a%b):a;}
     var g=gcd(w,h);
     b42Result(b42Pre([f.name,"Dimensions: "+w+" × "+h+" px","Aspect ratio: "+(w/g)+":"+(h/g)+" ("+(w/h).toFixed(3)+":1)","Megapixels: "+(w*h/1e6).toFixed(2)+" MP","File size: "+fmtBytes(f.size),"Format (browser-reported): "+(f.type||"unknown"),"Print size at 300 DPI: "+(w/300).toFixed(1)+" × "+(h/300).toFixed(1)+" in · at 150 DPI: "+(w/150).toFixed(1)+" × "+(h/150).toFixed(1)+" in"].join("\n")));
-    fileMsg("Done.",true);
+    spImgResult({slot:"file",file:f,noDl:true,keepPreview:true,carryBlob:f,carryName:f.name,
+      title:w+" × "+h+" px — "+f.name,
+      lines:[esc(f.name)+" · "+w+"×"+h+" px · "+fmtBytes(f.size)+" · "+esc(spImgFormat(f)||"image")+". Aspect ratio, megapixels and print sizes are in the details below."]});
+    fileMsg("Done — dimensions above.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
 function runImgCompare(files){
@@ -1538,6 +1557,14 @@ function runImgCompare(files){
       pair[1].style.width="100%";pair[1].style.borderRadius="12px";pair[1].style.border="2px solid var(--ink)";$("fileResult").appendChild(pair[1]);
     });
     rs.forEach(function(r){URL.revokeObjectURL(r.url);});
+    cvS.toBlob(function(blob){
+      var outNameCmp=spConvName(files[1],"png","compared");
+      spImgResult({slot:"file",file:files[1],blob:blob,name:outNameCmp,keepPreview:true,
+        carryBlob:files[1],carryName:files[1].name,againLabel:"Compare another pair",
+        title:"Compared — "+pct.toFixed(2)+"% of pixels changed",
+        lines:["Original: "+esc(files[0].name)+" · "+a.width+"×"+a.height+" · "+fmtBytes(files[0].size)+". Edited: "+esc(files[1].name)+" · "+b.width+"×"+b.height+" · "+fmtBytes(files[1].size)+".",
+               "Compared at "+W+"×"+H+" — mean absolute difference "+mean+" / 255. The side-by-side image ("+outNameCmp+") is staged on the Download bar."]});
+    },"image/png");
     fileMsg("Done — compared locally.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
@@ -1578,9 +1605,13 @@ function runImgCombine(files){
     cv.toBlob(function(blob){
       fileBusy(false);
       if(!blob){fileMsg("This browser could not produce the combined image.",false);return;}
-      dlBlob(blob,"combined.png");
       var u=URL.createObjectURL(blob);
-      b42Result('<p class="mono" style="font-size:.9rem">Combined '+imgs.length+' images · '+cv.width+'×'+cv.height+' · '+fmtBytes(blob.size)+'</p><img src="'+u+'" alt="Combined image" style="max-width:100%;border-radius:12px;border:2px solid var(--ink)">');
+      var outNameCb=spConvName(files[0],"png","combined");
+      var inBytesCb=Array.prototype.reduce.call(files,function(s,x){return s+x.size;},0);
+      spImgResult({slot:"file",file:files[0],blob:blob,name:outNameCb,previewUrl:u,previewAlt:"Combined image",
+        againLabel:"Combine more images",
+        title:"Combined "+imgs.length+" images — "+outNameCb+" is ready",
+        lines:[imgs.length+" images · "+fmtBytes(inBytesCb)+" in → "+cv.width+"×"+cv.height+" · "+fmtBytes(blob.size)+spImgPct(inBytesCb,blob.size)+"."]});;
       fileMsg("Done — combined image is ready: tap the Download button below to save it.",true);
     },"image/png");
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
@@ -1608,9 +1639,13 @@ function runContactSheet(files){
     cv.toBlob(function(blob){
       fileBusy(false);
       if(!blob){fileMsg("This browser could not produce the contact sheet.",false);return;}
-      dlBlob(blob,"contact-sheet.png");
       var u=URL.createObjectURL(blob);
-      b42Result('<p class="mono" style="font-size:.9rem">Contact sheet — '+items.length+' image(s) · '+cols+' across · '+fmtBytes(blob.size)+'</p><img src="'+u+'" alt="Contact sheet of your images" style="max-width:100%;border-radius:12px;border:2px solid var(--ink)">');
+      var outNameCs=spConvName(files[0],"png","contact-sheet");
+      var inBytesCs=Array.prototype.reduce.call(files,function(s,x){return s+x.size;},0);
+      spImgResult({slot:"file",file:files[0],blob:blob,name:outNameCs,previewUrl:u,previewAlt:"Contact sheet of your images",
+        againLabel:"Make another sheet",
+        title:"Contact sheet ready — "+outNameCs,
+        lines:[items.length+(items.length===1?" image":" images")+" · "+fmtBytes(inBytesCs)+" in → "+cols+" across · "+cv.width+"×"+cv.height+" · "+fmtBytes(blob.size)+spImgPct(inBytesCs,blob.size)+"."]});
       fileMsg("Done — contact sheet is ready: tap the Download button below to save it.",true);
     },"image/png");
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
@@ -1645,8 +1680,13 @@ function runBatchTransform(files){
     if(!doneCount)throw new Error("None of those files could be read as images.");
     return zip.generateAsync({type:"blob"});
   }).then(function(zb){
-    fileBusy(false);dlBlob(zb,"batch-transformed.zip");
-    b42Result(b42Pre(doneCount+(doneCount===1?" image":" images")+" transformed (rotate "+rot+"°"+(flip?", flip "+flip:"")+(ratio?", cropped to ratio "+ratio:"")+") and zipped as PNGs."+(failedNames.length?" Couldn’t be read and skipped: "+failedNames.join(", ")+".":"")));
+    fileBusy(false);
+    var inBytesBt=Array.prototype.reduce.call(files,function(s,x){return s+x.size;},0);
+    spImgResult({slot:"file",file:files[0],blob:zb,name:"batch-transformed.zip",carryBlob:null,
+      againLabel:"Transform more images",
+      title:"Batch transformed — "+doneCount+" of "+files.length+" images in the ZIP",
+      lines:[doneCount+(doneCount===1?" image":" images")+" transformed (rotate "+rot+"°"+(flip?", flip "+flip:"")+(ratio?", cropped to ratio "+ratio:"")+") and zipped as PNGs · "+fmtBytes(inBytesBt)+" in → "+fmtBytes(zb.size)+spImgPct(inBytesBt,zb.size)+"."+(failedNames.length?" Couldn’t be read and skipped: "+esc(failedNames.join(", "))+".":"")],
+      previewHtml:""});
     fileMsg("Done — the ZIP is ready: tap the Download button below to save it.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
@@ -1669,8 +1709,13 @@ function runGifMaker(files){
     var bytes=gifEncode(frames,W,H,delay);
     var blob=new Blob([bytes],{type:"image/gif"}),u=URL.createObjectURL(blob);
     fileBusy(false);
-    b42Result('<p class="mono" style="font-size:.9rem">'+frames.length+' frames · '+W+'×'+H+' · '+fmtBytes(blob.size)+' GIF</p><img src="'+u+'" alt="Animated GIF made from your images" style="max-width:100%;border-radius:14px;border:2px solid var(--ink)"><div class="actions"><a class="act" style="text-decoration:none" href="'+u+'" download="animation.gif">Download GIF</a></div>');
-    fileMsg("Done — GIF encoded locally.",true);
+    var outNameG=spConvName(files[0],"gif","animation");
+    var inBytesG=Array.prototype.reduce.call(files,function(s,x){return s+x.size;},0);
+    spImgResult({slot:"file",file:files[0],blob:blob,name:outNameG,previewUrl:u,previewAlt:"Animated GIF made from your images",
+      againLabel:"Make another GIF",
+      title:"GIF ready — "+outNameG,
+      lines:[frames.length+" frames from "+files.length+" images · "+fmtBytes(inBytesG)+" in → "+W+"×"+H+" GIF · "+fmtBytes(blob.size)+spImgPct(inBytesG,blob.size)+"."]});
+    fileMsg("Done — GIF encoded locally. Use the Download bar below.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
 function runFolderAnalyzer(files){

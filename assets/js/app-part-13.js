@@ -2016,7 +2016,7 @@ function initBcScan(){
   });
 }
 function initPassport(){
-  var cv=$("wPpCanvas"),img=null;
+  var cv=$("wPpCanvas"),img=null,srcName="";
   var msg=$("wPpMsg");
   function say(t){if(msg)msg.textContent=t;}
   function size(){
@@ -2036,20 +2036,27 @@ function initPassport(){
   $("wPpFile").addEventListener("change",function(){
     var f=this.files&&this.files[0];this.value="";if(!f)return;
     var url=URL.createObjectURL(f);var im=new Image();
-    im.onload=function(){img=im;draw();say("Photo loaded — adjust zoom and vertical position so the head and shoulders fill the frame, then download.");var d=$("wPpDl");if(d)d.disabled=false;};
+    im.onload=function(){img=im;srcName=f.name;draw();say("Photo loaded — adjust zoom and vertical position so the head and shoulders fill the frame, then download.");var d=$("wPpDl");if(d)d.disabled=false;};
     im.onerror=function(){URL.revokeObjectURL(url);say("“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.");};
     im.src=url;
   });
   ["wPpSize","wPpZoom","wPpY"].forEach(function(id){var e=$(id);if(e)e.addEventListener("input",draw);});
   $("wPpDl").addEventListener("click",function(){
     if(!img)return;
-    cv.toBlob(function(b){if(b)dlBlob(b,"passport-photo.jpg");},"image/jpeg",0.92);
+    cv.toBlob(function(b){
+      if(!b)return;
+      var outName=spConvName({name:srcName||"photo.jpg"},"jpg","passport");
+      dlBlob(b,outName);
+      say("Passport photo ready: "+outName+" · "+cv.width+"×"+cv.height+" · "+fmtBytes(b.size)+". Tap Download in the Download bar to save it. Photo rules differ by authority — check the current spec before you submit.");
+      spWidgetNext(msg,b,outName,(typeof SP2_NEXT!=="undefined"&&SP2_NEXT["passport-photo"])||[],
+        function(){var fi=$("wPpFile");if(fi)fi.click();},"Use another photo");
+    },"image/jpeg",0.92);
   });
 }
 function initSvgPng(){
   var msg=$("wSvgMsg"),prev=$("wSvgPrev");
   function say(t){if(msg)msg.textContent=t;}
-  var svgText="";
+  var svgText="",srcName="";
   function render(){
     if(!svgText){say("Paste SVG markup or choose a .svg file first.");return;}
     var w=parseInt(($("wSvgW")&&$("wSvgW").value)||"1024",10)||1024;
@@ -2064,15 +2071,21 @@ function initSvgPng(){
       ctx.drawImage(im,0,0,cv.width,cv.height);
       URL.revokeObjectURL(url);
       prev.innerHTML="";var pv=new Image();pv.src=cv.toDataURL("image/png");pv.style.maxWidth="100%";pv.style.borderRadius="12px";prev.appendChild(pv);
-      cv.toBlob(function(b){if(b)dlBlob(b,"svg.png");},"image/png");
-      say("Rendered at "+cv.width+"×"+cv.height+" px — the PNG download is in the Download bar. External images referenced inside the SVG cannot load (browser security), so self-contained SVGs work best.");
+      cv.toBlob(function(b){
+        if(!b)return;
+        var outName=spConvName({name:srcName||"svg.svg"},"png","");
+        dlBlob(b,outName);
+        say("Rendered "+outName+" at "+cv.width+"×"+cv.height+" px · "+fmtBytes(b.size)+" — the PNG download is in the Download bar. External images referenced inside the SVG cannot load (browser security), so self-contained SVGs work best.");
+        spWidgetNext(msg,b,outName,(typeof SP2_NEXT!=="undefined"&&SP2_NEXT["svg-png"])||[],
+          function(){svgText="";srcName="";var ta=$("wSvgCode");if(ta){ta.value="";ta.focus();}prev.innerHTML="";say("Paste SVG markup or choose a .svg file.");},"Convert another SVG");
+      },"image/png");
     };
     im.onerror=function(){URL.revokeObjectURL(url);say("That SVG could not be rendered — check the markup is a complete <svg> document.");};
     im.src=url;
   }
   $("wSvgFile").addEventListener("change",function(){
     var f=this.files&&this.files[0];this.value="";if(!f)return;
-    f.text().then(function(t){svgText=t;var ta=$("wSvgCode");if(ta)ta.value=t;say("SVG loaded — press Render PNG.");});
+    f.text().then(function(t){svgText=t;srcName=f.name;var ta=$("wSvgCode");if(ta)ta.value=t;say("SVG loaded — press Render PNG.");});
   });
   $("wSvgRender").addEventListener("click",function(){
     var ta=$("wSvgCode");if(ta&&ta.value.trim())svgText=ta.value;
@@ -2503,8 +2516,11 @@ function runImageMode2(f,mode,msg){
       cv.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not produce that image.";msg.className="msg err";return;}
         var out=URL.createObjectURL(blob);
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(label)+': '+fmtBytes(blob.size)+' · '+cv.width+'×'+cv.height+'</p><img src="'+out+'" alt="'+esc(label)+'"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>';
-        msg.textContent="Done.";msg.className="msg ok";URL.revokeObjectURL(url);
+        var outName=spImgName(f,name);
+        spImgResult({file:f,blob:blob,name:outName,previewUrl:out,previewAlt:label,
+          title:label+" — "+outName+" is ready",
+          lines:[spImgSummary(f,im.width,im.height,blob,cv.width,cv.height)]});
+        msg.textContent="Done — use the Download bar below.";msg.className="msg ok";URL.revokeObjectURL(url);
       },"image/png");
     }
     function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
@@ -2799,8 +2815,11 @@ function runImageStudio(f,mode,msg){
       cv.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not produce that image.";msg.className="msg err";return;}
         var out=URL.createObjectURL(blob);
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(label)+": "+fmtBytes(blob.size)+" · "+cv.width+"×"+cv.height+'</p><img src="'+out+'" alt="'+esc(label)+'"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>';
-        msg.textContent="Done.";msg.className="msg ok";URL.revokeObjectURL(url);
+        var outName=spImgName(f,name);
+        spImgResult({file:f,blob:blob,name:outName,previewUrl:out,previewAlt:label,
+          title:label+" — "+outName+" is ready",
+          lines:[spImgSummary(f,im.width,im.height,blob,cv.width,cv.height)]});
+        msg.textContent="Done — use the Download bar below.";msg.className="msg ok";URL.revokeObjectURL(url);
       },"image/png");
     }
     function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
@@ -2818,7 +2837,11 @@ function runImageStudio(f,mode,msg){
       cv.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not produce that image.";msg.className="msg err";return;}
         var out=URL.createObjectURL(blob);
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Edited: '+fmtBytes(blob.size)+' · '+cv.width+"×"+cv.height+" · brightness "+br+"% · contrast "+co+"% · saturation "+sa+"% · blur "+bl+'px</p><img src="'+out+'" alt="Edited photo"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="photo-edited.'+(fmt==="image/png"?"png":"jpg")+'">Download edited photo</a></div>';
+        var outNamePe=spConvName(f,fmt==="image/png"?"png":"jpg","edited");
+        spImgResult({file:f,blob:blob,name:outNamePe,previewUrl:out,previewAlt:"Edited photo",
+          title:"Edited — "+outNamePe+" is ready",
+          lines:[spImgSummary(f,im.width,im.height,blob,cv.width,cv.height),
+                 "Brightness "+br+"% · contrast "+co+"% · saturation "+sa+"% · blur "+bl+"px. Adjust the sliders and run again to iterate."]});
         msg.textContent="Done — adjust the sliders and run again to iterate.";msg.className="msg ok";URL.revokeObjectURL(url);
       },fmt,0.92);
       return;
@@ -2896,7 +2919,7 @@ function runBatchImage(files){
   var maxW=parseInt(($("biWidth")&&$("biWidth").value)||"",10);
   var fmt=($("biFormat")&&$("biFormat").value)||"";
   var q=Math.max(10,Math.min(100,parseInt(($("biQuality")&&$("biQuality").value)||"82",10)))/100;
-  var zip=new JSZip(),report=[],chain=Promise.resolve();
+  var zip=new JSZip(),report=[],chain=Promise.resolve(),okCount=0,inBytes=0,outBytes=0;
   Array.prototype.forEach.call(files,function(f,idx){
     chain=chain.then(function(){
       return new Promise(function(resolve){
@@ -2908,7 +2931,7 @@ function runBatchImage(files){
           var useFmt=fmt||(f.type==="image/png"||f.type==="image/webp"||f.type==="image/jpeg"?f.type:"image/jpeg");
           var ext=useFmt==="image/png"?"png":(useFmt==="image/webp"?"webp":"jpg");
           cv.toBlob(function(blob){
-            if(blob){var base=f.name.replace(/\.[^.]+$/,"");zip.file(base+"."+ext,blob);report.push(f.name+": "+fmtBytes(f.size)+" → "+fmtBytes(blob.size)+" · "+cv.width+"×"+cv.height+" "+ext.toUpperCase());}
+            if(blob){var base=f.name.replace(/\.[^.]+$/,"");zip.file(base+"."+ext,blob);okCount++;inBytes+=f.size;outBytes+=blob.size;report.push(f.name+": "+fmtBytes(f.size)+" → "+fmtBytes(blob.size)+" · "+cv.width+"×"+cv.height+" "+ext.toUpperCase());}
             else report.push(f.name+": could not be encoded in this browser — skipped.");
             URL.revokeObjectURL(url);resolve();
           },useFmt,q);
@@ -2920,9 +2943,13 @@ function runBatchImage(files){
   });
   chain.then(function(){
     return zip.generateAsync({type:"blob"}).then(function(zb){
-      fileBusy(false);dlBlob(zb,"images-processed.zip");
-      $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(report.join("\n"))+"</pre>";
-      fileMsg("Done — images-processed.zip is ready — tap the Download button below to save it ("+report.length+" file(s) processed).",true);
+      fileBusy(false);
+      spImgResult({slot:"file",file:files[0],blob:zb,name:"images-processed.zip",carryBlob:null,
+        againLabel:"Process more images",
+        title:"Batch done — "+okCount+" of "+files.length+" images in the ZIP",
+        lines:[okCount+(okCount===1?" image":" images")+" processed · "+fmtBytes(inBytes)+" in → "+fmtBytes(outBytes)+" out"+spImgPct(inBytes,outBytes)+" · ZIP "+fmtBytes(zb.size)+". Per-file details below."],
+        previewHtml:'<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(report.join("\n"))+"</pre>"});
+      fileMsg("Done — images-processed.zip is ready — tap the Download button below to save it ("+okCount+" of "+files.length+" images processed).",true);
     });
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
@@ -3273,17 +3300,28 @@ function copyImageBlobToClipboard(blob){
 }
 function handoffTargetsFor(blob,name){
   /* Core PDF tools carry labelled next-tool buttons on their result
-     card (Batch 2) — the generic pills would only duplicate them. */
+     card (Batch 2) — the generic pills would only duplicate them.
+     Same for image tools with SP2_NEXT entries (Image UX B2). */
   if(typeof sp2IsCore==="function"&&sp2IsCore())return [];
+  if(activeTool&&typeof SP2_NEXT!=="undefined"&&SP2_NEXT[activeTool.id])return [];
   var mime=(blob&&blob.type||"").toLowerCase(),nm=(name||"").toLowerCase();
   var list=[];
   if(mime==="application/pdf"||/\.pdf$/.test(nm)){
     list=[["pdf-studio","PDF Studio"],["pdf-compress","Compress PDF"]];
+  }else if(mime==="image/gif"||/\.gif$/.test(nm)){
+    list=[["gif-editor","GIF Editor"],["img-viewer","Image Viewer"]];
+  }else if(mime==="image/bmp"||/\.bmp$/.test(nm)){
+    list=[["image-convert","Convert format"],["image-compress","Image Compressor"]];
+  }else if(mime==="image/svg+xml"||/\.svg$/.test(nm)){
+    list=[["svg-png","SVG to PNG"],["favicon-set","Favicon Set"]];
   }else if(/^image\/(png|jpeg|jpg|webp)$/.test(mime)||/\.(png|jpe?g|webp)$/.test(nm)){
     list=[["photo-editor","Photo Editor"],["image-compress","Image Compressor"]];
   }else if(/^audio\//.test(mime)||/\.(wav|mp3|ogg|m4a)$/.test(nm)){
     list=[["audio-studio","Audio Studio"],["spectrogram","Spectrogram"]];
   }
+  /* ZIP outputs get no generic pills: no single-file tool can open a
+     batch archive, so a pill would promise a handoff that cannot land.
+     Batch tools carry their own labelled next steps on the result card. */
   return list.filter(function(pair){
     if(activeTool&&activeTool.id===pair[0])return false;
     return !!toolById(pair[0]);
@@ -3318,7 +3356,7 @@ dlBlob=function(blob,name,opts){
     var a=document.createElement("a");a.className="act dl-link"+(opts&&opts.secondary?" sp-dl-secondary":"");a.href=url;a.download=name;
     a.textContent=(opts&&opts.label)?opts.label:("⬇ Download "+name+" ("+sz+")");
     wrap.appendChild(a);
-    var isImg=/^image\/(png|jpeg|jpg|webp)$/i.test(blob.type||"")||/\.(png|jpe?g|webp)$/i.test(name||"");
+    var isImg=/^image\/(png|jpeg|jpg|webp|bmp)$/i.test(blob.type||"")||/\.(png|jpe?g|webp|bmp)$/i.test(name||"");
     if(isImg){
       var cb=document.createElement("button");cb.type="button";cb.className="act2 dl-copy";cb.textContent="📋 Copy";
       cb.addEventListener("click",function(){copyImageBlobToClipboard(blob);});
