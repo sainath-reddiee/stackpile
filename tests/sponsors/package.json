@@ -1,0 +1,1 @@
+{"description":"Sponsor contract tests. Run: node --test tests/sponsors (or node --test \"tests/sponsors/*.test.mjs\"). No network, Dodo account, D1 or secrets required.","main":"run-all.mjs","private":true,"type":"module"}
