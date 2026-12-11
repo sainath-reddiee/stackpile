@@ -88,8 +88,8 @@ function buildHouse(host){
   body.appendChild(el("b","sp-name","Your product here"));
   body.appendChild(el("span","sp-tag","Reach data engineers, analysts and developers who use Stackpile every day."));
   box.appendChild(body);
-  var cta=el("button","sp-cta","Advertise on Stackpile");
-  cta.type="button";
+  var cta=el("a","sp-cta","Advertise on Stackpile");
+  cta.href="/page/sponsors";
   cta.setAttribute("data-nav-page","sponsors");
   box.appendChild(cta);
   var x=el("button","sp-x","×");

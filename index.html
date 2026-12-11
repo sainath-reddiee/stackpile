@@ -1594,6 +1594,29 @@
         html body .sp-x{min-width:44px}
         html body footer#siteFoot.sp-foot .sp-cols .foot-a,html body footer#siteFoot.sp-foot .sp-legal .foot-a,html body footer#siteFoot.sp-foot .sp-agents a{min-height:44px!important}
       }
+    
+      /* W2-B: navigation anchors + H1 hierarchy. Appearance-preserving:
+         anchor versions of button classes, heading sizes pinned to the
+         values the h2/h3 versions computed to. */
+      a.feat-card,a.trow,a.mu-row,a.tool-btn,a.tool-cat,a.ri,a.rail-logo,a.logo-btn,a.mtab,a.foot-a,a.coffee,a.bd-row{text-decoration:none}
+      a.hnav{display:inline-flex;align-items:center;text-decoration:none}
+      a.act{display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;border:var(--border);border-radius:999px;padding:10px 22px;font:inherit;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--ink);text-decoration:none;transition:transform .08s ease,box-shadow .08s ease,background .12s ease}
+      a.act:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+      a.act2{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--ink);border:var(--border);border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .08s ease,box-shadow .08s ease,background .12s ease}
+      html[data-theme="dark"] a.act2{background:var(--panel);color:var(--ink)}
+      .drop-more a{font:inherit;font-size:.84rem;font-weight:700;border:var(--border);border-radius:999px;background:var(--yellow-soft);color:var(--ink);padding:6px 13px;cursor:pointer;box-shadow:2px 2px 0 rgba(38,25,14,.10);text-decoration:none;display:inline-flex;align-items:center;min-height:2.75rem;transition:transform .08s ease,box-shadow .08s ease,background .12s ease}
+      .drop-more a:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(38,25,14,.14)}
+      #toolName,#libViewTitle,#settingsView .panel-head h1{font-size:1.3rem;font-weight:900;letter-spacing:-.02em;margin:0 0 4px}
+      .panel-head h1{overflow-wrap:anywhere}
+      .sec-head h1{font-size:1.45rem;font-weight:900;letter-spacing:-.025em;margin:0;white-space:normal}
+      #catHead h1,#dirHead h1,#discHead h1{font-size:1.18rem}
+      .sec-head .sec-title{font-size:1.18rem;font-weight:900;letter-spacing:-.025em;margin:0;white-space:nowrap}
+      #pgName{font-size:1.2rem;font-weight:900;letter-spacing:-.02em;margin:0 0 2px}
+      .cat-editorial{margin:0 0 18px;max-width:72ch}
+      .cat-editorial .cat-purpose-line{font-weight:800;color:var(--ink);font-size:1rem;line-height:1.5;margin:0 0 8px}
+      .cat-editorial p{color:var(--ink-2);font-size:.94rem;line-height:1.6;margin:0 0 10px}
+      .cat-editorial p:last-child{margin-bottom:0}
+      .cat-editorial a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
     </style>
     <link rel="stylesheet" href="assets/css/tool-docs.css?v=221e9060" />
     <link rel="stylesheet" href="assets/css/recent-files.css?v=e2829d80" />
@@ -1603,51 +1626,51 @@
     <div class="layout">
       <aside class="rail" id="rail" aria-label="Site navigation">
         <div class="rail-top">
-          <button type="button" class="rail-logo" data-mob="home" aria-label="Stackpile home"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true"><rect x="3.5" y="22" width="25" height="6" rx="3" fill="#241a10"/><rect x="6" y="14.5" width="20" height="6" rx="3" fill="#fb8b24"/><rect x="8.5" y="7" width="15" height="6" rx="3" fill="#0e7a5f"/><circle cx="25.4" cy="10" r="2.2" fill="#f2517c"/></svg><span class="rl rail-word">Stackpile</span></button>
+          <a href="/" class="rail-logo" data-mob="home" aria-label="Stackpile home"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true"><rect x="3.5" y="22" width="25" height="6" rx="3" fill="#241a10"/><rect x="6" y="14.5" width="20" height="6" rx="3" fill="#fb8b24"/><rect x="8.5" y="7" width="15" height="6" rx="3" fill="#0e7a5f"/><circle cx="25.4" cy="10" r="2.2" fill="#f2517c"/></svg><span class="rl rail-word">Stackpile</span></a>
           <button type="button" class="ri rail-toggle" id="railToggle" data-tip="Expand sidebar" aria-label="Expand sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button>
         </div>
         <div class="rail-scroll">
           <nav class="rail-group" aria-label="Main">
-            <button type="button" class="ri" data-mob="home" data-mirror="navHome" data-tip="Home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg><span class="rl" data-i18n="navHome">Home</span></button>
-            <button type="button" class="ri" data-mob="cats" data-mirror="navAll" data-tip="Categories" aria-label="Categories"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span class="rl" data-i18n="categories">Categories</span></button>
-            <button type="button" class="ri" data-mob="blog" data-mirror="navBlog" data-tip="Blog and guides" aria-label="Blog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V19.5H7a2 2 0 0 1-2-2z"/><path d="M9 9h5M9 13h5"/></svg><span class="rl" data-i18n="navBlog">Blog</span></button>
-            <button type="button" class="ri" data-mob="recent" data-mirror="navRecent" data-tip="Recent" aria-label="Recent"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="rl" data-i18n="footRecent">Recent</span></button>
-            <button type="button" class="ri" data-mob="fav" data-mirror="navFav" data-tip="Favorites" aria-label="Favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9 6.7 19.7l1.1-5.9L3.5 9.7l5.9-.8z"/></svg><span class="rl" data-i18n="footFav">Favorites</span></button>
+            <a href="/" class="ri" data-mob="home" data-mirror="navHome" data-tip="Home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg><span class="rl" data-i18n="navHome">Home</span></a>
+            <a href="/categories" class="ri" data-mob="cats" data-mirror="navAll" data-tip="Categories" aria-label="Categories"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span class="rl" data-i18n="categories">Categories</span></a>
+            <a href="/blog" class="ri" data-mob="blog" data-mirror="navBlog" data-tip="Blog and guides" aria-label="Blog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V19.5H7a2 2 0 0 1-2-2z"/><path d="M9 9h5M9 13h5"/></svg><span class="rl" data-i18n="navBlog">Blog</span></a>
+            <a href="/recent" class="ri" data-mob="recent" data-mirror="navRecent" data-tip="Recent" aria-label="Recent"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="rl" data-i18n="footRecent">Recent</span></a>
+            <a href="/favorites" class="ri" data-mob="fav" data-mirror="navFav" data-tip="Favorites" aria-label="Favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9 6.7 19.7l1.1-5.9L3.5 9.7l5.9-.8z"/></svg><span class="rl" data-i18n="footFav">Favorites</span></a>
           </nav>
           <div class="rail-sep" aria-hidden="true"></div>
           <div class="rail-label">Categories</div>
           <nav class="rail-group rail-cats" id="headCats" aria-label="Tool categories"></nav>
         </div>
         <div class="rail-bottom">
-          <button type="button" class="ri ri-coffee" data-nav-page="coffee" data-tip="Support Stackpile" aria-label="Support Stackpile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg><span class="rl">Support</span></button>
-          <button type="button" class="ri" data-nav-page="contact" data-tip="Contact" aria-label="Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.4"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5"/></svg><span class="rl" data-i18n="footContact">Contact</span></button>
-          <button type="button" class="ri" data-nav-page="about" data-tip="About Stackpile" aria-label="About"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg><span class="rl">About</span></button>
-          <button type="button" class="ri" data-nav-page="privacy" data-tip="Privacy and security" aria-label="Privacy and security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.2v5.3c0 4.2 2.7 7.4 7 9 4.3-1.6 7-4.8 7-9V6.2z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg><span class="rl" data-i18n="footPrivacy">Privacy</span></button>
+          <a href="/page/coffee" class="ri ri-coffee" data-nav-page="coffee" data-tip="Support Stackpile" aria-label="Support Stackpile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg><span class="rl">Support</span></a>
+          <a href="/page/contact" class="ri" data-nav-page="contact" data-tip="Contact" aria-label="Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.4"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5"/></svg><span class="rl" data-i18n="footContact">Contact</span></a>
+          <a href="/page/about" class="ri" data-nav-page="about" data-tip="About Stackpile" aria-label="About"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg><span class="rl">About</span></a>
+          <a href="/page/privacy" class="ri" data-nav-page="privacy" data-tip="Privacy and security" aria-label="Privacy and security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.2v5.3c0 4.2 2.7 7.4 7 9 4.3-1.6 7-4.8 7-9V6.2z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg><span class="rl" data-i18n="footPrivacy">Privacy</span></a>
         </div>
       </aside>
       <div class="top-shell">
         <header class="site-head">
-          <button type="button" class="logo logo-btn" id="logoHome" aria-label="Stackpile home">
+          <a class="logo logo-btn" id="logoHome" href="/" aria-label="Stackpile home">
             <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22" fill="none" aria-hidden="true"><rect x="3.5" y="22" width="25" height="6" rx="3" fill="#241a10"/><rect x="6" y="14.5" width="20" height="6" rx="3" fill="#fb8b24"/><rect x="8.5" y="7" width="15" height="6" rx="3" fill="#0e7a5f"/><circle cx="25.4" cy="10" r="2.2" fill="#f2517c"/></svg></span>
             <span><b>Stackpile</b><small data-i18n="tagline">Data-stack toolkit</small></span>
-          </button>
+          </a>
           <label class="side-search">
             <span aria-hidden="true">⌕</span>
             <input type="search" id="topSearch" placeholder="Search the pile…" aria-label="Search the pile" data-i18n-ph="searchPh" />
             <kbd id="cmdKbd" role="button" tabindex="0" title="Open Command Palette (Ctrl+K)">⌘K</kbd>
           </label>
           <div class="head-actions">
-            <button type="button" class="coffee head-support" data-nav-page="coffee" aria-label="Support Stackpile" title="Support Stackpile"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg><span class="hs-t">Support</span></button>
+            <a class="coffee head-support" href="/page/coffee" data-nav-page="coffee" aria-label="Support Stackpile" title="Support Stackpile"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg><span class="hs-t">Support</span></a>
             <button class="head-text head-icon" id="langBtn" type="button" aria-haspopup="dialog" aria-label="Language" title="Language"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9s1.3-6.300 3.9-9z"/></svg></button>
             <button class="head-text head-icon" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
           </div>
         </header>
         <nav class="head-nav" aria-label="Main">
-          <button type="button" class="hnav active" id="navHome" data-i18n="navHome">Home</button>
-          <button type="button" class="hnav" id="navAll" data-i18n="categories">Categories</button>
-          <button type="button" class="hnav" id="navBlog" data-i18n="navBlog">Blog</button>
-          <button type="button" class="hnav" id="navRecent" data-i18n="footRecent">Recent</button>
-          <button type="button" class="hnav" id="navFav" data-i18n="footFav">Favorites</button>
+          <a class="hnav active" id="navHome" href="/" data-i18n="navHome">Home</a>
+          <a class="hnav" id="navAll" href="/categories" data-i18n="categories">Categories</a>
+          <a class="hnav" id="navBlog" href="/blog" data-i18n="navBlog">Blog</a>
+          <a class="hnav" id="navRecent" href="/recent" data-i18n="footRecent">Recent</a>
+          <a class="hnav" id="navFav" href="/favorites" data-i18n="footFav">Favorites</a>
         </nav>
       </div>
 
@@ -1693,11 +1716,11 @@
                 </div>
                 <div class="drop-more">
                   <span class="dm-label">Not a file job?</span>
-                  <button type="button" data-goto-tool="agent-skills-explorer">Agent skills</button>
-                  <button type="button" data-goto-tool="sql-playground">SQL playground</button>
-                  <button type="button" data-goto-tool="python-playground">Python playground</button>
-                  <button type="button" data-goto-tool="er-diagrammer">ER diagrammer</button>
-                  <button type="button" data-goto-tool="snowflake-cost">Cost calculators</button>
+                  <a href="/tool/agent-skills-explorer" data-goto-tool="agent-skills-explorer">Agent skills</a>
+                  <a href="/tool/sql-playground" data-goto-tool="sql-playground">SQL playground</a>
+                  <a href="/tool/python-playground" data-goto-tool="python-playground">Python playground</a>
+                  <a href="/tool/er-diagrammer" data-goto-tool="er-diagrammer">ER diagrammer</a>
+                  <a href="/tool/snowflake-cost" data-goto-tool="snowflake-cost">Cost calculators</a>
                 </div>
                 <input type="file" id="homeFile" multiple hidden>
                 <div class="drop-files" id="dropFiles" hidden></div>
@@ -1742,12 +1765,12 @@
             <button type="button" class="deck-arrow next" id="deckNext" aria-label="Scroll categories right" aria-controls="pileDeck">›</button>
           </div>
 
-          <div class="sec-head" id="wbHead"><button type="button" class="act2 view-back" data-back>← Back</button><h2>Tool</h2><span class="rule"></span></div>
+          <div class="sec-head" id="wbHead"><button type="button" class="act2 view-back" data-back>← Back</button><span class="sec-title">Tool</span><span class="rule"></span></div>
           <div class="bench" id="workbench">
             <div id="focusBar" role="navigation" aria-label="Tool view">
               <button type="button" class="act2" id="focusBack" data-i18n="back">← Back</button>
-              <button type="button" class="act2" id="focusCat">Category</button>
-              <button type="button" class="act2" id="focusAll">Categories</button>
+              <a class="act2" href="/categories" id="focusCat">Category</a>
+              <a class="act2" href="/categories" id="focusAll">Categories</a>
               <span id="focusName"></span>
             </div>
             <nav class="tool-list" aria-label="Utilities">
@@ -1766,7 +1789,7 @@
             <section class="panel" aria-live="polite">
               <div class="panel-head">
                 <div>
-                  <h3 id="toolName"></h3>
+                  <h1 id="toolName"></h1>
                   <p class="desc" id="toolDesc"></p>
                   <div class="tool-tags" id="toolTags" aria-label="Tool tags"></div>
                 </div>
@@ -1819,8 +1842,9 @@
             </section>
           </div>
 
-          <div class="sec-head" id="catHead"><button type="button" class="act2 view-back" data-back>← Back</button><h2 id="catTitle"></h2><span class="rule"></span><span class="all" id="catSub"></span></div>
+          <div class="sec-head" id="catHead"><button type="button" class="act2 view-back" data-back>← Back</button><h1 id="catTitle"></h1><span class="rule"></span><span class="all" id="catSub"></span></div>
           <div id="catView">
+            <div class="cat-editorial" id="catEditorial"></div>
             <div class="cat-sec-head" data-i18n="featured">Featured</div>
             <div class="feat-grid" id="catFeatured"></div>
             <div class="cat-sec-head" data-i18n="popular">Popular</div>
@@ -1841,14 +1865,14 @@
             <div class="empty" id="catEmpty" hidden data-i18n="noMatch">No utility matches.</div>
           </div>
 
-          <div class="sec-head" id="discHead"><button type="button" class="act2 view-back" data-back>← Back</button><h2>Discovery</h2><span class="rule"></span><span class="all">Awesome Data Engineering, inside the pile</span></div>
+          <div class="sec-head" id="discHead"><button type="button" class="act2 view-back" data-back>← Back</button><h1>Discovery</h1><span class="rule"></span><span class="all">Awesome Data Engineering, inside the pile</span></div>
           <div id="discView">
             <div class="disc-intro">
               <p><b>Discovery is where data engineering lives in this hub.</b> It is built around <a href="https://github.com/igorbarinov/awesome-data-engineering" target="_blank" rel="noopener">Awesome Data Engineering</a> — the community-curated list of awesome data engineering tools, frameworks, platforms and learning resources (CC0, maintained on GitHub since 2016, 9,000+ stars). The list is the map; the picks below are the parts of it you can actually run, right here in your browser.</p>
               <p>Start with the editor&rsquo;s picks, browse by the list&rsquo;s own themes — ingestion, streaming, transformation, orchestration, warehouses, quality — or read a guide first and open the tool from the article.</p>
               <div class="disc-actions">
-                <button type="button" class="act" data-cat-all="Data Engineering">Open the Data Engineering category &rarr;</button>
-                <button type="button" class="act2" id="discDirBtn">Browse the Directory of stack tools</button>
+                <a class="act" href="/data-engineering" data-cat-all="Data Engineering">Open the Data Engineering category &rarr;</a>
+                <a class="act2" href="/directory" id="discDirBtn">Browse the Directory of stack tools</a>
                 <a class="act2" href="https://github.com/igorbarinov/awesome-data-engineering" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">The full Awesome list &#8599;</a>
               </div>
             </div>
@@ -1859,7 +1883,7 @@
             <div id="discGuides"></div>
           </div>
 
-          <div class="sec-head" id="dirHead"><button type="button" class="act2 view-back" data-back>← Back</button><h2 data-i18n="navDir">Directory</h2><span class="rule"></span><span class="all" id="dirHeadSub"><span id="statDir3">–</span> data-stack tools</span></div>
+          <div class="sec-head" id="dirHead"><button type="button" class="act2 view-back" data-back>← Back</button><h1 data-i18n="navDir">Directory</h1><span class="rule"></span><span class="all" id="dirHeadSub"><span id="statDir3">–</span> data-stack tools</span></div>
           <div class="dir-shell" id="directory">
             <div class="dir-controls">
               <select id="priceFilter" aria-label="Filter by pricing">
@@ -1872,7 +1896,7 @@
             </div>
             <div class="chips" id="catChips"></div>
             <div class="pg" id="stackPlayground" hidden>
-              <h3 id="pgName">In-house playground</h3>
+              <h2 id="pgName">In-house playground</h2>
               <p class="pg-sub" id="pgDesc">Pick any directory tool and generate its starter code here — nothing leaves your browser.</p>
               <div class="pg-meta" id="pgMeta"></div>
               <div id="pgTools" style="margin-top:10px"></div>
@@ -1900,16 +1924,16 @@
             <div class="panel">
               <div class="panel-head">
                 <div>
-                  <h3 id="libViewTitle" data-i18n="libTitle">Your library</h3>
+                  <h1 id="libViewTitle" data-i18n="libTitle">Your library</h1>
                   <p class="desc" data-i18n="libDesc">Tools you opened recently and tools you pinned — kept in this tab only, nothing is stored after you close it.</p>
                 </div>
               </div>
               <div id="libRecentBlock">
-                <h4 class="lib-h" id="libRecentHead" data-i18n="recentH">Recent</h4>
+                <h2 class="lib-h" id="libRecentHead" data-i18n="recentH">Recent</h2>
                 <div id="libRecent"></div>
               </div>
               <div id="libFavBlock">
-                <h4 class="lib-h" id="libFavHead" data-i18n="favH">Favorites</h4>
+                <h2 class="lib-h" id="libFavHead" data-i18n="favH">Favorites</h2>
                 <div id="libFav"></div>
               </div>
               <div class="actions">
@@ -1922,7 +1946,7 @@
             <div class="panel">
               <div class="panel-head">
                 <div>
-                  <h3 data-i18n="navSettings">Settings</h3>
+                  <h1 data-i18n="navSettings">Settings</h1>
                   <p class="desc" data-i18n="settingsDesc">Applies for this session, on this device only.</p>
                 </div>
               </div>
@@ -1966,9 +1990,9 @@
                     <option value="ja">日本語 (JA)</option>
                   </select>
                   <div class="lang-tools">
-                    <button type="button" class="act2" data-goto-tool="ai-translate">Translate text</button>
-                    <button type="button" class="act2" data-goto-tool="lang-detect">Detect language</button>
-                    <button type="button" class="act2" data-goto-tool="kokoro-tts">Speak text</button>
+                    <a class="act2" href="/tool/ai-translate" data-goto-tool="ai-translate">Translate text</a>
+                    <a class="act2" href="/tool/lang-detect" data-goto-tool="lang-detect">Detect language</a>
+                    <a class="act2" href="/tool/kokoro-tts" data-goto-tool="kokoro-tts">Speak text</a>
                   </div>
                 </div>
               </div>
@@ -2000,7 +2024,7 @@
           </section>
 
           <section id="blogView" aria-label="Blog">
-            <div class="sec-head"><button type="button" class="act2 view-back" data-back>← Back</button><h2>Blog</h2><span class="rule"></span><span class="all" id="blogSub">Guides for every tool — deep dives for the data-engineering and finance bench, quick how-tos for everything else</span></div>
+            <div class="sec-head"><button type="button" class="act2 view-back" data-back>← Back</button><h1>Blog</h1><span class="rule"></span><span class="all" id="blogSub">Guides for every tool — deep dives for the data-engineering and finance bench, quick how-tos for everything else</span></div>
             <div class="row" style="margin:0 0 14px;align-items:center;gap:12px;flex-wrap:wrap">
               <input type="search" id="blogFilter" class="tsearch-input" placeholder="Filter guides by name or category…" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px;max-width:420px" />
               <span id="blogCount" class="tpill" style="margin:0"></span>
@@ -2024,14 +2048,14 @@
             <div class="sec-head"><h2 id="homeFaqH">Frequently asked questions</h2><span class="rule"></span></div>
             <div class="faq-list">
               <details><summary>What is Stackpile?</summary><p>Stackpile is a workspace of 1,000+ tools for PDF, Office documents, images, data formats, SQL, data engineering, development, security, finance and medical coding reference. Every tool runs in your browser, so there is nothing to install and no account to create.</p></details>
-              <details><summary>Are my files uploaded anywhere?</summary><p>No. Tools run in your browser tab, so the files and text you work with stay on your device. A few tools download a library, engine or model the first time you use them, the page loads its fonts from Google Fonts, and DNS Lookup sends the hostname you type to a public resolver. None of those requests carry your files or text. The <button type="button" class="lnk" data-nav-page="privacy">Privacy page</button> lists every case.</p></details>
-              <details><summary>What does Stackpile cost?</summary><p>Using the tools costs nothing: there is no sign-up, no watermark and no per-file limit. The site is funded by optional purchases of the Data Engineer Kit and by clearly labelled sponsor slots, which never affect how tools are ranked. See <button type="button" class="lnk" data-nav-page="coffee">Support Stackpile</button> and <button type="button" class="lnk" data-nav-page="sponsors">Sponsors</button>.</p></details>
+              <details><summary>Are my files uploaded anywhere?</summary><p>No. Tools run in your browser tab, so the files and text you work with stay on your device. A few tools download a library, engine or model the first time you use them, the page loads its fonts from Google Fonts, and DNS Lookup sends the hostname you type to a public resolver. None of those requests carry your files or text. The <a class="lnk" href="/page/privacy" data-nav-page="privacy">Privacy page</a> lists every case.</p></details>
+              <details><summary>What does Stackpile cost?</summary><p>Using the tools costs nothing: there is no sign-up, no watermark and no per-file limit. The site is funded by optional purchases of the Data Engineer Kit and by clearly labelled sponsor slots, which never affect how tools are ranked. See <a class="lnk" href="/page/coffee" data-nav-page="coffee">Support Stackpile</a> and <a class="lnk" href="/page/sponsors" data-nav-page="sponsors">Sponsors</a>.</p></details>
               <details><summary>Does it work offline?</summary><p>Once the page has loaded, most tools keep working without a connection, because processing happens in your browser. Tools that fetch an engine or an on-device AI model need to download it once first, and each one says so before it runs.</p></details>
               <details><summary>Why do some AI tools download a model first?</summary><p>The AI tools run open models on your device. The first run downloads the model, its size is stated on the tool, and after that it works in the tab, offline.</p></details>
               <details><summary>Which tools are partial?</summary><p>A few say “Partial” on the tool itself: video conversion re-encodes in real time, and PDF to PPTX keeps the text, not the layout. Each tool is labelled on its own page where a limit applies.</p></details>
-              <details><summary>Who makes Stackpile?</summary><p>Stackpile is designed, built and maintained by Sainath, a data engineer, and published alongside the Data Engineer Hub blog. You can reach out through the <button type="button" class="lnk" data-nav-page="contact">Contact page</button>.</p></details>
+              <details><summary>Who makes Stackpile?</summary><p>Stackpile is designed, built and maintained by Sainath, a data engineer, and published alongside the Data Engineer Hub blog. You can reach out through the <a class="lnk" href="/page/contact" data-nav-page="contact">Contact page</a>.</p></details>
               <details><summary>Is stackpile.dev the official Stackpile website?</summary><p>Yes. stackpile.dev is the official address. Sites at other addresses that use the Stackpile name are not affiliated with it.</p></details>
-              <details><summary>Can I rely on the results?</summary><p>Tools are tested, but you are responsible for checking an output before it goes into production, an invoice, a filing or a claim. Medical coding, finance and policy tools are reference aids, not professional advice. Read the <button type="button" class="lnk" data-nav-page="terms">Terms</button> for the details.</p></details>
+              <details><summary>Can I rely on the results?</summary><p>Tools are tested, but you are responsible for checking an output before it goes into production, an invoice, a filing or a claim. Medical coding, finance and policy tools are reference aids, not professional advice. Read the <a class="lnk" href="/page/terms" data-nav-page="terms">Terms</a> for the details.</p></details>
             </div>
           </section>
 
@@ -2065,21 +2089,22 @@
               <div class="sp-cols">
                 <nav class="foot-col" aria-label="Explore">
                   <span data-i18n="footExplore">Explore</span>
-                  <button type="button" class="foot-a" data-mob="cats" data-i18n="categories">Categories</button>
-                  <button type="button" class="foot-a" data-nav-page="blog" id="footBlog" data-i18n="navBlog">Blog</button>
+                  <a class="foot-a" href="/categories" data-mob="cats" data-i18n="categories">Categories</a>
+                  <a class="foot-a" href="/blog" data-nav-page="blog" id="footBlog" data-i18n="navBlog">Blog</a>
                   <button type="button" class="foot-a" id="footBrowse" data-i18n="footBrowse">Browse all tools</button>
                 </nav>
                 <nav class="foot-col foot-links" aria-label="About">
                   <span data-i18n="footAbout">About</span>
-                  <button type="button" class="foot-a" data-nav-page="about">About Stackpile</button>
-                  <button type="button" class="foot-a" data-nav-page="coffee">Support Stackpile</button>
-                  <button type="button" class="foot-a" data-nav-page="contact" data-i18n="footContact">Contact</button>
-                  <button type="button" class="foot-a" data-nav-page="sponsors">Advertise</button>
+                  <a class="foot-a" href="/page/about" data-nav-page="about">About Stackpile</a>
+                  <a class="foot-a" href="/page/coffee" data-nav-page="coffee">Support Stackpile</a>
+                  <a class="foot-a" href="/page/contact" data-nav-page="contact" data-i18n="footContact">Contact</a>
+                  <a class="foot-a" href="/page/sponsors" data-nav-page="sponsors">Advertise</a>
                 </nav>
                 <nav class="foot-col" aria-label="Help">
                   <span>Help</span>
-                  <button type="button" class="foot-a" data-nav-page="bug">Report a bug</button>
-                  <button type="button" class="foot-a" data-nav-page="feature">Request a tool</button>
+                  <a class="foot-a" href="/page/bug" data-nav-page="bug">Report a bug</a>
+                  <a class="foot-a" href="/page/feature" data-nav-page="feature">Request a tool</a>
+                  <a class="foot-a" href="/page/audit" data-nav-page="audit">Site audit</a>
                 </nav>
                 <nav class="foot-col" aria-label="Compare">
                   <span>Compare</span>
@@ -2089,6 +2114,8 @@
                   <a class="foot-a" href="/blog/vs-pdf24">PDF24 vs Stackpile</a>
                   <a class="foot-a" href="/blog/vs-tinypng">TinyPNG vs Stackpile</a>
                   <a class="foot-a" href="/blog/vs-jsonlint">JSONLint vs Stackpile</a>
+                  <a class="foot-a" href="/blog/vs-pdf2go">PDF2Go vs Stackpile</a>
+                  <a class="foot-a" href="/blog/vs-sodapdf">Soda PDF vs Stackpile</a>
                   <a class="foot-a" href="/blog">All comparisons</a>
                 </nav>
               </div>
@@ -2096,11 +2123,11 @@
             <div class="sp-bottom">
               <span class="sp-copy">&copy; 2026 Stackpile. All rights reserved.</span>
               <nav class="sp-legal" aria-label="Legal">
-                <button type="button" class="foot-a" data-nav-page="terms">Terms of Service</button>
-                <button type="button" class="foot-a" data-nav-page="privacy" data-i18n="footPrivacy">Privacy Policy</button>
-                <button type="button" class="foot-a" data-nav-page="security" data-i18n="footSecurity">Security</button>
-                <button type="button" class="foot-a" data-nav-page="refunds">Refund Policy</button>
-                <button type="button" class="foot-a" data-nav-page="cookies">Cookie Policy</button>
+                <a class="foot-a" href="/page/terms" data-nav-page="terms">Terms of Service</a>
+                <a class="foot-a" href="/page/privacy" data-nav-page="privacy" data-i18n="footPrivacy">Privacy Policy</a>
+                <a class="foot-a" href="/page/security" data-nav-page="security" data-i18n="footSecurity">Security</a>
+                <a class="foot-a" href="/page/refunds" data-nav-page="refunds">Refund Policy</a>
+                <a class="foot-a" href="/page/cookies" data-nav-page="cookies">Cookie Policy</a>
               </nav>
             </div>
             <details class="foot-credits sp-credits">
@@ -2113,11 +2140,11 @@
       </div>
     </div>
     <nav class="mob-tab" aria-label="Mobile">
-      <button type="button" class="mtab on" data-mob="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg><span data-i18n="navHome">Home</span></button>
-      <button type="button" class="mtab" data-mob="cats"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="categories">Categories</span></button>
+      <a href="/" class="mtab on" data-mob="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg><span data-i18n="navHome">Home</span></a>
+      <a href="/categories" class="mtab" data-mob="cats"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="categories">Categories</span></a>
       <button type="button" class="mtab mtab-search" data-mob="search" aria-label="Search tools"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Search</span></button>
-      <button type="button" class="mtab" data-mob="recent"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg><span data-i18n="footRecent">Recent</span></button>
-      <button type="button" class="mtab" data-mob="fav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.6L21 9.2l-4.5 4.2L17.6 20 12 16.8 6.4 20l1.1-6.6L3 9.2l6.4-.6z"/></svg><span data-i18n="footFav">Favorites</span></button>
+      <a href="/recent" class="mtab" data-mob="recent"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg><span data-i18n="footRecent">Recent</span></a>
+      <a href="/favorites" class="mtab" data-mob="fav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.6L21 9.2l-4.5 4.2L17.6 20 12 16.8 6.4 20l1.1-6.6L3 9.2l6.4-.6z"/></svg><span data-i18n="footFav">Favorites</span></a>
     </nav>
 
 <!-- Batch 21: no footer bar. The one navigation bar under the header is the only set of destination buttons on this page. -->
@@ -2161,7 +2188,7 @@ window.QRCode={toString:function(text,opts,cb){
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js" integrity="sha384-sZlPHqJ8Pk1GMyFXfg9vOgDjyUZZe7wE2c0NoPg2z1vs2fmI4wOC0O1ONVyr73qa" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
-<script>window.__SPV="20261211-0725";</script>
+<script>window.__SPV="20261211-0739";</script>
 <script src="assets/js/tool-lazy.js?v=ff86263a"></script>
 <script>
 "use strict";
@@ -2865,15 +2892,15 @@ __lt("text/column-extract",{id:"column-extract",cat:"Text",name:"Column Extracto
    One copy of ICD-10-CM serves the three tools that used to embed their own. */
 var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",__MEDDATA_3="assets/data/med-pcs27.js",__MEDDATA_4="assets/data/med-cm27.js";
 </script>
-<script src="assets/js/app-part-10.js?v=b02b0b81"></script>
+<script src="assets/js/app-part-10.js?v=054f3bce"></script>
 <script src="assets/js/app-part-11.js?v=e57b103e"></script>
 <script src="assets/js/app-part-12.js?v=d5195b75"></script>
-<script src="assets/js/app-part-13.js?v=51acf4a0"></script>
+<script src="assets/js/app-part-13.js?v=5609511f"></script>
 <script src="assets/js/app-part-14.js?v=de8312c5"></script>
 <script src="assets/js/app-part-15.js?v=26236e5e"></script>
 <script src="assets/js/app-part-16.js?v=18a2d5d1"></script>
 <script src="assets/js/app-part-17.js?v=ceb60222"></script>
-<script src="assets/js/app-02.js?v=15e96938"></script>
+<script src="assets/js/app-02.js?v=47bf9312"></script>
 <script src="assets/js/lang-extra.js?v=5fc6dce6"></script>
 <script src="assets/js/studios-pro.js?v=267568fe"></script>
 <script src="assets/js/pdf-extras.js?v=92650dda"></script>
@@ -2882,18 +2909,18 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="assets/js/office-slides.js?v=b9cbe246"></script>
 <script src="assets/js/office-ui.js?v=85b86763"></script>
 <script src="assets/js/office-sheet.js?v=fb568242"></script>
-<script src="assets/js/office-doc.js?v=6ed99959"></script>
+<script src="assets/js/office-doc.js?v=a1027a82"></script>
 <script src="assets/js/office-slides-ui.js?v=5e3f8f2d"></script>
 <script src="assets/js/office-convert.js?v=0cedc70a"></script>
 <script src="assets/js/med-ri-a.js?v=dff8064a"></script>
 <script src="assets/js/med-ri-b.js?v=71938596"></script>
 <script src="assets/js/med-ri-c.js?v=599b0b9d"></script>
 <script src="assets/js/med-ri-d.js?v=e0b007fa"></script>
-<script src="assets/js/sponsors.js?v=9496fe57"></script>
+<script src="assets/js/sponsors.js?v=50e52047"></script>
 <script src="assets/js/docs/developer.js?v=6ce7ff59"></script>
 <script src="assets/js/docs/data-text.js?v=a0ddfe82"></script>
 <script src="assets/js/docs/more-1.js?v=73067314"></script>
-<script src="assets/js/docs/more-2.js?v=f7c15a91"></script>
+<script src="assets/js/docs/more-2.js?v=0135c70f"></script>
 <script src="assets/js/docs/more-3.js?v=cae9ec45"></script>
 <script src="assets/js/docs/more-4.js?v=dd63356c"></script>
 <script src="assets/js/docs/more-5.js?v=f9b3de13"></script>
@@ -2913,8 +2940,8 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="assets/js/tool-docs.js?v=321ccccd"></script>
 <script src="assets/js/search-engine.js?v=9ab9e950"></script>
 <script src="assets/js/recent-files.js?v=fa001c01"></script>
-<script src="assets/js/shell-extras.js?v=4f013a7b"></script>
-<script src="assets/js/support.js?v=5ba4f752"></script>
-<script src="assets/js/rail.js?v=8961cb96"></script>
+<script src="assets/js/shell-extras.js?v=e820cad3"></script>
+<script src="assets/js/support.js?v=c013ae7f"></script>
+<script src="assets/js/rail.js?v=5be6b20e"></script>
   </body>
 </html>

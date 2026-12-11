@@ -106,7 +106,7 @@ window.STACKPILE_SUPPORT={
       '<button type="button" class="sp-pop-x" aria-label="Close">&times;</button>'+
       '<div class="sp-pop-row"><span class="sp-pop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg></span>'+
       '<div class="sp-pop-txt"><strong>Enjoying Stackpile?</strong><p>Every tool is free. If it saved you time today, chip in to keep the pile growing.</p></div></div>'+
-      '<div class="sp-pop-actions"><button type="button" class="coffee" data-nav-page="coffee">Support Stackpile</button>'+
+      '<div class="sp-pop-actions"><a class="coffee" href="/page/coffee" data-nav-page="coffee">Support Stackpile</a>'+
       '<button type="button" class="sp-pop-later">Not now</button></div>'+
       '<button type="button" class="sp-pop-never">Don\'t ask again</button>';
     el.addEventListener("click",function(e){

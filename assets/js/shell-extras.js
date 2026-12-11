@@ -61,7 +61,7 @@ function renderRows(filter){
   var rows=catRows(filter);
   list.innerHTML=rows.length?rows.map(function(r){
     var color=typeof catColor==="function"?catColor(r[0]):"#ccc";
-    return '<li><button type="button" class="bd-row" data-bd-cat="'+esc2(r[0])+'"><span class="bd-dot" style="background:'+color+'"></span><span class="bd-name">'+esc2(typeof tCat==="function"?tCat(r[0]):r[0])+'</span><span class="bd-n">'+r[1]+'</span></button></li>';
+    return '<li><a class="bd-row" href="/'+String(r[0]).toLowerCase().replace(/[^a-z0-9]+/g,"-")+'" data-bd-cat="'+esc2(r[0])+'"><span class="bd-dot" style="background:'+color+'"></span><span class="bd-name">'+esc2(typeof tCat==="function"?tCat(r[0]):r[0])+'</span><span class="bd-n">'+r[1]+'</span></a></li>';
   }).join(""):'<li class="bd-none">No category matches.</li>';
 }
 function build(){
@@ -72,22 +72,22 @@ function build(){
   drawer.innerHTML='<div class="bd-head"><b>Browse</b><button type="button" class="bd-x" aria-label="Close">×</button></div>'
     +'<input type="search" id="bdFilter" placeholder="Filter categories" aria-label="Filter categories" autocomplete="off">'
     +'<ul id="bdList" class="bd-list"></ul>'
-    +'<div class="bd-foot"><button type="button" class="act2" data-bd-all>All categories</button><button type="button" class="act2" data-bd-search>Search everything</button></div>';
+    +'<div class="bd-foot"><a class="act2" href="/categories" data-bd-all>All categories</a><button type="button" class="act2" data-bd-search>Search everything</button></div>';
   document.body.appendChild(backdrop);document.body.appendChild(drawer);
   backdrop.addEventListener("click",close);
   drawer.addEventListener("click",function(e){
     var n=e.target.closest?e.target:null;if(!n)return;
     if(n.closest(".bd-x")){close();return;}
     var c=n.closest("[data-bd-cat]");
-    if(c){var cat=c.getAttribute("data-bd-cat");close();if(typeof openCategory==="function")openCategory(cat);if(typeof syncNav==="function")syncNav();return;}
-    if(n.closest("[data-bd-all]")){close();if(typeof openCategories==="function")openCategories();if(typeof syncNav==="function")syncNav();return;}
+    if(c){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(e.button&&e.button>0))return;e.preventDefault();var cat=c.getAttribute("data-bd-cat");close();if(typeof openCategory==="function")openCategory(cat);if(typeof syncNav==="function")syncNav();return;}
+    if(n.closest("[data-bd-all]")){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(e.button&&e.button>0))return;e.preventDefault();close();if(typeof openCategories==="function")openCategories();if(typeof syncNav==="function")syncNav();return;}
     if(n.closest("[data-bd-search]")){close();if(typeof openCmdPalette==="function")openCmdPalette("");return;}
   });
   $("bdFilter").addEventListener("input",function(){renderRows(this.value);});
   drawer.addEventListener("keydown",function(e){
     if(e.key==="Escape"){e.preventDefault();close();return;}
     if(e.key!=="Tab")return;
-    var f=drawer.querySelectorAll("button,input"),first=f[0],last=f[f.length-1];
+    var f=drawer.querySelectorAll("button,input,a[href]"),first=f[0],last=f[f.length-1];
     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
   });
@@ -190,4 +190,35 @@ window.StackpileDemo={start:startDemo,phrases:DEMO};
 
 mountButton();
 window.StackpileShell={openBrowse:open,closeBrowse:close,themeMode:savedMode};
+})();
+
+/* Navigation anchor guard (W2-B click contract). Navigation elements are real
+   anchors with real hrefs; their existing SPA handlers (delegated or direct,
+   in app-part-10/13 and elsewhere) still do the navigation. This capture
+   listener only enforces the contract around them: a plain left click is
+   preventDefault-ed so the SPA handler runs without a full reload, while a
+   ctrl/cmd/shift/alt or middle click stops propagation so no SPA handler
+   fires in this tab and the browser opens the href in a new tab/window.
+   Scoped to internal anchors carrying a navigation data attribute or a
+   known nav id, so ordinary content/external links are untouched. */
+(function(){
+"use strict";
+var SEL="a[href^=\"/\"][data-goto],a[href^=\"/\"][data-cat-all],a[href^=\"/\"][data-nav-page],"+
+  "a[href^=\"/\"][data-nav-view],a[href^=\"/\"][data-goto-tool],a[href^=\"/\"][data-open-tool],"+
+  "a[href^=\"/\"][data-article],a[href^=\"/\"][data-mob],a[href^=\"/\"][data-tool],"+
+  "a[href^=\"/\"][data-cat-open],a[href^=\"/\"][data-mu-goto],a[href^=\"/\"][data-reltool],"+
+  "a[href^=\"/\"][data-bd-cat],a[href^=\"/\"][data-bd-all],"+
+  "a#navHome,a#navAll,a#navBlog,a#navRecent,a#navFav,a#logoHome,a#discDirBtn,a#focusCat,a#focusAll";
+function navAnchor(e){
+  var t=e.target;
+  return t&&t.closest?t.closest(SEL):null;
+}
+document.addEventListener("click",function(e){
+  if(!navAnchor(e))return;
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(e.button&&e.button>0)){e.stopPropagation();return;}
+  e.preventDefault();
+},true);
+document.addEventListener("auxclick",function(e){
+  if(e.button===1&&navAnchor(e))e.stopPropagation();
+},true);
 })();
