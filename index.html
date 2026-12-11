@@ -663,6 +663,64 @@
       .slot{background:var(--panel);border:2px dashed var(--ink-2);border-radius:16px;padding:18px;text-align:center}
       .slot b{display:block;font-size:1rem;margin-bottom:4px}
       .slot span{color:var(--ink-2);font-size:.86rem;line-height:1.45;display:block}
+      /* Sponsor slots: booking form, preview, owner panel, guide card.
+         Cream Pile Deck styling via the shared theme variables, so dark
+         mode follows automatically. */
+      .sp-slot-guide{margin:14px 0}
+      .sp-tile-logo{flex:0 0 28px;width:28px;height:28px;border:1.5px solid var(--ink);border-radius:8px;background:var(--panel);object-fit:contain}
+      .sp-tile-body{display:flex;flex-direction:column;min-width:0}
+      .sp-tile-tag{font-size:.76rem;font-weight:600;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .sp-return{background:var(--green-soft);border:var(--border);border-radius:16px;padding:14px 16px;margin:14px 0;line-height:1.5}
+      .sp-book-form{display:flex;flex-direction:column;gap:18px;margin:16px 0}
+      .sp-fieldset{border:var(--border);border-radius:18px;background:var(--panel);padding:16px;margin:0;box-shadow:3px 3px 0 rgba(38,25,14,.10);min-width:0}
+      .sp-fieldset legend{padding:0 6px}
+      .sp-label{display:block;font-family:"Nunito","Inter",sans-serif;font-weight:900;font-size:.95rem;margin:0 0 8px;color:var(--ink)}
+      .sp-slotpick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+      .sp-slotpick{display:flex;gap:10px;align-items:flex-start;background:var(--yellow-soft);border:2px dashed var(--ink-2);border-radius:16px;padding:14px;cursor:pointer}
+      .sp-slotpick:has(input:checked){border:var(--border);box-shadow:3px 3px 0 rgba(38,25,14,.14)}
+      .sp-slotpick input,.sp-durpick input,.sp-agree input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--accent)}
+      .sp-slotpick-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+      .sp-slotpick-where{color:var(--ink-2);font-size:.86rem;line-height:1.45}
+      .sp-slotpick-price{font-weight:800;font-size:.9rem}
+      .sp-slot-status{font-size:.82rem;font-weight:700;color:var(--ink-2)}
+      .sp-slot-status.is-free{color:var(--teal)}
+      .sp-slot-status.is-booked{color:var(--accent)}
+      .sp-dur-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+      .sp-durpick{display:inline-flex;align-items:center;gap:8px;background:var(--yellow-soft);border:2px dashed var(--ink-2);border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;min-height:44px}
+      .sp-durpick:has(input:checked){border:var(--border)}
+      .sp-field{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+      .sp-field .sp-label{margin:0}
+      .sp-input{font:inherit;color:var(--ink);background:var(--bg);border:var(--border);border-radius:12px;padding:10px 12px;min-height:44px;width:100%;box-sizing:border-box}
+      textarea.sp-input{min-height:0;resize:vertical}
+      .sp-input:focus-visible,.sp-slotpick:focus-within,.sp-durpick:focus-within,.sp-agree:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+      .sp-input[aria-invalid="true"]{border-color:var(--accent)}
+      .sp-hint{color:var(--ink-2);font-size:.82rem;line-height:1.45}
+      .sp-field-err{color:var(--accent);font-size:.85rem;font-weight:700}
+      .sp-avail-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+      .sp-avail{font-size:.9rem;font-weight:700}
+      .sp-preview{margin:0 0 8px}
+      .sp-summary{font-weight:800;margin:6px 0 0}
+      .sp-honeypot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+      .sp-agree{display:flex;gap:10px;align-items:flex-start;line-height:1.5;cursor:pointer}
+      .sp-form-err{background:var(--pink-soft);border:var(--border);border-radius:12px;padding:10px 14px;font-weight:700;margin:0}
+      .sp-book-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+      .sp-submit[disabled]{opacity:.55;cursor:not-allowed}
+      a.sp-email-btn{display:inline-flex;align-items:center;justify-content:center;background:var(--panel);color:var(--ink);border:var(--border);border-radius:999px;padding:10px 18px;font-weight:800;text-decoration:none;min-height:44px;box-sizing:border-box}
+      a.sp-email-btn:focus-visible,.sp-submit:focus-visible,.sp-admin-summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+      .sp-checkout-note{color:var(--ink-2);font-size:.9rem;line-height:1.5;margin:0}
+      .sp-admin{margin:28px 0 0;border-top:1.5px dashed var(--line);padding-top:10px}
+      .sp-admin-summary{cursor:pointer;font-size:.85rem;font-weight:700;color:var(--ink-2);min-height:44px;display:flex;align-items:center}
+      .sp-admin-body{padding:8px 0}
+      .sp-admin-row,.sp-admin-btns{display:flex;flex-wrap:wrap;gap:10px}
+      .sp-admin-status{font-weight:700;font-size:.9rem}
+      .sp-admin-card{background:var(--panel);border:var(--border);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+      .sp-admin-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+      .sp-admin-state{font:600 .72rem/1 "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;background:var(--accent-soft);border:1.5px solid var(--line);border-radius:999px;padding:4px 10px}
+      .sp-admin-meta{color:var(--ink-2);font-size:.88rem;line-height:1.5;margin:4px 0;overflow-wrap:anywhere}
+      .sp-admin-btn{min-height:44px}
+      .sp-admin-btn[disabled]{opacity:.5;cursor:not-allowed}
+      html[data-theme="dark"] .sp-slotpick,html[data-theme="dark"] .sp-durpick{background:var(--panel-2)}
+      @media(max-width:560px){.sp-slotpick-grid{grid-template-columns:1fr}.sp-book-actions>*{flex:1 1 100%;justify-content:center;text-align:center}}
       .page-body table.audit-tbl{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
       .page-body table.audit-tbl th,.page-body table.audit-tbl td{border:1.5px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
       .page-body table.audit-tbl th{background:var(--panel-2);font-weight:800;white-space:nowrap}
@@ -2188,7 +2246,7 @@ window.QRCode={toString:function(text,opts,cb){
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js" integrity="sha384-sZlPHqJ8Pk1GMyFXfg9vOgDjyUZZe7wE2c0NoPg2z1vs2fmI4wOC0O1ONVyr73qa" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
-<script>window.__SPV="20261211-1028";</script>
+<script>window.__SPV="20261211-1108";</script>
 <script src="/assets/js/tool-lazy.js?v=ff86263a"></script>
 <script>
 "use strict";
@@ -2895,7 +2953,7 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="/assets/js/app-part-10.js?v=054f3bce"></script>
 <script src="/assets/js/app-part-11.js?v=e57b103e"></script>
 <script src="/assets/js/app-part-12.js?v=d5195b75"></script>
-<script src="/assets/js/app-part-13.js?v=a6d2f383"></script>
+<script src="/assets/js/app-part-13.js?v=d12dd765"></script>
 <script src="/assets/js/app-part-14.js?v=de8312c5"></script>
 <script src="/assets/js/app-part-15.js?v=26236e5e"></script>
 <script src="/assets/js/app-part-16.js?v=18a2d5d1"></script>
@@ -2916,7 +2974,7 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="/assets/js/med-ri-b.js?v=71938596"></script>
 <script src="/assets/js/med-ri-c.js?v=599b0b9d"></script>
 <script src="/assets/js/med-ri-d.js?v=e0b007fa"></script>
-<script src="/assets/js/sponsors.js?v=50e52047"></script>
+<script src="/assets/js/sponsors.js?v=0dd473d7"></script>
 <script src="/assets/js/docs/developer.js?v=6ce7ff59"></script>
 <script src="/assets/js/docs/data-text.js?v=a0ddfe82"></script>
 <script src="/assets/js/docs/more-1.js?v=73067314"></script>
