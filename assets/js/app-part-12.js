@@ -268,22 +268,43 @@ async function runPdfTool(mode,files){
       if(!marks.length)throw new Error("The bookmarks in this PDF could not be resolved to pages — its outline points somewhere PDF.js cannot follow.");
       marks.sort(function(a,b){return a.page-b.page;});
       var uniqM=[];marks.forEach(function(mk){if(!uniqM.length||uniqM[uniqM.length-1].page!==mk.page)uniqM.push(mk);});
+      /* Pages before the first bookmark (Batch 3): never silently
+         dropped — kept as a first part unless the user chose else. */
+      var preModeB=(($("fpPreBookmark")&&$("fpPreBookmark").value)||"keep");
+      var preCountB=uniqM[0].page; /* pages before first bookmark */
+      var sectionsB=uniqM.map(function(mk){return {title:mk.title,page:mk.page};});
+      if(preCountB>0&&preModeB==="keep")sectionsB.unshift({title:"Before first bookmark",page:0});
+      if(preCountB>0&&preModeB==="attach")sectionsB[0].page=0;
       var sdocB=await loadPdfForEdit(files[0]);
-      var zipB=(uniqM.length>1&&typeof JSZip!=="undefined")?new JSZip():null;
+      var zipB=(sectionsB.length>1&&typeof JSZip!=="undefined")?new JSZip():null;
       var madeB=[];
-      for(var si=0;si<uniqM.length;si++){
-        var fromB=uniqM[si].page,toB=(si+1<uniqM.length?uniqM[si+1].page:pdf.numPages)-1;
+      for(var si=0;si<sectionsB.length;si++){
+        var fromB=sectionsB[si].page,toB=(si+1<sectionsB.length?sectionsB[si+1].page:pdf.numPages)-1;
         var ndB=await PDFLib.PDFDocument.create(),idxsB=[];
         for(var pp2=fromB;pp2<=toB;pp2++)idxsB.push(pp2);
         var cpsB=await ndB.copyPages(sdocB,idxsB);cpsB.forEach(function(pg){ndB.addPage(pg);});
-        var fnameB=(uniqM[si].title.replace(/[\\/:*?"<>|]/g," ").replace(/\s+/g," ").trim().slice(0,60))||("section-"+(si+1));
+        var fnameB=(sectionsB[si].title.replace(/[\\/:*?"<>|]/g," ").replace(/\s+/g," ").trim().slice(0,60))||("section-"+(si+1));
+        if(madeB.some(function(m3){return m3.name===fnameB;}))fnameB=fnameB+" ("+(si+1)+")";
         var bytesB=await ndB.save();
-        madeB.push({name:fnameB,from:fromB+1,to:toB+1});
-        if(zipB)zipB.file(fnameB+".pdf",bytesB);else stagePdf(bytesB,fnameB+".pdf");
+        madeB.push({name:fnameB,from:fromB+1,to:toB+1,bytes:bytesB});
+        if(zipB)zipB.file(fnameB+".pdf",bytesB);
       }
-      if(zipB){var zbB=await zipB.generateAsync({type:"blob"});dlBlob(zbB,"split-by-bookmarks.zip");}
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Split into '+madeB.length+' section(s) at the top-level bookmarks:<br>'+madeB.map(function(m2){return "• "+esc(m2.name)+" — pages "+m2.from+"–"+m2.to;}).join("<br>")+(zipB?"<br>Downloaded together as split-by-bookmarks.zip.":"")+'</p>';
-      fileMsg("Done — split at "+madeB.length+" bookmark(s).",true); return;
+      var zipNameB=spBaseName(files[0].name)+"-by-bookmarks.zip",zipBlobB=null;
+      if(madeB.length<=12)madeB.forEach(function(m4){stagePdf(m4.bytes,m4.name+".pdf");});
+      if(zipB){zipBlobB=await zipB.generateAsync({type:"blob"});dlBlob(zipBlobB,zipNameB,{label:"\u2b07 Download all "+madeB.length+" files ("+zipNameB+", "+fmtBytes(zipBlobB.size)+")"});}
+      $("fileResult").innerHTML="";
+      var bmLines=madeB.slice(0,12).map(function(m2){return "<strong>"+esc(m2.name)+".pdf</strong> — pages "+m2.from+"\u2013"+m2.to+" ("+spPageWord(m2.to-m2.from+1)+")";});
+      if(madeB.length>12)bmLines.push("\u2026and "+(madeB.length-12)+" more files in the ZIP.");
+      if(preCountB>0)bmLines.push(preModeB==="keep"
+        ?"The "+spPageWord(preCountB)+" before the first bookmark were kept as the first part, \u201cBefore first bookmark\u201d — nothing was dropped."
+        :preModeB==="attach"
+        ?"The "+spPageWord(preCountB)+" before the first bookmark were attached to the first section — nothing was dropped."
+        :"Warning: the "+spPageWord(preCountB)+" before the first bookmark were left out, as you chose — they are in none of these files.");
+      bmLines.push(madeB.length>1?"Download each section on its own, or all together as "+esc(zipNameB)+".":"One section only, so there is no ZIP.");
+      spResultShow({title:"Split into "+madeB.length+(madeB.length===1?" section":" sections")+" at the bookmarks",lines:bmLines,
+        carryBlob:madeB.length===1?new Blob([madeB[0].bytes],{type:"application/pdf"}):null,
+        carryName:madeB.length===1?madeB[0].name+".pdf":null});
+      fileMsg("Done — split into "+madeB.length+(madeB.length===1?" section":" sections")+" at the top-level bookmarks.",true); return;
     }
     if(mode==="pdfacheck"){
       var metaA=null;try{metaA=await pdf.getMetadata();}catch(eMA){}
@@ -1270,6 +1291,30 @@ async function runPdfTool(mode,files){
         if(parsed0.error)throw new Error(parsed0.error);
         if(!parsed0.pages.length)throw new Error("Type the pages to extract, like 1-3,5.");
         part0(parsed0.pages);
+      }else if(smode0==="custom"){
+        if(!spec0)throw new Error("Type the ranges to make, like 1-3,5,8-10 — each range becomes its own file.");
+        var seen0={};
+        spec0.split(",").forEach(function(tok0){
+          tok0=tok0.trim();if(!tok0)return;
+          var tp0=spParsePages(tok0,total);
+          if(tp0.error)throw new Error(tp0.error);
+          if(!tp0.pages.length)throw new Error("\u201c"+tok0+"\u201d has no pages in it.");
+          var nm0=base0+"-pages-"+spCompactPages(tp0.pages)+".pdf";
+          if(seen0[nm0])throw new Error("\u201c"+tok0+"\u201d makes the same file twice ("+nm0+") — remove the duplicate range.");
+          seen0[nm0]=1;part0(tp0.pages);
+        });
+        if(!parts0.length)throw new Error("Type the ranges to make, like 1-3,5,8-10 — each range becomes its own file.");
+      }else if(smode0==="equal"){
+        if(!/^\d+$/.test(spec0))throw new Error("Type how many equal parts to make, like 3.");
+        var nEq0=parseInt(spec0,10);
+        if(nEq0<2)throw new Error("Equal parts needs at least 2 — for one file, use Extract a page range.");
+        if(nEq0>total)throw new Error("This PDF has "+spPageWord(total)+", so it cannot make "+nEq0+" parts — every part needs at least one page.");
+        var bs0=Math.floor(total/nEq0),ex0=total%nEq0,at0=1;
+        for(var eq0=0;eq0<nEq0;eq0++){
+          var sz0=bs0+(eq0<ex0?1:0),grpE0=[];
+          for(var qe0=0;qe0<sz0;qe0++)grpE0.push(at0++);
+          part0(grpE0);
+        }
       }else if(smode0==="each"){
         for(var e0=1;e0<=total;e0++)part0([e0]);
       }else if(smode0==="halves"){
@@ -1721,25 +1766,57 @@ async function runPdfTool(mode,files){
     var beforeMeta=null;
     try{beforeMeta=await sp4Info(files[0]);}catch(eBM){}
     if(($("fpMetaMode")&&$("fpMetaMode").value)==="clear"){
-      try{doc.setTitle("");doc.setAuthor("");doc.setSubject("");doc.setKeywords([]);doc.setCreator("");doc.setProducer("");}catch(e){}
+      try{doc.setTitle("");doc.setAuthor("");doc.setSubject("");doc.setKeywords([]);doc.setCreator("");doc.setProducer("");
+        doc.setCreationDate(new Date(0));doc.setModificationDate(new Date(0));}catch(e){}
       try{doc.catalog.delete(PDFLib.PDFName.of("Metadata"));}catch(e){}
       var clearName=spOutName(files[0],"metadata-cleared");
       var clearBlob=await saveDoc(doc,clearName);
       $("fileResult").innerHTML="";
       spResultShow({title:"Metadata cleared — "+clearName+" is ready",
-        lines:[(beforeMeta?("Was: title “"+esc(beforeMeta.title||"(none)")+"” · author "+esc(beforeMeta.author||"(none)")+" · producer "+esc(beforeMeta.producer||"(none)")+". "):"")+"Now: title, author, subject, keywords, creator and producer are empty and the XMP stream is removed.",
-               "Honest limits: save dates are re-stamped by the save itself, and attachments or form data are not metadata, so they are untouched. Verify with PDF Info on the copy."],
+        lines:[(beforeMeta?("Was: title “"+esc(beforeMeta.title||"(none)")+"” · author "+esc(beforeMeta.author||"(none)")+" · producer "+esc(beforeMeta.producer||"(none)")+". "):"")+"Now: title, author, subject, keywords, creator and producer are empty, both dates are reset to 1 Jan 1970, and the XMP stream is removed.",
+               "Honest limits: attachments or form data are not metadata, so they are untouched, and anything written inside the page content stays. Verify with PDF Info on the copy."],
         carryBlob:clearBlob,carryName:clearName});
       fileMsg("Done — "+clearName+" is ready: tap the Download button below to save it.",true); return;
     }
-    var title2=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim()); if(!title2)throw new Error("Type the new title first.");
-    doc.setTitle(title2); doc.setModificationDate(new Date());
+    /* All fields (Batch 3). Emptying a field clears it. Dates come
+       from the datetime inputs; an empty date input clears that date
+       by resetting it to the Unix epoch is NOT done silently — empty
+       means leave the stored date alone, and the result says so. */
+    function metaVal(id){return pdfSafeText((($(id)&&$(id).value)||"").trim());}
+    var newMeta={title:metaVal("fpText"),author:metaVal("fpMetaAuthor"),subject:metaVal("fpMetaSubject"),
+      keywords:metaVal("fpMetaKeywords"),creator:metaVal("fpMetaCreator"),producer:metaVal("fpMetaProducer")};
+    var createdIn=(($("fpMetaCreated")&&$("fpMetaCreated").value)||"").trim();
+    var modifiedIn=(($("fpMetaModified")&&$("fpMetaModified").value)||"").trim();
+    var createdDate=createdIn?new Date(createdIn):null,modifiedDate=modifiedIn?new Date(modifiedIn):null;
+    if(createdIn&&isNaN(createdDate))throw new Error("The creation date is not a valid date — pick it again or clear the box to leave it unchanged.");
+    if(modifiedIn&&isNaN(modifiedDate))throw new Error("The modification date is not a valid date — pick it again or clear the box to leave it unchanged.");
+    doc.setTitle(newMeta.title);doc.setAuthor(newMeta.author);doc.setSubject(newMeta.subject);
+    doc.setKeywords(newMeta.keywords?newMeta.keywords.split(",").map(function(k){return k.trim();}).filter(Boolean):[]);
+    doc.setCreator(newMeta.creator);doc.setProducer(newMeta.producer);
+    if(createdDate)doc.setCreationDate(createdDate);
+    if(modifiedDate)doc.setModificationDate(modifiedDate);
+    try{doc.catalog.delete(PDFLib.PDFName.of("Metadata"));}catch(e){}
     var metaName=spOutName(files[0],"metadata");
     var metaBlob=await saveDoc(doc,metaName);
+    /* Read back what actually landed, so the card never overclaims. */
+    var afterMeta=null;
+    try{afterMeta=await sp4Info(metaBlob);}catch(eAM){}
     $("fileResult").innerHTML="";
-    spResultShow({title:"Title updated — "+metaName+" is ready",
-      lines:["Title: “"+esc(beforeMeta?(beforeMeta.title||"(none)"):"(unknown)")+"” → “"+esc(title2)+"”. Author, subject, keywords, creator and producer were left exactly as they were.",
-             "Verify with PDF Info on the downloaded copy."],
+    function metaLine(label,before,after){
+      return label+": \u201c"+esc(before||"(none)")+"\u201d \u2192 \u201c"+esc(after||"(none)")+"\u201d";
+    }
+    var metaLines=afterMeta?[
+      metaLine("Title",beforeMeta&&beforeMeta.title,afterMeta.title),
+      metaLine("Author",beforeMeta&&beforeMeta.author,afterMeta.author),
+      metaLine("Subject",beforeMeta&&beforeMeta.subject,afterMeta.subject),
+      metaLine("Keywords",beforeMeta&&beforeMeta.keywords,afterMeta.keywords),
+      metaLine("Creator",beforeMeta&&beforeMeta.creator,afterMeta.creator),
+      metaLine("Producer",beforeMeta&&beforeMeta.producer,afterMeta.producer),
+      "Created: "+(afterMeta.created?afterMeta.created.toLocaleString():"(none)")+" · Modified: "+(afterMeta.modified?afterMeta.modified.toLocaleString():"(none)")
+    ]:["Metadata saved. Verify with PDF Info on the downloaded copy."];
+    metaLines.push("The XMP stream was removed so no stale copy of the old values rides along. Honest limits: names or dates written inside the page content itself, attachments and form data are not metadata and are untouched."+
+      ((!createdIn||!modifiedIn)?" An empty date box leaves that stored date unchanged.":""));
+    spResultShow({title:"Metadata saved — "+metaName+" is ready",lines:metaLines,
       carryBlob:metaBlob,carryName:metaName});
     fileMsg("Done — "+metaName+" is ready: tap the Download button below to save it.",true); return;
   }
@@ -1845,9 +1922,123 @@ async function runPdfTool(mode,files){
     fileMsg("Done — inspected locally.",true); return;
   }
   if(mode==="flatten"){
-    var ndF=await PDFLib.PDFDocument.create(); var allIdx=doc.getPageIndices(); var cpsF=await ndF.copyPages(doc,allIdx); cpsF.forEach(function(p){ndF.addPage(p);});
-    try{var form=ndF.getForm(); form.flatten();}catch(e){}
-    ndF.setTitle(doc.getTitle()||""); await saveDoc(ndF,"flattened.pdf"); return;
+    /* Flatten (Batch 3): four named modes, batch support.
+       forms  — bake form values in, keep text/comments/links
+       full   — rasterise every page to a picture
+       strip  — remove annotations, then bake forms
+       stealth— clear identifying metadata, neutral producer/dates */
+    var flatMode=(($("fpFlatMode")&&$("fpFlatMode").value)||"forms");
+    var flatLabel={forms:"Forms only",full:"Full flatten",strip:"Strip & flatten",stealth:"Stealth"}[flatMode]||"Flatten";
+    async function flattenOne(file){
+      var bytesF=new Uint8Array(await file.arrayBuffer());
+      var srcF=await PDFLib.PDFDocument.load(bytesF.slice(),{updateMetadata:false,ignoreEncryption:true});
+      var fieldCount=0,annotCount=0;
+      try{fieldCount=srcF.getForm().getFields().length;}catch(e){}
+      srcF.getPages().forEach(function(pg){
+        try{var an=pg.node.get(PDFLib.PDFName.of("Annots"));if(an&&typeof an.size==="function")annotCount+=an.size();}catch(e){}
+      });
+      var outBytes;
+      if(flatMode==="full"){
+        if(typeof pdfjsLib==="undefined")throw new Error("PDF.js didn't load — check your connection and reload. Full flatten needs it to render the pages.");
+        ensurePdfJsWorker();
+        var pdfF;
+        try{pdfF=await pdfjsLib.getDocument({data:bytesF.slice()}).promise;}
+        catch(ePF){
+          if(ePF&&(ePF.name==="PasswordException"||/password/i.test(ePF.message||"")))
+            throw new Error(file.name+" is password-protected. Unlock it first, then flatten the unlocked copy.");
+          throw new Error("Couldn't read "+file.name+" as a PDF — it may be damaged. Try Repair PDF, or choose a different copy.");
+        }
+        try{
+          var ndFull=await PDFLib.PDFDocument.create();
+          for(var fp=1;fp<=pdfF.numPages;fp++){
+            var fpage=await pdfF.getPage(fp);
+            var fvp1=fpage.getViewport({scale:1}),fvp2=fpage.getViewport({scale:2});
+            var fcv=document.createElement("canvas");fcv.width=Math.round(fvp2.width);fcv.height=Math.round(fvp2.height);
+            var fctx=fcv.getContext("2d");fctx.fillStyle="#ffffff";fctx.fillRect(0,0,fcv.width,fcv.height);
+            await fpage.render({canvasContext:fctx,viewport:fvp2}).promise;
+            var fjpeg=await new Promise(function(res){fcv.toBlob(res,"image/jpeg",0.92);});
+            if(!fjpeg)throw new Error("This browser could not render page "+fp+" of "+file.name+" as a picture.");
+            var fimg=await ndFull.embedJpg(await fjpeg.arrayBuffer());
+            var fpg=ndFull.addPage([fvp1.width,fvp1.height]);
+            fpg.drawImage(fimg,{x:0,y:0,width:fvp1.width,height:fvp1.height});
+          }
+          try{ndFull.setTitle(srcF.getTitle()||"");}catch(e){}
+          outBytes=await ndFull.save();
+        }finally{try{pdfF.destroy();}catch(e){}}
+      }else{
+        /* Bake form appearances into page content first, then rebuild
+           into a fresh document so the form catalogue is gone. */
+        try{srcF.getForm().flatten();}catch(e){}
+        var ndF=await PDFLib.PDFDocument.create();
+        var cpsF=await ndF.copyPages(srcF,srcF.getPageIndices());
+        cpsF.forEach(function(pg){
+          if(flatMode==="strip"){try{pg.node.delete(PDFLib.PDFName.of("Annots"));}catch(e){}}
+          ndF.addPage(pg);
+        });
+        if(flatMode==="stealth"){
+          outBytes=await ndF.save();
+          /* Reload without metadata rewriting so the neutral values
+             below are exactly what lands in the file. */
+          var stF=await PDFLib.PDFDocument.load(outBytes.slice(),{updateMetadata:false,ignoreEncryption:true});
+          stF.setTitle("");stF.setAuthor("");stF.setSubject("");stF.setKeywords([]);
+          stF.setCreator("");stF.setProducer("");
+          var neutralF=new Date(Date.UTC(2000,0,1,0,0,0));
+          stF.setCreationDate(neutralF);stF.setModificationDate(neutralF);
+          try{stF.catalog.delete(PDFLib.PDFName.of("Metadata"));}catch(e){}
+          outBytes=await stF.save();
+        }else{
+          try{ndF.setTitle(srcF.getTitle()||"");ndF.setAuthor(srcF.getAuthor()||"");}catch(e){}
+          outBytes=await ndF.save();
+        }
+      }
+      /* Verify: form fields must be gone from the copy. */
+      var fieldsAfter=null,annotsAfter=null;
+      try{
+        var chkF=await PDFLib.PDFDocument.load(outBytes.slice(),{updateMetadata:false,ignoreEncryption:true});
+        try{fieldsAfter=chkF.getForm().getFields().length;}catch(e){fieldsAfter=0;}
+        annotsAfter=0;
+        chkF.getPages().forEach(function(pg){
+          try{var an2=pg.node.get(PDFLib.PDFName.of("Annots"));if(an2&&typeof an2.size==="function")annotsAfter+=an2.size();}catch(e){}
+        });
+      }catch(e){}
+      return {name:spOutName(file,"flattened"),bytes:outBytes,pages:srcF.getPageCount(),
+        fields:fieldCount,annots:annotCount,fieldsAfter:fieldsAfter,annotsAfter:annotsAfter,inSize:file.size};
+    }
+    var flatMade=[];
+    for(var fi2=0;fi2<files.length;fi2++){
+      if(!stIsPdf(files[fi2]))throw new Error(files[fi2].name+" is not a PDF — Flatten takes PDF files only. Remove it and try again.");
+      flatMade.push(await flattenOne(files[fi2]));
+    }
+    var flatLines=flatMade.slice(0,12).map(function(m){
+      return "<strong>"+esc(m.name)+"</strong> — "+spPageWord(m.pages)+" · "+fmtBytes(m.inSize)+" \u2192 "+fmtBytes(m.bytes.length)+
+        " · form fields "+m.fields+" \u2192 "+(m.fieldsAfter===null?"?":m.fieldsAfter)+
+        " · annotations "+m.annots+" \u2192 "+(m.annotsAfter===null?"?":m.annotsAfter);
+    });
+    if(flatMade.length>12)flatLines.push("\u2026and "+(flatMade.length-12)+" more files in the ZIP.");
+    flatLines.push({
+      forms:"Form values are now part of the page and cannot be edited. Comments, links and selectable text were kept. A field with no stored appearance may show blank — check the copy before sharing.",
+      full:"Every page is now a picture: nothing can be edited, selected or searched. That is the strongest freeze, and usually the biggest file.",
+      strip:"Comments, highlights, sticky notes and links were removed and form values baked in. Page text stays selectable.",
+      stealth:"Title, author, subject, keywords, creator and producer were cleared, the XMP stream removed, and both dates set to 1 Jan 2000. Anything written inside the page content itself is untouched."
+    }[flatMode]||"");
+    $("fileResult").innerHTML="";
+    if(flatMade.length===1){
+      var flatBlob=stagePdf(flatMade[0].bytes,flatMade[0].name);
+      spResultShow({title:flatLabel+" — "+flatMade[0].name+" is ready",lines:flatLines,
+        carryBlob:flatBlob,carryName:flatMade[0].name});
+      fileMsg("Done — "+flatMade[0].name+" is ready: tap the Download button below to save it.",true);
+    }else{
+      if(typeof JSZip==="undefined")throw new Error("The ZIP engine didn't load — reload the page.");
+      var zipF=new JSZip();
+      flatMade.forEach(function(m){zipF.file(m.name,m.bytes);});
+      var zipBlobF=await zipF.generateAsync({type:"blob"});
+      if(flatMade.length<=12)flatMade.forEach(function(m){stagePdf(m.bytes,m.name);});
+      dlBlob(zipBlobF,"flattened-pdfs.zip",{label:"\u2b07 Download all "+flatMade.length+" files (flattened-pdfs.zip, "+fmtBytes(zipBlobF.size)+")"});
+      flatLines.push("Download each file on its own, or all together as flattened-pdfs.zip.");
+      spResultShow({title:flatLabel+" — "+flatMade.length+" PDFs flattened",lines:flatLines});
+      fileMsg("Done — your "+flatMade.length+" flattened files are ready: tap a Download button below to save them.",true);
+    }
+    return;
   }
   if(mode==="oddeven"){
     var keepParity=(($("fpText")&&$("fpText").value)||"odd");
@@ -1868,27 +2059,164 @@ async function runPdfTool(mode,files){
     return;
   }
   if(mode==="nup"){
-    var perN=parseInt(($("fpText")&&$("fpText").value)||"2",10); if(perN!==4)perN=2;
-    var ndN=await PDFLib.PDFDocument.create();
-    var embN=await ndN.embedPdf(await doc.save(),doc.getPageIndices());
-    var landN=perN===2,swN=landN?842:595,shN=landN?595:842,colsN=2,rowsN=perN===2?1:2,cwN=swN/colsN,chN=shN/rowsN;
-    var sheetN=null;
-    for(var sN=0;sN<embN.length;sN++){
-      if(sN%perN===0)sheetN=ndN.addPage([swN,shN]);
-      var slotN=sN%perN,colN=slotN%colsN,rowN=Math.floor(slotN/colsN),epN=embN[sN];
-      var scN=Math.min(cwN/epN.width,chN/epN.height)*0.96,dwN=epN.width*scN,dhN=epN.height*scN;
-      sheetN.drawPage(epN,{x:colN*cwN+(cwN-dwN)/2,y:shN-(rowN+1)*chN+(chN-dhN)/2,width:dwN,height:dhN});
+    /* Pages per sheet (Batch 3): presets + custom grid, paper,
+       orientation, margins, gutter, border, reading order, range. */
+    var perSelN=(($("fpNupPer")&&$("fpNupPer").value)||"4");
+    var gridsN={"2":[2,1],"4":[2,2],"6":[2,3],"8":[2,4],"9":[3,3],"16":[4,4]};
+    var colsN,rowsN;
+    if(perSelN==="custom"){
+      colsN=parseInt(($("fpNupCols")&&$("fpNupCols").value)||"",10);
+      rowsN=parseInt(($("fpNupRows")&&$("fpNupRows").value)||"",10);
+      if(!(colsN>=1&&colsN<=8)||!(rowsN>=1&&rowsN<=8))
+        throw new Error("Custom grid columns and rows must each be between 1 and 8.");
+    }else{
+      var gN=gridsN[perSelN]||gridsN["4"];colsN=gN[0];rowsN=gN[1];
     }
-    await saveDoc(ndN,"n-up.pdf"); return;
+    var perN=colsN*rowsN;
+    var paperN=(($("fpNupPaper")&&$("fpNupPaper").value)==="letter")?[612,792,"US Letter"]:[595,842,"A4"];
+    var orientN=(($("fpNupOrient")&&$("fpNupOrient").value)||"auto");
+    var landN=orientN==="landscape"||(orientN==="auto"&&colsN>rowsN);
+    var swN=landN?paperN[1]:paperN[0],shN=landN?paperN[0]:paperN[1];
+    var marginN=parseFloat(($("fpNupMargin")&&$("fpNupMargin").value)||"24");
+    var gutterN=parseFloat(($("fpNupGutter")&&$("fpNupGutter").value)||"12");
+    if(isNaN(marginN)||marginN<0||marginN>144)throw new Error("Sheet margin must be between 0 and 144 points.");
+    if(isNaN(gutterN)||gutterN<0||gutterN>72)throw new Error("Space between pages must be between 0 and 72 points.");
+    var orderN=(($("fpNupOrder")&&$("fpNupOrder").value)||"across");
+    var borderN=!!($("fpNupBorder")&&$("fpNupBorder").checked);
+    var rangeN=(($("fpNupRange")&&$("fpNupRange").value)||"").trim();
+    var idxN=doc.getPageIndices();
+    if(rangeN){
+      var parsedN=spParsePages(rangeN,doc.getPageCount());
+      if(parsedN.error)throw new Error("Pages to include: "+parsedN.error);
+      if(!parsedN.pages.length)throw new Error("Pages to include: type page numbers like 1-8, or leave it blank for all pages.");
+      idxN=parsedN.pages.map(function(n){return n-1;});
+    }
+    var cwN=(swN-2*marginN-(colsN-1)*gutterN)/colsN;
+    var chN=(shN-2*marginN-(rowsN-1)*gutterN)/rowsN;
+    if(cwN<40||chN<40)throw new Error("That grid, margin and spacing leave under 40 points per page on "+paperN[2]+" — use fewer pages per sheet or smaller margins.");
+    var ndN=await PDFLib.PDFDocument.create();
+    var embN=await ndN.embedPdf(await doc.save(),idxN);
+    var sheetsN=Math.ceil(embN.length/perN);
+    for(var shI=0;shI<sheetsN;shI++){
+      var sheetN=ndN.addPage([swN,shN]);
+      for(var slotN=0;slotN<perN;slotN++){
+        var srcI=shI*perN+slotN;
+        if(srcI>=embN.length)break;
+        var colN,rowN;
+        if(orderN==="down"){colN=Math.floor(slotN/rowsN);rowN=slotN%rowsN;}
+        else{colN=slotN%colsN;rowN=Math.floor(slotN/colsN);}
+        var cellX=marginN+colN*(cwN+gutterN);
+        var cellY=shN-marginN-(rowN+1)*chN-rowN*gutterN;
+        var epN=embN[srcI];
+        var scN=Math.min(cwN/epN.width,chN/epN.height);
+        var dwN=epN.width*scN,dhN=epN.height*scN;
+        var dxN=cellX+(cwN-dwN)/2,dyN=cellY+(chN-dhN)/2;
+        sheetN.drawPage(epN,{x:dxN,y:dyN,width:dwN,height:dhN});
+        if(borderN)sheetN.drawRectangle({x:dxN,y:dyN,width:dwN,height:dhN,borderColor:PDFLib.rgb(0.55,0.55,0.55),borderWidth:0.75});
+      }
+    }
+    var nupName=spOutName(files[0],perN+"-per-sheet");
+    var nupBlob=await saveDoc(ndN,nupName);
+    $("fileResult").innerHTML="";
+    spResultShow({title:perN+" pages per sheet — "+nupName+" is ready",
+      lines:[spPageWord(embN.length)+" imposed "+colsN+" \u00d7 "+rowsN+" on "+sheetsN+(sheetsN===1?" sheet":" sheets")+" of "+paperN[2]+" "+(landN?"landscape":"portrait")+" ("+swN+" \u00d7 "+shN+" pt) · margin "+marginN+" pt · spacing "+gutterN+" pt · reading "+(orderN==="down"?"down each column first":"across each row first")+(borderN?" · border around each page":"")+".",
+             "Pages are scaled to fit their cells, never cropped. "+fmtBytes(files[0].size)+" \u2192 "+fmtBytes(nupBlob.size)+"."],
+      carryBlob:nupBlob,carryName:nupName});
+    fileMsg("Done — "+nupName+" is ready: tap the Download button below to save it.",true);
+    return;
   }
   if(mode==="crop"){
-    var mgC=parseFloat(($("fpText")&&$("fpText").value)||"");
-    if(isNaN(mgC)||mgC<0)throw new Error("Type the margin to trim from each side, in points (72 points = 1 inch).");
-    doc.getPages().forEach(function(p){var s=p.getSize(); if(s.width-2*mgC<50||s.height-2*mgC<50)throw new Error("That margin is too large for a page in this PDF ("+Math.round(s.width)+"×"+Math.round(s.height)+" points)."); p.setCropBox(mgC,mgC,s.width-2*mgC,s.height-2*mgC);});
+    /* Crop (Batch 3): per-side margins (typed or dragged), auto-crop
+       white space, and all/odd/even/range scope. Sets the crop box
+       relative to each page's current crop box. */
+    var cropModeC=(($("fpCropMode")&&$("fpCropMode").value)||"manual");
+    var scopeC=(($("fpCropScope")&&$("fpCropScope").value)||"all");
+    var totalC=doc.getPageCount(),targetsC=[];
+    if(scopeC==="range"){
+      var specC=(($("fpCropRange")&&$("fpCropRange").value)||"").trim();
+      if(!specC)throw new Error("Type the pages to crop, like 2,4-6 — or choose All pages.");
+      var parsedC=spParsePages(specC,totalC);
+      if(parsedC.error)throw new Error("Pages to crop: "+parsedC.error);
+      targetsC=parsedC.pages;
+    }else{
+      for(var ci=1;ci<=totalC;ci++){
+        if(scopeC==="odd"&&ci%2===0)continue;
+        if(scopeC==="even"&&ci%2===1)continue;
+        targetsC.push(ci);
+      }
+    }
+    if(!targetsC.length)throw new Error("No pages match that choice — this PDF has "+spPageWord(totalC)+".");
+    var pagesC=doc.getPages(),croppedC=0,blankC=[],detailC="";
+    if(cropModeC==="auto"){
+      if(typeof pdfjsLib==="undefined")throw new Error("PDF.js didn't load — check your connection and reload. Auto-crop needs it to measure the white space.");
+      ensurePdfJsWorker();
+      var padC=parseFloat(($("fpCropPad")&&$("fpCropPad").value)||"12");
+      if(isNaN(padC)||padC<0||padC>72)throw new Error("Breathing room must be between 0 and 72 points.");
+      var pdfC;
+      try{pdfC=await pdfjsLib.getDocument({data:(await pdfReadBytes(files[0])).slice()}).promise;}
+      catch(ePC){
+        if(ePC&&(ePC.name==="PasswordException"||/password/i.test(ePC.message||"")))
+          throw new Error("This PDF is password-protected. Unlock it first, then auto-crop the unlocked copy.");
+        throw new Error("Couldn't read this file as a PDF — it may be damaged. Try Repair PDF, or choose a different copy.");
+      }
+      try{
+        for(var ti=0;ti<targetsC.length;ti++){
+          var pnC=targetsC[ti];
+          var pgC=await pdfC.getPage(pnC);
+          var vpC=pgC.getViewport({scale:1});
+          var cvC=document.createElement("canvas");
+          cvC.width=Math.max(1,Math.round(vpC.width));cvC.height=Math.max(1,Math.round(vpC.height));
+          var ctxC=cvC.getContext("2d");ctxC.fillStyle="#ffffff";ctxC.fillRect(0,0,cvC.width,cvC.height);
+          await pgC.render({canvasContext:ctxC,viewport:vpC}).promise;
+          var imgC=ctxC.getImageData(0,0,cvC.width,cvC.height),ddC=imgC.data;
+          var minX=cvC.width,minY=cvC.height,maxX=-1,maxY=-1;
+          for(var yy=0;yy<cvC.height;yy++){
+            for(var xx=0;xx<cvC.width;xx++){
+              var oo=(yy*cvC.width+xx)*4;
+              if(ddC[oo]<242||ddC[oo+1]<242||ddC[oo+2]<242){
+                if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;
+                if(yy<minY)minY=yy;if(yy>maxY)maxY=yy;
+              }
+            }
+          }
+          if(maxX<0){blankC.push(pnC);continue;}
+          var boxC=pagesC[pnC-1].getCropBox();
+          var sxC=boxC.width/cvC.width,syC=boxC.height/cvC.height;
+          var nxC=boxC.x+Math.max(0,minX*sxC-padC);
+          var nTopC=Math.max(0,minY*syC-padC);
+          var nwC=Math.min(boxC.width,(maxX-minX+1)*sxC+2*padC);
+          var nhC=Math.min(boxC.height,(maxY-minY+1)*syC+2*padC);
+          if(nxC+nwC>boxC.x+boxC.width)nwC=boxC.x+boxC.width-nxC;
+          var nyC=boxC.y+boxC.height-nTopC-nhC;
+          if(nyC<boxC.y){nhC-=boxC.y-nyC;nyC=boxC.y;}
+          if(nwC<20||nhC<20){blankC.push(pnC);continue;}
+          pagesC[pnC-1].setCropBox(nxC,nyC,nwC,nhC);
+          croppedC++;
+        }
+      }finally{try{pdfC.destroy();}catch(e){}}
+      if(!croppedC)throw new Error("Auto-crop found no content to measure on the chosen pages — they look blank. Nothing was changed.");
+      detailC="White space trimmed around the content, keeping "+padC+" points of breathing room";
+    }else{
+      var mLC=parseFloat(($("fpCropL")&&$("fpCropL").value)||""),mRC=parseFloat(($("fpCropR")&&$("fpCropR").value)||""),
+          mTC=parseFloat(($("fpCropT")&&$("fpCropT").value)||""),mBC=parseFloat(($("fpCropB")&&$("fpCropB").value)||"");
+      if([mLC,mRC,mTC,mBC].some(function(v){return isNaN(v)||v<0;}))
+        throw new Error("Type a margin for each side, in points (72 points = 1 inch) — or drag on the page preview.");
+      targetsC.forEach(function(pn){
+        var p=pagesC[pn-1],box=p.getCropBox();
+        if(box.width-mLC-mRC<50||box.height-mTC-mBC<50)
+          throw new Error("Those margins are too large for page "+pn+" ("+Math.round(box.width)+" \u00d7 "+Math.round(box.height)+" points) — they would leave under 50 points of page.");
+        p.setCropBox(box.x+mLC,box.y+mBC,box.width-mLC-mRC,box.height-mTC-mBC);
+        croppedC++;
+      });
+      detailC="Trimmed left "+mLC+", right "+mRC+", top "+mTC+", bottom "+mBC+" points";
+    }
     var cropName=spOutName(files[0],"cropped");
     var cropBlob=await saveDoc(doc,cropName);
-    spResultShow({title:"Cropped margins in "+cropName,
-      lines:["Trimmed "+mgC+" points (≈"+Math.round(mgC*25.4/72)+" mm) from each side of "+spPageWord(doc.getPageCount())+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(cropBlob.size)+"."],
+    $("fileResult").innerHTML="";
+    var cropLines=[detailC+" on "+spPageWord(croppedC)+" of "+totalC+" · "+fmtBytes(files[0].size)+" \u2192 "+fmtBytes(cropBlob.size)+"."];
+    if(blankC.length)cropLines.push("Left unchanged (blank or nearly blank): page"+(blankC.length===1?" ":"s ")+blankC.join(", ")+".");
+    cropLines.push("Cropping sets the visible page box — the trimmed area can still exist inside the file. For removal that cannot be undone, rebuild the pages as pictures with PDF Rasterize.");
+    spResultShow({title:"Cropped "+spPageWord(croppedC)+" in "+cropName,lines:cropLines,
       carryBlob:cropBlob,carryName:cropName});
     fileMsg("Done — "+cropName+" is ready: tap the Download button below to save it.",true);
     return;
@@ -1971,21 +2299,42 @@ async function runPdfTool(mode,files){
     var ndM=await PDFLib.PDFDocument.create();
     var embM=await ndM.embedPdf(srcBytesM,doc.getPageIndices());
     var marginM=mode==="margins"?Math.min(200,Math.max(0,parseInt(($("fpText")&&$("fpText").value)||"36",10)||36)):0;
-    var targetM=null;
-    if(mode==="resize"){var selM=(($("fpText")&&$("fpText").value)||"595x842").split("x");targetM={w:parseFloat(selM[0]),h:parseFloat(selM[1])};}
+    var targetM=null,fitM="scale";
+    if(mode==="resize"){
+      var selValM=(($("fpText")&&$("fpText").value)||"595x842");
+      fitM=(($("fpResizeFit")&&$("fpResizeFit").value)||"scale");
+      if(selValM==="custom"){
+        var cwM=parseFloat(($("fpResizeW")&&$("fpResizeW").value)||""),chM=parseFloat(($("fpResizeH")&&$("fpResizeH").value)||"");
+        if(!(cwM>=72&&cwM<=2592)||!(chM>=72&&chM<=2592))
+          throw new Error("Custom width and height must each be between 72 and 2592 points (1 to 36 inches).");
+        targetM={w:cwM,h:chM};
+      }else{
+        var selM=selValM.split("x");targetM={w:parseFloat(selM[0]),h:parseFloat(selM[1])};
+      }
+      if(fitM==="pad"){
+        for(var piM=0;piM<embM.length;piM++){
+          if(embM[piM].width>targetM.w+0.5||embM[piM].height>targetM.h+0.5)
+            throw new Error("Pad mode keeps pages at their real size, but page "+(piM+1)+" is "+Math.round(embM[piM].width)+" \u00d7 "+Math.round(embM[piM].height)+" points — bigger than the "+Math.round(targetM.w)+" \u00d7 "+Math.round(targetM.h)+" point sheet. Choose Scale to fit, or a bigger sheet. Nothing was cropped.");
+        }
+      }
+    }
     embM.forEach(function(ep){
       var twM=targetM?targetM.w:ep.width+2*marginM, thM=targetM?targetM.h:ep.height+2*marginM;
       var pgM=ndM.addPage([twM,thM]);
-      var scM=targetM?Math.min(twM/ep.width,thM/ep.height):1;
+      var scM=targetM?(fitM==="pad"?1:Math.min(twM/ep.width,thM/ep.height)):1;
       var dwM=ep.width*scM,dhM=ep.height*scM;
       pgM.drawPage(ep,{x:(twM-dwM)/2,y:(thM-dhM)/2,width:dwM,height:dhM});
     });
     if(mode==="resize"){
       var rsName=spOutName(files[0],"resized");
       var rsBlob=await saveDoc(ndM,rsName);
-      var rsSel=$("fpText"),rsTarget=rsSel?rsSel.options[rsSel.selectedIndex].text.replace(/\s*\(.*\)\s*/,""):"the chosen size";
+      var rsSel=$("fpText"),rsTarget=(rsSel&&rsSel.value==="custom")
+        ?(Math.round(targetM.w)+" \u00d7 "+Math.round(targetM.h)+" pt (custom)")
+        :(rsSel?rsSel.options[rsSel.selectedIndex].text.replace(/\s*\(.*\)\s*/,""):"the chosen size");
       spResultShow({title:"Resized to "+rsTarget+" — "+rsName,
-        lines:[spPageWord(doc.getPageCount())+" scaled to fit "+esc(rsTarget)+" (scaled, never cropped) · "+fmtBytes(files[0].size)+" → "+fmtBytes(rsBlob.size)+"."],
+        lines:[spPageWord(doc.getPageCount())+(fitM==="pad"
+          ?" kept at their real size and padded with white space to "+esc(rsTarget)+" (no scaling, nothing cropped)"
+          :" scaled to fit "+esc(rsTarget)+" (scaled, never cropped)")+" · "+fmtBytes(files[0].size)+" \u2192 "+fmtBytes(rsBlob.size)+"."],
         carryBlob:rsBlob,carryName:rsName});
       fileMsg("Done — "+rsName+" is ready: tap the Download button below to save it.",true);
       return;
