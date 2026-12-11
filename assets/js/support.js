@@ -5,17 +5,20 @@
    provider's own page in a new tab.
 
    paypal  your PayPal.Me link, e.g. "https://www.paypal.me/yourname"
+   coffee  your Buy Me a Coffee page, e.g. "https://www.buymeacoffee.com/yourname"
    github  optional GitHub Sponsors page, e.g. "https://github.com/sponsors/yourname"
            (leave empty until GitHub Sponsors is set up and available for your region) */
 window.STACKPILE_SUPPORT={
   paypal:"https://www.paypal.me/PSATYASAINATHREDDY",
   paypalQr:"assets/img/paypal-qr.png",
+  coffee:"https://www.buymeacoffee.com/sainath_reddy",
+  coffeeQr:"assets/img/bmc-qr.svg",
   github:""
 };
 
 (function(){
   "use strict";
-  var ALLOWED=["paypal.me","www.paypal.me","paypal.com","www.paypal.com","github.com","www.github.com"];
+  var ALLOWED=["paypal.me","www.paypal.me","paypal.com","www.paypal.com","buymeacoffee.com","www.buymeacoffee.com","github.com","www.github.com"];
   function safe(u,prefix){
     if(typeof u!=="string")return "";
     u=u.trim();
@@ -31,8 +34,9 @@ window.STACKPILE_SUPPORT={
     var box=document.getElementById("supportLinks");
     if(!box)return;
     var c=window.STACKPILE_SUPPORT||{},items=[];
-    var p=safe(c.paypal),g=safe(c.github,"/sponsors/");
+    var p=safe(c.paypal),b=safe(c.coffee),g=safe(c.github,"/sponsors/");
     if(p)items.push(["Support with PayPal",p,"act"]);
+    if(b)items.push(["Buy me a coffee",b,"act"]);
     if(g)items.push(["Sponsor on GitHub",g,"act2"]);
     if(!items.length){box.hidden=true;return;}
     box.hidden=false;
@@ -45,17 +49,20 @@ window.STACKPILE_SUPPORT={
       row.appendChild(a);
     });
     box.appendChild(row);
-    if(p&&c.paypalQr&&/^assets\/img\/[a-z0-9._-]+\.(png|svg|webp)$/i.test(c.paypalQr)){
+    function qrFigure(src,alt,caption){
+      if(!src||!/^assets\/img\/[a-z0-9._-]+\.(png|svg|webp)$/i.test(src))return;
       var fig=document.createElement("figure");
       fig.className="support-qr";
       var img=document.createElement("img");
-      img.src=c.paypalQr;img.width=200;img.height=200;img.loading="lazy";
-      img.alt="QR code that opens the Stackpile PayPal page";
+      img.src=src;img.width=200;img.height=200;img.loading="lazy";
+      img.alt=alt;
       var cap=document.createElement("figcaption");
-      cap.textContent="Or scan with your phone camera or PayPal app";
+      cap.textContent=caption;
       fig.appendChild(img);fig.appendChild(cap);
       box.appendChild(fig);
     }
+    if(p)qrFigure(c.paypalQr,"QR code that opens the Stackpile PayPal page","Scan for PayPal");
+    if(b)qrFigure(c.coffeeQr,"QR code that opens the Stackpile Buy Me a Coffee page","Scan for Buy Me a Coffee");
     var note=document.createElement("p");
     note.className="art-meta";
     note.textContent="Payments are handled entirely by the provider you choose. Stackpile never sees your payment details. Support is optional and does not unlock anything: every tool stays free.";
@@ -90,7 +97,7 @@ window.STACKPILE_SUPPORT={
       ".sp-pop-ico{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--yellow);border:var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink)}"+
       ".sp-pop-txt strong{display:block;font-size:1rem;margin-bottom:2px}"+
       ".sp-pop-txt p{margin:0;font-size:.88rem;color:var(--ink-2);line-height:1.45}"+
-      ".sp-pop-actions{display:flex;gap:10px;align-items:center;margin-top:12px}"+
+      ".sp-pop-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}"+
       ".sp-pop-actions .coffee{padding:9px 14px;font-size:.88rem}"+
       ".sp-pop-later{background:none;border:0;font:inherit;font-size:.88rem;font-weight:700;color:var(--ink-2);cursor:pointer;padding:6px 2px;text-decoration:underline}"+
       ".sp-pop-never{display:block;background:none;border:0;font:inherit;font-size:.78rem;color:var(--ink-2);cursor:pointer;padding:6px 0 0;margin-left:auto;text-decoration:underline}"+
@@ -102,11 +109,14 @@ window.STACKPILE_SUPPORT={
     injectCss();
     var el=document.createElement("div");
     el.className="sp-pop"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","Support Stackpile");
+    var sup=window.STACKPILE_SUPPORT||{};
+    var coffeeLink=(typeof sup.coffee==="string"&&/^https:\/\/(www\.)?buymeacoffee\.com\/[A-Za-z0-9._-]+\/?$/.test(sup.coffee))
+      ? '<a class="sp-pop-later" href="'+sup.coffee+'" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>' : "";
     el.innerHTML=
       '<button type="button" class="sp-pop-x" aria-label="Close">&times;</button>'+
       '<div class="sp-pop-row"><span class="sp-pop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg></span>'+
       '<div class="sp-pop-txt"><strong>Enjoying Stackpile?</strong><p>Every tool is free. If it saved you time today, chip in to keep the pile growing.</p></div></div>'+
-      '<div class="sp-pop-actions"><a class="coffee" href="/page/coffee" data-nav-page="coffee">Support Stackpile</a>'+
+      '<div class="sp-pop-actions"><a class="coffee" href="/page/coffee" data-nav-page="coffee">Support Stackpile</a>'+coffeeLink+
       '<button type="button" class="sp-pop-later">Not now</button></div>'+
       '<button type="button" class="sp-pop-never">Don\'t ask again</button>';
     el.addEventListener("click",function(e){
