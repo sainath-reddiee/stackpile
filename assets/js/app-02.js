@@ -693,7 +693,10 @@ function initPhotoEd(){
           }else{
             stMsg("pe2Msg","Exported at full resolution: "+out.width+"×"+out.height+" · "+stFmtBytes(blob.size)+". Tap Download in the Download bar to save it.",true);
           }
-          dlBlob(blob,"photo-edited."+ext);
+          var outName=spConvName({name:d.name||"photo.jpg"},ext,"edited");
+          dlBlob(blob,outName);
+          spWidgetNext(stEl("pe2Msg"),blob,outName,(typeof SP2_NEXT!=="undefined"&&SP2_NEXT["photo-editor"])||[],
+            function(){var fi=stEl("pe2File");if(fi)fi.click();},"Edit another photo");
         },fmt,q);
       }catch(err){stMsg("pe2Msg","Export failed: "+err.message,false);}
     },30);
@@ -983,8 +986,11 @@ function initShotStudio(){
         out.toBlob(function(blob){
           if(!blob){stMsg("ss2Msg","This browser could not encode that image.",false);return;}
           var ext=(blob.type.split("/")[1]||"png");
-          stMsg("ss2Msg","Exported: "+out.width+"×"+out.height+" · "+stFmtBytes(blob.size)+". Tap Download in the Download bar to save it.",true);
-          dlBlob(blob,"screenshot-studio."+ext);
+          var outName=spConvName({name:d.name||"screenshot.png"},ext,"framed");
+          stMsg("ss2Msg","Exported "+outName+": "+out.width+"×"+out.height+" · "+stFmtBytes(blob.size)+". Tap Download in the Download bar to save it.",true);
+          dlBlob(blob,outName);
+          spWidgetNext(stEl("ss2Msg"),blob,outName,(typeof SP2_NEXT!=="undefined"&&SP2_NEXT["screenshot-studio"])||[],
+            function(){var fi=stEl("ss2File");if(fi)fi.click();},"Frame another screenshot");
         },fmt,q);
       }catch(err){stMsg("ss2Msg","Export failed: "+err.message,false);}
     },30);
@@ -1005,11 +1011,11 @@ function initShotStudio(){
                 if(typeof toast==="function")toast("Screenshot copied to clipboard!");
               },function(){
                 stMsg("ss2Msg","Clipboard blocked by browser — staged in Download bar instead.",false);
-                dlBlob(blob,"screenshot-studio.png");
+                dlBlob(blob,spConvName({name:d.name||"screenshot.png"},"png","framed"));
               });
             }else{
               stMsg("ss2Msg","Clipboard image copy isn’t available here — staged in Download bar.",false);
-              dlBlob(blob,"screenshot-studio.png");
+              dlBlob(blob,spConvName({name:d.name||"screenshot.png"},"png","framed"));
             }
           },"image/png");
         }catch(err){stMsg("ss2Msg","Copy failed: "+err.message,false);}
@@ -2662,6 +2668,26 @@ function initImgComp(){
     stEl("icInfo").textContent=d.items.length?d.items.length+(d.items.length===1?" image":" images")+" · "+stFmtBytes(totIn)+" in"+(done?" · "+stFmtBytes(totOut)+" out":""):"No images yet — drop one or more above.";
     stEl("icSummary").textContent=readable===0?"Add an image first — Compress all becomes available once one is queued.":(done?done+" of "+readable+" compressed"+(failed?" · "+failed+" couldn\u2019t be read":"")+(totIn&&totOut?" — total saving "+Math.max(0,Math.round((1-totOut/totIn)*100))+"%":""):"");
     updateCompare();
+    icRenderNext(done);
+  }
+  function icRenderNext(done){
+    var sum=stEl("icSummary");if(!sum||!sum.parentNode)return;
+    var it=d.items[d.activeIdx];
+    var sig=done+"|"+(it&&it.out?it.file.name+"|"+it.out.size:"");
+    if(d._nextSig===sig)return;
+    d._nextSig=sig;
+    var row=sum.parentNode.querySelector(":scope > .sp-widget-next");
+    if(!done||!it||!it.out){if(row)row.innerHTML="";return;}
+    var ext=(it.out.type.split("/")[1]||"jpg").replace("jpeg","jpg");
+    var outName=it.file.name.replace(/\.[^.]+$/,"")+"-compressed."+ext;
+    spWidgetNext(sum,it.out,outName,(typeof SP2_NEXT!=="undefined"&&SP2_NEXT["image-compress"])||[],
+      function(){
+        d.items.forEach(function(x){if(x.url)URL.revokeObjectURL(x.url);if(x.outUrl)URL.revokeObjectURL(x.outUrl);});
+        d.items=[];d.activeIdx=0;d._nextSig="";
+        if(typeof clearDlBar==="function")clearDlBar();
+        icRenderList();
+        stMsg("icMsg","Cleared — drop the next images to compress.",true);
+      },"Compress other images");
   }
   function addFiles(files){
     var startLen=d.items.length,rejected=[];
@@ -2861,6 +2887,8 @@ function initRedactStudio(){
       var outName=(d.name||"image").replace(/\.[^.]+$/,"")+"-redacted.png";
       dlBlob(blob,outName);
       stMsg("rsMsg","Exported "+outName+" ("+out.width+"×"+out.height+" · "+stFmtBytes(blob.size)+") with "+d.boxes.length+" permanent redaction(s).",true);
+      spWidgetNext(stEl("rsMsg"),blob,outName,(typeof SP2_NEXT!=="undefined"&&SP2_NEXT["image-redaction-studio"])||[],
+        function(){var fi=stEl("rsFile");if(fi)fi.click();},"Redact another image");
     },"image/png");
   });
   if(stEl("rsCopy"))stEl("rsCopy").addEventListener("click",function(){
@@ -2869,8 +2897,8 @@ function initRedactStudio(){
     out.toBlob(function(blob){
       if(!blob)return;
       if(navigator.clipboard&&navigator.clipboard.write&&typeof ClipboardItem!=="undefined"){
-        navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){stMsg("rsMsg","Redacted PNG copied to clipboard!",true);},function(){stMsg("rsMsg","Clipboard blocked — staged in Download bar.",false);dlBlob(blob,"redacted.png");});
-      }else{dlBlob(blob,"redacted.png");}
+        navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){stMsg("rsMsg","Redacted PNG copied to clipboard!",true);},function(){stMsg("rsMsg","Clipboard blocked — staged in Download bar.",false);dlBlob(blob,(d.name||"image").replace(/\.[^.]+$/,"")+"-redacted.png");});
+      }else{dlBlob(blob,(d.name||"image").replace(/\.[^.]+$/,"")+"-redacted.png");}
     },"image/png");
   });
   draw();
