@@ -468,7 +468,8 @@ var SP_VERBS={"pdf-merge":"Merge PDFs","pdf-compress":"Compress PDF","pdf-split"
 var SP_MIN_FILES={"file-compare":2,"img-compare":2,"pdf-compare":2,"pdf-interleave":2,"pdf-altmerge":2,"pdf-add-image":2,"gif-maker":2,"img-combine":2};
 /* Real count/format requirements stated in the drop zone (Image UX B1).
    Only limits the engines actually enforce — nothing invented. */
-var SP_DZ_NOTE={"img-compare":"2 images — original first, edited second","gif-maker":"at least 2 images, in frame order","img-combine":"at least 2 images","batch-image":"as many images as you like","batch-transform":"as many images as you like","contact-sheet":"as many images as you like"};
+var SP_IMG_MULTI={"image-convert":1,"image-resize":1};
+var SP_DZ_NOTE={"image-convert":"one image or a batch — as many as you like","image-resize":"one image or a batch — as many as you like","img-compare":"2 images — original first, edited second","gif-maker":"at least 2 images, in frame order","img-combine":"at least 2 images","batch-image":"as many images as you like","batch-transform":"as many images as you like","contact-sheet":"as many images as you like"};
 function spVerb(t){
   if(!t)return tStr("runBtn");
   if(SP_VERBS[t.id])return SP_VERBS[t.id];
@@ -715,7 +716,7 @@ function spReadyText(key,count){
     if(activeTool.id==="pdf-reorder")return "Ready — drag pages into order, then press Reorder pages.";
     if(activeTool.id==="pdf-rotate")return "Ready — turn a page, then press Rotate.";
   }
-  if(count>1)return count+" files ready — press "+verb+".";
+  if(count>1)return count+((key==="image"||(activeTool&&/image/.test(activeTool.fileAccept||"")))?" images":" files")+" ready — press "+verb+".";
   return "Ready — press "+verb+".";
 }
 function spSyncCtas(){
@@ -769,7 +770,7 @@ document.addEventListener("change",function(e){
      tool, a fresh pick that does not already contain the queued files is
      merged onto the queue however the picker was opened (Browse, label,
      drop). A pick that is a subset of the queue is a removal — kept as-is. */
-  if(!base.length&&input.multiple&&activeTool&&/image/.test(activeTool.fileAccept||"")&&SP_LAST_FILES[key]&&SP_LAST_FILES[key].length){
+  if(!base.length&&input.multiple&&activeTool&&(/image/.test(activeTool.fileAccept||"")||activeTool.special==="image")&&SP_LAST_FILES[key]&&SP_LAST_FILES[key].length){
     var lastQ=SP_LAST_FILES[key];
     var isSubset=incoming.length&&incoming.every(function(f){return lastQ.indexOf(f)>=0;});
     if(!isSubset)base=lastQ.slice();
@@ -833,7 +834,7 @@ document.addEventListener("change",function(e){
     dzRenderChips(key);
     if(typeof sp2OnFiles==="function")sp2OnFiles(key);
     spSyncCtas();
-    if(key==="image")spImgControls();
+    if(key==="image"){spImgControls();if(typeof spB3Refresh==="function")spB3Refresh();}
   });
 },true);
 function buildDropzone(key,inputId,msgId){
@@ -933,9 +934,13 @@ function refreshDropzones(){
       var lbl=document.querySelector('label[for="fileIn"]');
       if(lbl&&CUR_LANG==="en")lbl.textContent="Choose "+(multi?multiWord:info.a)+" — or drag & drop "+(multi?"them":"it")+" onto this panel";
     }else if(key==="image"){
-      if(CUR_LANG==="en")txt.textContent="Drag & drop an image here, or";
+      var imgMulti=!!(activeTool&&typeof SP_IMG_MULTI!=="undefined"&&SP_IMG_MULTI[activeTool.id]);
+      if(CUR_LANG==="en")txt.textContent=imgMulti?"Drag & drop images here, or":"Drag & drop an image here, or";
       else txt.textContent=tStr("dzDrag");
-      sub.textContent="Images (JPG, PNG, WebP and more) · one image · "+tStr("localNote");
+      var imgNote=activeTool&&SP_DZ_NOTE[activeTool.id];
+      sub.textContent="Images (JPG, PNG, WebP and more) · "+(imgNote||"one image")+" · "+tStr("localNote");
+      var ilbl=document.querySelector('label[for="imgFile"]');
+      if(ilbl&&CUR_LANG==="en")ilbl.textContent=imgMulti?"Choose images — or drag & drop them onto this panel":"Choose an image — or drag & drop it onto this panel";
     }else{
       txt.textContent=tStr("dzDrag");
       if(sub)sub.textContent="";
@@ -1294,7 +1299,7 @@ function spImgControls(){
   else if(mode==="grayscale"||mode==="webp"||mode==="blur")showQ=true;
   else if(mode==="convert"){
     var fmt=($("imgFmt")&&$("imgFmt").value)||"auto";
-    showQ=fmt==="image/jpeg"||fmt==="image/webp"||(fmt==="auto"&&(!f||f.type==="image/png"));
+    showQ=fmt!=="image/png";
   }
   else if(mode==="resize")showQ=!(($("imgRzFmt")&&$("imgRzFmt").value)==="png");
   else if(mode==="stripmeta")showQ=!(($("smFmt")&&$("smFmt").value)==="image/png");
@@ -1337,7 +1342,7 @@ function selectTool(id){
      sitting empty and hidden under a working calculator. */
   if(typeof buildCalcGuide==="function")buildCalcGuide();
   var isImage=activeTool.special==="image";
-  if(isImage){$("imgRun").textContent=imgRunLabel(activeTool.imgMode);spImgControls();}
+  if(isImage){$("imgRun").textContent=imgRunLabel(activeTool.imgMode);$("imgFile").multiple=!!SP_IMG_MULTI[activeTool.id];spImgControls();if(typeof spB3Init==="function")spB3Init();}
   var isFile=(activeTool.special==="pdf"||activeTool.special==="pdfsig"||activeTool.special==="qpdf"||activeTool.special==="filecrypt"||activeTool.special==="exif"||activeTool.special==="file"||activeTool.special==="ocr"||activeTool.special==="docx"||activeTool.special==="xlsx"||activeTool.special==="pptx"||activeTool.special==="video"||activeTool.special==="aiimg"||activeTool.special==="aiaudio"||activeTool.special==="aipdf"||activeTool.special==="audiotool"||activeTool.special==="videotool"||activeTool.special==="batchimg"||activeTool.special==="spectro"||activeTool.special==="aicolor");
   $("imageUI").hidden=!isImage;
   $("fileUI").hidden=!isFile;
@@ -1539,28 +1544,7 @@ $("imgRun").addEventListener("click",function(e){
     imP.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
     imP.src=urlP; return;
   }
-  if(activeTool&&activeTool.imgMode==="convert"){
-    var url2=URL.createObjectURL(f),im2=new Image();
-    im2.onload=function(){
-      var cv=document.createElement("canvas");cv.width=im2.width;cv.height=im2.height;
-      var fmtSel=($("imgFmt")&&$("imgFmt").value)||"auto";
-      var ctx=cv.getContext("2d"); var target0=fmtSel!=="auto"?fmtSel:(f.type==="image/png"?"image/jpeg":"image/png"); if(target0==="image/jpeg"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);}
-      ctx.drawImage(im2,0,0);
-      var target=target0,ext=target==="image/jpeg"?"jpg":target==="image/webp"?"webp":"png";
-      cv.toBlob(function(blob){
-        if(!blob){msg.textContent="This browser could not produce that format.";msg.className="msg err";URL.revokeObjectURL(url2);return;}
-        var out2=URL.createObjectURL(blob);
-        var srcExt=(f.name.match(/\.([a-z0-9]+)$/i)||[])[1];
-        var outName2=spConvName(f,ext,(srcExt&&srcExt.toLowerCase().replace("jpeg","jpg")===ext)?"converted":"");
-        spImgResult({file:f,blob:blob,name:outName2,previewUrl:out2,previewAlt:"Converted image",
-          title:"Converted to "+ext.toUpperCase()+" — "+outName2+" is ready",
-          lines:[spImgSummary(f,im2.width,im2.height,blob,cv.width,cv.height)]});
-        msg.textContent="Done — use the Download bar below.";msg.className="msg ok";URL.revokeObjectURL(url2);
-      },target,(parseInt($("imgQuality").value,10)||80)/100);
-    };
-    im2.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
-    im2.src=url2; return;
-  }
+  if(activeTool&&activeTool.imgMode==="convert"){spConvertRun(dzFiles($("imgFile")),msg);return;}
   if(activeTool&&activeTool.imgMode==="watermark"){
     var wtxt=(($("iwText")&&$("iwText").value)||"").trim();
     if(!wtxt){msg.textContent="Enter the watermark text first.";msg.className="msg err";return;}
@@ -1637,6 +1621,7 @@ $("imgRun").addEventListener("click",function(e){
   if(activeTool&&["meme","browsermock","phonemock","beautify"].indexOf(activeTool.imgMode)>=0){runImageMode2(f,activeTool.imgMode,msg);return;}
   if(activeTool&&["photoeditor","shotstudio","socialmaker","devicemock","redactstudio"].indexOf(activeTool.imgMode)>=0){runImageStudio(f,activeTool.imgMode,msg);return;}
   if(activeTool&&["resize","grayscale","rotate90","flip","webp","cropsquare","invert"].indexOf(activeTool.imgMode)>=0){
+    if(activeTool.imgMode==="resize"&&dzFiles($("imgFile")).length>1){spResizeBatch(dzFiles($("imgFile")),msg);return;}
     var mode3=activeTool.imgMode,url3=URL.createObjectURL(f),im3=new Image();
     im3.onload=function(){
       var cv3=document.createElement("canvas"),ctx3;
@@ -1647,33 +1632,18 @@ $("imgRun").addEventListener("click",function(e){
       }
       else{
         var tw=im3.width,th=im3.height;
-        if(mode3==="resize"){
-          var unit=$("imgRzUnit")?$("imgRzUnit").value:"px";
-          var dpi=Math.max(36,parseFloat($("imgRzDpi")&&$("imgRzDpi").value)||96);
-          var per=unit==="in"?dpi:unit==="cm"?dpi/2.54:unit==="mm"?dpi/25.4:1;
-          var reqW=parseFloat($("imgRzW")&&$("imgRzW").value);
-          var reqH=parseFloat($("imgRzH")&&$("imgRzH").value);
-          if(!($("imgRzW"))){
-            reqW=Math.max(1,parseInt($("imgWidth").value,10)||im3.width); reqH=NaN;
-          }
-          var lock=!$("imgRzLock")||$("imgRzLock").checked;
-          var noUp=!$("imgNoUpscale")||$("imgNoUpscale").checked;
-          var pxW=isFinite(reqW)&&reqW>0?reqW*per:0;
-          var pxH=isFinite(reqH)&&reqH>0?reqH*per:0;
-          if(!pxW&&!pxH){msg.textContent="Enter a width, a height, or both.";msg.className="msg err";URL.revokeObjectURL(url3);return;}
-          if(lock){
-            if(pxW&&pxH){var fit=Math.min(pxW/im3.width,pxH/im3.height); tw=im3.width*fit; th=im3.height*fit;}
-            else if(pxW){tw=pxW; th=im3.height*(pxW/im3.width);}
-            else {th=pxH; tw=im3.width*(pxH/im3.height);}
-            if(noUp&&(tw>im3.width||th>im3.height)){var cap=Math.min(1,im3.width/tw,im3.height/th); tw*=cap; th*=cap;}
-          }else{
-            tw=pxW||im3.width; th=pxH||im3.height;
-            if(noUp){tw=Math.min(tw,im3.width); th=Math.min(th,im3.height);}
-          }
-          tw=Math.max(1,Math.round(tw)); th=Math.max(1,Math.round(th));
+        var rzNotes=[];
+        if(mode3==="resize"&&$("imgRzW")){
+          var rd=spResizeDims(im3.width,im3.height);
+          if(rd.error){msg.textContent=rd.error;msg.className="msg err";URL.revokeObjectURL(url3);return;}
+          tw=rd.tw;th=rd.th;rzNotes=rd.notes;
+        }else if(mode3==="resize"){
+          var reqW0=Math.max(1,parseInt($("imgWidth").value,10)||im3.width);
+          tw=reqW0;th=Math.round(im3.height*(reqW0/im3.width));
         }
         if(mode3!=="resize"){var sc=tw/im3.width; th=Math.round(im3.height*sc); tw=Math.round(im3.width*sc);}
         cv3.width=tw;cv3.height=th;ctx3=cv3.getContext("2d");
+        if(mode3==="resize"&&$("imgRzFmt")&&$("imgRzFmt").value==="jpg"){ctx3.fillStyle="#ffffff";ctx3.fillRect(0,0,cv3.width,cv3.height);}
         if(mode3==="flip"){ctx3.translate(cv3.width,0);ctx3.scale(-1,1);}
         if(mode3==="grayscale"){try{ctx3.filter="grayscale(1)";}catch(e){}}
         if(mode3==="invert"){try{ctx3.filter="invert(1)";}catch(e){}}
@@ -1691,9 +1661,11 @@ $("imgRun").addEventListener("click",function(e){
         var out3=URL.createObjectURL(blob),label3={resize:"Resized",grayscale:"Greyscale",rotate90:"Rotated 90°",flip:"Flipped horizontally",webp:"Converted to WebP",cropsquare:"Cropped to square",invert:"Colours inverted"}[mode3];
         var suffix3={resize:"resized",grayscale:"greyscale",rotate90:"rotated",flip:"flipped",webp:"",cropsquare:"square",invert:"inverted"}[mode3];
         var outName3=spConvName(f,outExt,suffix3);
+        var lines3=[spImgSummary(f,im3.width,im3.height,blob,cv3.width,cv3.height)];
+        if(mode3==="resize"&&typeof rzNotes!=="undefined")rzNotes.forEach(function(n){lines3.push(n);});
         spImgResult({file:f,blob:blob,name:outName3,previewUrl:out3,previewAlt:label3+" version of your image",
           title:label3+" — "+outName3+" is ready",
-          lines:[spImgSummary(f,im3.width,im3.height,blob,cv3.width,cv3.height)]});
+          lines:lines3});
         msg.textContent="Done — use the Download bar below.";msg.className="msg ok";URL.revokeObjectURL(url3);
       },outMime,(parseInt($("imgQuality").value,10)||80)/100);
     };
@@ -3043,7 +3015,7 @@ function sp2ProcessAnother(){
     var sr=$("spImgResult");if(sr){sr.innerHTML="";sr.hidden=true;}
     var m=$("imgMsg");if(m){m.textContent="";m.className="msg";}
     dzRenderChips("image");dzSetStatus("image","","");dzProgress("image",false);
-    spSyncCtas();if(typeof spImgControls==="function")spImgControls();
+    spSyncCtas();if(typeof spImgControls==="function")spImgControls();if(typeof spB3Refresh==="function")spB3Refresh();
     var zone=$("dz-image");
     if(zone)try{zone.scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}
     return;
@@ -3063,6 +3035,407 @@ function sp2ProcessAnother(){
   if(zone)try{zone.scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}
 }
 
+
+
+/* ===== Image UX B3a: convert + resize depth =====
+   Smart default format with a real trial-encode size estimate, plain-words
+   format guidance, alpha background colour, animated-GIF announcement,
+   batch convert/resize to a ZIP with deduped names and honest counts,
+   resize live resulting-dimension chip, percentage mode and presets.
+   New controls are injected from JS so the prerendered extras markup
+   (and its 98 chunks) do not need regenerating for this batch. */
+var SP_B3_ALPHA=(typeof WeakMap!=="undefined")?new WeakMap():null;
+var SP_B3_GIF=(typeof WeakMap!=="undefined")?new WeakMap():null;
+var SP_B3_EST={};
+function spDedupeName(name,used){
+  if(!used[name]){used[name]=1;return name;}
+  var m=String(name).match(/^(.*)(\.[^.]+)$/);
+  var base=m?m[1]:name,ext=m?m[2]:"";
+  for(var i=2;;i++){var n=base+"-"+i+ext;if(!used[n]){used[n]=1;return n;}}
+}
+function spLoadImgFile(f){
+  return new Promise(function(res,rej){
+    var u=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){res({img:im,url:u});};
+    im.onerror=function(){URL.revokeObjectURL(u);rej(new Error("read"));};
+    im.src=u;
+  });
+}
+/* Does this image actually use transparency? Sampled on a small canvas. */
+function spAlphaOf(f,img){
+  if(SP_B3_ALPHA&&SP_B3_ALPHA.has(f))return SP_B3_ALPHA.get(f);
+  var has=false;
+  try{
+    var c=document.createElement("canvas");
+    var sc=Math.min(1,96/Math.max(1,img.width));
+    c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+    var x=c.getContext("2d",{willReadFrequently:true});
+    x.drawImage(img,0,0,c.width,c.height);
+    var d=x.getImageData(0,0,c.width,c.height).data;
+    for(var i=3;i<d.length;i+=4){if(d[i]<250){has=true;break;}}
+  }catch(e){has=false;}
+  if(SP_B3_ALPHA)SP_B3_ALPHA.set(f,has);
+  return has;
+}
+/* Count GIF image frames by walking the block structure (bounded read). */
+function spGifFrames(f){
+  if(SP_B3_GIF&&SP_B3_GIF.has(f))return Promise.resolve(SP_B3_GIF.get(f));
+  return f.slice(0,Math.min(f.size,8388608)).arrayBuffer().then(function(buf){
+    var b=new Uint8Array(buf),frames=0;
+    try{
+      if(b.length<13||b[0]!==0x47||b[1]!==0x49||b[2]!==0x46)throw new Error("not gif");
+      var packed=b[10],i=13;
+      if(packed&0x80)i+=3*(1<<((packed&0x07)+1));
+      function skipSub(){while(i<b.length){var n=b[i++];if(!n)break;i+=n;}}
+      while(i<b.length){
+        var marker=b[i++];
+        if(marker===0x3b)break;
+        if(marker===0x21){i++;skipSub();}
+        else if(marker===0x2c){
+          frames++;
+          if(frames>1)break;
+          var lp=b[i+8];i+=9;
+          if(lp&0x80)i+=3*(1<<((lp&0x07)+1));
+          i++;skipSub();
+        }else break;
+      }
+    }catch(e){frames=1;}
+    if(SP_B3_GIF)SP_B3_GIF.set(f,frames);
+    return frames;
+  }).catch(function(){return 1;});
+}
+function spMimeExt(mime){return mime==="image/jpeg"?"jpg":mime==="image/webp"?"webp":mime==="image/avif"?"avif":"png";}
+function spMimeLabel(mime){return mime==="image/jpeg"?"JPG":mime==="image/webp"?"WebP":mime==="image/avif"?"AVIF":"PNG";}
+function spSrcMime(f){
+  if(f.type&&f.type.indexOf("image/")===0)return f.type;
+  var ext=spFileExt(f);
+  return ext==="jpg"||ext==="jpeg"?"image/jpeg":ext==="png"?"image/png":ext==="webp"?"image/webp":ext==="gif"?"image/gif":ext==="svg"?"image/svg+xml":ext==="bmp"?"image/bmp":ext==="avif"?"image/avif":"";
+}
+/* Smart default: never blindly swap a photo JPG to a 5-8x bigger PNG.
+   Transparency goes to WebP (keeps it, usually smallest); photos to
+   WebP/JPG; vector/line art to PNG. Explicit choice always wins. */
+function spConvertTarget(f,img,alpha){
+  var sel=($("imgFmt")&&$("imgFmt").value)||"auto";
+  if(sel!=="auto")return sel;
+  var src=spSrcMime(f);
+  if(src==="image/svg+xml")return "image/png";
+  if(alpha)return "image/webp";
+  if(src==="image/jpeg"||src==="image/gif")return "image/webp";
+  if(src==="image/webp")return "image/jpeg";
+  if(src==="image/png"){
+    var bpp=img&&img.width?f.size/(img.width*img.height):0;
+    return bpp>0.35?"image/jpeg":"image/webp";
+  }
+  if(src==="image/bmp")return "image/png";
+  return "image/png";
+}
+function spEncodeImg(img,mime,q,bg,tw,th){
+  var c=document.createElement("canvas");
+  c.width=tw||img.width;c.height=th||img.height;
+  var x=c.getContext("2d");
+  if(mime==="image/jpeg"){x.fillStyle=bg||"#ffffff";x.fillRect(0,0,c.width,c.height);}
+  x.drawImage(img,0,0,c.width,c.height);
+  return new Promise(function(res){c.toBlob(function(b){res(b);},mime,q);});
+}
+function spB3Files(){var im=$("imgFile");return im?dzFiles(im):[];}
+var SP_B3_TOKEN=0;
+function spB3Init(){
+  if(!activeTool)return;
+  var ex=$("toolExtras");
+  if(activeTool.imgMode==="convert"&&ex&&$("imgFmt")&&!$("imgFmtGuide")){
+    var sel=$("imgFmt");
+    var autoOpt=sel.querySelector('option[value="auto"]');
+    if(autoOpt)autoOpt.textContent="Best match for each image (recommended)";
+    /* AVIF encode only where the browser genuinely produces it. */
+    if(window.__spAvif===undefined){
+      window.__spAvif=null;
+      try{
+        var tc=document.createElement("canvas");tc.width=2;tc.height=2;
+        tc.toBlob(function(b){
+          window.__spAvif=!!(b&&b.type==="image/avif");
+          if(window.__spAvif)spB3Init();
+        },"image/avif",0.8);
+      }catch(e){window.__spAvif=false;}
+    }else if(window.__spAvif&&!sel.querySelector('option[value="image/avif"]')){
+      var ao=document.createElement("option");ao.value="image/avif";
+      ao.textContent="AVIF (smallest, newer — not every app opens it)";
+      sel.appendChild(ao);
+    }
+    var guide=document.createElement("div");
+    guide.id="imgFmtGuide";guide.className="st-note";guide.setAttribute("aria-live","polite");
+    sel.parentNode.insertBefore(guide,sel.nextSibling);
+    var bgRow=document.createElement("div");
+    bgRow.id="imgBgRow";bgRow.className="st-note";bgRow.hidden=true;
+    bgRow.innerHTML='<label class="f" for="imgBg">Background colour for transparent areas</label>'+
+      '<input type="color" id="imgBg" value="#ffffff" style="width:56px;height:34px;padding:2px;vertical-align:middle"> '+
+      '<span>JPG cannot keep transparency, so transparent areas become this colour — white unless you change it.</span>';
+    guide.parentNode.insertBefore(bgRow,guide.nextSibling);
+  }
+  if(activeTool.imgMode==="resize"&&ex&&$("imgRzUnit")&&!$("imgRzLive")){
+    var unit=$("imgRzUnit");
+    if(!unit.querySelector('option[value="pct"]')){
+      var po=document.createElement("option");po.value="pct";
+      po.textContent="% of original";unit.appendChild(po);
+    }
+    var presets=document.createElement("div");
+    presets.className="st-preset-pills";presets.id="imgRzPresets";
+    presets.innerHTML=[["1920","1080","1920×1080 Full HD"],["1280","720","1280×720 HD"],
+      ["1080","1080","1080×1080 Square post"],["1080","1350","1080×1350 Portrait post"],
+      ["800","800","800×800"],["400","400","400×400 Avatar"]].map(function(p){
+        return '<button type="button" data-rzw="'+p[0]+'" data-rzh="'+p[1]+'">'+p[2]+'</button>';
+      }).join("");
+    var live=document.createElement("div");
+    live.id="imgRzLive";live.className="st-note";live.setAttribute("aria-live","polite");
+    live.style.fontWeight="700";
+    ex.appendChild(presets);ex.appendChild(live);
+    Array.prototype.forEach.call(presets.querySelectorAll("button"),function(b){
+      b.addEventListener("click",function(){
+        if($("imgRzUnit"))$("imgRzUnit").value="px";
+        if($("imgRzW"))$("imgRzW").value=b.getAttribute("data-rzw");
+        if($("imgRzH"))$("imgRzH").value=b.getAttribute("data-rzh");
+        Array.prototype.forEach.call(presets.querySelectorAll("button"),function(x){x.classList.toggle("on",x===b);});
+        spB3Refresh();
+      });
+    });
+    var lock=$("imgRzLock");
+    if(lock&&lock.parentNode&&!$("imgRzLockState")){
+      var ls=document.createElement("span");ls.id="imgRzLockState";ls.className="st-note";
+      lock.parentNode.appendChild(ls);
+    }
+  }
+  spB3Refresh();
+}
+function spB3Refresh(){
+  if(!activeTool)return;
+  if(activeTool.imgMode==="convert")spConvertGuide();
+  else if(activeTool.imgMode==="resize")spResizeLive();
+}
+function spConvertGuide(){
+  var guide=$("imgFmtGuide");if(!guide)return;
+  var files=spB3Files(),token=++SP_B3_TOKEN;
+  var bgRow=$("imgBgRow");
+  var sel=($("imgFmt")&&$("imgFmt").value)||"auto";
+  if(bgRow)bgRow.hidden=!(sel==="image/jpeg");
+  if(!files.length){
+    guide.innerHTML="Which format? <b>Photos</b> → JPG or WebP (small files). "+
+      "<b>Transparency, logos, screenshots</b> → PNG or WebP (WebP is usually smallest and keeps transparency). "+
+      "PNG of a photo is often 5–8× bigger than the JPG, so “Best match” never swaps blindly. "+
+      "Animated GIFs become a still picture. HEIC photos may not open in this browser — if yours is refused, export a JPG copy from your phone first. "+
+      "You can add a whole batch; several images come back as one ZIP.";
+    return;
+  }
+  var f=files[0];
+  spLoadImgFile(f).then(function(o){
+    if(token!==SP_B3_TOKEN){URL.revokeObjectURL(o.url);return;}
+    var img=o.img,alpha=spAlphaOf(f,img),target=spConvertTarget(f,img,alpha);
+    if(bgRow)bgRow.hidden=target!=="image/jpeg";
+    var srcLabel=spMimeLabel(spSrcMime(f))||"image";
+    var why=target==="image/webp"?(alpha?"WebP keeps the transparency and is usually the smallest file.":
+        "WebP keeps the same look in a usually smaller file — pick JPG instead if the place you are sending it to does not accept WebP.")
+      :target==="image/jpeg"?"JPG is the most widely accepted format for photos."
+      :target==="image/avif"?"AVIF is usually the smallest of all, but newer apps may not open it."
+      :"PNG keeps every pixel exactly — best for logos, screenshots and transparency, but photos get much bigger.";
+    var head="<b>"+esc(f.name)+"</b> ("+srcLabel+", "+img.width+"×"+img.height+", "+fmtBytes(f.size)+") → <b>"+
+      spMimeLabel(target)+"</b>"+(files.length>1?" · first of "+files.length+" images — all convert to one ZIP":"")+". "+why;
+    var notes=[];
+    if(alpha&&target==="image/jpeg")notes.push("This image has transparency — it will be flattened onto the background colour below.");
+    if(alpha&&target!=="image/jpeg")notes.push("Transparency is kept.");
+    var gifP=(spSrcMime(f)==="image/gif")?spGifFrames(f):Promise.resolve(1);
+    gifP.then(function(frames){
+      if(token!==SP_B3_TOKEN)return;
+      if(frames>1)notes.push("This is an animated GIF ("+frames+"+ frames) — converting keeps the first frame only, as a still picture.");
+      guide.innerHTML=head+(notes.length?" "+notes.join(" "):"")+" <span data-est>Checking the likely size…</span>";
+      /* Real trial encode = an honest size estimate, cached per choice. */
+      var q=(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100;
+      var bg=($("imgBg")&&$("imgBg").value)||"#ffffff";
+      var key=[f.name,f.size,f.lastModified||0,target,q,target==="image/jpeg"?bg:""].join("|");
+      function showEst(size){
+        if(token!==SP_B3_TOKEN)return;
+        var el=guide.querySelector("[data-est]");if(!el)return;
+        el.textContent=size?("Likely size: about "+fmtBytes(size)+spImgPct(f.size,size)+"."):"";
+      }
+      if(SP_B3_EST[key]){showEst(SP_B3_EST[key]);URL.revokeObjectURL(o.url);return;}
+      if(img.width*img.height>16000000){showEst(0);URL.revokeObjectURL(o.url);return;}
+      spEncodeImg(img,target,q,bg).then(function(b){
+        URL.revokeObjectURL(o.url);
+        if(b){SP_B3_EST[key]=b.size;showEst(b.size);}else showEst(0);
+      });
+    });
+  }).catch(function(){
+    if(token===SP_B3_TOKEN)guide.textContent="That image could not be opened here — try a JPG or PNG copy.";
+  });
+}
+function spResizeDims(iw,ih){
+  var unit=($("imgRzUnit")&&$("imgRzUnit").value)||"px";
+  var dpi=Math.max(36,parseFloat(($("imgRzDpi")&&$("imgRzDpi").value)||"96")||96);
+  var per=unit==="in"?dpi:unit==="cm"?dpi/2.54:unit==="mm"?dpi/25.4:1;
+  var reqW=parseFloat(($("imgRzW")&&$("imgRzW").value)||"");
+  var reqH=parseFloat(($("imgRzH")&&$("imgRzH").value)||"");
+  var lock=!$("imgRzLock")||$("imgRzLock").checked;
+  var noUp=!$("imgNoUpscale")||$("imgNoUpscale").checked;
+  var pxW=isFinite(reqW)&&reqW>0?(unit==="pct"?iw*reqW/100:reqW*per):0;
+  var pxH=isFinite(reqH)&&reqH>0?(unit==="pct"?ih*reqH/100:reqH*per):0;
+  if(!pxW&&!pxH)return {error:"Enter a width, a height, or both."};
+  var tw,th,notes=[],capped=false;
+  if(lock){
+    if(pxW&&pxH){var fit=Math.min(pxW/iw,pxH/ih);tw=iw*fit;th=ih*fit;}
+    else if(pxW){tw=pxW;th=ih*(pxW/iw);}
+    else{th=pxH;tw=iw*(pxH/ih);}
+    if(noUp&&(tw>iw||th>ih)){var cap=Math.min(1,iw/tw,ih/th);tw*=cap;th*=cap;capped=true;}
+  }else{
+    tw=pxW||iw;th=pxH||ih;
+    if(noUp&&(tw>iw||th>ih)){tw=Math.min(tw,iw);th=Math.min(th,ih);capped=true;}
+  }
+  tw=Math.max(1,Math.round(tw));th=Math.max(1,Math.round(th));
+  if(capped)notes.push("“Don’t enlarge” is on, so it stays at "+tw+"×"+th+" instead of growing past the original "+iw+"×"+ih+".");
+  else if(tw>iw||th>ih)notes.push("⚠ This enlarges past the original "+iw+"×"+ih+" — it may look soft.");
+  if(lock&&pxW&&pxH&&(Math.abs(tw-pxW)>1||Math.abs(th-pxH)>1)&&!capped)
+    notes.push("Fitted inside "+Math.round(pxW)+"×"+Math.round(pxH)+" to keep the shape — the result is "+tw+"×"+th+", never stretched.");
+  if(!lock&&Math.abs((tw/th)-(iw/ih))/(iw/ih)>0.02)
+    notes.push("⚠ Width and height change the shape — the picture will look stretched.");
+  return {tw:tw,th:th,notes:notes,lock:lock};
+}
+function spResizeLive(){
+  var live=$("imgRzLive");if(!live)return;
+  var lockState=$("imgRzLockState");
+  var lock=!$("imgRzLock")||$("imgRzLock").checked;
+  if(lockState)lockState.textContent=lock?" — locked: height follows width, shape kept":" — unlocked: exact width × height, shape can stretch";
+  var files=spB3Files(),token=++SP_B3_TOKEN;
+  var fmt=($("imgRzFmt")&&$("imgRzFmt").value)||"jpg";
+  if(!files.length){
+    live.textContent="Pick an image (or a batch) and the resulting size will show here as you change the options. Several images come back as one ZIP.";
+    return;
+  }
+  var f=files[0];
+  spThumbFor(f,function(info){
+    if(token!==SP_B3_TOKEN)return;
+    if(!info||!info.w){live.textContent="";return;}
+    var d=spResizeDims(info.w,info.h);
+    if(d.error){live.textContent=d.error;return;}
+    var txt=info.w+"×"+info.h+" → "+d.tw+"×"+d.th+" · "+fmt.toUpperCase()+
+      (files.length>1?" · first of "+files.length+" images — each is resized the same way into one ZIP":"");
+    if(fmt==="jpg")txt+=" · transparent areas become white";
+    live.textContent=txt+(d.notes.length?" "+d.notes.join(" "):"");
+  });
+}
+document.addEventListener("input",function(e){
+  if(!e.target||!activeTool)return;
+  if(["imgRzW","imgRzH","imgRzDpi","imgQuality","imgBg"].indexOf(e.target.id)>=0)spB3Refresh();
+});
+document.addEventListener("change",function(e){
+  if(!e.target||!activeTool)return;
+  if(["imgFmt","imgRzUnit","imgRzFmt","imgRzLock","imgNoUpscale","imgBg"].indexOf(e.target.id)>=0)spB3Refresh();
+});
+function spConvertRun(files,msg){
+  var q=(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100;
+  var bg=($("imgBg")&&$("imgBg").value)||"#ffffff";
+  var used={},results=[],failed=[],notes=[];
+  var chain=Promise.resolve();
+  files.forEach(function(f){
+    chain=chain.then(function(){
+      return spLoadImgFile(f).then(function(o){
+        var img=o.img,alpha=spAlphaOf(f,img),target=spConvertTarget(f,img,alpha);
+        var gifP=(spSrcMime(f)==="image/gif")?spGifFrames(f):Promise.resolve(1);
+        return gifP.then(function(frames){
+          return spEncodeImg(img,target,q,bg).then(function(blob){
+            URL.revokeObjectURL(o.url);
+            if(!blob)throw new Error("encode");
+            var ext=spMimeExt(target);
+            var srcExt=(f.name.match(/\.([a-z0-9]+)$/i)||[])[1];
+            var name=spConvName(f,ext,(srcExt&&srcExt.toLowerCase().replace("jpeg","jpg")===ext)?"converted":"");
+            if(files.length>1)name=spDedupeName(name,used);
+            results.push({file:f,blob:blob,name:name,w:img.width,h:img.height,target:target,alpha:alpha,frames:frames});
+          });
+        });
+      }).catch(function(){failed.push(f.name);});
+    });
+  });
+  chain.then(function(){
+    if(!results.length){
+      msg.textContent="None of those images could be converted here — "+failed.join(", ")+" could not be read. Try JPG or PNG copies.";
+      msg.className="msg err";return;
+    }
+    var gifN=results.filter(function(r){return r.frames>1;}).length;
+    if(gifN)notes.push(gifN+(gifN===1?" animated GIF became":" animated GIFs became")+" a still picture (first frame only) — animation is not kept.");
+    var flatN=results.filter(function(r){return r.alpha&&r.target==="image/jpeg";}).length;
+    if(flatN)notes.push("Transparency was flattened onto "+bg+" in "+flatN+(flatN===1?" image":" images")+" (JPG cannot keep it).");
+    if(results.length===1&&files.length===1){
+      var r=results[0];
+      var lines=[spImgSummary(r.file,r.w,r.h,r.blob,r.w,r.h)];
+      lines.push("Converted "+(spMimeLabel(spSrcMime(r.file))||"image")+" → "+spMimeLabel(r.target)+".");
+      if(r.blob.size>r.file.size*1.5)lines.push("⚠ The new file is much bigger — that is normal for PNG of a photo. WebP or JPG would usually be smaller; change “Convert to” and run again if size matters.");
+      notes.forEach(function(n){lines.push(n);});
+      var outUrl=URL.createObjectURL(r.blob);
+      spImgResult({file:r.file,blob:r.blob,name:r.name,previewUrl:outUrl,previewAlt:"Converted image",
+        title:"Converted to "+spMimeLabel(r.target)+" — "+r.name+" is ready",lines:lines});
+      msg.textContent="Done — use the Download bar below.";msg.className="msg ok";
+      return;
+    }
+    if(typeof JSZip==="undefined"){msg.textContent="The ZIP engine didn't load — reload the page.";msg.className="msg err";return;}
+    var zip=new JSZip(),totIn=0,totOut=0;
+    results.forEach(function(r){zip.file(r.name,r.blob);totIn+=r.file.size;totOut+=r.blob.size;});
+    zip.generateAsync({type:"blob"}).then(function(zb){
+      var lines=[results.length+" of "+files.length+" images converted → converted-images.zip · "+
+        fmtBytes(totIn)+" → "+fmtBytes(totOut)+spImgPct(totIn,totOut)+" (before ZIP packing)."];
+      lines.push("Inside: "+results.slice(0,10).map(function(r){return esc(r.name)+" ("+fmtBytes(r.blob.size)+")";}).join(", ")+
+        (results.length>10?" and "+(results.length-10)+" more":"")+".");
+      if(failed.length)lines.push("⚠ "+failed.length+" could not be read and "+(failed.length===1?"is":"are")+" not in the ZIP: "+failed.map(esc).join(", ")+".");
+      notes.forEach(function(n){lines.push(n);});
+      spImgResult({file:results[0].file,blob:zb,name:"converted-images.zip",carryBlob:null,carryName:"converted-images.zip",
+        title:results.length+" of "+files.length+" images converted — ZIP is ready",lines:lines,
+        next:[["image-compress","Compress images",false],["image-resize","Resize images",false]]});
+      msg.textContent="Done — "+results.length+" of "+files.length+" converted"+(failed.length?"; "+failed.length+" couldn't be read (named in the result)":"")+". Use the Download bar below.";
+      msg.className="msg ok";
+    });
+  });
+}
+function spResizeBatch(files,msg){
+  var fmt=($("imgRzFmt")&&$("imgRzFmt").value)||"jpg";
+  var mime=fmt==="png"?"image/png":fmt==="webp"?"image/webp":"image/jpeg";
+  var q=(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100;
+  var used={},results=[],failed=[],capN=0,upN=0;
+  var chain=Promise.resolve();
+  files.forEach(function(f){
+    chain=chain.then(function(){
+      return spLoadImgFile(f).then(function(o){
+        var img=o.img,d=spResizeDims(img.width,img.height);
+        if(d.error){URL.revokeObjectURL(o.url);failed.push(f.name+" ("+d.error+")");return;}
+        return spEncodeImg(img,mime,q,"#ffffff",d.tw,d.th).then(function(blob){
+          URL.revokeObjectURL(o.url);
+          if(!blob)throw new Error("encode");
+          if(d.notes.some(function(n){return n.indexOf("Don’t enlarge")>=0;}))capN++;
+          if(d.notes.some(function(n){return n.indexOf("enlarges past")>=0;}))upN++;
+          results.push({file:f,blob:blob,name:spDedupeName(spConvName(f,fmt,"resized"),used),
+            iw:img.width,ih:img.height,tw:d.tw,th:d.th});
+        });
+      }).catch(function(){failed.push(f.name);});
+    });
+  });
+  chain.then(function(){
+    if(!results.length){
+      msg.textContent="None of those images could be resized here — "+failed.join(", ")+".";
+      msg.className="msg err";return;
+    }
+    if(typeof JSZip==="undefined"){msg.textContent="The ZIP engine didn't load — reload the page.";msg.className="msg err";return;}
+    var zip=new JSZip(),totIn=0,totOut=0;
+    results.forEach(function(r){zip.file(r.name,r.blob);totIn+=r.file.size;totOut+=r.blob.size;});
+    zip.generateAsync({type:"blob"}).then(function(zb){
+      var lines=[results.length+" of "+files.length+" images resized → resized-images.zip · "+
+        fmtBytes(totIn)+" → "+fmtBytes(totOut)+spImgPct(totIn,totOut)+" (before ZIP packing)."];
+      lines.push("Inside: "+results.slice(0,10).map(function(r){
+        return esc(r.name)+" ("+r.iw+"×"+r.ih+" → "+r.tw+"×"+r.th+", "+fmtBytes(r.blob.size)+")";
+      }).join(", ")+(results.length>10?" and "+(results.length-10)+" more":"")+".");
+      if(capN)lines.push(capN+(capN===1?" image stayed":" images stayed")+" at original size because “Don’t enlarge” is on.");
+      if(upN)lines.push("⚠ "+upN+(upN===1?" image was":" images were")+" enlarged past the original — they may look soft.");
+      if(failed.length)lines.push("⚠ "+failed.length+" could not be resized and "+(failed.length===1?"is":"are")+" not in the ZIP: "+failed.map(esc).join(", ")+".");
+      spImgResult({file:results[0].file,blob:zb,name:"resized-images.zip",carryBlob:null,carryName:"resized-images.zip",
+        title:results.length+" of "+files.length+" images resized — ZIP is ready",lines:lines,
+        next:[["image-compress","Compress images",false],["image-convert","Convert images",false]]});
+      msg.textContent="Done — "+results.length+" of "+files.length+" resized"+(failed.length?"; "+failed.length+" couldn't be read (named in the result)":"")+". Use the Download bar below.";
+      msg.className="msg ok";
+    });
+  });
+}
 
 /* ===== Image UX B2: one result pattern for image tools =====
    Every image engine ends here: preview in the result area, the file
