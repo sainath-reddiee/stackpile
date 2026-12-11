@@ -83,7 +83,10 @@ function stLoadImage(src){
   return new Promise(function(res,rej){
     var im=new Image();
     im.onload=function(){res(im);};
-    im.onerror=function(){rej(new Error("That image could not be read."));};
+    im.onerror=function(){
+      var nm=(src&&src.name)?"“"+src.name+"”":"That file";
+      rej(new Error(nm+" could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG."));
+    };
     if(typeof src==="string")im.src=src;else im.src=URL.createObjectURL(src);
   });
 }
@@ -249,6 +252,7 @@ function initPhotoEd(){
     var cap=stEl("pe2Caption");if(cap)cap.value="";var cw=stEl("pe2CaptionWrap");if(cw)cw.hidden=true;
     var fpb=stEl("pe2FramePresets");if(fpb)Array.prototype.forEach.call(fpb.querySelectorAll("[data-peframe]"),function(b){b.classList.toggle("on",b.getAttribute("data-peframe")==="none");});
     peRenderLayers();pePushHist();peDraw();
+    stMsg("pe2Msg","All edits reset — sliders, crop, drawings, layers and frame are back to the original photo.",true);
   });
   /* Hold to compare + Space shortcut + Split compare toggle */
   var cmpOn=null,cmpOff=null;
@@ -775,7 +779,7 @@ function initShotStudio(){
         if(frame==="browser"){
           x.fillStyle=dark?"#171008":"#ffffff";rr(x,92*S,8*S,Math.max(60,c.width-184*S),barH-16*S,8*S);x.fill();
           x.fillStyle=barInk;x.font="600 "+Math.round(13*S)+"px Inter, sans-serif";x.textAlign="center";
-          x.fillText(url||"app.example.com",c.width/2,barH/2+4.5*S);
+          if(url)x.fillText(url,c.width/2,barH/2+4.5*S);
         }else{
           x.fillStyle=barInk;x.font="600 "+Math.round(13*S)+"px Inter, sans-serif";x.textAlign="center";
           x.fillText(url||"Screenshot",c.width/2,barH/2+4.5*S);
@@ -2950,7 +2954,7 @@ function initRedactStudio(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-rsmode]"),function(b){
     b.addEventListener("click",function(){
       Array.prototype.forEach.call(document.querySelectorAll("[data-rsmode]"),function(x){x.classList.remove("on");});
-      b.classList.add("on");d.mode=b.getAttribute("data-rsmode")||"black";
+      b.classList.add("on");d.mode=b.getAttribute("data-rsmode")||"black";draw();
     });
   });
   function applyBox(targetCtx,srcCanvas,box,scale){
@@ -2996,9 +3000,40 @@ function initRedactStudio(){
     }
     return out;
   }
+  function rsCoverage(){
+    var area=0,counts={black:0,blur:0,pixelate:0};
+    d.boxes.forEach(function(b){
+      area+=Math.abs(b.x2-b.x)*Math.abs(b.y2-b.y);
+      if(counts[b.mode]!=null)counts[b.mode]++;
+    });
+    return {pct:Math.min(100,Math.round(area*1000)/10),counts:counts};
+  }
+  function rsInvalidate(){
+    if(!d.exported)return;
+    d.exported=false;
+    if(typeof clearDlBar==="function")clearDlBar();
+    var m=stEl("rsMsg");
+    if(m&&m.parentNode){var row=m.parentNode.querySelector(":scope > .sp-widget-next");if(row)row.innerHTML="";}
+    stMsg("rsMsg","Boxes changed since the last export — the earlier download was removed so it can’t be shared by mistake. Export again when the boxes are right.",false);
+  }
   function draw(){
     var cnt=stEl("rsCount");
-    if(cnt)cnt.textContent=d.boxes.length+" redaction box(es) drawn. Drag directly on the canvas to mask sensitive areas.";
+    var exp=stEl("rsExport"),cpy=stEl("rsCopy");
+    var canExport=!!d.img&&d.boxes.length>0;
+    if(exp)exp.disabled=!canExport;
+    if(cpy)cpy.disabled=!canExport;
+    if(cnt){
+      if(!d.img)cnt.textContent="0 redaction boxes. Load an image, then drag directly on it to mask sensitive areas.";
+      else if(!d.boxes.length)cnt.textContent="0 redaction boxes — draw at least one box before exporting. Export stays off until then, so an untouched original can never be shared as “redacted”.";
+      else{
+        var cov=rsCoverage(),parts=[];
+        if(cov.counts.black)parts.push(cov.counts.black+" blackout");
+        if(cov.counts.blur)parts.push(cov.counts.blur+" blur");
+        if(cov.counts.pixelate)parts.push(cov.counts.pixelate+" pixelate");
+        cnt.textContent=d.boxes.length+" redaction box(es) ("+parts.join(", ")+") covering about "+cov.pct+"% of the image. Drag to add more; Undo removes the last box."
+          +((cov.counts.blur||cov.counts.pixelate||d.mode!=="black")?" For secrets, blackout is safest — blur/pixelate at low strength can sometimes be partly reversed.":"");
+      }
+    }
     if(!d.img){
       cv.width=880;cv.height=520;ctx.fillStyle="#efe6d4";ctx.fillRect(0,0,880,520);
       ctx.fillStyle="#7d6c57";ctx.font="700 22px Inter,sans-serif";ctx.textAlign="center";
@@ -3011,7 +3046,7 @@ function initRedactStudio(){
   }
   function loadFile(f){
     stLoadImage(f).then(function(im){
-      d.img=im;d.name=f.name||"image.png";d.boxes=[];d.draft=null;
+      d.img=im;d.name=f.name||"image.png";d.boxes=[];d.draft=null;d.exported=false;
       var info=stEl("rsInfo");if(info)info.textContent=d.name+" · "+im.width+"×"+im.height;
       stMsg("rsMsg","Loaded "+d.name+" — drag across any sensitive region to redact it.",true);
       draw();
@@ -3044,33 +3079,36 @@ function initRedactStudio(){
   });
   function endBox(){
     if(!d.drag||!d.draft)return;
-    if(Math.abs(d.draft.x2-d.draft.x)>0.005&&Math.abs(d.draft.y2-d.draft.y)>0.005)d.boxes.push(d.draft);
+    if(Math.abs(d.draft.x2-d.draft.x)>0.005&&Math.abs(d.draft.y2-d.draft.y)>0.005){d.boxes.push(d.draft);rsInvalidate();}
     d.drag=false;d.draft=null;draw();
   }
   cv.addEventListener("pointerup",endBox);
   cv.addEventListener("pointercancel",endBox);
-  stEl("rsUndo").addEventListener("click",function(){d.boxes.pop();draw();});
-  stEl("rsClear").addEventListener("click",function(){d.boxes=[];draw();});
+  stEl("rsUndo").addEventListener("click",function(){if(d.boxes.pop())rsInvalidate();draw();});
+  stEl("rsClear").addEventListener("click",function(){if(d.boxes.length)rsInvalidate();d.boxes=[];draw();});
   function onRsKey(e){
     if(!activeTool||activeTool.id!=="image-redaction-studio")return;
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();d.boxes.pop();draw();}
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();if(d.boxes.pop())rsInvalidate();draw();}
   }
   document.addEventListener("keydown",onRsKey);
   WIDGET.stops.push(function(){document.removeEventListener("keydown",onRsKey);});
   stEl("rsExport").addEventListener("click",function(){
     if(!d.img){stMsg("rsMsg","Load an image first.",false);return;}
+    if(!d.boxes.length){stMsg("rsMsg","Nothing is redacted yet — draw at least one box first. Exporting now would share the untouched original, so it is blocked.",false);return;}
     var out=renderOut(true);
     out.toBlob(function(blob){
       if(!blob){stMsg("rsMsg","Could not export PNG.",false);return;}
       var outName=(d.name||"image").replace(/\.[^.]+$/,"")+"-redacted.png";
       dlBlob(blob,outName);
-      stMsg("rsMsg","Exported "+outName+" ("+out.width+"×"+out.height+" · "+stFmtBytes(blob.size)+") with "+d.boxes.length+" permanent redaction(s).",true);
+      d.exported=true;
+      stMsg("rsMsg","Exported "+outName+" ("+out.width+"×"+out.height+" · "+stFmtBytes(blob.size)+") with "+d.boxes.length+" permanent redaction(s) covering about "+rsCoverage().pct+"% of the image — those pixels are destroyed in the file, not hidden. Tap Download below to save it.",true);
       spWidgetNext(stEl("rsMsg"),blob,outName,(typeof SP2_NEXT!=="undefined"&&SP2_NEXT["image-redaction-studio"])||[],
         function(){var fi=stEl("rsFile");if(fi)fi.click();},"Redact another image");
     },"image/png");
   });
   if(stEl("rsCopy"))stEl("rsCopy").addEventListener("click",function(){
     if(!d.img){stMsg("rsMsg","Load an image first.",false);return;}
+    if(!d.boxes.length){stMsg("rsMsg","Nothing is redacted yet — draw at least one box first. Copying now would share the untouched original, so it is blocked.",false);return;}
     var out=renderOut(true);
     out.toBlob(function(blob){
       if(!blob)return;
