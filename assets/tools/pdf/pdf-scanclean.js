@@ -1,0 +1,5 @@
+/* Stackpile tool: pdf-scanclean (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("pdf-scanclean",{id:"pdf-scanclean",cat:"PDF",name:"Scan Cleaner (Shadows, Contrast, B&W)",desc:"Tidy a phone scan or photographed document: flatten uneven lighting and shadows, whiten the paper and sharpen the ink. Choose clean grey, colour with shadows removed, a colour boost, or crisp black and white. Rebuilt as a new PDF on your device.",
+ special:"pdf",pdfMode:"scanclean",fileAccept:"application/pdf",
+ fileOpts:'<label class="f" for="pxMode">Clean-up style</label><select id="pxMode"><option value="clean" selected>Clean grey (best for text)</option><option value="shadow">Remove shadows, keep colour</option><option value="boost">Colour boost</option><option value="bw">Black and white</option></select><label class="f" for="pxRes">Resolution</label><select id="pxRes"><option value="1.5">1.5\u00d7 (fast)</option><option value="2" selected>2\u00d7 (balanced)</option><option value="3">3\u00d7 (sharp, slower)</option></select>',sample:""});

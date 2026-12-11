@@ -1,0 +1,5 @@
+/* Stackpile tool: pdf-longimage (PDF). Loaded on demand by assets/js/tool-lazy.js. */
+"use strict";
+__lazyFill("pdf-longimage",{id:"pdf-longimage",cat:"PDF",name:"PDF to Long Image",desc:"Stitch every page of a PDF into one tall image (PNG or JPG) for chat apps, tickets and social posts. Pick the sharpness and a gap between pages; the tool lowers the resolution by itself if the result would be too big for the browser.",
+ special:"pdf",pdfMode:"longimage",fileAccept:"application/pdf",
+ fileOpts:'<label class="f" for="pxScale">Sharpness</label><select id="pxScale"><option value="1">1\u00d7 (small)</option><option value="1.5" selected>1.5\u00d7 (balanced)</option><option value="2">2\u00d7 (sharp)</option></select><label class="f" for="pxGap">Gap between pages</label><select id="pxGap"><option value="0" selected>None (continuous)</option><option value="12">Thin</option><option value="32">Wide</option></select><label class="f" for="pxFmt">Format</label><select id="pxFmt"><option value="png" selected>PNG</option><option value="jpg">JPG (smaller)</option></select>',sample:""});

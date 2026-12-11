@@ -173,11 +173,32 @@ function queryTokens(q){
   return keep.concat(extra);
 }
 
+/* PDF intent: the jobs people actually type "pdf" for, in order.
+   One defined PDF count: tools in the PDF category (including the two
+   honestly deferred pages, badged and ranked last). A bare "pdf" query
+   is a browse of that category, so it returns exactly that set. */
+var PDF_POP=["pdf-merge","pdf-compress","pdf-split","pdf-word","jpg-pdf","pdf-jpg","pdf-rotate","pdf-protect","pdf-unlock","pdf-sign","pdf-text","pdf-editor","pdf-studio","pdf-delete","pdf-reorder","pdf-watermark","pdf-pagenum","pdf-crop","pdf-resize","pdf-redact","pdf-secure-redact","pdf-annotator","pdf-formfill","pdf-add-image","pdf-stamp","pdf-header-footer","pdf-insert-pages"];
+function pdfPopScore(id){
+  var i=PDF_POP.indexOf(id);
+  return i<0?0:(PDF_POP.length-i)*4;
+}
+function isDeferred(t){return /deferred$/.test(t.id);}
 function search(raw,limit){
   var q=String(raw||"").trim().toLowerCase();
   if(!q)return [];
   if(CACHE.q===q&&CACHE.res)return limit?CACHE.res.slice(0,limit):CACHE.res;
   ensure();
+  if(q==="pdf"){
+    var pdfTools=INDEX.tools.filter(function(t){return t.cat==="PDF";});
+    var pdfOut=pdfTools.map(function(t){
+      var base=isDeferred(t)?-1000:pdfPopScore(t.id);
+      return {tool:t,score:1000+base,why:[],covered:true,_ord:INDEX.tools.indexOf(t)};
+    });
+    pdfOut.sort(function(a,b){return b.score-a.score||a._ord-b._ord;});
+    pdfOut.forEach(function(x){delete x._ord;});
+    CACHE.q=q;CACHE.res=pdfOut;
+    return limit?pdfOut.slice(0,limit):pdfOut;
+  }
   var toks=queryTokens(q),n=toks.length;
   if(!n)return [];
   var per=Object.create(null);
@@ -254,6 +275,15 @@ function search(raw,limit){
     if(nm===q)score+=12;
     else if(nm.indexOf(q)===0)score+=7;
     else if(nm.indexOf(q)>=0)score+=4;
+    /* PDF intent boosts: a query naming PDF (or the Word/redact jobs)
+       should surface the PDF tools for that job first. */
+    if(toks.indexOf("pdf")>=0&&t.cat==="PDF")score+=pdfPopScore(t.id)/10;
+    if(toks.indexOf("word")>=0&&(t.id==="pdf-word"||t.id==="docx-pdf"||t.id==="pdf-to-docx"))score+=t.id==="pdf-word"?9:6;
+    if(toks.indexOf("redact")>=0&&(t.id==="pdf-secure-redact"||t.id==="pdf-redact"||t.id==="pdf-studio"))score+=t.id==="pdf-secure-redact"?12:t.id==="pdf-redact"?10:5;
+    if(toks.indexOf("sign")>=0&&t.id==="pdf-sign")score+=8;
+    /* Deferred pages are honest status pages, not tools: keep them
+       findable by their own keywords, never near the top otherwise. */
+    if(isDeferred(t)&&!/deskew|psd|xps|mobi|djvu|ocg|layer/.test(q))score*=0.04;
     if(window.recentIds&&recentIds.indexOf(t.id)>=0)score+=0.6;
     out.push({tool:t,score:score*10,why:o.why.slice(0,2),covered:o.m===n});
   });

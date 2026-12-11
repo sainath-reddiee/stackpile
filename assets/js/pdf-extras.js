@@ -540,22 +540,23 @@ if(typeof runPdfTool==="function"){
 X.install=true;
 
 TOOLS.push(
-{id:"pdf-longimage",cat:"PDF",name:"PDF to Long Image",desc:"Stitch every page of a PDF into one tall image (PNG or JPG) for chat apps, tickets and social posts. Pick the sharpness and a gap between pages; the tool lowers the resolution by itself if the result would be too big for the browser.",
- special:"pdf",pdfMode:"longimage",fileAccept:"application/pdf",
- fileOpts:'<label class="f" for="pxScale">Sharpness</label><select id="pxScale"><option value="1">1\u00d7 (small)</option><option value="1.5" selected>1.5\u00d7 (balanced)</option><option value="2">2\u00d7 (sharp)</option></select><label class="f" for="pxGap">Gap between pages</label><select id="pxGap"><option value="0" selected>None (continuous)</option><option value="12">Thin</option><option value="32">Wide</option></select><label class="f" for="pxFmt">Format</label><select id="pxFmt"><option value="png" selected>PNG</option><option value="jpg">JPG (smaller)</option></select>',sample:""},
-{id:"pdf-scanclean",cat:"PDF",name:"Scan Cleaner (Shadows, Contrast, B&W)",desc:"Tidy a phone scan or photographed document: flatten uneven lighting and shadows, whiten the paper and sharpen the ink. Choose clean grey, colour with shadows removed, a colour boost, or crisp black and white. Rebuilt as a new PDF on your device.",
- special:"pdf",pdfMode:"scanclean",fileAccept:"application/pdf",
- fileOpts:'<label class="f" for="pxMode">Clean-up style</label><select id="pxMode"><option value="clean" selected>Clean grey (best for text)</option><option value="shadow">Remove shadows, keep colour</option><option value="boost">Colour boost</option><option value="bw">Black and white</option></select><label class="f" for="pxRes">Resolution</label><select id="pxRes"><option value="1.5">1.5\u00d7 (fast)</option><option value="2" selected>2\u00d7 (balanced)</option><option value="3">3\u00d7 (sharp, slower)</option></select>',sample:""},
-{id:"pdf-rtf",cat:"PDF",name:"PDF to RTF",desc:"Turn the text of a PDF into an RTF file that Word, WordPad, Pages and LibreOffice open. Lines are rebuilt from the page, page breaks are kept, and accents and symbols are preserved. Text only: no fonts, tables or images.",
- special:"pdf",pdfMode:"pdfrtf",fileAccept:"application/pdf",sample:""},
-{id:"odf-pdf",cat:"PDF",name:"OpenDocument (ODT, ODS, ODP) to PDF",desc:"Convert a LibreOffice or OpenOffice file to PDF without uploading it. Text documents keep headings and lists, spreadsheets become aligned table rows, and presentations get one page per slide. Text only: images, charts and exact fonts are not carried over.",
- special:"pdf",pdfMode:"odfpdf",fileAccept:".odt,.ods,.odp,application/vnd.oasis.opendocument.text,application/vnd.oasis.opendocument.spreadsheet,application/vnd.oasis.opendocument.presentation",sample:""},
-{id:"md-pdf",cat:"PDF",name:"Markdown to PDF",desc:"Turn a .md file into a clean A4 PDF with headings, lists, quotes, code blocks and simple tables. Runs on your device. For a live preview while you write, use the Markdown Editor.",
- special:"pdf",pdfMode:"mdpdf",fileAccept:".md,.markdown,.txt,text/markdown,text/plain",sample:""},
-{id:"pdf-replace-text",cat:"PDF",name:"Replace Text in PDF",desc:"Find a word, name, date or number in a PDF and put new text in its place. The old text is covered and the new text drawn on top; tick the option to rebuild pages as images so the old text is truly gone. Works on PDFs with a text layer, one line fragment at a time.",
- special:"pdf",pdfMode:"replacetext",fileAccept:"application/pdf",
- fileOpts:'<label class="f" for="pxFind">Find</label><input type="text" id="pxFind" placeholder="Text to find"><label class="f" for="pxRepl">Replace with</label><input type="text" id="pxRepl" placeholder="New text (leave empty to white it out)"><label class="check"><input type="checkbox" id="pxCase"> Match case</label><label class="check"><input type="checkbox" id="pxFlatten"> Rebuild pages as images so the old text is removed</label>',sample:""},
-{id:"doc-data-extractor",cat:"PDF",name:"Invoice, Receipt & Statement Data Extractor",desc:"Pull the key fields out of an invoice, receipt or statement (PDF or photo): number, dates, totals, tax, currency, emails, phones, GSTIN or IBAN, and likely line items, as a table and a CSV. Uses the text layer, or OCR for scans. Pattern based, so check every value.",
- special:"pdf",pdfMode:"docdata",fileAccept:"application/pdf,image/*",sample:""}
+__lt("pdf/pdf-longimage",{id:"pdf-longimage",cat:"PDF",name:"PDF to Long Image",desc:"Stitch every page of a PDF into one tall image (PNG or JPG) for chat apps, tickets and social posts. Pick the sharpness and a gap between pages; the tool lowers the resolution by itself if the result would be too big for the browser."},["special", "pdfMode", "fileAccept", "fileOpts", "sample"]),
+__lt("pdf/pdf-scanclean",{id:"pdf-scanclean",cat:"PDF",name:"Scan Cleaner (Shadows, Contrast, B&W)",desc:"Tidy a phone scan or photographed document: flatten uneven lighting and shadows, whiten the paper and sharpen the ink. Choose clean grey, colour with shadows removed, a colour boost, or crisp black and white. Rebuilt as a new PDF on your device."},["special", "pdfMode", "fileAccept", "fileOpts", "sample"]),
+__lt("pdf/pdf-rtf",{id:"pdf-rtf",cat:"PDF",name:"PDF to RTF",desc:"Turn the text of a PDF into an RTF file that Word, WordPad, Pages and LibreOffice open. Lines are rebuilt from the page, page breaks are kept, and accents and symbols are preserved. Text only: no fonts, tables or images."},["special", "pdfMode", "fileAccept", "sample"]),
+__lt("pdf/odf-pdf",{id:"odf-pdf",cat:"PDF",name:"OpenDocument (ODT, ODS, ODP) to PDF",desc:"Convert a LibreOffice or OpenOffice file to PDF without uploading it. Text documents keep headings and lists, spreadsheets become aligned table rows, and presentations get one page per slide. Text only: images, charts and exact fonts are not carried over."},["special", "pdfMode", "fileAccept", "sample"]),
+__lt("pdf/md-pdf",{id:"md-pdf",cat:"PDF",name:"Markdown to PDF",desc:"Turn a .md file into a clean A4 PDF with headings, lists, quotes, code blocks and simple tables. Runs on your device. For a live preview while you write, use the Markdown Editor."},["special", "pdfMode", "fileAccept", "sample"]),
+__lt("pdf/pdf-replace-text",{id:"pdf-replace-text",cat:"PDF",name:"Replace Text in PDF",desc:"Find a word, name, date or number in a PDF and put new text in its place. The old text is covered and the new text drawn on top; tick the option to rebuild pages as images so the old text is truly gone. Works on PDFs with a text layer, one line fragment at a time."},["special", "pdfMode", "fileAccept", "fileOpts", "sample"]),
+__lt("pdf/doc-data-extractor",{id:"doc-data-extractor",cat:"PDF",name:"Invoice, Receipt & Statement Data Extractor",desc:"Pull the key fields out of an invoice, receipt or statement (PDF or photo): number, dates, totals, tax, currency, emails, phones, GSTIN or IBAN, and likely line items, as a table and a CSV. Uses the text layer, or OCR for scans. Pattern based, so check every value."},["special", "pdfMode", "fileAccept", "sample"])
 );
+/* These 7 tools join the registry after the boot renders in
+   app-part-17/app-02, so re-run those renders now: counts, category
+   and search listings must read the complete registry (one PDF count
+   everywhere), not the pre-extras snapshot. */
+try{
+  ["statTools","statTools2","statTools3","statTools4","statTools5","mTools"].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=TOOLS.length;});
+  if(typeof renderToolList==="function")renderToolList();
+  if(typeof renderChrome==="function")renderChrome();
+  if(typeof CATVIEW!=="undefined"&&CATVIEW.cat&&typeof renderCatView==="function")renderCatView();
+}catch(e){}
+
 })();

@@ -1401,12 +1401,12 @@
  },
  "pdf-html": {
   "cat": "PDF",
-  "name": "PDF to HTML",
+  "name": "PDF → HTML",
   "file": "pdf/pdf-html.js"
  },
  "pdf-markdown": {
   "cat": "PDF",
-  "name": "PDF to Markdown",
+  "name": "PDF → Markdown",
   "file": "pdf/pdf-markdown.js"
  },
  "pdf-interleave": {
@@ -2656,7 +2656,7 @@
  },
  "pdf-annotator": {
   "cat": "PDF",
-  "name": "PDF Annotator (Highlight / Note / Box)",
+  "name": "Annotate PDF (Highlight / Note / Box)",
   "file": "pdf/pdf-annotator.js"
  },
  "pdf-secure-redact": {
@@ -3361,7 +3361,7 @@
  },
  "pdf-to-xml": {
   "cat": "PDF",
-  "name": "PDF to XML",
+  "name": "PDF → XML",
   "file": "pdf/pdf-to-xml.js"
  },
  "xml-diff": {
@@ -3881,7 +3881,7 @@
  },
  "pdf-stamp": {
   "cat": "PDF",
-  "name": "Add a Stamp to a PDF",
+  "name": "Stamp a PDF",
   "file": "pdf/pdf-stamp.js"
  },
  "pdf-toc": {
@@ -4358,5 +4358,40 @@
   "cat": "Social & Marketing",
   "name": "Caption Formatter (Line Breaks & Hashtags)",
   "file": "social-and-marketing/caption-formatter.js"
+ },
+ "pdf-longimage": {
+  "cat": "PDF",
+  "name": "PDF to Long Image",
+  "file": "pdf/pdf-longimage.js"
+ },
+ "pdf-scanclean": {
+  "cat": "PDF",
+  "name": "Scan Cleaner (Shadows, Contrast, B&W)",
+  "file": "pdf/pdf-scanclean.js"
+ },
+ "pdf-rtf": {
+  "cat": "PDF",
+  "name": "PDF to RTF",
+  "file": "pdf/pdf-rtf.js"
+ },
+ "odf-pdf": {
+  "cat": "PDF",
+  "name": "OpenDocument (ODT, ODS, ODP) to PDF",
+  "file": "pdf/odf-pdf.js"
+ },
+ "md-pdf": {
+  "cat": "PDF",
+  "name": "Markdown to PDF",
+  "file": "pdf/md-pdf.js"
+ },
+ "pdf-replace-text": {
+  "cat": "PDF",
+  "name": "Replace Text in PDF",
+  "file": "pdf/pdf-replace-text.js"
+ },
+ "doc-data-extractor": {
+  "cat": "PDF",
+  "name": "Invoice, Receipt & Statement Data Extractor",
+  "file": "pdf/doc-data-extractor.js"
  }
 }

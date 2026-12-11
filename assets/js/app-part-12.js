@@ -58,8 +58,8 @@ async function runPdfTool(mode,files){
           carryBlob:files[0],carryName:files[0].name});
         fileMsg("Done — fonts inspected locally.",true); return;
       }
-      var spage=parseInt(($("fpText")&&$("fpText").value)||"1",10)||1;
-      if(spage<1)spage=1;if(spage>pdoc42.numPages)spage=pdoc42.numPages;
+      var spage=parseInt(($("fpText")&&$("fpText").value)||"1",10);
+      if(!(spage>=1&&spage<=pdoc42.numPages))throw new Error("Page "+(isNaN(spage)?"?":spage)+" isn't in this PDF — it has "+spPageWord(pdoc42.numPages)+". Choose a page from the strip above.");
       var spageObj=await pdoc42.getPage(spage);
       var svp=spageObj.getViewport({scale:2});
       var scanvas=document.createElement("canvas");scanvas.width=Math.max(1,Math.round(svp.width));scanvas.height=Math.max(1,Math.round(svp.height));
@@ -73,10 +73,14 @@ async function runPdfTool(mode,files){
       cropC.getContext("2d").drawImage(scanvas,scanvas.width*rx/100,scanvas.height*ry/100,scanvas.width*rw/100,scanvas.height*rh/100,0,0,cropC.width,cropC.height);
       var sblob=await new Promise(function(res){cropC.toBlob(res,"image/png");});
       if(!sblob)throw new Error("This browser could not produce the screenshot PNG.");
-      dlBlob(sblob,"pdf-page-"+spage+"-region.png");
+      var shotName=spBaseName(files[0].name)+"-page-"+spage+".png";
+      dlBlob(sblob,shotName);
       var surl=URL.createObjectURL(sblob);
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Page '+spage+' region ('+rx+'%, '+ry+') · '+rw+'% × '+rh+'% of the page at 2× render · '+cropC.width+'×'+cropC.height+' px</p><img src="'+surl+'" alt="Captured region of PDF page '+spage+'" style="max-width:100%;border-radius:12px;border:2px solid var(--ink)">';
-      fileMsg("Done — screenshot ready: tap the Download button below to save it.",true); return;
+      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Page '+spage+' of '+pdoc42.numPages+' · region ('+rx+'%, '+ry+') · '+rw+'% × '+rh+'% of the page at 2× render · '+cropC.width+'×'+cropC.height+' px</p><img src="'+surl+'" alt="Captured region of PDF page '+spage+'" style="max-width:100%;border-radius:12px;border:2px solid var(--ink)">';
+      spResultShow({title:"Captured page "+spage+" — "+shotName+" is ready",
+        lines:["Region "+rw+"% × "+rh+"% of the page, starting at "+rx+"% from the left and "+ry+"% from the top · "+cropC.width+"×"+cropC.height+" px · "+fmtBytes(sblob.size)+". The capture is shown below so you can check it before downloading."],
+        carryBlob:files[0],carryName:files[0].name});
+      fileMsg("Done — "+shotName+" is ready: tap the Download button below to save it.",true); return;
     }finally{try{pdoc42.destroy();}catch(e){}}
   }
   if(mode==="merge"){
@@ -205,14 +209,19 @@ async function runPdfTool(mode,files){
     try{
     if(mode==="splittext"){
       var term=(($("fpText")&&$("fpText").value)||"").trim().toLowerCase(); if(!term)throw new Error("Enter the text to search for first.");
-      var hits=[];
-      for(var sp=1;sp<=pdf.numPages;sp++){var spage=await pdf.getPage(sp);var stc=await spage.getTextContent();var stext=stc.items.map(function(it){return it.str;}).join(" ").toLowerCase();if(stext.indexOf(term)>=0)hits.push(sp-1);}
-      if(!hits.length)throw new Error("No page contains “"+term+"” — try a different term (search is exact text, scanned-image PDFs have no text layer; run OCR first).");
+      var hits=[],charsST=0,emptyST=[];
+      for(var sp=1;sp<=pdf.numPages;sp++){var spage=await pdf.getPage(sp);var stc=await spage.getTextContent();var stext=stc.items.map(function(it){return it.str;}).join(" ").toLowerCase();var pcST=stext.replace(/\s/g,"").length;charsST+=pcST;if(pcST<10)emptyST.push(sp);if(stext.indexOf(term)>=0)hits.push(sp-1);}
+      if(charsST<10){spScannedShow(files[0],pdf.numPages);return;}
+      if(!hits.length)throw new Error("No page contains “"+term+"” — checked all "+spPageWord(pdf.numPages)+" of "+files[0].name+". Search is exact text; try a shorter or different term.");
       var sdoc=await loadPdfForEdit(files[0]);
       var snd=await PDFLib.PDFDocument.create(),scps=await snd.copyPages(sdoc,hits);scps.forEach(function(pg){snd.addPage(pg);});
-      await saveDoc(snd,"split-by-text.pdf");
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+hits.length+" of "+pdf.numPages+" page(s) contain “"+esc(term)+"”: pages "+hits.map(function(h){return h+1;}).join(", ")+". Downloaded as split-by-text.pdf.</p>";
-      fileMsg("Done — matching pages are ready — tap the Download button below to save it.",true); return;
+      var stName=spOutName(files[0],"matching-pages");
+      var stBlob=await saveDoc(snd,stName);
+      $("fileResult").innerHTML="";
+      var stLines=[hits.length+" of "+spPageWord(pdf.numPages)+" contain “"+esc(term)+"”: pages "+hits.map(function(h){return h+1;}).join(", ")+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(stBlob.size)+". Pages were copied untouched — text stays selectable."];
+      var stEmpty=spEmptyPagesNote(emptyST,pdf.numPages);if(stEmpty)stLines.push(stEmpty);
+      spResultShow({title:"Kept "+spPageWord(hits.length)+" — "+stName+" is ready",lines:stLines,carryBlob:stBlob,carryName:stName});
+      fileMsg("Done — "+stName+" is ready: tap the Download button below to save it.",true); return;
     }
     if(mode==="splitbookmark"){
       var outline=null;
@@ -344,16 +353,24 @@ async function runPdfTool(mode,files){
         $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(["Total: "+totW.toLocaleString()+" words · "+totC.toLocaleString()+" characters · "+pdf.numPages+" pages","Reading time: ~"+Math.max(1,Math.ceil(totW/200))+" min (at 200 words/minute)","","Per page:"].concat(rows).join("\n"))+"</pre>";
         fileMsg("Done — counted locally from the PDF's text layer (scanned-image PDFs have none — run OCR first).",true); return;
       }
+      var totalCharsHM=pageTexts.join("").replace(/\s/g,"").length;
+      var emptyHM=pageTexts.map(function(t,ix){return t.replace(/\s/g,"").length<10?ix+1:0;}).filter(Boolean);
+      if(totalCharsHM<10){spScannedShow(files[0],pdf.numPages);return;}
       if(mode==="html"){
-        var hdoc=["<!DOCTYPE html>","<html><head><meta charset=\"utf-8\"><title>Converted from PDF</title></head><body>"];
+        var hdoc=["<!DOCTYPE html>","<html><head><meta charset=\"utf-8\"><title>"+esc(files[0].name)+"</title></head><body>"];
         pageLines.forEach(function(lines,ix){
           hdoc.push("<h2>Page "+(ix+1)+"</h2>");
           lines.forEach(function(l){if(l.text.trim())hdoc.push("<p>"+esc(l.text)+"</p>");});
         });
         hdoc.push("</body></html>");
-        dlBlob(new Blob([hdoc.join("\n")],{type:"text/html"}),"from-pdf.html");
+        var htmlName=spConvName(files[0],"html");
+        var htmlBlob=new Blob([hdoc.join("\n")],{type:"text/html"});
+        dlBlob(htmlBlob,htmlName);
         $("fileResult").innerHTML='<label class="f">HTML source</label><textarea class="out" readonly style="min-height:220px">'+esc(hdoc.join("\n"))+"</textarea>";
-        fileMsg("Done — from-pdf.html is ready — tap the Download button below to save it. Built from the text layer only: no images, columns or styling survive.",true); return;
+        var htmlLines=[spPageWord(pdf.numPages)+" · "+totalCharsHM.toLocaleString()+" characters of text · "+fmtBytes(htmlBlob.size)+". Built from the text layer only: no images, columns or styling survive. The source is shown below."];
+        var htmlEmpty=spEmptyPagesNote(emptyHM,pdf.numPages);if(htmlEmpty)htmlLines.push(htmlEmpty);
+        spResultShow({warn:!!emptyHM.length,title:"Converted to "+htmlName,lines:htmlLines,carryBlob:files[0],carryName:files[0].name});
+        fileMsg("Done — "+htmlName+" is ready: tap the Download button below to save it.",true); return;
       }
       var allFs=[];pageLines.forEach(function(lines){lines.forEach(function(l){allFs.push(l.fs);});});
       allFs.sort(function(a,b){return a-b;});
@@ -369,9 +386,15 @@ async function runPdfTool(mode,files){
         mdArr.push("");
       });
       var mdText=mdArr.join("\n").replace(/\n{3,}/g,"\n\n");
-      dlBlob(new Blob([mdText],{type:"text/markdown"}),"from-pdf.md");
+      var mdName=spConvName(files[0],"md");
+      var mdBlob=new Blob([mdText],{type:"text/markdown"});
+      dlBlob(mdBlob,mdName);
       $("fileResult").innerHTML='<label class="f">Markdown</label><textarea class="out" readonly style="min-height:220px">'+esc(mdText)+"</textarea>";
-      fileMsg("Done — from-pdf.md is ready — tap the Download button below to save it. Headings are guessed from font sizes; tables and columns will not survive.",true); return;
+      var mdWords=mdText.split(/\s+/).filter(Boolean).length;
+      var mdLines=[spPageWord(pdf.numPages)+" · about "+mdWords.toLocaleString()+" words · "+fmtBytes(mdBlob.size)+". Headings are guessed from font sizes; tables and columns will not survive. The Markdown is shown below."];
+      var mdEmpty=spEmptyPagesNote(emptyHM,pdf.numPages);if(mdEmpty)mdLines.push(mdEmpty);
+      spResultShow({warn:!!emptyHM.length,title:"Converted to "+mdName,lines:mdLines,carryBlob:files[0],carryName:files[0].name});
+      fileMsg("Done — "+mdName+" is ready: tap the Download button below to save it.",true); return;
     }
     if(mode==="json"){
       var metaJ=null;try{metaJ=await pdf.getMetadata();}catch(eMJ){}
@@ -382,11 +405,19 @@ async function runPdfTool(mode,files){
         var jtext=jtc.items.map(function(it){return it.str;}).join(" ").replace(/\s+/g," ").trim();
         pagesJ.push({page:jp,characters:jtext.length,words:jtext.split(/\s+/).filter(Boolean).length,text:jtext});
       }
+      var charsJ=pagesJ.reduce(function(a,p){return a+p.text.replace(/\s/g,"").length;},0);
+      var emptyJ=pagesJ.filter(function(p){return p.text.replace(/\s/g,"").length<10;}).map(function(p){return p.page;});
+      if(charsJ<10){spScannedShow(files[0],pdf.numPages);return;}
       var objJ={file:files[0].name,bytes:files[0].size,pages:pdf.numPages,metadata:{title:infoJ.Title||null,author:infoJ.Author||null,creator:infoJ.Creator||null,producer:infoJ.Producer||null,pdfVersion:infoJ.PDFFormatVersion||null},content:pagesJ};
       var jsonJ=JSON.stringify(objJ,null,2);
-      dlBlob(new Blob([jsonJ],{type:"application/json"}),"from-pdf.json");
+      var jsonName=spConvName(files[0],"json");
+      var jsonBlob=new Blob([jsonJ],{type:"application/json"});
+      dlBlob(jsonBlob,jsonName);
       $("fileResult").innerHTML='<label class="f">JSON ('+pdf.numPages+' pages)</label><textarea class="out" readonly style="min-height:260px">'+esc(jsonJ)+'</textarea>';
-      fileMsg("Done — from-pdf.json is ready — tap the Download button below to save it. Text comes from the PDF's text layer; scanned-image PDFs produce empty page text (use OCR → Searchable PDF on them first).",true); return;
+      var jsonLines=[spPageWord(pdf.numPages)+" · "+charsJ.toLocaleString()+" characters of text · "+fmtBytes(jsonBlob.size)+". File info, metadata and per-page text — shown below."];
+      var jsonEmpty=spEmptyPagesNote(emptyJ,pdf.numPages);if(jsonEmpty)jsonLines.push(jsonEmpty);
+      spResultShow({warn:!!emptyJ.length,title:"Exported "+jsonName,lines:jsonLines,carryBlob:files[0],carryName:files[0].name});
+      fileMsg("Done — "+jsonName+" is ready: tap the Download button below to save it.",true); return;
     }
     if(mode==="toxml"){
       function xesc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -416,9 +447,15 @@ async function runPdfTool(mode,files){
       }
       xout.push("</document>");
       var xmlX=xout.join("\n");
-      dlBlob(new Blob([xmlX],{type:"text/xml"}),"from-pdf.xml");
+      if(xmlX.replace(/<[^>]+>/g,"").replace(/\s/g,"").length<40){spScannedShow(files[0],pdf.numPages);return;}
+      var xmlName=spConvName(files[0],"xml");
+      var xmlBlob=new Blob([xmlX],{type:"text/xml"});
+      dlBlob(xmlBlob,xmlName);
       $("fileResult").innerHTML='<label class="f">XML ('+pdf.numPages+' pages)</label><textarea class="out" readonly style="min-height:260px">'+esc(xmlX)+'</textarea>';
-      fileMsg("Done — from-pdf.xml is ready — tap the Download button below to save it. Built from the text layer, one <line> per text line; scanned-image PDFs produce empty pages (use OCR → Searchable PDF first).",true); return;
+      spResultShow({title:"Exported "+xmlName,
+        lines:[spPageWord(pdf.numPages)+" · "+fmtBytes(xmlBlob.size)+". Built from the text layer, one line element per text line — shown below."],
+        carryBlob:files[0],carryName:files[0].name});
+      fileMsg("Done — "+xmlName+" is ready: tap the Download button below to save it.",true); return;
     }
     if(mode==="grayscale"){
       var ndG=await PDFLib.PDFDocument.create();
@@ -454,13 +491,23 @@ async function runPdfTool(mode,files){
         var fracB=nonWhite/Math.ceil(totalPx/4);
         if(fracB<0.001)blankList.push(bp2-1);else keepList.push(bp2-1);
       }
-      if(!blankList.length){$("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">No blank pages found — every one of the '+pdf.numPages+' page(s) has visible content, so there was nothing to remove and no new file was made.</p>';fileMsg("Done — no blank pages in this PDF.",true); return;}
+      if(!blankList.length){
+        $("fileResult").innerHTML="";
+        spResultShow({warn:true,title:"No blank pages found — no new file was made",
+          lines:["Checked all "+spPageWord(pdf.numPages)+" of "+esc(files[0].name)+": every page has visible content, so there was nothing to remove and no download was created. Your original is unchanged."],
+          againLabel:"Choose another file",keep:true});
+        fileMsg("No blank pages in this PDF — no new file was made. See the card above.",true); return;
+      }
       if(!keepList.length)throw new Error("Every page in this PDF looks blank — removing them all would leave an empty file, so nothing was changed. If the pages are faint scans, they may be below the detection threshold.");
       var sdocK=await loadPdfForEdit(files[0]);
       var ndK=await PDFLib.PDFDocument.create(),cpsK=await ndK.copyPages(sdocK,keepList);cpsK.forEach(function(p){ndK.addPage(p);});
-      await saveDoc(ndK,"no-blank-pages.pdf");
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Removed '+blankList.length+' blank page(s): '+blankList.map(function(n){return n+1;}).join(", ")+'. The remaining '+keepList.length+' page(s) were copied across untouched — text stays selectable, nothing was re-rendered.</p>';
-      fileMsg("Done — no-blank-pages.pdf is ready — tap the Download button below to save it.",true); return;
+      var nbName=spOutName(files[0],"no-blank-pages");
+      var nbBlob=await saveDoc(ndK,nbName);
+      $("fileResult").innerHTML="";
+      spResultShow({title:"Removed "+spPageWord(blankList.length)+" — "+nbName+" is ready",
+        lines:["Blank pages removed: "+blankList.map(function(n){return n+1;}).join(", ")+". "+spPageWord(pdf.numPages)+" → "+spPageWord(keepList.length)+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(nbBlob.size)+". Surviving pages were copied across untouched — text stays selectable, nothing was re-rendered."],
+        carryBlob:nbBlob,carryName:nbName});
+      fileMsg("Done — "+nbName+" is ready: tap the Download button below to save it.",true); return;
     }
     if(mode==="attachments"){
       var atts=await pdf.getAttachments();
@@ -856,22 +903,37 @@ async function runPdfTool(mode,files){
   if(mode==="addimage"){
     var pdfFile=null,imgFile=null;
     for(var af=0;af<files.length;af++){var ff=files[af];if(ff.type==="application/pdf"||/\.pdf$/i.test(ff.name))pdfFile=ff;else if(ff.type.indexOf("image/")===0)imgFile=ff;}
-    if(!pdfFile)throw new Error("Choose the PDF first — this tool needs one PDF and one image (PNG or JPG).");
-    if(!imgFile)throw new Error("Choose the image too — this tool needs one PDF and one image (PNG or JPG). Pick both files in the picker.");
+    if(!pdfFile)throw new Error("Choose the Main PDF — this tool needs one PDF and one image (PNG or JPG).");
+    if(!imgFile)throw new Error("Choose the Image to place too (PNG or JPG) — pick both files in the picker.");
     var docAI=await loadPdfForEdit(pdfFile);
     var imgBuf=await imgFile.arrayBuffer();
-    var embAI=(imgFile.type==="image/png"||/\.png$/i.test(imgFile.name))?await docAI.embedPng(imgBuf):await docAI.embedJpg(imgBuf);
+    var embAI;
+    try{embAI=(imgFile.type==="image/png"||/\.png$/i.test(imgFile.name))?await docAI.embedPng(imgBuf):await docAI.embedJpg(imgBuf);}
+    catch(eAI){throw new Error("Couldn't read "+imgFile.name+" as a PNG or JPG image. Convert it to PNG or JPG first, then try again.");}
     var whereAI=(($("fpText")&&$("fpText").value)||"last");
     var pagesAI=docAI.getPages();
-    var targetsAI=(whereAI==="all")?pagesAI:(whereAI==="first"?[pagesAI[0]]:[pagesAI[pagesAI.length-1]]);
-    var maxWAI=180,scAI=Math.min(1,maxWAI/embAI.width),iwAI=embAI.width*scAI,ihAI=embAI.height*scAI;
+    var chosenAI=(window.SP5&&SP5.toolId==="pdf-add-image"&&SP5.page>=1)?Math.min(SP5.page,pagesAI.length):pagesAI.length;
+    var targetsAI=(whereAI==="all")?pagesAI:(whereAI==="first")?[pagesAI[0]]:(whereAI==="chosen")?[pagesAI[chosenAI-1]]:[pagesAI[pagesAI.length-1]];
+    var wantWAI=parseFloat(($("fpSize")&&$("fpSize").value)||"180")||180;
+    var iwAI=Math.min(wantWAI,embAI.width*2),ihAI=embAI.height*(iwAI/embAI.width);
+    var placeAI=(window.SP5&&SP5.toolId==="pdf-add-image")?SP5:null;
     targetsAI.forEach(function(pg){
       var szAI=pg.getSize();
-      pg.drawImage(embAI,{x:szAI.width-iwAI-36,y:36,width:iwAI,height:ihAI});
+      var wAI=Math.min(iwAI,szAI.width-24),hAI=ihAI*(wAI/iwAI);
+      if(hAI>szAI.height-24){hAI=szAI.height-24;wAI=iwAI*(hAI/ihAI);}
+      var cxAI=placeAI?placeAI.x*szAI.width:szAI.width-wAI/2-36;
+      var cyAI=placeAI?(1-placeAI.y)*szAI.height:hAI/2+36;
+      var xAI=Math.max(6,Math.min(szAI.width-wAI-6,cxAI-wAI/2));
+      var yAI=Math.max(6,Math.min(szAI.height-hAI-6,cyAI-hAI/2));
+      pg.drawImage(embAI,{x:xAI,y:yAI,width:wAI,height:hAI});
     });
-    await saveDoc(docAI,"with-image.pdf");
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Placed '+esc(imgFile.name)+' at the bottom-right of '+(whereAI==="all"?("all "+pagesAI.length+" pages"):(whereAI==="first"?"the first page":"the last page"))+', scaled to at most 180 pt wide. The rest of the PDF is untouched — text stays selectable.</p>';
-    fileMsg("Done — with-image.pdf is ready — tap the Download button below to save it.",true); return;
+    var aiName=spOutName(pdfFile,"with-image");
+    var aiBlob=await saveDoc(docAI,aiName);
+    $("fileResult").innerHTML="";
+    spResultShow({title:"Image added — "+aiName+" is ready",
+      lines:["Placed "+esc(imgFile.name)+" on "+(whereAI==="all"?("all "+spPageWord(pagesAI.length)):(whereAI==="first"?"the first page":whereAI==="chosen"?("page "+chosenAI):"the last page"))+" of "+esc(pdfFile.name)+", "+Math.round(iwAI)+" pt wide · "+fmtBytes(pdfFile.size)+" → "+fmtBytes(aiBlob.size)+". The rest of the PDF is untouched — text stays selectable."],
+      carryBlob:aiBlob,carryName:aiName});
+    fileMsg("Done — "+aiName+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="anyimg2pdf"){
     var docA2=await PDFLib.PDFDocument.create();
@@ -1311,7 +1373,7 @@ async function runPdfTool(mode,files){
     return;
   }
   if(mode==="watermark"||mode==="sign"){
-    var txt=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim()); if(!txt)throw new Error(mode==="watermark"?"Type the watermark text first.":"Enter the text first.");
+    var txt=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim()); if(!txt)throw new Error(mode==="watermark"?"Type the watermark text first.":"Type your name first — that is what will be signed.");
     var font=await doc.embedFont(mode==="sign"?PDFLib.StandardFonts.TimesRomanItalic:PDFLib.StandardFonts.HelveticaBold);
     var pages=doc.getPages();
     if(mode==="watermark"){
@@ -1323,10 +1385,27 @@ async function runPdfTool(mode,files){
         carryBlob:wmBlob,carryName:wmName});
       fileMsg("Done — "+wmName+" is ready: tap the Download button below to save it.",true);
     }else{
-      var last=pages[pages.length-1],sz=last.getSize();
-      last.drawText(txt,{x:sz.width-220,y:52,size:20,font:font,color:PDFLib.rgb(0.1,0.1,0.35)});
-      last.drawText(pdfSafeText("Signed electronically - "+new Date().toLocaleDateString()),{x:sz.width-220,y:34,size:9,font:font,color:PDFLib.rgb(0.35,0.35,0.35)});
-      await saveDoc(doc,"signed.pdf");
+      var pageTxtS=(($("fpPage")&&$("fpPage").value)||"").trim();
+      var signPage=pageTxtS?parseInt(pageTxtS,10):pages.length;
+      if(!(signPage>=1&&signPage<=pages.length))throw new Error("Page "+pageTxtS+" isn't in this PDF — it has "+spPageWord(pages.length)+" (leave the page box blank for the last page).");
+      var targetS=pages[signPage-1],sz=targetS.getSize();
+      var sizeS=Math.max(10,Math.min(36,parseFloat(($("fpSize")&&$("fpSize").value)||"20")||20));
+      var twS=font.widthOfTextAtSize(txt,sizeS);
+      var placeS=(window.SP5&&SP5.toolId==="pdf-sign")?SP5:null;
+      var xS=placeS?placeS.x*sz.width:sz.width-220;
+      var yS=placeS?(1-placeS.y)*sz.height:52;
+      xS=Math.max(18,Math.min(Math.max(18,sz.width-twS-18),xS));
+      yS=Math.max(30,Math.min(sz.height-sizeS-12,yS));
+      targetS.drawText(txt,{x:xS,y:yS,size:sizeS,font:font,color:PDFLib.rgb(0.1,0.1,0.35)});
+      var dateOnS=!$("fpDate")||$("fpDate").checked;
+      if(dateOnS)targetS.drawText(pdfSafeText("Signed electronically - "+new Date().toLocaleDateString()),{x:xS,y:Math.max(14,yS-sizeS*0.85),size:9,font:font,color:PDFLib.rgb(0.35,0.35,0.35)});
+      var signName=spOutName(files[0],"signed");
+      var signBlob=await saveDoc(doc,signName);
+      $("fileResult").innerHTML="";
+      spResultShow({title:"Signed page "+signPage+" — "+signName+" is ready",
+        lines:["\u201c"+esc(txt)+"\u201d signed on page "+signPage+" of "+pages.length+(dateOnS?" with the date line under it":" (no date line)")+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(signBlob.size)+". This is a typed signature for internal approvals, not a certificate-based e-signature."],
+        carryBlob:signBlob,carryName:signName});
+      fileMsg("Done — "+signName+" is ready: tap the Download button below to save it.",true);
     }
     return;
   }
@@ -1366,13 +1445,35 @@ async function runPdfTool(mode,files){
     return;
   }
   if(mode==="bates"||mode==="headerfooter"){
-    var txt2=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim()); if(mode==="headerfooter"&&!txt2)throw new Error("Enter the header text first.");
+    var txt2=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim());
+    var foot2=mode==="headerfooter"?pdfSafeText((($("fpFooter")&&$("fpFooter").value)||"").trim()):"";
+    if(mode==="headerfooter"&&!txt2&&!foot2)throw new Error("Type a header, a footer, or both first.");
+    var align2=(($("fpPos")&&$("fpPos").value)||"left");
     var font3=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+    var totalHF=doc.getPageCount();
+    function hfX(text,s){var w=font3.widthOfTextAtSize(text,10);return align2==="center"?Math.max(18,(s.width-w)/2):align2==="right"?Math.max(18,s.width-w-40):40;}
     doc.getPages().forEach(function(p,i){var s=p.getSize();
       if(mode==="bates"){var label2=txt2+String(i+1).padStart(6,"0");p.drawText(label2,{x:s.width-150,y:22,size:10,font:font3,color:PDFLib.rgb(0.3,0.3,0.3)});}
-      else{p.drawText(txt2,{x:40,y:s.height-28,size:10,font:font3,color:PDFLib.rgb(0.35,0.35,0.35)});}
+      else{
+        if(txt2){var hTxt=txt2.replace(/\{page\}/g,String(i+1)).replace(/\{pages\}/g,String(totalHF));p.drawText(hTxt,{x:hfX(hTxt,s),y:s.height-28,size:10,font:font3,color:PDFLib.rgb(0.35,0.35,0.35)});}
+        if(foot2){var fTxt=foot2.replace(/\{page\}/g,String(i+1)).replace(/\{pages\}/g,String(totalHF));p.drawText(fTxt,{x:hfX(fTxt,s),y:24,size:10,font:font3,color:PDFLib.rgb(0.35,0.35,0.35)});}
+      }
     });
-    await saveDoc(doc,mode==="bates"?"bates.pdf":"header-footer.pdf"); return;
+    if(mode==="bates"){
+      var batesName=spOutName(files[0],"bates");
+      var batesBlob=await saveDoc(doc,batesName);
+      spResultShow({title:"Bates numbering added — "+batesName+" is ready",
+        lines:[spPageWord(totalHF)+" numbered "+esc(txt2)+"000001 … "+esc(txt2)+String(totalHF).padStart(6,"0")+" at the foot of each page · "+fmtBytes(batesBlob.size)+"."],
+        carryBlob:batesBlob,carryName:batesName});
+      fileMsg("Done — "+batesName+" is ready: tap the Download button below to save it.",true); return;
+    }
+    var hfName=spOutName(files[0],"header-footer");
+    var hfBlob=await saveDoc(doc,hfName);
+    $("fileResult").innerHTML="";
+    spResultShow({title:"Header & footer added — "+hfName+" is ready",
+      lines:[(txt2?"Header \u201c"+esc(txt2)+"\u201d at the top":"No header")+" · "+(foot2?"footer \u201c"+esc(foot2)+"\u201d at the foot":"no footer")+" · "+align2+"-aligned on all "+spPageWord(totalHF)+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(hfBlob.size)+"."],
+      carryBlob:hfBlob,carryName:hfName});
+    fileMsg("Done — "+hfName+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="metadata"){
     /* Reload without pdf-lib's metadata rewriting, so fields we do
@@ -1409,51 +1510,80 @@ async function runPdfTool(mode,files){
     var ePos=(($("fpPos")&&$("fpPos").value)||"top");
     var eSize=Math.max(6,Math.min(72,parseInt(($("fpSize")&&$("fpSize").value)||"11",10)||11));
     var eDelSpec=(($("fpDel")&&$("fpDel").value)||"").trim();
-    var workDoc=doc;
+    if(!eTxt&&!eDelSpec)throw new Error("Give the editor something to do: overlay text, pages to delete, or both.");
+    var totalOrigE=doc.getPageCount(),delPagesE=[];
     if(eDelSpec){
-      var delE={};
-      eDelSpec.split(",").forEach(function(part){part=part.trim();if(!part)return;if(part.indexOf("-")>0){var abE=part.split("-");for(var kE=parseInt(abE[0],10);kE<=parseInt(abE[1],10);kE++)delE[kE]=1;}else delE[parseInt(part,10)]=1;});
-      var keepE=[];for(var piE=1;piE<=doc.getPageCount();piE++){if(!delE[piE])keepE.push(piE-1);}
-      if(!keepE.length)throw new Error("That would delete every page — keep at least one.");
-      if(keepE.length<doc.getPageCount()){var ndE2=await PDFLib.PDFDocument.create(),cpsE=await ndE2.copyPages(doc,keepE);cpsE.forEach(function(p){ndE2.addPage(p);});workDoc=ndE2;}
+      var parsedDelE=spParsePages(eDelSpec,totalOrigE);
+      if(parsedDelE.error)throw new Error("Pages to delete: "+parsedDelE.error);
+      delPagesE=parsedDelE.pages;
+      if(delPagesE.length>=totalOrigE)throw new Error("That would delete every page — keep at least one.");
     }
+    var workDoc=doc;
+    if(delPagesE.length){
+      var delSetE={};delPagesE.forEach(function(n){delSetE[n]=1;});
+      var keepE=[];for(var piE=1;piE<=totalOrigE;piE++){if(!delSetE[piE])keepE.push(piE-1);}
+      var ndE2=await PDFLib.PDFDocument.create(),cpsE=await ndE2.copyPages(doc,keepE);cpsE.forEach(function(p){ndE2.addPage(p);});workDoc=ndE2;
+    }
+    var overlayPagesE=[];
     if(eTxt){
+      var totalE=workDoc.getPageCount();
+      if(eSpec==="all"||eSpec===""){for(var tE=1;tE<=totalE;tE++)overlayPagesE.push(tE);}
+      else{
+        var parsedOvE=spParsePages(eSpec,totalE);
+        if(parsedOvE.error)throw new Error("Overlay on pages: "+parsedOvE.error+(delPagesE.length?" (page numbers count after the deletions above)":""));
+        overlayPagesE=parsedOvE.pages;
+      }
+      if(!overlayPagesE.length)throw new Error("Overlay on pages: list at least one page, or write all.");
       var fontE=await workDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
-      var totalE=workDoc.getPageCount(),targets={};
-      if(eSpec==="all"||eSpec===""){for(var tE=1;tE<=totalE;tE++)targets[tE]=1;}
-      else eSpec.split(",").forEach(function(part){part=part.trim();if(!part)return;if(part.indexOf("-")>0){var abE2=part.split("-");for(var kE2=parseInt(abE2[0],10);kE2<=parseInt(abE2[1],10);kE2++)targets[kE2]=1;}else targets[parseInt(part,10)]=1;});
+      var targetSetE={};overlayPagesE.forEach(function(n){targetSetE[n]=1;});
+      var diagSizeE=Math.max(eSize,28);
       workDoc.getPages().forEach(function(p,ix){
-        if(!targets[ix+1])return;
-        var s=p.getSize(),tw=fontE.widthOfTextAtSize(eTxt,eSize);
-        if(ePos==="diag"){p.drawText(eTxt,{x:s.width/2-tw/2,y:s.height/2,size:Math.max(eSize,28),font:fontE,color:PDFLib.rgb(0.55,0.55,0.55),opacity:0.3,rotate:PDFLib.degrees(35)});}
-        else if(ePos==="bottom"){p.drawText(eTxt,{x:s.width/2-tw/2,y:24,size:eSize,font:fontE,color:PDFLib.rgb(0.3,0.3,0.3)});}
-        else{p.drawText(eTxt,{x:s.width/2-tw/2,y:s.height-30,size:eSize,font:fontE,color:PDFLib.rgb(0.3,0.3,0.3)});}
+        if(!targetSetE[ix+1])return;
+        var s=p.getSize(),tw=fontE.widthOfTextAtSize(eTxt,ePos==="diag"?diagSizeE:eSize);
+        if(ePos==="diag"){p.drawText(eTxt,{x:s.width/2-tw/2,y:s.height/2,size:diagSizeE,font:fontE,color:PDFLib.rgb(0.55,0.55,0.55),opacity:0.3,rotate:PDFLib.degrees(35)});}
+        else if(ePos==="bottom"){p.drawText(eTxt,{x:Math.max(18,s.width/2-tw/2),y:24,size:eSize,font:fontE,color:PDFLib.rgb(0.3,0.3,0.3)});}
+        else{p.drawText(eTxt,{x:Math.max(18,s.width/2-tw/2),y:s.height-30,size:eSize,font:fontE,color:PDFLib.rgb(0.3,0.3,0.3)});}
       });
     }
-    if(!eTxt&&!eDelSpec)throw new Error("Give the editor something to do: overlay text, pages to delete, or both.");
-    await saveDoc(workDoc,"edited.pdf");
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Edited: '+(eTxt?"overlay “"+esc(eTxt)+"” ("+ePos+")":"no overlay")+" · "+workDoc.getPageCount()+" page(s) in the output"+(eDelSpec?" · pages deleted per your list":"")+". Saved as edited.pdf.</p>";
-    fileMsg("Done — edited.pdf is ready — tap the Download button below to save it.",true); return;
+    var edName=spOutName(files[0],"edited");
+    var edBlob=await saveDoc(workDoc,edName);
+    $("fileResult").innerHTML="";
+    var edLines=[(eTxt?("Overlay \u201c"+esc(eTxt)+"\u201d ("+(ePos==="diag"?"diagonal, "+Math.max(eSize,28)+" pt":ePos+", "+eSize+" pt")+") on page(s) "+esc(spCompactPages(overlayPagesE))):"No overlay text")
+      +(delPagesE.length?(" · deleted page(s) "+esc(spCompactPages(delPagesE))):"")
+      +" · "+spPageWord(totalOrigE)+" → "+spPageWord(workDoc.getPageCount())+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(edBlob.size)+"."];
+    if(eTxt&&ePos==="diag"&&eSize<28)edLines.push("Diagonal marks are drawn at least 28 pt so they stay readable — you set "+eSize+" pt, so 28 pt was used.");
+    spResultShow({title:"Edited — "+edName+" is ready",lines:edLines,carryBlob:edBlob,carryName:edName});
+    fileMsg("Done — "+edName+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="annotator"){
     var aKind=(($("fpKind")&&$("fpKind").value)||"highlight");
     var aPage=parseInt(($("fpPage")&&$("fpPage").value)||"1",10);
-    var aX=parseFloat(($("fpX")&&$("fpX").value)||"48")||0,aY=parseFloat(($("fpY")&&$("fpY").value)||"700")||0,aW=Math.max(4,parseFloat(($("fpW")&&$("fpW").value)||"300")||300),aH=Math.max(4,parseFloat(($("fpH")&&$("fpH").value)||"16")||16);
+    var aX=parseFloat(($("fpX")&&$("fpX").value)||""),aY=parseFloat(($("fpY")&&$("fpY").value)||"");
+    var aW=parseFloat(($("fpW")&&$("fpW").value)||""),aH=parseFloat(($("fpH")&&$("fpH").value)||"");
     var aTxt=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim());
     var pagesA=doc.getPages();
-    if(aPage<1||aPage>pagesA.length)throw new Error("Page "+aPage+" does not exist — this PDF has "+pagesA.length+" page(s).");
-    var pgA=pagesA[aPage-1];
+    if(!(aPage>=1&&aPage<=pagesA.length))throw new Error("Page "+(isNaN(aPage)?"?":aPage)+" isn't in this PDF — it has "+spPageWord(pagesA.length)+". Choose a page from the strip above.");
+    if(isNaN(aX)||isNaN(aY)||isNaN(aW)||isNaN(aH)||aW<4||aH<4)throw new Error("Position and size must be numbers, with width and height at least 4 pt — or click the page preview to place the mark.");
+    var pgA=pagesA[aPage-1],szA=pgA.getSize();
+    if(aX<0||aY<0||aX+aW>szA.width||aY+aH>szA.height)
+      throw new Error("That box falls off page "+aPage+" (the page is about "+Math.round(szA.width)+" × "+Math.round(szA.height)+" pt, and the box would end at "+Math.round(aX+aW)+", "+Math.round(aY+aH)+"). Nothing was drawn — click the page preview to place it inside.");
     if(aKind==="highlight"){pgA.drawRectangle({x:aX,y:aY,width:aW,height:aH,color:PDFLib.rgb(1,0.85,0.25),opacity:0.45});}
     else if(aKind==="box"){pgA.drawRectangle({x:aX,y:aY,width:aW,height:aH,borderColor:PDFLib.rgb(0.85,0.15,0.3),borderWidth:2});}
     else{
-      if(!aTxt)throw new Error("Enter the note text first.");
+      if(!aTxt)throw new Error("Type the note text first.");
       var fontA=await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
-      pgA.drawRectangle({x:aX,y:aY,width:Math.max(aW,fontA.widthOfTextAtSize(aTxt,11)+16),height:22,color:PDFLib.rgb(1,0.96,0.6),borderColor:PDFLib.rgb(0.6,0.5,0.1),borderWidth:1});
+      var noteW=Math.max(aW,fontA.widthOfTextAtSize(aTxt,11)+16);
+      if(aX+noteW>szA.width)throw new Error("That note is too wide to fit at this spot on page "+aPage+" — click further left, or shorten the note. Nothing was drawn.");
+      pgA.drawRectangle({x:aX,y:aY,width:noteW,height:22,color:PDFLib.rgb(1,0.96,0.6),borderColor:PDFLib.rgb(0.6,0.5,0.1),borderWidth:1});
       pgA.drawText(aTxt,{x:aX+8,y:aY+7,size:11,font:fontA,color:PDFLib.rgb(0.25,0.2,0.05)});
     }
-    await saveDoc(doc,"annotated.pdf");
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(aKind)+" annotation added on page "+aPage+" at ("+aX+", "+aY+") · saved as annotated.pdf.</p>";
-    fileMsg("Done — annotated.pdf is ready — tap the Download button below to save it.",true); return;
+    var annName=spOutName(files[0],"annotated");
+    var annBlob=await saveDoc(doc,annName);
+    $("fileResult").innerHTML="";
+    spResultShow({title:"Annotation added — "+annName+" is ready",
+      lines:[(aKind==="note"?("Note \u201c"+esc(aTxt)+"\u201d"):aKind==="box"?"Outline box":"Highlight band")+" on page "+aPage+" of "+pagesA.length+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(annBlob.size)+". The mark is drawn onto the page itself, so it shows in every reader — it is not a removable reader comment. Run the tool again on the result to add another."],
+      carryBlob:annBlob,carryName:annName});
+    fileMsg("Done — "+annName+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="studio"){
     var ndSt=await PDFLib.PDFDocument.create(),allSt=doc.getPageIndices(),cpsSt=await ndSt.copyPages(doc,allSt);cpsSt.forEach(function(p){ndSt.addPage(p);});
@@ -1639,7 +1769,7 @@ async function runPdfTool(mode,files){
     fileMsg("Done — metadata cleared — tap the Download button below to save the file.",true); return;
   }
   if(mode==="interleave"){
-    if(!files[1])throw new Error("Choose TWO PDFs: the fronts file and the backs file.");
+    if(!files[1])throw new Error("Choose TWO PDFs: the Fronts PDF first, then the Backs PDF.");
     var backsDoc=await loadPdfForEdit(files[1]);
     var revI=(($("fpText")&&$("fpText").value)||"asis")==="reversed";
     var fIdx=doc.getPageIndices(),bIdx=backsDoc.getPageIndices();
@@ -1650,7 +1780,13 @@ async function runPdfTool(mode,files){
       if(ii<fIdx.length){var pf=await ndI.copyPages(doc,[fIdx[ii]]);ndI.addPage(pf[0]);}
       if(ii<bIdx.length){var pb=await ndI.copyPages(backsDoc,[bIdx[ii]]);ndI.addPage(pb[0]);}
     }
-    await saveDoc(ndI,"interleaved.pdf"); return;
+    var ilName=spOutName(files[0],"interleaved");
+    var ilBlob=await saveDoc(ndI,ilName);
+    $("fileResult").innerHTML="";
+    spResultShow({title:"Interleaved — "+ilName+" is ready",
+      lines:["Fronts: "+esc(files[0].name)+" ("+spPageWord(fIdx.length)+") · Backs: "+esc(files[1].name)+" ("+spPageWord(bIdx.length)+(revI?", reversed":"")+") → "+spPageWord(ndI.getPageCount())+" · "+fmtBytes(ilBlob.size)+". Order: fronts 1, backs 1, fronts 2, backs 2…"],
+      carryBlob:ilBlob,carryName:ilName});
+    fileMsg("Done — "+ilName+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="booklet"){
     var srcBytesB=await doc.save();
@@ -1678,27 +1814,73 @@ async function runPdfTool(mode,files){
     var formF=doc.getForm();
     var fieldsF=formF.getFields();
     if(!fieldsF.length)throw new Error("This PDF has no fillable form fields (AcroForm). Flat or scanned PDFs can't be filled this way.");
-    var fillSpec=(($("fpText")&&$("fpText").value)||"").trim();
-    var listF=fieldsF.map(function(fl){
-      var valF="";
-      try{valF=formF.getTextField(fl.getName()).getText()||"";}catch(e){}
-      return "  "+fl.getName()+" ("+fl.constructor.name.replace(/^PDF/,"")+")"+(valF?" = "+valF:"");
-    });
-    if(fillSpec){
-      var filledN=0;
-      fillSpec.split("\n").forEach(function(line){
-        var eq=line.indexOf("=");if(eq<0)return;
-        var nm=line.slice(0,eq).trim(),vl=line.slice(eq+1).trim();
-        try{formF.getTextField(nm).setText(vl);filledN++;}
-        catch(e){try{var cb=formF.getCheckBox(nm);if(/^(true|yes|on|1)$/i.test(vl))cb.check();else cb.uncheck();filledN++;}catch(e2){}}
-      });
-      try{formF.updateFieldAppearances(await doc.embedFont(PDFLib.StandardFonts.Helvetica));}catch(e){}
-      await saveDoc(doc,"filled-form.pdf");
-      $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc("Filled "+filledN+" field(s).\n\nFields in this form:\n"+listF.join("\n"))+"</pre>";
-      fileMsg("Done — filled-form.pdf is ready — tap the Download button below to save it.",true); return;
+    function fieldTypeF(fl){
+      var nm=fl.getName();
+      try{var tf=formF.getTextField(nm);return {kind:"text",label:tf.isMultiline()?"Text (multi-line)":"Text",field:tf};}catch(e){}
+      try{return {kind:"checkbox",label:"Checkbox (yes / no)",field:formF.getCheckBox(nm)};}catch(e){}
+      try{var dd=formF.getDropdown(nm);return {kind:"choice",label:"Choice (pick one)",field:dd,options:dd.getOptions()};}catch(e){}
+      try{var ol=formF.getOptionList(nm);return {kind:"choice",label:"Choice list (pick one)",field:ol,options:ol.getOptions()};}catch(e){}
+      try{var rg=formF.getRadioGroup(nm);return {kind:"radio",label:"Radio (pick one)",field:rg,options:rg.getOptions()};}catch(e){}
+      try{formF.getButton(nm);return {kind:"button",label:"Button (cannot be filled)",field:null};}catch(e){}
+      try{formF.getSignature(nm);return {kind:"signature",label:"Signature (cannot be filled here)",field:null};}catch(e){}
+      return {kind:"other",label:"Other (cannot be filled here)",field:null};
     }
-    $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc("Form fields ("+fieldsF.length+"):\n"+listF.join("\n")+"\n\nTo fill: put lines of  field-name=value  in the box above and run again.")+"</pre>";
-    fileMsg("Done — fields listed below.",true); return;
+    var typedF=fieldsF.map(function(fl){
+      var t=fieldTypeF(fl),valF="";
+      try{if(t.kind==="text")valF=t.field.getText()||"";else if(t.kind==="checkbox")valF=t.field.isChecked()?"yes":"no";else if(t.options)valF=t.field.getSelected().join(", ");}catch(e){}
+      return {name:fl.getName(),kind:t.kind,label:t.label,field:t.field,options:t.options||null,value:valF};
+    });
+    var listF=typedF.map(function(t){
+      return "  "+t.name+" — "+t.label+(t.options&&t.options.length?" · options: "+t.options.join(", "):"")+(t.value?" · now: "+t.value:"");
+    });
+    var fillSpec=(($("fpText")&&$("fpText").value)||"").trim();
+    if(fillSpec){
+      var filledN=0,unknownF=[],badValueF=[],unreadableF=[];
+      fillSpec.split("\n").forEach(function(line){
+        if(!line.trim())return;
+        var eq=line.indexOf("=");
+        if(eq<0){unreadableF.push(line.trim());return;}
+        var nm=line.slice(0,eq).trim(),vl=line.slice(eq+1).trim();
+        var t=null;typedF.forEach(function(x){if(x.name===nm)t=x;});
+        if(!t){unknownF.push(nm);return;}
+        try{
+          if(t.kind==="text"){t.field.setText(vl);filledN++;}
+          else if(t.kind==="checkbox"){if(/^(true|yes|on|1)$/i.test(vl))t.field.check();else if(/^(false|no|off|0)$/i.test(vl))t.field.uncheck();else{badValueF.push(nm+" (checkbox needs yes or no, got \u201c"+vl+"\u201d)");return;}filledN++;}
+          else if(t.kind==="choice"||t.kind==="radio"){
+            if(t.options.indexOf(vl)<0){badValueF.push(nm+" (\u201c"+vl+"\u201d is not one of: "+t.options.join(", ")+")");return;}
+            t.field.select(vl);filledN++;
+          }
+          else{badValueF.push(nm+" ("+t.label.toLowerCase()+")");return;}
+        }catch(e){badValueF.push(nm);}
+      });
+      var problemsF=unknownF.length+badValueF.length+unreadableF.length;
+      if(!filledN){
+        $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc("Nothing was filled — no new file was made.\n\nFields in this form:\n"+listF.join("\n"))+"</pre>";
+        spResultShow({warn:true,title:"Nothing was filled — no new file was made",
+          lines:[(unknownF.length?unknownF.length+" field(s) not found: "+unknownF.map(esc).join(", ")+". ":"")
+            +(badValueF.length?"Could not use: "+badValueF.map(esc).join("; ")+". ":"")
+            +(unreadableF.length?"Lines without = were ignored: "+unreadableF.map(esc).join(", ")+". ":"")
+            +"Check the field names against the list below, then run again."],
+          againLabel:"Choose another file",keep:true});
+        fileMsg("Nothing was filled — see the card above. No new file was made.",true); return;
+      }
+      try{formF.updateFieldAppearances(await doc.embedFont(PDFLib.StandardFonts.Helvetica));}catch(e){}
+      var ffName=spOutName(files[0],"filled");
+      var ffBlob=await saveDoc(doc,ffName);
+      $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc("Filled "+filledN+" field(s)."+(problemsF?"\nNot filled: "+problemsF+" — see the card above.":"")+"\n\nFields in this form:\n"+listF.join("\n"))+"</pre>";
+      var ffLines=["Filled "+filledN+" of "+typedF.length+" field(s) in "+esc(files[0].name)+" · "+fmtBytes(ffBlob.size)+"."];
+      if(unknownF.length)ffLines.push(unknownF.length+" field(s) not found: "+unknownF.map(esc).join(", ")+" — those lines matched nothing, so check for typos. This fill is partial.");
+      if(badValueF.length)ffLines.push("Could not use: "+badValueF.map(esc).join("; ")+". This fill is partial.");
+      if(unreadableF.length)ffLines.push("Lines without = were ignored: "+unreadableF.map(esc).join(", ")+".");
+      if(!problemsF)ffLines.push("Every line you typed matched a field. Open the copy to check it before sending.");
+      spResultShow({warn:!!problemsF,title:(problemsF?"Partially filled":"Filled")+" — "+ffName+" is ready",lines:ffLines,carryBlob:ffBlob,carryName:ffName});
+      fileMsg("Done — "+ffName+" is ready: tap the Download button below to save it."+(problemsF?" Note: the fill is partial — see the card above.":""),true); return;
+    }
+    $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc("Form fields ("+typedF.length+"):\n"+listF.join("\n")+"\n\nTo fill: put lines of  field-name=value  in the box above and run again.\nText fields take any text, checkboxes take yes or no, choice fields take one of their listed options.")+"</pre>";
+    spResultShow({title:typedF.length+" form field(s) in "+files[0].name,
+      lines:["Field names and plain-words types are listed below. Type name=value lines in the box above and press the button again to fill them — anything that matches no field will be reported by name. No file was made yet."],
+      againLabel:"Choose another file",keep:true});
+    fileMsg("Done — "+typedF.length+" field(s) listed below. No file was made yet.",true); return;
   }
   if(mode==="sanitize"){
     var ndS=await PDFLib.PDFDocument.create();
@@ -1752,9 +1934,13 @@ async function runPdfTool(mode,files){
     }
     var seqI2=mineI.slice(0,afterI).concat(extraI).concat(mineI.slice(afterI));
     seqI2.forEach(function(p){ndI2.addPage(p);});
-    await saveDoc(ndI2,"inserted.pdf");
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Inserted '+extraWhat+' after page '+afterI+' of '+totalI+' — inserted.pdf now has '+seqI2.length+' page(s). Original pages were copied untouched.</p>';
-    fileMsg("Done — inserted.pdf is ready — tap the Download button below to save it.",true); return;
+    var insName=spOutName(files[0],"pages-inserted");
+    var insBlob=await saveDoc(ndI2,insName);
+    $("fileResult").innerHTML="";
+    spResultShow({title:"Pages inserted — "+insName+" is ready",
+      lines:["Main PDF: "+esc(files[0].name)+" ("+spPageWord(totalI)+") · inserted "+esc(extraWhat)+" after page "+afterI+" → "+spPageWord(seqI2.length)+" · "+fmtBytes(insBlob.size)+". Original pages were copied untouched."],
+      carryBlob:insBlob,carryName:insName});
+    fileMsg("Done — "+insName+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="rotatecustom"){
     var angTxt=(($("fpText")&&$("fpText").value)||"").trim();
@@ -1815,7 +2001,7 @@ async function runPdfTool(mode,files){
     fileMsg("Done — single-page.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="altmerge"){
-    if(!files[1])throw new Error("Choose TWO PDFs — alternate merge interleaves the pages of a first and a second file.");
+    if(!files[1])throw new Error("Choose TWO PDFs: the first PDF (A), then the second PDF (B).");
     var docAM2=await loadPdfForEdit(files[1]);
     var outAM=await PDFLib.PDFDocument.create();
     var nAM=Math.max(doc.getPageCount(),docAM2.getPageCount());
@@ -1823,9 +2009,13 @@ async function runPdfTool(mode,files){
       if(ami<doc.getPageCount()){var cpA=await outAM.copyPages(doc,[ami]);outAM.addPage(cpA[0]);}
       if(ami<docAM2.getPageCount()){var cpB=await outAM.copyPages(docAM2,[ami]);outAM.addPage(cpB[0]);}
     }
-    await saveDoc(outAM,"alternated.pdf");
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Interleaved '+doc.getPageCount()+' page(s) of the first PDF with '+docAM2.getPageCount()+' of the second — alternated.pdf has '+outAM.getPageCount()+' pages (A1, B1, A2, B2…).</p>';
-    fileMsg("Done — alternated.pdf is ready — tap the Download button below to save it.",true); return;
+    var amName=spOutName(files[0],"alternated");
+    var amBlob=await saveDoc(outAM,amName);
+    $("fileResult").innerHTML="";
+    spResultShow({title:"Alternate-merged — "+amName+" is ready",
+      lines:["A: "+esc(files[0].name)+" ("+spPageWord(doc.getPageCount())+") · B: "+esc(files[1].name)+" ("+spPageWord(docAM2.getPageCount())+") → "+spPageWord(outAM.getPageCount())+" in A1, B1, A2, B2… order · "+fmtBytes(amBlob.size)+"."],
+      carryBlob:amBlob,carryName:amName});
+    fileMsg("Done — "+amName+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="tozip"){
     if(typeof JSZip==="undefined")throw new Error("The ZIP library didn't load — check your connection and reload.");
@@ -1838,9 +2028,13 @@ async function runPdfTool(mode,files){
       zipZ.file("page-"+String(zi+1).padStart(3,"0")+".pdf",await oneZ.save());
     }
     var blobZ=await zipZ.generateAsync({type:"blob"});
-    dlBlob(blobZ,"pages.zip");
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Exploded '+totalZ+' page(s) into pages.zip — one single-page PDF per page, copied (not re-rendered), so text and quality are untouched.</p>';
-    fileMsg("Done — pages.zip is ready — tap the Download button below to save it.",true); return;
+    var zipName=spConvName(files[0],"zip","pages");
+    dlBlob(blobZ,zipName);
+    $("fileResult").innerHTML="";
+    spResultShow({title:"Split into "+zipName,
+      lines:[spPageWord(totalZ)+" from "+esc(files[0].name)+" → "+totalZ+" single-page PDFs (page-001.pdf … page-"+String(totalZ).padStart(3,"0")+".pdf) in one ZIP · "+fmtBytes(blobZ.size)+". Pages were copied, not re-rendered, so text and quality are untouched."],
+      carryBlob:files[0],carryName:files[0].name});
+    fileMsg("Done — "+zipName+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="posterize"){
     var tilesP=parseInt((($("fpText")&&$("fpText").value)||"2"),10)||2;
@@ -1876,26 +2070,45 @@ async function runPdfTool(mode,files){
     fileMsg("Done — background.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="stamp"){
-    var stampTxt=pdfSafeText((($("fpText")&&$("fpText").value)||"APPROVED").trim().toUpperCase()).trim()||"APPROVED";
+    var stampRaw=(($("fpText")&&$("fpText").value)||"").trim();
+    if(!stampRaw)throw new Error("Type the stamp text first (for example APPROVED) — the tool will not guess it for you.");
+    var stampTxt=pdfSafeText(stampRaw.toUpperCase()).trim();
+    if(!stampTxt)throw new Error("That stamp text has no characters the stamp font can draw — try plain letters or numbers.");
     var fontST=await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
     var redST=PDFLib.rgb(0.72,0.12,0.2);
-    doc.getPages().forEach(function(pgST){
+    var posST=(($("fpPos")&&$("fpPos").value)||"diag");
+    var pagesST=(($("fpPages")&&$("fpPages").value)||"all");
+    var multST=Math.max(0.4,Math.min(2,parseFloat(($("fpSize")&&$("fpSize").value)||"1")||1));
+    var chosenST=(window.SP5&&SP5.toolId==="pdf-stamp"&&SP5.page>=1)?Math.min(SP5.page,doc.getPageCount()):1;
+    var targetsST=pagesST==="chosen"?[doc.getPages()[chosenST-1]]:doc.getPages();
+    targetsST.forEach(function(pgST){
       var szST=pgST.getSize();
-      var sizeST=Math.max(20,Math.min(72,(szST.width*0.62)/(stampTxt.length*0.68)));
+      var sizeST=Math.max(14,Math.min(96,(szST.width*0.62)/(stampTxt.length*0.68)*multST));
       var twST=fontST.widthOfTextAtSize(stampTxt,sizeST);
-      var cxST=szST.width/2,cyST=szST.height/2;
-      // Both shapes rotate about their own (x,y); compensate the rectangle's
-      // origin so, after the same 30° turn, it lands exactly around the text.
-      var thST=Math.PI/6,cosST=Math.cos(thST),sinST=Math.sin(thST);
+      var cxST,cyST,angleST;
+      if(posST==="top-right"){cxST=szST.width*0.78;cyST=szST.height*0.9;angleST=8;}
+      else if(posST==="bottom-right"){cxST=szST.width*0.78;cyST=szST.height*0.1;angleST=8;}
+      else if(posST==="bottom-left"){cxST=szST.width*0.22;cyST=szST.height*0.1;angleST=8;}
+      else if(posST==="top-left"){cxST=szST.width*0.22;cyST=szST.height*0.9;angleST=8;}
+      else if(posST==="centre"){cxST=szST.width/2;cyST=szST.height/2;angleST=0;}
+      else if(posST==="custom"&&window.SP5&&SP5.toolId==="pdf-stamp"){cxST=SP5.x*szST.width;cyST=(1-SP5.y)*szST.height;angleST=30;}
+      else{cxST=szST.width/2;cyST=szST.height/2;angleST=30;}
+      cxST=Math.max(twST/2+12,Math.min(szST.width-twST/2-12,cxST));
+      cyST=Math.max(sizeST,Math.min(szST.height-sizeST,cyST));
+      var thST=angleST*Math.PI/180,cosST=Math.cos(thST),sinST=Math.sin(thST);
       var otxST=cxST-twST/2,otyST=cyST-sizeST*0.36;
       var orxST=otxST+(cosST*(-18)-sinST*(-0.72*sizeST));
       var oryST=otyST+(sinST*(-18)+cosST*(-0.72*sizeST));
-      pgST.drawRectangle({x:orxST,y:oryST,width:twST+36,height:sizeST*1.44,borderColor:redST,borderWidth:3,opacity:0.5,rotate:PDFLib.degrees(30)});
-      pgST.drawText(stampTxt,{x:otxST,y:otyST,size:sizeST,font:fontST,color:redST,opacity:0.55,rotate:PDFLib.degrees(30)});
+      pgST.drawRectangle({x:orxST,y:oryST,width:twST+36,height:sizeST*1.44,borderColor:redST,borderWidth:3,opacity:0.5,rotate:PDFLib.degrees(angleST)});
+      pgST.drawText(stampTxt,{x:otxST,y:otyST,size:sizeST,font:fontST,color:redST,opacity:0.55,rotate:PDFLib.degrees(angleST)});
     });
-    await saveDoc(doc,"stamped.pdf");
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Stamped "'+esc(stampTxt)+'" diagonally across all '+doc.getPageCount()+' page(s). A visible workflow mark — not a digital signature.</p>';
-    fileMsg("Done — stamped.pdf is ready — tap the Download button below to save it.",true); return;
+    var stampName=spOutName(files[0],"stamped");
+    var stampBlob=await saveDoc(doc,stampName);
+    $("fileResult").innerHTML="";
+    spResultShow({title:"Stamped — "+stampName+" is ready",
+      lines:["\u201c"+esc(stampTxt)+"\u201d stamped "+(posST==="diag"?"diagonally across the middle":posST==="custom"?"where you clicked":"at the "+posST.replace("-"," "))+" of "+(pagesST==="chosen"?("page "+chosenST+" only"):("all "+spPageWord(doc.getPageCount())))+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(stampBlob.size)+". A visible workflow mark — not a digital signature."],
+      carryBlob:stampBlob,carryName:stampName});
+    fileMsg("Done — "+stampName+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="tocpage"){
     var specTC=(($("fpText")&&$("fpText").value)||"").trim();
@@ -1930,9 +2143,14 @@ async function runPdfTool(mode,files){
     }
     var copiedTC=await outTC.copyPages(doc,doc.getPageIndices());
     copiedTC.forEach(function(p){outTC.addPage(p);});
-    await saveDoc(outTC,"with-contents.pdf");
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Added a contents page with '+entriesTC.length+' entr(ies) — with-contents.pdf now has '+outTC.getPageCount()+' pages. Entry page numbers are printed as you gave them (they refer to the original document).</p>';
-    fileMsg("Done — with-contents.pdf is ready — tap the Download button below to save it.",true); return;
+    var tocName=spOutName(files[0],"with-contents");
+    var tocBlob=await saveDoc(outTC,tocName);
+    var badTC=entriesTC.filter(function(en){return en.page!==null&&(en.page<1||en.page>doc.getPageCount());});
+    $("fileResult").innerHTML="";
+    var tocLines=["Added a contents page with "+entriesTC.length+" entr"+(entriesTC.length===1?"y":"ies")+" in front of "+esc(files[0].name)+" → "+spPageWord(outTC.getPageCount())+" · "+fmtBytes(tocBlob.size)+". Entry page numbers are printed as you gave them (they refer to the original document, before the contents page)."];
+    if(badTC.length)tocLines.push("Check these entries: "+badTC.map(function(en){return esc(en.title)+" — page "+en.page;}).join("; ")+". This PDF has "+spPageWord(doc.getPageCount())+", so those numbers point past the end.");
+    spResultShow({warn:!!badTC.length,title:"Contents page added — "+tocName+" is ready",lines:tocLines,carryBlob:tocBlob,carryName:tocName});
+    fileMsg("Done — "+tocName+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="bookmarks"){
     var specBM=(($("fpText")&&$("fpText").value)||"").trim();

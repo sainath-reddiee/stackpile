@@ -1020,6 +1020,7 @@ function renderPileDeck(){
   wrap.innerHTML=toolCats().map(function(c,i){
     var cat=c[0],allInCat=TOOLS.filter(function(t){return t.cat===cat;});
     var tools=sortToolsBy(toolsWithTags(allInCat,HOMEF.tags),HOMEF.sort);
+    if(cat==="PDF"&&HOMEF.sort==="rec"&&typeof sp5PdfOrder==="function")tools=sp5PdfOrder(tools);
     if(filtering&&!tools.length)return "";
     var open=filtering?true:(deckOpen===cat);
     var h='<div class="deck-card'+(open?" open":"")+'" style="z-index:'+(i+1)+'">';
@@ -1112,13 +1113,15 @@ $("topSearch").addEventListener("input",function(){
 (function(){
   var CMD_SYNONYMS=[
     [["shrink pdf","compress pdf","reduce pdf","smaller pdf","pdf size"],["pdf-compress","pdf-studio"]],
-    [["blur","redact","censor","hide","pixelate","mosaic","blackout"],["image-redaction-studio","image-blur","pdf-studio","pdf-secure-redact"]],
+    [["redact","blackout","censor text","remove text from pdf"],["pdf-secure-redact","pdf-redact","pdf-studio"]],
+    [["blur","censor","hide","pixelate","mosaic"],["image-redaction-studio","image-blur","pdf-studio"]],
     [["word","docx","doc","ms word"],["pdf-word","word-pdf","docx-text"]],
     [["cut audio","trim audio","audio edit","clip audio","waveform","mp3","wav"],["audio-studio","audio-trim","audio-normalize","audio-pitch"]],
     [["bill","invoice","receipt","billing","quote"],["invoice-gen","receipt-gen","proforma-invoice"]],
     [["merge pdf","combine pdf","join pdf"],["pdf-merge","pdf-studio"]],
     [["split pdf","extract pages","delete pdf page"],["pdf-split","pdf-studio"]],
-    [["sign pdf","signature","annotate pdf","edit pdf","fill pdf"],["pdf-studio","pdf-editor","pdf-annotator"]],
+    [["sign pdf","signature"],["pdf-sign","pdf-studio"]],
+    [["annotate pdf","edit pdf","fill pdf"],["pdf-editor","pdf-annotator","pdf-formfill","pdf-studio"]],
     [["shrink image","compress image","optimize image","smaller photo","webp"],["image-compress","image-resize","image-convert"]],
     [["mockup","screenshot","frame","beautify","product shot"],["screenshot-studio","device-mockup-studio"]],
     [["crop","filter","photo","retouch","adjust","polaroid"],["photo-editor"]],
@@ -1260,7 +1263,7 @@ $("topSearch").addEventListener("input",function(){
         items.push({kind:"tool",id:t.id,run:function(){gotoTool(t.id);}});
         html.push('<button type="button" class="cmd-item'+(idx===0?' sel':'')+'" data-cmd-idx="'+idx+'">'
           +'<span class="ticon" style="background:'+catColor(t.cat)+'">'+esc(catGlyph(t.cat))+'</span>'
-          +'<span class="ci-main"><b>'+esc(t.name)+'</b><span>'+esc((t.desc||"").slice(0,95))+'</span>'+whyChips(t.id)+'</span>'
+           +'<span class="ci-main"><b>'+esc(t.name)+'</b>'+((typeof sp5DeferredBadge==="function")?sp5DeferredBadge(t):"")+'<span>'+esc((t.desc||"").slice(0,95))+'</span>'+whyChips(t.id)+'</span>' 
           +'<span class="ci-cat">'+esc(t.cat)+'</span></button>');
       });
     }
