@@ -322,15 +322,24 @@ function collectFaq() {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const sec = html.indexOf('id="homeFaq"');
   if (sec < 0) return [];
-  const end = html.indexOf("</section>", sec);
-  const block = html.slice(sec, end < 0 ? undefined : end);
+  /* Slice to the last </details> of the FAQ section, not the first
+     </section>: cluster headings (or any nested section) must not cut
+     collection short. The footer follows the FAQ, so bound the search. */
+  const foot = html.indexOf("<footer", sec);
+  const region = html.slice(sec, foot < 0 ? undefined : foot);
+  const last = region.lastIndexOf("</details>");
+  const block = last < 0 ? region : region.slice(0, last + "</details>".length);
   const out = [];
-  const re = /<details><summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g;
+  /* Attributes on <details>/<summary> (name, id, open, class) are allowed.
+     Answers are NOT truncated: schema text must equal the visible text
+     exactly (links stripped to their text by cleanText). Guarded by
+     tests/faq-parity.test.mjs. */
+  const re = /<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g;
   let m;
   while ((m = re.exec(block))) {
     const q = cleanText(m[1]);
     const a = cleanText(m[2]);
-    if (q && a) out.push([q, trunc(a, 500)]);
+    if (q && a) out.push([q, a]);
   }
   return out;
 }

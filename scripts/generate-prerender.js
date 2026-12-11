@@ -360,7 +360,7 @@ function extractFn(src, name) {
   throw new Error("unbalanced braces extracting " + name);
 }
 const tdSrc = fs.readFileSync(path.join(ROOT, "assets/js/tool-docs.js"), "utf8");
-const TD_BUILDERS = ["docsFor", "relatedFor", "relatedHtml", "list", "guideHtml", "cheatHtml", "recipesHtml", "faqHtml"];
+const TD_BUILDERS = ["docsFor", "relatedFor", "relatedHtml", "list", "guideHtml", "cheatHtml", "recipesHtml", "faqHtml", "isByokTool", "fixBasics"];
 run(TD_BUILDERS.map((n) => extractFn(tdSrc, n)).join("\n"), "tool-docs-builders(sliced)");
 
 /* Coffee support block: serialisation of what support.js
@@ -451,7 +451,7 @@ function renderRoute(p, meta) {
       buildCalcGuide();
       var cg=$("calcGuide"); if(cg.innerHTML)slots.calcGuide=cg.innerHTML;
       buildHowTo(); /* real: basics + appendToolGuide into #howTo */
-      var how=$("howTo").innerHTML;
+      var how=(typeof fixBasics==="function")?fixBasics(t,$("howTo").innerHTML):$("howTo").innerHTML;
       var d=docsFor(t), rel=relatedFor(t,d);
       if(d){
         how+=guideHtml(t,d,"");
