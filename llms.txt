@@ -34,6 +34,7 @@ Open `index.html`. Tools run client-side in the tab. There is no public API.
 - [Business & Finance](https://stackpile.dev/business-finance)
 - [Social & Marketing](https://stackpile.dev/social-marketing)
 - [Utilities](https://stackpile.dev/utilities)
+- [Office](https://stackpile.dev/office)
 
 ## Flagship tools
 
