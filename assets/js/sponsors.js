@@ -387,6 +387,9 @@ function bkValues(){
     companyWebsite:bk.honeypot.value
   };
 }
+/* Placeholder prices stay in config but are only rendered publicly while
+   checkout is enabled; on hold, pricing is by email enquiry. */
+function pricesVisible(){return state.apiOk&&state.checkoutEnabled;}
 function bkPrice(v){
   var p=state.prices[v.slotId];
   return p?p[v.durationDays]:0;
@@ -407,7 +410,8 @@ function updatePreview(){
   strip.appendChild(el("span","sp-cta","Visit ↗"));
   box.appendChild(strip);
   var def=slotDef(v.slotId);
-  bk.summary.textContent=(def?def.title:v.slotId)+" · "+v.durationDays+" days · "+money(bkPrice(v))+
+  bk.summary.textContent=(def?def.title:v.slotId)+" · "+v.durationDays+" days · "+
+    (pricesVisible()?money(bkPrice(v)):"pricing by email enquiry")+
     (v.startDate?" · from "+prettyDate(v.startDate):"");
   /* Email fallback always mirrors the form. */
   var lines=[
@@ -431,7 +435,7 @@ function refreshBooking(){
   /* Slot cards: price + whether the slot is running right now. */
   SLOT_DEFS.forEach(function(d){
     var card=bk.slotCards[d.id];if(!card)return;
-    card.price.textContent=money(state.prices[d.id][30])+" / 30 days · "+money(state.prices[d.id][90])+" / 90 days";
+    card.price.textContent=pricesVisible()?money(state.prices[d.id][30])+" / 30 days · "+money(state.prices[d.id][90])+" / 90 days":"30 or 90 days · pricing by email enquiry";
     var run=state.active[d.id];
     if(run){
       card.status.textContent="Booked now"+(run.endDate?" until "+prettyDate(run.endDate):"")+" — you can still pick a later start date.";
@@ -445,15 +449,15 @@ function refreshBooking(){
     }
   });
   var v=bkValues();
-  bk.durLabels[30].textContent="30 days — "+money(state.prices[v.slotId][30]);
-  bk.durLabels[90].textContent="90 days — "+money(state.prices[v.slotId][90]);
+  bk.durLabels[30].textContent=pricesVisible()?"30 days — "+money(state.prices[v.slotId][30]):"30 days";
+  bk.durLabels[90].textContent=pricesVisible()?"90 days — "+money(state.prices[v.slotId][90]):"90 days";
   var canCheckout=state.apiOk&&state.checkoutEnabled&&!bk.unavailable;
   bk.submit.disabled=!canCheckout||bk.busy;
-  bk.submit.textContent=bk.busy?"Opening checkout…":("Book this slot — "+money(bkPrice(v)));
+  bk.submit.textContent=bk.busy?"Opening checkout…":(pricesVisible()?"Book this slot — "+money(bkPrice(v)):"Book this slot");
   if(!state.apiOk){
     bk.checkoutNote.textContent="Online checkout is not reachable right now. Email "+CONTACT_EMAIL+" instead — the button below pre-fills your booking details.";
   }else if(!state.checkoutEnabled){
-    bk.checkoutNote.textContent="Online checkout is not switched on yet. Email "+CONTACT_EMAIL+" to book — the button below pre-fills your booking details, and slots are confirmed first-come by reply.";
+    bk.checkoutNote.textContent="Online checkout is not switched on yet. Email "+CONTACT_EMAIL+" to book and confirm pricing — the button below pre-fills your booking details, and slots are confirmed first-come by reply.";
   }else if(bk.unavailable){
     bk.checkoutNote.textContent="That slot is not free for the dates picked. Choose a later start date, or email "+CONTACT_EMAIL+".";
   }else{
@@ -489,7 +493,8 @@ function checkAvailability(manual){
     }else{
       bk.unavailable=false;
       bk.avail.textContent="Available: "+(slotDef(v.slotId)?slotDef(v.slotId).title:v.slotId)+", "+v.durationDays+
-        " days from "+prettyDate(v.startDate)+(d.endDate?" to "+prettyDate(d.endDate):"")+" — "+money(bkPrice(v))+".";
+        " days from "+prettyDate(v.startDate)+(d.endDate?" to "+prettyDate(d.endDate):"")+
+        (pricesVisible()?" — "+money(bkPrice(v)):" — pricing by email enquiry")+".";
     }
     refreshBooking();
   }).catch(function(){
