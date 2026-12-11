@@ -425,7 +425,7 @@ function rewritePage(html, path, m) {
 // — article, category, page, home and tool. Noindex routes stay meta-only
 // regardless of kind.
 const PRERENDER_PATHS = new Set([]);
-const PRERENDER_KINDS = new Set(["article", "category", "page", "home", "tool"]);
+const PRERENDER_KINDS = new Set([]);
 const PRERENDER_MAX_BODY = 512 * 1024;  // total slot HTML per route
 const PRERENDER_MAX_CHUNK = 640 * 1024; // chunk JSON size
 const PRERENDER_MAX_SLOTS = 30;         // slot edits per route (incl. headCats)
