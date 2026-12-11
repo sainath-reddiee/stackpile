@@ -25,6 +25,8 @@ Live origin: **https://stackpile.dev** (Cloudflare Pages). To change the domain,
 
   `node scripts/generate-route-meta.js && node scripts/generate-sitemap.js && node scripts/generate-prerender.js`
 
+  Push order for prerender data: `functions/prerender-meta.js` first (it lists the new build plus the previous build(s), so not-yet-updated chunks keep injecting), then `assets/prerender/chunk-*.json` in batches under the push size cap, with `manifest.json` last. If app JS changed, also run `node scripts/stamp-assets.js` and push `index.html` with the changed JS so browsers never pair a fresh shell with a stale bundle. Kill switch: empty both `PRERENDER_PATHS` and `PRERENDER_KINDS` in `functions/_middleware.js` and redeploy — injection stops entirely and output returns to the meta-only page (rollback-tested 11 Dec 2026).
+
 ## Run it locally
 
 Open `index.html` in a browser (double-click works). No build step, no
