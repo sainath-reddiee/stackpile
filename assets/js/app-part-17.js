@@ -27,7 +27,7 @@ __lt("utilities/team-generator",{id:"team-generator",cat:"Utilities",name:"Rando
 __lt("social-and-marketing/whatsapp-link",{id:"whatsapp-link",cat:"Social & Marketing",name:"WhatsApp Click-to-Chat Link Builder",desc:"Build a wa.me link with the number and a pre-filled message — the link every shop, tutor and clinic puts on its site and Instagram bio so a tap opens a chat already started."},["sample","extras","run"]),
 __lt("pdf/pdf-sig-check",{id:"pdf-sig-check",cat:"PDF",name:"PDF Signature Checker",desc:"Check whether a PDF carries a real digital signature and whether anything was appended after it was signed — the structural check that catches a contract edited after signing. Not a cryptographic verification: the tool says exactly what it can and cannot prove."},["special","fileAccept","sample"]),
 __lt("utilities/barcode-scanner",{id:"barcode-scanner",cat:"Utilities",name:"Barcode & QR Scanner",desc:"Scan a QR code, EAN, UPC or Code 128 with the camera, or from an image file — decoded by your browser's own BarcodeDetector, so the image never leaves the device. Needs Chrome, Edge or Android Chrome; the tool says so plainly on browsers without a detector."},["widget","extras","sample"]),
-__lt("images/passport-photo",{id:"passport-photo",cat:"Images",name:"Passport Photo Maker",desc:"Crop a portrait to the exact passport / ID photo size at 300 DPI — US & India 2×2 in, UK / EU 35×45 mm, Canada 50×70 mm, China 33×48 mm. Zoom and slide until head and shoulders fill the frame, then download the finished JPEG. Photo rules differ by authority and change — check the current spec before you submit."},["widget","extras","sample"]),
+__lt("images/passport-photo",{id:"passport-photo",cat:"Images",name:"Passport Photo Maker",desc:"Crop a portrait to the exact passport / ID photo size, saved as a JPEG with 300 DPI metadata written in. The background is checked and plain backgrounds can be replaced with white — busy backgrounds are warned about, never silently kept — US & India 2×2 in, UK / EU 35×45 mm, Canada 50×70 mm, China 33×48 mm. Zoom and slide until head and shoulders fill the frame, then download the finished JPEG. Photo rules differ by authority and change — check the current spec before you submit."},["widget","extras","sample"]),
 __lt("images/svg-png",{id:"svg-png",cat:"Images",name:"SVG → PNG Converter",desc:"Rasterise SVG markup or a .svg file to a PNG at the width you choose — the icon, logo or diagram as a crisp raster for slides, docs and app stores. The browser renders the vector itself, so edges stay sharp at any size, and transparency is preserved unless you pick a background."},["widget","extras","sample"]),
 __lt("design/whiteboard",{id:"whiteboard",cat:"Design",name:"Whiteboard",desc:"A plain sketch pad in the browser — pen, colours, eraser, and a PNG export for the quick diagram, the maths working, the idea you need to show someone. Deliberately simple; nothing is saved or uploaded."},["widget","extras","sample"])
 );
@@ -1229,7 +1229,7 @@ function currentRoute(){
 TOOLS.push(
 __lt("images/img-crop",{id:"img-crop",cat:"Images",name:"Image Cropper (Any Ratio)",desc:"Crop an image visually: drag the box on the picture, pull its handles, or type exact pixels — free shape or a locked ratio (1:1, 4:5, 3:2, 16:9, 9:16). Drawn locally on a canvas; the original file is untouched."},["special","imgMode","sample","extras"]),
 __lt("images/img-stripmeta",{id:"img-stripmeta",cat:"Images",name:"Remove Image Metadata (EXIF Stripper)",desc:"Strip EXIF, GPS and camera metadata from a photo by re-encoding its pixels — the metadata blocks simply are not carried into the new file. Verify with the EXIF Viewer before and after. Re-encoding is the honest trade: a JPG re-saves at the quality you pick."},["special","imgMode","sample","extras"]),
-__lt("images/img-effects",{id:"img-effects",cat:"Images",name:"Image Effects Studio",desc:"Twenty-one one-click effects on a local canvas: film presets (Noir, Warm, Matte), Sepia, Duotone, Posterize, Threshold, Emboss, Edge Detection, Pencil Sketch, Halftone, Tint, Vignette, Film Grain, Blur, Gamma, Hue Shift and Solarize — with a strength slider so an effect can be a hint or a sledgehammer."},["special","imgMode","sample","extras"]),
+__lt("images/img-effects",{id:"img-effects",cat:"Images",name:"Image Effects Studio",desc:"Eighteen one-click effects on a local canvas: film presets (Noir, Warm, Matte), Sepia, Duotone, Posterize, Threshold, Emboss, Edge Detection, Pencil Sketch, Halftone, Tint, Vignette, Film Grain, Blur, Gamma, Hue Shift and Solarize — with a strength slider so an effect can be a hint or a sledgehammer."},["special","imgMode","sample","extras"]),
 __lt("images/img-cbsim",{id:"img-cbsim",cat:"Images",name:"Colour Blindness Simulator (Image)",desc:"See a photo, screenshot or chart as a reader with a colour-vision deficiency does: protanopia, deuteranopia, tritanopia, achromatopsia and the two common -anomaly forms, simulated with the standard Brettel / Machado-style matrices on a local canvas. For palette colours, the HEX simulator in Design does the same job per swatch."},["special","imgMode","sample","extras"]),
 __lt("images/img-circle",{id:"img-circle",cat:"Images",name:"Circle Crop",desc:"Cut an image to a circle with a transparent surround — drag the circle to choose which part stays. Avatars and profile photos, exported as PNG so the corners stay transparent."},["special","imgMode","sample"]),
 __lt("images/img-border",{id:"img-border",cat:"Images",name:"Add Border & Frame",desc:"Put a photo in a frame: padding in a background colour, a solid border line, and an optional soft shadow — the clean bordered look for posts, listings and print. Drawn locally; exported as PNG."},["special","imgMode","sample","extras"]),
@@ -1244,7 +1244,7 @@ __lt("images/img-combine",{id:"img-combine",cat:"Images",name:"Image Combiner & 
 __lt("images/contact-sheet",{id:"contact-sheet",cat:"Images",name:"Contact Sheet Maker",desc:"Lay out many images in one captioned grid — the photographer's contact sheet: each frame labelled with its file name on a cell background you choose, ready to review, print or send for picks. Built locally as one PNG."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
 __lt("images/batch-transform",{id:"batch-transform",cat:"Images",name:"Batch Rotate, Flip & Crop",desc:"Fix a whole folder of images in one pass: rotate every file, flip horizontally or vertically, and crop each to the same aspect ratio — then download them all as one ZIP. With nothing to change, files are copied unchanged instead of being re-encoded bigger."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
 __lt("images/gif-maker",{id:"gif-maker",cat:"Images",name:"GIF Maker (Images → GIF)",desc:"Turn a sequence of images into an animated GIF: pick the frames in play order, set the width, frame delay and looping, and the hub's own GIF encoder assembles it locally — no upload, no watermark."},["special","fileMultiple","fileAccept","fileOpts","sample"]),
-__lt("images/wallpaper-gen",{id:"wallpaper-gen",cat:"Images",name:"Wallpaper & Background Generator",desc:"Generate a background image at any size: mesh gradients, linear gradients, noise grain, dots, grids, stripes, waves and checks in your two colours — for slides, posts, stream overlays and phone wallpapers. Drawn on a local canvas and downloaded as PNG."},["sample","noInput","extras","run"]),
+__lt("images/wallpaper-gen",{id:"wallpaper-gen",cat:"Images",name:"Wallpaper & Background Generator",desc:"Generate a background image at preset or custom sizes, with preview and download always in step: mesh gradients, linear gradients, noise grain, dots, grids, stripes, waves and checks in your two colours — for slides, posts, stream overlays and phone wallpapers. Drawn on a local canvas and downloaded as PNG."},["sample","noInput","extras","run"]),
 __lt("media/audio-inspect",{id:"audio-inspect",cat:"Media",name:"Audio Inspector",desc:"Format, duration, sample rate, channels, peak and RMS level and approximate bitrate of an audio file — decoded locally with WebAudio, so the numbers describe the actual samples, not the file extension."},["special","audioMode","fileAccept","sample"]),
 __lt("media/audio-waveform",{id:"audio-waveform",cat:"Media",name:"Waveform Viewer",desc:"Render an audio file's waveform as a PNG — the shape of the sound, channel 1, drawn locally from the decoded samples. For frequency-over-time, the Spectrogram Viewer is its sibling."},["special","audioMode","fileAccept","sample"]),
 __lt("media/audio-tempo-change",{id:"audio-tempo-change",cat:"Media",name:"Change Tempo (Keep Pitch)",desc:"Make audio faster or slower WITHOUT the chipmunk effect: an overlap-add time-stretch (the same engine as the Pitch Shifter, run the other way) changes duration while pitch stays put. Exported as WAV, processed locally."},["special","audioMode","fileAccept","fileOpts","sample"]),
@@ -1385,126 +1385,36 @@ function runImageMode4(f,mode,msg){
       return;
     }
     if(mode==="circlecrop"){
-      var side=Math.min(img.width,img.height);
-      var cvCi=baseCanvas(side,side),ctxCi=cvCi.getContext("2d");
-      ctxCi.beginPath();ctxCi.arc(side/2,side/2,side/2,0,7);ctxCi.clip();
-      var circOff=window.__spCircOff||{fx:0.5,fy:0.5};ctxCi.drawImage(img,(img.width-side)*circOff.fx,(img.height-side)*circOff.fy,side,side,0,0,side,side);
-      finish(cvCi,"circle.png","Circle-cropped");return;
+      finish(spB5Render("circlecrop",img,1),"circle.png","Circle-cropped");return;
     }
     if(mode==="cbsim"){
-      var matrices={
-        protanopia:[0.567,0.433,0,0.558,0.442,0,0,0.242,0.758],
-        deuteranopia:[0.625,0.375,0,0.7,0.3,0,0,0.3,0.7],
-        tritanopia:[0.95,0.05,0,0,0.433,0.567,0,0.475,0.525],
-        achromatopsia:[0.299,0.587,0.114,0.299,0.587,0.114,0.299,0.587,0.114],
-        protanomaly:[0.817,0.183,0,0.333,0.667,0,0,0.125,0.875],
-        deuteranomaly:[0.8,0.2,0,0.258,0.742,0,0,0.142,0.858]
-      };
-      var type=($("cbType")&&$("cbType").value)||"protanopia",M=matrices[type]||matrices.protanopia;
-      var cvB=baseCanvas(),ctxB=cvB.getContext("2d");ctxB.drawImage(img,0,0);
-      var idB;try{idB=ctxB.getImageData(0,0,cvB.width,cvB.height);}catch(e){msg.textContent="Could not read pixels from that image.";msg.className="msg err";done();return;}
-      var dB=idB.data;
-      for(var iB=0;iB<dB.length;iB+=4){var rB=dB[iB],gB=dB[iB+1],bB=dB[iB+2];dB[iB]=rB*M[0]+gB*M[1]+bB*M[2];dB[iB+1]=rB*M[3]+gB*M[4]+bB*M[5];dB[iB+2]=rB*M[6]+gB*M[7]+bB*M[8];}
-      ctxB.putImageData(idB,0,0);
-      finish(cvB,"colour-vision-"+type+".png","Simulated ("+type+")");return;
+      var type=($("cbType")&&$("cbType").value)||"protanopia";
+      var cvB;
+      try{cvB=spB5Render("cbsim",img,1);}
+      catch(e){msg.textContent="Could not read pixels from that image.";msg.className="msg err";done();return;}
+      finish(cvB,"colour-vision-"+type+".png","Simulated ("+type+")",null,
+        ["Simulated with the standard Brettel / Machado-style matrix for "+type+". Compare all six types in the preview strip above — tap one to switch."]);
+      return;
     }
     if(mode==="fxstudio"){
       var effect=($("fxEffect")&&$("fxEffect").value)||"noir";
-      var amt=Math.max(0,Math.min(100,parseFloat(($("fxAmt")&&$("fxAmt").value)||"80")||80))/100;
-      var cvF=baseCanvas(),ctxF=cvF.getContext("2d");
-      var filterMap={noir:"grayscale(1) contrast(1.15)",warm:"sepia(0.45) saturate(1.25) brightness(1.05)",matte:"contrast(0.82) brightness(1.12) saturate(0.75)",blur:"blur(6px)",hue:"hue-rotate(120deg)"};
-      if(filterMap[effect]){
-        try{ctxF.filter=filterMap[effect];}catch(e){}
-        ctxF.drawImage(img,0,0);
-        try{ctxF.filter="none";}catch(e){}
-        if(amt<1){ctxF.globalAlpha=1-amt;ctxF.drawImage(img,0,0);ctxF.globalAlpha=1;}
-        finish(cvF,"effect-"+effect+".png","Effect applied ("+effect+")");return;
-      }
-      ctxF.drawImage(img,0,0);
-      var idF;try{idF=ctxF.getImageData(0,0,cvF.width,cvF.height);}catch(e){msg.textContent="Could not read pixels from that image.";msg.className="msg err";done();return;}
-      var d=idF.data,W=cvF.width,H=cvF.height;
-      var orig=new Uint8ClampedArray(d);
-      function blend(){if(amt<1){for(var bi=0;bi<d.length;bi++){if(bi%4===3)continue;d[bi]=orig[bi]+(d[bi]-orig[bi])*amt;}}}
-      var cA=hexRgb(($("fxColor")&&$("fxColor").value)||"#26190e"),cB=hexRgb(($("fxColor2")&&$("fxColor2").value)||"#ffe9c9");
-      var i,x,y;
-      if(effect==="sepia"){
-        for(i=0;i<d.length;i+=4){var r=d[i],g=d[i+1],b=d[i+2];d[i]=Math.min(255,0.393*r+0.769*g+0.189*b);d[i+1]=Math.min(255,0.349*r+0.686*g+0.168*b);d[i+2]=Math.min(255,0.272*r+0.534*g+0.131*b);}
-      }else if(effect==="duotone"){
-        for(i=0;i<d.length;i+=4){var lum=(0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2])/255;d[i]=cA[0]+(cB[0]-cA[0])*lum;d[i+1]=cA[1]+(cB[1]-cA[1])*lum;d[i+2]=cA[2]+(cB[2]-cA[2])*lum;}
-      }else if(effect==="posterize"){
-        var levels=Math.max(2,Math.round(2+(1-amt)*6)),step=255/(levels-1);
-        for(i=0;i<d.length;i+=4){for(var ch=0;ch<3;ch++)d[i+ch]=Math.round(Math.round(d[i+ch]/step)*step);}
-        ctxF.putImageData(idF,0,0);finish(cvF,"effect-posterize.png","Effect applied (posterize)");return;
-      }else if(effect==="threshold"){
-        var th=128+(amt-0.8)*160;
-        for(i=0;i<d.length;i+=4){var l2=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];var v=l2>=th?255:0;d[i]=d[i+1]=d[i+2]=v;}
-      }else if(effect==="solarize"){
-        var th2=255-amt*255;
-        for(i=0;i<d.length;i+=4){for(var ch2=0;ch2<3;ch2++){if(d[i+ch2]>th2)d[i+ch2]=255-d[i+ch2];}}
-      }else if(effect==="gamma"){
-        var gam=0.4+amt*1.8,lut=[];for(var lv=0;lv<256;lv++)lut[lv]=Math.round(255*Math.pow(lv/255,1/gam));
-        for(i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]];}
-      }else if(effect==="tint"){
-        for(i=0;i<d.length;i+=4){for(var chT=0;chT<3;chT++){d[i+chT]=Math.min(255,d[i+chT]*(0.35+0.65*cA[chT]/255)+cA[chT]*0.25);}}
-      }else if(effect==="emboss"||effect==="edges"||effect==="sketch"){
-        var gray=new Float32Array(W*H);
-        for(i=0;i<W*H;i++)gray[i]=0.2126*orig[i*4]+0.7152*orig[i*4+1]+0.0722*orig[i*4+2];
-        for(y=1;y<H-1;y++)for(x=1;x<W-1;x++){
-          var idx=(y*W+x)*4,gx=-gray[(y-1)*W+x-1]-2*gray[y*W+x-1]-gray[(y+1)*W+x-1]+gray[(y-1)*W+x+1]+2*gray[y*W+x+1]+gray[(y+1)*W+x+1];
-          var gy=-gray[(y-1)*W+x-1]-2*gray[(y-1)*W+x]-gray[(y-1)*W+x+1]+gray[(y+1)*W+x-1]+2*gray[(y+1)*W+x]+gray[(y+1)*W+x+1];
-          if(effect==="emboss"){var ev=128+gx*0.6+gy*0.6;d[idx]=d[idx+1]=d[idx+2]=Math.max(0,Math.min(255,ev));}
-          else if(effect==="edges"){var mg=Math.min(255,Math.sqrt(gx*gx+gy*gy));d[idx]=d[idx+1]=d[idx+2]=mg;}
-          else{var sk=Math.min(255,Math.sqrt(gx*gx+gy*gy));var base=gray[y*W+x];var sv=255-Math.min(255,sk*1.4);d[idx]=d[idx+1]=d[idx+2]=Math.max(0,Math.min(255,sv*0.4+base*0.6*(sv/255)+40));}
-        }
-      }else if(effect==="halftone"){
-        var cell=Math.max(4,Math.round(4+(1-amt)*10));
-        ctxF.fillStyle="#ffffff";ctxF.fillRect(0,0,W,H);
-        ctxF.putImageData(idF,0,0);
-        var small=document.createElement("canvas");small.width=Math.ceil(W/cell);small.height=Math.ceil(H/cell);
-        var sctx=small.getContext("2d");sctx.drawImage(img,0,0,small.width,small.height);
-        var sd;try{sd=sctx.getImageData(0,0,small.width,small.height).data;}catch(e){sd=null;}
-        ctxF.fillStyle="#ffffff";ctxF.fillRect(0,0,W,H);ctxF.fillStyle="#171310";
-        if(sd){for(var hy=0;hy<small.height;hy++)for(var hx2=0;hx2<small.width;hx2++){var si=(hy*small.width+hx2)*4;var dl=1-(0.2126*sd[si]+0.7152*sd[si+1]+0.0722*sd[si+2])/255;var rr=dl*cell*0.62;if(rr>0.3){ctxF.beginPath();ctxF.arc(hx2*cell+cell/2,hy*cell+cell/2,rr,0,7);ctxF.fill();}}}
-        finish(cvF,"effect-halftone.png","Effect applied (halftone)");return;
-      }else if(effect==="vignette"){
-        ctxF.putImageData(idF,0,0);
-        var vg=ctxF.createRadialGradient(W/2,H/2,Math.min(W,H)*0.32,W/2,H/2,Math.max(W,H)*0.72);
-        vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,"+(0.25+amt*0.55)+")");
-        ctxF.fillStyle=vg;ctxF.fillRect(0,0,W,H);
-        finish(cvF,"effect-vignette.png","Effect applied (vignette)");return;
-      }else if(effect==="grain"){
-        var amp=10+amt*50;
-        for(i=0;i<d.length;i+=4){var nz=(Math.random()-0.5)*2*amp;d[i]+=nz;d[i+1]+=nz;d[i+2]+=nz;}
-      }
-      blend();
-      ctxF.putImageData(idF,0,0);
-      finish(cvF,"effect-"+effect+".png","Effect applied ("+effect+")");return;
+      var cvF;
+      try{cvF=spB5Render("fxstudio",img,1);}
+      catch(e){msg.textContent="Could not read pixels from that image.";msg.className="msg err";done();return;}
+      finish(cvF,"effect-"+effect+".png","Effect applied ("+effect+")",null,
+        ["One of 18 effects, at "+(parseInt(($("fxAmt")&&$("fxAmt").value)||"80",10)||80)+"% strength. Every effect is previewed in the strip above the preview — tap one to switch without re-running."]);
+      return;
     }
     if(mode==="borderframe"){
-      var padPct=Math.max(0,Math.min(30,parseFloat(($("bfPad")&&$("bfPad").value)||"6")||6));
-      var bw=parseFloat(($("bfBorder")&&$("bfBorder").value)||"6")||6;
-      var pad=Math.round(img.width*padPct/100),off=pad+bw;
-      var cvBd=baseCanvas(img.width+off*2,img.height+off*2),ctxBd=cvBd.getContext("2d");
-      ctxBd.fillStyle=($("bfBg")&&$("bfBg").value)||"#ffffff";ctxBd.fillRect(0,0,cvBd.width,cvBd.height);
-      if($("bfShadow")&&$("bfShadow").checked){ctxBd.save();ctxBd.shadowColor="rgba(23,19,16,0.35)";ctxBd.shadowBlur=Math.max(8,pad*0.5);ctxBd.shadowOffsetY=Math.max(3,pad*0.16);ctxBd.fillStyle="#ffffff";ctxBd.fillRect(off,off,img.width,img.height);ctxBd.restore();}
-      ctxBd.drawImage(img,off,off);
-      if(bw>0){ctxBd.lineWidth=bw;ctxBd.strokeStyle=($("bfBorderColor")&&$("bfBorderColor").value)||"#26190e";ctxBd.strokeRect(off-bw/2,off-bw/2,img.width+bw,img.height+bw);}
-      finish(cvBd,"framed.png","Border & frame added");return;
+      finish(spB5Render("borderframe",img,1),"framed.png","Border & frame added");return;
     }
     if(mode==="captionbar"){
       var text=(($("capText")&&$("capText").value)||"").trim();
-      if(!text){msg.textContent="Enter the caption text first.";msg.className="msg err";done();return;}
-      var fs=Math.max(16,Math.round(img.width*0.032)),barH=Math.round(fs*2.1),pos=($("capPos")&&$("capPos").value)||"bottom";
-      var cvCp=baseCanvas(img.width,img.height+barH),ctxCp=cvCp.getContext("2d");
-      var barY=pos==="top"?0:img.height,imgY=pos==="top"?barH:0;
-      ctxCp.fillStyle=($("capBg")&&$("capBg").value)||"#26190e";ctxCp.fillRect(0,barY,cvCp.width,barH);
-      ctxCp.drawImage(img,0,imgY);
-      ctxCp.font="600 "+fs+"px Arial, sans-serif";ctxCp.fillStyle=($("capColor")&&$("capColor").value)||"#fff6e9";
-      ctxCp.textAlign="center";ctxCp.textBaseline="middle";
-      var disp=text;while(ctxCp.measureText(disp).width>cvCp.width*0.94&&disp.length>4)disp=disp.slice(0,-2);
-      if(disp!==text)disp=disp.trim()+"…";
-      ctxCp.fillText(disp,cvCp.width/2,barY+barH/2);
-      finish(cvCp,"captioned.png","Caption bar added");return;
+      if(!text){msg.textContent="Enter the caption text first — the preview shows where it will sit.";msg.className="msg err";done();return;}
+      var cvCp=spB5Render("captionbar",img,1);
+      finish(cvCp,"captioned.png","Caption bar added",null,
+        cvCp.__spLines>1?["Your caption wraps over "+cvCp.__spLines+" lines — the bar grew to fit, nothing was cut off."]:null);
+      return;
     }
     if(mode==="bgremove"){
       var oK=(typeof spBgOpts==="function")?spBgOpts():
@@ -1527,38 +1437,22 @@ function runImageMode4(f,mode,msg){
       finish(resK.canvas,"background-removed."+extK,labelK,mimeK,linesK);return;
     }
     if(mode==="sigextract"){
-      var thS=parseFloat(($("sigThresh")&&$("sigThresh").value)||"200")||200;
-      var cvSi=baseCanvas(),ctxSi=cvSi.getContext("2d");ctxSi.drawImage(img,0,0);
-      var idSi;try{idSi=ctxSi.getImageData(0,0,cvSi.width,cvSi.height);}catch(e){msg.textContent="Could not read pixels from that image.";msg.className="msg err";done();return;}
-      var dSi=idSi.data;
-      for(var iSi=0;iSi<dSi.length;iSi+=4){
-        var lumS=0.2126*dSi[iSi]+0.7152*dSi[iSi+1]+0.0722*dSi[iSi+2];
-        if(lumS>=thS)dSi[iSi+3]=0;
-        else if(lumS>thS-60)dSi[iSi+3]=Math.round(255*(thS-lumS)/60);
-      }
-      ctxSi.putImageData(idSi,0,0);
-      finish(cvSi,"signature.png","Signature extracted (transparent PNG)");return;
+      var cvSi;
+      try{cvSi=spB5Render("sigextract",img,1);}
+      catch(e){msg.textContent="Could not read pixels from that image.";msg.className="msg err";done();return;}
+      var invS=$("spSigInvert")&&$("spSigInvert").checked;
+      finish(cvSi,"signature.png","Signature extracted (transparent PNG)",null,
+        ["About "+cvSi.__spInkPct+"% of pixels were kept as ink"+(invS?" (dark-paper invert on — ink drawn dark)":"")
+          +(cvSi.__spInkPct<0.2?". ⚠ Almost nothing was kept — lower the threshold and check the live preview.":cvSi.__spInkPct>60?". ⚠ Most of the page was kept — raise the threshold and check the live preview.":".")]);
+      return;
     }
     if(mode==="winframe"){
       var styleW=($("wfStyle")&&$("wfStyle").value)||"mac";
-      var titleW=(($("wfTitle")&&$("wfTitle").value)||"").trim();
-      var maxWW=1100,scW=Math.min(1,maxWW/img.width),Wi=Math.round(img.width*scW),Hi=Math.round(img.height*scW),barW=44;
-      var cvW2=baseCanvas(Wi,Hi+barW),ctxW2=cvW2.getContext("2d");
-      ctxW2.fillStyle=styleW==="mac"?"#ececec":"#f3f3f3";ctxW2.fillRect(0,0,Wi,barW);
-      ctxW2.fillStyle="rgba(0,0,0,0.08)";ctxW2.fillRect(0,barW-1,Wi,1);
-      if(styleW==="mac"){
-        ["#ff5f57","#febc2e","#28c840"].forEach(function(cc,ix){ctxW2.beginPath();ctxW2.fillStyle=cc;ctxW2.arc(20+ix*22,barW/2,6.5,0,7);ctxW2.fill();});
-        ctxW2.fillStyle="#333";ctxW2.font="500 14px Arial, sans-serif";ctxW2.textAlign="center";ctxW2.textBaseline="middle";
-        ctxW2.fillText(titleW,Wi/2,barW/2);
-      }else{
-        ctxW2.fillStyle="#222";ctxW2.font="400 13px 'Segoe UI', Arial, sans-serif";ctxW2.textAlign="left";ctxW2.textBaseline="middle";
-        ctxW2.fillText(titleW,14,barW/2);
-        ctxW2.font="400 15px 'Segoe UI', Arial, sans-serif";ctxW2.textAlign="center";
-        ctxW2.fillText("—",Wi-118,barW/2);ctxW2.fillText("▢",Wi-74,barW/2);
-        ctxW2.fillStyle="#c42b1c";ctxW2.fillRect(Wi-46,0,46,barW);ctxW2.fillStyle="#fff";ctxW2.fillText("✕",Wi-23,barW/2);
-      }
-      ctxW2.drawImage(img,0,barW,Wi,Hi);
-      finish(cvW2,(styleW==="mac"?"macos":"windows")+"-window.png",(styleW==="mac"?"macOS":"Windows")+" window frame");return;
+      var cvW2=spB5Render("winframe",img,1);
+      finish(cvW2,(styleW==="mac"?"macos":"windows")+"-window.png",
+        (styleW==="mac"?"macOS":"Windows")+" window frame",null,
+        ["Full width kept ("+img.width+" px) with a "+(cvW2.height-img.height)+" px title bar — no silent downscale."]);
+      return;
     }
     if(mode==="socialsizes"){
       var sizeStr=($("scSize")&&$("scSize").value)||"1080x1080";

@@ -1,10 +1,14 @@
 /* Stackpile tool: wallpaper-gen (Images). Loaded on demand by assets/js/tool-lazy.js. */
 "use strict";
-__lazyFill("wallpaper-gen",{id:"wallpaper-gen",cat:"Images",name:"Wallpaper & Background Generator",desc:"Generate a background image at any size: mesh gradients, linear gradients, noise grain, dots, grids, stripes, waves and checks in your two colours — for slides, posts, stream overlays and phone wallpapers. Drawn on a local canvas and downloaded as PNG.",
+__lazyFill("wallpaper-gen",{id:"wallpaper-gen",cat:"Images",name:"Wallpaper & Background Generator",desc:"Generate a background image at preset or custom sizes — preview and download always match: mesh gradients, linear gradients, noise grain, dots, grids, stripes, waves and checks in your two colours — for slides, posts, stream overlays and phone wallpapers. Drawn on a local canvas and downloaded as PNG.",
  sample:"",noInput:true,
  extras:'<div class="row"><div><label class="f" for="wpSize">Size</label><select id="wpSize"><option value="1920x1080">1920 × 1080 — desktop / slide</option><option value="1080x1920">1080 × 1920 — phone</option><option value="2560x1440">2560 × 1440 — QHD desktop</option><option value="1200x630">1200 × 630 — link preview</option><option value="1080x1080">1080 × 1080 — square post</option></select></div><div><label class="f" for="wpStyle">Style</label><select id="wpStyle"><option value="mesh">Mesh gradient</option><option value="linear">Linear gradient</option><option value="noise">Noise texture</option><option value="dots">Dots pattern</option><option value="grid">Grid pattern</option><option value="stripes">Stripes</option><option value="waves">Waves</option><option value="checks">Checks</option></select></div><div><label class="f" for="wpC1">Colour 1</label><input type="color" id="wpC1" value="#f2517c"></div><div><label class="f" for="wpC2">Colour 2</label><input type="color" id="wpC2" value="#ffd9a0"></div></div><canvas id="wpCanvas" width="480" height="270" style="width:100%;border-radius:12px;border:2px solid var(--ink)"></canvas>',
  run:function(){
-   var size=(($("wpSize")&&$("wpSize").value)||"1920x1080").split("x").map(Number),W=size[0],H=size[1];
+   var sizeSel=($("wpSize")&&$("wpSize").value)||"1920x1080";
+   var size=sizeSel==="custom"
+     ? [Math.max(16,Math.min(8000,parseInt(($("wpCustomW")&&$("wpCustomW").value)||"1600",10)||1600)),
+        Math.max(16,Math.min(8000,parseInt(($("wpCustomH")&&$("wpCustomH").value)||"900",10)||900))]
+     : sizeSel.split("x").map(Number),W=size[0],H=size[1];
    var style=($("wpStyle")&&$("wpStyle").value)||"mesh";
    var c1=($("wpC1")&&$("wpC1").value)||"#f2517c",c2=($("wpC2")&&$("wpC2").value)||"#ffd9a0";
    var cv=document.createElement("canvas");cv.width=W;cv.height=H;var ctx=cv.getContext("2d");

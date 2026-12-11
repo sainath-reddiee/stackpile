@@ -2044,35 +2044,154 @@ function initPassport(){
     var v=($("wPpSize")&&$("wPpSize").value)||"600x600";
     var p=v.split("x");return {w:+p[0],h:+p[1]};
   }
+  function readouts(){
+    var z=$("wPpZoomVal"),y=$("wPpYVal"),x=$("wPpXVal");
+    if(z)z.textContent=Math.round((parseFloat(($("wPpZoom")||{}).value)||1)*100)+"%";
+    if(y)y.textContent=Math.round((parseFloat(($("wPpY")||{}).value)||0)*100)+"%";
+    if(x)x.textContent=Math.round((parseFloat(($("wPpX")||{}).value)||0)*100)+"%";
+  }
+  /* Sample the four corners of the drawn photo: is the background
+     plain and light (what most authorities want), or busy/coloured? */
+  function bgInfo(ctx,w,h){
+    var n=Math.max(4,Math.round(Math.min(w,h)*0.04)),pts=[[0,0],[w-n,0],[0,h-n],[w-n,h-n]];
+    var sums=[0,0,0],count=0,cornerAvg=[];
+    pts.forEach(function(pt){
+      var d;
+      try{d=ctx.getImageData(pt[0],pt[1],n,n).data;}catch(e){return;}
+      var cs=[0,0,0],cc=0;
+      for(var i=0;i<d.length;i+=16){cs[0]+=d[i];cs[1]+=d[i+1];cs[2]+=d[i+2];cc++;}
+      if(cc){cornerAvg.push([cs[0]/cc,cs[1]/cc,cs[2]/cc]);
+        sums[0]+=cs[0];sums[1]+=cs[1];sums[2]+=cs[2];count+=cc;}
+    });
+    if(!count||!cornerAvg.length)return null;
+    var avg=[sums[0]/count,sums[1]/count,sums[2]/count];
+    var spread=0;
+    cornerAvg.forEach(function(c){
+      spread=Math.max(spread,Math.abs(c[0]-avg[0]),Math.abs(c[1]-avg[1]),Math.abs(c[2]-avg[2]));});
+    var lum=0.2126*avg[0]+0.7152*avg[1]+0.0722*avg[2];
+    var sat=Math.max(avg[0],avg[1],avg[2])-Math.min(avg[0],avg[1],avg[2]);
+    var hex="#"+avg.map(function(v){return Math.round(v).toString(16).padStart(2,"0").toUpperCase();}).join("");
+    return {avg:avg,hex:hex,plain:spread<26,light:lum>232&&sat<34,spread:Math.round(spread)};
+  }
   function draw(){
+    readouts();
     if(!img||!cv)return;
     var s=size();cv.width=s.w;cv.height=s.h;
     var ctx=cv.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,s.w,s.h);
     var zoom=parseFloat(($("wPpZoom")&&$("wPpZoom").value)||"1")||1;
     var yOff=parseFloat(($("wPpY")&&$("wPpY").value)||"0")||0;
+    var xOff=parseFloat(($("wPpX")&&$("wPpX").value)||"0")||0;
     var base=Math.max(s.w/img.naturalWidth,s.h/img.naturalHeight)*zoom;
     var dw=img.naturalWidth*base,dh=img.naturalHeight*base;
-    ctx.drawImage(img,(s.w-dw)/2,(s.h-dh)/2+yOff*s.h,dw,dh);
+    ctx.drawImage(img,(s.w-dw)/2+xOff*s.w,(s.h-dh)/2+yOff*s.h,dw,dh);
+    var info=bgInfo(ctx,s.w,s.h);
+    var replace=$("wPpBgWhite")&&$("wPpBgWhite").checked;
+    if(replace&&info){
+      try{
+        var id=ctx.getImageData(0,0,s.w,s.h),d=id.data,tol=52,feather=42;
+        for(var i=0;i<d.length;i+=4){
+          var dist=Math.max(Math.abs(d[i]-info.avg[0]),Math.abs(d[i+1]-info.avg[1]),Math.abs(d[i+2]-info.avg[2]));
+          if(dist<tol){d[i]=255;d[i+1]=255;d[i+2]=255;}
+          else if(dist<tol+feather){
+            var t=(dist-tol)/feather;
+            d[i]=255+(d[i]-255)*t;d[i+1]=255+(d[i+1]-255)*t;d[i+2]=255+(d[i+2]-255)*t;
+          }
+        }
+        ctx.putImageData(id,0,0);
+      }catch(e){}
+    }
+    var note=$("wPpBgNote");
+    if(note&&info){
+      if(replace)note.textContent="Background check: corners sampled "+info.hex+" — plain-background replacement is ON, so pixels near that colour are now white. Check hair and shoulder edges in the preview; if they look eaten, turn it off and re-shoot against a plain light wall instead.";
+      else if(info.plain&&info.light)note.textContent="Background check: corners are plain and light ("+info.hex+") — that is what most authorities ask for. This tool crops only; it does not change anything else.";
+      else if(info.plain)note.textContent="⚠ Background check: the background looks plain but not white/light (corners "+info.hex+"). Most passport rules want white or off-white — tick “Replace plain background with white” below, or re-shoot against a plain light wall. The download keeps this background unless you replace it.";
+      else note.textContent="⚠ Background check: the corners differ a lot ("+info.hex+" average) — the background looks busy or uneven, and most authorities reject that. This tool cannot clean a busy background; re-shoot against a plain light wall. Nothing has been silently changed.";
+    }
+    var guide=$("wPpGuide");
+    if(guide)guide.hidden=!($("wPpGuideOn")&&$("wPpGuideOn").checked);
+  }
+  function loadFile(f){
+    if(!f)return;
+    if(f.type&&f.type.indexOf("image/")!==0&&!/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name||"")){
+      say("“"+f.name+"” isn't an image — this tool needs a JPG, PNG or WebP portrait, so it wasn't loaded.");
+      return;
+    }
+    var url=URL.createObjectURL(f);var im=new Image();
+    im.onload=function(){
+      img=im;srcName=f.name;draw();
+      say("Photo loaded ("+f.name+" · "+im.naturalWidth+"×"+im.naturalHeight+") — adjust zoom and position so the head and shoulders fill the frame, check the background note, then prepare the download.");
+      ["wPpDl","wPpSheet"].forEach(function(id){var b=$(id);if(b)b.disabled=false;});
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);
+      say("“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.");};
+    im.src=url;
   }
   $("wPpFile").addEventListener("change",function(){
-    var f=this.files&&this.files[0];this.value="";if(!f)return;
-    var url=URL.createObjectURL(f);var im=new Image();
-    im.onload=function(){img=im;srcName=f.name;draw();say("Photo loaded — adjust zoom and vertical position so the head and shoulders fill the frame, then download.");var d=$("wPpDl");if(d)d.disabled=false;};
-    im.onerror=function(){URL.revokeObjectURL(url);say("“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.");};
-    im.src=url;
+    var f=this.files&&this.files[0];this.value="";loadFile(f);
   });
-  ["wPpSize","wPpZoom","wPpY"].forEach(function(id){var e=$(id);if(e)e.addEventListener("input",draw);});
+  var wrap=cv?cv.parentNode:null;
+  if(wrap){
+    ["dragenter","dragover"].forEach(function(ev){wrap.addEventListener(ev,function(e){e.preventDefault();});});
+    wrap.addEventListener("drop",function(e){
+      e.preventDefault();
+      var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+      if(f)loadFile(f);
+    });
+  }
+  function onPpPaste(e){
+    if(!activeTool||activeTool.id!=="passport-photo")return;
+    var items=e.clipboardData&&e.clipboardData.items;if(!items)return;
+    for(var i=0;i<items.length;i++){
+      if(items[i].type&&items[i].type.indexOf("image/")===0){
+        var f=items[i].getAsFile();if(f){loadFile(f);e.preventDefault();}break;
+      }
+    }
+  }
+  document.addEventListener("paste",onPpPaste);
+  if(typeof WIDGET!=="undefined"&&WIDGET.stops)WIDGET.stops.push(function(){document.removeEventListener("paste",onPpPaste);});
+  ["wPpSize","wPpZoom","wPpY","wPpX","wPpBgWhite","wPpGuideOn"].forEach(function(id){
+    var e=$(id);if(e)e.addEventListener("input",draw);
+  });
+  function prepare(canvas,name,label){
+    canvas.toBlob(function(b){
+      if(!b){say("This browser could not encode that JPEG — try again, or a smaller photo.");return;}
+      var patch=(typeof spB5JpegDpi==="function")?spB5JpegDpi(b,300):Promise.resolve(b);
+      patch.then(function(out){
+        if(typeof clearDlBar==="function")clearDlBar();
+        dlBlob(out,name);
+        say(label+" ready: "+name+" · "+canvas.width+"×"+canvas.height+" px · "+fmtBytes(out.size)+" · 300 DPI written into the JPEG. One tap on Download in the bar below saves it. Photo rules differ by authority and change — check the current spec before you submit.");
+        spWidgetNext(msg,out,name,(typeof SP2_NEXT!=="undefined"&&SP2_NEXT["passport-photo"])||[],
+          function(){var fi=$("wPpFile");if(fi)fi.click();},"Use another photo");
+        var bar=$("dlBar");if(bar)try{bar.scrollIntoView({block:"nearest"});}catch(e){}
+      });
+    },"image/jpeg",0.92);
+  }
   $("wPpDl").addEventListener("click",function(){
     if(!img)return;
-    cv.toBlob(function(b){
-      if(!b)return;
-      var outName=spConvName({name:srcName||"photo.jpg"},"jpg","passport");
-      dlBlob(b,outName);
-      say("Passport photo ready: "+outName+" · "+cv.width+"×"+cv.height+" · "+fmtBytes(b.size)+". Tap Download in the Download bar to save it. Photo rules differ by authority — check the current spec before you submit.");
-      spWidgetNext(msg,b,outName,(typeof SP2_NEXT!=="undefined"&&SP2_NEXT["passport-photo"])||[],
-        function(){var fi=$("wPpFile");if(fi)fi.click();},"Use another photo");
-    },"image/jpeg",0.92);
+    draw();
+    prepare(cv,spConvName({name:srcName||"photo.jpg"},"jpg","passport"),"Passport photo");
   });
+  var sheetBtn=$("wPpSheet");
+  if(sheetBtn)sheetBtn.addEventListener("click",function(){
+    if(!img)return;
+    draw();
+    var s=size(),W=1800,H=1200,gap=36,margin=48;
+    var cols=Math.max(1,Math.floor((W-margin*2+gap)/(s.w+gap)));
+    var rows=Math.max(1,Math.floor((H-margin*2+gap)/(s.h+gap)));
+    var sheet=document.createElement("canvas");sheet.width=W;sheet.height=H;
+    var x=sheet.getContext("2d");x.fillStyle="#ffffff";x.fillRect(0,0,W,H);
+    var gridW=cols*s.w+(cols-1)*gap,gridH=rows*s.h+(rows-1)*gap;
+    var ox=Math.round((W-gridW)/2),oy=Math.round((H-gridH)/2);
+    x.strokeStyle="#b9a888";x.lineWidth=2;x.setLineDash([8,6]);
+    for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+      var px=ox+c*(s.w+gap),py=oy+r*(s.h+gap);
+      x.drawImage(cv,px,py);
+      x.strokeRect(px-6,py-6,s.w+12,s.h+12);
+    }
+    prepare(sheet,spConvName({name:srcName||"photo.jpg"},"jpg","passport-sheet-4x6"),
+      "Print sheet ("+(cols*rows)+" copies on 4×6 in, dashed cut guides)");
+  });
+  readouts();
 }
 function initSvgPng(){
   var msg=$("wSvgMsg"),prev=$("wSvgPrev");
@@ -2595,25 +2714,10 @@ function runImageMode2(f,mode,msg){
     }
     function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
     if(mode==="meme"){
-      var cv=document.createElement("canvas");cv.width=im.width;cv.height=im.height;
-      var ctx=cv.getContext("2d");ctx.drawImage(im,0,0);
-      var top=(($("mmTop")&&$("mmTop").value)||"").toUpperCase(),bot=(($("mmBottom")&&$("mmBottom").value)||"").toUpperCase();
-      function drawTxt(text,isTop){
-        if(!text)return;
-        var size=Math.max(20,Math.round(cv.width/11));
-        ctx.font="900 "+size+"px 'Arial Black',Arial,sans-serif";ctx.textAlign="center";ctx.textBaseline=isTop?"top":"bottom";
-        var words=text.split(/\s+/),lines=[],cur="";
-        words.forEach(function(wd){var t=cur?cur+" "+wd:wd;if(ctx.measureText(t).width>cv.width*0.92&&cur){lines.push(cur);cur=wd;}else cur=t;});
-        if(cur)lines.push(cur);
-        lines.forEach(function(l,i){
-          var y=isTop?10+i*(size*1.12):cv.height-10-(lines.length-1-i)*(size*1.12);
-          ctx.lineWidth=size/6;ctx.strokeStyle="#000";ctx.strokeText(l,cv.width/2,y);
-          ctx.fillStyle="#fff";ctx.fillText(l,cv.width/2,y);
-        });
-      }
-      drawTxt(top,true);drawTxt(bot,false);
-      finish(cv,"meme.png","Meme");
-    }else if(mode==="browsermock"){
+      var topT=(($("mmTop")&&$("mmTop").value)||"").trim(),botT=(($("mmBottom")&&$("mmBottom").value)||"").trim();
+      if(!topT&&!botT){msg.textContent="Type the top or bottom text first — the live preview shows the fit as you type.";msg.className="msg err";URL.revokeObjectURL(url);return;}
+      finish(spB5Render("meme",im,1),"meme.png","Meme");
+    }else if(mode==="browsermock"){    }else if(mode==="browsermock"){
       var W=Math.min(1100,Math.max(480,im.width)),barH=46,scale=W/im.width,H=Math.round(im.height*scale)+barH;
       var cv2=document.createElement("canvas");cv2.width=W;cv2.height=H;
       var c2=cv2.getContext("2d");
