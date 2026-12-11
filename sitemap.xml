@@ -793,6 +793,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/budget-503020</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/business-days</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -836,6 +842,18 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/case</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/cash-counter</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/cc-payoff</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -1549,6 +1567,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/ev-charging</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/exif-viewer</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -1556,6 +1580,18 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/expense-report</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/expense-splitter</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/expense-tracker</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -1831,6 +1867,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/gold-price</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/golden-ratio</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -1934,6 +1976,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/hmac-gen</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/home-loan-eligibility</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -2635,6 +2683,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/lakh-crore</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/lang-detect</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -2707,6 +2761,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/loan-compare</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/loan-payoff</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -2732,6 +2792,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/luhn-check</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/lumpsum-calc</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -4465,6 +4531,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/salary-hike</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/savings-goal</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -4945,6 +5017,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/swp-calc</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/take-home-salary</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/tdee</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -5186,6 +5270,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/unit-price</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/upi-qr</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -6145,6 +6235,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/budget-503020</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/business-days</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -6188,6 +6284,18 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/case</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/cash-counter</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/cc-payoff</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -6901,6 +7009,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/ev-charging</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/exif-viewer</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -6908,6 +7022,18 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/expense-report</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/expense-splitter</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/expense-tracker</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -7183,6 +7309,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/gold-price</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/golden-ratio</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -7286,6 +7418,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/hmac-gen</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/home-loan-eligibility</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -7987,6 +8125,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/lakh-crore</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/lang-detect</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -8059,6 +8203,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/loan-compare</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/loan-payoff</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -8084,6 +8234,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/luhn-check</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/lumpsum-calc</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -9817,6 +9973,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/salary-hike</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/savings-goal</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -10291,6 +10453,18 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/swp-calc</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/take-home-salary</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/tdee</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -10532,6 +10706,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/unit-price</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/upi-qr</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>

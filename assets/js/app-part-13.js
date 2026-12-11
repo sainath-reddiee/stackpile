@@ -409,6 +409,18 @@ finArticle("nps-calc","NPS, explained: Rs 10,000 a month for 25 years, and the p
 finArticle("gratuity-calc","Gratuity, explained: 15 days' pay per year, and the Rs 20 lakh line","Gratuity is 15 days' wages for every year of service, worked out on last drawn basic plus DA over a 26-day month. Twenty years at Rs 80,000 basic is Rs 9,23,077, and for private-sector staff it is fully tax-free up to the Rs 20 lakh lifetime cap.","Use it when planning a retirement payout or checking what an employer owes on exit after five or more years.","The Rs 20 lakh cap is a lifetime limit across all employers, not per job. A second job's gratuity shares the same cap.",3,"Money"),
 finArticle("hra-calc","HRA exemption: the least of three numbers, and why Bengaluru is not a metro","HRA exemption is the smallest of three figures: the HRA you receive, your rent less 10% of salary, and 50% of salary in a metro or 40% elsewhere. Bengaluru, Hyderabad, Pune and Gurugram are non-metro for HRA, at 40%, and treating them as metros is the classic over-claim.","Use it when comparing old and new regimes, since the exemption exists only under the old regime, and before quoting a rent figure to your employer.","Salary here means basic plus DA only. If your rent is low, the rent leg binds and no amount of HRA raises the exemption.",3,"Money"),
 finArticle("leave-encashment","Leave encashment at retirement: four numbers, and the smallest one wins","Leave encashment at retirement is exempt up to the least of four figures: the amount received, Rs 25 lakh, ten months' average salary, and the cash value of the unused leave. With 240 days of leave and a Rs 1 lakh average salary, the whole Rs 8 lakh can be exempt.","Use it when retiring or resigning with a large leave balance, to know how much of the cheque is taxable before it arrives.","Encashment while still in service is fully taxable, and the Rs 25 lakh cap is a lifetime limit across all employers. Government employees are fully exempt with no cap.",3,"Money"),
+finArticle("gold-price","Gold jewellery price: the board rate is only part of the bill","A 10 g 22K chain at ₹12,026 a gram is ₹1,20,260 of gold — but the bill is ₹1,36,255. Making charges and 3% GST add ₹15,995, and the making percentage is the only line you can negotiate.","Use it at the jeweller's counter, before you agree a price: enter the weight, the day's rate and the making percentage, and read the all-in total.","Making charges are quoted as a percent of the gold value, so a 'small' 20% is ₹24,000 on a 10 g piece. Negotiate the percentage, and always check today's rate first — it moves daily.",3,"Money"),
+finArticle("lakh-crore","Lakh, crore, million, billion: the unit is the whole conversion","1.25 crore is ₹1,25,00,000, or 125 lakh, or 12.5 million. The digits never change — only the word after them does — and that word is where expensive mistakes are made.","Use it whenever a number arrives in a unit you do not think in: property prices in lakh, valuations in crore, global reports in million and billion.","1 crore is 100 lakh. 1 million is 10 lakh. 1 billion is 100 crore. When someone says '1.5' with no unit, stop and ask — lakh, crore and million differ by factors of 10 and 100.",3,"Money"),
+finArticle("ev-charging","EV charging cost: the tariff decides the bill, not the car","Charging a 40 kWh battery from 20% to 80% costs about ₹187 at a home tariff of ₹7 a unit — and ₹480 at a public fast charger at ₹18 a unit. Same car, same charge, nearly three times the bill.","Use it before buying an EV, and before choosing where to charge: home charging is the whole economics of the car.","You pay for the units drawn from the wall, not the units stored: about 10% is lost as heat on AC charging. And compare cost per 100 km, not per charge — that is the number petrol cars are judged by.",3,"Money"),
+finArticle("budget-503020","The 50/30/20 budget: three multiplications, and the month is planned","On ₹1,00,000 take-home pay, 50/30/20 means ₹50,000 for needs, ₹30,000 for wants and ₹20,000 for savings. The split is the whole budget — and the diagnosis when it does not fit.","Use it on salary day, when the month's money is still whole: split it before the month spends it.","Pay the 20% savings line first, on salary day. What is left at month-end is not savings. And if needs alone cross 60%, the fix is rent or income, not willpower.",3,"Money"),
+finArticle("cc-payoff","Credit card payoff: the minimum payment is the slowest way out","₹50,000 at 36% APR clears in 13 months at ₹5,000 a month, costing ₹10,338 of interest. Pay ₹2,500 a month and the same balance takes 31 months and ₹27,497 of interest.","Use it the month a balance starts revolving: enter the balance, the APR on the statement, and the payment you can actually make.","A 36% APR grows the balance 3% every month. If the payment does not cover the month's interest, the balance never falls — raise the payment or move the debt to a cheaper loan.",3,"Money"),
+finArticle("cash-counter","Cash denomination counter: count the till, trust the total","Two ₹500 notes, one ₹200, three ₹100s, two ₹50s, one ₹20 and five ₹10s is ₹1,670 across 14 pieces. Counting by denomination turns a pile of cash into a number you can reconcile.","Use it at a till count, when splitting cash, or when a wallet's contents need a quick total before a trip.","Count the ₹500 notes first: each one is ₹500, so a one-note error there is the biggest error in the total. And ₹2,000 notes are not counted here — they were withdrawn from circulation.",3,"Money"),
+finArticle("lumpsum-calc","Lumpsum investing: the exponent is the whole story","₹1 lakh at 12% for 10 years becomes ₹3,10,585 — and the first five years add ₹76,234 while the next five add ₹1,34,351. Compounding is back-loaded, which is why staying invested matters more than picking the perfect year to enter.","Use it to translate any 'X% a year' claim into the final number you can judge — a deposit, a fund, a pitch.","A steady rate is a planning fiction: real returns wobble year to year. Use the output to compare options on equal footing, and compare against inflation before calling anything growth.",3,"Money"),
+finArticle("swp-calc","SWP: how long a corpus lasts when you draw a fixed amount monthly","A ₹50 lakh corpus paying ₹40,000 a month at 8% still holds ₹37,80,360 after 10 years. Raise the withdrawal to ₹60,000 and only ₹1,21,439 is left — the same corpus, nearly gone, because the withdrawal exceeds what the corpus earns each month.","Use it when planning retirement income: fix the corpus and the years first, then read off the monthly amount that survives.","The safe line is roughly the monthly return: at 8%, ₹50 lakh earns about ₹33,000 a month. Withdraw more than that and the corpus shrinks every month, faster at the end.",3,"Money"),
+finArticle("home-loan-eligibility","Home loan eligibility: your income sets the ceiling, FOIR sets the share","On ₹1,00,000 a month with no other EMIs, FOIR 50% allows a ₹50,000 EMI, which supports about ₹57,61,542 at 8.5% over 20 years. The eligibility is a ceiling, not a target — the total interest is ₹62,38,458, more than the loan itself.","Use it before house-hunting, so you shop in the price band a bank will actually fund.","Close a small loan before applying: ₹5,000 of existing EMI removes about ₹5.8 lakh of home-loan eligibility. And banks lend 75-90% of the property value — the down payment still comes from you.",3,"Money"),
+finArticle("salary-hike","Salary hike: judge the offer on the new annual figure","A 10% hike on ₹1,00,000 a month is ₹10,000 more a month and ₹1,20,000 more a year — a new annual salary of ₹13,20,000. The percentage is the headline; the annual figure is the offer.","Use it the moment an offer or appraisal lands, before you answer: the new monthly and annual numbers are what you live on.","The gross rise is not the take-home rise: a hike that pushes taxable income past ₹12 lakh starts attracting tax under the new regime. And judge it against inflation — 10% against 6% inflation is a 4% real rise.",3,"Money"),
+finArticle("take-home-salary","Take-home salary: the monthly credit is the number that matters","At ₹15 lakh gross, the new regime takes ₹97,500 of tax and leaves ₹1,16,875 a month. At ₹12.75 lakh gross, the rebate covers everything and the tax is zero. The difference between gross and take-home is the whole negotiation.","Use it on every offer letter: CTC includes EPF, gratuity and benefits you never see monthly, but this is the number that pays the rent.","The ₹12 lakh line has a safety net: just above it, marginal relief caps the tax at the amount above ₹12 lakh. And EPF and professional tax are not in this figure — your payslip take-home will be lower still.",3,"Money"),
+finArticle("loan-compare","Loan comparison: the EMI hides the difference, the total shows it","₹10 lakh for 5 years at 9% costs ₹2,45,501 of interest; at 8.5% it costs ₹2,30,992. The EMIs differ by ₹241 a month — which is why lenders quote EMI, and why you should compare total interest instead.","Use it whenever two offers land on your desk: same amount, different rate or tenure, one verdict.","Add processing fees to the total before you sign: a cheaper rate with a big fee can still lose. And stretching the tenure to cut the EMI is the most expensive discount in lending.",3,"Money"),
 finArticle("mortgage-calc","Mortgage maths: when the interest costs more than the house loan","On a ₹40 lakh loan at 8.5% over 20 years, the interest is about ₹43.3 lakh — more than the amount borrowed. That is not a bank trick; it is what two decades of compounding against you looks like, and it is why down payment and tenure deserve more attention than the EMI.","Use it when comparing home-loan tenures or deciding how much down payment to stretch for. Run 15, 20 and 25 years side by side before you choose.","The monthly payment here is principal and interest only. Stamp duty, registration, interiors and maintenance are real costs of buying — budget them separately, not hopefully."),
 finArticle("sip-calc","SIP maths: time does the heavy lifting, not the amount","₹10,000 a month at 12% for 10 years builds about ₹23.2 lakh from ₹12 lakh invested. Stretch it to 15 years and the same SIP reaches about ₹50 lakh — the extra five years add more than the first ten produced. Compounding is back-loaded, and the SIP calculator makes that visible.","Use it when setting or reviewing a mutual-fund SIP, and when someone asks whether starting small is 'worth it' — the honest answer is that starting early beats starting big.","The return is an illustration, not a promise: equity returns arrive unevenly, and the projection is pre-tax. A step-up SIP (raising the amount yearly) beats a flat one at the same starting amount."),
 finArticle("compound-interest","Compound interest: the exponent is the whole story","₹1 lakh at 8% becomes ₹2,15,893 in 10 years — the interest out-earns the principal. Nothing about that required cleverness, only time: at a steady rate, each year multiplies rather than adds, and the Rule of 72 (72 ÷ rate) tells you the doubling time at a glance.","Use it to translate any 'X% per year' claim — a chit, a deposit, a pitch — into the final number a reader can actually judge.","Steady rates are a planning fiction; real returns wobble. Use the output to compare options on equal footing, and compare against inflation before calling anything 'growth'."),
@@ -3351,6 +3363,341 @@ var CALC_GUIDES={
   ["The Rs 25 lakh cap",30,"Binds only at very high salaries with long leave balances."]
  ],
  article:"leave-encashment"
+},
+"gold-price":{
+ inputs:[
+  ["Weight (grams)","How heavy the piece is. Jewellers weigh in grams; a typical chain is 8-15 g, a bangle 10-20 g."],
+  ["Purity","22K (916) is the usual jewellery gold in India. 24K is pure but too soft for daily wear; 18K is harder and cheaper per gram."],
+  ["Rate per gram (₹)","The day's gold rate for the purity you picked. It moves daily — the default is the indicative IBJA-based 22K rate of ₹12,026/g on 11 Dec 2026. Change it to today's rate before you buy."],
+  ["Making charges (%)","The jeweller's charge for turning gold into jewellery, as a percent of the gold value. Usually 8-25% and negotiable, especially on plain gold."],
+ ],
+ personas:[
+  ["Buyer","Gold value is weight x rate. Everything above that is making charges plus 3% GST — that is where the price is won or lost."],
+  ["Analyst","Compare two jewellers on the all-in per-gram cost, not the headline rate: a low rate with 20% making charges loses to a fair rate with 10%."],
+  ["Finance","Making charges are the only negotiable line. On a 10 g piece, each 5% of making is about ₹6,000."],
+  ["Manager","Budget with the all-in figure (gold + making + GST), not the board rate — the board rate is only about 88% of what you pay at 10% making."]
+ ],
+ example:"<p><b>The setup:</b> a 10 g 22K chain at the indicative rate of ₹12,026/g (11 Dec 2026), making charges 10%.</p><p><b>Gold value: ₹1,20,260.</b> Making charges: ₹12,026. Subtotal: ₹1,32,286. <b>GST (3%): ₹3,969. Total to pay: ₹1,36,255</b> — about ₹13,626 per gram all-in.</p><p><b>The lesson:</b> the board rate is ₹1,20,260 of the bill; making plus GST add ₹15,995. Negotiate the making percentage, not the rate.</p>",
+ compare:{h:["Making charges","Total for 10 g 22K","All-in per gram","Reading"],
+  rows:[
+   ["0% (gold only + GST)","≈ ₹1,23,868","≈ ₹12,387","The floor: no jeweller sells at this"],
+   ["10%","≈ ₹1,36,255","≈ ₹13,626","The worked example"],
+   ["20%","≈ ₹1,48,641","≈ ₹14,864","High making: ₹12,386 extra"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Gold rate",90,"Set by the market every day; the single biggest line, and the one you cannot negotiate."],
+  ["Making charges",80,"The negotiable line: 8% versus 20% is ₹14,000 on a 10 g piece."],
+  ["Weight",70,"Linear: every extra gram costs the rate plus making plus GST."],
+  ["GST",30,"Fixed at 3% on gold value plus making — no negotiation, but easy to forget when budgeting."]
+ ],
+ article:"gold-price"
+},
+"lakh-crore":{
+ inputs:[
+  ["Amount","The number to convert, in the unit you picked."],
+  ["In","The unit your number is in: crore, lakh, rupees, thousand, million or billion."]
+ ],
+ personas:[
+  ["Engineer","1 crore = 100 lakh = 10,000,000 rupees. 1 million = 10 lakh; 1 billion = 100 crore. That is the whole conversion."],
+  ["Analyst","Indian news quotes crore; global reports quote million and billion. A $1 million deal is ₹8-9 crore at current rates — never quote one as the other."],
+  ["Finance","Property prices in lakh, company valuations in crore, government budgets in lakh crore: read the unit before the number."],
+  ["Manager","When someone says '1.5', ask '1.5 what?' — lakh, crore and million differ by factors of 10 and 100."]
+ ],
+ example:"<p><b>The setup:</b> 1.25 crore — a typical flat price in Hyderabad.</p><p><b>In rupees: ₹1,25,00,000.</b> In lakh: 125 lakh. In million: 12.5 million. In billion: 0.0125 billion.</p><p><b>The check:</b> 1.25 x 10,000,000 = 12,500,000. If your answer has the wrong number of zeros, the unit was wrong, not the maths.</p>",
+ compare:{h:["One unit","Rupees","In lakh","In crore"],
+  rows:[
+   ["1 lakh","₹1,00,000","1","0.01"],
+   ["10 lakh","₹10,00,000","10","0.1"],
+   ["1 crore","₹1,00,00,000","100","1"],
+   ["1 million","₹10,00,000","10","0.1"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["The unit",100,"Everything. The same digits mean ₹1 lakh, ₹1 crore or ₹1 million depending on the word after them."],
+  ["Zeros",70,"Indian grouping (lakh, crore) and international grouping (million, billion) put commas in different places."],
+  ["Exchange rate",40,"Only matters when converting to dollars: a crore is about $110,000-$120,000, and the rate moves."]
+ ],
+ article:"lakh-crore"
+},
+"ev-charging":{
+ inputs:[
+  ["Battery capacity (kWh)","The size of the battery: a Tata Nexon EV is about 40 kWh, a small city EV 20-25 kWh, a premium EV 70-80 kWh."],
+  ["Charge from / to (%)","The slice you are topping up. 20% to 80% is the usual daily window — fast, and kind to the battery."],
+  ["Tariff (₹ per unit/kWh)","What one unit of electricity costs you. Home charging is often ₹6-8; public fast charging is often ₹12-18. Editable — check your DISCOM slab."],
+  ["Charging loss (%)","Energy lost as heat between the wall and the battery, about 10% on AC home charging. You pay for the units drawn, not the units stored."],
+  ["Full-charge range (km)","The car's rated range on a full charge, used to turn the cost into a per-100-km figure."]
+ ],
+ personas:[
+  ["Engineer","Units drawn = battery x charge slice / (1 - loss). A 40 kWh battery charged 20-80% draws about 26.7 kWh at 10% loss, not 24."],
+  ["Analyst","Compare running cost per 100 km, not per charge: home charging lands near ₹78/100 km, public fast charging near ₹200/100 km at the same car."],
+  ["Finance","At ₹7 a unit, 15,000 km a year costs about ₹11,700 in electricity. A petrol car at the same distance costs roughly ₹1 lakh in fuel."],
+  ["Manager","The tariff is the lever, not the car: a home charger pays for itself in months if you charge at home every night."]
+ ],
+ example:"<p><b>The setup:</b> a 40 kWh battery, charged 20% to 80% at a home tariff of ₹7 a unit, 10% charging loss, 400 km full range.</p><p><b>Energy into the battery: 24 kWh.</b> Units drawn from the wall: 26.67 kWh. <b>Cost: ≈ ₹187.</b> Distance added: about 240 km, so <b>≈ ₹78 per 100 km</b>. A full 0-100% charge at the same tariff costs ≈ ₹311.</p><p><b>The comparison:</b> the same charge at a public fast charger at ₹18 a unit costs ₹480 — the tariff, not the car, decides the bill.</p>",
+ compare:{h:["Tariff","Cost of this charge","Per 100 km","Where"],
+  rows:[
+   ["₹7 / unit","≈ ₹187","≈ ₹78","Home charging"],
+   ["₹12 / unit","≈ ₹320","≈ ₹133","Public AC charging"],
+   ["₹18 / unit","≈ ₹480","≈ ₹200","Public fast charging"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Tariff",95,"Home versus public charging changes the bill 2-3x for the same energy."],
+  ["Charge slice",60,"Charging 20-80% costs 60% of a full charge; the slice you pick sets the bill."],
+  ["Charging loss",40,"About 10% on AC, less on DC: invisible on the dashboard, visible on the bill."],
+  ["Battery size",35,"Bigger battery, bigger bill per charge — but the same cost per kilometre."]
+ ],
+ article:"ev-charging"
+},
+"budget-503020":{
+ inputs:[
+  ["Monthly take-home pay (₹)","What actually lands in your account each month, after tax and deductions — not the CTC. The split applies to this number."]
+ ],
+ personas:[
+  ["Engineer","Needs 50%, wants 30%, savings 20%. Three multiplications, and the budget is written."],
+  ["Analyst","The ratio is the diagnosis: if needs are 70%, the fix is income or rent, not willpower — no amount of skipping coffee closes a 20-point gap."],
+  ["Finance","Pay the 20% savings line first, on salary day, before the month spends it. What is left at month-end is not savings."],
+  ["Manager","A budget that needs daily discipline fails. Automate the 20% and cap the 30% with one account for wants."]
+ ],
+ example:"<p><b>The setup:</b> ₹1,00,000 a month take-home.</p><p><b>Needs (50%): ₹50,000</b> — rent, groceries, bills, transport. <b>Wants (30%): ₹30,000</b> — eating out, streaming, travel. <b>Savings and debt repayment (20%): ₹20,000</b> — about ₹667 a day.</p><p><b>The check:</b> 50,000 + 30,000 + 20,000 = 1,00,000. If needs alone cross ₹60,000, the 50/30/20 split no longer fits: shrink wants first and protect the savings line.</p>",
+ compare:{h:["Take-home pay","Needs (50%)","Wants (30%)","Savings (20%)"],
+  rows:[
+   ["₹50,000","₹25,000","₹15,000","₹10,000"],
+   ["₹1,00,000","₹50,000","₹30,000","₹20,000"],
+   ["₹2,00,000","₹1,00,000","₹60,000","₹40,000"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Take-home pay",90,"The split is a percentage: a raise lifts all three buckets at once."],
+  ["Rent",85,"The biggest need for most people — in a metro it alone can break the 50% line."],
+  ["EMIs",70,"A car or personal-loan EMI sits in needs and squeezes everything else."],
+  ["Wants discipline",50,"Wants are the only bucket you can cut without moving house or changing jobs."]
+ ],
+ article:"budget-503020"
+},
+"cc-payoff":{
+ inputs:[
+  ["Card balance (₹)","What you owe on the card right now."],
+  ["APR — annual interest (%)","The card's yearly rate, printed on the statement. Indian credit cards commonly charge 36-42% a year — the highest rate most people ever pay."],
+  ["Monthly payment (₹)","What you pay each month. The minimum due is usually 5% of the balance and is the slowest way out."]
+ ],
+ personas:[
+  ["Engineer","Months = -ln(1 - balance x r / payment) / ln(1 + r), with r = APR / 1200. If the payment is below the first month's interest, the balance never falls."],
+  ["Analyst","Doubling the payment more than halves the interest: the early payments mostly feed interest, so every extra rupee early is worth more."],
+  ["Finance","A 36% APR means the balance grows 3% a month. Paying ₹5,000 on ₹50,000 clears it in 13 months; paying ₹2,500 takes 31 months and ₹27,497 of interest."],
+  ["Manager","Never revolve a card balance to protect cash flow: a personal loan at 12-14% is a third of the cost of card interest."]
+ ],
+ example:"<p><b>The setup:</b> ₹50,000 balance at 36% APR, paying ₹5,000 a month, no new spending.</p><p><b>First month's interest: ₹1,500.</b> The balance clears in <b>13 months</b>. Total paid: <b>≈ ₹60,338</b>. <b>Total interest: ≈ ₹10,338</b> — about 21% of the balance.</p><p><b>The trap:</b> pay only ₹2,500 a month and the same balance takes 31 months and ₹27,497 of interest. The minimum payment is how the bank makes its money.</p>",
+ compare:{h:["Monthly payment","Months to clear","Total interest","Total paid"],
+  rows:[
+   ["₹2,500","31","≈ ₹27,497","≈ ₹77,497"],
+   ["₹5,000","13","≈ ₹10,338","≈ ₹60,338"],
+   ["₹10,000","6","≈ ₹5,019","≈ ₹55,019"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Monthly payment",95,"The strongest lever: doubling the payment more than halves the interest."],
+  ["APR",85,"36-42% a year compounds monthly — the rate is why card debt is the most expensive common debt."],
+  ["Balance",60,"Linear: twice the balance at the same payment takes much more than twice as long."],
+  ["New spending",70,"Every new purchase restarts the clock. The calculator assumes zero new spending."]
+ ],
+ article:"cc-payoff"
+},
+"cash-counter":{
+ inputs:[
+  ["₹500 / ₹200 / ₹100 / ₹50 notes","How many of each note you have."],
+  ["₹20 / ₹10 notes","How many of each smaller note you have."],
+  ["₹5 / ₹2 / ₹1 coins","How many of each coin you have."]
+ ],
+ personas:[
+  ["Engineer","Total = sum of (count x denomination). Count the high denominations first — they carry the total, and an error there is a ₹500 error."],
+  ["Analyst","Count twice, in two passes: once by denomination, once by stacking. If the two totals disagree, recount the ₹500 and ₹100 stacks."],
+  ["Finance","A till count at open and close is how shortages are caught the same day instead of at month-end."],
+  ["Manager","For a shop, the count is the control: cash in hand minus the day's bills should equal the till float, to the rupee."]
+ ],
+ example:"<p><b>The setup:</b> the defaults — 2x ₹500, 1x ₹200, 3x ₹100, 2x ₹50, 1x ₹20, 5x ₹10.</p><p><b>The stacks:</b> ₹1,000 + ₹200 + ₹300 + ₹100 + ₹20 + ₹50 = <b>₹1,670 across 14 pieces</b>.</p><p><b>The check:</b> the ₹500 stack alone is ₹1,000 — more than half the total. A one-note error there moves the total by ₹500.</p>",
+ compare:{h:["Cash in hand","Notes and coins","Total"],
+  rows:[
+   ["The defaults","2x500, 1x200, 3x100, 2x50, 1x20, 5x10","₹1,670"],
+   ["One ₹500 and one ₹100","1x500, 1x100","₹600"],
+   ["Ten ₹100 notes","10x100","₹1,000"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["₹500 notes",90,"Each one is ₹500: a miscount here is the biggest error in the total."],
+  ["₹100 notes",60,"The workhorse of a till: count them in stacks of ten."],
+  ["Coins",20,"Small value, slow to count — count coins last, in rolls or piles of ten."]
+ ],
+ article:"cash-counter"
+},
+"lumpsum-calc":{
+ inputs:[
+  ["Amount invested (₹)","The one-time amount going in."],
+  ["Expected return per year (%)","The steady yearly return you are assuming — 12% is a common long-run equity assumption, 7% a common deposit-plus assumption. You enter it; the tool assumes nothing."],
+  ["Years invested","How long the money stays invested and compounding."]
+ ],
+ personas:[
+  ["Engineer","Maturity = amount x (1 + return/100)^years. The exponent is the whole story: the last five years add more than the first ten."],
+  ["Analyst","Compare options at the same rate and years: the ranking comes from the rate, and a 3% difference doubles the outcome over 20 years."],
+  ["Finance","The return is an illustration, not a promise: equity returns arrive unevenly, and the projection is pre-tax."],
+  ["Manager","Time beats timing: ₹1 lakh at 12% for 10 years is ₹3,10,585; starting five years earlier is worth more than finding a 15% return."]
+ ],
+ example:"<p><b>The setup:</b> ₹1,00,000 invested once at 12% a year for 10 years.</p><p><b>Value halfway (5 years): ≈ ₹1,76,234.</b> Maturity value: <b>≈ ₹3,10,585</b>. <b>Gain: ≈ ₹2,10,585</b> — the money grows about 3.1x.</p><p><b>The shape:</b> the first five years add ₹76,234; the next five add ₹1,34,351. Compounding is back-loaded, which is why staying invested matters more than picking the perfect year to enter.</p>",
+ compare:{h:["Return","₹1 lakh after 10 years","Gain","Reading"],
+  rows:[
+   ["8%","≈ ₹2,15,893","≈ ₹1,15,893","Deposit-like"],
+   ["12%","≈ ₹3,10,585","≈ ₹2,10,585","The worked example"],
+   ["15%","≈ ₹4,04,556","≈ ₹3,04,556","Strong equity run"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Years",95,"The strongest lever: compounding is back-loaded, so extra years add more than extra return."],
+  ["Return",85,"A few percent over decades is a multiple, not a margin."],
+  ["Amount",50,"Linear: twice in, twice out at the same rate and years."],
+  ["Tax and fees",40,"Both shave the effective return every year — a 1% fee costs far more than 1% over 20 years."]
+ ],
+ article:"lumpsum-calc"
+},
+"swp-calc":{
+ inputs:[
+  ["Corpus (₹)","The lump sum you are drawing from — a retirement corpus, typically."],
+  ["Monthly withdrawal (₹)","What you take out every month."],
+  ["Expected return per year (%)","The steady return the remaining corpus keeps earning. You enter it; the tool assumes nothing."],
+  ["Years of withdrawal","How long the withdrawals need to last."]
+ ],
+ personas:[
+  ["Engineer","Each month: balance = balance x (1 + return/1200) - withdrawal. If the withdrawal exceeds the monthly growth, the corpus shrinks every month."],
+  ["Analyst","The safe withdrawal line is roughly the monthly return: at 8%, a ₹50 lakh corpus earns about ₹33,000 a month — withdrawing ₹40,000 eats the corpus."],
+  ["Finance","Sequence matters: a bad first few years shortens the corpus faster than the average return suggests. Keep a year of withdrawals in something stable."],
+  ["Manager","Plan the withdrawal around the corpus, not the lifestyle: fix the corpus and the years first, then read off the monthly amount that survives."]
+ ],
+ example:"<p><b>The setup:</b> ₹50 lakh corpus, ₹40,000 a month withdrawn, 8% return, 10 years.</p><p><b>Total withdrawn: ₹48,00,000.</b> Corpus left after 10 years: <b>≈ ₹37,80,360</b>. The withdrawals were funded mostly by growth, so the corpus survives.</p><p><b>The edge:</b> raise the withdrawal to ₹60,000 and only ₹1,21,439 is left after 10 years — the same corpus, nearly gone, because ₹60,000 a month exceeds the ₹33,000 the corpus earns.</p>",
+ compare:{h:["Monthly withdrawal","Total withdrawn (10 yrs)","Corpus left","Reading"],
+  rows:[
+   ["₹30,000","₹36,00,000","≈ ₹56,09,820","Grows: below monthly return"],
+   ["₹40,000","₹48,00,000","≈ ₹37,80,360","The worked example"],
+   ["₹60,000","₹72,00,000","≈ ₹1,21,439","Nearly exhausted"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Monthly withdrawal",95,"The deciding lever: above the monthly return, the corpus shrinks every month."],
+  ["Return",80,"A higher return raises the sustainable withdrawal almost one-for-one."],
+  ["Corpus",70,"Linear: twice the corpus supports twice the withdrawal at the same return."],
+  ["Years",60,"Longer horizons punish high withdrawals hardest — the exhaustion curve is steep at the end."]
+ ],
+ article:"swp-calc"
+},
+"home-loan-eligibility":{
+ inputs:[
+  ["Monthly income (₹)","Your take-home or gross monthly income, as the bank counts it — usually net of tax."],
+  ["Existing EMIs a month (₹)","All current EMIs: car, personal loan, another home loan. They eat the same FOIR share."],
+  ["Interest rate (% a year)","The home-loan rate you expect. 8.5% is the indicative default — check your lender's actual rate."],
+  ["Tenure (years)","How long you will repay. Longer tenure raises eligibility but also total interest."],
+  ["FOIR — max EMI as % of income","Fixed Obligations to Income Ratio: the share of income banks allow for all EMIs. 50% is the common ceiling; some banks use 40-60%."]
+ ],
+ personas:[
+  ["Engineer","Max EMI = income x FOIR% - existing EMIs. Loan = EMI x ((1+r)^n - 1) / (r x (1+r)^n). A longer tenure raises the loan because the same EMI stretches over more months."],
+  ["Analyst","Compare banks on the sanctioned amount at the same FOIR: the difference is rate and tenure, and the rate is worth negotiating — 0.5% on ₹50 lakh over 20 years is about ₹3.5 lakh of interest."],
+  ["Finance","Eligibility is a ceiling, not a target: borrowing the maximum leaves no room for a rate rise or a bad year."],
+  ["Manager","Close a small loan before applying: ₹5,000 of existing EMI removes about ₹5.8 lakh of home-loan eligibility at 8.5% over 20 years."]
+ ],
+ example:"<p><b>The setup:</b> ₹1,00,000 a month income, no existing EMIs, 8.5% rate, 20 years, FOIR 50%.</p><p><b>Maximum EMI: ₹50,000.</b> Eligible home loan: <b>≈ ₹57,61,542</b>. Total interest over 20 years: ≈ ₹62,38,458 — more than the loan itself.</p><p><b>The trade:</b> at FOIR 40% the loan falls to ≈ ₹46,09,234. And the EMI is only the start: banks lend 75-90% of the property value, so the down payment and registration still come from you.</p>",
+ compare:{h:["FOIR","Max EMI","Eligible loan","Reading"],
+  rows:[
+   ["40%","₹40,000","≈ ₹46,09,234","Conservative banks"],
+   ["50%","₹50,000","≈ ₹57,61,542","The worked example"],
+   ["60%","₹60,000","≈ ₹69,13,850","Stretched: thin safety margin"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Income",90,"Eligibility is a multiple of income: a 10% raise lifts the loan about 10%."],
+  ["FOIR",75,"The bank's ceiling: 40% versus 60% moves the loan by 50%."],
+  ["Tenure",70,"20 years instead of 15 adds roughly a fifth to eligibility — and a lot of interest."],
+  ["Rate",60,"A lower rate supports a bigger loan at the same EMI."],
+  ["Existing EMIs",65,"Every rupee of old EMI removes about ₹115 of eligibility at 8.5% over 20 years."]
+ ],
+ article:"home-loan-eligibility"
+},
+"salary-hike":{
+ inputs:[
+  ["Current monthly salary (₹)","Your gross monthly pay now."],
+  ["Hike (%)","The percentage rise on offer."]
+ ],
+ personas:[
+  ["Engineer","New salary = current x (1 + hike/100). A 10% hike on ₹1,00,000 is ₹10,000 a month, ₹1,20,000 a year."],
+  ["Analyst","Judge a hike against inflation: 10% when prices rise 6% is a 4% real rise. A hike below inflation is a pay cut in real terms."],
+  ["Finance","The gross rise is not the take-home rise: a hike that pushes taxable income past ₹12 lakh starts attracting tax under the new regime."],
+  ["Manager","Compare offers on the new annual figure plus variable pay terms, not the hike percentage — 20% of a small base can still lose to 10% of a big one."]
+ ],
+ example:"<p><b>The setup:</b> ₹1,00,000 a month, 10% hike.</p><p><b>Increase: ₹10,000 a month, ₹1,20,000 a year.</b> New monthly salary: <b>₹1,10,000</b>. New annual salary: <b>₹13,20,000</b>.</p><p><b>The caveat:</b> gross, before tax. At ₹13,20,000 a year the new-regime tax is about ₹46,800 a year (marginal relief caps it, since taxable income is only ₹45,000 above the ₹12 lakh rebate line), so the take-home rise is smaller than ₹10,000 a month.</p>",
+ compare:{h:["Hike","New monthly pay","Extra per year","Reading"],
+  rows:[
+   ["5%","₹1,05,000","₹60,000","Below typical inflation-plus"],
+   ["10%","₹1,10,000","₹1,20,000","The worked example"],
+   ["20%","₹1,20,000","₹2,40,000","A strong move"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Current salary",90,"The hike is a percentage: the same 10% is ₹5,000 on a ₹50,000 pay and ₹20,000 on ₹2,00,000."],
+  ["Hike %",85,"Every extra percent is 1% of your pay, every month, every year."],
+  ["Tax",50,"Higher gross can cross the ₹12 lakh rebate line, so take-home rises slower than gross."],
+  ["Inflation",45,"A hike only counts after prices: 10% against 6% inflation is 4% real."]
+ ],
+ article:"salary-hike"
+},
+"take-home-salary":{
+ inputs:[
+  ["Annual gross salary (₹)","Your total yearly pay before tax: basic plus allowances plus variable pay, as the offer letter states it."]
+ ],
+ personas:[
+  ["Engineer","Taxable = gross - ₹75,000 standard deduction. Slabs: nil to ₹4 lakh, then 5/10/15/20/25/30% in ₹4 lakh bands. Rebate up to ₹60,000 if taxable income is ₹12 lakh or less; 4% cess on top."],
+  ["Analyst","The ₹12 lakh line is a cliff with a safety net: just above it, marginal relief caps the tax at the amount above ₹12 lakh."],
+  ["Finance","At ₹15 lakh gross the tax is ₹97,500 and take-home is ₹1,16,875 a month. The effective rate is 6.5% — the marginal rate is 15%. Know which one you are quoting."],
+  ["Manager","Offer letters quote CTC; this tool quotes the monthly credit. Always compare jobs on take-home, not CTC — CTC includes EPF, gratuity and benefits you never see monthly."]
+ ],
+ example:"<p><b>The setup:</b> ₹15,00,000 annual gross salary, new regime, FY 2026-27.</p><p><b>Standard deduction: ₹75,000. Taxable income: ₹14,25,000.</b> Slab tax: ₹20,000 + ₹40,000 + ₹33,750 = ₹93,750. No rebate (taxable income above ₹12 lakh). Cess (4%): ₹3,750. <b>Total tax: ₹97,500.</b></p><p><b>Annual take-home: ₹14,02,500. Monthly take-home: ₹1,16,875</b> — before EPF, professional tax and any other payslip deductions.</p>",
+ compare:{h:["Gross salary","Total tax","Monthly take-home","Reading"],
+  rows:[
+   ["₹12,75,000","₹0","₹1,06,250","Rebate covers it fully"],
+   ["₹15,00,000","₹97,500","₹1,16,875","The worked example"],
+   ["₹25,00,000","₹3,19,800","₹1,81,683","25% and 30% slabs bite"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Gross salary",95,"The slab you land in sets the marginal rate: 10% at ₹12 lakh, 30% above ₹24 lakh."],
+  ["Standard deduction",50,"₹75,000 off the top for every salaried person under the new regime."],
+  ["Rebate",70,"Up to ₹60,000 while taxable income stays at or below ₹12 lakh — a ₹12.75 lakh salary pays no tax."],
+  ["Cess and surcharge",30,"4% cess on every tax bill; surcharge only above ₹50 lakh of taxable income."]
+ ],
+ article:"take-home-salary"
+},
+"loan-compare":{
+ inputs:[
+  ["Loan A: amount / rate / tenure","The first offer: how much, at what yearly rate, for how many years."],
+  ["Loan B: amount / rate / tenure","The second offer, on the same three numbers."]
+ ],
+ personas:[
+  ["Engineer","EMI = P x r x (1+r)^n / ((1+r)^n - 1). Total interest = EMI x n - P. Compare the interest, not the EMI: a lower EMI usually just means a longer tenure."],
+  ["Analyst","A 0.5% rate difference on ₹10 lakh over 5 years is about ₹14,500 of interest. On ₹50 lakh over 20 years it is lakhs."],
+  ["Finance","Add processing fees to the total before comparing: a 'cheaper' rate with a 1% fee can still lose."],
+  ["Manager","The cheapest loan is not always the right one: a slightly dearer loan from a bank that allows free prepayment can end up cheaper."]
+ ],
+ example:"<p><b>The setup:</b> ₹10 lakh for 5 years — Loan A at 9%, Loan B at 8.5%.</p><p><b>Loan A:</b> EMI ₹20,758, total interest ₹2,45,501. <b>Loan B:</b> EMI ₹20,517, total interest ₹2,30,992.</p><p><b>Verdict: Loan B costs ₹14,509 less in interest.</b> The EMI differs by only ₹241 a month, which is why lenders quote EMI: the real difference hides in the total.</p>",
+ compare:{h:["Offer","EMI","Total interest","Reading"],
+  rows:[
+   ["A: ₹10L at 9%, 5 yrs","₹20,758","₹2,45,501","Higher rate"],
+   ["B: ₹10L at 8.5%, 5 yrs","₹20,517","₹2,30,992","Saves ₹14,509"],
+   ["A stretched: 9%, 7 yrs","₹16,089","₹3,51,483","Lower EMI, far more interest"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Interest rate",90,"Half a percent is ₹14,500 on a small loan and lakhs on a home loan."],
+  ["Tenure",85,"Longer tenure cuts the EMI and grows the interest — the classic trade."],
+  ["Principal",60,"Linear: the interest scales with the amount borrowed."],
+  ["Fees",40,"Processing fees and insurance sit outside the EMI and change the ranking."]
+ ],
+ article:"loan-compare"
 },
 "mortgage-calc":{
  inputs:[

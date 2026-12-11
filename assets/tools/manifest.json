@@ -199,6 +199,81 @@
   "name": "Leave Encashment Calculator",
   "file": "money/leave-encashment.js"
  },
+ "budget-503020": {
+  "cat": "Money",
+  "name": "50/30/20 Budget Planner",
+  "file": "money/budget-503020.js"
+ },
+ "cash-counter": {
+  "cat": "Money",
+  "name": "Cash Denomination Counter",
+  "file": "money/cash-counter.js"
+ },
+ "cc-payoff": {
+  "cat": "Money",
+  "name": "Credit Card Payoff Calculator",
+  "file": "money/cc-payoff.js"
+ },
+ "ev-charging": {
+  "cat": "Money",
+  "name": "EV Charging Cost Calculator",
+  "file": "money/ev-charging.js"
+ },
+ "expense-splitter": {
+  "cat": "Money",
+  "name": "Group Expense Splitter",
+  "file": "money/expense-splitter.js"
+ },
+ "expense-tracker": {
+  "cat": "Money",
+  "name": "Expense Tracker",
+  "file": "money/expense-tracker.js"
+ },
+ "gold-price": {
+  "cat": "Money",
+  "name": "Gold Jewellery Price Calculator",
+  "file": "money/gold-price.js"
+ },
+ "home-loan-eligibility": {
+  "cat": "Money",
+  "name": "Home Loan Eligibility Calculator",
+  "file": "money/home-loan-eligibility.js"
+ },
+ "lakh-crore": {
+  "cat": "Money",
+  "name": "Lakh & Crore Converter",
+  "file": "money/lakh-crore.js"
+ },
+ "loan-compare": {
+  "cat": "Money",
+  "name": "Loan Comparison",
+  "file": "money/loan-compare.js"
+ },
+ "lumpsum-calc": {
+  "cat": "Money",
+  "name": "Lumpsum Investment Calculator",
+  "file": "money/lumpsum-calc.js"
+ },
+ "salary-hike": {
+  "cat": "Money",
+  "name": "Salary Hike Calculator",
+  "file": "money/salary-hike.js"
+ },
+ "swp-calc": {
+  "cat": "Money",
+  "name": "SWP Calculator",
+  "file": "money/swp-calc.js"
+ },
+ "take-home-salary": {
+  "cat": "Money",
+  "name": "Take-Home Salary Calculator",
+  "file": "money/take-home-salary.js"
+ },
+ "upi-qr": {
+  "cat": "Money",
+  "name": "UPI QR Code Generator",
+  "file": "money/upi-qr.js"
+ },
  "slug": {
   "cat": "Text",
   "name": "Slug Generator",
