@@ -417,8 +417,8 @@ function rewritePage(html, path, m) {
 // paths to PRERENDER_PATHS and/or route kinds ("article", "tool",
 // "category", "page", "home") to PRERENDER_KINDS.
 // SHIP STATE (first push): one exact path, no kinds.
-const PRERENDER_PATHS = new Set(["/blog/vs-ilovepdf"]);
-const PRERENDER_KINDS = new Set([]);
+const PRERENDER_PATHS = new Set([]);
+const PRERENDER_KINDS = new Set(["article"]);
 const PRERENDER_MAX_BODY = 512 * 1024;  // total slot HTML per route
 const PRERENDER_MAX_CHUNK = 640 * 1024; // chunk JSON size
 const PRERENDER_MAX_SLOTS = 30;         // slot edits per route (incl. headCats)
