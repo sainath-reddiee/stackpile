@@ -52,7 +52,7 @@ function applyLang(code){
     if(typeof buildHowTo==="function")buildHowTo();
     if(typeof buildCalcGuide==="function")buildCalcGuide();
     var fn=document.getElementById("focusName");if(fn)fn.textContent=tName(activeTool);
-    var fc=document.getElementById("focusCat");if(fc)fc.textContent=tStr("catPrefix")+tCat(activeTool.cat);
+    var fc=document.getElementById("focusCat");if(fc){fc.textContent=tStr("catPrefix")+tCat(activeTool.cat);fc.setAttribute("href","/"+(typeof spCatSlug==="function"?spCatSlug(activeTool.cat):"categories"));}
   }
   if(typeof refreshDropzones==="function")refreshDropzones();
   if(typeof renderCatView==="function"&&CATVIEW.cat)renderCatView();
@@ -5129,12 +5129,12 @@ function appendToolGuide(box,t,kind){
     +faqs.map(function(f){return "<details style='margin:6px 0'><summary style='cursor:pointer;font-weight:600'>"+esc(f[0])+"</summary><p style='margin:4px 0 2px'>"+esc(f[1])+"</p></details>";}).join("");
   if(rel.length){
     h+='<h4 style="margin-top:12px">Also useful for this kind of work</h4><div class="st-bar">'
-      +rel.map(function(r){return '<button type="button" class="act2" data-reltool="'+r.id+'">'+esc(tName(r))+"</button>";}).join("")+"</div>";
+      +rel.map(function(r){return '<a class="act2" href="/tool/'+r.id+'" data-reltool="'+r.id+'">'+esc(tName(r))+"</a>";}).join("")+"</div>";
   }
   h+="</div>";
   box.innerHTML+=h;
   Array.prototype.forEach.call(box.querySelectorAll("[data-reltool]"),function(b){
-    b.addEventListener("click",function(){gotoTool(b.getAttribute("data-reltool"));});
+    b.addEventListener("click",function(e){if(typeof spNavClick!=="function"||spNavClick(e))gotoTool(b.getAttribute("data-reltool"));});
   });
 }
 (function(){
@@ -5835,9 +5835,9 @@ var SK_LINK={
 var SK_PRESET_STACK={"aws-data-engineering":"S3 · Glue · Athena · EMR · Step Functions · Lake Formation · Iceberg","azure-data-engineering":"ADLS Gen2 · Data Factory · Synapse · Databricks on Azure · Purview","gcp-data-engineering":"BigQuery · Dataflow · Pub/Sub · Dataplex · Cloud Composer","databricks-lakehouse-engineering":"Delta Lake · Unity Catalog · Workflows · dbt on Databricks","alibaba-cloud-data-engineering":"MaxCompute · DataWorks · Hologres · OSS","snowflake-modern-data-platform":"Snowpipe · Tasks · Streams · Dynamic Tables · role-based access","informatica-data-integration":"PowerCenter / IDMC mappings · parameter files · session workflows","talend-data-integration":"Talend jobs · contexts · TAC scheduling","multi-cloud-hybrid-data-engineering":"Portable patterns across AWS, Azure, GCP and on-prem estates","apache-spark-engineering":"Spark SQL · Structured Streaming · Delta / Iceberg tables","apache-flink-stream-processing":"Flink SQL · DataStream API · savepoints · Kafka sources and sinks","apache-airflow-orchestration":"DAGs · sensors · TaskFlow · backfill discipline","apache-kafka-streaming":"Topics · Schema Registry · Connect · ksqlDB","apache-iceberg-lakehouse":"Iceberg tables · REST catalog · compaction · snapshot expiry"};
 var SK_PRESET_LINK={"aws-data-engineering":[["docker-stack","Data Stack Compose Builder"],["compose-gen","Docker Compose Generator"]],"azure-data-engineering":[["compose-gen","Docker Compose Generator"]],"gcp-data-engineering":[["cost-per-query","Cost per Query Estimator"]],"databricks-lakehouse-engineering":[["spark-sizing","Spark Executor Sizing"]],"snowflake-modern-data-platform":[["snowflake-cost","Snowflake Cost Calculator"],["snowflake-rbac","Snowflake RBAC Generator"]],"multi-cloud-hybrid-data-engineering":[["terraform-gen","Terraform Generator"]],"apache-spark-engineering":[["spark-sizing","Spark Executor Sizing"],["spark-partition","Spark Partition Calculator"]],"apache-flink-stream-processing":[["streaming-gen","Streaming Skeleton Generator"]],"apache-airflow-orchestration":[["airflow-dag","Airflow DAG Generator"],["cron","Cron Explainer & Next Runs"]],"apache-kafka-streaming":[["kafka-topic","Kafka Topic Designer"],["kafka-config","Kafka Config Generator"]],"apache-iceberg-lakehouse":[["iceberg-maint","Iceberg / Delta Maintenance"],["iceberg-table","Iceberg Table Designer"]]};
 function skExtras(links){
-  if(!links||!links.length)return '<div class="st-bar"><span class="st-note" style="margin:0">Work this skill with:</span><button type="button" class="act2" data-open-tool="agent-skills-explorer">Open the Agent Skills Explorer</button></div>';
+  if(!links||!links.length)return '<div class="st-bar"><span class="st-note" style="margin:0">Work this skill with:</span><a class="act2" href="/tool/agent-skills-explorer" data-open-tool="agent-skills-explorer">Open the Agent Skills Explorer</a></div>';
   var h='<div class="st-bar"><span class="st-note" style="margin:0">Do it in this hub:</span>';
-  links.forEach(function(l){h+='<button type="button" class="act2" data-open-tool="'+l[0]+'">'+l[1]+'</button>';});
+  links.forEach(function(l){h+='<a class="act2" href="/tool/'+l[0]+'" data-open-tool="'+l[0]+'">'+l[1]+'</a>';});
   return h+"</div>";
 }
 function skPractices(slug){
