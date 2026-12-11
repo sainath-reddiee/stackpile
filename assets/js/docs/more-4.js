@@ -21,7 +21,7 @@ TOOL_DOCS["pdf-merge"]={
  traps:["Password-protected PDFs must be unlocked first (see Unlock PDF).","Bookmarks and form data from the source files may not carry over."],
  cheat:[{t:"Joining PDFs in other ways",c:["Goal","Tool"],r:[["Alternate pages of two files","pdf-altmerge"],["Front and back scans","pdf-interleave"],["Insert one file inside another","pdf-insert-pages"],["Combine images into a PDF","jpg-pdf"]]}],
  faq:[["Is there a file limit?","The tool does not state one. Very large files are limited by your browser's memory."]],
- related:["pdf-split","pdf-altmerge","pdf-insert-pages","pdf-reorder","pdf-studio"]};
+ related:["pdf-split","pdf-altmerge","pdf-insert-pages","pdf-reorder","pdf-studio"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"]]};
 
 TOOL_DOCS["pdf-split"]={
  lead:"Split a PDF in four ways: extract a page range as one PDF, save every page as its own PDF in a ZIP, cut it into fixed-size parts in a ZIP, or split it into two halves.",
@@ -39,7 +39,7 @@ TOOL_DOCS["pdf-compress"]={
  traps:["Quality presets turn pages into images, so text is no longer selectable or searchable.","If the result comes out bigger than the original, keep the original file.","Scanned PDFs barely shrink with the lossless option."],
  cheat:[{t:"Compression presets",c:["Preset","Resolution","JPEG quality"],r:[["Lossless re-save","unchanged","unchanged"],["Screen","100 DPI","55%"],["eBook","150 DPI","72%"],["Press","220 DPI","85%"]]}],
  faq:[["Why did my file get bigger?","Re-encoding pages as images can outweigh the original, especially for text-heavy PDFs. The tool says so when it happens."]],
- related:["pdf-size-analyzer","pdf-grayscale","pdf-rasterize","pdf-split-size","pdf-info"]};
+ related:["pdf-size-analyzer","pdf-grayscale","pdf-rasterize","pdf-split-size","pdf-info"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
 
 TOOL_DOCS["pdf-rotate"]={
  lead:"Rotate every page of a PDF by 90, 180 or 270 degrees. The rotation is added to each page's existing rotation.",
@@ -705,7 +705,7 @@ TOOL_DOCS["pdf-studio"]={
  traps:["Secure Redact turns affected pages into images with no selectable text.","A discarded session cannot be restored."],
  cheat:[{t:"Studio stages",c:["Stage","What it does"],r:[["1. Organize Pages","Combine, reorder, rotate, duplicate, extract"],["2. Edit and Annotate","Text, highlights, form fill, signatures, stamps"],["3. Secure Redact","Burn redactions into selected pages"]]}],
  faq:[["Is anything uploaded?","The tool says it is 100% local."]],
- related:["pdf-editor","pdf-secure-redact","pdf-merge","pdf-annotator","pdf-reorder"]};
+ related:["pdf-editor","pdf-secure-redact","pdf-merge","pdf-annotator","pdf-reorder"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"],["Stackpile vs Sejda","vs-sejda"]]};
 
 TOOL_DOCS["pdf-annotator"]={
  lead:"Add a highlight band, an outline box or a margin note to one page at the position you give, in points from the bottom left. The result is saved as a new file.",

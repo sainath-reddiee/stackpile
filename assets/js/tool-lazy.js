@@ -12,6 +12,12 @@ var BASE=(function(){
   var s=document.currentScript&&document.currentScript.src;
   try{return new URL("../tools/",s||location.href).href;}catch(e){return "assets/tools/";}
 })();
+/* Build stamp (window.__SPV, written by scripts/stamp-assets.js): busts the
+   browser cache for lazily loaded tool files after a deploy. Without it a
+   returning visitor could run a stale tool file while the boot scripts are
+   already new. Absent on file:// or an unstamped copy — then plain URLs. */
+var SPV=(function(){try{return window.__SPV||"";}catch(e){return "";}})();
+function lazyUrl(path){return BASE+path+".js"+(SPV?"?v="+SPV:"");}
 var LAZY=Object.create(null),PENDING=Object.create(null);
 
 function fetchSync(url){
@@ -59,7 +65,7 @@ function lazyFail(id,err){
 function ensure(e){
   if(e.loaded||e.loading)return;
   e.loading=true;
-  var url=BASE+e.path+".js";
+  var url=lazyUrl(e.path);
   try{execute(fetchSync(url),url);}
   catch(err){if(window.console)console.error("Stackpile: could not load tool "+e.id+": "+err.message);lazyFail(e.id,err);}
   finally{e.loading=false;}
@@ -98,7 +104,7 @@ function warm(id){
   var e=LAZY[id];
   if(!e||e.loaded||warmed[id]||!window.fetch)return;
   warmed[id]=1;
-  try{fetch(BASE+e.path+".js",{credentials:"same-origin"}).catch(function(){});}catch(x){}
+  try{fetch(lazyUrl(e.path),{credentials:"same-origin"}).catch(function(){});}catch(x){}
 }
 window.warmTool=warm;
 function warmFrom(ev){

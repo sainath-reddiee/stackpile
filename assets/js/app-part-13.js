@@ -298,7 +298,16 @@ function articleBySlug(slug){
 }
 function renderArticle(slug){
   var a=articleBySlug(slug);
-  if(!a){openBlog();return;}
+  if(!a){
+    /* Unknown slug (bad link, or a stale bundle after an update): show a
+       plain not-found page and KEEP the URL. The old fallback opened the
+       blog index, which rewrote the deep link to /blog and made the
+       article unreachable until a hard refresh. */
+    pageFrom="blog";
+    CURPAGE={v:"page",article:slug};
+    $("pageBody").innerHTML='<p class="art-meta">Blog</p><h3 style="font-size:1.5rem;margin:0 0 6px">That article is not here</h3><div class="art-body"><p>There is no article at /blog/'+esc(slug)+' — the link may be from before the article moved, or the page may have loaded with files from before the latest update. A hard refresh (Ctrl+F5) usually fixes the second case.</p><p><button type="button" class="act" data-nav-page="blog">Browse all guides →</button></p></div>';
+    return;
+  }
   pageFrom="blog";
   CURPAGE={v:"page",article:slug};
   var t=toolById(a.tool);

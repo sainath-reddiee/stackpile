@@ -716,7 +716,8 @@ TOOL_DOCS["csv-studio"]={
  cheat:[{t:"Filter operators",c:["Operator","Meaning"],r:[["contains","Cell includes the text"],["equals","Exact match"],["starts with","Cell begins with the text"],["> >= < <=","Numeric comparison"],["is empty","Blank cells"],["is not empty","Cells with a value"]]},
   {t:"Exports",c:["Button","Output"],r:[["Copy CSV","Clipboard"],["Download CSV","CSV file"],["Download JSON","JSON file"],["Download SQL INSERTs","INSERT statements"]]}],
  faq:[["Is my file uploaded?","The studio works on the data in the page. Nothing in the tool describes an upload step."]],
- related:["csv-profile","csv-dedupe","csv-sort","csv-pivot"]
+ related:["csv-profile","csv-dedupe","csv-sort","csv-pivot"],
+ compare:[["Stackpile vs ConvertCSV","vs-convertcsv"]]
 };
 TOOL_DOCS["json-studio"]={
  lead:"An editor for JSON with live validation, beautify, minify and key sorting, a collapsible tree with JSONPath queries and search, and conversion to YAML, CSV, TypeScript, SQL or JSON Schema.",

@@ -33,6 +33,7 @@
   function guideHtml(t,d,basics){
     var h='<p class="td-lead">'+esc(d.lead)+'</p>';
     if(d.steps)h+='<h5>How to use it</h5><ol class="td-steps">'+d.steps.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ol>";
+    if(d.compare&&d.compare.length)h+='<div class="td-box"><h5>How it compares</h5><p>'+d.compare.map(function(c){return '<button type="button" class="lnk" data-article="'+esc(c[1])+'">'+esc(c[0])+'</button>';}).join(" · ")+'</p></div>';
     if(d.tips)h+='<div class="td-two"><div class="td-box td-tip"><h5>Good habits</h5>'+list(d.tips,"td-list")+"</div>"+(d.traps?'<div class="td-box td-trap"><h5>Watch out for</h5>'+list(d.traps,"td-list")+"</div>":"")+"</div>";
     else if(d.traps)h+='<div class="td-box td-trap"><h5>Watch out for</h5>'+list(d.traps,"td-list")+"</div>";
     if(basics)h+='<details class="td-basics"><summary>Basics for this kind of tool</summary>'+basics+"</details>";

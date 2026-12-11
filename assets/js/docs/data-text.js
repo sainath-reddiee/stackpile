@@ -12,7 +12,8 @@ TOOL_DOCS["json-format"]={
   {t:"Value types",c:["Type","Example",""],r:[["string","\"hello\"",""],["number","42",""],["boolean","true",""],["null","null",""],["array","[1, 2, 3]",""],["object","{\"a\": 1}",""]]}],
  recipes:[{t:"Pretty-print the sample",input:"@sample",set:{optMinify:false,optSort:false}},{t:"Minify for an API call",input:"{\n  \"id\": 7,\n  \"tags\": [\"etl\", \"nightly\"]\n}",set:{optMinify:true,optSort:false}},{t:"Sort keys alphabetically",input:"{\"zeta\":1,\"alpha\":{\"y\":2,\"x\":1},\"mid\":[3,1]}",set:{optMinify:false,optSort:true}}],
  faq:[["Why does it say unexpected token?","The message points at the position of the first character that breaks the rules, usually a trailing comma, a single quote or a missing comma one line above."],["Can it handle huge files?","It runs in your tab, so the limit is your device memory. For very large files use JSON Studio."]],
- related:["json-studio","json-diff","json-csv","json-yaml","json-fixer"]
+ related:["json-studio","json-diff","json-csv","json-yaml","json-fixer"],
+ compare:[["Stackpile vs JSONLint","vs-jsonlint"],["Stackpile vs IT-Tools","vs-it-tools"]]
 };
 
 TOOL_DOCS["json-csv"]={

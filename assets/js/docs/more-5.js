@@ -9,7 +9,8 @@ TOOL_DOCS["image-compress"]={
  traps:["EXIF metadata is stripped by default. The Keep EXIF option applies to JPEG only.","PNG is lossless, so a PNG will not shrink much from quality alone. Switch to WebP or JPEG, or reduce the width.","A very low target size may force visible blur on large photos."],
  cheat:[{t:"Choosing an output format",c:["Format","Best for","Transparency"],r:[["JPEG","Photos, smallest for camera images","No"],["WebP","Web photos and graphics, smaller than JPEG","Yes"],["PNG","Screenshots, logos, sharp edges","Yes"]]}],
  faq:[["Are my images uploaded?","No. The tool states that nothing leaves your device, and compression happens in the browser."],["Can I compress many files at once?","Yes. Add several images, press Compress all and download them together as a ZIP."]],
- related:["image-resize","image-convert","img-stripmeta","batch-image"]
+ related:["image-resize","image-convert","img-stripmeta","batch-image"],
+ compare:[["Stackpile vs TinyPNG","vs-tinypng"],["Stackpile vs iLoveIMG","vs-iloveimg"]]
 };
 
 TOOL_DOCS["aspect"]={
@@ -39,7 +40,8 @@ TOOL_DOCS["image-convert"]={
  traps:["JPG has no transparency, so transparent areas in a PNG are flattened to a solid background.","Converting JPG to PNG does not restore detail already lost, it only makes the file larger."],
  cheat:[{t:"Format comparison",c:["Format","Compression","Transparency"],r:[["PNG","Lossless","Yes"],["JPG","Lossy","No"],["WebP","Lossy or lossless","Yes"]]}],
  faq:[["Is there a watermark or upload?","No. The description states conversion happens in the browser with no upload and no watermark."]],
- related:["image-compress","image-resize","image-to-bmp","svg-png"]
+ related:["image-compress","image-resize","image-to-bmp","svg-png"],
+ compare:[["Stackpile vs CloudConvert","vs-cloudconvert"]]
 };
 
 TOOL_DOCS["video-studio"]={
@@ -1145,7 +1147,8 @@ TOOL_DOCS["img-bgremove"]={
  traps:["Messy real-world backgrounds do not key out cleanly. Use AI Background Removal for those.","A high tolerance can eat into the subject."],
  cheat:[{t:"Key options",c:["Option","Best for"],r:[["Auto from corners","Plain studio backdrop"],["White","Logos and scans"],["Green or blue screen","Chroma key footage stills"],["Custom","Other solid colours"]]}],
  faq:[["Which tool for complex photos?","AI Background Removal in AI Tools."]],
- related:["ai-bgremove","img-sigextract","image-convert","ai-personseg"]
+ related:["ai-bgremove","img-sigextract","image-convert","ai-personseg"],
+ compare:[["Stackpile vs remove.bg","vs-removebg"]]
 };
 
 TOOL_DOCS["img-sigextract"]={

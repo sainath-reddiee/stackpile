@@ -24,7 +24,8 @@ TOOL_DOCS["emi"]={
  cheat:[{t:"The formula",c:["Symbol","Meaning",""],r:[["EMI","P x r x (1+r)^n / ((1+r)^n - 1)",""],["P","Loan amount",""],["r","Monthly rate = yearly rate / 12 / 100",""],["n","Number of monthly payments",""]]}],
  recipes:[{t:"10 lakh at 9 percent for 5 years",input:"",set:{emiP:"1000000",emiR:"9",emiN:"60"}},{t:"Same loan over 10 years",note:"Compare the total interest with the 5 year case.",input:"",set:{emiP:"1000000",emiR:"9",emiN:"120"}}],
  faq:[["Is this the exact bank figure?","It is an estimate. Banks may round differently or add charges."]],
- related:["amortization","loan-payoff","mortgage-calc","compound-interest"]
+ related:["amortization","loan-payoff","mortgage-calc","compound-interest"],
+ compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
 };
 
 TOOL_DOCS["compound-interest"]={
