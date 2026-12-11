@@ -4046,7 +4046,7 @@
  },
  "file-hash": {
   "cat": "Developer",
-  "name": "File Hash / Checksum",
+  "name": "File Hash / Fingerprint (Generate · Verify · Compare)",
   "file": "developer/file-hash.js"
  },
  "sprite-sheet": {
@@ -4473,5 +4473,20 @@
   "cat": "PDF",
   "name": "Auto-Redact Personal Data (PII)",
   "file": "pdf/auto-redact-pii.js"
+ },
+ "pdf-privacy-scan": {
+  "cat": "PDF",
+  "name": "PDF Privacy Risk Scanner",
+  "file": "pdf/pdf-privacy-scan.js"
+ },
+ "pdf-redaction-check": {
+  "cat": "PDF",
+  "name": "Redaction Checker",
+  "file": "pdf/pdf-redaction-check.js"
+ },
+ "pdf-remove-restrictions": {
+  "cat": "PDF",
+  "name": "Remove PDF Restrictions (Owner Password)",
+  "file": "pdf/pdf-remove-restrictions.js"
  }
 }

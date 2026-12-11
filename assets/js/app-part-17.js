@@ -775,7 +775,7 @@ __lt("developer/code-to-image",{id:"code-to-image",cat:"Developer",name:"Code to
 __lt("developer/og-image-gen",{id:"og-image-gen",cat:"Developer",name:"Open Graph Image Generator",desc:"Make the 1200×630 social-share image every page needs: title, subtitle and site name on a branded card, exported as a real PNG at full size. Drawn locally on canvas."},["noInput","widget","extras"]),
 __lt("developer/placeholder-image",{id:"placeholder-image",cat:"Developer",name:"Placeholder Image Generator",desc:"Generate a placeholder PNG at any size with your own colours and label — for wireframes, layout tests and 'image goes here' slots, without hotlinking a placeholder service."},["noInput","widget","extras"]),
 __lt("developer/websocket-tester",{id:"websocket-tester",cat:"Developer",name:"WebSocket Tester",desc:"Connect to a WebSocket server from this tab, send messages and read the replies live. Honest limits: the browser cannot set custom headers on the handshake, the server must accept connections from this page's origin, and it must be reachable over wss:// — if a server refuses, the log says so plainly."},["noInput","widget","extras"]),
-__lt("developer/file-hash",{id:"file-hash",cat:"Developer",name:"File Hash / Checksum",desc:"Drop any file and get its MD5, SHA-1, SHA-256, SHA-384, SHA-512 and CRC-32 checksums — verify downloads and compare files without uploading them anywhere. The file is read and hashed on this device only."},["special","fileAccept","sample"]),
+__lt("developer/file-hash",{id:"file-hash",cat:"Developer",name:"File Hash / Fingerprint (Generate · Verify · Compare)",desc:"Fingerprint any file three ways, on this device: Generate MD5, SHA-1, SHA-256, SHA-384, SHA-512 and CRC-32 with copy buttons; Verify a file against a pasted expected hash (algorithm auto-detected from its length, match or mismatch verdict); or Compare two files byte-for-byte. Nothing is uploaded."},["special","fileAccept","fileOpts","sample"]),
 __lt("developer/sprite-sheet",{id:"sprite-sheet",cat:"Developer",name:"Image Sprite Sheet Generator",desc:"Combine several images into one sprite sheet PNG on a tidy grid, with the CSS background-position rules for each sprite written out — the classic web-performance trick, done locally."},["special","fileMultiple","fileAccept","sample","fileOpts"]),
 __lt("developer/app-icon-gen",{id:"app-icon-gen",cat:"Developer",name:"App Icon Generator",desc:"From one square image, the full app-icon set as a ZIP: iOS sizes (180 down to 40), Android sizes (512 down to 48) and a simple app manifest — generated locally, no upload, no watermark."},["special","fileAccept","sample"])
 );
@@ -982,28 +982,104 @@ function initWsTest(){
   if(cl)cl.addEventListener("click",function(){log.textContent="Log cleared.";});
   WIDGET.stops.push(function(){if(sock){try{sock.close();}catch(e){}sock=null;}});
 }
-function runFileHash(f){
-  fileMsg("Hashing locally…",true);
-  f.arrayBuffer().then(function(buf){
-    var bytes=new Uint8Array(buf);
-    var jobs=[];
+/* Fingerprint: Generate / Verify / Compare (Parity Batch 4).
+   Verify auto-detects the algorithm from the pasted hash length and
+   tolerates case, spaces, colons and a 0x prefix. */
+function sp4HashAll(f){
+  return f.arrayBuffer().then(function(buf){
+    var bytes=new Uint8Array(buf),out={};
     function hexOf(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,"0");}).join("");}
-    if(crypto&&crypto.subtle){
+    var jobs=[];
+    if(typeof crypto!=="undefined"&&crypto.subtle){
       ["SHA-1","SHA-256","SHA-384","SHA-512"].forEach(function(alg){
-        jobs.push(crypto.subtle.digest(alg,buf).then(function(d){return alg+":  "+hexOf(d);}).catch(function(){return alg+":  (unavailable in this browser)";}));
+        jobs.push(crypto.subtle.digest(alg,buf).then(function(d){out[alg]=hexOf(d);}).catch(function(){out[alg]=null;}));
       });
     }
-    return Promise.all(jobs).then(function(shaLines){
-      var crcTable=runFileHash._t;
-      if(!crcTable){crcTable=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);crcTable.push(c>>>0);}runFileHash._t=crcTable;}
+    return Promise.all(jobs).then(function(){
+      var t=sp4HashAll._t;
+      if(!t){t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t.push(c>>>0);}sp4HashAll._t=t;}
       var crc=0xFFFFFFFF;
-      for(var i=0;i<bytes.length;i++)crc=crcTable[(crc^bytes[i])&0xFF]^(crc>>>8);
-      crc=((crc^0xFFFFFFFF)>>>0).toString(16).padStart(8,"0");
-      var md5=(typeof SPX!=="undefined"&&SPX.md5Bytes)?SPX.md5Bytes(bytes):"(engine unavailable)";
-      var lines=["File: "+f.name+"  ·  "+f.size.toLocaleString()+" bytes  ·  "+(f.type||"unknown type"),"","MD5:     "+md5].concat(shaLines).concat(["CRC-32:  "+crc,"","Compare these against the publisher's checksums — a single different character means a different file."]);
-      $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.85rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(lines.join("\n"))+"</pre>";
-      fileMsg("Done — hashed locally, nothing uploaded.",true);
+      for(var i=0;i<bytes.length;i++)crc=t[(crc^bytes[i])&0xFF]^(crc>>>8);
+      out["CRC-32"]=((crc^0xFFFFFFFF)>>>0).toString(16).padStart(8,"0");
+      out["MD5"]=(typeof SPX!=="undefined"&&SPX.md5Bytes)?SPX.md5Bytes(bytes):null;
+      return out;
     });
+  });
+}
+var SP4_HASH_BY_LEN={8:"CRC-32",32:"MD5",40:"SHA-1",64:"SHA-256",96:"SHA-384",128:"SHA-512"};
+function sp4NormaliseHash(v){
+  return String(v||"").trim().toLowerCase().replace(/^0x/,"").replace(/[\s:_-]/g,"");
+}
+if(typeof window!=="undefined")window.SP_HASH={normalise:sp4NormaliseHash,byLen:SP4_HASH_BY_LEN};
+function runFileHash(f){
+  var modeEl=document.querySelector('input[name="fpHashMode"]:checked');
+  var mode=modeEl?modeEl.value:"generate";
+  var expectedRaw=(($("fpExpectedHash")&&$("fpExpectedHash").value)||"");
+  var expected=sp4NormaliseHash(expectedRaw);
+  if(mode==="verify"){
+    if(!expected){fileMsg("Paste the expected hash first - Verify compares this file against it. The algorithm is detected from its length.",false);
+      var inp=$("fpExpectedHash");if(inp)inp.focus();return;}
+    if(!/^[0-9a-f]+$/.test(expected)){fileMsg("That expected hash contains non-hex characters - paste the plain checksum (letters a-f and digits; spaces and colons are fine). Nothing was hashed.",false);return;}
+    if(!SP4_HASH_BY_LEN[expected.length]){fileMsg("That hash is "+expected.length+" hex characters, which matches no known algorithm here (CRC-32 = 8, MD5 = 32, SHA-1 = 40, SHA-256 = 64, SHA-384 = 96, SHA-512 = 128). Check for a truncated paste. Nothing was hashed.",false);return;}
+  }
+  var second=null;
+  if(mode==="compare"){
+    var sf=$("fpSecondFile");
+    second=sf&&sf.files&&sf.files[0];
+    if(!second){fileMsg("Choose the second file to compare against - Compare needs two files. Nothing was hashed yet.",false);
+      if(sf)sf.focus();return;}
+  }
+  fileMsg(mode==="verify"?"Verifying locally…":mode==="compare"?"Comparing locally…":"Hashing locally…",true);
+  var jobs=[sp4HashAll(f)];
+  if(second)jobs.push(sp4HashAll(second));
+  Promise.all(jobs).then(function(results){
+    var hashes=results[0],order=["MD5","SHA-1","SHA-256","SHA-384","SHA-512","CRC-32"];
+    var rows=order.map(function(alg){
+      var v=hashes[alg];
+      return '<div style="display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0">'+
+        '<strong style="min-width:64px">'+alg+'</strong>'+
+        '<span class="mono" style="word-break:break-all;font-size:.82rem;flex:1">'+esc(v||"(unavailable in this browser)")+"</span>"+
+        (v?'<button type="button" class="act2 sp4-copyhash" data-hash="'+v+'">Copy</button>':"")+"</div>";
+    }).join("");
+    var head='<p class="mono" style="font-size:.9rem">File: '+esc(f.name)+" · "+f.size.toLocaleString()+" bytes · "+esc(f.type||"unknown type")+"</p>";
+    if(mode==="verify"){
+      var alg=SP4_HASH_BY_LEN[expected.length],actual=hashes[alg];
+      var match=!!actual&&actual===expected;
+      var otherMatch=order.filter(function(a){return a!==alg&&hashes[a]===expected;})[0];
+      $("fileResult").innerHTML=head+
+        '<div style="border:2px solid '+(match?"var(--ok,#2e7d32)":"var(--err,#b3261e)")+';border-radius:12px;padding:12px;margin:10px 0">'+
+        "<strong>"+(match?"✓ MATCH":"✗ MISMATCH")+" — "+alg+" (detected from the "+expected.length+"-character length)</strong>"+
+        '<div class="mono" style="word-break:break-all;font-size:.82rem;margin-top:6px">Expected: '+esc(expected)+"<br>Actual:&nbsp;&nbsp; "+esc(actual||"(unavailable)")+"</div>"+
+        '<p style="font-size:.9rem;margin:6px 0 0">'+(match?
+          "This file is byte-for-byte the one that hash was made from.":
+          "This file is NOT the one that hash was made from - a single different byte changes the whole hash. Re-download it, or check you pasted the hash for this exact file."+
+          (otherMatch?" Note: the pasted value does match this file's "+otherMatch+", so the length pointed at the wrong algorithm - the file itself may be fine.":""))+"</p></div>"+rows;
+      fileMsg(match?"Done — ✓ match ("+alg+"). Hashed locally, nothing uploaded.":"Done — ✗ mismatch ("+alg+"). See the verdict above.",match);
+    }else if(mode==="compare"){
+      var h2=results[1],same=hashes["SHA-256"]&&hashes["SHA-256"]===h2["SHA-256"];
+      $("fileResult").innerHTML=head+'<p class="mono" style="font-size:.9rem">Second: '+esc(second.name)+" · "+second.size.toLocaleString()+" bytes</p>"+
+        '<div style="border:2px solid '+(same?"var(--ok,#2e7d32)":"var(--err,#b3261e)")+';border-radius:12px;padding:12px;margin:10px 0">'+
+        "<strong>"+(same?"✓ Identical files":"✗ Different files")+"</strong>"+
+        '<p style="font-size:.9rem;margin:6px 0 0">'+(same?
+          "SHA-256 matches, so the two files are byte-for-byte identical, whatever their names say.":
+          "SHA-256 differs, so the contents differ somewhere - even if the sizes look the same. First file's hashes are below.")+"</p></div>"+rows;
+      fileMsg(same?"Done — ✓ identical files (SHA-256 match).":"Done — ✗ different files (SHA-256 differs).",true);
+    }else{
+      $("fileResult").innerHTML=head+rows+
+        '<p style="font-size:.88rem">Compare these against the publisher\'s checksums - a single different character means a different file. Or switch to the Verify tab and paste the expected hash for a plain match / mismatch verdict.</p>';
+      fileMsg("Done — hashed locally, nothing uploaded.",true);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".sp4-copyhash"),function(b){
+      b.addEventListener("click",function(){
+        var v=b.getAttribute("data-hash");
+        function done(){b.textContent="Copied ✓";setTimeout(function(){b.textContent="Copy";},1600);}
+        if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,function(){done();});
+        else done();
+      });
+    });
+    if(typeof spResultShow==="function"&&mode!=="generate"){
+      /* verdict card already in fileResult; keep shell state tidy */
+    }
   }).catch(function(e){fileMsg(e.message||String(e),false);});
 }
 function runSpriteSheet(files){

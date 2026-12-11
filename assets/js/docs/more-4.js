@@ -165,13 +165,17 @@ TOOL_DOCS["jpg-pdf"]={
  related:["pdf-anyimg","scan-pdf","pdf-add-image","pdf-merge","pdf-cbz"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
 
 TOOL_DOCS["pdf-info"]={
- lead:"Show a PDF's page count, title, author, creator, producer and file size without opening it elsewhere.",
- steps:["Choose a PDF.","Run the tool.","Read the details in the results panel."],
- tips:["Check the author and creator fields before sharing a file externally.","Pair it with PDF Metadata to clear or change what you find."],
- traps:["Fields shown as a dash are empty in the file, not read errors.","It does not show page sizes or the PDF version. PDF Inspector covers those."],
- cheat:[{t:"Fields reported",c:["Field","Meaning"],r:[["Pages","Number of pages"],["Title / Author","Document properties set by the creator"],["Creator","Application that made the original"],["Producer","Software that wrote the PDF"],["File size","Size in KB"]]}],
- faq:[["Where can I see page dimensions?","Use PDF Page Size and Orientation or PDF Inspector."]],
- related:["pdf-inspect","pdf-metadata","pdf-pagesizes","pdf-font-inspector"]};
+ lead:"Read what a PDF says about itself: page count, title, author, subject, keywords, creator, producer, whether encryption is present, and file size. Nothing is changed and no copy is made.",
+ steps:["Choose a PDF.","Press Show PDF info.","Read the list in the results panel, then check the summary card for pages, size, title and password state."],
+ tips:["Check author and creator before sharing a file outside your team, since both can name a person or an internal system.","Worked example: a fictional 14-page report.pdf can show a title, an empty author shown as a dash, a producer name, Password-protected: no, and its file size, all without opening a single page.","Use PDF Inspector when you also need the PDF version and every page size with its rotation."],
+ traps:["A dash means that field is empty in the file. It is not a read error, and the tool does not invent a value to fill the gap.","Creator and producer are different fields: creator made the original document, producer wrote the PDF file itself.","Symptom: the summary says no title set even though the file name looks like a title. Cause: the title field inside the PDF is empty, and file names are not metadata. Fix: set a real title with PDF Metadata.","Symptom: Password-protected says yes (encryption present) on a file that opens freely. Cause: encryption can guard permissions without an open password. Fix: check PDF Permissions or Unlock PDF before assuming a password is needed."],
+ cheat:[{t:"Fields reported",c:["Field","Meaning"],r:[["Pages","Number of pages"],["Title, Author, Subject, Keywords","Document properties stored in the file"],["Creator","Application that made the original"],["Producer","Software that wrote the PDF"],["Password-protected","Yes if encryption is present, no otherwise"],["File size","Size of the file you chose"]]}],
+ faq:[["Does this show page sizes or the PDF version?","No. This page lists pages, the six property fields, encryption state and file size. PDF Inspector adds the version from the file header plus each page size in points and its rotation, which suits print checks."],
+["Why is the author blank when I know who wrote it?","The author field is whatever the creating software stored, and many exports leave it empty. A dash confirms the field is empty rather than unread. PDF Metadata can clear fields or set the title before sharing."],
+["Can I change or clear what I find here?","Not on this page, which only reads. Use PDF Metadata to set the title or clear title, author, subject, keywords, creator, producer and the XMP stream, then run this tool on the copy to verify."],
+["What does encryption present actually tell me?","It tells you the file carries encryption, which may mean an open password, permission limits, or both. It does not reveal the password or list the permissions. Unlock PDF and PDF Permissions handle those two cases separately."],
+["Is the file uploaded to be read?","No. The properties are read from the file inside your browser tab, and the result is shown locally. That makes it safe for checking a contract or invoice before you decide where it may be sent."]],
+ related:["pdf-inspect","pdf-metadata","pdf-pagesizes","pdf-font-inspector"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Sejda","vs-sejda"]]};
 
 TOOL_DOCS["aadhaar-pan"]={
  lead:"Scan pasted text for Aadhaar numbers, PAN, Indian mobile numbers and emails, rate the privacy risk and produce a redacted copy that is safer to share.",
@@ -214,13 +218,17 @@ TOOL_DOCS["pdf-delete"]={
  related:["pdf-split","pdf-reorder","pdf-remove-blank","pdf-odd-even","pdf-editor"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs iLovePDF","vs-ilovepdf"]]};
 
 TOOL_DOCS["pdf-bates"]={
- lead:"Stamp sequential Bates numbers for legal and records work, with prefix and suffix, padding width, start number and six positions. Pick several PDFs and the sequence continues across files in picker order.",
- steps:["Choose one or more PDFs. With several, the order you pick them is the numbering order.","Set prefix, suffix, start number and number width.","Pick the position, font, size and colour.","Run and download each numbered PDF, or all of them in the ZIP."],
- tips:["Put a separator in the prefix, such as ACME-, so the number stays readable.","Set the start number to continue a set you numbered earlier.","Width 6 gives 000001. Width 4 gives 0001. Numbers wider than the width are never truncated."],
- traps:["Files are numbered in picker order, so check the result card, which lists the range each file received.","The original files are unchanged. You download numbered copies."],
- cheat:[{t:"Example output",c:["Settings","First label","Twenty-fifth label"],r:[["Prefix ACME-, width 6","ACME-000001","ACME-000025"],["Prefix ACME-, suffix -A, width 4","ACME-0001-A","ACME-0025-A"],["Start 500, width 6","000500","000524"]]}],
- faq:[["Can I continue numbering from a previous set?","Yes. Set Start number to the next number, or pick the whole set together and let the sequence run across files."]],
- related:["pdf-pagenum","pdf-header-footer","pdf-merge","pdf-datestamp"]};
+ lead:"Stamp sequential Bates numbers for legal and records work, with prefix, suffix, zero padding, start number and six positions. Several PDFs keep one sequence in picker order, each returned plus a ZIP.",
+ steps:["Choose one or more PDFs. With several, picker order is the numbering order.","Set Prefix (DOC- by default), Suffix, Start number (1) and Number width (6, from 1 to 12).","Pick Position (bottom right by default), Font, Size (10 pt, 6 to 36) and Colour.","Press Add Bates numbers and download each numbered PDF, or all of them in bates-numbered.zip."],
+ tips:["End the prefix with a separator such as ACME- so the digits stay readable against the matter code.","Worked example: prefix ACME-, width 6 and start 1 across a 10-page file then a 4-page file gives ACME-000001 to ACME-000010, then ACME-000011 to ACME-000014, with no restart at the second file.","Set Start number to the next unused value when a later bundle must continue an earlier production set."],
+ traps:["Numbers wider than the chosen width are never truncated, so width 4 still prints 10000 in full once the sequence reaches it.","The stamp is drawn over each page at a fixed margin, so check it does not sit on existing footer text.","Symptom: 'notes.txt is not a PDF - Bates numbering takes PDF files only. Remove it and try again.' Cause: a non-PDF slipped into the picker. Fix: remove that file and pick PDFs only.","Symptom: the second file starts again at 1. Cause: the files were run in separate batches, each starting from Start number. Fix: pick the whole set together, or set the start to the next number."],
+ cheat:[{t:"Example output",c:["Settings","First label","Twenty-fifth label"],r:[["Prefix ACME-, width 6","ACME-000001","ACME-000025"],["Prefix ACME-, suffix -A, width 4","ACME-0001-A","ACME-0025-A"],["Start 500, width 6","000500","000524"],["Defaults","DOC-000001","DOC-000025"]]}],
+ faq:[["Which width and start number should I choose?","Width 6 with start 1 suits most sets, giving DOC-000001 style labels. Choose a wider width when the set may pass 999999 pages, and a higher start only to continue numbering that already exists elsewhere."],
+["Bates numbering or Add Page Numbers: which one?","Use Bates for a fixed prefix with zero-padded sequence numbers across a production set. Add Page Numbers suits reader-facing labels, Page X of Y, roman numerals, custom templates and leaving a cover unnumbered."],
+["Can I skip the cover page?","No. Every page of every chosen file is stamped, in order, with no skip option. If a cover must stay bare, number the body separately with the right start number, then merge the cover back in front."],
+["What order are several files numbered in?","Strictly the order you pick them, and the result card lists the label range each file received. Check that card before sending, because re-picking in a different order silently renumbers the whole set."],
+["Are the originals changed or uploaded?","Neither. Numbered copies are built in your browser, named after each source with a bates suffix, and the originals keep no stamp. Several files also arrive together in bates-numbered.zip for one download."]],
+ related:["pdf-pagenum","pdf-header-footer","pdf-merge","pdf-datestamp"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-header-footer"]={
  lead:"Add headers and footers in left, centre and right zones on every page. Any zone can hold the {page}, {pages}, {date} and {filename} tokens. Leave the cover bare, mirror zones on even pages, and pick the font, size and colour.",
@@ -298,13 +306,17 @@ TOOL_DOCS["pdf-flatten"]={
  related:["pdf-formfill","pdf-remove-annotations","pdf-rasterize","pdf-sanitize"],compare:[["Stackpile vs Soda PDF","vs-sodapdf"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-odd-even"]={
- lead:"Keep only the odd pages or only the even pages of a PDF, useful for duplex scanning and booklet fixes.",
- steps:["Choose a PDF.","Pick Odd pages or Even pages.","Run and download odd-pages.pdf or even-pages.pdf."],
- tips:["Run it twice, once for each parity, if you need both.","Use Reverse PDF Pages to fix order after a reversed scan."],
- traps:["The tool reports an error if no pages of that parity exist."],
- cheat:[{t:"Parity",c:["Choice","Pages kept"],r:[["Odd","1, 3, 5 and so on"],["Even","2, 4, 6 and so on"]]}],
- faq:[["How do I rebuild a duplex scan?","Use Interleave Front/Back Scans with the fronts and backs files."]],
- related:["pdf-interleave","pdf-reverse","pdf-reorder","pdf-delete"]};
+ lead:"Keep only the odd pages or only the even pages of a PDF, for duplex scanning fixes and print runs that need one side at a time. Surviving pages are copied untouched.",
+ steps:["Choose a PDF.","Set Keep to Odd pages (1,3,5...) or Even pages (2,4,6...). Odd is shown first.","Press the run button and download odd-pages.pdf or even-pages.pdf."],
+ tips:["Run it twice, once for each choice, when you need fronts and backs as two separate files.","Worked example: a fictional 9-page scan kept as odd pages gives pages 1, 3, 5, 7 and 9, five pages in all. Even pages from the same file give 2, 4, 6 and 8, four pages.","Page numbers here are positions in the file, so a cover page counts as page 1 even if it carries no printed number."],
+ traps:["Printed page numbers can disagree with file positions when front matter is numbered in roman numerals, so check a middle page before trusting the split.","This keeps one parity only. It does not recombine fronts and backs into reading order.","Symptom: 'No even pages in this PDF.' Cause: the file has a single page, so no page 2 exists to keep. Fix: choose Odd pages, or check you picked the full document rather than a one-page extract.","Symptom: the kept pages are the backs when you wanted the fronts. Cause: the scan started on a back side, shifting every position by one. Fix: run again with the other parity."],
+ cheat:[{t:"Parity choices",c:["Keep","Pages kept","9-page file gives"],r:[["Odd pages","1, 3, 5 and so on","5 pages"],["Even pages","2, 4, 6 and so on","4 pages"]]}],
+ faq:[["How do I rebuild a duplex scan from two files?","Use Interleave Front/Back Scans with the fronts file first and the backs file second. It alternates fronts 1, backs 1, fronts 2, backs 2, and can reverse the backs when the scanner fed them backwards."],
+["Odd or even for a printer without duplex?","Print odd pages, flip the stack as your printer requires, then print even pages on the blank sides. Test with a short file first, because stack order and flip direction vary by printer model."],
+["Does extracting halve the file size?","Roughly, when pages are similar, because about half the pages are copied into the new file untouched. One huge scanned page can still dominate, so Compress PDF is the tool when size is the real problem."],
+["Can I keep a custom set such as pages 2, 5 and 9?","Not here, where the only choice is odd or even. Split PDF in Extract a page range mode takes a list like 2,5,9 and returns those pages as one PDF in ascending order."],
+["Is text still selectable in the result?","Yes. Kept pages are copied across without re-rendering, so selectable text, images and layout survive exactly. Only the dropped parity is missing, and your original file is left unchanged."]],
+ related:["pdf-interleave","pdf-reverse","pdf-reorder","pdf-delete"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-split-half"]={
  lead:"Split a PDF into two files, the first half and the second half, each with its own download button.",
@@ -387,13 +399,17 @@ TOOL_DOCS["docx-pdf"]={
  related:["docx-text","xlsx-pdf","pptx-pdf","odf-pdf","md-pdf"],compare:[["Stackpile vs CloudConvert","vs-cloudconvert"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["xlsx-pdf"]={
- lead:"Turn the first worksheet of an .xlsx into a PDF table on your device. Values are read with JSZip and drawn with pdf-lib.",
- steps:["Choose an .xlsx file.","Run the tool.","Download the PDF."],
- tips:["Keep the worksheet narrow, since wide sheets are harder to fit.","Use XLSX to CSV if you need the data rather than a printout."],
- traps:["Values only: no formatting, charts or merged cells.","Formulas show their cached values, and long cell text is truncated to fit the page."],
- cheat:[{t:"What is kept",c:["Item","Kept"],r:[["Cell values","Yes"],["Formulas","Cached value shown"],["Formatting, charts, merged cells","No"],["Other sheets","No"]]}],
- faq:[["Why is some text cut off?","Long cell text is truncated so each row fits on the page."]],
- related:["xlsx-csv","docx-pdf","pptx-pdf","json-to-pdf"]};
+ lead:"Turn the first worksheet of an .xlsx into a PDF table on your device. Values are read from the workbook and drawn as a landscape table, first row bold and repeated on every page.",
+ steps:["Choose an .xlsx file.","Press Convert to PDF.","Download the PDF, named after your workbook."],
+ tips:["Put the sheet you want printed first in the workbook, because only the first worksheet is converted.","Worked example: a fictional price list with 80 rows and 5 columns becomes a landscape A4 table at 8.5 pt, about 39 rows per page including the repeated header, so roughly 3 pages.","Shorten wide text columns before converting. Column widths follow the longest entry, so one long notes column squeezes the rest."],
+ traps:["Values only: formatting, colours, charts, images and merged cells do not carry over.","Formulas show their last calculated values as stored in the file, and date cells can appear as serial numbers because number formats are not read.","Symptom: 'No worksheet found inside this .xlsx.' Cause: the file is not a real workbook, perhaps renamed or damaged. Fix: open it in Excel or Sheets and save a fresh .xlsx copy.","Symptom: 'The first worksheet appears to be empty.' Cause: the first sheet holds no rows, even if later sheets do. Fix: move the data sheet to first position and convert again."],
+ cheat:[{t:"What is kept",c:["Item","Kept"],r:[["Cell values, first sheet","Yes"],["Formulas","Cached value shown"],["Header row","Bold, repeated each page"],["Formatting, charts, merged cells","No"],["Other sheets","No"]]}],
+ faq:[["Why is only the first worksheet converted?","The tool reads one sheet to keep the printout predictable. For every sheet as data, XLSX to CSV exports each worksheet, and you can also reorder sheets so the wanted one is first."],
+["Why is some cell text cut off with a tilde?","Long text is truncated to fit its column on the page, ending with a tilde so the cut is visible. Widen that column share by shortening other columns, or split the sheet."],
+["Excel to PDF here or print from Excel: which one?","Use this for a quick values-only table without opening Excel. Print from Excel or Sheets when formatting, charts, print areas or exact pagination must survive into the PDF."],
+["What page layout does the PDF use?","Landscape A4, 842 x 595 pt, with 36 pt margins and 8.5 pt Helvetica. Column widths are shared out by longest content, with a minimum width so narrow columns stay readable."],
+["Is the workbook uploaded?","No. The .xlsx is unzipped and drawn into a PDF inside your browser. Salary sheets and price lists stay on the device, and only the PDF you download is kept."]],
+ related:["xlsx-csv","docx-pdf","pptx-pdf","json-to-pdf"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
 
 TOOL_DOCS["pdf-split-text"]={
  lead:"Keep only the pages that contain a search term, such as invoices mentioning a vendor or contract clauses. Text is read via PDF.js and pages are cut via pdf-lib.",
@@ -405,13 +421,17 @@ TOOL_DOCS["pdf-split-text"]={
  related:["pdf-split","pdf-split-bookmark","pdf-chunks","pdf-text"]};
 
 TOOL_DOCS["pdf-nup"]={
- lead:"Impose a PDF 2-up or 4-up per sheet for handouts, booklet drafts and paper-saving prints.",
- steps:["Choose a PDF.","Pick 2-up or 4-up.","Run and download n-up.pdf."],
- tips:["Use 4-up for slide handouts.","For fold-and-staple booklets use PDF Booklet instead."],
- traps:["Pages are scaled down to fit, so small text gets smaller still.","Sheets are fixed A4, not matched to the original page size."],
- cheat:[{t:"Layouts",c:["Option","Sheet","Grid"],r:[["2-up","A4 landscape, 842 x 595 pt","2 columns, 1 row"],["4-up","A4 portrait, 595 x 842 pt","2 columns, 2 rows"]]}],
- faq:[["Pages are in reading order?","Yes, left to right and then top to bottom on each sheet."]],
- related:["pdf-booklet","pdf-resize","pdf-posterize","pdf-margins"]};
+ lead:"Impose a PDF 2-up or 4-up per A4 sheet for handouts, slide prints and paper saving. Pages stay in reading order, scaled to fit their slot with a small margin around each.",
+ steps:["Choose a PDF.","Pick Pages per sheet: 2-up (landscape sheet) or 4-up (portrait sheet).","Press Make sheets and download n-up.pdf."],
+ tips:["Use 4-up for slide handouts you will annotate, and 2-up when the text must stay comfortably readable.","Worked example: a fictional 10-page A4 document at 4-up makes 3 portrait sheets, holding pages 1-4, 5-8, then 9-10 with two empty slots. At 2-up it makes 5 landscape sheets.","Each page is scaled to 96 percent of its slot, leaving a narrow breathing margin instead of touching the edges."],
+ traps:["Pages are scaled down to fit, so small text gets smaller still. A 12 pt page at 4-up reads at roughly 6 pt.","Sheets are fixed A4, not matched to the original page size, so Letter sources gain uneven margins.","Symptom: text is too small to read on the printout. Cause: 4-up shrinks an A4 page to about half size in each direction. Fix: use 2-up, or print the original pages full size.","Symptom: the last sheet has empty slots. Cause: the page count does not divide by 2 or 4, and no filler pages are invented. Fix: accept the gaps, or add pages before imposing."],
+ cheat:[{t:"Layouts",c:["Option","Sheet","Grid","A4 page scale"],r:[["2-up","A4 landscape, 842 x 595 pt","2 columns, 1 row","About 0.68"],["4-up","A4 portrait, 595 x 842 pt","2 columns, 2 rows","About 0.48"]]}],
+ faq:[["2-up or 4-up: which should I pick?","Pick 2-up for reading copies, where an A4 page lands at about 68 percent scale. Pick 4-up for overviews and slide handouts at about 48 percent, when small text is acceptable."],
+["Are pages in reading order on each sheet?","Yes. Slots fill left to right, then top row before bottom row at 4-up, so page order is unchanged. For fold-and-staple order, PDF Booklet deliberately rearranges pages instead."],
+["Can I get 6-up or 9-up sheets?","No, only 2-up and 4-up are offered. For denser contact-style sheets, convert pages to images with PDF to Image and lay those out, or print with your printer driver pages-per-sheet option."],
+["What happens to mixed page sizes?","Each page is scaled to fit its own slot without cropping, so a small page and a large page end up similar on the sheet. Nothing is stretched, and aspect ratios are preserved."],
+["Is the original changed?","No. Pages are embedded into a new n-up.pdf in your browser, and the source file keeps full-size pages. Keep the original for reading on screen, where imposed sheets are awkward."]],
+ related:["pdf-booklet","pdf-resize","pdf-posterize","pdf-margins"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs iLovePDF","vs-ilovepdf"]]};
 
 TOOL_DOCS["pdf-crop"]={
  lead:"Trim the same margin, in points, from every side of every page. It removes scanner borders and excess white space.",
@@ -529,13 +549,17 @@ TOOL_DOCS["pdf-html"]={
  related:["pdf-markdown","pdf-text","pdf-json","pdf-to-xml"]};
 
 TOOL_DOCS["pdf-markdown"]={
- lead:"Convert a PDF's text layer to Markdown, guessing headings from font sizes. It is the client-side take on AI PDF-to-Markdown tools.",
- steps:["Choose a PDF.","Run the tool.","Copy or download the Markdown."],
- tips:["Proofread headings, since they are inferred from font size.","Useful for preparing documents for notes or LLM prompts."],
- traps:["Tables and multi-column layouts will not survive.","Scanned PDFs have no text layer."],
- cheat:[{t:"Markdown basics",c:["Syntax","Result"],r:[["# Title","Heading level 1"],["## Section","Heading level 2"],["- item","Bullet"],["**bold**","Bold text"]]}],
- faq:[["Can I turn the Markdown back into a PDF?","Yes, with Markdown to PDF."]],
- related:["md-pdf","pdf-html","pdf-text","pdf-json"]};
+ lead:"Convert a PDF text layer to Markdown, guessing headings from font sizes. Large lines become headings, body lines stay as text, and the result is shown on the page and downloaded as a .md file.",
+ steps:["Choose a digital PDF, not a scan.","Press Convert to Markdown.","Read the Markdown in the box, fix any wrong headings, and download the .md file named after your PDF."],
+ tips:["Proofread headings, since they are inferred from font size rather than read from document structure.","Worked example: in a fictional report with 11 pt body text, a line at about 19 pt or more becomes a level 1 heading, a line at about 15 pt becomes level 2, and 11 pt lines stay plain.","Useful for preparing documents for notes, a wiki, or an LLM prompt where plain structure beats layout."],
+ traps:["Tables, columns, images, bold and links do not survive. Only heading guesses and text lines come through.","A big cover title and a section heading can both land at the same level if their sizes are close.","Symptom: 'This looks like a scanned PDF - no readable text inside' appears instead of Markdown. Cause: under 10 characters of text were found, so no empty file was made. Fix: run OCR first, then convert again.","Symptom: ordinary lines turned into headings. Cause: that document sets body text in mixed sizes, so larger lines crossed the heading thresholds. Fix: demote those lines by hand in the downloaded Markdown."],
+ cheat:[{t:"How lines are classified",c:["Line size vs body","Markdown"],r:[["At least 1.7 times","# Heading level 1"],["At least 1.3 times","## Heading level 2"],["Anything smaller","Plain text line"]]}],
+ faq:[["How are headings guessed exactly?","The median font size of all lines is treated as body size. Lines at 1.7 times that or more become level 1 headings, lines at 1.3 times become level 2, and the rest stay as text."],
+["Why did my table fall apart?","A PDF stores positioned glyphs, not table structure, so cells arrive as loose lines. Extract Tables from PDF groups rows into CSV instead, which is the better starting point for tabular data."],
+["PDF to Markdown, Text or Word: which output?","Choose Markdown when headings should survive as markup for notes or a site. PDF to Text is plain words only, and PDF to Word gives an editable .docx in reading order."],
+["Can I turn the Markdown back into a PDF?","Yes, with Markdown to PDF, which lays headings, lists, quotes, code and simple tables onto A4. Expect a clean new layout, not the original design, fonts or images back."],
+["What happens to scanned pages mixed into a digital file?","Pages with under 10 characters of text contribute nothing, and the result warns which pages those were. Run OCR on the document first if those pages carry words you need."]],
+ related:["md-pdf","pdf-html","pdf-text","pdf-json"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs PDF2Go","vs-pdf2go"]]};
 
 TOOL_DOCS["pdf-interleave"]={
  lead:"Merge two PDFs page by page, fronts 1, backs 1, fronts 2, backs 2, for single-sided scanners. If the backs came off the stack in reverse, choose the reversed option.",
@@ -547,13 +571,17 @@ TOOL_DOCS["pdf-interleave"]={
  related:["pdf-altmerge","pdf-reverse","pdf-odd-even","pdf-merge"]};
 
 TOOL_DOCS["pdf-booklet"]={
- lead:"Impose pages onto A4 landscape sheets, two per side, in booklet order. Print double-sided, fold the stack, and the pages read in sequence.",
- steps:["Choose a PDF.","Run the tool.","Print booklet.pdf double-sided, flip on the short edge, then fold."],
- tips:["Page count pads to a multiple of four with blanks.","Check your printer's flip setting with a test sheet."],
- traps:["Each page is scaled to a half sheet, so small text gets smaller.","Very long documents make thick, hard-to-fold booklets."],
- cheat:[{t:"Sheet layout",c:["Item","Value"],r:[["Sheet","A4 landscape, 842 x 595 pt"],["Pages per side","2"],["Padding","Blank pages up to a multiple of 4"],["Example, 8 pages: side 1","8 | 1"],["Example, 8 pages: side 2","2 | 7"]]}],
- faq:[["What about n-up handouts?","Use PDF N-up, which keeps reading order."]],
- related:["pdf-nup","pdf-resize","pdf-reorder","pdf-posterize"]};
+ lead:"Impose pages onto A4 landscape sheets, two per side, in booklet order. Print double-sided, fold the stack in half, and the pages read in sequence like a small book.",
+ steps:["Choose a PDF.","Press the run button and download booklet.pdf.","Print double-sided, test the flip direction on one sheet, then fold the whole stack together."],
+ tips:["Check your printer flip setting with a single test sheet before printing a long booklet.","Worked example: a fictional 10-page document pads to 12 pages, making 3 sheets. Sheet 1 prints 12 beside 1 on the front and 2 beside 11 on the back, so folding puts page 1 on the cover.","Add pages to the source until its count is a multiple of four when trailing blanks would look odd."],
+ traps:["Each page is scaled to a half sheet, so small text gets smaller. Body text under about 10 pt can become hard to read.","Very long documents make thick booklets that resist folding and creep at the edges.","Symptom: pages read out of order after folding. Cause: the printer flipped on the wrong edge, turning backs upside down or swapped. Fix: change the duplex flip setting and reprint one test sheet.","Symptom: blank pages appear at the end of the booklet. Cause: the page count was padded up to a multiple of four. Fix: add content pages, or accept blanks as back-cover space."],
+ cheat:[{t:"Sheet layout",c:["Item","Value"],r:[["Sheet","A4 landscape, 842 x 595 pt"],["Pages per side","2, each in a 421 pt half"],["Padding","Blank pages up to a multiple of 4"],["8 pages, side 1","8 beside 1"],["8 pages, side 2","2 beside 7"]]}],
+ faq:[["Booklet or N-up: which imposition do I need?","Booklet reorders pages so a folded stack reads in sequence. PDF N-up keeps reading order, 2 or 4 pages per sheet, which suits handouts and paper-saving prints that are never folded."],
+["Why must the count be a multiple of four?","Each folded sheet carries four pages: two on the front, two on the back. A 10-page document therefore pads with 2 blanks to reach 12, giving exactly 3 whole sheets."],
+["What paper size is the output?","Every sheet is A4 landscape, 842 x 595 pt, whatever the source size was. Each source page is scaled to fit its half sheet without cropping, centred in the space available."],
+["Can I make a booklet from part of a long PDF?","Split out the pages you want first with Split PDF, then impose that part. Booklet order only makes sense for the exact set of pages that will be folded together."],
+["Does imposing change the original file?","No. Pages are embedded into a new booklet.pdf in your browser, and the source keeps its normal order. Keep both, since the booklet version reads strangely on screen."]],
+ related:["pdf-nup","pdf-resize","pdf-reorder","pdf-posterize"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-formfill"]={
  lead:"List a PDF's fillable AcroForm fields with plain-words types, then fill text, checkbox, choice and radio fields using name=value lines.",
@@ -711,13 +739,17 @@ TOOL_DOCS["pdf-protect"]={
  related:["pdf-changepw","pdf-restrict","pdf-unlock","file-encrypt"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
 
 TOOL_DOCS["pdf-changepw"]={
- lead:"Replace a PDF's passwords: enter the current open password and get the same document re-encrypted with new passwords, with content and layout preserved exactly.",
- steps:["Choose the PDF.","Enter the current password.","Enter a new user password and optional owner password.","Run and download."],
- tips:["Use a new, strong password and store it safely.","Verify the new file opens before deleting the old one."],
- traps:["It cannot recover a forgotten password.","The current password is required."],
- cheat:[{t:"Password tools",c:["Task","Tool"],r:[["Add protection","pdf-protect"],["Change passwords","pdf-changepw"],["Remove protection","pdf-unlock"],["Limit printing or copying","pdf-restrict"]]}],
- faq:[["Is it local?","Yes, qpdf WebAssembly runs on your device."]],
- related:["pdf-protect","pdf-unlock","pdf-restrict","encrypt-text"]};
+ lead:"Replace a PDF password: enter the current open password, choose a new one, and get the same document back under AES-256 with the new password. Content, text and layout are preserved exactly.",
+ steps:["Choose the encrypted PDF.","Type the Current password, using Show to check it.","Type the New open password (at least 4 characters, 12 or more is much safer), then type it again to confirm.","Optionally set a New owner password, or leave it blank to reuse the new open password.","Press Change password and download the copy, named with a new-password suffix."],
+ tips:["Test the downloaded copy with the new password before deleting or overwriting anything.","Worked example: a fictional 8-page statement locked with an old password comes back as 8 pages under the new one, checked here by re-opening the copy, and the old password no longer opens it.","Leave the owner box blank unless printing and copying permissions need a separate guard password."],
+ traps:["This cannot recover a forgotten password. Without the current open password there is nothing to change.","The original file keeps the old password. Only the downloaded copy uses the new one, so label them clearly.","Symptom: 'That current password didn't open this file - check caps lock and try again. Nothing was changed.' Cause: the current password is wrong. Fix: retype it slowly, watching caps lock and keyboard layout.","Symptom: the card says 'This PDF has no password to change'. Cause: the file already opens without a password. Fix: use Protect PDF to lock it with a fresh password instead."],
+ cheat:[{t:"Password tools",c:["Task","Tool"],r:[["Add a password","pdf-protect"],["Change the password","pdf-changepw"],["Remove the password","pdf-unlock"],["Limit printing or copying","pdf-restrict"]]}],
+ faq:[["What is the difference between open and owner passwords?","The open password is needed to open the file at all. The owner password guards printing and copying permissions. Leaving the owner box blank makes the new open password do both jobs."],
+["How strong must the new password be?","At least 4 characters, and the strength meter under the box shows how it rates as you type. Twelve or more characters is much safer. The button stays off until both copies match exactly."],
+["Why does the button stay switched off?","A hint beside it names the missing piece, such as 'Type the current password first' or 'The two passwords don't match yet'. Fill each box in order and watch the hint clear before running."],
+["Is the new copy checked before I download it?","Yes. The copy is re-opened with the new password here and the page count is reported, so you know every page is inside. Still open the downloaded file yourself before sharing it."],
+["Are the passwords sent anywhere?","No. The password engine downloads once, about 1.3 MB, then the re-encryption happens on this device. Neither password leaves the tab, and closing it discards the working copies."]],
+ related:["pdf-protect","pdf-unlock","pdf-restrict","encrypt-text"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Sejda","vs-sejda"]]};
 
 TOOL_DOCS["pdf-restrict"]={
  lead:"Set an owner password and permission flags for printing, copying, editing and annotating, without an open password. The file still opens for everyone.",
@@ -938,13 +970,17 @@ TOOL_DOCS["pdf-json"]={
  related:["pdf-to-xml","pdf-text","pdf-tables","pdf-markdown","pdf-wordcount"]};
 
 TOOL_DOCS["pdf-split-size"]={
- lead:"Split a PDF into sequential parts that each stay under a target size in MB, for email limits and upload caps. Parts are packed page by page.",
- steps:["Choose a PDF.","Enter the target size per part in MB.","Run and download each part."],
- tips:["Leave some margin under the real limit.","The result shows pages and size for each part."],
- traps:["A single page larger than the target ships on its own and is flagged.","A target of zero or less is rejected."],
- cheat:[{t:"Typical limits",c:["Use","Common limit"],r:[["Email attachments","about 20 to 25 MB"],["Many upload forms","varies, check yours"]]}],
- faq:[["Can I shrink instead?","Try Compress PDF first."]],
- related:["pdf-compress","pdf-chunks","pdf-split","pdf-size-analyzer"]};
+ lead:"Split a PDF into sequential parts that each stay under a target size in MB, for email limits and upload caps. Pages are packed in order until the next page would break the target.",
+ steps:["Choose a PDF.","Enter Target size per part (MB). The box starts at 5, and decimals are allowed.","Run, then download size-part-1.pdf, size-part-2.pdf and so on from the Download bar."],
+ tips:["Aim a little under the real limit, since mail systems and portals sometimes count size differently.","Worked example: with a 5 MB target, a fictional 30-page file might pack pages 1-12 into part 1, pages 13-24 into part 2 and pages 25-30 into part 3, each part reported with its pages and size.","Try Compress PDF first when the file is only slightly over, because one smaller file beats several parts."],
+ traps:["Parts follow page order and never reorder pages to pack tighter, so a run of heavy pages can make uneven part sizes.","Each part is a separate download here, not one ZIP, so save every part before closing the tab.","Symptom: 'Enter a target size in MB (e.g. 5).' Cause: the box is empty, zero, negative or not a number. Fix: type a positive number such as 5 or 2.5 and run again.","Symptom: a part is still over the target and the result flags its page. Cause: that single page alone exceeds the target, so it ships on its own. Fix: compress that page or raise the target."],
+ cheat:[{t:"Choosing a target",c:["Situation","Sensible target"],r:[["Portal cap you know exactly","A little under that cap"],["Email to an unknown system","5 MB parts are a safe habit"],["One page alone is huge","Compress first, then split"],["Fixed pages per part instead","Use Split PDF fixed-size parts"]]}],
+ faq:[["How is the target measured?","The number is read as megabytes of 1024 x 1024 bytes, and each trial part is actually built and measured before a page is accepted. The result lists every part with its page range and size in MB."],
+["Why are the parts uneven in size?","Packing stops as soon as adding the next page would pass the target, and pages vary a lot in weight. A part ending at 3 MB beside one at 4.9 MB is normal, not a fault."],
+["Split by size, by pages or by bookmarks: which one?","Use this tool when a megabyte cap decides. Split PDF counts pages per part, Split by Bookmarks cuts at chapter headings, and Split by Text Search keeps pages containing a word you choose."],
+["What if the whole PDF already fits?","You get one part holding every page, still named size-part-1.pdf. Nothing is shrunk, because splitting only copies pages into new files. Compress PDF is the route when the single file itself must get smaller."],
+["Does splitting change quality or text?","No. Pages are copied untouched into each part, so text stays selectable and images keep their resolution. That is also why a part holding one huge scanned page can stay large."]],
+ related:["pdf-compress","pdf-chunks","pdf-split","pdf-size-analyzer"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
 
 TOOL_DOCS["pdf-form-creator"]={
  lead:"Design a real fillable PDF form from a field list. Text boxes, multiline areas, dropdowns and checkboxes are laid out on A4 pages as true AcroForm fields.",
@@ -1005,31 +1041,43 @@ TOOL_DOCS["pdf-insert-pages"]={
  related:["pdf-merge","pdf-altmerge","pdf-reorder","pdf-toc","pdf-split"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Sejda","vs-sejda"]]};
 
 TOOL_DOCS["pdf-add-image"]={
- lead:"Place an image, such as a logo, stamp graphic or signature scan, at the bottom right of the first, last or every page of a PDF.",
- steps:["Pick the PDF and the image (PNG or JPG) together.","Choose First page, Last page or Every page.","Run and download the result."],
- tips:["Use a transparent PNG for a clean logo.","Use a small image so it does not cover content."],
- traps:["Only PNG and JPG images are supported.","The position is fixed at the bottom right."],
- cheat:[{t:"Image formats",c:["Format","Transparency"],r:[["PNG","Yes"],["JPG","No"]]}],
- faq:[["Can I add text instead?","Use Watermark PDF or Add a Stamp."]],
- related:["pdf-watermark","pdf-stamp","pdf-sign","jpg-pdf"]};
+ lead:"Place a PNG or JPG image, such as a logo, stamp graphic or signature scan, onto a PDF. Click where it should sit, pick its width, and put it on the first, last, chosen or every page.",
+ steps:["Pick the Main PDF and the Image to place together in the same picker.","Set Place on: Last page, First page, Chosen page (tap a page above) or Every page.","Set Image width: Small 90 pt, Medium 180 pt or Large 300 pt. Medium is the default.","Click the spot where the image should sit, then press Add image to PDF and download the with-image copy."],
+ tips:["A transparent PNG logo sits cleanly over page backgrounds where a JPG would show a white box.","Worked example: Medium width places the image 180 pt wide, about 64 mm, with height scaled in proportion, so a wide logo stays wide. On Every page, that same size repeats on each page.","Without a click, the image falls back to the bottom right corner, 36 pt in from the edges."],
+ traps:["Only PNG and JPG images are placed. WebP, GIF and SVG must be converted first.","The width is capped by the page, leaving at least 6 pt at each edge, so Large can come out smaller on narrow pages.","Symptom: 'Choose the Image to place too (PNG or JPG) - pick both files in the picker.' Cause: only the PDF was selected. Fix: select the PDF and the image together in one picker visit.","Symptom: 'Couldn't read logo.webp as a PNG or JPG image. Convert it to PNG or JPG first, then try again.' Cause: the image format is not PNG or JPG. Fix: convert it, keeping transparency by choosing PNG."],
+ cheat:[{t:"Width choices",c:["Choice","Width","Suits"],r:[["Small","90 pt, about 32 mm","Small marks and initials"],["Medium","180 pt, about 64 mm","Logos and signature scans"],["Large","300 pt, about 106 mm","Big stamps and cover art"]]}],
+ faq:[["Which page does the image land on?","Your Place on choice decides: first page, last page, every page, or a chosen page you tap in the preview. The result card names where it went, so a wrong choice is easy to spot."],
+["Why did my image come out smaller than Large?","Width is limited twice: by the image's own pixel width doubled, and by the page width minus margins. A small source image or a narrow page therefore caps the placed size below 300 pt."],
+["Can I add a signature image instead of typed text?","Yes, this is the route for a scanned handwritten signature. Place the PNG on the signing page at Medium width. Sign PDF is the typed-name option, with an optional date line."],
+["Add image, watermark or stamp: which one?","Use this tool for one placed picture. Watermark PDF repeats text or an image faintly across pages, and Add a Stamp puts a bold label such as APPROVED or PAID on the page."],
+["Does the rest of the PDF change?","No. The image is drawn over the chosen pages and everything else is untouched, so text stays selectable. The result shows the size before and after, and your original file is unchanged."]],
+ related:["pdf-watermark","pdf-stamp","pdf-sign","jpg-pdf"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs PDF2Go","vs-pdf2go"]]};
 
 TOOL_DOCS["pdf-grayscale"]={
- lead:"Turn a colour PDF into a true grayscale one for cheaper printing and smaller files. Pages are rendered and rebuilt in grey via PDF.js.",
- steps:["Choose a PDF.","Run the tool.","Download the grayscale PDF."],
- tips:["Compare file sizes afterwards.","Pair with Compress PDF for extra savings."],
- traps:["Text becomes part of the page image and is no longer selectable.","Colour cannot be restored from the copy."],
- cheat:[{t:"Related image conversions",c:["Effect","Tool"],r:[["Grayscale","pdf-grayscale"],["Invert colours","pdf-invert"],["Tint background","pdf-bgcolor"],["Clean scan","pdf-scanclean"]]}],
- faq:[["Is the original changed?","No."]],
- related:["pdf-invert","pdf-compress","pdf-scanclean","pdf-rasterize"]};
+ lead:"Turn a colour PDF into a true grayscale one for cheaper printing and no colour surprises. Each page is rendered at double size, converted to grey, and rebuilt as grayscale.pdf.",
+ steps:["Choose a PDF.","Press the run button and wait while every page is rendered and rebuilt.","Download grayscale.pdf and compare it with the original before printing."],
+ tips:["Check charts and highlighted text in the copy, because two bright colours can land on nearly the same grey.","Worked example: a fictional A4 colour page, 595 x 842 pt, is rendered at about 1190 x 1684 pixels, converted pixel by pixel to grey, then placed back at the original page size.","Keep the colour original as your master. Grey cannot be turned back into colour from the copy."],
+ traps:["Text becomes part of the page image, so it is no longer selectable or searchable in the grayscale copy.","Links, form fields and annotations do not survive a rebuild from page pictures.","Symptom: you cannot select or search words in grayscale.pdf. Cause: pages were rebuilt as high-resolution images, as the result states. Fix: keep the original for searching, or run OCR on the grey copy.","Symptom: a colour chart is unreadable, with bars merging into one shade. Cause: different colours can share the same grey value. Fix: print that page from the colour original, or label the series in text first."],
+ cheat:[{t:"Related page effects",c:["Effect","Tool"],r:[["Grayscale","pdf-grayscale"],["Invert colours","pdf-invert"],["Tint background","pdf-bgcolor"],["Clean a scan","pdf-scanclean"],["Rebuild as images only","pdf-rasterize"]]}],
+ faq:[["Will the grayscale file always be smaller?","Often, because colour data is gone, but not always: every page becomes a JPEG picture, which can outweigh a light text-only original. Compare the two sizes, and use Compress PDF when size is the goal."],
+["How is each grey value worked out?","Each pixel becomes a weighted mix of its red, green and blue, roughly 30 percent red, 59 percent green and 11 percent blue. That matches how bright colours look to the eye better than a plain average."],
+["Grayscale or just print in black and white?","Printing in mono leaves the file in colour for the next reader. Converting suits sharing a file that must never print in colour, or meeting a submission rule that asks for grayscale pages."],
+["Can I convert only some pages?","No, every page is converted in one run. For a mixed result, split the PDF, convert the colour part, then merge the pieces back in the right order."],
+["Is the PDF uploaded for conversion?","No. Pages are rendered and rebuilt inside your browser, and grayscale.pdf downloads locally. Colour invoices, ID scans and marked-up drafts never leave the device during the conversion."]],
+ related:["pdf-invert","pdf-compress","pdf-scanclean","pdf-rasterize"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Sejda","vs-sejda"]]};
 
 TOOL_DOCS["pdf-remove-blank"]={
- lead:"Detect and remove blank pages that duplex scanners leave behind. Each page is rendered and non-white pixels are counted, and surviving pages are copied untouched.",
- steps:["Choose a PDF.","Run the tool.","Review the report and download the cleaned PDF."],
- tips:["Check which pages were removed in the result.","Surviving pages keep selectable text."],
- traps:["Pages with faint marks may count as not blank.","Pages containing only a tiny stamp or number may be treated as blank."],
- cheat:[{t:"Cleaning up scans",c:["Problem","Tool"],r:[["Blank pages","pdf-remove-blank"],["Specific pages","pdf-delete"],["Wrong order","pdf-reverse"],["Shadows","pdf-scanclean"]]}],
- faq:[["Can I choose pages myself?","Use Delete PDF Pages."]],
- related:["pdf-delete","pdf-scanclean","pdf-odd-even","pdf-reverse"]};
+ lead:"Detect and remove the blank pages duplex scanners leave behind. Each page is rendered small and its non-white pixels are counted, and surviving pages are copied across untouched.",
+ steps:["Choose a PDF.","Press Remove blank pages.","Read which pages were removed, then download the no-blank-pages copy."],
+ tips:["Check the removed page list in the result against the scan before you file or send the copy.","Worked example: a fictional 12-page duplex scan with blanks at pages 4, 8 and 12 comes back as 9 pages, with the result naming pages 4, 8 and 12 as removed.","Surviving pages keep selectable text, because only the blank pages are dropped and nothing is re-rendered."],
+ traps:["A page counts as blank only when under 0.1 percent of sampled pixels are non-white, so a faint stamp or page number can keep a page.","Dust specks and scanner edge shadows count as content, which is why some near-blank pages survive.","Symptom: the card says 'No blank pages found - no new file was made'. Cause: every page has visible content above the threshold. Fix: delete stubborn pages by hand with Delete PDF Pages.","Symptom: 'Every page in this PDF looks blank - removing them all would leave an empty file, so nothing was changed.' Cause: faint scans fell below detection. Fix: darken the scan, or check the file is the right one."],
+ cheat:[{t:"Cleaning up scans",c:["Problem","Tool"],r:[["Blank pages throughout","pdf-remove-blank"],["Pages you can name","pdf-delete"],["Pages in wrong order","pdf-reverse"],["Shadows and specks","pdf-scanclean"],["Odd and even sides apart","pdf-odd-even"]]}],
+ faq:[["How blank must a page be to be removed?","Very blank. Pages are rendered at half size and sampled; if fewer than 0.1 percent of sampled pixels are darker than near-white, the page goes. A single line of text is far above that line."],
+["Why did a page with only a page number survive?","That number is real content above the threshold, so the page is kept. Delete PDF Pages removes it by number, and its thumbnails make such strays easy to spot before you commit."],
+["Remove blank pages or delete pages: which one?","Use this tool when blanks are scattered through a long scan and you cannot name them. Use Delete PDF Pages when you know exactly which pages must go, blank or not."],
+["What happens when no page is blank?","No new file is made, and the card says so plainly instead of handing back an identical copy. Your original is unchanged either way, so there is nothing to clean up afterwards."],
+["Does removal change the pages that stay?","No. Kept pages are copied across untouched, so text stays selectable and images keep their quality. The result shows page counts and sizes before and after for a quick sanity check."]],
+ related:["pdf-delete","pdf-scanclean","pdf-odd-even","pdf-reverse"],compare:[["Stackpile vs Sejda","vs-sejda"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-to-xml"]={
  lead:"Export a PDF as structured XML with file info, metadata, and every page's text as line elements in reading order, for pipelines and indexing.",
@@ -1194,13 +1242,17 @@ TOOL_DOCS["pdf-to-bmp"]={
  related:["pdf-jpg","pdf-longimage","pdf-screenshot","pdf-extractimg"]};
 
 TOOL_DOCS["pdf-tables"]={
- lead:"Pull table-shaped text out of a PDF into CSV. Text items are grouped into rows by vertical position and ordered left to right, page by page.",
- steps:["Choose a PDF.","Run the tool.","Review and download the CSV."],
- tips:["Works best on invoices, statements and reports with clear rows.","Open the CSV in a spreadsheet and check it."],
- traps:["Borderless multi-column layouts and merged cells can scramble.","Scanned PDFs have no text layer."],
- cheat:[{t:"Where it works",c:["Layout","Result"],r:[["Clear rows of cells","Good"],["Borderless columns","Unreliable"],["Merged cells","May scramble"]]}],
- faq:[["Can it output Excel?","No, only CSV."]],
- related:["pdf-text","xlsx-csv","pdf-json","doc-data-extractor"]};
+ lead:"Pull table-shaped text out of a PDF into CSV, ready for Excel or Sheets. Text is grouped into rows by vertical position, ordered left to right, page by page, headings and prose included.",
+ steps:["Choose a PDF with a real text layer.","Press the run button.","Check the preview, which shows the first 30 rows, then download the CSV named after your file with a tables suffix."],
+ tips:["Works best on invoices, statements and reports where cells sit on clear shared rows.","Worked example: a fictional 3-page statement whose rows hold date, description and amount comes out as CSV lines like 2026-12-01,Office supplies,1250, one line per text row, ready to total in a spreadsheet.","Delete heading and prose rows in the spreadsheet afterwards. Keeping every row is deliberate, so nothing is silently dropped."],
+ traps:["Borderless layouts and merged cells can scramble, because rows are guessed from text positions, not from table borders.","Numbers arrive as text exactly as printed, so currency symbols and commas may need cleaning before sums work.","Symptom: the card says 'This looks like a scanned PDF - no readable text inside'. Cause: the pages are pictures with no text layer. Fix: run OCR first, which reads the first 5 pages, then extract again.","Symptom: one table row splits across two CSV lines. Cause: its cells sit at slightly different heights, past the small grouping tolerance. Fix: join those lines in the spreadsheet, or try PDF to Text for that page."],
+ cheat:[{t:"Where it works",c:["Layout","Result"],r:[["Clear rows of cells","Good, one CSV line per row"],["Borderless columns","Unreliable, check every row"],["Merged cells","May scramble"],["Scanned pages","Flagged for OCR, no CSV"]]}],
+ faq:[["Why does the CSV contain headings and paragraphs?","Every text row is included, not only tables, because the tool cannot know which rows you want. The result card states the row count, and trimming spare rows in Excel or Sheets takes a minute."],
+["Can it output Excel instead of CSV?","The download is CSV only, which Excel and Sheets both open directly. Save it as .xlsx from the spreadsheet if you need formatting, formulas or several sheets in one workbook."],
+["Extract tables, PDF to Text or PDF to JSON: which one?","Choose tables for rows and columns you will calculate with. PDF to Text gives plain reading-order words, and PDF to JSON gives per-page text with metadata for feeding into a program."],
+["What about pages with no text inside a digital file?","They contribute no rows, and the result warns how many pages had no readable text, naming them. Those pages may be scans; OCR on the document first if their figures matter."],
+["Is the document uploaded to extract rows?","No. The text layer is read and the CSV is built inside your browser. Bank statements and invoices stay on the device, and only the CSV you download is kept."]],
+ related:["pdf-text","xlsx-csv","pdf-json","doc-data-extractor"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
 
 TOOL_DOCS["pdf-rasterize"]={
  lead:"Rebuild a PDF with every page rendered to a high-resolution image, flattening layers, fonts and vector art into pixels. Use it to freeze the look or make content non-extractable.",
@@ -1306,13 +1358,17 @@ TOOL_DOCS["pdf-screenshot"]={
  related:["pdf-jpg","pdf-longimage","pdf-extractimg","pdf-to-bmp"]};
 
 TOOL_DOCS["pptx-pdf"]={
- lead:"Convert a PowerPoint deck to a PDF with one slide per page and the slide's text laid out, titles large and bullets beneath.",
- steps:["Choose a .pptx file.","Run the tool.","Download the PDF."],
- tips:["Good for a quick text handout.","For design fidelity, export from PowerPoint."],
- traps:["Slide designs, images and animations do not carry over.","Only .pptx is supported."],
- cheat:[{t:"Related Office exports",c:["Source","Tool"],r:[["PowerPoint text","pptx-text"],["Word","docx-pdf"],["Excel","xlsx-pdf"],["OpenDocument","odf-pdf"]]}],
- faq:[["Why is it text-only?","A layout-perfect render needs the full Office engine."]],
- related:["pptx-text","docx-pdf","xlsx-pdf","odf-pdf","pdf-pptx"]};
+ lead:"Convert a PowerPoint deck to a PDF with one slide per page and the slide text laid out, first text large and bold, the rest beneath. Designs, images and animations do not carry over.",
+ steps:["Choose a .pptx file.","Press Convert to PDF.","Download slides.pdf, with a Slide N of M footer on every page."],
+ tips:["Good for a quick text handout or a searchable record of what the deck said.","Worked example: a fictional 12-slide deck becomes a 12-page PDF, each page 960 x 540 pt. Slide titles set at 30 pt bold, body text at 17 pt, and every page is footed Slide 1 of 12, and so on.","For design fidelity, export the PDF from PowerPoint or Google Slides instead. This tool is text-faithful, not layout-faithful."],
+ traps:["Slide designs, backgrounds, images, charts and animations are left behind. Only text runs are read.","Speaker notes are not included. PowerPoint Text extracts slide text with notes as a text file.","Symptom: 'No slides found - is this really a .pptx file?' Cause: the file is an older .ppt, renamed, or damaged. Fix: save it as .pptx from PowerPoint or Slides and try again.","Symptom: the last bullets of a dense slide are missing. Cause: text stops at the page bottom rather than shrinking or flowing on. Fix: trim that slide, or split it into two slides."],
+ cheat:[{t:"Related Office exports",c:["Source","Tool"],r:[["PowerPoint text with notes","pptx-text"],["Word to PDF","docx-pdf"],["Excel to PDF","xlsx-pdf"],["OpenDocument to PDF","odf-pdf"],["PDF to PowerPoint","pdf-pptx"]]}],
+ faq:[["Why is the conversion text-only?","A layout-perfect render needs the full Office engine, which a browser page does not have. This tool reads the text stored in each slide and lays it out cleanly, and says so plainly."],
+["How is the title chosen on each slide?","The first text found on the slide is treated as the title, set at 30 pt bold and wrapped at about 44 characters. Remaining text sits beneath at 17 pt, wrapped wider."],
+["PowerPoint to PDF or PowerPoint Text: which one?","Choose this tool for a paged handout, one slide per page. Choose PowerPoint Text for a plain text file of slide words plus speaker notes, ready to paste or search."],
+["What size are the PDF pages?","Each page is 960 x 540 pt, a 16:9 slide shape, whatever the deck used. Text starts near the top with a footer naming the slide number and the deck total."],
+["Is the deck uploaded to convert it?","No. The .pptx is unzipped and its slide text is drawn into a PDF inside your browser. Internal decks stay on the device, and only slides.pdf is downloaded."]],
+ related:["pptx-text","docx-pdf","xlsx-pdf","odf-pdf","pdf-pptx"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
 
 TOOL_DOCS["folder-analyzer"]={
  lead:"Drop in a folder's worth of files and see its shape: counts and total size by type, the largest files, and what share of space each kind uses. Read locally.",
@@ -1369,13 +1425,17 @@ TOOL_DOCS["odf-pdf"]={
  related:["docx-pdf","xlsx-pdf","pptx-pdf","md-pdf"]};
 
 TOOL_DOCS["md-pdf"]={
- lead:"Turn a Markdown file into a clean A4 PDF with headings, lists, quotes, code blocks and simple tables, entirely on your device.",
- steps:["Choose a .md, .markdown or .txt file.","Run the tool.","Download the PDF."],
- tips:["Use the Markdown Editor for a live preview while you write.","Keep tables simple."],
- traps:["Only simple tables are handled.","Complex layout and embedded images are not part of the conversion."],
- cheat:[{t:"Markdown handled",c:["Syntax","Result"],r:[["# Heading","Heading"],["- item","List"],["> quote","Quote"],["```","Code block"],["| a | b |","Simple table"]]}],
- faq:[["Can I go the other way?","Use PDF to Markdown."]],
- related:["pdf-markdown","text-pdf","json-to-pdf","docx-pdf"]};
+ lead:"Turn a Markdown file into a clean A4 PDF with headings, lists, quotes, code blocks and simple tables, entirely on your device. Links print as text plus address, images as a short note.",
+ steps:["Choose a .md, .markdown or .txt file.","Press the run button.","Download the PDF, named after your file, and check tables and code blocks on the first pages."],
+ tips:["Use the Markdown Editor for a live preview while you write, then convert the saved file here.","Worked example: a fictional notes.md with one level 1 heading, two level 2 headings, a five-item list and a code block becomes an A4 PDF with the title at 20 pt, section headings at 15 pt and body text at 11 pt.","Keep tables narrow. Column widths cap at 22 characters, and longer cell text is cut with a tilde."],
+ traps:["Heading levels past three all render at the level 3 size, so deep outlines flatten visually.","Bold, italic and inline code markers are stripped to plain text rather than styled.","Symptom: 'The file is empty.' Cause: the chosen file holds no text, or only spaces. Fix: save the Markdown with content and choose that file again.","Symptom: characters show as question marks in the PDF. Cause: they sit outside Latin-1, which the built-in fonts cannot draw. Fix: replace those characters with plain equivalents before converting."],
+ cheat:[{t:"Markdown handled",c:["Syntax","Result"],r:[["# Heading","Level 1, 20 pt"],["## Heading","Level 2, 15 pt"],["- item or 1. item","Bulleted list item"],["> quote","Indented grey quote"],["Code fence","Courier block, hard-wrapped"],["Table rows","Courier rows joined with bars"]]}],
+ faq:[["Which Markdown features survive conversion?","Headings, paragraphs, lists, quotes, code fences, horizontal rules and simple pipe tables. Links print as their text followed by the address in brackets, and images become an image note with the alt text."],
+["Markdown to PDF or Text to PDF: which one?","Use this tool when headings and lists should look like a document. Text to PDF keeps plain lines exactly as typed, with no styling, which suits logs and raw exports."],
+["What layout does the PDF use?","A4 portrait with 56 pt margins, Helvetica body text at 11 pt, headings in bold at 20, 15 and 12.5 pt, and Courier for code and table rows. There are no page numbers."],
+["Can I go the other way, PDF to Markdown?","Yes, PDF to Markdown reads a PDF text layer and guesses headings from font sizes. A round trip gives clean structure, not the original file back word for word."],
+["Is my Markdown uploaded?","No. The file is read and laid out inside your browser, and the PDF downloads locally. Drafts and private notes stay on the device throughout the conversion."]],
+ related:["pdf-markdown","text-pdf","json-to-pdf","docx-pdf"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Sejda","vs-sejda"]]};
 
 TOOL_DOCS["pdf-replace-text"]={
  lead:"Find a word, name, date or number in a PDF and put new text in its place. The old text is covered and the new text drawn on top, with an option to rebuild pages as images.",
@@ -1430,3 +1490,42 @@ TOOL_DOCS["pdf-to-epub"]={
  cheat:[{t:"Chapter choices",c:["Choice","Split at"],r:[["Automatic","Bookmarks, else large headings"],["One chapter per page","Every page"],["One single chapter","No split"]]}],
  faq:[["Is this the same as EPUB to PDF?","No. This tool makes an EPUB from a PDF. The EPUB to PDF tool goes the other way."]],
  related:["pdf-epub","pdf-text","ocr-search-pdf","pdf-word"]};
+
+/* Parity Batch 4: privacy/security guides */
+TOOL_DOCS["pdf-privacy-scan"]={
+ lead:"Before you share a PDF, see what travels with it. The scanner checks metadata, embedded files, JavaScript and open actions, links, filled form fields, hidden layers, white or tiny hidden text, and GPS markers from embedded photos, then scores the risk 0-100 with findings worst-first and one-click fixes.",
+ steps:["Choose the PDF you are about to share.","Press Scan for privacy risks and read the score and findings.","Use a fix button (Sanitize, Clear metadata, Flatten, Auto-Redact) - the same file is carried into that tool.","Re-scan the cleaned copy to confirm the score drops."],
+ tips:["A score under 15 with only link findings is normal for a document you made yourself.","Filled form values and embedded files are the two findings people most often miss.","Worked example: metadata (10) plus a filled form field (18) scores 28, medium risk - flatten or sanitize, then re-scan."],
+ traps:["A clean score means nothing was found by these checks, not a guarantee: markers inside compressed object streams can be missed.","GPS is reported only where markers are detectable; EXIF without GPS markers is flagged for a manual check of source photos.","Symptom: 'This PDF is password-protected.' Cause: a real open password is set. Fix: unlock it first with its password, then scan the unlocked copy."],
+ cheat:[{t:"Score bands",c:["Score","Meaning"],r:[["0","Nothing found by these checks"],["1-14","Low risk"],["15-39","Medium risk"],["40-69","High risk"],["70-100","Critical risk"]]}],
+ faq:[["Does the scan change my file?","No. It only reads. Cleaning happens in the fix tools, which produce a new copy; your original is untouched."],
+["What is hidden text?","Words drawn in white, with an invisible rendering mode, under 3pt, or outside the page box. You cannot see them, but anyone can extract them."],
+["Why did my own PDF score points for metadata?","Title, author, creator and producer fields identify you and your tools. Clear them before sharing outside your team."]],
+ related:["pdf-sanitize","pdf-metadata","auto-redact-pii","pdf-redaction-check","pdf-flatten"]};
+TOOL_DOCS["pdf-redaction-check"]={
+ lead:"Prove a redaction worked before you send it. The checker detects black boxes and redaction annotations, tests whether text under them is still extractable, and flags leftover metadata, attachments, scripts and annotations, with a PASS, FAIL or INCONCLUSIVE verdict and per-page findings.",
+ steps:["Choose the already-redacted PDF.","Press Check this redaction.","Read the verdict and the per-page table. FAIL names the pages where text is still copyable.","If it fails, re-redact with Secure PDF Redaction or Auto-Redact, then check the new copy."],
+ tips:["Drawing a black box over text is the classic failed redaction - the words stay underneath. This checker catches exactly that.","A picture-rebuilt redaction (no text layer) passes the extractable-text test; still eyeball every page."],
+ traps:["No checker can prove pixel-level removal: text burned into a page image is beyond it.","Boxes drawn as images or unusual paths may not be detected, which gives INCONCLUSIVE rather than a false PASS.","Metadata and attachments survive page-box redaction; the checker flags them separately."],
+ cheat:[{t:"Verdicts",c:["Verdict","Meaning"],r:[["PASS","No extractable text under detected boxes, no leftovers found"],["FAIL","Text under a box, an attachment, or a script is still present - do not share"],["INCONCLUSIVE","No boxes detected but a text layer remains - nothing confirmed redacted"]]}],
+ faq:[["My redaction passed. Is it safe to send?","It passed the extractable-text and leftover checks. Eyeball every page as well, because pixel-level proof is beyond any checker."],
+["Why INCONCLUSIVE instead of PASS?","No redaction boxes were found but text is still extractable, so there is nothing the checker can call redacted."]],
+ related:["pdf-secure-redact","auto-redact-pii","pdf-privacy-scan","pdf-sanitize"]};
+TOOL_DOCS["pdf-remove-restrictions"]={
+ lead:"Printing, copying and editing blocks are owner-password restrictions, not real protection: the file opens for anyone and only polite readers honour the blocks. This tool diagnoses which kind of password a PDF has and removes restrictions-only protection losslessly, with no password.",
+ steps:["Choose the PDF and leave the password blank.","Press Remove restrictions. Restrictions-only files come back clean, text still selectable.","If the diagnosis says a real open password is set, type the open or owner password and run again."],
+ tips:["Restrictions-only is the common case for bank statements and e-books that open freely but block copying.","Only remove restrictions from files you own or are authorised to change."],
+ traps:["A real open (user) password cannot be removed without knowing it; this tool cannot guess or crack passwords.","Removing restrictions does not add protection. Use Protect PDF if the file itself must be locked."],
+ cheat:[{t:"Diagnosis states",c:["State","What happens"],r:[["No encryption","Nothing to remove - no copy made"],["Restrictions only","Blocks removed with no password"],["Open password set","Password required - diagnosis says so plainly"]]}],
+ faq:[["What is the difference from Unlock PDF?","Unlock removes a known open password. This tool first diagnoses: restrictions-only files need no password at all, and it tells you when a real password is the blocker."],
+["Is the copy lossless?","Yes. The encryption dictionary is dropped without re-rendering pages, so text, layout and metadata are preserved."]],
+ related:["pdf-unlock","pdf-protect","pdf-restrict","pdf-privacy-scan"]};
+TOOL_DOCS["file-hash"]={
+ lead:"Fingerprint any file three ways on this device: Generate MD5, SHA-1, SHA-256, SHA-384, SHA-512 and CRC-32 with copy buttons; Verify against a pasted expected hash with the algorithm auto-detected from its length; or Compare two files byte-for-byte.",
+ steps:["Pick Generate, Verify or Compare.","Choose the file. For Verify, paste the expected hash; for Compare, choose the second file too.","Press Fingerprint file and read the hashes or the match / mismatch verdict."],
+ tips:["Case, spaces, colons and a 0x prefix in a pasted hash are all tolerated.","Worked example: a 64-character hash is SHA-256; 32 is MD5; 8 is CRC-32.","A mismatch with a note that another algorithm matches usually means the publisher labelled the hash wrong, not that your file is corrupt."],
+ traps:["MD5, SHA-1 and CRC-32 are fine for spotting accidental corruption, not for proving a file was not tampered with - prefer SHA-256 or stronger.","Verify needs the hash for this exact file; a hash for a different version will mismatch even if both files are genuine."],
+ cheat:[{t:"Hash lengths",c:["Hex characters","Algorithm"],r:[["8","CRC-32"],["32","MD5"],["40","SHA-1"],["64","SHA-256"],["96","SHA-384"],["128","SHA-512"]]}],
+ faq:[["How does Verify know the algorithm?","From the length of the pasted hash - each algorithm here has a distinct length, listed in the table."],
+["Compare says different but sizes match. Why?","One differing byte anywhere changes the hash. Same size does not mean same contents."]],
+ related:["file-compare","file-info","hash","sri-hash"]};

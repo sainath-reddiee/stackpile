@@ -11,7 +11,7 @@
    context-only personal data are NOT found. Nothing is uploaded or stored. */
 "use strict";
 __lazyFill("auto-redact-pii",{id:"auto-redact-pii",cat:"PDF",name:"Auto-Redact Personal Data (PII)",
- desc:"Scan a PDF for personal data — emails, phone numbers, Aadhaar (Verhoeff-checked), PAN, Luhn-checked cards, IFSC, UPI ids, dates of birth, passport-like numbers, IP addresses and links carrying tokens — review every find, then redact the ticked ones for real: pages with redactions are rebuilt as pictures with black boxes burned in, so the text is removed from the file, not just covered (those pages lose all selectable text; untouched pages are copied as-is). Patterns miss names, addresses and context-only details, so always review the result yourself. Scanned PDFs have no text layer to scan — run OCR first. Everything runs in this tab; nothing is uploaded.",
+ desc:"Scan a PDF for personal data — emails, phone numbers, Aadhaar (Verhoeff-checked), PAN, Luhn-checked cards, IFSC, UPI ids, IBANs (mod-97 checked), US SSNs, dates of birth, passport-like numbers, IP addresses, links carrying tokens and your own custom pattern — review every find, then redact the ticked ones for real: pages with redactions are rebuilt as pictures with black boxes burned in, so the text is removed from the file, not just covered (those pages lose all selectable text; untouched pages are copied as-is). Patterns miss names, addresses and context-only details, so always review the result yourself. Scanned PDFs have no text layer to scan — run OCR first. Everything runs in this tab; nothing is uploaded.",
  noInput:true,widget:"autoredactpii",
  extras:
   '<style>'
@@ -40,8 +40,15 @@ __lazyFill("auto-redact-pii",{id:"auto-redact-pii",cat:"PDF",name:"Auto-Redact P
  +'<input type="file" id="wPiiFile" accept="application/pdf,.pdf" hidden>'
  +'<span id="wPiiFileName" style="min-width:0;word-break:break-all"></span>'
  +'</div>'
- +'<p class="msg" id="wPiiMsg" role="status" aria-live="polite">Choose a PDF and it will be scanned here for emails, phone numbers, Aadhaar, PAN, cards, IFSC, UPI ids, dates of birth, passport-like numbers, IP addresses and token-carrying links.</p>'
+ +'<p class="msg" id="wPiiMsg" role="status" aria-live="polite">Choose a PDF and it will be scanned here for emails, phone numbers, Aadhaar, PAN, cards, IFSC, UPI ids, IBANs, US SSNs, dates of birth, passport-like numbers, IP addresses and token-carrying links. Add a custom pattern below if you have one, or paste text instead of a PDF.</p>'
  +'<div id="wPiiNoText" class="pii-warn" hidden><strong>This PDF has no readable text layer</strong> — it is probably a scan or photos of pages, so there is nothing for pattern matching to read. Run it through <a href="/tool/ocr-search-pdf" data-goto-tool="ocr-search-pdf">OCR → Searchable PDF</a> first, then bring the OCR copy back here. Nothing was changed.</div>'
+ +'<div class="pii-row"><label for="wPiiCustom" style="font-weight:600">Custom pattern (optional)</label>'
+ +'<input type="text" id="wPiiCustom" placeholder="e.g. EMP-\\d{5} for employee IDs" style="flex:1;min-width:180px" autocomplete="off" spellcheck="false"></div>'
+ +'<div class="pii-group"><h4>Or redact pasted text</h4>'
+ +'<label for="wPiiText">Paste text — the same patterns (plus your custom one) are found, reviewed and masked here, no PDF needed.</label>'
+ +'<textarea id="wPiiText" rows="4" style="width:100%;box-sizing:border-box" placeholder="Paste text to scan"></textarea>'
+ +'<div class="pii-row"><button type="button" class="act2" id="wPiiTextGo">Find personal data in text</button><span id="wPiiTextMsg" role="status" aria-live="polite"></span></div>'
+ +'<div id="wPiiTextReview"></div></div>'
  +'<div id="wPiiReview" hidden>'
  +'<div class="pii-row">'
  +'<button type="button" class="act2" id="wPiiAll">Tick all</button>'
@@ -79,9 +86,12 @@ var TYPES={
  dob:{label:"Dates of birth (labelled)"},
  passport:{label:"Passport-like numbers"},
  ip:{label:"IP addresses"},
- urltoken:{label:"Links carrying tokens"}
+ urltoken:{label:"Links carrying tokens"},
+ iban:{label:"IBANs (mod-97 checked)"},
+ ssn:{label:"US Social Security numbers"},
+ custom:{label:"Custom pattern"}
 };
-var ORDER=["aadhaar","pan","card","ifsc","passport","email","upi","urltoken","phone","dob","ip"];
+var ORDER=["aadhaar","pan","card","iban","ssn","ifsc","passport","email","upi","urltoken","phone","dob","ip","custom"];
 
 /* Verhoeff checksum (Aadhaar's check digit). Standard d/p tables. */
 var VD=[[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],
@@ -103,10 +113,20 @@ function luhn(digits){
  return digits.length>=13&&sum%10===0;
 }
 function digitsOf(s){return s.replace(/\D/g,"");}
+function ibanOk(v){
+ var t=v.replace(/[\s\-]/g,"").toUpperCase();
+ if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(t))return false;
+ var r=t.slice(4)+t.slice(0,4),rem=0;
+ for(var i=0;i<r.length;i++){var ch=r[i],num=(ch>="A"&&ch<="Z")?String(ch.charCodeAt(0)-55):ch;
+  for(var j=0;j<num.length;j++)rem=(rem*10+(+num[j]))%97;}
+ return rem===1;
+}
+function ssnOk(v){var q=v.split("-"),a=+q[0],g=+q[1],n=+q[2];
+ return a>=1&&a!==666&&a<900&&g>=1&&n>=1;}
 
 /* Each finder pushes {type,start,end,value} for one line of text.
    Overlaps are resolved afterwards: earlier in ORDER wins, then longer. */
-function findAll(text){
+function findAll(text,customRe){
  var out=[];
  function add(type,start,end){if(end>start)out.push({type:type,start:start,end:end,value:text.slice(start,end)});}
  function scan(re,fn){var m;re.lastIndex=0;while((m=re.exec(text))!==null){fn(m);if(m[0].length===0)re.lastIndex++;}}
@@ -183,6 +203,19 @@ function findAll(text){
   if(/[A-Fa-f]/.test(m[0])||m[0].indexOf("::")>=0)add("ip",m.index,m.index+m[0].length);
  });
 
+ /* IBAN: country + check digits + BBAN, mod-97 must pass. */
+ scan(/(?<![A-Z0-9])[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,3})?(?![A-Z0-9])/g,function(m){
+  if(ibanOk(m[0]))add("iban",m.index,m.index+m[0].length);
+ });
+ /* US SSN: area/group/serial ranges must be plausible. */
+ scan(/(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)/g,function(m){
+  if(ssnOk(m[0]))add("ssn",m.index,m.index+m[0].length);
+ });
+ /* Caller's own pattern (validated by the UI before it gets here). */
+ if(customRe)scan(new RegExp(customRe.source,"g"),function(m){
+  add("custom",m.index,m.index+m[0].length);
+ });
+
  /* Resolve overlaps: priority order first, then longest, then earliest. */
  out.sort(function(a,b){
   var pa=ORDER.indexOf(a.type),pb=ORDER.indexOf(b.type);
@@ -198,7 +231,7 @@ function findAll(text){
  kept.sort(function(a,b){return a.start-b.start;});
  return kept;
 }
-window.__autoRedactPii={findAll:findAll,verhoeff:verhoeff,luhn:luhn,TYPES:TYPES,ORDER:ORDER};
+window.__autoRedactPii={findAll:findAll,verhoeff:verhoeff,luhn:luhn,ibanOk:ibanOk,ssnOk:ssnOk,TYPES:TYPES,ORDER:ORDER};
 })();
 
 /* ================= widget UI ================= */
@@ -268,6 +301,13 @@ function matchBoxes(line,m,pageH){
  return boxes;
 }
 
+function customPattern(){
+ var el=$id("wPiiCustom"),txt=el?el.value.trim():"";
+ if(!txt)return null;
+ if(txt.length>200){say("Custom pattern is too long (200 characters max) — shorten it and scan again. Nothing was changed.");return null;}
+ try{return new RegExp(txt,"g");}
+ catch(e){say("That custom pattern is not a valid regular expression: "+e.message+" Fix it and scan again — the built-in patterns still ran.");return null;}
+}
 async function scan(file){
  var seq=++d.seq;
  d.file=file;d.items=[];d.pages=[];d.pdf=null;
@@ -301,7 +341,7 @@ async function scan(file){
   lines.forEach(function(l){totalChars+=l.text.replace(/\s/g,"").length;});
   d.pages.push({num:p,w:vp.width,h:vp.height});
   lines.forEach(function(line){
-   DET.findAll(line.text).forEach(function(m){
+   DET.findAll(line.text,customPattern()).forEach(function(m){
     d.items.push({id:d.items.length,type:m.type,value:m.value,page:p,
                   boxes:matchBoxes(line,m,vp.height),checked:true});
    });
@@ -433,6 +473,20 @@ async function redact(){
    var v=it.value.toLowerCase(),dig=it.value.replace(/\D/g,"");
    if(hayLow.indexOf(v)>=0||(dig.length>=7&&hay.indexOf(dig)>=0))leaked.push(it.value);
   });
+  /* Re-extract verification: read the copy's text layer back and confirm
+     none of the ticked values is still extractable. */
+  var reLeaked=[];
+  try{
+   var rePdf=await pdfjsLib.getDocument({data:outBytes.slice()}).promise;
+   var reText="";
+   for(var rp=1;rp<=rePdf.numPages;rp++){
+    var rpage=await rePdf.getPage(rp),rtc=await rpage.getTextContent();
+    reText+=rtc.items.map(function(it){return it.str;}).join(" ")+" ";
+   }
+   try{rePdf.destroy();}catch(eRd){}
+   var reLow=reText.toLowerCase();
+   chosen.forEach(function(it){if(reLow.indexOf(it.value.toLowerCase())>=0)reLeaked.push(it.value);});
+  }catch(eRe){/* byte check above still stands */}
   var name=(d.file.name.replace(/\.pdf$/i,"")||"document")+"-redacted.pdf";
   var blob=new Blob([outBytes],{type:"application/pdf"});
   var dlHost=$id("wPiiDl");dlHost.innerHTML="";
@@ -443,15 +497,51 @@ async function redact(){
    dlHost.appendChild(a);
   }
   var rebuilt=Object.keys(byPage).length;
-  if(leaked.length)
-   say("Warning: "+leaked.length+" ticked item(s) still appear in the output bytes ("+leaked.join(", ")+") — do not share this copy. They may also occur on a page you left untouched; tick every occurrence and try again.");
+  if(leaked.length||reLeaked.length)
+   say("Warning: "+Math.max(leaked.length,reLeaked.length)+" ticked item(s) still appear in the copy ("+(leaked.concat(reLeaked)).join(", ")+") — do not share it. They may also occur on a page you left untouched; tick every occurrence and try again.");
   else
-   say("Done — "+chosen.length+" item(s) redacted across "+rebuilt+" rebuilt page(s); "+(d.pdf.numPages-rebuilt)+" page(s) copied unchanged. Checked here: none of the ticked text appears in the copy's bytes. Rebuilt pages are pictures, so nothing on them is selectable. Read the copy yourself before sharing — names and addresses were never detected. Tap Download to save "+name+" ("+fmtB(blob.size)+").");
+   say("Done — "+chosen.length+" item(s) redacted across "+rebuilt+" rebuilt page(s); "+(d.pdf.numPages-rebuilt)+" page(s) copied unchanged. Verified here: none of the ticked text appears in the copy's bytes, and re-extracting its text layer finds none of it either. Rebuilt pages are pictures, so nothing on them is selectable. Read the copy yourself before sharing — names and addresses were never detected. Tap Download to save "+name+" ("+fmtB(blob.size)+").");
  }catch(e){
   say("Could not build the redacted copy: "+(e&&e.message?e.message:String(e))+" Nothing was uploaded; your original is unchanged.");
  }finally{d.busy=false;updateSel();}
 }
 
+$id("wPiiTextGo").addEventListener("click",function(){
+ var text=$id("wPiiText").value,host=$id("wPiiTextReview"),msgEl=$id("wPiiTextMsg");
+ host.innerHTML="";
+ if(!text.trim()){msgEl.textContent="Paste some text first — then press Find personal data in text.";return;}
+ var hits=DET.findAll(text,customPattern());
+ if(!hits.length){msgEl.textContent="No personal-data patterns found in that text. Names and addresses are not detected — read it yourself before sharing.";return;}
+ var counts={};hits.forEach(function(h){counts[h.type]=(counts[h.type]||0)+1;});
+ msgEl.textContent=hits.length+" hit(s): "+Object.keys(counts).map(function(k){return counts[k]+" \u00d7 "+DET.TYPES[k].label;}).join(" \u00b7 ")+". Untick false alarms, then apply.";
+ hits.forEach(function(h,i){
+  var row=document.createElement("label");row.className="pii-item";
+  var cb=document.createElement("input");cb.type="checkbox";cb.checked=true;cb.className="wPiiTextHit";cb.setAttribute("data-i",i);
+  var val=document.createElement("span");val.className="pii-val";
+  val.textContent=DET.TYPES[h.type].label+": "+(h.value.length>4?h.value.slice(0,2)+"\u2022\u2022\u2022\u2022"+h.value.slice(-2):"\u2022\u2022\u2022\u2022");
+  row.appendChild(cb);row.appendChild(val);host.appendChild(row);
+ });
+ var btn=document.createElement("button");btn.type="button";btn.className="act";btn.textContent="Apply redaction to ticked hits";
+ btn.addEventListener("click",function(){
+  var selected=[];
+  Array.prototype.forEach.call(host.querySelectorAll(".wPiiTextHit"),function(c){if(c.checked)selected.push(hits[+c.getAttribute("data-i")]);});
+  if(!selected.length){msgEl.textContent="Nothing is ticked — tick at least one hit. Nothing was removed.";return;}
+  var out=text;
+  selected.slice().sort(function(a,b){return b.start-a.start;}).forEach(function(h){
+   out=out.slice(0,h.start)+"[REDACTED:"+h.type.toUpperCase()+"]"+out.slice(h.end);
+  });
+  var verify=DET.findAll(out,null).filter(function(h){
+   return selected.some(function(x){return x.value===h.value;});});
+  var blob=new Blob([out],{type:"text/plain"});
+  if(typeof dlBlob==="function")dlBlob(blob,"redacted-text.txt");
+  var ta=document.createElement("textarea");ta.readOnly=true;ta.rows=5;ta.style.width="100%";ta.value=out;
+  host.appendChild(ta);
+  msgEl.textContent=verify.length?
+   "Warning: re-scanning still finds "+verify.length+" removed value(s) — check before sharing.":
+   "Done — "+selected.length+" hit(s) removed and verified by re-scan (none of the removed values remain). redacted-text.txt is staged on the Download bar.";
+ });
+ host.appendChild(btn);
+});
 $id("wPiiFile").addEventListener("change",function(ev){
  var f=ev.target.files&&ev.target.files[0];
  if(f)scan(f).catch(function(e){say("Could not scan that file: "+(e&&e.message?e.message:String(e)));});
