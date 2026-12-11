@@ -18,12 +18,12 @@
     <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
     <meta name="theme-color" content="#faf1e2" />
-    <title>Stackpile: free browser tools for PDF, data, SQL and developers</title>
-    <meta name="description" content="900+ free tools for PDF, images, data engineering, SQL and developers. Everything runs in your browser. No account, no upload." />
+    <title>Stackpile: private PDF, data, SQL and developer tools in your browser</title>
+    <meta name="description" content="980+ professional tools for PDF, Office documents, images, data engineering, SQL and developers. Files are processed on your device and never uploaded. No account or installation." />
     <link rel="canonical" href="https://stackpile.dev/" />
     <meta property="og:site_name" content="Stackpile" />
-    <meta property="og:title" content="Stackpile: tools that stay on your device" />
-    <meta property="og:description" content="Merge PDFs, compress images, format SQL, build pipelines. 900+ tools with zero uploads." />
+    <meta property="og:title" content="Stackpile: professional tools that keep your files on your device" />
+    <meta property="og:description" content="Merge PDFs, convert Office files, format SQL and build data pipelines. 980+ tools that process everything locally, with no uploads." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://stackpile.dev/" />
     <meta property="og:image" content="https://stackpile.dev/assets/img/og-image.png" />
@@ -31,11 +31,11 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Stackpile: every tool in your data stack, one pile." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Stackpile: tools that stay on your device" />
-    <meta name="twitter:description" content="900+ browser-local tools for PDF, images, data engineering, SQL and more." />
+    <meta name="twitter:title" content="Stackpile: professional tools that keep your files on your device" />
+    <meta name="twitter:description" content="980+ tools for PDF, documents, data engineering, SQL and developers. Processed locally, never uploaded." />
     <meta name="twitter:url" content="https://stackpile.dev/" />
     <meta name="twitter:image" content="https://stackpile.dev/assets/img/og-image.png" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://stackpile.dev/#site","name":"Stackpile","url":"https://stackpile.dev/","description":"Free browser-based tools for PDF, images, data engineering, SQL and developers. Files stay on your device.","inLanguage":"en"},{"@type":"WebApplication","name":"Stackpile","url":"https://stackpile.dev/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://stackpile.dev/#site","name":"Stackpile","url":"https://stackpile.dev/","description":"980+ professional tools for PDF, Office documents, images, data engineering, SQL and developers. Files are processed on your device and never uploaded.","inLanguage":"en"},{"@type":"WebApplication","name":"Stackpile","url":"https://stackpile.dev/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -1503,6 +1503,53 @@
         #cmdBackdrop .cmd-box,#cmdBackdrop>div{max-width:100%}
       }
       .cmd-item .ci-why::before{content:"matched ";font-weight:600;color:var(--ink-2)}
+
+      /* ===== Stackpile footer v2: fluid, breakpoint-free layout (auto-fit grids + wrapping flex).
+         Scoped to .sp-foot and placed last so it wins over the older .site-foot rules. ===== */
+      footer.site-foot.sp-foot#siteFoot{display:block;grid-template-columns:none;width:100%;max-width:100%;min-width:0;margin:56px 0 0;padding:0 0 max(16px,env(safe-area-inset-bottom));border:0;background:transparent;overflow-wrap:anywhere}
+      .sp-foot .sp-lbl{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+      .sp-foot .sp-ai{display:grid;gap:14px;padding:clamp(14px,3vw,24px);background:var(--yellow-soft,#fff4d6);border:var(--border);border-radius:20px;box-shadow:4px 4px 0 rgba(38,25,14,.12)}
+      .sp-foot .sp-ai-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+      .sp-foot .sp-pills{display:flex;flex-wrap:wrap;gap:10px}
+      .sp-foot .sp-pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:var(--border);border-radius:999px;background:var(--panel);color:var(--ink);font-weight:800;text-decoration:none;box-shadow:2px 2px 0 rgba(38,25,14,.18);transition:transform .12s,box-shadow .12s}
+      .sp-foot .sp-pill:hover,.sp-foot .sp-pill:focus-visible{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(38,25,14,.28)}
+      .sp-foot .sp-agents{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-top:12px;border-top:1.5px dashed var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem}
+      .sp-foot .sp-agents a{color:var(--ink);text-decoration:none;padding:6px 0;min-height:32px;display:inline-flex;align-items:center}
+      .sp-foot .sp-agents a:hover{text-decoration:underline}
+      .sp-foot .sp-main{display:flex;flex-wrap:wrap;gap:28px 48px;padding:30px 4px 22px;align-items:flex-start}
+      .sp-foot .sp-brand{flex:1 1 280px;max-width:520px;min-width:0;display:flex;flex-direction:column;gap:6px}
+      .sp-foot .sp-brand b{font-size:1.15rem;letter-spacing:-.02em}
+      .sp-foot .sp-brand .foot-made,.sp-foot .sp-brand .foot-note{display:block;color:var(--ink-2);font-size:.88rem;line-height:1.5}
+      .sp-foot .sp-brand .foot-stats{display:block;font-size:.82rem;font-weight:700;color:var(--ink)}
+      .sp-foot .sp-brand .foot-stats:empty{display:none}
+      .sp-foot .sp-maker{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:6px;font-size:.9rem}
+      .sp-foot .sp-maker a,.sp-foot .sp-copy a,.sp-foot .foot-made a{color:var(--ink);font-weight:700}
+      .sp-foot .sp-cols{flex:2 1 360px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:22px 28px}
+      .sp-foot .sp-cols .foot-col{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+      .sp-foot .sp-cols .foot-col>span{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-bottom:4px}
+      .sp-foot .foot-a{display:inline-flex!important;align-items:center;min-height:36px!important;text-align:start;color:var(--ink);font-weight:700;cursor:pointer}
+      .sp-foot .sp-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:14px 4px;border-top:1px solid var(--line);font-size:.88rem;color:var(--ink-2)}
+      .sp-foot .sp-legal{display:flex;flex-wrap:wrap;gap:0 18px}
+      .sp-foot .sp-legal .foot-a{color:var(--ink-2);font-weight:650}
+      .sp-foot .sp-legal .foot-a:hover{color:var(--ink)}
+      .sp-foot .sp-credits{padding:0 4px;border-top:1px dashed var(--line)}
+      .sp-foot .sp-credits summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:.88rem;min-height:44px;box-sizing:border-box;display:flex;align-items:center}
+      .sp-foot .sp-credits p{font-size:.84rem;line-height:1.55;color:var(--ink-2);margin:0 0 10px;max-width:80ch}
+      .sp-foot .sp-cols .foot-a{text-decoration:none}.sp-foot .sp-cols .foot-a:hover{text-decoration:underline}
+      html[dir="rtl"] .sp-foot .foot-a{text-align:right}
+      @media(max-width:520px){.sp-foot .sp-pills{width:100%}.sp-foot .sp-pill{flex:1 1 calc(50% - 10px);justify-content:center}.sp-foot .sp-main{padding-top:24px}.sp-foot .sp-bottom{flex-direction:column;align-items:flex-start}}
+      @media(prefers-reduced-motion:reduce){.sp-foot .sp-pill{transition:none}}
+      /* ===== UX polish: touch targets and keyboard focus (appended last, scoped) ===== */
+      html body h1.hero.home-h{overflow-wrap:break-word;hyphens:manual;text-wrap:balance}
+      html body h1.hero.home-h .hl{display:inline;white-space:normal;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+      a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+      @media(max-width:720px),(pointer:coarse){
+        html body .ftypes button,html body .size-row button,html body .drop-more button,html body .fchip,html body .head-text,html body .sp-cta,html body .sp-x,html body .drop-actions .btn{min-height:44px!important}
+        html body .head-text,html body .head-text.head-icon{min-width:44px;min-height:44px!important;height:44px!important}
+        html body #commonTasks button{min-height:44px!important}
+        html body .sp-x{min-width:44px}
+        html body footer#siteFoot.sp-foot .sp-cols .foot-a,html body footer#siteFoot.sp-foot .sp-legal .foot-a,html body footer#siteFoot.sp-foot .sp-agents a{min-height:44px!important}
+      }
     </style>
     <link rel="stylesheet" href="assets/css/tool-docs.css" />
     <link rel="stylesheet" href="assets/css/recent-files.css" />
@@ -1564,9 +1611,9 @@
           <div class="hero-grid">
             <section class="hero">
               <div class="hero-left">
-                <h1 class="hero home-h" data-i18n-html="heroH">Every tool in your data stack, <span class="hl">one pile.</span></h1>
+                <h1 class="hero home-h" data-i18n-html="heroH">Work with files and data <span class="hl">without uploading them.</span></h1>
                 <div class="hero-find">
-                  <span class="hero-note"><span class="dot" aria-hidden="true"></span>Runs in this tab. Files stay on your device.</span>
+                  <span class="hero-note"><span class="dot" aria-hidden="true"></span>980+ tools for PDF, Office, data, SQL and developers. Everything runs on your device, with no account.</span>
                 </div>
               </div>
               <div class="drop-card" id="dropCard">
@@ -1648,14 +1695,6 @@
             <button type="button" class="deck-arrow prev" id="deckPrev" aria-label="Scroll categories left" aria-controls="pileDeck">‹</button>
             <div class="pile-deck" id="pileDeck" role="region" aria-label="Browse by category" tabindex="0"></div>
             <button type="button" class="deck-arrow next" id="deckNext" aria-label="Scroll categories right" aria-controls="pileDeck">›</button>
-          </div>
-
-          <div class="sec-head"><h2 data-i18n="faqH">Questions</h2><span class="rule"></span></div>
-          <div class="faq-list">
-            <details class="faq"><summary data-i18n="faq1q">Is Stackpile really free?</summary><p data-i18n="faq1a">Yes. Every tool runs in your browser, so there is no server bill to pass on — no account, no watermark, no per-file limits.</p></details>
-            <details class="faq"><summary data-i18n="faq3q">Why do some AI tools download a model first?</summary><p data-i18n="faq3a">The AI tools run open models on your device. The first run downloads the model — its size is stated on the tool — and after that it works in the tab, offline.</p></details>
-            <details class="faq"><summary data-i18n="faq4q">Can I use Stackpile offline?</summary><p data-i18n="faq4a">Once the page has loaded, most tools keep working without a connection, because everything runs locally. AI tools also need their one-time model download first.</p></details>
-            <details class="faq"><summary data-i18n="faq5q">Which tools are partial?</summary><p data-i18n="faq5a">A few say “Partial” on the tool itself — video conversion re-encodes in real time, and PDF to PPTX keeps the text, not the layout. Each tool is labelled on its own page where a limit applies.</p></details>
           </div>
 
           <div class="sec-head" id="wbHead"><button type="button" class="act2 view-back" data-back>← Back</button><h2>Tool</h2><span class="rule"></span></div>
@@ -1937,46 +1976,75 @@
           </section>
 
           <section class="home-faq" id="homeFaq" aria-labelledby="homeFaqH">
-            <div class="sec-head"><h2 id="homeFaqH">Questions people ask</h2><span class="rule"></span></div>
+            <div class="sec-head"><h2 id="homeFaqH">Frequently asked questions</h2><span class="rule"></span></div>
             <div class="faq-list">
-              <details><summary>What is Stackpile?</summary><p>Stackpile is a free hub of 900+ browser-based tools for PDF, images, data formats, SQL, data engineering, developers, text, security, finance and medical coding reference. There is no account to create and no installer to run. Open a tool and use it.</p></details>
+              <details><summary>What is Stackpile?</summary><p>Stackpile is a workspace of 980+ tools for PDF, Office documents, images, data formats, SQL, data engineering, development, security, finance and medical coding reference. Every tool runs in your browser, so there is nothing to install and no account to create.</p></details>
               <details><summary>Are my files uploaded anywhere?</summary><p>No. Tools run in your browser tab, so the files and text you work with stay on your device. A few tools download a library, engine or model the first time you use them, the page loads its fonts from Google Fonts, and DNS Lookup sends the hostname you type to a public resolver. None of those requests carry your files or text. The <button type="button" class="lnk" data-nav-page="privacy">Privacy page</button> lists every case.</p></details>
-              <details><summary>Is it really free?</summary><p>Yes. There is no sign-up, no watermark and no per-file limit. The site is supported by optional purchases of the Data Engineer Kit and by clearly labelled sponsor slots, which never affect how tools are ranked. See <button type="button" class="lnk" data-nav-page="coffee">Support Stackpile</button> and <button type="button" class="lnk" data-nav-page="sponsors">Sponsors</button>.</p></details>
-              <details><summary>Does it work offline?</summary><p>Once the page has loaded, most tools keep working without a connection, because the processing happens in your browser. Tools that fetch an engine or an on-device AI model need to download it once first, and each one says so before it runs.</p></details>
-              <details><summary>Who makes Stackpile?</summary><p>Stackpile is built and maintained by Sainath, a data engineer, as a one-person project alongside the Data Engineer Hub blog. You can reach out through the <button type="button" class="lnk" data-nav-page="contact">Contact page</button>.</p></details>
+              <details><summary>What does Stackpile cost?</summary><p>Using the tools costs nothing: there is no sign-up, no watermark and no per-file limit. The site is funded by optional purchases of the Data Engineer Kit and by clearly labelled sponsor slots, which never affect how tools are ranked. See <button type="button" class="lnk" data-nav-page="coffee">Support Stackpile</button> and <button type="button" class="lnk" data-nav-page="sponsors">Sponsors</button>.</p></details>
+              <details><summary>Does it work offline?</summary><p>Once the page has loaded, most tools keep working without a connection, because processing happens in your browser. Tools that fetch an engine or an on-device AI model need to download it once first, and each one says so before it runs.</p></details>
+              <details><summary>Why do some AI tools download a model first?</summary><p>The AI tools run open models on your device. The first run downloads the model, its size is stated on the tool, and after that it works in the tab, offline.</p></details>
+              <details><summary>Which tools are partial?</summary><p>A few say “Partial” on the tool itself: video conversion re-encodes in real time, and PDF to PPTX keeps the text, not the layout. Each tool is labelled on its own page where a limit applies.</p></details>
+              <details><summary>Who makes Stackpile?</summary><p>Stackpile is designed, built and maintained by Sainath, a data engineer, and published alongside the Data Engineer Hub blog. You can reach out through the <button type="button" class="lnk" data-nav-page="contact">Contact page</button>.</p></details>
               <details><summary>Is stackpile.dev the official Stackpile website?</summary><p>Yes. stackpile.dev is the official address. Sites at other addresses that use the Stackpile name are not affiliated with it.</p></details>
               <details><summary>Can I rely on the results?</summary><p>Tools are tested, but you are responsible for checking an output before it goes into production, an invoice, a filing or a claim. Medical coding, finance and policy tools are reference aids, not professional advice. Read the <button type="button" class="lnk" data-nav-page="terms">Terms</button> for the details.</p></details>
             </div>
           </section>
 
-          <footer class="site-foot" id="siteFoot">
-            <div class="foot-brand">
-              <b>Stackpile</b>
-              <span class="foot-made">Made by Sainath, a data engineer. <a href="https://stackpile.dev/">stackpile.dev</a> is the only official Stackpile site.</span>
-              <span class="foot-note" data-i18n="footNote2">Your files and text stay on this device and there is no account. Most tools work offline once loaded. A few download a library, engine or model on first use (public CDNs or Hugging Face), the page loads Google Fonts, and DNS Lookup asks a public resolver. Nothing you enter is sent to a Stackpile server.</span>
-              <span class="foot-stats" id="footStats" aria-live="off"></span>
+          <footer class="site-foot sp-foot" id="siteFoot">
+            <section class="sp-ai" aria-label="Ask AI and resources for agents">
+              <div class="sp-ai-row">
+                <span class="sp-lbl">Ask AI about Stackpile</span>
+                <div class="sp-pills">
+                  <a class="sp-pill" href="https://chatgpt.com/?q=Tell%20me%20about%20Stackpile%20%28stackpile.dev%29%2C%20the%20free%20browser-based%20tool%20hub.%20What%20can%20it%20do%20and%20when%20should%20I%20use%20it%3F" target="_blank" rel="noopener noreferrer">ChatGPT<span aria-hidden="true">↗</span></a>
+                  <a class="sp-pill" href="https://claude.ai/new?q=Tell%20me%20about%20Stackpile%20%28stackpile.dev%29%2C%20the%20free%20browser-based%20tool%20hub.%20What%20can%20it%20do%20and%20when%20should%20I%20use%20it%3F" target="_blank" rel="noopener noreferrer">Claude<span aria-hidden="true">↗</span></a>
+                  <a class="sp-pill" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini<span aria-hidden="true">↗</span></a>
+                  <a class="sp-pill" href="https://www.perplexity.ai/search?q=Tell%20me%20about%20Stackpile%20%28stackpile.dev%29%2C%20the%20free%20browser-based%20tool%20hub.%20What%20can%20it%20do%20and%20when%20should%20I%20use%20it%3F" target="_blank" rel="noopener noreferrer">Perplexity<span aria-hidden="true">↗</span></a>
+                  <a class="sp-pill" href="https://grok.com/?q=Tell%20me%20about%20Stackpile%20%28stackpile.dev%29%2C%20the%20free%20browser-based%20tool%20hub.%20What%20can%20it%20do%20and%20when%20should%20I%20use%20it%3F" target="_blank" rel="noopener noreferrer">Grok<span aria-hidden="true">↗</span></a>
+                </div>
+              </div>
+              <div class="sp-agents">
+                <span class="sp-lbl">For agents</span>
+                <a href="/llms.txt">llms.txt</a>
+                <a href="/sitemap.xml">sitemap.xml</a>
+                <a href="/robots.txt">robots.txt</a>
+              </div>
+            </section>
+            <div class="sp-main">
+              <div class="foot-brand sp-brand">
+                <b>Stackpile</b>
+                <span class="foot-made">Made by <a href="https://dataengineerhub.blog" target="_blank" rel="noopener">Sainath</a>, a data engineer. <a href="https://stackpile.dev/">stackpile.dev</a> is the only official Stackpile site.</span>
+                <span class="foot-note" data-i18n="footNote2">Your files and text stay on this device and there is no account. Most tools work offline once loaded. A few download a library, engine or model on first use (public CDNs or Hugging Face), the page loads Google Fonts, and DNS Lookup asks a public resolver. Nothing you enter is sent to a Stackpile server.</span>
+                <span class="foot-stats" id="footStats" aria-live="off"></span>
+              </div>
+              <div class="sp-cols">
+                <nav class="foot-col" aria-label="Explore">
+                  <span data-i18n="footExplore">Explore</span>
+                  <button type="button" class="foot-a" data-mob="cats" data-i18n="categories">Categories</button>
+                  <button type="button" class="foot-a" data-nav-page="blog" id="footBlog" data-i18n="navBlog">Blog</button>
+                  <button type="button" class="foot-a" id="footBrowse" data-i18n="footBrowse">Browse all tools</button>
+                </nav>
+                <nav class="foot-col foot-links" aria-label="About">
+                  <span data-i18n="footAbout">About</span>
+                  <button type="button" class="foot-a" data-nav-page="about">About Stackpile</button>
+                  <button type="button" class="foot-a" data-nav-page="contact" data-i18n="footContact">Contact</button>
+                  <button type="button" class="foot-a" data-nav-page="sponsors">Advertise</button>
+                </nav>
+                <nav class="foot-col" aria-label="Help">
+                  <span>Help</span>
+                  <button type="button" class="foot-a" data-nav-page="bug">Report a bug</button>
+                  <button type="button" class="foot-a" data-nav-page="feature">Request a tool</button>
+                </nav>
+              </div>
             </div>
-            <nav class="foot-col" aria-label="Explore">
-              <span data-i18n="footExplore">Explore</span>
-              <button type="button" class="foot-a" data-mob="cats" data-i18n="categories">Categories</button>
-              <button type="button" class="foot-a" data-nav-page="blog" id="footBlog" data-i18n="navBlog">Blog</button>
-              <button type="button" class="foot-a" id="footBrowse" data-i18n="footBrowse">Browse all tools</button>
-            </nav>
-            <nav class="foot-col foot-links" aria-label="About">
-              <span data-i18n="footAbout">About</span>
-              <button type="button" class="foot-a" data-nav-page="about">About Stackpile</button>
-              <button type="button" class="foot-a" data-nav-page="contact" data-i18n="footContact">Contact</button>
-              <button type="button" class="foot-a" data-nav-page="sponsors">Advertise</button>
-            </nav>
-            <nav class="foot-col" aria-label="Help and legal">
-              <span>Help and legal</span>
-              <button type="button" class="foot-a" data-nav-page="bug">Report a bug</button>
-              <button type="button" class="foot-a" data-nav-page="feature">Request a tool</button>
-              <button type="button" class="foot-a" data-nav-page="privacy" data-i18n="footPrivacy">Privacy</button>
-              <button type="button" class="foot-a" data-nav-page="security" data-i18n="footSecurity">Security</button>
-              <button type="button" class="foot-a" data-nav-page="terms">Terms</button>
-            </nav>
-            <details class="foot-credits">
+            <div class="sp-bottom">
+              <span class="sp-copy">&copy; 2026 Stackpile. All rights reserved.</span>
+              <nav class="sp-legal" aria-label="Legal">
+                <button type="button" class="foot-a" data-nav-page="terms">Terms of Service</button>
+                <button type="button" class="foot-a" data-nav-page="privacy" data-i18n="footPrivacy">Privacy Policy</button>
+                <button type="button" class="foot-a" data-nav-page="security" data-i18n="footSecurity">Security</button>
+              </nav>
+            </div>
+            <details class="foot-credits sp-credits">
               <summary data-i18n="footCredits">Open-source libraries and licences</summary>
               <p>Built with open-source software, each used under its own licence: SheetJS Community Edition (Apache-2.0), Mammoth (BSD-2-Clause), PptxGenJS (MIT), JSZip (MIT or GPL-3.0), pdf-lib (MIT), PDF.js (Apache-2.0), Tesseract.js (Apache-2.0) and others loaded on demand. Versions and licence files for bundled copies are listed in <code>assets/vendor/README.md</code>.</p>
               <p class="foot-kbd"><kbd>Ctrl</kbd> + <kbd>K</kbd> <span data-i18n="footKbd">opens search from any page.</span></p>

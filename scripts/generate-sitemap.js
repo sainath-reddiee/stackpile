@@ -65,9 +65,17 @@ function collectToolIds() {
       name !== "app-02.js" &&
       name !== "studios-pro.js" &&
       name !== "pdf-extras.js" &&
-      !/^office-(sheet|doc|slides-ui|convert)\.js$/.test(name)
+      !/^office-(sheet|doc|slides-ui|convert)\.js$/.test(name) &&
+      !/^med-ri-[a-z]\.js$/.test(name)
     )
       continue;
+    if (/^med-ri-[a-z]\.js$/.test(name)) {
+      /* these files also hold non-tool records with an id field, so keep only tool ids */
+      const found = new Set();
+      scanIdsFromText(fs.readFileSync(path.join(JS_DIR, name), "utf8"), found);
+      found.forEach((id) => /^med-/.test(id) && ids.add(id));
+      continue;
+    }
     scanIdsFromText(fs.readFileSync(path.join(JS_DIR, name), "utf8"), ids);
   }
   scanIdsFromText(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), ids);
@@ -75,6 +83,24 @@ function collectToolIds() {
   try {
     Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "assets", "tools", "manifest.json"), "utf8"))).forEach((id) => ids.add(id));
   } catch (e) {}
+  /* Agent Skills and platform presets are generated from the SKILLS / SK_PRESETS tables in app-02.js */
+  const a02 = fs.readFileSync(path.join(JS_DIR, "app-02.js"), "utf8");
+  const table = (name) => {
+    const i = a02.indexOf("var " + name + "=[");
+    if (i < 0) return [];
+    const j = a02.indexOf("\n];", i);
+    const out = [];
+    const re = /^\["([a-z0-9-]+)"/gm;
+    let m;
+    const chunk = a02.slice(i, j);
+    while ((m = re.exec(chunk))) out.push(m[1]);
+    return out;
+  };
+  table("SKILLS").forEach((slug) => ids.add("skill-" + slug));
+  table("SK_PRESETS").forEach((slug) => ids.add("preset-" + slug));
+  ids.delete("skill-");
+  ids.delete("preset-");
+  ids.delete("oc-");
   /* one-pair converters are rows in a table: ["csv","xlsx","Title","desc"] */
   const conv = fs.readFileSync(path.join(JS_DIR, "office-convert.js"), "utf8");
   const pr = /\["([a-z]+)","([a-z]+)","[^"]+","/g;

@@ -114,9 +114,10 @@
   var CKEY="stackpile_coffee_v1",WEEK=7*24*3600*1000,DELAY=60000;
   function lastShown(){try{return +localStorage.getItem(CKEY)||0;}catch(e){return 0;}}
   function markShown(){try{localStorage.setItem(CKEY,String(Date.now()));}catch(e){}}
+  function snooze(){try{localStorage.setItem(CKEY,String(Date.now()+23*24*3600*1000));}catch(e){}} /* dismissed or clicked: stay quiet for about 30 days */
   function showCoffee(){
     if(document.getElementById("coffeePop"))return;
-    if(document.visibilityState!=="visible"){setTimeout(showCoffee,DELAY);return;}
+    if(document.visibilityState!=="visible"||/\/page\/coffee\/?$/.test(location.pathname)||document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){setTimeout(showCoffee,DELAY);return;}
     var d=document.createElement("aside");
     d.id="coffeePop";d.className="coffee-pop";d.setAttribute("aria-label","Support Stackpile");
     d.innerHTML='<button type="button" class="cp-x" aria-label="Dismiss">×</button>'+
@@ -126,7 +127,7 @@
       '<button type="button" class="cp-no">Not now</button></div>';
     document.body.appendChild(d);
     markShown();
-    function close(){if(d.parentNode)d.parentNode.removeChild(d);}
+    function close(){snooze();if(d.parentNode)d.parentNode.removeChild(d);}
     d.querySelector(".cp-x").addEventListener("click",close);
     d.querySelector(".cp-no").addEventListener("click",close);
     d.querySelector(".cp-yes").addEventListener("click",function(){setTimeout(close,0);});

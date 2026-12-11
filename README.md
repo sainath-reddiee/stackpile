@@ -1,6 +1,6 @@
-# Stackpile — LoveTools
+# Stackpile (LoveTools)
 
-Every tool in your data stack, one pile. A client-side tools hub: 915 tools
+Professional file and data tools that run privately in the browser. A client-side workspace of 980+ tools
 (PDF, images, media, data engineering, SQL, developer, text, security,
 business, files, utilities and more) that all run in the browser. Nothing
 leaves the device.
