@@ -21,7 +21,7 @@ TOOL_DOCS["pdf-merge"]={
  traps:["Password-protected PDFs must be unlocked first (see Unlock PDF).","Bookmarks and form data from the source files may not carry over."],
  cheat:[{t:"Joining PDFs in other ways",c:["Goal","Tool"],r:[["Alternate pages of two files","pdf-altmerge"],["Front and back scans","pdf-interleave"],["Insert one file inside another","pdf-insert-pages"],["Combine images into a PDF","jpg-pdf"]]}],
  faq:[["Is there a file limit?","The tool does not state one. Very large files are limited by your browser's memory."]],
- related:["pdf-split","pdf-altmerge","pdf-insert-pages","pdf-reorder","pdf-studio"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"]]};
+ related:["pdf-split","pdf-altmerge","pdf-insert-pages","pdf-reorder","pdf-studio"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs PDF2Go","vs-pdf2go"],["Stackpile vs Soda PDF","vs-sodapdf"]]};
 
 TOOL_DOCS["pdf-split"]={
  lead:"Split a PDF in four ways: extract a page range as one PDF, save every page as its own PDF in a ZIP, cut it into fixed-size parts in a ZIP, or split it into two halves.",
@@ -30,7 +30,7 @@ TOOL_DOCS["pdf-split"]={
  traps:["Pages outside the document are ignored. If none are valid the tool reports an error.","The second box does double duty: it is a range in range mode and a count in parts mode."],
  cheat:[{t:"Split modes",c:["Mode","Output"],r:[["Extract a page range","split.pdf"],["Every page as its own PDF","split-pages.zip"],["Fixed-size parts","split-pages.zip, named pages-1-10.pdf and so on"],["Two halves","part-1 and part-2 PDFs"]]},M4_RNG],
  faq:[["Which tool splits by file size?","Use Split PDF by File Size. Split by Bookmarks and Split by Text Search cover chapters and keyword matches."]],
- related:["pdf-chunks","pdf-split-half","pdf-split-size","pdf-split-bookmark","pdf-delete"]};
+ related:["pdf-chunks","pdf-split-half","pdf-split-size","pdf-split-bookmark","pdf-delete"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Soda PDF","vs-sodapdf"]]};
 
 TOOL_DOCS["pdf-compress"]={
  lead:"Shrink a PDF either by a lossless re-save with object streams, or by re-rendering every page as a JPEG at Screen, eBook or Press quality. Before and after sizes are shown.",
@@ -39,7 +39,7 @@ TOOL_DOCS["pdf-compress"]={
  traps:["Quality presets turn pages into images, so text is no longer selectable or searchable.","If the result comes out bigger than the original, keep the original file.","Scanned PDFs barely shrink with the lossless option."],
  cheat:[{t:"Compression presets",c:["Preset","Resolution","JPEG quality"],r:[["Lossless re-save","unchanged","unchanged"],["Screen","100 DPI","55%"],["eBook","150 DPI","72%"],["Press","220 DPI","85%"]]}],
  faq:[["Why did my file get bigger?","Re-encoding pages as images can outweigh the original, especially for text-heavy PDFs. The tool says so when it happens."]],
- related:["pdf-size-analyzer","pdf-grayscale","pdf-rasterize","pdf-split-size","pdf-info"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"]]};
+ related:["pdf-size-analyzer","pdf-grayscale","pdf-rasterize","pdf-split-size","pdf-info"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"],["Stackpile vs PDF2Go","vs-pdf2go"]]};
 
 TOOL_DOCS["pdf-rotate"]={
  lead:"Rotate every page of a PDF by 90, 180 or 270 degrees. The rotation is added to each page's existing rotation.",
@@ -696,7 +696,7 @@ TOOL_DOCS["pdf-editor"]={
  traps:["Existing text is stored as positioned glyphs, so it cannot be edited in place.","The tool errors if you give it nothing to do, or ask to delete every page."],
  cheat:[{t:"Settings",c:["Setting","Choices"],r:[["Pages","all, 1, 1-3"],["Position","Top centre, Bottom centre, Diagonal"],["Font size","6 to 72 pt"],["Delete pages","for example 2,4-5"]]}],
  faq:[["Where can I change existing wording?","Replace Text in PDF covers simple find-and-replace."]],
- related:["pdf-replace-text","pdf-studio","pdf-annotator","pdf-delete","pdf-watermark"]};
+ related:["pdf-replace-text","pdf-studio","pdf-annotator","pdf-delete","pdf-watermark"],compare:[["Stackpile vs Soda PDF","vs-sodapdf"]]};
 
 TOOL_DOCS["pdf-studio"]={
  lead:"An all-in-one local PDF workspace: organise pages, edit and annotate, fill forms, add signatures and stamps, and securely redact, with session recovery.",

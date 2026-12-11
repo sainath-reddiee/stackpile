@@ -63,3 +63,86 @@
 .td-local i{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block}
 .td-relbtn{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 12px;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;min-height:0;box-shadow:none}
 .td-relbtn:hover{background:var(--yellow-soft)}
+
+/* Related cards, compare links and the guide link are real anchors (crawlable,
+   open-in-new-tab friendly); keep them looking exactly like the buttons they replaced. */
+a.td-rel-card{text-decoration:none}
+.tdocs a.lnk{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+a.td-relbtn{display:inline-flex;align-items:center;text-decoration:none}
+@media (max-width:560px){.td-meta{gap:6px}.td-local{padding:3px 8px}.td-relbtn{padding:3px 9px}}
+.tdocs a.lnk:focus-visible,a.td-relbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Cheatsheet tables stack on phones (same pattern as .cg-table): each row becomes
+   a labelled block, column name above each value, nothing squeezed or truncated.
+   cheatHtml stamps data-h="<column header>" on every cell. */
+@media (max-width:560px){
+  .td-table,.td-table tbody,.td-table tr,.td-table td{display:block;width:100%;box-sizing:border-box}
+  .td-table{border:0;background:transparent;overflow:visible}
+  .td-table thead{display:none}
+  .td-table tr{background:var(--panel);border:var(--border);border-radius:12px;margin:0 0 8px;padding:5px 0}
+  .td-table td{border-top:0;padding:4px 12px;overflow-wrap:break-word}
+  .td-table td::before{content:attr(data-h);display:block;font-size:.7rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-2);margin-bottom:1px}
+  .td-table td[data-h=""]::before{display:none}
+}
+
+/* ===== Article body: rules index.html does not cover =====
+   Loaded globally, so enriched blog articles (and .page-body pages) can use
+   h2/h4, ordered lists, blockquotes, code blocks, tables, images and the
+   callout / related classes below. Cream Pile Deck style throughout. */
+.art-body h2,.page-body h2{font-family:"Nunito","Inter",sans-serif;font-weight:900;font-size:1.35rem;line-height:1.25;margin:26px 0 8px}
+.art-body h4,.page-body h4{font-family:"Nunito","Inter",sans-serif;font-weight:900;font-size:1rem;margin:18px 0 6px}
+.art-body ol,.page-body ol{margin:8px 0 8px 20px;padding:0}
+.art-body strong,.page-body strong{font-weight:800;color:var(--ink)}
+.art-body a{font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.art-lead{font-size:1.08rem;font-weight:600;line-height:1.55}
+.art-body blockquote,.page-body blockquote{margin:14px 0;padding:10px 16px;border-left:8px solid var(--yellow);border-radius:0 12px 12px 0;background:var(--yellow-soft)}
+.art-body blockquote p,.page-body blockquote p{margin:4px 0}
+.art-body pre,.page-body pre{background:var(--code-bg);color:var(--code-ink,var(--ink));border:var(--border);border-radius:12px;padding:14px 16px;margin:14px 0;overflow-x:auto;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.85rem;line-height:1.55}
+.art-body pre code,.page-body pre code{background:none;border:0;padding:0;font-size:inherit}
+.art-body img,.page-body img{max-width:100%;height:auto;border-radius:12px}
+.art-body figure,.page-body figure{margin:16px 0}
+.art-body figcaption,.page-body figcaption{color:var(--ink-2);font-size:.84rem;font-weight:700;margin-top:6px}
+.art-body hr,.page-body hr{border:0;border-top:2px solid var(--line);margin:22px 0}
+/* Generic article tables, matching the .cg-table look. The audit page keeps
+   its own .audit-tbl rules, hence the :not() on .page-body. */
+.art-body table,.page-body table:not(.audit-tbl){width:100%;border-collapse:collapse;margin:14px 0;font-size:.88rem;background:#fff}
+html[data-theme="dark"] .art-body table,html[data-theme="dark"] .page-body table:not(.audit-tbl){background:var(--panel-2)}
+.art-body th,.art-body td,.page-body table:not(.audit-tbl) th,.page-body table:not(.audit-tbl) td{border:1.5px solid var(--line);padding:7px 9px;text-align:left;line-height:1.4;vertical-align:top;overflow-wrap:anywhere}
+.art-body th,.page-body table:not(.audit-tbl) th{background:var(--accent-soft);font-size:.82rem;font-weight:800}
+.art-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;border:var(--border);border-radius:12px;background:#fff}
+html[data-theme="dark"] .art-table-wrap{background:var(--panel-2)}
+.art-table-wrap table{margin:0}
+.art-table-wrap th:first-child,.art-table-wrap td:first-child{border-left:0}
+.art-table-wrap th:last-child,.art-table-wrap td:last-child{border-right:0}
+.art-table-wrap thead th{border-top:0}
+.art-table-wrap tbody tr:last-child td{border-bottom:0}
+/* Callout boxes: .art-callout (neutral), .art-tip (green), .art-warn (amber).
+   Put a <strong> lead-in or an h3/h4 first; margins inside are handled. */
+.art-callout,.art-tip,.art-warn{border:var(--border);border-left:8px solid var(--yellow);border-radius:14px;padding:14px 16px;margin:16px 0;background:var(--yellow-soft);box-shadow:4px 4px 0 color-mix(in srgb,var(--ink) 12%,transparent)}
+.art-tip{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--panel))}
+.art-warn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--panel))}
+.art-callout p,.art-tip p,.art-warn p{margin:4px 0}
+.art-callout p:first-child,.art-tip p:first-child,.art-warn p:first-child{margin-top:0}
+.art-callout p:last-child,.art-tip p:last-child,.art-warn p:last-child{margin-bottom:0}
+.art-callout h3,.art-tip h3,.art-warn h3,.art-callout h4,.art-tip h4,.art-warn h4{margin-top:0}
+/* Related-links box at the foot of an article: heading + list of anchors,
+   each optionally carrying a <span> description line. */
+.art-related{margin:22px 0 0;padding:16px;border:var(--border);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}
+.art-related h3,.art-related h4{margin-top:0}
+.art-related ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.art-related li{margin:0}
+.art-related a{display:block;text-decoration:none;font-weight:800;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--sidebar);color:var(--ink)}
+.art-related a:hover{background:var(--yellow-soft)}
+.art-related a span{display:block;font-weight:500;font-size:.84rem;color:var(--ink-2);margin-top:2px}
+@media (max-width:560px){
+  .art-body table,.page-body table:not(.audit-tbl){font-size:.84rem}
+  .art-body th,.art-body td,.page-body table:not(.audit-tbl) th,.page-body table:not(.audit-tbl) td{padding:6px 8px}
+  /* Article tables whose cells carry data-h stack like .cg-table/.td-table;
+     tables without data-h keep scrolling inside .art-table-wrap instead. */
+  .art-body table:has(td[data-h]),.art-body table:has(td[data-h]) tbody,.art-body table:has(td[data-h]) tr,.art-body table:has(td[data-h]) td{display:block;width:100%;box-sizing:border-box}
+  .art-body table:has(td[data-h]) thead{display:none}
+  .art-body table:has(td[data-h]) tr{border:1.5px solid var(--line);border-radius:10px;margin:0 0 8px;padding:5px 0}
+  .art-body table:has(td[data-h]) td{border:0;padding:4px 10px;overflow-wrap:break-word}
+  .art-body table:has(td[data-h]) td::before{content:attr(data-h);display:block;font-size:.7rem;font-weight:800;letter-spacing:.02em;color:var(--ink-2);margin-bottom:1px}
+  .art-body table:has(td[data-h]) td[data-h=""]::before{display:none}
+}

@@ -24,7 +24,7 @@
   function relatedHtml(list){
     if(!list.length)return "";
     return '<div class="td-rel">'+list.map(function(x){
-      return '<button type="button" class="td-rel-card" data-td-goto="'+esc(x.id)+'" style="--cc:'+esc(catColor(x.cat))+'"><b>'+esc(tName(x))+'</b><span>'+esc(x.desc.length>92?x.desc.slice(0,90).replace(/\s+\S*$/,"")+"…":x.desc)+'</span></button>';
+      return '<a class="td-rel-card" href="/tool/'+esc(x.id)+'" data-td-goto="'+esc(x.id)+'" style="--cc:'+esc(catColor(x.cat))+'"><b>'+esc(tName(x))+'</b><span>'+esc(x.desc.length>92?x.desc.slice(0,90).replace(/\s+\S*$/,"")+"…":x.desc)+'</span></a>';
     }).join("")+'</div>';
   }
 
@@ -33,7 +33,7 @@
   function guideHtml(t,d,basics){
     var h='<p class="td-lead">'+esc(d.lead)+'</p>';
     if(d.steps)h+='<h5>How to use it</h5><ol class="td-steps">'+d.steps.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ol>";
-    if(d.compare&&d.compare.length)h+='<div class="td-box"><h5>How it compares</h5><p>'+d.compare.map(function(c){return '<button type="button" class="lnk" data-article="'+esc(c[1])+'">'+esc(c[0])+'</button>';}).join(" · ")+'</p></div>';
+    if(d.compare&&d.compare.length)h+='<div class="td-box"><h5>How it compares</h5><p>'+d.compare.map(function(c){return '<a class="lnk" href="/blog/'+esc(c[1])+'" data-article="'+esc(c[1])+'">'+esc(c[0])+'</a>';}).join(" · ")+'</p></div>';
     if(d.tips)h+='<div class="td-two"><div class="td-box td-tip"><h5>Good habits</h5>'+list(d.tips,"td-list")+"</div>"+(d.traps?'<div class="td-box td-trap"><h5>Watch out for</h5>'+list(d.traps,"td-list")+"</div>":"")+"</div>";
     else if(d.traps)h+='<div class="td-box td-trap"><h5>Watch out for</h5>'+list(d.traps,"td-list")+"</div>";
     if(basics)h+='<details class="td-basics"><summary>Basics for this kind of tool</summary>'+basics+"</details>";
@@ -44,7 +44,7 @@
     var h='<div class="td-cs-bar"><input type="search" class="td-cs-q" placeholder="Filter this cheatsheet…" aria-label="Filter cheatsheet"><span class="td-cs-hint">Click a first column cell to copy it</span></div>';
     d.cheat.forEach(function(sec){
       h+='<section class="td-cs-sec"><h5>'+esc(sec.t)+'</h5><table class="td-table"><thead><tr>'+sec.c.map(function(c){return "<th>"+esc(c)+"</th>";}).join("")+"</tr></thead><tbody>"
-        +sec.r.map(function(r){return "<tr>"+r.map(function(c,i){return "<td"+(i===0?' class="td-copy mono" tabindex="0" title="Copy" data-copy="'+esc(c)+'"':"")+">"+esc(c)+"</td>";}).join("")+"</tr>";}).join("")
+        +sec.r.map(function(r){return "<tr>"+r.map(function(c,i){return "<td"+(i===0?' class="td-copy mono" tabindex="0" title="Copy" data-copy="'+esc(c)+'"':"")+' data-h="'+esc(sec.c[i]==null?"":sec.c[i])+'">'+esc(c)+"</td>";}).join("")+"</tr>";}).join("")
         +"</tbody></table></section>";
     });
     return h+'<p class="td-empty" hidden>No rows match that filter.</p>';
@@ -93,7 +93,7 @@
     if(!host||host.parentNode!==panel){host=el("section","tdocs");host.id="toolDocs";host.setAttribute("aria-label","Tool documentation");panel.appendChild(host);}
     curId=t.id;
     var d=docsFor(t),howto=$("howTo"),rel=relatedFor(t,d);
-    headMeta(rel.length>0);
+    headMeta(t,rel.length>0);
     host.style.setProperty("--cc",catColor(t.cat));
     if(!d){
       if(howto)howto.style.display="";
@@ -115,15 +115,25 @@
     host.innerHTML=h;
   }
 
-  /* Local badge + Related shortcut under the tool title. */
-  function headMeta(hasRel){
+  /* Local badge + guide link + Related shortcut under the tool title.
+     Every tool has a blog guide at /blog/<tool-id>, docs entry or not, so the
+     guide anchor is rendered for every tool and its href refreshed per render. */
+  function headMeta(t,hasRel){
     var title=$("toolName");if(!title||!title.parentNode)return;
     var m=title.parentNode.querySelector(".td-meta");
     if(!m){
       m=el("div","td-meta");
-      m.innerHTML='<span class="td-local" title="This tool runs in your browser. Your input is not uploaded."><i aria-hidden="true"></i>Local</span><button type="button" class="td-relbtn" data-td-related>Related</button>';
+      m.innerHTML='<span class="td-local" title="This tool runs in your browser. Your input is not uploaded."><i aria-hidden="true"></i>Local</span><a class="td-relbtn td-guidebtn" href="/blog/'+esc(t.id)+'" data-article="'+esc(t.id)+'">Read the guide</a><button type="button" class="td-relbtn" data-td-related>Related</button>';
       title.parentNode.insertBefore(m,title.nextSibling);
     }
+    var g=m.querySelector(".td-guidebtn");
+    if(!g){
+      g=el("a","td-relbtn td-guidebtn","Read the guide");
+      var rb=m.querySelector("[data-td-related]");
+      if(rb)m.insertBefore(g,rb);else m.appendChild(g);
+    }
+    g.setAttribute("href","/blog/"+t.id);
+    g.setAttribute("data-article",t.id);
     var b=m.querySelector("[data-td-related]");if(b)b.hidden=!hasRel;
   }
   document.addEventListener("click",function(e){
