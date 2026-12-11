@@ -1086,11 +1086,22 @@ function runAppIcons(f){
   im.src=url;
 }
 var SLUG2CAT={};
+/* Seed from CATORDER (app-part-13.js, loaded before this file), not only from
+   the tools registered so far: Agent Skills tools register in app-02.js and
+   Office tools in office-*.js, both AFTER this file, so a toolCats()-only map
+   has no agent-skills/office entry when applyRoute first runs at the end of
+   this file. That first pass fell through to goHome() and syncRoute rewrote
+   the URL to "/", destroying the deep link before the later scripts (and
+   office-ui.js's SLUG2CAT.office patch) could rescue it. The hardcoded list
+   mirrors CATORDER as a fallback if it is ever unavailable at this point;
+   toolCats() is still overlaid so any extra registered category resolves. */
+(typeof CATORDER!=="undefined"&&CATORDER.length?CATORDER:["Data & Formats","SQL & Databases","Data Engineering","Developer","AI Tools","Agent Skills","Medical Coding","Health","PDF","Images","Media","Files","Text","Security","Design","Business & Finance","Money","Social & Marketing","Utilities","Students","Productivity","Office"]).forEach(function(c){SLUG2CAT[catSlug(c)]=c;});
 toolCats().forEach(function(c){SLUG2CAT[catSlug(c[0])]=c[0];});
 /* First path segments that are never category slugs. Category slugs come
    from catSlug(CATORDER): data-formats, sql-databases, data-engineering,
-   developer, ai-tools, agent-skills, medical-coding, pdf, images, media,
-   files, text, security, design, business-finance, social-marketing, utilities. */
+   developer, ai-tools, agent-skills, medical-coding, health, pdf, images,
+   media, files, text, security, design, business-finance, money,
+   social-marketing, utilities, students, productivity, office. */
 var RESERVED_ROUTE={tool:1,blog:1,categories:1,discovery:1,directory:1,search:1,settings:1,library:1,recent:1,favorites:1,favourites:1,page:1,assets:1};
 function readRouteRaw(){
   var hash=location.hash||"";
