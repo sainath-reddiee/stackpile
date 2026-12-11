@@ -3267,6 +3267,9 @@ function copyImageBlobToClipboard(blob){
   im.src=u;
 }
 function handoffTargetsFor(blob,name){
+  /* Core PDF tools carry labelled next-tool buttons on their result
+     card (Batch 2) — the generic pills would only duplicate them. */
+  if(typeof sp2IsCore==="function"&&sp2IsCore())return [];
   var mime=(blob&&blob.type||"").toLowerCase(),nm=(name||"").toLowerCase();
   var list=[];
   if(mime==="application/pdf"||/\.pdf$/.test(nm)){
@@ -3291,7 +3294,7 @@ function shareDlFile(url){
     if(err&&err.name!=="AbortError")toast("The share sheet was blocked — use the Download or Open button instead.");
   });
 }
-dlBlob=function(blob,name){
+dlBlob=function(blob,name,opts){
   if(!blob)return;
   var url=URL.createObjectURL(blob);
   DL_FILES[url]={blob:blob,name:name};
@@ -3307,8 +3310,8 @@ dlBlob=function(blob,name){
     }
     var sz=fmtBytes(blob.size);
     var wrap=document.createElement("span");wrap.className="dl-item";wrap.setAttribute("data-dl-name",name);wrap.setAttribute("data-dl-url",url);
-    var a=document.createElement("a");a.className="act dl-link";a.href=url;a.download=name;
-    a.textContent="⬇ Download "+name+" ("+sz+")";
+    var a=document.createElement("a");a.className="act dl-link"+(opts&&opts.secondary?" sp-dl-secondary":"");a.href=url;a.download=name;
+    a.textContent=(opts&&opts.label)?opts.label:("⬇ Download "+name+" ("+sz+")");
     wrap.appendChild(a);
     var isImg=/^image\/(png|jpeg|jpg|webp)$/i.test(blob.type||"")||/\.(png|jpe?g|webp)$/i.test(name||"");
     if(isImg){

@@ -8,8 +8,8 @@ async function runPdfTool(mode,files){
   if(mode==="jpg"||mode==="png"||mode==="webp"){var fmtEl=$("fpText");if(fmtEl&&fmtEl.tagName==="SELECT")mode=fmtEl.value;}
   var PD=PDFLib.PDFDocument;
   async function loadFirst(){return await loadPdfForEdit(files[0]);}
-  function stagePdf(bytes,name){dlBlob(new Blob([verifyPdfBytes(bytes)],{type:"application/pdf"}),name);}
-  async function saveDoc(doc,name){stagePdf(await doc.save(),name);}
+  function stagePdf(bytes,name,opts){var blob=new Blob([verifyPdfBytes(bytes)],{type:"application/pdf"});dlBlob(blob,name,opts);return blob;}
+  async function saveDoc(doc,name,opts){return stagePdf(await doc.save(),name,opts);}
   if(mode==="fontinspect"||mode==="screenshot"){
     if(typeof pdfjsLib==="undefined")throw new Error("PDF.js didn't load — check your connection and reload.");
     ensurePdfJsWorker();
@@ -58,8 +58,16 @@ async function runPdfTool(mode,files){
   }
   if(mode==="merge"){
     var out=await PDFLib.PDFDocument.create();
-    for(var i=0;i<files.length;i++){var d=await loadPdfForEdit(files[i]);var ps=await out.copyPages(d,d.getPageIndices());ps.forEach(function(p){out.addPage(p);});}
-    await saveDoc(out,"merged.pdf"); return;
+    var inPages=0,inBytes=0;
+    for(var i=0;i<files.length;i++){var d=await loadPdfForEdit(files[i]);inPages+=d.getPageCount();inBytes+=files[i].size;var ps=await out.copyPages(d,d.getPageIndices());ps.forEach(function(p){out.addPage(p);});}
+    var mergeName=spOutName(files[0],"merged");
+    var mergeBlob=await saveDoc(out,mergeName);
+    spResultShow({title:"Merged into "+mergeName,
+      lines:[files.length+(files.length===1?" file":" files")+" · "+spPageWord(inPages)+" · "+fmtBytes(inBytes)+" → "+fmtBytes(mergeBlob.size)+".",
+             "Pages are in the order shown in the queue above."],
+      carryBlob:mergeBlob,carryName:mergeName});
+    fileMsg("Done — "+mergeName+" is ready: tap the Download button below to save it.",true);
+    return;
   }
   if(mode==="img2pdf"){
     var doc2=await PDFLib.PDFDocument.create();
@@ -992,74 +1000,127 @@ async function runPdfTool(mode,files){
     report42(clines); return;
   }
   if(mode==="split"){
-    var smode=(($("fpSplitMode")&&$("fpSplitMode").value)||"range");
     var total=doc.getPageCount();
-    async function partDoc(idxs){var nd=await PDFLib.PDFDocument.create();var cps=await nd.copyPages(doc,idxs);cps.forEach(function(p){nd.addPage(p);});return nd;}
-    if(smode==="each"||smode==="chunks"){
-      if(typeof JSZip==="undefined")throw new Error("The ZIP engine didn't load — reload the page.");
-      var per=smode==="each"?1:Math.max(1,parseInt(($("fpPages")&&$("fpPages").value)||"10",10)||10);
-      var zip=new JSZip(),made=0;
-      for(var s0=0;s0<total;s0+=per){
-        var idxs=[];for(var q=s0;q<Math.min(total,s0+per);q++)idxs.push(q);
-        var pd=await partDoc(idxs);
-        var pb=await pd.save();
-        zip.file("pages-"+(s0+1)+"-"+(s0+idxs.length)+".pdf",pb);made++;
+    var plan=(typeof sp2SplitPlan==="function"&&window.SP2&&SP2.file===files[0]&&SP2.pages===total)?sp2SplitPlan():null;
+    if(!plan){
+      /* No preview state (e.g. preview failed): plan from the controls
+         with the same strict parsing, so errors stay plain. */
+      var smode0=(($("fpSplitMode")&&$("fpSplitMode").value)||"range");
+      var spec0=(($("fpPages")&&$("fpPages").value)||"").trim();
+      var base0=spBaseName(files[0].name),parts0=[];
+      function part0(pages){parts0.push({pages:pages,name:base0+"-pages-"+spCompactPages(pages)+".pdf"});}
+      if(smode0==="range"){
+        var parsed0=spParsePages(spec0,total);
+        if(parsed0.error)throw new Error(parsed0.error);
+        if(!parsed0.pages.length)throw new Error("Type the pages to extract, like 1-3,5.");
+        part0(parsed0.pages);
+      }else if(smode0==="each"){
+        for(var e0=1;e0<=total;e0++)part0([e0]);
+      }else if(smode0==="halves"){
+        if(total<2)throw new Error("This PDF has only one page — there is nothing to split.");
+        var half0=Math.ceil(total/2),rest0=[];
+        part0(sp2Identity(half0));
+        for(var h0=half0+1;h0<=total;h0++)rest0.push(h0);
+        part0(rest0);
+      }else{
+        if(!/^\d+$/.test(spec0))throw new Error("Type how many pages each part should hold, like 2.");
+        var per0=parseInt(spec0,10);
+        if(per0<1||per0>total)throw new Error("Pages per part must be between 1 and "+total+" for this PDF.");
+        for(var s0=1;s0<=total;s0+=per0){
+          var grp0=[];for(var q0=s0;q0<Math.min(total,s0+per0-1)+1;q0++)grp0.push(q0);
+          part0(grp0);
+        }
       }
-      var zb=await zip.generateAsync({type:"blob"});
-      dlBlob(zb,"split-pages.zip");
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Split '+total+' page(s) into '+made+' PDF part(s) inside split-pages.zip.</p>';
-      fileMsg("Done — split-pages.zip is ready: tap the Download button below to save it.",true); return;
+      plan={mode:smode0,parts:parts0};
     }
-    if(smode==="halves"){
-      var half=Math.ceil(total/2),iA=[],iB=[];
-      for(var h=0;h<total;h++)(h<half?iA:iB).push(h);
-      var dA=await partDoc(iA);await saveDoc(dA,"part-1-pages-1-"+half+".pdf");
-      if(iB.length){var dB=await partDoc(iB);await saveDoc(dB,"part-2-pages-"+(half+1)+"-"+total+".pdf");}
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Split '+total+' page(s) into two halves at page '+half+'.</p>';
-      return;
+    if(plan.error)throw new Error(plan.error);
+    var madeParts=[];
+    for(var pi2=0;pi2<plan.parts.length;pi2++){
+      var ndP=await PDFLib.PDFDocument.create();
+      var cpsP=await ndP.copyPages(doc,plan.parts[pi2].pages.map(function(n){return n-1;}));
+      cpsP.forEach(function(p){ndP.addPage(p);});
+      madeParts.push({name:plan.parts[pi2].name,pages:plan.parts[pi2].pages,bytes:await ndP.save()});
     }
-    var spec=(($("fpPages")&&$("fpPages").value)||"1").trim(),want={};
-    spec.split(",").forEach(function(part){part=part.trim();if(!part)return;if(part.indexOf("-")>0){var ab=part.split("-");for(var k=parseInt(ab[0],10);k<=parseInt(ab[1],10);k++)want[k]=1;}else want[parseInt(part,10)]=1;});
-    var nd2=await PDFLib.PDFDocument.create(),idx=Object.keys(want).map(Number).filter(function(n){return n>=1&&n<=doc.getPageCount();}).map(function(n){return n-1;});
-    if(!idx.length)throw new Error("No valid pages in that range — the PDF has "+doc.getPageCount()+" page(s).");
-    var cps2=await nd2.copyPages(doc,idx);cps2.forEach(function(p){nd2.addPage(p);});
-    await saveDoc(nd2,"split.pdf"); return;
+    var splitLines=madeParts.slice(0,12).map(function(p){
+      return "<strong>"+esc(p.name)+"</strong> — "+spPageWord(p.pages.length)+" ("+esc(spCompactPages(p.pages))+") · "+fmtBytes(p.bytes.length);
+    });
+    if(madeParts.length>12)splitLines.push("…and "+(madeParts.length-12)+" more files in the ZIP.");
+    if(madeParts.length===1){
+      var oneBlob=stagePdf(madeParts[0].bytes,madeParts[0].name);
+      spResultShow({title:"Extracted "+spPageWord(madeParts[0].pages.length)+" into "+madeParts[0].name,
+        lines:splitLines,carryBlob:oneBlob,carryName:madeParts[0].name});
+      fileMsg("Done — "+madeParts[0].name+" is ready: tap the Download button below to save it.",true);
+    }else{
+      if(typeof JSZip==="undefined")throw new Error("The ZIP engine didn't load — reload the page.");
+      var zipS=new JSZip();
+      madeParts.forEach(function(p){zipS.file(p.name,p.bytes);});
+      var zipBlobS=await zipS.generateAsync({type:"blob"});
+      var zipNameS=spBaseName(files[0].name)+"-split.zip";
+      if(madeParts.length<=12)madeParts.forEach(function(p){stagePdf(p.bytes,p.name);});
+      dlBlob(zipBlobS,zipNameS,{label:"⬇ Download all "+madeParts.length+" files ("+zipNameS+", "+fmtBytes(zipBlobS.size)+")"});
+      spResultShow({title:"Split "+spPageWord(total)+" into "+madeParts.length+" files",
+        lines:splitLines.concat([madeParts.length<=12?"Download each file on its own, or all together as "+esc(zipNameS)+".":"All "+madeParts.length+" files are inside "+esc(zipNameS)+"."])});
+      fileMsg("Done — your "+madeParts.length+" files are ready: tap a Download button below to save them.",true);
+    }
+    return;
   }
   if(mode==="compress"){
-    var beforeC=files[0].size;
-    var cmode=(($("fpCompMode")&&$("fpCompMode").value)||"lossless");
-    if(cmode==="lossless"){
-      var bytesL=await doc.save({useObjectStreams:true});
-      stagePdf(bytesL,"compressed.pdf");
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Original: '+(beforeC/1024).toFixed(1)+' KB → Re-saved: '+(bytesL.length/1024).toFixed(1)+' KB ('+Math.max(0,Math.round((1-bytesL.length/beforeC)*100))+'% smaller). Lossless: only the file structure shrank — text and images are untouched. Scanned PDFs barely shrink this way; pick a quality preset to re-encode the pages.</p>';
+    var beforeC=files[0].size,pagesC=doc.getPageCount();
+    var compRadio=document.querySelector('input[name="fpCompMode"]:checked');
+    var cmode=compRadio?compRadio.value:(($("fpCompMode")&&$("fpCompMode").value)||"ebook");
+    var compName=spOutName(files[0],"compressed");
+    var levelName={lossless:"Lossless",screen:"Screen",ebook:"Balanced",print:"Press quality"}[cmode]||cmode;
+    /* The lossless re-save is cheap and never loses quality, so it is
+       always tried alongside a re-encode: the smallest honest result
+       wins, and an inflated file is never pushed as the download. */
+    var bytesL=await doc.save({useObjectStreams:true});
+    var best={bytes:bytesL,how:"lossless"};
+    if(cmode!=="lossless"){
+      if(typeof pdfjsLib==="undefined")throw new Error("PDF.js didn't load — check your connection and reload.");
+      ensurePdfJsWorker();
+      var dpi=cmode==="screen"?100:cmode==="print"?220:150;
+      var jq=cmode==="screen"?0.55:cmode==="print"?0.85:0.72;
+      var pdataC=(await pdfReadBytes(files[0])).slice();
+      var pdocC=await pdfjsLib.getDocument({data:pdataC}).promise;
+      var outC=await PDFLib.PDFDocument.create();
+      try{
+      for(var cp=1;cp<=pdocC.numPages;cp++){
+        var pgC=await pdocC.getPage(cp);
+        var vp1=pgC.getViewport({scale:1});
+        var vpS=pgC.getViewport({scale:dpi/72});
+        var cvC=document.createElement("canvas");cvC.width=Math.round(vpS.width);cvC.height=Math.round(vpS.height);
+        var cxC=cvC.getContext("2d");cxC.fillStyle="#ffffff";cxC.fillRect(0,0,cvC.width,cvC.height);
+        await pgC.render({canvasContext:cxC,viewport:vpS}).promise;
+        var blobC=await new Promise(function(res){cvC.toBlob(res,"image/jpeg",jq);});
+        if(!blobC)throw new Error("This browser could not re-encode page "+cp+".");
+        var imgC=await outC.embedJpg(await blobC.arrayBuffer());
+        var pageC=outC.addPage([vp1.width,vp1.height]);
+        pageC.drawImage(imgC,{x:0,y:0,width:vp1.width,height:vp1.height});
+      }
+      }finally{try{pdocC.destroy();}catch(e){}}
+      var bytesC=await outC.save({useObjectStreams:true});
+      if(bytesC.length<best.bytes.length)best={bytes:bytesC,how:"raster",dpi:dpi,jq:jq};
+    }
+    var pctC=Math.round((1-best.bytes.length/beforeC)*100);
+    var pctTxt=pctC>0?pctC+"%":"<1%";
+    if(best.bytes.length>=beforeC){
+      var bigBlob=stagePdf(best.bytes,compName,{secondary:true,
+        label:"Download anyway — "+compName+" ("+fmtBytes(best.bytes.length)+", bigger than your original)"});
+      spResultShow({warn:true,title:"Already optimised — keep your original",
+        lines:["<strong>"+esc(files[0].name)+"</strong> is "+fmtBytes(beforeC)+" ("+spPageWord(pagesC)+"). The "+esc(levelName)+" result came out at "+fmtBytes(best.bytes.length)+" — no smaller, so there is nothing worth downloading.",
+               cmode==="screen"||cmode==="lossless"?"This file is already about as small as it gets without losing quality.":"Try the Screen level for the smallest file, or keep this original — it is already well optimised."],
+        carryBlob:files[0],carryName:files[0].name});
+      fileMsg("Done checking — your original is already the smallest version. Details below.",true);
       return;
     }
-    if(typeof pdfjsLib==="undefined")throw new Error("PDF.js didn't load — check your connection and reload.");
-    ensurePdfJsWorker();
-    var dpi=cmode==="screen"?100:cmode==="print"?220:150;
-    var jq=cmode==="screen"?0.55:cmode==="print"?0.85:0.72;
-    var pdataC=(await pdfReadBytes(files[0])).slice();
-    var pdocC=await pdfjsLib.getDocument({data:pdataC}).promise;
-    var outC=await PDFLib.PDFDocument.create();
-    try{
-    for(var cp=1;cp<=pdocC.numPages;cp++){
-      var pgC=await pdocC.getPage(cp);
-      var vp1=pgC.getViewport({scale:1});
-      var vpS=pgC.getViewport({scale:dpi/72});
-      var cvC=document.createElement("canvas");cvC.width=Math.round(vpS.width);cvC.height=Math.round(vpS.height);
-      var cxC=cvC.getContext("2d");cxC.fillStyle="#ffffff";cxC.fillRect(0,0,cvC.width,cvC.height);
-      await pgC.render({canvasContext:cxC,viewport:vpS}).promise;
-      var blobC=await new Promise(function(res){cvC.toBlob(res,"image/jpeg",jq);});
-      if(!blobC)throw new Error("This browser could not re-encode page "+cp+".");
-      var imgC=await outC.embedJpg(await blobC.arrayBuffer());
-      var pageC=outC.addPage([vp1.width,vp1.height]);
-      pageC.drawImage(imgC,{x:0,y:0,width:vp1.width,height:vp1.height});
-    }
-    }finally{try{pdocC.destroy();}catch(e){}}
-    var bytesC=await outC.save({useObjectStreams:true});
-    stagePdf(bytesC,"compressed.pdf");
-    var pctC=Math.round((1-bytesC.length/beforeC)*100);
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Original: '+(beforeC/1024).toFixed(1)+' KB → Compressed: '+(bytesC.length/1024).toFixed(1)+' KB'+(pctC>0?' ('+pctC+'% smaller)':' — the re-encode came out BIGGER than the original, so keep your original file instead.')+'. Pages were re-rendered at '+dpi+' DPI, JPEG quality '+Math.round(jq*100)+'% — text is now part of the page image (no longer selectable), which is the real trade every quality-based compressor makes.</p>';
+    var compBlob=stagePdf(best.bytes,compName);
+    spResultShow({title:fmtBytes(beforeC)+" → "+fmtBytes(best.bytes.length)+" · "+pctTxt+" smaller",
+      lines:["<strong>"+esc(compName)+"</strong> · "+spPageWord(pagesC)+" · saved "+fmtBytes(beforeC-best.bytes.length)+".",
+             best.how==="lossless"
+               ?(cmode==="lossless"?"Lossless: only the file structure shrank — text and images are untouched.":"The lossless re-save beat the "+esc(levelName)+" re-encode, so you keep full quality and selectable text.")
+               :"Pages were re-rendered at "+best.dpi+" DPI ("+esc(levelName)+") — text is now part of the page image, so it is no longer selectable or searchable."],
+      carryBlob:compBlob,carryName:compName});
+    fileMsg("Done — "+compName+" is "+pctTxt+" smaller: tap the Download button below to save it.",true);
     return;
   }
   if(mode==="info"){
@@ -1068,17 +1129,39 @@ async function runPdfTool(mode,files){
     fileMsg("Done.",true); return;
   }
   if(mode==="rotate"){
-    var ang=parseInt(($("fpAngle")&&$("fpAngle").value)||"90",10);
-    doc.getPages().forEach(function(p){var cur=p.getRotation().angle;p.setRotation(PDFLib.degrees((cur+ang)%360));});
-    await saveDoc(doc,"rotated.pdf"); return;
+    var totalR2=doc.getPageCount(),rotMap={},turnedR=0;
+    if(window.SP2&&SP2.file===files[0]&&SP2.pages===totalR2){
+      Object.keys(SP2.rot).forEach(function(k){if(SP2.rot[k]%360)rotMap[k]=SP2.rot[k]%360;});
+    }else{
+      var ang0=parseInt(($("fpAngle")&&$("fpAngle").value)||"0",10)||0;
+      if(ang0)for(var ra=1;ra<=totalR2;ra++)rotMap[ra]=ang0;
+    }
+    if(!Object.keys(rotMap).length)throw new Error("Turn a page first — tap ↻ Turn on a page, or choose an angle for all pages.");
+    doc.getPages().forEach(function(p,i){
+      var add=rotMap[i+1]||0;
+      if(add){turnedR++;p.setRotation(PDFLib.degrees((p.getRotation().angle+add)%360));}
+    });
+    var rotName=spOutName(files[0],"rotated");
+    var rotBlob=await saveDoc(doc,rotName);
+    var anglesUsed={};Object.keys(rotMap).forEach(function(k){anglesUsed[rotMap[k]]=1;});
+    spResultShow({title:"Rotated "+spPageWord(turnedR)+" in "+rotName,
+      lines:[spPageWord(totalR2)+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(rotBlob.size)+" · turned by "+Object.keys(anglesUsed).map(function(a){return a+"°";}).join(", ")+"."],
+      carryBlob:rotBlob,carryName:rotName});
+    fileMsg("Done — "+rotName+" is ready: tap the Download button below to save it.",true);
+    return;
   }
   if(mode==="watermark"||mode==="sign"){
-    var txt=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim()); if(!txt)throw new Error("Enter the text first.");
+    var txt=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim()); if(!txt)throw new Error(mode==="watermark"?"Type the watermark text first.":"Enter the text first.");
     var font=await doc.embedFont(mode==="sign"?PDFLib.StandardFonts.TimesRomanItalic:PDFLib.StandardFonts.HelveticaBold);
     var pages=doc.getPages();
     if(mode==="watermark"){
       pages.forEach(function(p){var s=p.getSize();p.drawText(txt,{x:s.width/4,y:s.height/2,size:44,font:font,color:PDFLib.rgb(0.6,0.6,0.6),opacity:0.28,rotate:PDFLib.degrees(35)});});
-      await saveDoc(doc,"watermarked.pdf");
+      var wmName=spOutName(files[0],"watermarked");
+      var wmBlob=await saveDoc(doc,wmName);
+      spResultShow({title:"Watermark added to "+wmName,
+        lines:["“"+esc(txt)+"” stamped diagonally across "+spPageWord(pages.length)+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(wmBlob.size)+"."],
+        carryBlob:wmBlob,carryName:wmName});
+      fileMsg("Done — "+wmName+" is ready: tap the Download button below to save it.",true);
     }else{
       var last=pages[pages.length-1],sz=last.getSize();
       last.drawText(txt,{x:sz.width-220,y:52,size:20,font:font,color:PDFLib.rgb(0.1,0.1,0.35)});
@@ -1090,16 +1173,37 @@ async function runPdfTool(mode,files){
   if(mode==="pagenum"){
     var font2=await doc.embedFont(PDFLib.StandardFonts.Helvetica),total=doc.getPageCount();
     doc.getPages().forEach(function(p,i){var s=p.getSize();var label="Page "+(i+1)+" of "+total;p.drawText(label,{x:s.width/2-26,y:22,size:10,font:font2,color:PDFLib.rgb(0.35,0.35,0.35)});});
-    await saveDoc(doc,"numbered.pdf"); return;
+    var pnName=spOutName(files[0],"numbered");
+    var pnBlob=await saveDoc(doc,pnName);
+    spResultShow({title:"Page numbers added to "+pnName,
+      lines:["“Page 1 of "+total+"” … “Page "+total+" of "+total+"” at the foot of every page · "+fmtBytes(files[0].size)+" → "+fmtBytes(pnBlob.size)+"."],
+      carryBlob:pnBlob,carryName:pnName});
+    fileMsg("Done — "+pnName+" is ready: tap the Download button below to save it.",true);
+    return;
   }
   if(mode==="delete"){
-    var spec2=(($("fpPages")&&$("fpPages").value)||"").trim(),del={};
-    spec2.split(",").forEach(function(part){part=part.trim();if(!part)return;if(part.indexOf("-")>0){var ab=part.split("-");for(var k=parseInt(ab[0],10);k<=parseInt(ab[1],10);k++)del[k]=1;}else del[parseInt(part,10)]=1;});
-    var keep=[];for(var pi=1;pi<=doc.getPageCount();pi++){if(!del[pi])keep.push(pi-1);}
-    if(!keep.length)throw new Error("That would delete every page — keep at least one.");
-    if(keep.length===doc.getPageCount())throw new Error("No matching pages to delete in that range.");
+    var totalD=doc.getPageCount(),delPages=null;
+    if(window.SP2&&SP2.file===files[0]&&SP2.pages===totalD&&!SP2.textErr){
+      delPages=Object.keys(SP2.del).map(Number).sort(function(a,b){return a-b;});
+    }else{
+      var spec2=(($("fpPages")&&$("fpPages").value)||"").trim();
+      if(!spec2)throw new Error("Tap the pages you want to remove, or type their numbers like 2,4-5.");
+      var parsedD=spParsePages(spec2,totalD);
+      if(parsedD.error)throw new Error(parsedD.error);
+      delPages=parsedD.pages;
+    }
+    if(!delPages.length)throw new Error("Tap the pages you want to remove, or type their numbers like 2,4-5.");
+    if(delPages.length>=totalD)throw new Error("That would delete every page — keep at least one.");
+    var delSet={};delPages.forEach(function(n){delSet[n]=1;});
+    var keep=[];for(var pi=1;pi<=totalD;pi++){if(!delSet[pi])keep.push(pi-1);}
     var nd2=await PDFLib.PDFDocument.create(),cps2=await nd2.copyPages(doc,keep);cps2.forEach(function(p){nd2.addPage(p);});
-    await saveDoc(nd2,"pages-deleted.pdf"); return;
+    var delName=spOutName(files[0],"pages-removed");
+    var delBlob=await saveDoc(nd2,delName);
+    spResultShow({title:"Deleted "+spPageWord(delPages.length)+" — "+delName,
+      lines:[spPageWord(totalD)+" → "+spPageWord(keep.length)+" · removed page"+(delPages.length===1?" ":"s ")+esc(spCompactPages(delPages))+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(delBlob.size)+"."],
+      carryBlob:delBlob,carryName:delName});
+    fileMsg("Done — "+delName+" is ready: tap the Download button below to save it.",true);
+    return;
   }
   if(mode==="bates"||mode==="headerfooter"){
     var txt2=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim()); if(mode==="headerfooter"&&!txt2)throw new Error("Enter the header text first.");
@@ -1231,9 +1335,16 @@ async function runPdfTool(mode,files){
     await saveDoc(ndN,"n-up.pdf"); return;
   }
   if(mode==="crop"){
-    var mgC=parseFloat(($("fpText")&&$("fpText").value)||"36"); if(isNaN(mgC)||mgC<0)mgC=36;
-    doc.getPages().forEach(function(p){var s=p.getSize(); if(s.width-2*mgC<50||s.height-2*mgC<50)throw new Error("That margin is too large for a page in this PDF ("+Math.round(s.width)+"×"+Math.round(s.height)+" pts)."); p.setCropBox(mgC,mgC,s.width-2*mgC,s.height-2*mgC);});
-    await saveDoc(doc,"cropped.pdf"); return;
+    var mgC=parseFloat(($("fpText")&&$("fpText").value)||"");
+    if(isNaN(mgC)||mgC<0)throw new Error("Type the margin to trim from each side, in points (72 points = 1 inch).");
+    doc.getPages().forEach(function(p){var s=p.getSize(); if(s.width-2*mgC<50||s.height-2*mgC<50)throw new Error("That margin is too large for a page in this PDF ("+Math.round(s.width)+"×"+Math.round(s.height)+" points)."); p.setCropBox(mgC,mgC,s.width-2*mgC,s.height-2*mgC);});
+    var cropName=spOutName(files[0],"cropped");
+    var cropBlob=await saveDoc(doc,cropName);
+    spResultShow({title:"Cropped margins in "+cropName,
+      lines:["Trimmed "+mgC+" points (≈"+Math.round(mgC*25.4/72)+" mm) from each side of "+spPageWord(doc.getPageCount())+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(cropBlob.size)+"."],
+      carryBlob:cropBlob,carryName:cropName});
+    fileMsg("Done — "+cropName+" is ready: tap the Download button below to save it.",true);
+    return;
   }
   if(mode==="chunks"){
     var perC=Math.max(1,parseInt(($("fpText")&&$("fpText").value)||"10",10)||10);
@@ -1267,14 +1378,35 @@ async function runPdfTool(mode,files){
     return;
   }
   if(mode==="reorder"){
-    var specR=(($("fpPages")&&$("fpPages").value)||($("fpText")&&$("fpText").value)||"").trim();
-    if(!specR)throw new Error("Enter the new page order, e.g. 3,1,2.");
-    var totR=doc.getPageCount(),orderR=[],seenR={};
-    specR.split(",").forEach(function(s){var n=parseInt(s.trim(),10);if(n>=1&&n<=totR&&!seenR[n]){orderR.push(n-1);seenR[n]=1;}});
-    for(var ri=0;ri<totR;ri++)if(!seenR[ri+1])orderR.push(ri);
-    if(!orderR.length)throw new Error("No valid page numbers in that order.");
-    var ndR=await PDFLib.PDFDocument.create(),cpsR=await ndR.copyPages(doc,orderR);cpsR.forEach(function(p){ndR.addPage(p);});
-    await saveDoc(ndR,"reordered.pdf"); return;
+    var totR=doc.getPageCount(),orderR=null;
+    if(window.SP2&&SP2.file===files[0]&&SP2.pages===totR&&SP2.order&&!SP2.textErr){
+      orderR=SP2.order.slice();
+    }else{
+      var specR=(($("fpPages")&&$("fpPages").value)||($("fpText")&&$("fpText").value)||"").trim();
+      if(!specR){orderR=sp2Identity(totR);}
+      else{
+        var seenR={},badR=null;orderR=[];
+        var toksR=specR.split(",");
+        for(var ti=0;ti<toksR.length;ti++){
+          var tokR=toksR[ti].trim();if(!tokR)continue;
+          if(!/^\d+$/.test(tokR)){badR="“"+tokR+"” isn't a page number — list page numbers like 3,1,2.";break;}
+          var nR=parseInt(tokR,10);
+          if(nR<1||nR>totR){badR="Page "+nR+" isn't in this PDF — it has "+spPageWord(totR)+".";break;}
+          if(seenR[nR]){badR="Page "+nR+" is listed twice — each page can appear once.";break;}
+          seenR[nR]=1;orderR.push(nR);
+        }
+        if(badR)throw new Error(badR);
+        for(var ri=1;ri<=totR;ri++)if(!seenR[ri])orderR.push(ri);
+      }
+    }
+    var ndR=await PDFLib.PDFDocument.create(),cpsR=await ndR.copyPages(doc,orderR.map(function(n){return n-1;}));cpsR.forEach(function(p){ndR.addPage(p);});
+    var reName=spOutName(files[0],"reordered");
+    var reBlob=await saveDoc(ndR,reName);
+    spResultShow({title:"Pages reordered in "+reName,
+      lines:["New order: "+esc(orderR.join(", "))+" · "+spPageWord(totR)+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(reBlob.size)+"."],
+      carryBlob:reBlob,carryName:reName});
+    fileMsg("Done — "+reName+" is ready: tap the Download button below to save it.",true);
+    return;
   }
   if(mode==="reverse"){
     var totV=doc.getPageCount(),idxV=[];for(var vi=totV-1;vi>=0;vi--)idxV.push(vi);
@@ -1301,7 +1433,17 @@ async function runPdfTool(mode,files){
       var dwM=ep.width*scM,dhM=ep.height*scM;
       pgM.drawPage(ep,{x:(twM-dwM)/2,y:(thM-dhM)/2,width:dwM,height:dhM});
     });
-    await saveDoc(ndM,mode==="margins"?"with-margins.pdf":"resized.pdf"); return;
+    if(mode==="resize"){
+      var rsName=spOutName(files[0],"resized");
+      var rsBlob=await saveDoc(ndM,rsName);
+      var rsSel=$("fpText"),rsTarget=rsSel?rsSel.options[rsSel.selectedIndex].text.replace(/\s*\(.*\)\s*/,""):"the chosen size";
+      spResultShow({title:"Resized to "+rsTarget+" — "+rsName,
+        lines:[spPageWord(doc.getPageCount())+" scaled to fit "+esc(rsTarget)+" (scaled, never cropped) · "+fmtBytes(files[0].size)+" → "+fmtBytes(rsBlob.size)+"."],
+        carryBlob:rsBlob,carryName:rsName});
+      fileMsg("Done — "+rsName+" is ready: tap the Download button below to save it.",true);
+      return;
+    }
+    await saveDoc(ndM,"with-margins.pdf"); return;
   }
   if(mode==="datestamp"){
     var fmtD=(($("fpText")&&$("fpText").value)||"locale");

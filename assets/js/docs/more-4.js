@@ -16,7 +16,7 @@ TOOL_DOCS["text-pdf"]={
 
 TOOL_DOCS["pdf-merge"]={
  lead:"Combine several PDFs into one file. You can reorder or remove files in a list first, with each file's page count and first-page thumbnail shown. Files never leave your device.",
- steps:["Choose two or more PDF files.","Use move up, move down and remove in the list to set the order.","Run the tool and download merged.pdf."],
+ steps:["Choose two or more PDF files.","Use Earlier, Later and Remove in the list to set the order.","Press Merge PDFs and download the merged file, named after your first file."],
  tips:["Check the thumbnails and page counts before merging so the order is right the first time.","Merged files are appended whole, so trim unwanted pages first with Delete PDF Pages."],
  traps:["Password-protected PDFs must be unlocked first (see Unlock PDF).","Bookmarks and form data from the source files may not carry over."],
  cheat:[{t:"Joining PDFs in other ways",c:["Goal","Tool"],r:[["Alternate pages of two files","pdf-altmerge"],["Front and back scans","pdf-interleave"],["Insert one file inside another","pdf-insert-pages"],["Combine images into a PDF","jpg-pdf"]]}],
@@ -24,30 +24,30 @@ TOOL_DOCS["pdf-merge"]={
  related:["pdf-split","pdf-altmerge","pdf-insert-pages","pdf-reorder","pdf-studio"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs PDF2Go","vs-pdf2go"],["Stackpile vs Soda PDF","vs-sodapdf"]]};
 
 TOOL_DOCS["pdf-split"]={
- lead:"Split a PDF in four ways: extract a page range as one PDF, save every page as its own PDF in a ZIP, cut it into fixed-size parts in a ZIP, or split it into two halves.",
+ lead:"Split a PDF in four ways: extract a page range as one PDF, save every page as its own PDF, cut it into fixed-size parts, or split it into two halves. A live list shows the files you will get before you run it.",
  steps:["Choose a PDF.","Pick the split mode.","For range mode enter pages such as 1-3,5. For parts mode enter pages per part.","Run and download the PDF or ZIP."],
- tips:["Range mode merges all listed pages into a single output file in ascending order.","Parts mode defaults to 10 pages per part if the box is empty."],
- traps:["Pages outside the document are ignored. If none are valid the tool reports an error.","The second box does double duty: it is a range in range mode and a count in parts mode."],
- cheat:[{t:"Split modes",c:["Mode","Output"],r:[["Extract a page range","split.pdf"],["Every page as its own PDF","split-pages.zip"],["Fixed-size parts","split-pages.zip, named pages-1-10.pdf and so on"],["Two halves","part-1 and part-2 PDFs"]]},M4_RNG],
+ tips:["Range mode merges all listed pages into a single output file in ascending order.","When a split makes several files, download each one on its own or all together as a ZIP."],
+ traps:["A page number outside the document stops the split with a plain error naming the page.","The pages box is only used in range and parts modes; it is switched off for the other two."],
+ cheat:[{t:"Split modes",c:["Mode","Output"],r:[["Extract a page range","One PDF, named after your file and the pages"],["Every page as its own PDF","One PDF per page, plus a ZIP of them all"],["Fixed-size parts","One PDF per part, plus a ZIP of them all"],["Two halves","Two PDFs, plus a ZIP of both"]]},M4_RNG],
  faq:[["Which tool splits by file size?","Use Split PDF by File Size. Split by Bookmarks and Split by Text Search cover chapters and keyword matches."]],
  related:["pdf-chunks","pdf-split-half","pdf-split-size","pdf-split-bookmark","pdf-delete"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Soda PDF","vs-sodapdf"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-compress"]={
- lead:"Shrink a PDF either by a lossless re-save with object streams, or by re-rendering every page as a JPEG at Screen, eBook or Press quality. Before and after sizes are shown.",
- steps:["Choose a PDF.","Pick Lossless, Screen, eBook or Press quality.","Run and compare the original and result sizes.","Download compressed.pdf if it is smaller."],
+ lead:"Shrink a PDF either by a lossless re-save, or by re-rendering every page as a JPEG at Screen, Balanced or Press quality. The smallest honest result wins, and a bigger file is never pushed as the download.",
+ steps:["Choose a PDF.","Pick a level: Lossless, Screen, Balanced or Press quality.","Press Compress PDF and compare the before and after sizes.","Download the compressed file, or keep your original if the tool says it is already optimised."],
  tips:["Try lossless first. It keeps text and images intact.","Use Screen for email and on-screen reading, Press when print quality matters."],
- traps:["Quality presets turn pages into images, so text is no longer selectable or searchable.","If the result comes out bigger than the original, keep the original file.","Scanned PDFs barely shrink with the lossless option."],
- cheat:[{t:"Compression presets",c:["Preset","Resolution","JPEG quality"],r:[["Lossless re-save","unchanged","unchanged"],["Screen","100 DPI","55%"],["eBook","150 DPI","72%"],["Press","220 DPI","85%"]]}],
+ traps:["Quality levels turn pages into images, so text is no longer selectable or searchable.","If nothing beats your original, the tool says so and leads with keep your original instead of a download.","Scanned PDFs barely shrink with the lossless option."],
+ cheat:[{t:"Compression presets",c:["Preset","Resolution","JPEG quality"],r:[["Lossless re-save","unchanged","unchanged"],["Screen","100 DPI","55%"],["Balanced","150 DPI","72%"],["Press","220 DPI","85%"]]}],
  faq:[["Why did my file get bigger?","Re-encoding pages as images can outweigh the original, especially for text-heavy PDFs. The tool says so when it happens."]],
  related:["pdf-size-analyzer","pdf-grayscale","pdf-rasterize","pdf-split-size","pdf-info"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"],["Stackpile vs PDF2Go","vs-pdf2go"]]};
 
 TOOL_DOCS["pdf-rotate"]={
- lead:"Rotate every page of a PDF by 90, 180 or 270 degrees. The rotation is added to each page's existing rotation.",
- steps:["Choose a PDF.","Select the angle.","Run and download rotated.pdf."],
+ lead:"Turn pages the right way up. See every page as a thumbnail, rotate single pages or all of them by 90, 180 or 270 degrees. The rotation is added to each page's existing rotation.",
+ steps:["Choose a PDF and see its pages.","Tap Turn on single pages, or choose an angle to rotate every page.","Press Rotate and download the turned file."],
  tips:["Use 90 for pages that are sideways clockwise, 270 for the opposite direction.","For an odd angle such as 5 degrees, use Rotate PDF by Custom Degrees."],
- traps:["Every page is rotated. There is no per-page option in this tool."],
+ traps:["The button stays switched off until at least one page is turned, so an unchanged copy is never produced by accident."],
  cheat:[{t:"Rotation angles",c:["Angle","Result"],r:[["90","Quarter turn clockwise"],["180","Upside down"],["270","Quarter turn counterclockwise"]]}],
- faq:[["Can I rotate only some pages?","Not here. Split the pages out, rotate, and merge, or use PDF Studio to organise pages."]],
+ faq:[["Can I rotate only some pages?","Yes. Tap Turn under just those pages; the angle badge shows how far each page will turn."]],
  related:["pdf-rotate-custom","pdf-studio","pdf-reorder","pdf-crop"]};
 
 TOOL_DOCS["pdf-watermark"]={
@@ -141,10 +141,10 @@ TOOL_DOCS["file-info"]={
  related:["file-type","hex-view","file-compare","dup-finder","exif-viewer"]};
 
 TOOL_DOCS["pdf-delete"]={
- lead:"Remove pages from a PDF by number or range and re-save the rest, locally.",
- steps:["Choose a PDF.","Enter pages to delete, for example 2,4-5.","Run and download pages-deleted.pdf."],
- tips:["Check the page count with PDF Info first.","Use Extract Odd/Even or Split PDF to keep pages rather than remove them."],
- traps:["The tool refuses to delete every page.","It reports an error if none of your numbers match a page."],
+ lead:"Remove pages from a PDF. Tap the page thumbnails you want gone, or type numbers and ranges, then re-save the rest locally.",
+ steps:["Choose a PDF and see its pages.","Tap the pages to delete, or type them, for example 2,4-5.","Press Delete pages and download the shorter file."],
+ tips:["The count under the pages shows how many will remain before you run it.","Use Extract Odd/Even or Split PDF to keep pages rather than remove them."],
+ traps:["The tool refuses to delete every page.","A page number outside the document is named in a plain error, never silently ignored."],
  cheat:[M4_RNG],
  faq:[["Is the original file changed?","No. A new file is produced for download."]],
  related:["pdf-split","pdf-reorder","pdf-remove-blank","pdf-odd-even","pdf-editor"]};
@@ -357,10 +357,10 @@ TOOL_DOCS["pdf-extractimg"]={
  related:["pdf-jpg","pdf-screenshot","pdf-size-analyzer","pdf-colorspace"]};
 
 TOOL_DOCS["pdf-reorder"]={
- lead:"Put pages in a new order. List page numbers in the order you want, and any pages you leave out keep their relative order at the end.",
- steps:["Choose a PDF.","Enter the new order, for example 3,1,2.","Run and download reordered.pdf."],
+ lead:"Put pages in a new order. Drag the page thumbnails, use the arrow buttons, or type the order; pages you leave out of a typed order keep their relative order at the end.",
+ steps:["Choose a PDF and see its pages.","Drag pages into place, or type the new order, for example 3,1,2.","Press Reorder pages and download the reordered file."],
  tips:["List only the pages you want to move to the front.","Use Reverse PDF Pages to flip the whole order."],
- traps:["Duplicates and invalid numbers are ignored.","It reorders but never deletes. Use Delete PDF Pages to remove."],
+ traps:["A duplicate or out-of-range page number stops the reorder with a plain error naming it.","It reorders but never deletes. Use Delete PDF Pages to remove."],
  cheat:[{t:"Examples for a 5-page file",c:["Order entered","Result"],r:[["3,1,2","3, 1, 2, 4, 5"],["5","5, 1, 2, 3, 4"],["2,1","2, 1, 3, 4, 5"]]}],
  faq:[["Can I duplicate a page?","Use Duplicate PDF Pages for repeats."]],
  related:["pdf-reverse","pdf-delete","pdf-duplicate","pdf-studio"]};
