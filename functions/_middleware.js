@@ -801,6 +801,7 @@ export async function onRequest(context) {
   } catch (e) {
     throw e;
   }
+  let html = null;
   try {
     if (context.request.method !== "GET") return res;
     if (res.status !== 200) return res;
@@ -812,7 +813,10 @@ export async function onRequest(context) {
         : (url || new URL(context.request.url)).pathname;
     const m = META.routes && META.routes[path];
     if (!m) return res;
-    const html = await res.text();
+    html = await res.text();
+    // res body is consumed from here on: never return res itself again
+    // (Workers throws "Body is unusable" -> 1101). Every path below
+    // builds a fresh Response from html/out, including fail-open.
     let out = rewritePage(html, path, m);
     let injected = false;
     if (chunkPromise && !m.x) {
@@ -833,7 +837,6 @@ export async function onRequest(context) {
         /* keep meta-only output */
       }
     }
-    if (out === html && !m.x) return res;
     const headers = new Headers(res.headers);
     headers.delete("content-length");
     headers.delete("content-encoding");
@@ -846,6 +849,16 @@ export async function onRequest(context) {
     if (m.x) headers.set("x-robots-tag", "noindex");
     return new Response(out, { status: res.status, statusText: res.statusText, headers });
   } catch (e) {
-    return res;
+    // Fail open with a fresh response if the body was already read;
+    // only return res untouched when it was never consumed.
+    if (html === null) return res;
+    try {
+      const headers = new Headers(res.headers);
+      headers.delete("content-length");
+      headers.delete("content-encoding");
+      return new Response(html, { status: res.status, statusText: res.statusText, headers });
+    } catch (e2) {
+      return res;
+    }
   }
 }
