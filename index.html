@@ -889,8 +889,8 @@
 
       /* ===== Batch 20 (superseded in part by Batch 21): ONE Home — the
          nav item (house icon + label). The logo is a brand mark, not a
-         link. The Language selector switches the interface labels
-         (EN/ES/FR/DE/HI/TE/JA) for this session; in Batch 21 it moved
+         link. The Language selector switches the interface chrome
+         (22 languages, remembered; tool names stay English); in Batch 21 it moved
          from the header into the Settings view. ===== */
       .logo{cursor:default}
       .lang-block{margin-top:14px;padding-top:12px;border-top:1.5px solid var(--line)}
@@ -1915,13 +1915,12 @@
 
           </div>
 
-          <div class="cat-strip" id="catStrip" aria-label="All categories"></div>
 
           <div class="sec-head"><h2 data-i18n="quickActions">Quick actions</h2><span class="rule"></span></div>
           <div class="quick-grid" id="quickGrid"><a class="quick" style="text-decoration:none" href="/tool/pdf-merge" data-open-tool="pdf-merge"><span class="cat-ico" style="background:#fecaca">PDF</span><b>Merge PDF</b></a><a class="quick" style="text-decoration:none" href="/tool/json-format" data-open-tool="json-format"><span class="cat-ico" style="background:#d9f99d">{}</span><b>JSON Formatter</b></a><a class="quick" style="text-decoration:none" href="/tool/sql-format" data-open-tool="sql-format"><span class="cat-ico" style="background:#bfdbfe">SQL</span><b>SQL Formatter</b></a><a class="quick" style="text-decoration:none" href="/tool/dbt-model" data-open-tool="dbt-model"><span class="cat-ico" style="background:#a5f3fc">DE</span><b>dbt Model Generator</b></a><a class="quick" style="text-decoration:none" href="/tool/image-compress" data-open-tool="image-compress"><span class="cat-ico" style="background:#a7f3d0">IMG</span><b>Image Compressor</b></a><a class="quick" style="text-decoration:none" href="/tool/pdf-text" data-open-tool="pdf-text"><span class="cat-ico" style="background:#fecaca">PDF</span><b>PDF to Text</b></a><a class="quick" style="text-decoration:none" href="/tool/csv-json" data-open-tool="csv-json"><span class="cat-ico" style="background:#d9f99d">{}</span><b>CSV → JSON</b></a><a class="quick" style="text-decoration:none" href="/tool/cron" data-open-tool="cron"><span class="cat-ico" style="background:#ddd6fe"></></span><b>Cron Explainer &amp; Next Runs</b></a><a class="quick" style="text-decoration:none" href="/tool/snowflake-cost" data-open-tool="snowflake-cost"><span class="cat-ico" style="background:#a5f3fc">DE</span><b>Snowflake Cost Calculator</b></a><a class="quick" style="text-decoration:none" href="/tool/gst-invoice" data-open-tool="gst-invoice"><span class="cat-ico" style="background:#e7d8bd">%</span><b>GST Invoice Generator</b></a><a class="quick" style="text-decoration:none" href="/tool/airflow-dag" data-open-tool="airflow-dag"><span class="cat-ico" style="background:#a5f3fc">DE</span><b>Airflow DAG Generator</b></a><a class="quick" style="text-decoration:none" href="/tool/image-convert" data-open-tool="image-convert"><span class="cat-ico" style="background:#a7f3d0">IMG</span><b>Image Converter (PNG · JPG · WebP)</b></a><a class="quick" style="text-decoration:none" href="/tool/agent-skills-explorer" data-open-tool="agent-skills-explorer"><span class="cat-ico" style="background:#fcd34d">SK</span><b>Agent Skills Explorer &amp; Bundle Builder</b></a><a class="quick" style="text-decoration:none" href="/tool/er-diagrammer" data-open-tool="er-diagrammer"><span class="cat-ico" style="background:#a5f3fc">DE</span><b>ER Diagrammer &amp; Data Dictionary</b></a></div>
           <div id="spHomeStrip" class="sp-slot sp-slot-home" hidden></div>
 
-          <div class="sec-head"><h2>Studios</h2><span class="rule"></span><span class="all">Full workbenches for photos, PDFs, data, code and agents — one tap away</span></div>
+          <div class="sec-head"><h2>Studios</h2><span class="rule"></span><span class="all"><span id="studioCount"></span> · Full workbenches for photos, PDFs, data, code and agents — one tap away</span></div>
           <div class="studio-grid" id="studioGrid"><a class="studio-card" style="text-decoration:none" href="/tool/photo-editor" data-open-tool="photo-editor"><span class="sc-top"><span class="cat-ico" style="background:#a7f3d0">IMG</span><span><b>Photo Editor</b><br><span class="sc-cat">Images</span></span></span><p>14 live adjustment sliders, one-tap filters, crop and straighten, text, shapes and layers, frames — and a full-resolution export.</p><span class="sc-open">Open the studio →</span></a><a class="studio-card" style="text-decoration:none" href="/tool/pdf-studio" data-open-tool="pdf-studio"><span class="sc-top"><span class="cat-ico" style="background:#fecaca">PDF</span><span><b>PDF Studio (Combined Workspace)</b><br><span class="sc-cat">PDF</span></span></span><p>Combine PDFs and images, drag pages to reorder, annotate any page, sign, watermark, and download one finished PDF.</p><span class="sc-open">Open the studio →</span></a><a class="studio-card" style="text-decoration:none" href="/tool/csv-studio" data-open-tool="csv-studio"><span class="sc-top"><span class="cat-ico" style="background:#d9f99d">{}</span><span><b>CSV Studio (Spreadsheet Workspace)</b><br><span class="sc-cat">Data &amp; Formats</span></span></span><p>Open a CSV and filter, sort, profile every column, clean it, chart it and export — the grid stays fast on big files.</p><span class="sc-open">Open the studio →</span></a><a class="studio-card" style="text-decoration:none" href="/tool/json-studio" data-open-tool="json-studio"><span class="sc-top"><span class="cat-ico" style="background:#d9f99d">{}</span><span><b>JSON Studio (Full Workspace)</b><br><span class="sc-cat">Data &amp; Formats</span></span></span><p>Validate with the exact error line and column, walk the tree, query with JSONPath, generate a schema, convert anywhere.</p><span class="sc-open">Open the studio →</span></a><a class="studio-card" style="text-decoration:none" href="/tool/screenshot-studio" data-open-tool="screenshot-studio"><span class="sc-top"><span class="cat-ico" style="background:#a7f3d0">IMG</span><span><b>Screenshot Studio (Advanced)</b><br><span class="sc-cat">Images</span></span></span><p>Dress a screenshot with backdrops, device frames, 3D tilt and privacy marks, then export a product-shot image.</p><span class="sc-open">Open the studio →</span></a><a class="studio-card" style="text-decoration:none" href="/tool/er-diagrammer" data-open-tool="er-diagrammer"><span class="sc-top"><span class="cat-ico" style="background:#a5f3fc">DE</span><span><b>ER Diagrammer &amp; Data Dictionary</b><br><span class="sc-cat">Data Engineering</span></span></span><p>Paste DBML, SQL or Prisma and get the drawn ER diagram, the data dictionary, five-dialect DDL and the migration diff.</p><span class="sc-open">Open the studio →</span></a><a class="studio-card" style="text-decoration:none" href="/tool/sql-lineage" data-open-tool="sql-lineage"><span class="sc-top"><span class="cat-ico" style="background:#a5f3fc">DE</span><span><b>Lineage Diagrammer (SQL &amp; dbt)</b><br><span class="sc-cat">Data Engineering</span></span></span><p>Table and column lineage from your SQL or dbt project — execution order, what-if impact and the PII trace.</p><span class="sc-open">Open the studio →</span></a><a class="studio-card" style="text-decoration:none" href="/tool/sql-playground" data-open-tool="sql-playground"><span class="sc-top"><span class="cat-ico" style="background:#bfdbfe">SQL</span><span><b>SQL Playground on Your Files</b><br><span class="sc-cat">SQL &amp; Databases</span></span></span><p>Drop CSV or JSON files in and run real SQL over them — joins, windows, aggregations — on a real SQLite engine.</p><span class="sc-open">Open the studio →</span></a><a class="studio-card" style="text-decoration:none" href="/tool/parquet-viewer" data-open-tool="parquet-viewer"><span class="sc-top"><span class="cat-ico" style="background:#d9f99d">{}</span><span><b>Parquet / Avro / Feather Viewer &amp; Profiler</b><br><span class="sc-cat">Data &amp; Formats</span></span></span><p>Open Parquet, Avro or Feather files and see the schema, the column profile, real rows and DDL for ten targets.</p><span class="sc-open">Open the studio →</span></a><a class="studio-card" style="text-decoration:none" href="/tool/python-playground" data-open-tool="python-playground"><span class="sc-top"><span class="cat-ico" style="background:#ddd6fe"></></span><span><b>Python Playground (Pyodide)</b><br><span class="sc-cat">Developer</span></span></span><p>A real CPython interpreter in the tab — standard library, captured console, AST view and pip installs.</p><span class="sc-open">Open the studio →</span></a><a class="studio-card" style="text-decoration:none" href="/tool/agent-skills-explorer" data-open-tool="agent-skills-explorer"><span class="sc-top"><span class="cat-ico" style="background:#fcd34d">SK</span><span><b>Agent Skills Explorer &amp; Bundle Builder</b><br><span class="sc-cat">Agent Skills</span></span></span><p>The data-engineering agent-skills pack: browse 73 workflow skills and 14 presets, and assemble an install bundle for your agent.</p><span class="sc-open">Open the studio →</span></a></div>
 
           <div class="home-fbar" id="homeTagBar">
@@ -2113,7 +2112,7 @@
               <div class="panel-head">
                 <div>
                   <h1 id="libViewTitle" data-i18n="libTitle">Your library</h1>
-                  <p class="desc" data-i18n="libDesc">Tools you opened recently and tools you pinned — kept in this tab only, nothing is stored after you close it.</p>
+                  <p class="desc" data-i18n="libDesc">Tools you opened recently and tools you starred — remembered in this browser on this device. On a shared device, clear them in Settings before handing it over.</p>
                 </div>
               </div>
               <div id="libRecentBlock">
@@ -2135,7 +2134,7 @@
               <div class="panel-head">
                 <div>
                   <h1 data-i18n="navSettings">Settings</h1>
-                  <p class="desc" data-i18n="settingsDesc">Applies for this session, on this device only.</p>
+                  <p class="desc" data-i18n="settingsDesc">Saved in this browser on this device — they survive a reload. On a shared device, anyone using this browser profile can see them; Clear data below removes everything.</p>
                 </div>
               </div>
               <div class="set-row">
@@ -2165,7 +2164,7 @@
                 </div>
               </div>
               <div class="set-row">
-                <div><b data-i18n="langLabel">Language</b><span data-i18n="langNote">The whole interface switches for this session — navigation, headings, categories and every tool&rsquo;s name and description. Results a tool produces stay as they are. For translating text itself, use the language tools:</span></div>
+                <div><b data-i18n="langLabel">Language</b><span data-i18n="langNote">Headings, buttons and categories switch to the language you pick, and your choice is remembered in this browser. Tool names and descriptions stay in English for now, and results a tool produces stay as they are. For translating text itself, use the language tools:</span></div>
                 <div class="lang-block">
                   <label class="f" for="langSel"><span data-i18n="langLabel">Language</span></label>
                   <select id="langSel" aria-label="Interface language">
@@ -2193,7 +2192,7 @@
                 <button type="button" class="act2" id="setClearRecent" data-i18n="clearRecentBtn">Clear recent</button>
               </div>
               <div class="set-row">
-                <div><b>Clear data</b><span>Wipe everything Stackpile keeps in this browser and return to the defaults: Most Used history, favorites, recent tools and files, saved tool inputs, saved AI API keys, language, theme and filter choices.</span></div>
+                <div><b>Clear data</b><span>Wipe everything Stackpile keeps in this browser and return to the defaults: Most Used history, favorites, recent tools and files, saved tool inputs, saved AI API keys, language, theme and filter choices. On a shared device, do this before handing it over — favorites and recents are visible to anyone using this browser profile.</span></div>
                 <button type="button" class="act2" id="setClearData">Clear data</button>
               </div>
               <div class="set-row" id="clearDataConfirm" hidden>
@@ -2321,7 +2320,7 @@
             <details class="foot-credits sp-credits">
               <summary data-i18n="footCredits">Open-source libraries and licences</summary>
               <p>Built with open-source software, each used under its own licence: SheetJS Community Edition (Apache-2.0), Mammoth (BSD-2-Clause), PptxGenJS (MIT), JSZip (MIT or GPL-3.0), pdf-lib (MIT), PDF.js (Apache-2.0), Tesseract.js (Apache-2.0) and others loaded on demand.</p>
-              <p class="foot-kbd"><kbd>Ctrl</kbd> + <kbd>K</kbd> <span data-i18n="footKbd">opens search from any page.</span></p>
+              <p class="foot-kbd"><kbd>Ctrl</kbd> + <kbd>K</kbd> <span data-i18n="footKbd">opens search from any page.</span> <kbd>?</kbd> opens keyboard shortcuts.</p>
             </details>
           </footer>
         </div>
@@ -2345,7 +2344,7 @@
     </div>
     <input type="search" id="langSearch" data-i18n-ph="langSearchPh" placeholder="Search languages…" autocomplete="off">
     <div class="lang-grid" id="langGrid"></div>
-    <p class="lang-note" data-i18n="langModalNote">Headings, buttons, categories and every tool&rsquo;s name and description switch to the language you pick. Tool results stay as they are.</p>
+    <p class="lang-note" data-i18n="langModalNote">Headings, buttons and categories switch to the language you pick, and your choice is remembered in this browser. Tool names and descriptions stay in English for now. Tool results stay as they are.</p>
   </div>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
@@ -2376,7 +2375,7 @@ window.QRCode={toString:function(text,opts,cb){
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js" integrity="sha384-sZlPHqJ8Pk1GMyFXfg9vOgDjyUZZe7wE2c0NoPg2z1vs2fmI4wOC0O1ONVyr73qa" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
-<script>window.__SPV="20261211-1803";</script>
+<script>window.__SPV="20261211-b8shell";</script>
 <script src="/assets/js/tool-lazy.js?v=ff86263a"></script>
 <script>
 "use strict";
@@ -3102,15 +3101,15 @@ __lt("pdf/pdf-handwriting",{id:"pdf-handwriting",cat:"PDF",name:"PDF to Handwrit
    One copy of ICD-10-CM serves the three tools that used to embed their own. */
 var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",__MEDDATA_3="assets/data/med-pcs27.js",__MEDDATA_4="assets/data/med-cm27.js";
 </script>
-<script src="/assets/js/app-part-10.js?v=c1b11d4d"></script>
+<script src="/assets/js/app-part-10.js?v=4652d977"></script>
 <script src="/assets/js/app-part-11.js?v=6603473b"></script>
 <script src="/assets/js/app-part-12.js?v=609e2f4b"></script>
-<script src="/assets/js/app-part-13.js?v=4f7516b0"></script>
+<script src="/assets/js/app-part-13.js?v=d8e1791f"></script>
 <script src="/assets/js/app-part-14.js?v=de8312c5"></script>
 <script src="/assets/js/app-part-15.js?v=26236e5e"></script>
 <script src="/assets/js/app-part-16.js?v=13c4cfff"></script>
 <script src="/assets/js/app-part-17.js?v=7fa808bf"></script>
-<script src="/assets/js/app-02.js?v=2745985f"></script>
+<script src="/assets/js/app-02.js?v=4f9d69fd"></script>
 <script src="/assets/js/lang-extra.js?v=e06e2e85"></script>
 <script src="/assets/js/studios-pro.js?v=2afc2e21"></script>
 <script src="/assets/js/pdf-extras.js?v=07598227"></script>
@@ -3152,7 +3151,8 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="/assets/js/search-engine.js?v=0e28ef02"></script>
 <script src="/assets/js/recent-files.js?v=fa001c01"></script>
 <script src="/assets/js/shell-extras.js?v=e820cad3"></script>
-<script src="/assets/js/support.js?v=7fc2111c"></script>
-<script src="/assets/js/rail.js?v=6882d95c"></script>
+<script src="/assets/js/support.js?v=9e6f2910"></script>
+<script src="/assets/js/rail.js?v=b30bd92b"></script>
+    <script src="/assets/js/shell-batch8.js?v=5edace38"></script>
   </body>
 </html>
