@@ -90,7 +90,7 @@ async function runLongImage(files){
   if(!blob)throw new Error("The browser could not create an image this large. Try a lower resolution.");
   download(blob,"long-image."+(fmt==="jpg"?"jpg":"png"));
   say('<p class="mono" style="font-size:.9rem">'+pdf.numPages+' page(s) stitched into one '+plan.w+' \u00d7 '+plan.h+' px image'+(plan.scale<scale?' (scaled down from '+scale+'\u00d7 to '+plan.scale.toFixed(2)+'\u00d7 to fit browser limits)':'')+'.</p>');
-  done("Done. long-image."+(fmt==="jpg"?"jpg":"png")+" is ready. Tap the green Download button below.");
+  done("Done. long-image."+(fmt==="jpg"?"jpg":"png")+" is ready. Tap the Download button below.");
 }
 
 /* ---------------- 2. Scan cleaner ---------------- */
@@ -174,7 +174,7 @@ async function runScanClean(files){
   }
   download(new Blob([verifyPdfBytes(await out.save())],{type:"application/pdf"}),"cleaned-scan.pdf");
   say('<p class="mono" style="font-size:.9rem">'+pdf.numPages+' page(s) cleaned ('+esc2(mode)+', '+scale+'\u00d7) and rebuilt as cleaned-scan.pdf. Pages are images, so text is not selectable; run OCR \u2192 Searchable PDF afterwards if you need that.</p>');
-  done("Done. cleaned-scan.pdf is ready. Tap the green Download button below.");
+  done("Done. cleaned-scan.pdf is ready. Tap the Download button below.");
 }
 
 /* ---------------- 3. PDF to RTF ---------------- */
@@ -200,7 +200,7 @@ async function runPdfRtf(files){
   if(chars<5)throw new Error("No text layer found. This looks like a scan. Run OCR \u2192 Searchable PDF first.");
   download(new Blob([X.toRtf(pages)],{type:"application/rtf"}),"document.rtf");
   say('<p class="mono" style="font-size:.9rem">'+pages.length+' page(s), '+chars+' characters written to document.rtf. Text and page breaks only; fonts, tables and images are not carried over.</p>');
-  done("Done. document.rtf is ready. Tap the green Download button below.");
+  done("Done. document.rtf is ready. Tap the Download button below.");
 }
 
 /* ---------------- shared text-to-PDF layout (ODF and Markdown) ---------------- */
@@ -338,7 +338,7 @@ async function runOdfPdf(files){
   var name=f.name.replace(/\.[^.]+$/,"")||"document";
   download(new Blob([verifyPdfBytes(await doc.save())],{type:"application/pdf"}),name+".pdf");
   say('<p class="mono" style="font-size:.9rem">'+blocks.length+' blocks from the '+kind.toUpperCase()+' file written to '+esc2(name)+'.pdf. Text, headings, lists and table rows only. Images, charts and exact fonts are not carried over, and characters outside Latin-1 become "?".</p>');
-  done("Done. "+name+".pdf is ready. Tap the green Download button below.");
+  done("Done. "+name+".pdf is ready. Tap the Download button below.");
 }
 
 /* ---------------- 5. Markdown to PDF ---------------- */
@@ -376,7 +376,7 @@ async function runMdPdf(files){
   var blocks=X.mdBlocks(text),doc=await layoutPdf(blocks),name=files[0].name.replace(/\.[^.]+$/,"")||"document";
   download(new Blob([verifyPdfBytes(await doc.save())],{type:"application/pdf"}),name+".pdf");
   say('<p class="mono" style="font-size:.9rem">'+blocks.length+' blocks laid out on A4 as '+esc2(name)+'.pdf (headings, lists, quotes, code, simple tables). Images are replaced by a text note and characters outside Latin-1 become "?".</p>');
-  done("Done. "+name+".pdf is ready. Tap the green Download button below.");
+  done("Done. "+name+".pdf is ready. Tap the Download button below.");
 }
 
 /* ---------------- 6. Replace text in PDF (visual overlay) ---------------- */
@@ -426,7 +426,7 @@ async function runReplaceText(files){
   }else note=" The old text is only covered, not removed: it can still be copied from the file. Tick \u201cRebuild pages as images\u201d to remove it for good.";
   download(new Blob([verifyPdfBytes(outBytes)],{type:"application/pdf"}),name);
   say('<p class="mono" style="font-size:.9rem">'+total+' replacement(s) made'+(skipped?', '+skipped+' skipped on rotated pages':'')+'. Only matches inside a single line fragment are found; the new text uses Helvetica.'+esc2(note)+'</p>');
-  done("Done. "+name+" is ready. Tap the green Download button below.");
+  done("Done. "+name+" is ready. Tap the Download button below.");
 }
 
 /* ---------------- 7. Document data extractor ---------------- */
@@ -520,7 +520,7 @@ async function runDocData(files){
   });
   var items=res.items.length?'<p class="mono" style="font-size:.85rem;margin:10px 0 4px">Possible line items</p><table>'+res.items.slice(0,40).map(function(it){return "<tr><td style=\"padding:2px 12px 2px 0\">"+esc2(it.desc)+"</td><td>"+it.amount+"</td></tr>";}).join("")+"</table>":"";
   say('<p class="mono" style="font-size:.85rem">Read from the '+how+'. These are best guesses from patterns, so check each value against the document.</p>'+(rows?'<table style="margin-top:6px">'+rows+'</table>':'<p>No fields were recognised.</p>')+items);
-  done("Done. document-data.csv is ready. Tap the green Download button below.");
+  done("Done. document-data.csv is ready. Tap the Download button below.");
 }
 
 /* ---------------- wiring ---------------- */

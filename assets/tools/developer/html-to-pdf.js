@@ -19,6 +19,6 @@ __lazyFill("html-to-pdf",{id:"html-to-pdf",cat:"Developer",name:"HTML to PDF",de
    if(!lines.length)throw new Error("No readable text was found in that HTML.");
    return SPX.textToPdfBytes(lines,title).then(function(bytes){
      dlBlob(new Blob([bytes],{type:"application/pdf"}),"html-document.pdf");
-     return "Built html-document.pdf — "+lines.length+" text line(s) from '"+title+"', text-faithful (no layout or styling). It is staged on the green Download bar below.";
+     return "Built html-document.pdf — "+lines.length+" text line(s) from '"+title+"', text-faithful (no layout or styling). It is staged on the Download bar below.";
    });
  }});

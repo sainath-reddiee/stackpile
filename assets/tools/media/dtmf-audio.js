@@ -19,5 +19,5 @@ __lazyFill("dtmf-audio",{id:"dtmf-audio",cat:"Media",name:"DTMF Tone Generator (
      });
    });
    off.startRendering().then(function(r){dlBlob(wavBlobFromBuffer(r),"dtmf-tones.wav");});
-   return "Rendering "+chars.length+" DTMF digit(s) — "+chars.join(" ")+" — as a WAV ("+total.toFixed(1)+" s). It lands on the green Download bar when rendering finishes.";
+   return "Rendering "+chars.length+" DTMF digit(s) — "+chars.join(" ")+" — as a WAV ("+total.toFixed(1)+" s). It lands on the Download bar when rendering finishes.";
  }});

@@ -19,5 +19,5 @@ __lazyFill("base64-image",{id:"base64-image",cat:"Images",name:"Base64 → Image
    else{mime="application/octet-stream";ext="bin";}
   }else ext=(mime.split("/")[1]||"png").replace("jpeg","jpg").replace("+xml","");
   dlBlob(new Blob([bytes],{type:mime}),"decoded-image."+ext);
-  return "Decoded "+bytes.length.toLocaleString()+" bytes as "+mime+" — decoded-image."+ext+" is ready: tap the green Download button below to save it.\n\nIf the download is a .bin, the Base64 was valid but the bytes are not a recognised image format (PNG, JPG, GIF, WebP and SVG are detected from their first bytes).";
+  return "Decoded "+bytes.length.toLocaleString()+" bytes as "+mime+" — decoded-image."+ext+" is ready: tap the Download button below to save it.\n\nIf the download is a .bin, the Base64 was valid but the bytes are not a recognised image format (PNG, JPG, GIF, WebP and SVG are detected from their first bytes).";
  }});

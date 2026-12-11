@@ -12,5 +12,5 @@ __lazyFill("freq-sweep",{id:"freq-sweep",cat:"Media",name:"Frequency Sweep Gener
    g.gain.setValueAtTime(0.0001,0);g.gain.exponentialRampToValueAtTime(0.5,0.3);g.gain.setValueAtTime(0.5,Math.max(0.3,secs-0.4));g.gain.exponentialRampToValueAtTime(0.0001,secs);
    osc.connect(g);g.connect(off.destination);osc.start();
    off.startRendering().then(function(r){dlBlob(wavBlobFromBuffer(r),"frequency-sweep.wav");});
-   return "Rendering a "+secs+" s "+type+" sweep from "+f0+" Hz to "+f1+" Hz (logarithmic glide, short fades at both ends to avoid clicks). The WAV lands on the green Download bar when rendering finishes — play it quietly first: sweeps get loud in the midrange.";
+   return "Rendering a "+secs+" s "+type+" sweep from "+f0+" Hz to "+f1+" Hz (logarithmic glide, short fades at both ends to avoid clicks). The WAV lands on the Download bar when rendering finishes — play it quietly first: sweeps get loud in the midrange.";
  }});

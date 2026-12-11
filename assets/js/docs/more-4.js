@@ -7,7 +7,7 @@ var M4_RNG={t:"Page list syntax",c:["Entry","Meaning"],r:[["3","Page 3 only"],["
 
 TOOL_DOCS["text-pdf"]={
  lead:"Turn pasted plain text into a downloadable PDF, one input line per PDF line. Good for quick notes, reports and exports without a word processor.",
- steps:["Paste or type your text into the input box.","Press Run to build the PDF in your browser.","Use the green Download button to save document.pdf."],
+ steps:["Paste or type your text into the input box.","Press Run to build the PDF in your browser.","Use the Download button to save document.pdf."],
  tips:["Blank lines in the input become blank lines in the PDF, so use them to separate paragraphs.","Use JSON to PDF or Markdown to PDF when your source is structured."],
  traps:["Only Latin-1 and common symbols are preserved. Scripts outside that range may be substituted.","Input is treated as plain text, so there is no bold, headings or images."],
  cheat:[{t:"Related text-to-PDF tools",c:["Source","Tool"],r:[["JSON document","json-to-pdf"],["Markdown (.md)","md-pdf"],["Word (.docx)","docx-pdf"],["Images","jpg-pdf"]]}],
@@ -232,7 +232,7 @@ TOOL_DOCS["pdf-odd-even"]={
 
 TOOL_DOCS["pdf-split-half"]={
  lead:"Split a PDF into two files, the first half and the second half, each with its own download button.",
- steps:["Choose a PDF with at least two pages.","Run the tool.","Download first-half.pdf and second-half.pdf from the green bar."],
+ steps:["Choose a PDF with at least two pages.","Run the tool.","Download first-half.pdf and second-half.pdf from the Download bar."],
  tips:["For an odd page count, the first half gets the extra page.","Use Split PDF for custom ranges."],
  traps:["A one-page PDF cannot be split."],
  cheat:[{t:"Split point",c:["Total pages","First half","Second half"],r:[["10","1 to 5","6 to 10"],["11","1 to 6","7 to 11"],["2","1","2"]]}],

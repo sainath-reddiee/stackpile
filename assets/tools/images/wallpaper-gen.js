@@ -35,5 +35,5 @@ __lazyFill("wallpaper-gen",{id:"wallpaper-gen",cat:"Images",name:"Wallpaper & Ba
    if(prev){prev.width=480;prev.height=Math.round(480*H/W);var pctx=prev.getContext("2d");pctx.drawImage(cv,0,0,prev.width,prev.height);}
    var self=this;
    cv.toBlob(function(b){if(b)dlBlob(b,"background-"+style+"-"+W+"x"+H+".png");},"image/png");
-   return "Background generated: "+style+" · "+W+" × "+H+" · colours "+c1+" → "+c2+". The full-size PNG is staged on the green Download bar below; the canvas above is the preview.";
+   return "Background generated: "+style+" · "+W+" × "+H+" · colours "+c1+" → "+c2+". The full-size PNG is staged on the Download bar below; the canvas above is the preview.";
  }});

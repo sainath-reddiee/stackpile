@@ -123,7 +123,7 @@
     var m=title.parentNode.querySelector(".td-meta");
     if(!m){
       m=el("div","td-meta");
-      m.innerHTML='<span class="td-local" title="This tool runs in your browser. Your input is not uploaded."><i aria-hidden="true"></i>Local</span><a class="td-relbtn td-guidebtn" href="/blog/'+esc(t.id)+'" data-article="'+esc(t.id)+'">Read the guide</a><button type="button" class="td-relbtn" data-td-related>Related</button>';
+      m.innerHTML='<span class="td-local" title="This tool runs in your browser. Your input is not uploaded."><i aria-hidden="true"></i>Runs on your device — nothing uploaded</span><a class="td-relbtn td-guidebtn" href="/blog/'+esc(t.id)+'" data-article="'+esc(t.id)+'">Read the guide</a><button type="button" class="td-relbtn" data-td-related>Related</button>';
       title.parentNode.insertBefore(m,title.nextSibling);
     }
     var g=m.querySelector(".td-guidebtn");

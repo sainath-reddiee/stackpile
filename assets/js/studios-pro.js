@@ -654,7 +654,7 @@ function initAudioStudio(){
       var head=new Uint8Array(12);blob.slice(0,12).arrayBuffer().then(function(ab){var u=new Uint8Array(ab);var tag=String.fromCharCode(u[0],u[1],u[2],u[3],u[8],u[9],u[10],u[11]);
         if(tag!=="RIFFWAVE"){msg("asMsg","Export failed the WAV header check — nothing was saved.",false);return;}
         var nm=d.name.replace(/\.[^.]+$/,"")+"-studio.wav";stageBlob(blob,nm);
-        msg("asMsg","Exported "+nm+" · "+rendered.sampleRate+" Hz · "+rendered.numberOfChannels+" ch · "+fmtBytes(blob.size)+" — tap the green Download button.",true);
+        msg("asMsg","Exported "+nm+" · "+rendered.sampleRate+" Hz · "+rendered.numberOfChannels+" ch · "+fmtBytes(blob.size)+" — tap the Download button.",true);
       });
     }).catch(function(e){msg("asMsg","Render failed: "+(e.message||e),false);});
   });
@@ -882,7 +882,7 @@ function initVideoStudio(){
       if(d.cancel){msg("vsMsg","Export cancelled — nothing was saved.",false);return;}
       var blob=new Blob(chunks,{type:rec.mimeType||"video/webm"});var ext=/mp4/.test(blob.type)?"mp4":"webm";
       stageBlob(blob,d.name.replace(/\.[^.]+$/,"")+"-studio."+ext);progress(1);
-      msg("vsMsg","Exported "+r.dw+"×"+r.dh+" "+ext.toUpperCase()+" · "+fmtBytes(blob.size)+" — tap the green Download button.",true);};
+      msg("vsMsg","Exported "+r.dw+"×"+r.dh+" "+ext.toUpperCase()+" · "+fmtBytes(blob.size)+" — tap the Download button.",true);};
     function finish(){if(rec.state!=="inactive")rec.stop();}
     d.recording=true;rec.start(100);
     seekTo(start).then(function(){vid.playbackRate=1;return vid.play();}).then(function(){
@@ -918,7 +918,7 @@ function initVideoStudio(){
         if(head!=="GIF89a"){msg("vsMsg","GIF encoder produced an invalid header — nothing was saved.",false);return;}
         var blob=new Blob([bytes],{type:"image/gif"});
         stageBlob(blob,d.name.replace(/\.[^.]+$/,"")+".gif");
-        msg("vsMsg","GIF89a · "+res.w+"×"+res.h+" · "+res.frames.length+" frames · "+fmtBytes(blob.size)+" — tap the green Download button.",true);
+        msg("vsMsg","GIF89a · "+res.w+"×"+res.h+" · "+res.frames.length+" frames · "+fmtBytes(blob.size)+" — tap the Download button.",true);
       },40);
     });
   }
@@ -1184,7 +1184,7 @@ function exportDocPdf(){
     var head=String.fromCharCode(u[0],u[1],u[2],u[3],u[4]);
     if(head!=="%PDF-"){msg("docMsg","The PDF failed verification — nothing was saved.",false);return;}
     stageBlob(new Blob([u],{type:"application/pdf"}),s.no.replace(/[^A-Za-z0-9-]+/g,"-")+".pdf");
-    msg("docMsg","PDF ready ("+fmtBytes(u.length)+", verified %PDF header) — tap the green Download button.",true);
+    msg("docMsg","PDF ready ("+fmtBytes(u.length)+", verified %PDF header) — tap the Download button.",true);
   }).catch(function(e){msg("docMsg","PDF export failed: "+(e.message||e),false);});
 }
 function hexToRgb(hex){var n=parseInt(String(hex).replace("#",""),16);if(isNaN(n))return [0.05,0.48,0.37];return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255];}
@@ -1522,7 +1522,7 @@ function initZipBrowser(){
     state.current.entry.async("blob").then(function(b){stageBlob(b,state.current.name.split("/").pop()||"file");});});
   on($("zipAll"),"click",function(){if(!state.zip){msg("zipMsg","Load an archive first.",false);return;}
     msg("zipMsg","Re-packing every file…",true);
-    state.zip.generateAsync({type:"blob"}).then(function(b){stageBlob(b,state.name.replace(/\.zip$/i,"")+"-extracted.zip");msg("zipMsg","All files packed — tap the green Download button.",true);});});
+    state.zip.generateAsync({type:"blob"}).then(function(b){stageBlob(b,state.name.replace(/\.zip$/i,"")+"-extracted.zip");msg("zipMsg","All files packed — tap the Download button.",true);});});
   var queued=window.ST_HANDOFF_FILE;
   if(queued&&queued.blob){window.ST_HANDOFF_FILE=null;load(new File([queued.blob],queued.name||"archive.zip",{type:"application/zip"}));}
   var native=$("fileIn");

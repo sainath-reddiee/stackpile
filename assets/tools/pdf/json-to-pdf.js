@@ -9,6 +9,6 @@ __lazyFill("json-to-pdf",{id:"json-to-pdf",cat:"PDF",name:"JSON → PDF",desc:"R
    var pretty=JSON.stringify(obj,null,2);
    return SPX.textToPdfBytes(pretty.split("\n"),"JSON document").then(function(bytes){
      dlBlob(new Blob([bytes],{type:"application/pdf"}),"document.pdf");
-     return "Built document.pdf from "+pretty.split("\n").length+" line(s) of pretty-printed JSON — it is staged on the green Download bar below.";
+     return "Built document.pdf from "+pretty.split("\n").length+" line(s) of pretty-printed JSON — it is staged on the Download bar below.";
    });
  }});

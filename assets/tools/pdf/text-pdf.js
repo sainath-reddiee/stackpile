@@ -8,6 +8,6 @@ __lazyFill("text-pdf",{id:"text-pdf",cat:"PDF",name:"Text → PDF",desc:"Turn pl
    var lines=inp.split("\n");
    return SPX.textToPdfBytes(lines,"Text document").then(function(bytes){
      dlBlob(new Blob([bytes],{type:"application/pdf"}),"document.pdf");
-     return "PDF generated — tap the green Download button below to save document.pdf ("+lines.length+" line(s)). Latin-1 and common symbols are preserved; scripts outside WinAnsi may be substituted.";
+     return "PDF generated — tap the Download button below to save document.pdf ("+lines.length+" line(s)). Latin-1 and common symbols are preserved; scripts outside WinAnsi may be substituted.";
    });
  }});

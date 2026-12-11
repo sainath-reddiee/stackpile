@@ -14,5 +14,5 @@ __lazyFill("noise-gen",{id:"noise-gen",cat:"Utilities",name:"Noise Generator (Wh
    var fade=Math.min(sr,Math.floor(secs*sr/2));for(var fI=0;fI<fade;fI++){var t=fI/fade;d[fI]*=t;d[d.length-1-fI]*=t;}
    src.buffer=buf;g.gain.value=0.6;src.connect(g);g.connect(off.destination);src.start();
    off.startRendering().then(function(r){dlBlob(wavBlobFromBuffer(r),type+"-noise-"+secs+"s.wav");});
-   return "Rendering "+secs+" s of "+type+" noise ("+(secs*44100*2/1048576).toFixed(1)+" MB as WAV). It lands on the green Download bar when rendering finishes — loop it in your player for all-night use.";
+   return "Rendering "+secs+" s of "+type+" noise ("+(secs*44100*2/1048576).toFixed(1)+" MB as WAV). It lands on the Download bar when rendering finishes — loop it in your player for all-night use.";
  }});

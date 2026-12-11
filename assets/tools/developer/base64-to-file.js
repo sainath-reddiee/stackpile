@@ -18,5 +18,5 @@ __lazyFill("base64-to-file",{id:"base64-to-file",cat:"Developer",name:"Base64 �
    var name=(($("bfName")&&$("bfName").value)||"decoded.bin").trim()||"decoded.bin";
    var mime=($("bfMime")&&$("bfMime").value)||"application/octet-stream";
    dlBlob(new Blob([bytes],{type:mime}),name);
-   return "Decoded "+bytes.length.toLocaleString()+" byte(s) from "+s.length.toLocaleString()+" Base64 characters.\n\n"+name+" is staged on the green Download bar below — tap it to save the file.";
+   return "Decoded "+bytes.length.toLocaleString()+" byte(s) from "+s.length.toLocaleString()+" Base64 characters.\n\n"+name+" is staged on the Download bar below — tap it to save the file.";
  }});
