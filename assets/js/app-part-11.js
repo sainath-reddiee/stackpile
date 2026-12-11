@@ -49,7 +49,7 @@ async function runOcrSearchPdf(f){
     }
     var bytes=verifyPdfBytes(await doc.save());
     dlBlob(new Blob([bytes],{type:"application/pdf"}),"searchable.pdf");
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">searchable.pdf is ready — tap the green Download button below to save it. '+pagesDone+' page(s), '+totalWords+' word(s) placed in an invisible text layer over the page images. Find, selection and copy now work; the words are exactly what OCR read, errors included, and the visible pages are rendered images, not the original file\'s content.</p>';
+    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">searchable.pdf is ready — tap the Download button below to save it. '+pagesDone+' page(s), '+totalWords+' word(s) placed in an invisible text layer over the page images. Find, selection and copy now work; the words are exactly what OCR read, errors included, and the visible pages are rendered images, not the original file\'s content.</p>';
     fileMsg("Done — searchable PDF built on your device.",true);
   }catch(e){fileMsg("Searchable PDF failed: "+(e.message||e),false);}
 }
