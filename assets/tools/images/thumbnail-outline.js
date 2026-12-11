@@ -217,7 +217,11 @@ function controls(){
     bgColour:el("toBgColour").value||"#1d4ed8",
     label:(el("toLabel").value||"").trim(),
     labelPos:el("toLabelPos").value,
-    labelColour:el("toLabelColour").value||"#ffffff"
+    labelColour:el("toLabelColour").value||"#ffffff",
+    bgGrad:el("toBgGrad")?el("toBgGrad").value:"sunset",
+    labelSize:el("toLabelSize")?Math.max(50,Math.min(200,Number(el("toLabelSize").value)||100)):100,
+    subjectScale:el("toSubjectScale")?Math.max(40,Math.min(100,Number(el("toSubjectScale").value)||92)):92,
+    exportSize:el("toExportSize")?el("toExportSize").value:"1280x720"
   };
 }
 /* Colour silhouette of the subject's alpha, dilated by drawing it at
@@ -245,9 +249,23 @@ function outlineLayer(subj,thickness,colour,scale){
   }
   return out;
 }
+var GRADIENTS={sunset:["#f97316","#db2777"],ocean:["#0ea5e9","#1e3a8a"],
+  forest:["#22c55e","#14532d"],grape:["#a855f7","#312e81"],mono:["#f8fafc","#94a3b8"]};
+function paintBg(x,w,h,ctl){
+  if(ctl.bgMode==="colour"){x.fillStyle=ctl.bgColour;x.fillRect(0,0,w,h);}
+  else if(ctl.bgMode==="gradient"){
+    var pair=GRADIENTS[ctl.bgGrad]||GRADIENTS.sunset;
+    var g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,pair[0]);g.addColorStop(1,pair[1]);
+    x.fillStyle=g;x.fillRect(0,0,w,h);
+  }
+}
+function bgName(ctl){
+  return ctl.bgMode==="colour"?("on "+ctl.bgColour)
+    :ctl.bgMode==="gradient"?("on a "+ctl.bgGrad+" gradient"):"on transparency";
+}
 function drawLabel(x,W,H,ctl,scale){
   if(!ctl.label)return;
-  var size=Math.max(18,Math.round(Math.min(W,H)*0.11));
+  var size=Math.max(18,Math.round(Math.min(W,H)*0.11*(ctl.labelSize||100)/100));
   x.save();
   x.font="900 "+size+"px system-ui, sans-serif";
   x.textAlign="center";x.textBaseline="middle";
@@ -272,7 +290,7 @@ function compose(scale){
   var ctl=controls();
   var layer=outlineLayer(subject,ctl.thickness,ctl.colour,scale);
   var out=mkCanvas(layer.width,layer.height),x=out.getContext("2d");
-  if(ctl.bgMode==="colour"){x.fillStyle=ctl.bgColour;x.fillRect(0,0,out.width,out.height);}
+  paintBg(x,out.width,out.height,ctl);
   x.drawImage(layer,0,0);
   var t=Math.round(ctl.thickness*scale);
   x.drawImage(subject,t,t,Math.round(subject.width*scale),Math.round(subject.height*scale));
@@ -292,7 +310,7 @@ function renderPreview(){
   var composed=subject?compose(scale):(function(){
     var c=mkCanvas(base.width*scale,base.height*scale);
     var x=c.getContext("2d");
-    if(ctl.bgMode==="colour"){x.fillStyle=ctl.bgColour;x.fillRect(0,0,c.width,c.height);}
+    paintBg(x,c.width,c.height,ctl);
     x.drawImage(base,0,0,c.width,c.height);
     return c;
   })();
@@ -301,7 +319,7 @@ function renderPreview(){
   var cap=el("toCaption");
   if(cap)cap.textContent=subject
     ?"Preview: subject with a "+ctl.thickness+" px "+ctl.colour+" outline"+
-      (ctl.bgMode==="colour"?" on "+ctl.bgColour:" on transparency (checkerboard)")+
+      " "+bgName(ctl)+(ctl.bgMode==="transparent"?" (checkerboard)":"")+
       (ctl.label?", label “"+ctl.label+"”":"")+". Export keeps the full original resolution."
     :"Preview: your original image. Remove the background (or use its transparency) to see the outline.";
 }
@@ -328,21 +346,23 @@ async function exportPng(kind){
   try{
     var ctl=controls(),canvas,name;
     if(kind==="thumb"){
-      canvas=mkCanvas(1280,720);
+      var dims=/^(\d+)x(\d+)$/.exec(ctl.exportSize||"1280x720")||[null,1280,720];
+      var FW=+dims[1],FH=+dims[2];
+      canvas=mkCanvas(FW,FH);
       var x=canvas.getContext("2d");
-      if(ctl.bgMode==="colour"){x.fillStyle=ctl.bgColour;x.fillRect(0,0,1280,720);}
+      paintBg(x,FW,FH,ctl);
       /* Fit the outlined subject inside, label drawn on the 1280×720
          frame itself so it stays readable at thumbnail size. */
       var layer=outlineLayer(subject,ctl.thickness,ctl.colour,1);
-      var fit=Math.min(1280/layer.width,720/layer.height);
+      var fit=Math.min(FW/layer.width,FH/layer.height)*(ctl.subjectScale||92)/100;
       var dw=Math.round(layer.width*fit),dh=Math.round(layer.height*fit);
-      var dx=Math.round((1280-dw)/2),dy=Math.round((720-dh)/2);
+      var dx=Math.round((FW-dw)/2),dy=Math.round((FH-dh)/2);
       x.drawImage(layer,dx,dy,dw,dh);
       var t=ctl.thickness;
       x.drawImage(subject,dx+Math.round(t*fit),dy+Math.round(t*fit),
         Math.round(subject.width*fit),Math.round(subject.height*fit));
-      drawLabel(x,1280,720,ctl,1);
-      name=baseName()+"-outline-1280x720.png";
+      drawLabel(x,FW,FH,ctl,1);
+      name=baseName()+"-outline-"+FW+"x"+FH+".png";
     }else{
       canvas=compose(1);
       name=baseName()+"-outline.png";
@@ -353,7 +373,7 @@ async function exportPng(kind){
     downloadNow(blob,name);
     var lines=[
       canvas.width+" × "+canvas.height+" px PNG · "+fmtB(blob.size)+" · "+ctl.thickness+" px outline in "+ctl.colour+
-        (ctl.bgMode==="colour"?" on "+ctl.bgColour:" on transparency")+(ctl.label?", label “"+ctl.label+"”":""),
+        " "+bgName(ctl)+(ctl.label?", label “"+ctl.label+"”":""),
       "Made on this device — the photo was never uploaded."
     ];
     showResult(name,lines);
@@ -389,6 +409,10 @@ function syncUi(){
   if(expT)expT.disabled=busy||!subject;
   var tv=el("toThickVal");
   if(tv&&el("toThick"))tv.textContent=el("toThick").value+" px";
+  var lv=el("toLabelSizeVal");
+  if(lv&&el("toLabelSize"))lv.textContent=el("toLabelSize").value+"%";
+  var sv=el("toSubjectScaleVal");
+  if(sv&&el("toSubjectScale"))sv.textContent=el("toSubjectScale").value+"%";
 }
 
 /* ---------- init ---------- */
@@ -410,27 +434,34 @@ function init(){
   '<div class="to-grid">'+
   '<div><label class="f" for="toThick">Outline thickness — <span id="toThickVal">14 px</span></label><input type="range" id="toThick" min="0" max="80" value="14"></div>'+
   '<div><label class="f" for="toColour">Outline colour</label><input type="color" id="toColour" value="#ffd400"></div>'+
-  '<div><label class="f" for="toBgMode">Background</label><select id="toBgMode"><option value="transparent" selected>Transparent (checkerboard preview)</option><option value="colour">Solid colour</option></select></div>'+
+  '<div><label class="f" for="toBgMode">Background</label><select id="toBgMode"><option value="transparent" selected>Transparent (checkerboard preview)</option><option value="colour">Solid colour</option><option value="gradient">Gradient</option></select></div>'+
   '<div><label class="f" for="toBgColour">Background colour</label><input type="color" id="toBgColour" value="#1d4ed8"></div>'+
   '<div style="flex:2 1 200px"><label class="f" for="toLabel">Text label (optional)</label><input type="text" id="toLabel" placeholder="e.g. WOW!" autocomplete="off" maxlength="60"></div>'+
   '<div><label class="f" for="toLabelPos">Label position</label><select id="toLabelPos"><option value="bottom" selected>Bottom</option><option value="top">Top</option></select></div>'+
   '<div><label class="f" for="toLabelColour">Label colour</label><input type="color" id="toLabelColour" value="#ffffff"></div>'+
+  '<div><label class="f" for="toBgGrad">Gradient</label><select id="toBgGrad"><option value="sunset" selected>Sunset</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="grape">Grape</option><option value="mono">Mono</option></select></div>'+
+  '<div><label class="f" for="toLabelSize">Label size — <span id="toLabelSizeVal">100%</span></label><input type="range" id="toLabelSize" min="50" max="200" value="100"></div>'+
+  '<div><label class="f" for="toSubjectScale">Subject size in frame — <span id="toSubjectScaleVal">92%</span></label><input type="range" id="toSubjectScale" min="40" max="100" value="92"></div>'+
   "</div>"+
   '<div class="to-stage" id="toStage" hidden><canvas id="toPreview" role="img" aria-label="Preview of the outlined subject"></canvas></div>'+
   '<p class="to-note" id="toCaption" aria-live="polite"></p></div>'+
 
   '<div class="to-card"><h3>3. Export PNG</h3>'+
-  '<p class="to-note">Original size keeps your image resolution plus the outline around it. The 1280×720 export fits the outlined subject into a standard video-thumbnail frame'+
-  " (transparent if you chose a transparent background, so pick a solid colour if the thumbnail needs one).</p>"+
+  '<p class="to-note">Original size keeps your image resolution plus the outline around it. The framed export fits the outlined subject into the size you pick — video thumbnail, square post or vertical story'+
+  " (transparent if you chose a transparent background, so pick a solid colour or gradient if the frame needs one).</p>"+
+  '<div class="to-grid"><div><label class="f" for="toExportSize">Framed export size</label><select id="toExportSize">'+
+  '<option value="1280x720" selected>1280×720 — video thumbnail</option><option value="1920x1080">1920×1080 — full HD</option>'+
+  '<option value="1080x1080">1080×1080 — square post</option><option value="1080x1920">1080×1920 — vertical story</option>'+
+  '<option value="800x450">800×450 — small thumbnail</option></select></div></div>'+
   '<div class="w-row"><button type="button" class="act" id="toExportOrig" disabled>Download PNG — original size</button>'+
-  '<button type="button" class="act2" id="toExportThumb" disabled>Download PNG — 1280×720 thumbnail</button></div>'+
+  '<button type="button" class="act2" id="toExportThumb" disabled>Download PNG — framed size</button></div>'+
   '<div id="toResult" hidden></div></div>'+
   "</div>";
 
   el("toFile").addEventListener("change",function(){addFile(this.files&&this.files[0]);this.value="";});
   el("toRun").onclick=function(){runRemove(false);};
   el("toAlpha").onclick=function(){runRemove(true);};
-  ["toThick","toColour","toBgMode","toBgColour","toLabel","toLabelPos","toLabelColour"].forEach(function(id){
+  ["toThick","toColour","toBgMode","toBgColour","toLabel","toLabelPos","toLabelColour","toBgGrad","toLabelSize","toSubjectScale","toExportSize"].forEach(function(id){
     el(id).addEventListener("input",function(){syncUi();queueRender();});
     el(id).addEventListener("change",function(){syncUi();queueRender();});
   });

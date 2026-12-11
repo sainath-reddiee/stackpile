@@ -4488,5 +4488,20 @@
   "cat": "PDF",
   "name": "Remove PDF Restrictions (Owner Password)",
   "file": "pdf/pdf-remove-restrictions.js"
+ },
+ "workflow-builder": {
+  "cat": "Productivity",
+  "name": "Workflow Builder",
+  "file": "productivity/workflow-builder.js"
+ },
+ "text-handwriting": {
+  "cat": "PDF",
+  "name": "Text to Handwriting",
+  "file": "pdf/text-handwriting.js"
+ },
+ "pdf-handwriting": {
+  "cat": "PDF",
+  "name": "PDF to Handwriting",
+  "file": "pdf/pdf-handwriting.js"
  }
 }

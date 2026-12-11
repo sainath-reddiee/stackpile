@@ -2285,6 +2285,7 @@ function initSvgPng(){
 }
 
 function initWhiteboard(){
+  if(window.__widgetInit&&window.__widgetInit["whiteboard"]&&document.getElementById("whiteboardRoot")){window.__widgetInit["whiteboard"]();return;}
   var cv=$("wWbCanvas");if(!cv)return;
   var ctx=cv.getContext("2d");
   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);

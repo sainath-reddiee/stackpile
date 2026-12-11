@@ -1852,3 +1852,45 @@ TOOL_DOCS["latex-busytex"]={
   ["BusyTeX compiler or the LaTeX Editor preview?","Use the editor preview for fast drafting, structure and maths checks with no download. Use this compiler when you need a genuine TeX Live PDF with real packages and bibliography handling, accepting the first-compile download as the price."]],
  related:["latex-editor","latex-escape","markdown-editor","html-to-pdf"]
 };
+
+TOOL_DOCS["workflow-builder"]={
+ lead:"Chain tools into one repeatable recipe and run it over a batch. Twenty-four step types cover PDF page work, stamps, finishing, final outputs and image steps; each step carries its own options, presets give you a starting chain, and workflows save in this browser or export as JSON.",
+ steps:["Pick a preset or add steps one by one.","Set each step's options and order with the move buttons.","Add one file or a batch of PDFs or images.","Run, read the per-step log, and download results individually or as one ZIP.","Save the workflow in this browser, or export JSON to reuse or share it."],
+ tips:["Merge is a batch step: put it first and every input PDF becomes one file for the later steps.","Split, PDF-to-images and extract-text produce final files, so they must be the last step.","One bad file never stops the batch — the log names the file, step and reason."],
+ traps:["Compress here is a lossless re-save; scanned PDFs may barely shrink. Use Compress PDF for image recompression.","AI translate and summarise are not steps: those engines live in the AI tools with their own download and key consent."],
+ cheat:[{t:"Step groups",c:["Group","Steps"],r:[["PDF pages","Merge, rotate, flip, keep/delete pages, reverse, resize"],["PDF stamps","Watermark, page numbers, header/footer"],["PDF finish","Metadata, flatten, compress"],["PDF output","Split, pages to images, extract text"],["Image","Resize, convert, greyscale, rotate, flip, watermark, border, strip metadata"]]}],
+ faq:[["Can I share a workflow?","Yes — export it as JSON and send the file; importing it rebuilds the exact chain and options."],
+ ["Where do saved workflows live?","Only in this browser's local storage, and only after you press Save. Export JSON to move one between devices."]],
+ related:["pdf-merge","pdf-compress","batch-image","recipe-chainer"]};
+TOOL_DOCS["text-handwriting"]={
+ lead:"Type text and watch it written out by hand on paper, page by page. Four styles, ink colours, five paper types, and slant, messiness, size and spacing sliders — plus your own captured letters replacing the font.",
+ steps:["Type or paste your text.","Pick a style, ink and paper; tune the sliders.","Optionally draw your own letters on the capture pad.","Download the PDF or PNG pages."],
+ tips:["A little messiness (30–50%) reads far more human than zero.","Captured letters only replace characters you drew; the style covers the rest, so draw the common letters first.","Tick Save my letters only if you want glyphs kept on this device between visits."],
+ traps:["Styles use handwriting fonts already on your device, so they differ between phone and computer. The preview is exactly what exports.","Exported PDF pages are images of handwriting — the text is not selectable."],
+ cheat:[{t:"Paper",c:["Paper","Best for"],r:[["Ruled / margin ruled","Letters, homework, journal pages"],["Grid / dotted","Notes, bullet-journal style"],["Plain","Cards and free-form pages"]]}],
+ faq:[["Is my text uploaded?","No. Rendering happens on this device; nothing leaves the browser."]],
+ related:["pdf-handwriting","handwriting-pdf","pdf-stamp"]};
+TOOL_DOCS["pdf-handwriting"]={
+ lead:"Rewrite a PDF's text by hand. Reflow lays the extracted text out as fresh handwritten pages you can edit first; keep-design writes each piece of text back where it sat on the original page.",
+ steps:["Add a PDF — its text layer is read on this device.","Choose reflow or keep-design layout.","Pick style, ink and paper; tune slant and messiness.","Download the PDF or PNG pages."],
+ tips:["Keep-design suits forms and worksheets where position matters.","Reflow suits essays and notes; fix extraction slips in the editable box first."],
+ traps:["Scanned PDFs have no text layer and cannot be rewritten until OCR has read them — the tool says so instead of guessing.","Keep-design places text at original positions but cannot reproduce images, tables or rules from the original."],
+ cheat:[{t:"Layout",c:["Mode","Result"],r:[["Reflow","Fresh handwritten pages from editable text"],["Keep design","Words handwritten where they sat on each page"]]}],
+ faq:[["Does the PDF leave my device?","No. The text layer is read locally and the handwriting is drawn locally."]],
+ related:["text-handwriting","handwriting-pdf","ocr"]};
+TOOL_DOCS["whiteboard"]={
+ lead:"A solo whiteboard with pen, highlighter, eraser, shapes, arrows, text, sticky notes and image insert — and a PDF background you can annotate page by page. Export PNG or PDF; keep the board in this browser only if you tick the box.",
+ steps:["Pick a tool and draw; for text or sticky notes, type first, then click to place.","Open a PDF background to annotate it page by page, or add blank boards.","Undo and redo freely; clear works per page.","Download PNG for this page or PDF for all pages."],
+ tips:["Each PDF page keeps its own marks, so annotate the whole document then export once.","The eraser removes marks only — the PDF background underneath is untouched."],
+ traps:["This board is solo: there is no room link or live collaboration. Export and send the file to share.","A kept board stores annotations only; re-open the PDF to get its background back."],
+ cheat:[{t:"Tools",c:["Tool","Use"],r:[["Pen / highlighter","Freehand marks, translucent highlight"],["Shapes / arrow","Rectangles, ellipses, lines, arrows"],["Text / sticky","Type first, click to place"],["Eraser","Removes marks, never the background"]]}],
+ faq:[["Is anything saved by default?","No. Nothing is stored unless you tick Keep this board, and Delete kept board removes it."]],
+ related:["pdf-annotator","pdf-editor","screenshot-studio"]};
+TOOL_DOCS["thumbnail-outline"]={
+ lead:"Cut out a subject with on-device background removal, wrap it in a bold outline, and frame it as a thumbnail: transparent, solid or gradient background, a styled text label, subject-size control, and framed exports from 800×450 to 1920×1080 plus square and vertical sizes.",
+ steps:["Add an image; remove its background with the model, or use existing transparency.","Set outline thickness and colour; pick a background.","Add a label and tune its size; set subject size in the frame.","Export original size or a framed size."],
+ tips:["Gradient backgrounds make pale subjects pop without a photo backdrop.","Subject size around 85–92% leaves breathing room for the label."],
+ traps:["Edges are only as clean as a 4.6 MB model can make them — hair and fur will fringe.","A transparent framed export stays transparent; pick solid or gradient if the platform needs a backdrop."],
+ cheat:[{t:"Framed sizes",c:["Size","Use"],r:[["1280×720","Video thumbnail"],["1920×1080","Full HD frame"],["1080×1080","Square post"],["1080×1920","Vertical story"]]}],
+ faq:[["Is my photo uploaded?","No. The model downloads once when you press the button; the cut-out runs on this device."]],
+ related:["ai-bgremove","image-resize","meme-generator"]};
