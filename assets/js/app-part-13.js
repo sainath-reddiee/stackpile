@@ -953,7 +953,7 @@ function updateSiteMeta(){
     var ar=articleBySlug(CURPAGE.article);
     if(ar){title=ar.title+" — Stackpile Blog";desc=artTrunc(ar.excerpt||"",155);url=SITE_ORIGIN+"/blog/"+ar.slug;}
   }else if(document.body.classList.contains("blogv")){title="Tool guides — Stackpile Blog";desc="How-to guides for every Stackpile tool.";url=SITE_ORIGIN+"/blog";}
-  else if(document.body.classList.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat){title=CATVIEW.cat+" tools — Stackpile";desc="Browse "+CATVIEW.cat+" tools on Stackpile.";url=SITE_ORIGIN+"/"+catSlug(CATVIEW.cat);}
+  else if(document.body.classList.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat){title=CATVIEW.cat+" tools — Stackpile";desc=artTrunc((typeof CATPURPOSE!=="undefined"&&CATPURPOSE[CATVIEW.cat])||("Browse "+CATVIEW.cat+" tools on Stackpile."),155);url=SITE_ORIGIN+"/"+catSlug(CATVIEW.cat);}
   else if(document.body.classList.contains("pagev")&&typeof CURPAGE!=="undefined"&&CURPAGE&&CURPAGE.key){url=SITE_ORIGIN+"/page/"+CURPAGE.key;if(typeof PAGES!=="undefined"&&PAGES[CURPAGE.key]){title=PAGES[CURPAGE.key].title+" | Stackpile";if(PAGES[CURPAGE.key].desc)desc=PAGES[CURPAGE.key].desc;}}
   if(typeof currentRoute==="function"){
     var canon=(currentRoute()||"/").split("?")[0]||"/";

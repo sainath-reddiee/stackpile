@@ -151,7 +151,7 @@
   document.addEventListener("click",function(e){
     var n=e.target&&e.target.closest?e.target:null;if(!n||!host||!host.contains(n))return;
     var tab=n.closest("[data-td-tab]");if(tab){showTab(tab.getAttribute("data-td-tab"));return;}
-    var g=n.closest("[data-td-goto]");if(g){gotoTool(g.getAttribute("data-td-goto"));return;}
+    var g=n.closest("[data-td-goto]");if(g){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();gotoTool(g.getAttribute("data-td-goto"));return;}
     var c=n.closest("[data-copy]");if(c){copyText(c.getAttribute("data-copy"));return;}
     var r=n.closest("[data-td-recipe]");if(r){var d=docsFor(activeTool);if(d&&d.recipes)applyRecipe(activeTool,d.recipes[+r.getAttribute("data-td-recipe")]);}
   });

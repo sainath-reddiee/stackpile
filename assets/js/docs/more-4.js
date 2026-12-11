@@ -30,7 +30,7 @@ TOOL_DOCS["pdf-split"]={
  traps:["Pages outside the document are ignored. If none are valid the tool reports an error.","The second box does double duty: it is a range in range mode and a count in parts mode."],
  cheat:[{t:"Split modes",c:["Mode","Output"],r:[["Extract a page range","split.pdf"],["Every page as its own PDF","split-pages.zip"],["Fixed-size parts","split-pages.zip, named pages-1-10.pdf and so on"],["Two halves","part-1 and part-2 PDFs"]]},M4_RNG],
  faq:[["Which tool splits by file size?","Use Split PDF by File Size. Split by Bookmarks and Split by Text Search cover chapters and keyword matches."]],
- related:["pdf-chunks","pdf-split-half","pdf-split-size","pdf-split-bookmark","pdf-delete"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Soda PDF","vs-sodapdf"]]};
+ related:["pdf-chunks","pdf-split-half","pdf-split-size","pdf-split-bookmark","pdf-delete"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Soda PDF","vs-sodapdf"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-compress"]={
  lead:"Shrink a PDF either by a lossless re-save with object streams, or by re-rendering every page as a JPEG at Screen, eBook or Press quality. Before and after sizes are shown.",
@@ -696,7 +696,7 @@ TOOL_DOCS["pdf-editor"]={
  traps:["Existing text is stored as positioned glyphs, so it cannot be edited in place.","The tool errors if you give it nothing to do, or ask to delete every page."],
  cheat:[{t:"Settings",c:["Setting","Choices"],r:[["Pages","all, 1, 1-3"],["Position","Top centre, Bottom centre, Diagonal"],["Font size","6 to 72 pt"],["Delete pages","for example 2,4-5"]]}],
  faq:[["Where can I change existing wording?","Replace Text in PDF covers simple find-and-replace."]],
- related:["pdf-replace-text","pdf-studio","pdf-annotator","pdf-delete","pdf-watermark"],compare:[["Stackpile vs Soda PDF","vs-sodapdf"]]};
+ related:["pdf-replace-text","pdf-studio","pdf-annotator","pdf-delete","pdf-watermark"],compare:[["Stackpile vs Soda PDF","vs-sodapdf"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-studio"]={
  lead:"An all-in-one local PDF workspace: organise pages, edit and annotate, fill forms, add signatures and stamps, and securely redact, with session recovery.",
