@@ -2661,7 +2661,7 @@
  },
  "pdf-secure-redact": {
   "cat": "PDF",
-  "name": "Secure PDF Redaction (Rasterise Rebuild)",
+  "name": "Secure PDF Redaction (removes the text)",
   "file": "pdf/pdf-secure-redact.js"
  },
  "pdf-pptx": {

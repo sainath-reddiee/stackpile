@@ -1242,6 +1242,7 @@ function initPdfStudio(){
     var box=stEl("psPages");if(!box)return;box.innerHTML="";
     var rCount=d.pages.reduce(function(a,p){return a+(p.redactions?p.redactions.length:0);},0);
     stEl("psInfo").textContent=d.pages.length?(d.pages.length+" page(s)"+(rCount?" · "+rCount+" redaction(s)":"")+(d.formFields.length?" · "+d.formFields.length+" form field(s)":"")):"No pages yet — add a PDF or click Try a demo PDF.";
+    var psDl=stEl("psDownload");if(psDl){psDl.disabled=!d.pages.length;psDl.title=d.pages.length?"Download the finished PDF":"Add at least one page first";}
     d.pages.forEach(function(pg,i){
       var card=document.createElement("div");card.className="st-page"+(d.sel[pg.id]?" sel":"");
       card.draggable=true;card.tabIndex=0;card.setAttribute("data-pg",i);
@@ -1906,10 +1907,15 @@ function initPdfStudio(){
     if(!d.pages.length){msg("Add at least one page first.",false);return;}
     msg("Building & verifying your PDF…",true);
     buildPdf(d.pages,true).then(function(res){
-      dlBlob(new Blob([res.bytes],{type:"application/pdf"}),fileName||"finished.pdf");
+      /* The button says Download, so it downloads — no second staged link. */
+      var blob=new Blob([res.bytes],{type:"application/pdf"});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement("a");a.href=url;a.download=fileName||"finished.pdf";
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url);},4000);
       var note=d.pages.length+" page(s) · "+stFmtBytes(res.bytes.length)+(res.rasterCount?" · "+res.rasterCount+" page(s) securely rasterized at 2×, "+(d.pages.length-res.rasterCount)+" kept vector":" · crisp vector PDF");
       var info=stEl("psDlInfo");if(info)info.textContent=note;
-      msg("Done — "+note+".",true);
+      msg("Downloaded "+(fileName||"finished.pdf")+" — "+note+". Check your downloads folder.",true);
     }).catch(function(e){msg("Export failed: "+e.message,false);});
   }
   stEl("psDownload").addEventListener("click",function(){doDownload("finished.pdf");});
