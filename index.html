@@ -1461,6 +1461,26 @@
       .site-head .head-actions{order:4;display:flex;gap:6px;flex:0 0 auto;margin-left:0}
       .site-head .head-actions .lang-btn{width:42px;height:42px}
       .site-foot{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;margin:48px 0 8px;padding:18px 0 8px;border-top:1.5px solid var(--line);background:transparent}
+      /* Footer link rows: each link is a flex item and the "·" separator is
+         attached to the preceding item, so a separator can never start a
+         wrapped line. Applies at every width; on desktop the rows fit on
+         one line, on phones they wrap cleanly. */
+      .foot-ai-links{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:4px}
+      .foot-ai-links .foot-ai-item:not(:last-child)::after{content:"·";margin-left:6px;color:var(--ink-2)}
+      .foot-policies{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:6px}
+      .foot-policies .foot-ai-item:not(:last-child)::after{content:"·";margin-left:6px;color:var(--ink-2)}
+      .foot-copy .nobr{white-space:nowrap}
+      @media (max-width:800px){
+        /* Mobile footer: single full-width column. Three competing display
+           rules for .site-foot sit above (flex, grid, flex); the ≤800px grid
+           rule is dead because the later flex rule wins its display. Forcing
+           the 1-column grid here, after all of them, guarantees .foot-ai is
+           never squeezed into a narrow column on a phone. */
+        .site-foot{display:grid;grid-template-columns:1fr;gap:18px 0;align-items:start}
+        .foot-ai-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+        .foot-ai-btn{justify-content:center}
+        .foot-ai-label{white-space:nowrap}
+      }
       .head-text{appearance:none;background:none;border:0;box-shadow:none;border-radius:0;padding:6px 8px;margin:0;min-height:0;font:inherit;font-weight:700;font-size:.92rem;color:var(--ink-2);cursor:pointer}
       .head-text:hover{color:var(--ink);text-decoration:underline}
       .cat-strip{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 2px 18px;padding:0}
@@ -2009,14 +2029,14 @@
               </div>
               <div class="foot-ai-sec">
                 <span class="foot-ai-label">For agents</span>
-                <p class="foot-ai-links"><a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/ai.txt">ai.txt</a> · <a href="/tools.md">Markdown catalog</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/robots.txt">robots.txt</a></p>
+                <p class="foot-ai-links"><span class="foot-ai-item"><a href="/llms.txt">llms.txt</a></span><span class="foot-ai-item"><a href="/llms-full.txt">llms-full.txt</a></span><span class="foot-ai-item"><a href="/ai.txt">ai.txt</a></span><span class="foot-ai-item"><a href="/tools.md">Markdown catalog</a></span><span class="foot-ai-item"><a href="/sitemap.xml">sitemap.xml</a></span><span class="foot-ai-item"><a href="/robots.txt">robots.txt</a></span></p>
               </div>
               <div class="foot-ai-sec">
                 <span class="foot-ai-label">From the maker — Sainath</span>
-                <p class="foot-ai-links"><a href="https://dataengineerhub.blog" target="_blank" rel="noopener">dataengineerhub.blog</a> · <a href="https://sainath34.gumroad.com/l/dataengineer_kit" target="_blank" rel="noopener">Data Engineer Kit</a> · AgentOS</p>
+                <p class="foot-ai-links"><span class="foot-ai-item"><a href="https://dataengineerhub.blog" target="_blank" rel="noopener">dataengineerhub.blog</a></span><span class="foot-ai-item"><a href="https://sainath34.gumroad.com/l/dataengineer_kit" target="_blank" rel="noopener">Data Engineer Kit</a></span></p>
               </div>
-              <p class="foot-copy">© 2026 Stackpile. Built by <a href="https://dataengineerhub.blog" target="_blank" rel="noopener">Sainath</a>.</p>
-              <p class="foot-policies"><button type="button" class="foot-a" data-nav-page="terms">Terms of Service</button> · <button type="button" class="foot-a" data-nav-page="privacy">Privacy Policy</button> · <button type="button" class="foot-a" data-nav-page="refunds">Refund Policy</button> · <button type="button" class="foot-a" data-nav-page="cookies">Cookie Policy</button></p>
+              <p class="foot-copy">© 2026 Stackpile. <span class="nobr">Built by <a href="https://dataengineerhub.blog" target="_blank" rel="noopener">Sainath</a>.</span></p>
+              <p class="foot-policies"><span class="foot-ai-item"><button type="button" class="foot-a" data-nav-page="terms">Terms of Service</button></span><span class="foot-ai-item"><button type="button" class="foot-a" data-nav-page="privacy">Privacy Policy</button></span><span class="foot-ai-item"><button type="button" class="foot-a" data-nav-page="refunds">Refund Policy</button></span><span class="foot-ai-item"><button type="button" class="foot-a" data-nav-page="cookies">Cookie Policy</button></span></p>
             </div>
           </footer>
         </div>
