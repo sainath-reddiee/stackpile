@@ -24,12 +24,12 @@ TOOL_DOCS["pdf-merge"]={
  related:["pdf-split","pdf-altmerge","pdf-insert-pages","pdf-reorder","pdf-studio"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs PDF2Go","vs-pdf2go"],["Stackpile vs Soda PDF","vs-sodapdf"]]};
 
 TOOL_DOCS["pdf-split"]={
- lead:"Split a PDF in four ways: extract a page range as one PDF, save every page as its own PDF, cut it into fixed-size parts, or split it into two halves. A live list shows the files you will get before you run it.",
- steps:["Choose a PDF.","Pick the split mode.","For range mode enter pages such as 1-3,5. For parts mode enter pages per part.","Run and download the PDF or ZIP."],
- tips:["Range mode merges all listed pages into a single output file in ascending order.","When a split makes several files, download each one on its own or all together as a ZIP."],
- traps:["A page number outside the document stops the split with a plain error naming the page.","The pages box is only used in range and parts modes; it is switched off for the other two."],
- cheat:[{t:"Split modes",c:["Mode","Output"],r:[["Extract a page range","One PDF, named after your file and the pages"],["Every page as its own PDF","One PDF per page, plus a ZIP of them all"],["Fixed-size parts","One PDF per part, plus a ZIP of them all"],["Two halves","Two PDFs, plus a ZIP of both"]]},M4_RNG],
- faq:[["Which tool splits by file size?","Use Split PDF by File Size. Split by Bookmarks and Split by Text Search cover chapters and keyword matches."]],
+ lead:"Split a PDF six ways: extract a page range as one PDF, custom ranges as one file each, equal parts, every page on its own, fixed-size parts, or two halves. A live list shows the files you will get before you run it, and in Custom mode you can click Cut after on a page thumbnail to set cut points.",
+ steps:["Choose a PDF.","Pick the split mode.","Range: pages such as 1-3,5. Custom: ranges such as 1-3,5,8-10, one file each, or click Cut after on thumbnails. Equal: how many parts. Parts: pages per part.","Check the live file list, then run and download each file or the ZIP."],
+ tips:["Custom ranges may overlap or skip pages; each range is its own file exactly as typed.","Equal parts differ by at most one page; earlier parts get the extra page.","When a split makes several files, download each one on its own or all together as a ZIP."],
+ traps:["A page number outside the document stops the split with a plain error naming the page.","The pages box is switched off for Every page and Two halves modes.","Repeating the same custom range is refused, because it would make the same file twice."],
+ cheat:[{t:"Split modes",c:["Mode","Output"],r:[["Extract a page range","One PDF with those pages"],["Custom ranges","One PDF per range, plus a ZIP"],["Equal parts","N files, as equal as possible, plus a ZIP"],["Every page as its own PDF","One PDF per page, plus a ZIP"],["Fixed-size parts","One PDF per part, plus a ZIP"],["Two halves","Two PDFs, plus a ZIP of both"]]},M4_RNG],
+ faq:[["Which tool splits by file size or bookmarks?","Use Split PDF by File Size or Split PDF by Bookmarks. Split by Text Search covers keyword matches."]],
  related:["pdf-chunks","pdf-split-half","pdf-split-size","pdf-split-bookmark","pdf-delete"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Soda PDF","vs-sodapdf"],["Stackpile vs PDF24","vs-pdf24"]]};
 
 TOOL_DOCS["pdf-compress"]={
@@ -185,11 +185,11 @@ TOOL_DOCS["pdf-header-footer"]={
  related:["pdf-pagenum","pdf-bates","pdf-datestamp","pdf-watermark"]};
 
 TOOL_DOCS["pdf-metadata"]={
- lead:"Set a PDF's title, or clear all of its metadata before sharing. Clearing removes title, author, subject, keywords, creator, producer and the XMP stream.",
- steps:["Choose a PDF.","Pick Set the title or Clear ALL metadata.","For Set mode, type the new title.","Run, download, and verify with PDF Info."],
- tips:["Clear metadata before sending a file externally.","Check the result with PDF Info or PDF Inspector."],
- traps:["Setting a title also records Stackpile as creator and producer.","Save dates are re-stamped by the save, and attachments and form data are not metadata, so they stay."],
- cheat:[{t:"Fields affected by Clear",c:["Field","Cleared"],r:[["Title","Yes"],["Author","Yes"],["Subject / Keywords","Yes"],["Creator / Producer","Yes"],["XMP metadata stream","Removed"],["Attachments, form data","Not touched"]]}],
+ lead:"Edit every metadata field a PDF carries: title, author, subject, keywords, creator, producer and the creation and modification dates. Or clear all of it, including the XMP stream, before sharing. Current values are shown first, so you edit from truth.",
+ steps:["Choose a PDF and read its current metadata.","Pick Edit the fields or Clear ALL metadata.","Change any fields; emptying a field clears it. Dates use the date boxes.","Run, download, and verify with PDF Info."],
+ tips:["Clear metadata before sending a file externally.","Keywords are typed comma separated, such as invoice, 2026, hyd.","The result card reads the saved file back and shows before and after per field."],
+ traps:["Editing removes the XMP stream, so no stale copy of the old values rides along.","An empty date box leaves that stored date unchanged; it does not clear it.","Names or dates written inside the page content, attachments and form data are not metadata and stay untouched."],
+ cheat:[{t:"Fields",c:["Field","Editable","Cleared by Clear ALL"],r:[["Title","Yes","Yes"],["Author","Yes","Yes"],["Subject / Keywords","Yes","Yes"],["Creator / Producer","Yes","Yes"],["Creation / modification dates","Yes","Reset to 1 Jan 1970"],["XMP metadata stream","Removed on save","Removed"],["Attachments, form data","No","Not touched"]]}],
  faq:[["Need a deeper clean?","Use Sanitize PDF, which also drops attachments, JavaScript and annotations."]],
  related:["pdf-info","pdf-sanitize","pdf-inspect","pdf-remove-annotations"]};
 
@@ -230,12 +230,12 @@ TOOL_DOCS["pdf-inspect"]={
  related:["pdf-info","pdf-pagesizes","pdf-font-inspector","pdf-size-analyzer","pdfa-check"]};
 
 TOOL_DOCS["pdf-flatten"]={
- lead:"Re-save a PDF through a fresh document so form fields bake into the page, as far as pdf-lib allows. It runs locally.",
- steps:["Choose a PDF.","Run the tool.","Download flattened.pdf."],
- tips:["Flatten before sharing a filled-in form so values cannot be edited.","Use PDF Rasterize if you need everything frozen as an image."],
- traps:["Support depends on what pdf-lib can flatten. Annotations may not all be baked in.","Flattened form data can no longer be edited."],
- cheat:[{t:"Related fixes",c:["Goal","Tool"],r:[["Remove comments and highlights","pdf-remove-annotations"],["Freeze everything as images","pdf-rasterize"],["Fill form fields first","pdf-formfill"]]}],
- faq:[["Will text stay selectable?","Yes, flattening does not render pages as images."]],
+ lead:"Flatten a PDF in one of four named modes: Forms only bakes form values into the page, Full flatten rebuilds every page as a picture, Strip and flatten removes annotations and bakes forms, and Stealth clears identifying metadata with neutral producer and dates. Several PDFs can be flattened in one batch.",
+ steps:["Choose one or more PDFs.","Pick the flatten mode; the note under the picker says what it keeps and gives up.","Run the tool.","Download each flattened file, or all of them as a ZIP."],
+ tips:["Forms only is the everyday choice for a filled form you are sending out.","Full flatten is the strongest freeze; use it when nothing may be copied or edited.","The result card counts form fields and annotations before and after, read back from the copy."],
+ traps:["Flattened form values can no longer be edited, in any mode.","Full flatten loses selectable and searchable text and usually makes the file bigger.","Stealth cannot remove names written inside the page content itself.","A form field with no stored appearance may show blank after flattening; check the copy."],
+ cheat:[{t:"Flatten modes",c:["Mode","Forms","Annotations","Text","Metadata"],r:[["Forms only","Baked in","Kept","Selectable","Kept"],["Full flatten","Frozen as pictures","Frozen as pictures","Not selectable","Title kept"],["Strip and flatten","Baked in","Removed","Selectable","Kept"],["Stealth","Baked in","Kept","Selectable","Cleared, neutral dates"]]}],
+ faq:[["Will text stay selectable?","Yes in Forms only, Strip and flatten, and Stealth. No in Full flatten, where pages are pictures."]],
  related:["pdf-formfill","pdf-remove-annotations","pdf-rasterize","pdf-sanitize"]};
 
 TOOL_DOCS["pdf-odd-even"]={
@@ -338,19 +338,19 @@ TOOL_DOCS["pdf-split-text"]={
  related:["pdf-split","pdf-split-bookmark","pdf-chunks","pdf-text"]};
 
 TOOL_DOCS["pdf-nup"]={
- lead:"Impose a PDF 2-up or 4-up per sheet for handouts, booklet drafts and paper-saving prints.",
- steps:["Choose a PDF.","Pick 2-up or 4-up.","Run and download n-up.pdf."],
- tips:["Use 4-up for slide handouts.","For fold-and-staple booklets use PDF Booklet instead."],
- traps:["Pages are scaled down to fit, so small text gets smaller still.","Sheets are fixed A4, not matched to the original page size."],
- cheat:[{t:"Layouts",c:["Option","Sheet","Grid"],r:[["2-up","A4 landscape, 842 x 595 pt","2 columns, 1 row"],["4-up","A4 portrait, 595 x 842 pt","2 columns, 2 rows"]]}],
- faq:[["Pages are in reading order?","Yes, left to right and then top to bottom on each sheet."]],
+ lead:"Put 2, 4, 6, 8, 9 or 16 pages on each sheet, or use a custom columns by rows grid, on A4 or US Letter in portrait or landscape. Margins, spacing between pages, an optional border and the reading order are yours to set.",
+ steps:["Choose a PDF.","Pick pages per sheet, or Custom grid and set columns and rows.","Pick paper, orientation, margin, spacing, reading order and border.","Optionally list the pages to include, then run and download."],
+ tips:["4 or 6 per sheet suits slide handouts; 9 or 16 suits contact sheets.","Down-then-across order helps when sheets will be cut into columns.","For fold-and-staple booklets use PDF Booklet instead."],
+ traps:["Pages are scaled down to fit their cells, so small text gets smaller still.","A grid with big margins on small paper is refused plainly rather than producing unreadable sheets.","Only the pages you list are included when the pages box is filled."],
+ cheat:[{t:"Preset grids",c:["Per sheet","Grid","Auto orientation"],r:[["2","2 x 1","Landscape"],["4","2 x 2","Portrait"],["6","2 x 3","Portrait"],["8","2 x 4","Portrait"],["9","3 x 3","Portrait"],["16","4 x 4","Portrait"]]}],
+ faq:[["What reading order do I get?","Across then down by default: 1 2 3 on the first row. Switch to down then across for column order."]],
  related:["pdf-booklet","pdf-resize","pdf-posterize","pdf-margins"]};
 
 TOOL_DOCS["pdf-crop"]={
- lead:"Trim the same margin, in points, from every side of every page. It removes scanner borders and excess white space.",
- steps:["Choose a PDF.","Enter the margin to trim from each side in points.","Run and download cropped.pdf."],
- tips:["72 points equal one inch, so 36 is half an inch.","Try a small value first and check the result."],
- traps:["The tool errors if the margin would leave a page under 50 points in either direction.","The crop box is changed, so the hidden area may still exist in the file."],
+ lead:"Crop PDF pages three ways: drag a box on the first-page preview, type a margin for each side in points, or auto-crop the white space around the content. Apply it to all pages, odd or even pages, or a page range.",
+ steps:["Choose a PDF.","Drag on the preview to draw the area to keep, or type left, right, top and bottom margins.","Or switch to Auto-crop white space and set the breathing room to keep.","Pick which pages it applies to, run, and download."],
+ tips:["72 points equal one inch, so 36 is half an inch.","Auto-crop is made for scans with big white borders; blank pages are left alone and named in the result.","Odd and even scopes help when facing pages have different gutters."],
+ traps:["Margins that would leave under 50 points of page are refused, naming the page.","Cropping sets the visible page box; the trimmed area can still exist inside the file."],
  cheat:[{t:"Margin conversion",c:["Points","Inches","Millimetres"],r:[["18","0.25","6.4"],["36","0.5","12.7"],["54","0.75","19.1"],["72","1","25.4"]]}],
  faq:[["Can I add margins instead?","Yes, use Add Margins to PDF."]],
  related:["pdf-margins","pdf-resize","pdf-divide","pdf-scanclean"]};
@@ -410,12 +410,12 @@ TOOL_DOCS["pdf-margins"]={
  related:["pdf-crop","pdf-resize","pdf-bgcolor","pdf-nup"]};
 
 TOOL_DOCS["pdf-resize"]={
- lead:"Re-page a PDF onto a standard paper size. Each page is scaled to fit and centred, never cropped.",
- steps:["Choose a PDF.","Pick A4, US Letter, A3, A5 or US Legal.","Run and download resized.pdf."],
- tips:["Use it to unify mixed page sizes before printing.","Check small text after scaling a large page down."],
- traps:["Aspect ratio is kept, so pages with a different shape get white bands.","Pages are not rotated to match orientation."],
+ lead:"Re-page a PDF onto A4, US Letter, A3, A5, US Legal or a custom size in points. Scale each page to fit the new sheet, or keep its real size and pad it with white space.",
+ steps:["Choose a PDF.","Pick a paper size, or Custom size and type width and height in points.","Pick Scale to fit or Keep size and pad.","Run and download the resized file."],
+ tips:["Use it to unify mixed page sizes before printing.","Pad mode suits adding print margins without shrinking the content.","Check small text after scaling a large page down."],
+ traps:["Aspect ratio is kept in scale mode, so pages with a different shape get white bands.","Pad mode cannot shrink: a page bigger than the sheet stops the run, naming the page, instead of being cropped."],
  cheat:[M4_SZ],
- faq:[["Is content cropped?","No. It is scaled to fit and centred."]],
+ faq:[["Is content cropped?","No. Scale mode fits and centres; pad mode adds white space. Neither crops."]],
  related:["pdf-pagesizes","pdf-margins","pdf-crop","pdf-nup","pdf-posterize"]};
 
 TOOL_DOCS["pdf-datestamp"]={
@@ -788,10 +788,10 @@ TOOL_DOCS["bip39"]={
  related:["random-string","pin-gen","encrypt-text","rsa-gen"]};
 
 TOOL_DOCS["pdf-split-bookmark"]={
- lead:"Split a PDF at its top-level bookmarks, producing one PDF per chapter or section, delivered as a ZIP. The document stays on your device.",
- steps:["Choose a PDF with bookmarks.","Run the tool.","Download the ZIP of sections."],
- tips:["Use PDF Bookmarks to check or write the outline first.","File names come from the bookmark titles."],
- traps:["If the PDF has no bookmarks, the tool says so and points you at split-by-text.","Only top-level bookmarks define the splits."],
+ lead:"Split a PDF at its top-level bookmarks, producing one PDF per chapter or section, named from the bookmark titles and delivered with a ZIP. Pages before the first bookmark are kept as a first part unless you choose to attach or leave them out.",
+ steps:["Choose a PDF with bookmarks.","Choose what happens to pages before the first bookmark.","Run the tool.","Download each section, or all of them as the ZIP."],
+ tips:["Use PDF Bookmarks to check or write the outline first.","Keep the pre-bookmark pages as a first part when the cover and contents matter."],
+ traps:["If the PDF has no bookmarks, the tool says so and points you at split-by-text.","Only top-level bookmarks define the splits.","Leaving pre-bookmark pages out is warned about in the result; they are in none of the files."],
  cheat:[{t:"Splitting by structure",c:["Source","Tool"],r:[["Bookmarks","pdf-split-bookmark"],["Search term","pdf-split-text"],["Page count","pdf-chunks"],["Target size","pdf-split-size"]]}],
  faq:[["How do I add bookmarks?","Use PDF Bookmarks (View and Edit)."]],
  related:["pdf-bookmarks","pdf-split-text","pdf-split","pdf-to-zip"]};
