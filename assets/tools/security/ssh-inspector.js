@@ -1,5 +1,5 @@
 /* Stackpile tool: ssh-inspector (Security). Loaded on demand by assets/js/tool-lazy.js. */
 "use strict";
 __lazyFill("ssh-inspector",{id:"ssh-inspector",cat:"Security",name:"SSH Public Key Inspector",desc:"Inspect an OpenSSH public key line — type, decoded length, comment and format checks. The key never leaves this tab.",
- sample:"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl sainath@laptop",
+ sample:"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl user@example",
  run:function(inp){var parts=inp.trim().split(/\s+/);if(parts.length<2)throw new Error("Paste a full OpenSSH public key line: <type> <base64> [comment]");var type=parts[0],b64=parts[1],comment=parts.slice(2).join(" ")||"(none)";var bytes=0;try{bytes=atob(b64).length;}catch(e){throw new Error("The second field is not valid base64.");}var bits=type.indexOf("ed25519")>-1?256:(type.indexOf("rsa")>-1?(bytes-40)*8:384);return ["Type:    "+type,"Comment: "+comment,"Decoded key blob: "+bytes+" bytes","Approx. key size: ~"+bits+" bits","","Format: "+(b64.length%4===0?"base64 length looks valid":"base64 length is unusual — check for a truncated paste"),"Safety: a public key is safe to share. Never paste a PRIVATE key (-----BEGIN OPENSSH PRIVATE KEY-----) into any website, including this one."].join("\n");}});

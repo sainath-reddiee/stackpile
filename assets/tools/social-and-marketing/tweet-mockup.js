@@ -1,6 +1,6 @@
 /* Stackpile tool: tweet-mockup (Social & Marketing). Loaded on demand by assets/js/tool-lazy.js. */
 "use strict";
 __lazyFill("tweet-mockup",{id:"tweet-mockup",cat:"Social & Marketing",name:"Tweet / Post Mockup Generator",desc:"Generate a clean HTML mockup of a post for decks and articles — clearly a mockup, styled locally, no platform branding copied.",
- sample:"Shipping 80+ new in-browser data tools today — Batch 2 and 3 are live.",
- extras:'<div class="row"><div><label class="f" for="tmName">Display name</label><input type="text" id="tmName" value="Sainath"></div><div><label class="f" for="tmHandle">Handle</label><input type="text" id="tmHandle" value="@sainath"></div></div>',
+ sample:"Just shipped a small update to our in-browser tools today.",
+ extras:'<div class="row"><div><label class="f" for="tmName">Display name</label><input type="text" id="tmName" value="Asha Verma"></div><div><label class="f" for="tmHandle">Handle</label><input type="text" id="tmHandle" value="@example"></div></div>',
  run:function(inp){function e(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}var name=($("tmName")&&$("tmName").value)||"Name",handle=($("tmHandle")&&$("tmHandle").value)||"@handle";return '<div style="max-width:520px;border:1px solid #e6e1d2;border-radius:16px;padding:16px;font-family:system-ui">\n  <strong>'+e(name)+'</strong> <span style="color:#6f6a5e">'+e(handle)+' · now</span>\n  <p>'+e(inp)+'</p>\n  <span style="color:#6f6a5e">♡ 0 &nbsp; ↻ 0 &nbsp; — mockup for illustration</span>\n</div>\n\n-- Paste into any page or slide. Labelled as a mockup — not a real post.';}});

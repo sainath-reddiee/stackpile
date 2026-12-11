@@ -1,8 +1,8 @@
 /* Stackpile tool: encrypt-text (Security). Loaded on demand by assets/js/tool-lazy.js. */
 "use strict";
 __lazyFill("encrypt-text",{id:"encrypt-text",cat:"Security",name:"Encrypt / Decrypt Text (AES-GCM)",desc:"Encrypt text with a password using AES-256-GCM (PBKDF2 key derivation) — real Web Crypto, entirely in your browser.",
- sample:"Warehouse credentials rotate on Friday",
- extras:'<div class="row"><div><label class="f" for="encPw">Password</label><input type="text" id="encPw" value="correct-horse-battery"></div><div><label class="check" style="margin-top:34px"><input type="checkbox" id="encDec"> Decrypt instead</label></div></div>',
+ sample:"Meet at noon tomorrow",
+ extras:'<div class="row"><div><label class="f" for="encPw">Password</label><input type="password" id="encPw" value="" placeholder="Enter a password" autocomplete="new-password"></div><div><label class="check" style="margin-top:34px"><input type="checkbox" id="encDec"> Decrypt instead</label></div></div>',
  run:function(inp){
    var pw=($("encPw")&&$("encPw").value)||"";if(!pw)throw new Error("Enter a password.");
    var enc=new TextEncoder(),dec=new TextDecoder();

@@ -117,7 +117,7 @@ TOOL_DOCS["salary-hike"]={
 
 TOOL_DOCS["upi-qr"]={
  lead:"Make a QR code anyone can scan with any UPI app to pay you, with your UPI ID, name, and an optional fixed amount and note.",
- steps:["Enter your UPI ID, like name@okhdfcbank, and the payee name.","Add an amount only if the payment is fixed, and a note if you want one.","Press Run: the QR appears, ready to print or share."],
+ steps:["Enter your UPI ID, like yourname@example, and the payee name.","Add an amount only if the payment is fixed, and a note if you want one.","Press Run: the QR appears, ready to print or share."],
  tips:["Leave the amount blank for open payments, like a shop counter: the payer types the amount.","Print it and stick it at the counter: one code works with GPay, PhonePe, Paytm and BHIM."],
  traps:["Double-check the UPI ID before printing: payments to a wrong ID go to the wrong person.","The code is built in this tab. Your UPI ID never leaves your device."],
  cheat:[{t:"The payload",c:["Field","What it carries",""],r:[["pa","Your UPI ID",""],["pn","Payee name",""],["am","Amount, only if fixed",""],["tn","Note, only if given",""],["cu","INR",""]]}],

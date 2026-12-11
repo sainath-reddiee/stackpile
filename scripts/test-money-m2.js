@@ -199,18 +199,18 @@ async function main() {
   // 12. upi-qr — payload built from UPI ID + name; QRCode stub captures it
   {
     const t = loadTool("upi-qr");
-    t.set({ uqId: "sainath@okhdfcbank", uqName: "Sainath", uqAmt: "", uqNote: "" });
+    t.set({ uqId: "asha@example", uqName: "Asha Verma", uqAmt: "", uqNote: "" });
     const out = await t.tool.run();
-    ok("upi-qr payload", t.getCaptured() === "upi://pay?pa=sainath%40okhdfcbank&pn=Sainath&cu=INR",
+    ok("upi-qr payload", t.getCaptured() === "upi://pay?pa=asha%40example&pn=Asha%20Verma&cu=INR",
       "got: " + t.getCaptured());
     has(out, "<svg>fake-qr</svg>", "upi-qr svg in output");
-    has(out, "Payload: upi://pay?pa=sainath%40okhdfcbank&pn=Sainath&cu=INR", "upi-qr payload echoed");
+    has(out, "Payload: upi://pay?pa=asha%40example&pn=Asha%20Verma&cu=INR", "upi-qr payload echoed");
     t.set({ uqId: "not-an-id" });
     throws(() => t.tool.run(), "upi-qr rejects bad UPI ID");
-    t.set({ uqId: "sainath@okhdfcbank", uqAmt: "250", uqNote: "Dinner share" });
+    t.set({ uqId: "asha@example", uqAmt: "250", uqNote: "Dinner share" });
     await t.tool.run();
     ok("upi-qr payload with amount+note",
-      t.getCaptured() === "upi://pay?pa=sainath%40okhdfcbank&pn=Sainath&cu=INR&am=250&tn=Dinner%20share",
+      t.getCaptured() === "upi://pay?pa=asha%40example&pn=Asha%20Verma&cu=INR&am=250&tn=Dinner%20share",
       "got: " + t.getCaptured());
   }
 

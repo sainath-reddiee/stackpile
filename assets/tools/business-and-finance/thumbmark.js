@@ -1,6 +1,6 @@
 /* Stackpile tool: thumbmark (Business & Finance). Loaded on demand by assets/js/tool-lazy.js. */
 "use strict";
 __lazyFill("thumbmark",{id:"thumbmark",cat:"Business & Finance",name:"Thumbmark Maker (SVG Sheet)",desc:"Generate a printable thumb-impression sheet as SVG — name, date and bordered impression boxes for forms and agreements.",
- sample:"Pogaku Sainath",
+ sample:"Asha Verma",
  extras:'<label class="f" for="tmCount">Impression boxes</label><input type="number" id="tmCount" value="3" min="1" max="6">',
  run:function(inp){var name=inp.trim()||"Name";var n=Math.min(6,Math.max(1,parseInt(($("tmCount")&&$("tmCount").value)||"3",10)||3));var boxes="";for(var i=0;i<n;i++){boxes+='<rect x="'+(30+i*180)+'" y="70" width="150" height="170" fill="none" stroke="#161616" stroke-width="2" rx="8"/><text x="'+(105+i*180)+'" y="265" font-size="12" text-anchor="middle">Thumb impression '+(i+1)+'</text>';}var w=60+n*180;return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="300" viewBox="0 0 '+w+' 300"><text x="30" y="35" font-size="18" font-weight="700">Thumb Impression — '+name.replace(/</g,"")+'</text><text x="30" y="55" font-size="12">Date: '+new Date().toLocaleDateString("en-IN")+' · Press inked thumb fully inside each box, do not roll.</text>'+boxes+'</svg>\n\n-- Save as thumbmark.svg and print at 100% scale.';}});
