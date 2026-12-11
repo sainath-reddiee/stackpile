@@ -397,6 +397,18 @@ deArticle("surrogate-key","Surrogate Key SQL Generator: hash keys that agree eve
 deArticle("spark-partition","Spark Partition & Shuffle Planner: partitions are the work","Spark jobs fail at the extremes: thousands of tiny partitions drowning in task overhead, or a handful of giant ones with one straggler holding the stage. The planner turns data size, row size and a target partition size into a count, the rows per partition, and the repartition / coalesce calls that get you there.","Use it alongside the executor sizing calculator when a job is slow: sizing sets the workers, this sets the work — and the mismatch between them is usually the problem.","spark.sql.shuffle.partitions is a separate knob from file partitions, and the default 200 fits almost nobody: set it from the data, not from habit."),
 deArticle("precommit-data","Pre-commit Config Generator: the same checks, locally and in CI","Checks that only run in CI are feedback at the slowest possible speed; checks that only run locally are optional. Pre-commit hooks run both — the generator assembles the config for a data project: SQLFluff for SQL, dbt-checkpoint for model descriptions and tests, and the standard hygiene hooks.","Use it when starting a data repo, and when a team's CI keeps failing on things a ten-second local hook would have caught.","Pin the hook revisions: an unpinned lint upgrade breaking every laptop on a Monday is how pre-commit gets uninstalled. Upgrade deliberately, in one PR."),
 finArticle("emi","Loan EMI, explained: why tenure quietly decides what a loan costs","An EMI is engineered to look small. The number that actually describes a loan is the total interest, and it is decided less by the rate than by the tenure you pick — the same ₹10 lakh at 9% costs ₹1.45 lakh of interest over 3 years and ₹3.51 lakh over 7.","Use it before signing any loan — home, car or personal — and whenever a lender offers to 'reduce your EMI', which almost always means lengthening the tenure and raising the total interest.","Compare offers on total interest plus fees, never on EMI alone. And model one prepayment a year before you sign: on long loans it is worth more than a small rate negotiation."),
+finArticle("income-tax","Income tax, old vs new regime: the Rs 12 lakh line that decides everything","Under the new regime a resident with taxable income up to Rs 12 lakh pays nil tax after the rebate, and a salary up to Rs 12.75 lakh is tax-free once the Rs 75,000 standard deduction is counted. The old regime only wins when your deductions are large enough to beat those wider slabs.","Use it at the start of the financial year to pick a regime, and again before filing, with your real deduction total in hand.","Run it twice: once with the deductions you can prove, once with the deductions you hope for. If the verdict flips between the two, your regime choice is not settled yet.",3,"Money"),
+finArticle("rd-calc","RD maths: why the first deposit earns five years of interest and the last earns one","A recurring deposit is not a fixed deposit with monthly payments. Each deposit earns for a different length of time, so the interest is far less than rate times total deposited, and the formula has to track every deposit separately.","Use it before starting a post office RD, or when comparing an RD against saving the same total in a lump-sum FD.","The post office RD term is 5 years at 6.7%, compounded quarterly. Treat the maturity figure as fixed: the rate is notified quarterly, but your deposit's rate is the one in force when you start.",3,"Money"),
+finArticle("scss-calc","SCSS, explained: Rs 30,750 a quarter on Rs 15 lakh, and what tax does to it","The Senior Citizen Savings Scheme pays 8.2%, the highest rate among the small savings schemes, and it pays it out every quarter instead of compounding it. On Rs 15 lakh that is Rs 30,750 every three months for five years, plus the deposit back at maturity.","Use it when planning retirement income: the quarterly payout is a budget line you can rely on, not a growth number to admire.","The interest is fully taxable, so the spendable quarterly figure is lower than Rs 30,750 for most retirees. Check the after-tax number before building a budget on it.",3,"Money"),
+finArticle("mis-calc","Post Office MIS: a monthly pay cheque from a lump sum, at 7.4%","The Monthly Income Scheme turns a lump sum into a fixed monthly payout: Rs 9 lakh pays Rs 5,550 a month for five years, and the Rs 9 lakh comes back at maturity. It is income, not growth, and the rate is set by the government every quarter.","Use it for money that must produce regular income for five years without touching the principal.","The payout is taxable and is not reinvested, so the monthly figure is the whole return. If you do not need the income, a compounding scheme keeps more of the return working.",3,"Money"),
+finArticle("nsc-calc","NSC, explained: Rs 10,000 becomes Rs 14,490 in five years, plus the 80C angle","The National Savings Certificate pays 7.7% compounded annually for a fixed five years. The rate is not the reason most people buy it: the investment qualifies under 80C, and the interest is deemed reinvested each year, so it qualifies too, except in the final year.","Use it when you need a 5-year tax-saving investment with a government guarantee and no market risk.","The interest is taxable even though you only receive it at maturity. Price NSC after tax against a 5-year FD before choosing on the rate alone.",3,"Money"),
+finArticle("kvp-calc","KVP, explained: your money doubles in 115 months, which is 7.5% a year","Kisan Vikas Patra doubles your money in 115 months at 7.5%. The doubling sounds dramatic until you annualise it: it is 7.5% a year, the same as the rate, and the interest is fully taxable with no 80C benefit.","Use it for a large lump sum that exceeds other schemes' caps and that you can leave alone for the best part of a decade.","Compare it after tax against NSC: NSC's 80C benefit usually wins for anyone with taxable income, even though the headline rates are close.",3,"Money"),
+finArticle("ssy-calc","Sukanya Samriddhi: Rs 1.5 lakh a year becomes Rs 71.8 lakh in 21 years","Sukanya Samriddhi pays 8.2%, the joint-highest small savings rate, and it is the only scheme where the deposit, the interest and the maturity are all tax-free. Deposits run 15 years; the balance then compounds untouched for six more years to maturity at 21.","Use it the year a girl child is born, or as soon after as possible: the 21-year clock starts at account opening, not at the first deposit.","Missing deposit years cannot be made up cheaply, and the last six years add nearly Rs 27 lakh on a full Rs 1.5 lakh yearly deposit. Start early and deposit every year.",3,"Money"),
+finArticle("epf-calc","EPF maths: how a Rs 50,000 basic becomes a Rs 73.8 lakh corpus","EPF takes 15.67% of basic plus DA every month, your 12% plus the employer's 3.67% EPF share, and compounds it monthly at 8.25%. Over 20 years on a Rs 50,000 basic that builds about Rs 73.8 lakh from Rs 23.8 lakh contributed: interest does two-thirds of the work.","Use it to see what your EPF will actually be worth at retirement, and to check whether a voluntary top-up is worth more than the same money elsewhere.","The calculator holds your basic flat, so it is a floor if your pay rises. The employer's other 8.33% goes to EPS pension, not into this balance.",3,"Money"),
+finArticle("nps-calc","NPS, explained: Rs 10,000 a month for 25 years, and the pension it buys","NPS compounds your monthly contribution at the return you assume, then splits the corpus at 60 into a lump sum and an annuity. At 10% for 25 years, Rs 10,000 a month builds about Rs 1.34 crore: a Rs 80.3 lakh tax-free lump sum and a pension of about Rs 26,758 a month.","Use it to set a monthly NPS contribution that produces the pension you actually want, working backwards from the monthly figure.","Only the first 60% of the corpus is tax-free as a lump sum, even though non-government subscribers may now take up to 80%. The annuity rate is set by the insurer at retirement, so the pension is an estimate.",3,"Money"),
+finArticle("gratuity-calc","Gratuity, explained: 15 days' pay per year, and the Rs 20 lakh line","Gratuity is 15 days' wages for every year of service, worked out on last drawn basic plus DA over a 26-day month. Twenty years at Rs 80,000 basic is Rs 9,23,077, and for private-sector staff it is fully tax-free up to the Rs 20 lakh lifetime cap.","Use it when planning a retirement payout or checking what an employer owes on exit after five or more years.","The Rs 20 lakh cap is a lifetime limit across all employers, not per job. A second job's gratuity shares the same cap.",3,"Money"),
+finArticle("hra-calc","HRA exemption: the least of three numbers, and why Bengaluru is not a metro","HRA exemption is the smallest of three figures: the HRA you receive, your rent less 10% of salary, and 50% of salary in a metro or 40% elsewhere. Bengaluru, Hyderabad, Pune and Gurugram are non-metro for HRA, at 40%, and treating them as metros is the classic over-claim.","Use it when comparing old and new regimes, since the exemption exists only under the old regime, and before quoting a rent figure to your employer.","Salary here means basic plus DA only. If your rent is low, the rent leg binds and no amount of HRA raises the exemption.",3,"Money"),
+finArticle("leave-encashment","Leave encashment at retirement: four numbers, and the smallest one wins","Leave encashment at retirement is exempt up to the least of four figures: the amount received, Rs 25 lakh, ten months' average salary, and the cash value of the unused leave. With 240 days of leave and a Rs 1 lakh average salary, the whole Rs 8 lakh can be exempt.","Use it when retiring or resigning with a large leave balance, to know how much of the cheque is taxable before it arrives.","Encashment while still in service is fully taxable, and the Rs 25 lakh cap is a lifetime limit across all employers. Government employees are fully exempt with no cap.",3,"Money"),
 finArticle("mortgage-calc","Mortgage maths: when the interest costs more than the house loan","On a ₹40 lakh loan at 8.5% over 20 years, the interest is about ₹43.3 lakh — more than the amount borrowed. That is not a bank trick; it is what two decades of compounding against you looks like, and it is why down payment and tenure deserve more attention than the EMI.","Use it when comparing home-loan tenures or deciding how much down payment to stretch for. Run 15, 20 and 25 years side by side before you choose.","The monthly payment here is principal and interest only. Stamp duty, registration, interiors and maintenance are real costs of buying — budget them separately, not hopefully."),
 finArticle("sip-calc","SIP maths: time does the heavy lifting, not the amount","₹10,000 a month at 12% for 10 years builds about ₹23.2 lakh from ₹12 lakh invested. Stretch it to 15 years and the same SIP reaches about ₹50 lakh — the extra five years add more than the first ten produced. Compounding is back-loaded, and the SIP calculator makes that visible.","Use it when setting or reviewing a mutual-fund SIP, and when someone asks whether starting small is 'worth it' — the honest answer is that starting early beats starting big.","The return is an illustration, not a promise: equity returns arrive unevenly, and the projection is pre-tax. A step-up SIP (raising the amount yearly) beats a flat one at the same starting amount."),
 finArticle("compound-interest","Compound interest: the exponent is the whole story","₹1 lakh at 8% becomes ₹2,15,893 in 10 years — the interest out-earns the principal. Nothing about that required cleverness, only time: at a steady rate, each year multiplies rather than adds, and the Rule of 72 (72 ÷ rate) tells you the doubling time at a glance.","Use it to translate any 'X% per year' claim — a chit, a deposit, a pitch — into the final number a reader can actually judge.","Steady rates are a planning fiction; real returns wobble. Use the output to compare options on equal footing, and compare against inflation before calling anything 'growth'."),
@@ -3001,6 +3013,344 @@ var CALC_GUIDES={
   ["Prepayments",55,"Early principal cuts interest out of proportion to the amount — the cheapest 'return' most borrowers can earn."]
  ],
  article:"emi"
+},
+"income-tax":{
+ inputs:[
+  ["Gross annual salary (Rs)","Your total salary before any deduction. The calculator subtracts the standard deduction itself: Rs 75,000 under the new regime, Rs 50,000 under the old."],
+  ["Deductions under old regime (Rs)","Everything you claim only under the old regime, added together: 80C up to Rs 1.5 lakh, 80D health premium, HRA exemption, home-loan interest up to Rs 2 lakh and similar items. Leave it at zero to see the new regime win by default."],
+  ["Age group","The old regime gives higher nil slabs to seniors: Rs 3 lakh nil at 60 to 80, Rs 5 lakh nil above 80. The new regime has the same slabs at every age."]
+ ],
+ personas:[
+  ["Engineer","The break-even is a single number: if your old-regime deductions are small, the new regime wins. Run your real deduction total, not a hopeful one."],
+  ["Analyst","The Rs 12 lakh rebate is the cliff: taxable income of Rs 12 lakh pays nil tax under the new regime, and marginal relief caps the tax just above it."],
+  ["Finance","Compare total tax including the 4% cess, and remember surcharge above Rs 50 lakh is not in this figure."],
+  ["Manager","Salary up to Rs 12.75 lakh pays nil tax under the new regime once the Rs 75,000 standard deduction is counted."]
+ ],
+ example:"<p><b>The setup:</b> salary Rs 15,00,000, old-regime deductions Rs 1,50,000 (the calculator's defaults).</p><p><b>New regime:</b> taxable income Rs 14,25,000. Slab tax Rs 93,750, no rebate, plus 4% cess Rs 3,750 = <b>Rs 97,500</b>.</p><p><b>Old regime:</b> taxable income Rs 13,00,000. Slab tax Rs 2,02,500, plus 4% cess Rs 8,100 = <b>Rs 2,10,600</b>. The new regime saves Rs 1,13,100 here, because Rs 1.5 lakh of deductions is not enough to beat the new regime's wider slabs.</p>",
+ compare:{h:["Salary","New regime tax","Old regime tax (Rs 1.5L deductions)","Winner"],
+  rows:[
+   ["Rs 10,00,000","Nil (rebate)","Rs 75,400","New"],
+   ["Rs 15,00,000","Rs 97,500","Rs 2,10,600","New"],
+   ["Rs 25,00,000","Rs 3,19,800","Rs 5,22,600","New"],
+   ["Rs 50,00,000","Rs 10,99,800","Rs 13,02,600","New, before surcharge"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Old-regime deductions",90,"The whole comparison turns on this one number: large 80C, HRA and home-loan claims are the only way the old regime wins."],
+  ["The Rs 12 lakh rebate",75,"Under the new regime, taxable income up to Rs 12 lakh pays nil tax, so salary up to Rs 12.75 lakh is tax-free."],
+  ["Standard deduction",50,"Rs 75,000 under the new regime against Rs 50,000 under the old: a built-in Rs 25,000 head start for the new regime."],
+  ["Cess and surcharge",30,"4% cess applies to both; surcharge above Rs 50 lakh is not in this calculator and favours neither regime."]
+ ],
+ article:"income-tax"
+},
+"rd-calc":{
+ inputs:[
+  ["Monthly deposit (Rs)","The fixed amount you put in every month. Post office RD accepts Rs 100 a month and up, in multiples of Rs 10."],
+  ["Years","The term. Post office RD runs 5 years and can be extended; the calculator accepts 1 to 10."],
+  ["Rate (% p.a.)","The notified RD rate, compounded quarterly. The default 6.7% is the rate notified for 1 Apr to 30 Jun 2026."]
+ ],
+ personas:[
+  ["Engineer","The quarterly-compounding formula is the whole tool: deposits mid-quarter earn less than the headline rate suggests, which is why the effective yield is shown."],
+  ["Analyst","Compare the maturity against a fixed deposit of the same total: RD wins on discipline, FD wins on a lump sum you already hold."],
+  ["Finance","RD interest is taxable in the year it accrues, and there is no 80C benefit on RD deposits."],
+  ["Manager","A Rs 5,000 monthly RD is a forced-saving habit with a guaranteed outcome: about Rs 3.57 lakh after 5 years."]
+ ],
+ example:"<p><b>The setup:</b> Rs 5,000 a month for 5 years at 6.7%, compounded quarterly (the calculator's defaults).</p><p><b>Invested:</b> Rs 3,00,000. <b>Interest:</b> Rs 56,829. <b>Maturity value: Rs 3,56,829.</b></p><p><b>The shape:</b> the interest is only about 19% of what you put in, because each deposit earns for a different length of time: the first deposit works 5 years, the last one works one month.</p>",
+ compare:{h:["Monthly deposit","Invested (5 years)","Maturity at 6.7%","Interest"],
+  rows:[
+   ["Rs 1,000","Rs 60,000","Rs 71,366","Rs 11,366"],
+   ["Rs 5,000","Rs 3,00,000","Rs 3,56,829","Rs 56,829"],
+   ["Rs 10,000","Rs 6,00,000","Rs 7,13,658","Rs 1,13,658"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Monthly amount",85,"Linear: double the deposit, double the maturity."],
+  ["Term",70,"Longer terms let early deposits compound longer, so the interest share grows with tenure."],
+  ["Rate",55,"The rate is set quarterly by the government and has been 6.7% since early 2024."],
+  ["Deposit timing",25,"Deposits early in the month earn marginally more than late ones under quarterly compounding."]
+ ],
+ article:"rd-calc"
+},
+"scss-calc":{
+ inputs:[
+  ["Deposit (Rs)","The lump sum you place. SCSS caps it at Rs 30 lakh per person; the minimum is Rs 1,000."],
+  ["Rate (% p.a.)","The notified SCSS rate, paid quarterly. The default 8.2% is the rate notified for 1 Apr to 30 Jun 2026."]
+ ],
+ personas:[
+  ["Engineer","Interest is paid out, not compounded: the quarterly figure is simply deposit times rate divided by 4, every quarter, for 5 years."],
+  ["Analyst","At Rs 15 lakh the quarterly payout is Rs 30,750: a predictable income line for a retiree's budget, not a growth story."],
+  ["Finance","SCSS interest is fully taxable, and deposits up to Rs 1.5 lakh qualify under 80C."],
+  ["Manager","The 5-year lock-in with a 3-year extension option makes this a medium-term income decision, not a parking spot."]
+ ],
+ example:"<p><b>The setup:</b> Rs 15,00,000 at 8.2% for 5 years (the calculator's defaults).</p><p><b>Quarterly interest: Rs 30,750.</b> Yearly: Rs 1,23,000. <b>Total interest over 5 years: Rs 6,15,000</b>, and the Rs 15,00,000 deposit returns at maturity: <b>Rs 21,15,000</b> in total.</p>",
+ compare:{h:["Deposit","Quarterly interest","Total interest (5 years)","Back at maturity"],
+  rows:[
+   ["Rs 5,00,000","Rs 10,250","Rs 2,05,000","Rs 7,05,000"],
+   ["Rs 15,00,000","Rs 30,750","Rs 6,15,000","Rs 21,15,000"],
+   ["Rs 30,00,000","Rs 61,500","Rs 12,30,000","Rs 42,30,000"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Deposit size",90,"The payout is strictly proportional: every extra lakh adds Rs 2,050 a quarter at 8.2%."],
+  ["Rate",60,"8.2% is the highest rate among the small savings schemes, and it is reviewed quarterly."],
+  ["Tenure",40,"5 years, extendable by 3: the rate is locked only for the deposit's term, not forever."],
+  ["Tax on interest",35,"The payout is taxable income, so the after-tax quarterly figure is lower than Rs 30,750 for most retirees."]
+ ],
+ article:"scss-calc"
+},
+"mis-calc":{
+ inputs:[
+  ["Deposit (Rs)","The lump sum you place. MIS caps it at Rs 9 lakh for a single account and Rs 15 lakh for a joint account."],
+  ["Rate (% p.a.)","The notified MIS rate, paid monthly. The default 7.4% is the rate notified for 1 Apr to 30 Jun 2026."]
+ ],
+ personas:[
+  ["Engineer","Monthly payout is deposit times rate divided by 12: simple division, paid monthly, for 5 years."],
+  ["Analyst","At Rs 9 lakh the payout is Rs 5,550 a month: useful as a top-up income, not a salary replacement."],
+  ["Finance","MIS interest is taxable and is not reinvested, so the monthly figure is the whole return."],
+  ["Manager","The 5-year lock-in means this suits money you will not need as a lump sum for five years."]
+ ],
+ example:"<p><b>The setup:</b> Rs 9,00,000 at 7.4% for 5 years (the calculator's defaults).</p><p><b>Monthly payout: Rs 5,550.</b> Yearly: Rs 66,600. <b>Total payout over 5 years: Rs 3,33,000</b>, and the Rs 9,00,000 deposit returns at maturity: <b>Rs 12,33,000</b> in total.</p>",
+ compare:{h:["Deposit","Monthly payout","Total payout (5 years)","Back at maturity"],
+  rows:[
+   ["Rs 4,50,000","Rs 2,775","Rs 1,66,500","Rs 6,16,500"],
+   ["Rs 9,00,000","Rs 5,550","Rs 3,33,000","Rs 12,33,000"],
+   ["Rs 15,00,000","Rs 9,250","Rs 5,55,000","Rs 20,55,000"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Deposit size",90,"The payout scales exactly with the deposit: Rs 62 a month per Rs 10,000 at 7.4%."],
+  ["Rate",55,"7.4% is reviewed quarterly by the government."],
+  ["Tenure",35,"5 years fixed; premature closure is allowed with a penalty after one year."],
+  ["Tax on interest",40,"The monthly payout is taxable income, unlike the deposit itself."]
+ ],
+ article:"mis-calc"
+},
+"nsc-calc":{
+ inputs:[
+  ["Investment (Rs)","The lump sum. NSC starts at Rs 1,000 with no maximum limit."],
+  ["Rate (% p.a.)","The notified NSC rate, compounded annually. The default 7.7% is the rate notified for 1 Apr to 30 Jun 2026."]
+ ],
+ personas:[
+  ["Engineer","Annual compounding for 5 years: Rs 10,000 becomes about Rs 14,490, which is the official cross-check printed in the notification."],
+  ["Analyst","NSC's edge over a 5-year FD is the 80C deduction on the investment, not the rate itself."],
+  ["Finance","The interest is deemed reinvested each year, so it also qualifies under 80C except in the final year; the interest is still taxable."],
+  ["Manager","A 5-year lock-in with a government guarantee: this is a parking decision for tax-saving money, not a growth bet."]
+ ],
+ example:"<p><b>The setup:</b> Rs 1,00,000 at 7.7% for 5 years (the calculator's defaults).</p><p><b>Interest:</b> Rs 44,903. <b>Maturity value: Rs 1,44,903.</b> The cross-check: Rs 10,000 at this rate matures to about Rs 14,490.</p>",
+ compare:{h:["Investment","Maturity (5 years)","Interest","Effective gain"],
+  rows:[
+   ["Rs 10,000","Rs 14,490","Rs 4,490","44.9%"],
+   ["Rs 1,00,000","Rs 1,44,903","Rs 44,903","44.9%"],
+   ["Rs 1,50,000","Rs 2,17,355","Rs 67,355","44.9%"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Rate",70,"7.7% compounded annually for 5 years is the whole return: the gain is fixed once the rate is set."],
+  ["Tenure",50,"Fixed at 5 years; there is no early exit except on death or court order."],
+  ["80C benefit",45,"The investment qualifies under 80C, which is the real reason most people buy NSC over a bank FD."],
+  ["Tax on interest",30,"Interest is taxable each year even though it is paid only at maturity."]
+ ],
+ article:"nsc-calc"
+},
+"kvp-calc":{
+ inputs:[
+  ["Investment (Rs)","The lump sum. KVP starts at Rs 1,000 with no maximum limit."],
+  ["Months held","How long the money stays in. The notified maturity is 115 months, when the money doubles at 7.5%."],
+  ["Rate (% p.a.)","The notified KVP rate, compounded annually. The default 7.5% is the rate notified for 1 Apr to 30 Jun 2026."]
+ ],
+ personas:[
+  ["Engineer","Doubling time is ln(2) divided by ln(1 + rate): at 7.5% that is 115 months, which is exactly the notified maturity."],
+  ["Analyst","KVP's return is fully taxable with no 80C benefit, so compare it after tax against NSC or a 5-year FD."],
+  ["Finance","Premature encashment is allowed after 2.5 years, so the lock-in is softer than NSC's."],
+  ["Manager","A guaranteed doubling in under 10 years sounds large until you annualise it: 7.5% a year, the same as the rate."]
+ ],
+ example:"<p><b>The setup:</b> Rs 1,00,000 held 115 months at 7.5% (the calculator's defaults).</p><p><b>Value: about Rs 1,99,985</b> - the money doubles, as the notified 115-month maturity promises. Held only 60 months, the same Rs 1,00,000 would be about Rs 1,43,563.</p>",
+ compare:{h:["Months held","Value of Rs 1,00,000","Gain"],
+  rows:[
+   ["60 months","Rs 1,43,563","Rs 43,563"],
+   ["115 months","Rs 1,99,985","Rs 99,985"],
+   ["180 months","Rs 2,95,888","Rs 1,95,888"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Time held",85,"Compounding does the work: the second half of the doubling period adds far more than the first."],
+  ["Rate",60,"7.5% is reviewed quarterly; a rate change resets the doubling period for new deposits."],
+  ["Tax",40,"KVP interest is fully taxable with no 80C deduction, which cuts the after-tax return below NSC's."],
+  ["No upper limit",20,"There is no maximum investment, so KVP suits large lump sums that exceed other schemes' caps."]
+ ],
+ article:"kvp-calc"
+},
+"ssy-calc":{
+ inputs:[
+  ["Yearly deposit (Rs)","The amount deposited each financial year. SSY caps it at Rs 1,50,000 a year; the minimum is Rs 250."],
+  ["Rate (% p.a.)","The notified SSY rate, compounded annually. The default 8.2% is the rate notified for 1 Apr to 30 Jun 2026."]
+ ],
+ personas:[
+  ["Engineer","Deposits run 15 years, then the balance compounds untouched for 6 more years to maturity at 21: the last six years add nearly Rs 27 lakh on a Rs 1.5 lakh yearly deposit."],
+  ["Analyst","SSY is the highest-rate small savings scheme, and the only one where deposit, interest and maturity are all tax-free."],
+  ["Finance","The 80C deduction applies to the deposit, and the maturity is exempt: a rare triple tax benefit."],
+  ["Manager","Open it before the girl turns 10, deposit every year for 15 years, and let the 21-year clock do the rest."]
+ ],
+ example:"<p><b>The setup:</b> Rs 1,50,000 a year for 15 years at 8.2% (the calculator's defaults).</p><p><b>Deposited:</b> Rs 22,50,000. <b>Value after 15 years:</b> Rs 44,75,989. <b>Maturity at 21 years: Rs 71,82,119</b> - interest of Rs 49,32,119 on Rs 22.5 lakh deposited.</p>",
+ compare:{h:["Yearly deposit","Deposited (15 years)","Maturity (21 years)","Interest"],
+  rows:[
+   ["Rs 25,000","Rs 3,75,000","Rs 11,97,020","Rs 8,22,020"],
+   ["Rs 1,00,000","Rs 15,00,000","Rs 47,88,079","Rs 32,88,079"],
+   ["Rs 1,50,000","Rs 22,50,000","Rs 71,82,119","Rs 49,32,119"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Deposit discipline",85,"Missing years cannot be made up cheaply: the 15-year deposit window is the binding constraint."],
+  ["The 6 idle years",75,"Interest keeps compounding from year 15 to 21 with no new deposits: about 60% growth on the year-15 balance."],
+  ["Rate",60,"8.2% is the joint-highest small savings rate, reviewed quarterly."],
+  ["Tax-free status",50,"EEE treatment means the maturity figure is the take-home figure, unlike FD or NSC."]
+ ],
+ article:"ssy-calc"
+},
+"epf-calc":{
+ inputs:[
+  ["Monthly basic + DA (Rs)","Your basic pay plus dearness allowance. EPF is calculated on this, not on gross salary."],
+  ["Years to retirement","How many more years contributions run. The calculator assumes the same basic throughout, so treat the result as a floor if pay rises."],
+  ["Current EPF balance (Rs)","What is already in the account. It keeps compounding alongside the new contributions."],
+  ["EPF rate (% p.a.)","The EPFO rate, compounded monthly. The default 8.25% is the FY 2025-26 rate recommended by the Central Board of Trustees on 2 Mar 2026."]
+ ],
+ personas:[
+  ["Engineer","Monthly deposit is 15.67% of basic: your 12% plus the employer's 3.67% EPF share. The other 8.33% goes to EPS pension, not into this balance."],
+  ["Analyst","The corpus is dominated by compounding in the last decade: doubling the years roughly quadruples the corpus, not doubles it."],
+  ["Finance","EPF is tax-free on withdrawal after 5 years of continuous service, and employee contributions up to Rs 2.5 lakh a year keep the interest tax-free."],
+  ["Manager","A Rs 50,000 basic over 20 years builds about Rs 73.8 lakh from Rs 23.8 lakh contributed: the employer's share is doing a third of the work."]
+ ],
+ example:"<p><b>The setup:</b> basic plus DA Rs 50,000 a month, 20 years to go, current balance Rs 5,00,000, rate 8.25% (the calculator's defaults).</p><p><b>Monthly deposit:</b> Rs 7,835. <b>Total contributed:</b> Rs 23,80,400. <b>Interest:</b> Rs 50,02,182. <b>EPF corpus: Rs 73,82,582.</b></p>",
+ compare:{h:["Basic + DA","Monthly deposit","Corpus after 20 years (no starting balance)","Interest share"],
+  rows:[
+   ["Rs 25,000","Rs 3,918","Rs 23,96,875","61%"],
+   ["Rs 50,000","Rs 7,835","Rs 47,93,750","61%"],
+   ["Rs 1,00,000","Rs 15,670","Rs 95,87,500","61%"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Years left",90,"Time is the biggest lever: the last 5 years add more corpus than the first 10."],
+  ["Basic pay",80,"Contributions are a fixed share of basic, so every increment raises the deposit for all remaining years."],
+  ["Rate",55,"8.25% has held for three years running; a 0.5% change moves a 20-year corpus by about 6%."],
+  ["Current balance",35,"An existing balance compounds for the full remaining term, so it punches above its size."]
+ ],
+ article:"epf-calc"
+},
+"nps-calc":{
+ inputs:[
+  ["Monthly contribution (Rs)","What you put in every month. Employer contributions, if any, are on top of this figure."],
+  ["Years to age 60","How long the money compounds. NPS matures at 60, with deferral allowed to 75."],
+  ["Expected return (% p.a.)","Your assumed return, compounded monthly. NPS is market-linked: 10% is an assumption, not a promise."],
+  ["Lump sum at exit (%)","60% lump sum with 40% annuity is the government rule; non-government subscribers may now take up to 80% lump sum with 20% annuity under the Dec 2025 PFRDA amendment."],
+  ["Annuity rate (% p.a.)","The rate the insurer offers at retirement. 6% is a planning figure; the real rate is set when you buy the annuity."]
+ ],
+ personas:[
+  ["Engineer","The corpus formula is a monthly annuity-due at the assumed return: small return changes compound into lakhs over 25 years."],
+  ["Analyst","Only the first 60% of the corpus is tax-free as a lump sum, even if you take 80%: the extra 20% is taxable."],
+  ["Finance","Employee contributions get an extra Rs 50,000 deduction under 80CCD(1B) in the old regime, on top of 80C."],
+  ["Manager","Rs 10,000 a month for 25 years at 10% builds about Rs 1.34 crore: Rs 30 lakh contributed, Rs 1.04 crore of growth."]
+ ],
+ example:"<p><b>The setup:</b> Rs 10,000 a month for 25 years at 10%, 60% lump sum, 6% annuity rate (the calculator's defaults).</p><p><b>Corpus at 60: Rs 1,33,78,903.</b> Lump sum (60%): Rs 80,27,342, tax-free. Annuity amount (40%): Rs 53,51,561, buying a <b>monthly pension of about Rs 26,758</b> at 6%.</p>",
+ compare:{h:["Monthly contribution","Contributed (25 years)","Corpus at 10%","Monthly pension"],
+  rows:[
+   ["Rs 5,000","Rs 15,00,000","Rs 66,89,452","Rs 13,379"],
+   ["Rs 10,000","Rs 30,00,000","Rs 1,33,78,903","Rs 26,758"],
+   ["Rs 20,000","Rs 60,00,000","Rs 2,67,57,807","Rs 53,516"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Years to 60",90,"Starting 5 years earlier adds roughly 60% to the corpus at the same monthly amount."],
+  ["Expected return",80,"The return is the least certain input and the most powerful: 8% instead of 10% cuts the corpus by about a quarter."],
+  ["Monthly amount",70,"Linear, but it also raises the 80CCD(1B) deduction value in the old regime."],
+  ["Annuity rate",40,"Set by the insurer at retirement: a 1% lower annuity rate cuts the pension by about a sixth."]
+ ],
+ article:"nps-calc"
+},
+"gratuity-calc":{
+ inputs:[
+  ["Last drawn basic + DA per month (Rs)","Your final month's basic plus dearness allowance. Gratuity is calculated on this, not on gross salary."],
+  ["Years of service","Completed years with the employer. A part-year over 6 months counts as a full year."],
+  ["Sector","Government employees are fully exempt; private-sector staff are exempt up to the Rs 20 lakh lifetime cap."]
+ ],
+ personas:[
+  ["Engineer","The formula is 15 days' wages per year on a 26-day month: basic times 15 times years divided by 26."],
+  ["Analyst","Gratuity grows linearly with service, so it rewards staying: 20 years at Rs 80,000 basic is Rs 9,23,077."],
+  ["Finance","The Rs 20 lakh cap is a lifetime limit across all employers, so a second job's gratuity shares the same cap."],
+  ["Manager","Gratuity is payable within 30 days of it becoming due, with interest if the employer is late."]
+ ],
+ example:"<p><b>The setup:</b> last basic plus DA Rs 80,000 a month, 20 years of service, private sector (the calculator's defaults).</p><p><b>Gratuity payable: Rs 9,23,077</b> (80,000 x 15 x 20 / 26). <b>Tax-free: the full Rs 9,23,077</b>, since it is under the Rs 20 lakh cap. Taxable part: nil.</p>",
+ compare:{h:["Basic + DA","Years","Gratuity","Tax-free (private)"],
+  rows:[
+   ["Rs 50,000","20","Rs 5,76,923","Rs 5,76,923"],
+   ["Rs 80,000","20","Rs 9,23,077","Rs 9,23,077"],
+   ["Rs 1,50,000","25","Rs 21,63,462","Rs 20,00,000"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Last basic pay",85,"Gratuity is priced on the final salary, so late-career increments lift the whole amount."],
+  ["Years of service",80,"Linear: each extra year adds 15/26 of a month's basic."],
+  ["The Rs 20 lakh cap",50,"Only very long service at high pay crosses it; below it, gratuity is fully tax-free for private staff."],
+  ["Eligibility",30,"Five years of continuous service is the gate, waived on death or disablement."]
+ ],
+ article:"gratuity-calc"
+},
+"hra-calc":{
+ inputs:[
+  ["Basic + DA per year (Rs)","Your basic plus DA for the year. HRA exemption is worked out on this, not on gross salary."],
+  ["HRA received per year (Rs)","The HRA component your employer actually pays you in the year."],
+  ["Rent paid per year (Rs)","The rent you actually pay for the house you live in. You must live in rented accommodation to claim anything."],
+  ["City","Metro means Delhi, Mumbai, Chennai or Kolkata at 50% of salary; every other city is non-metro at 40%."]
+ ],
+ personas:[
+  ["Engineer","Exemption is the least of three numbers, so the binding one is usually rent less 10% of salary: raise the rent or the HRA and the exemption follows."],
+  ["Analyst","Bengaluru, Hyderabad, Pune and Gurugram are non-metro for HRA at 40%: treating them as metros is the classic over-claim."],
+  ["Finance","This exemption exists only under the old regime; under the new regime the full HRA is taxable, so it matters only when comparing regimes."],
+  ["Manager","Paying Rs 15,000 a month in rent on a Rs 6 lakh basic exempts Rs 1,20,000 of HRA a year in a metro city."]
+ ],
+ example:"<p><b>The setup:</b> basic plus DA Rs 6,00,000 a year, HRA received Rs 2,40,000, rent paid Rs 1,80,000, metro city (the calculator's defaults).</p><p><b>The three numbers:</b> HRA received Rs 2,40,000; rent less 10% of salary Rs 1,20,000; 50% of salary Rs 3,00,000. <b>Exempt HRA: Rs 1,20,000</b> (the least). <b>Taxable HRA: Rs 1,20,000.</b></p>",
+ compare:{h:["Rent per year","Exempt HRA (metro)","Exempt HRA (non-metro)","Taxable HRA (metro)"],
+  rows:[
+   ["Rs 1,20,000","Rs 60,000","Rs 60,000","Rs 1,80,000"],
+   ["Rs 1,80,000","Rs 1,20,000","Rs 1,20,000","Rs 1,20,000"],
+   ["Rs 3,60,000","Rs 2,40,000","Rs 2,40,000","Nil"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Rent paid",85,"Usually the binding leg: exemption cannot exceed rent less 10% of salary."],
+  ["HRA received",70,"The exemption cannot exceed the HRA actually paid, however high the rent."],
+  ["Metro or not",45,"50% versus 40% of salary: it only binds when the rent leg is generous."],
+  ["Regime choice",60,"Worthless under the new regime: the exemption only exists in the old regime."]
+ ],
+ article:"hra-calc"
+},
+"leave-encashment":{
+ inputs:[
+  ["Average monthly salary, last 10 months (Rs)","Basic plus DA averaged over the 10 months before retirement. This is the salary the exemption is measured against."],
+  ["Unused leave days","Leave standing to your credit at retirement. Only up to 30 days per year of service counts."],
+  ["Years of service","Completed years with the employer; it caps the leave days that count, at 30 per year."],
+  ["Amount received (Rs)","The encashment your employer actually pays you."]
+ ],
+ personas:[
+  ["Engineer","Exemption is the least of four numbers: amount received, Rs 25 lakh, 10 months' salary, and the cash value of the leave."],
+  ["Analyst","With 240 days of leave and a Rs 1 lakh average salary, the cash value is Rs 8 lakh: usually the binding leg for long-service staff."],
+  ["Finance","The Rs 25 lakh cap is a lifetime limit across all employers, and encashment while still in service is fully taxable."],
+  ["Manager","Government employees are fully exempt with no cap; private-sector staff get the least-of-four treatment."]
+ ],
+ example:"<p><b>The setup:</b> average salary Rs 1,00,000 a month, 240 unused leave days, 20 years of service, amount received Rs 8,00,000 (the calculator's defaults).</p><p><b>The four numbers:</b> amount Rs 8,00,000; cap Rs 25,00,000; 10 months' salary Rs 10,00,000; cash value of leave Rs 8,00,000. <b>Exempt: Rs 8,00,000</b> (the least). <b>Taxable: nil.</b></p>",
+ compare:{h:["Average salary","Leave days","Cash value of leave","Exempt (if received is higher)"],
+  rows:[
+   ["Rs 50,000","180","Rs 3,00,000","Rs 3,00,000"],
+   ["Rs 1,00,000","240","Rs 8,00,000","Rs 8,00,000"],
+   ["Rs 2,00,000","300","Rs 20,00,000","Rs 20,00,000"]
+  ]},
+ driversTitle:"What drives the result",
+ drivers:[
+  ["Unused leave days",85,"The binding leg for most retirees: every unused day is worth 1/30 of a month's salary, up to 30 days a year."],
+  ["Average salary",75,"The last-10-months average sets both the 10-months leg and the per-day value."],
+  ["Amount received",55,"The exemption cannot exceed what the employer actually pays."],
+  ["The Rs 25 lakh cap",30,"Binds only at very high salaries with long leave balances."]
+ ],
+ article:"leave-encashment"
 },
 "mortgage-calc":{
  inputs:[
