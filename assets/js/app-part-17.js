@@ -73,7 +73,7 @@ __lt("utilities/meeting-planner",{id:"meeting-planner",cat:"Utilities",name:"Mee
 __lt("utilities/bingo-card",{id:"bingo-card",cat:"Utilities",name:"Bingo Card Generator",desc:"A fresh 5×5 bingo card — B 1–15, I 16–30, N 31–45, G 46–60, O 61–75, FREE in the middle — for game nights, classrooms and workshop icebreakers. Every Run deals a new card."},["sample","noInput","run"]),
 __lt("utilities/dead-pixel",{id:"dead-pixel",cat:"Utilities",name:"Dead Pixel Test",desc:"Fill the panel with flat colours — black, white, red, green, blue and more — so a dead or stuck pixel stands out as the one dot that does not change. Click the panel (or Next) to step through; Full screen gives the cleanest look."},["sample","noInput","widget","extras","run"]),
 __lt("images/base64-image",{id:"base64-image",cat:"Images",name:"Base64 → Image",desc:"Turn a Base64 string (or a full data: URL) back into an image file and download it — the reverse of Image to Base64, for payloads pulled out of JSON, CSS and logs."},["sample","run"]),
-__lt("images/image-watermark",{id:"image-watermark",cat:"Images",name:"Image Watermark",desc:"Stamp text on a photo — a corner credit or a tiled proof pattern — drawn locally on a canvas. The original file is untouched; the watermarked copy downloads as PNG."},["special","imgMode","sample","extras"]),
+__lt("images/image-watermark",{id:"image-watermark",cat:"Images",name:"Image Watermark",desc:"Stamp text or a logo on a photo — nine positions or a tiled proof pattern, with a live preview, opacity and size controls — drawn locally on a canvas. The original file is untouched; photos download as JPG, transparency stays PNG. One image or a whole batch."},["special","imgMode","sample","extras"]),
 __lt("images/favicon-set",{id:"favicon-set",cat:"Images",name:"Favicon Set Generator",desc:"From one image, the whole favicon kit in a ZIP: favicon.ico (16/32/48), PNG icons, apple-touch-icon, Android 192/512 icons, a web app manifest and the HTML snippet that links them — centre-cropped to square, all locally."},["special","imgMode","sample"]),
 __lt("pdf/pdf-json",{id:"pdf-json",cat:"PDF",name:"PDF → JSON",desc:"Export a PDF as structured JSON — file info, metadata and the text of every page as data — for pipelines, search indexing and LLM prep. Built from the text layer via PDF.js; scanned-image PDFs are flagged so you can run OCR first."},["special","pdfMode","fileAccept","sample"]),
 __lt("pdf/pdf-split-size",{id:"pdf-split-size",cat:"PDF",name:"Split PDF by File Size",desc:"Split a PDF into sequential parts that each stay under a target size — email limits and upload caps. Parts are packed page by page; a single page that alone exceeds the target ships on its own and is flagged in the result."},["special","pdfMode","fileAccept","fileOpts","sample"]),
@@ -1151,14 +1151,14 @@ function currentRoute(){
   return "/"+q;
 }
 TOOLS.push(
-__lt("images/img-crop",{id:"img-crop",cat:"Images",name:"Image Cropper (Any Ratio)",desc:"Crop an image to any aspect ratio or a free region: pick a ratio (1:1, 4:5, 3:2, 16:9, 9:16) for a centred crop, or set the region yourself in percent of width and height. Drawn locally on a canvas; the original file is untouched."},["special","imgMode","sample","extras"]),
+__lt("images/img-crop",{id:"img-crop",cat:"Images",name:"Image Cropper (Any Ratio)",desc:"Crop an image visually: drag the box on the picture, pull its handles, or type exact pixels — free shape or a locked ratio (1:1, 4:5, 3:2, 16:9, 9:16). Drawn locally on a canvas; the original file is untouched."},["special","imgMode","sample","extras"]),
 __lt("images/img-stripmeta",{id:"img-stripmeta",cat:"Images",name:"Remove Image Metadata (EXIF Stripper)",desc:"Strip EXIF, GPS and camera metadata from a photo by re-encoding its pixels — the metadata blocks simply are not carried into the new file. Verify with the EXIF Viewer before and after. Re-encoding is the honest trade: a JPG re-saves at the quality you pick."},["special","imgMode","sample","extras"]),
 __lt("images/img-effects",{id:"img-effects",cat:"Images",name:"Image Effects Studio",desc:"Twenty-one one-click effects on a local canvas: film presets (Noir, Warm, Matte), Sepia, Duotone, Posterize, Threshold, Emboss, Edge Detection, Pencil Sketch, Halftone, Tint, Vignette, Film Grain, Blur, Gamma, Hue Shift and Solarize — with a strength slider so an effect can be a hint or a sledgehammer."},["special","imgMode","sample","extras"]),
 __lt("images/img-cbsim",{id:"img-cbsim",cat:"Images",name:"Colour Blindness Simulator (Image)",desc:"See a photo, screenshot or chart as a reader with a colour-vision deficiency does: protanopia, deuteranopia, tritanopia, achromatopsia and the two common -anomaly forms, simulated with the standard Brettel / Machado-style matrices on a local canvas. For palette colours, the HEX simulator in Design does the same job per swatch."},["special","imgMode","sample","extras"]),
-__lt("images/img-circle",{id:"img-circle",cat:"Images",name:"Circle Crop",desc:"Centre-crop an image to a square, then cut it to a circle with a transparent surround — avatars and profile photos, exported as PNG so the corners stay transparent."},["special","imgMode","sample"]),
+__lt("images/img-circle",{id:"img-circle",cat:"Images",name:"Circle Crop",desc:"Cut an image to a circle with a transparent surround — drag the circle to choose which part stays. Avatars and profile photos, exported as PNG so the corners stay transparent."},["special","imgMode","sample"]),
 __lt("images/img-border",{id:"img-border",cat:"Images",name:"Add Border & Frame",desc:"Put a photo in a frame: padding in a background colour, a solid border line, and an optional soft shadow — the clean bordered look for posts, listings and print. Drawn locally; exported as PNG."},["special","imgMode","sample","extras"]),
 __lt("images/img-caption",{id:"img-caption",cat:"Images",name:"Add Caption Bar to Image",desc:"Add a clean caption bar above or below an image — the editorial strip used for listings, before/afters and social posts — with your text, bar colour and text colour. The photo itself is not drawn on; the bar is added canvas around it."},["special","imgMode","sample","extras"]),
-__lt("images/img-bgremove",{id:"img-bgremove",cat:"Images",name:"Background Remover (Colour Key)",desc:"Make a plain background transparent by colour key: sample the corner colour automatically, or key out white, green-screen green or blue, with a tolerance slider for soft edges and spill control. This is chroma keying for logos, product shots on plain backdrops and signatures — for messy real-world photo backgrounds, the AI Background Removal tool in AI Tools is the right engine."},["special","imgMode","sample","extras"]),
+__lt("images/img-bgremove",{id:"img-bgremove",cat:"Images",name:"Background Remover (Colour Key)",desc:"Make a plain background transparent by colour key: sample the corner colour automatically, or key out white, green-screen green or blue, with tolerance and edge-softness sliders, a before/after preview over a checkerboard, and the option to replace the background with a colour instead. This is chroma keying for logos, product shots on plain backdrops and signatures — for messy real-world photo backgrounds, the AI Background Removal tool in AI Tools is the right engine."},["special","imgMode","sample","extras"]),
 __lt("images/img-sigextract",{id:"img-sigextract",cat:"Images",name:"Signature Extractor",desc:"Lift a handwritten signature off a photo of paper: everything brighter than the threshold becomes transparent, the ink stays as dark pixels on transparency — a clean signature PNG for documents. Photograph the signature flat, in good light, for the cleanest edge."},["special","imgMode","sample","extras"]),
 __lt("images/img-winframe",{id:"img-winframe",cat:"Images",name:"Window Frame Mockup (macOS · Windows)",desc:"Drop a screenshot into an operating-system window frame — macOS with its traffic-light buttons or Windows with its title bar and window controls — for docs, changelogs and store listings. Drawn locally; the Device Mockup Studio covers phones, tablets and laptops."},["special","imgMode","sample","extras"]),
 __lt("images/img-viewer",{id:"img-viewer",cat:"Images",name:"Image Viewer",desc:"Open an image and actually look at it: zoom in and out, reset to fit, and read its dimensions — a quiet viewer for checking a photo or screenshot before you share it. The image is shown from your device only."},["special","fileAccept","sample"]),
@@ -1222,35 +1222,54 @@ function runImageMode4(f,mode,msg){
   var url=URL.createObjectURL(f),img=new Image();
   img.onload=function(){
     function done(){URL.revokeObjectURL(url);}
-    function finish(cv,name,label,mime){
+    function finish(cv,name,label,mime,extraLines){
       cv.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not produce that image.";msg.className="msg err";done();return;}
         var out=URL.createObjectURL(blob);
         var outName=spImgName(f,name);
+        var lines=[spImgSummary(f,img.width,img.height,blob,cv.width,cv.height)];
+        (extraLines||[]).forEach(function(n){lines.push(n);});
         spImgResult({file:f,blob:blob,name:outName,previewUrl:out,previewAlt:label+" version of your image",
           title:label+" — "+outName+" is ready",
-          lines:[spImgSummary(f,img.width,img.height,blob,cv.width,cv.height)]});
+          lines:lines});
         msg.textContent="Done — use the Download bar below.";msg.className="msg ok";done();
-      },mime||"image/png");
+      },mime||"image/png",(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100);
     }
     function baseCanvas(w,h){var cv=document.createElement("canvas");cv.width=w||img.width;cv.height=h||img.height;return cv;}
     function hexRgb(hex){var n=parseInt((hex||"#000000").slice(1),16);return [n>>16&255,n>>8&255,n&255];}
     if(mode==="crop42"){
-      var ratio=parseFloat(($("icRatio")&&$("icRatio").value)||"")||0;
       var sx,sy,sw,sh;
-      if(ratio){
-        var wpct=Math.max(5,Math.min(100,parseFloat(($("icW")&&$("icW").value)||"90")||90));
-        sw=img.width*wpct/100;sh=sw/ratio;
-        if(sh>img.height){sh=img.height;sw=sh*ratio;}
-        sx=(img.width-sw)/2;sy=(img.height-sh)/2;
+      var pxX=parseFloat(($("icPxX")&&$("icPxX").value)||""),pxY=parseFloat(($("icPxY")&&$("icPxY").value)||"");
+      var pxW=parseFloat(($("icPxW")&&$("icPxW").value)||""),pxH=parseFloat(($("icPxH")&&$("icPxH").value)||"");
+      if(isFinite(pxW)&&pxW>0&&isFinite(pxH)&&pxH>0){
+        sw=Math.min(img.width,pxW);sh=Math.min(img.height,pxH);
+        sx=Math.max(0,Math.min(img.width-sw,isFinite(pxX)?pxX:0));
+        sy=Math.max(0,Math.min(img.height-sh,isFinite(pxY)?pxY:0));
       }else{
-        var px=parseFloat(($("icX")&&$("icX").value)||"0")||0,py=parseFloat(($("icY")&&$("icY").value)||"0")||0;
-        var pw=parseFloat(($("icRW")&&$("icRW").value)||"100")||100,ph=parseFloat(($("icRH")&&$("icRH").value)||"100")||100;
-        sx=img.width*px/100;sy=img.height*py/100;sw=img.width*Math.min(pw,100-px)/100;sh=img.height*Math.min(ph,100-py)/100;
+        var ratio=parseFloat(($("icRatio")&&$("icRatio").value)||"")||0;
+        if(ratio){
+          var wpct=Math.max(5,Math.min(100,parseFloat(($("icW")&&$("icW").value)||"90")||90));
+          sw=img.width*wpct/100;sh=sw/ratio;
+          if(sh>img.height){sh=img.height;sw=sh*ratio;}
+          sx=(img.width-sw)/2;sy=(img.height-sh)/2;
+        }else{
+          var px=parseFloat(($("icX")&&$("icX").value)||"0")||0,py=parseFloat(($("icY")&&$("icY").value)||"0")||0;
+          var pw=parseFloat(($("icRW")&&$("icRW").value)||"100")||100,ph=parseFloat(($("icRH")&&$("icRH").value)||"100")||100;
+          sx=img.width*px/100;sy=img.height*py/100;sw=img.width*Math.min(pw,100-px)/100;sh=img.height*Math.min(ph,100-py)/100;
+        }
       }
       var cvC=baseCanvas(Math.max(1,Math.round(sw)),Math.max(1,Math.round(sh)));
-      cvC.getContext("2d").drawImage(img,sx,sy,sw,sh,0,0,cvC.width,cvC.height);
-      finish(cvC,"cropped.png","Cropped");return;
+      var ctxC=cvC.getContext("2d");
+      var alphaC=(typeof spAlphaOf==="function")?spAlphaOf(f,img):false;
+      var choiceC=($("icFmt")&&$("icFmt").value)||"auto";
+      var mimeC=(typeof spB3bFmt==="function")?spB3bFmt(f,img,alphaC,choiceC):"image/png";
+      if(mimeC==="image/jpeg"){ctxC.fillStyle="#ffffff";ctxC.fillRect(0,0,cvC.width,cvC.height);}
+      ctxC.drawImage(img,sx,sy,sw,sh,0,0,cvC.width,cvC.height);
+      var extC=mimeC==="image/jpeg"?"jpg":mimeC==="image/webp"?"webp":"png";
+      var linesC=[];
+      if(typeof spB3bFmtNote==="function")linesC.push(spB3bFmtNote(f,img,alphaC,choiceC));
+      if(alphaC&&mimeC==="image/jpeg")linesC.push("Transparency was flattened onto white (JPG cannot keep it).");
+      finish(cvC,"cropped."+extC,"Cropped",mimeC,linesC);return;
     }
     if(mode==="stripmeta"){
       var fmt=($("smFmt")&&$("smFmt").value)||"image/jpeg";
@@ -1273,7 +1292,7 @@ function runImageMode4(f,mode,msg){
       var side=Math.min(img.width,img.height);
       var cvCi=baseCanvas(side,side),ctxCi=cvCi.getContext("2d");
       ctxCi.beginPath();ctxCi.arc(side/2,side/2,side/2,0,7);ctxCi.clip();
-      ctxCi.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,side,side);
+      var circOff=window.__spCircOff||{fx:0.5,fy:0.5};ctxCi.drawImage(img,(img.width-side)*circOff.fx,(img.height-side)*circOff.fy,side,side,0,0,side,side);
       finish(cvCi,"circle.png","Circle-cropped");return;
     }
     if(mode==="cbsim"){
@@ -1392,30 +1411,24 @@ function runImageMode4(f,mode,msg){
       finish(cvCp,"captioned.png","Caption bar added");return;
     }
     if(mode==="bgremove"){
-      var keySel=($("bgKey")&&$("bgKey").value)||"auto";
-      var tol=parseFloat(($("bgTol")&&$("bgTol").value)||"48")||48;
-      var cvK=baseCanvas(),ctxK=cvK.getContext("2d");ctxK.drawImage(img,0,0);
-      var idK;try{idK=ctxK.getImageData(0,0,cvK.width,cvK.height);}catch(e){msg.textContent="Could not read pixels from that image.";msg.className="msg err";done();return;}
-      var dK=idK.data,key;
-      if(keySel==="white")key=[255,255,255];
-      else if(keySel==="green")key=[0,255,0];
-      else if(keySel==="blue")key=[0,0,255];
-      else if(keySel==="custom")key=hexRgb(($("bgColor")&&$("bgColor").value)||"#ffffff");
-      else{
-        var corners=[[0,0],[cvK.width-1,0],[0,cvK.height-1],[cvK.width-1,cvK.height-1]],ar=0,ag=0,ab=0;
-        corners.forEach(function(cn){var ci=(cn[1]*cvK.width+cn[0])*4;ar+=dK[ci];ag+=dK[ci+1];ab+=dK[ci+2];});
-        key=[ar/4,ag/4,ab/4];
-      }
-      var isGreenBlue=(keySel==="green"||keySel==="blue");
-      for(var iK=0;iK<dK.length;iK+=4){
-        var dr=dK[iK]-key[0],dg=dK[iK+1]-key[1],db=dK[iK+2]-key[2];
-        var dist=Math.sqrt(dr*dr+dg*dg+db*db);
-        if(dist<tol)dK[iK+3]=0;
-        else if(dist<tol*1.9)dK[iK+3]=Math.round(dK[iK+3]*(dist-tol)/(tol*0.9));
-        if(isGreenBlue&&dK[iK+3]>0){var dom=keySel==="green"?dK[iK+1]:dK[iK+2];var other=Math.max(dK[iK],keySel==="green"?dK[iK+2]:dK[iK+1]);if(dom>other){if(keySel==="green")dK[iK+1]=other;else dK[iK+2]=other;}}
-      }
-      ctxK.putImageData(idK,0,0);
-      finish(cvK,"background-removed.png","Background keyed out (PNG with transparency)");return;
+      var oK=(typeof spBgOpts==="function")?spBgOpts():
+        {keySel:($("bgKey")&&$("bgKey").value)||"auto",color:($("bgColor")&&$("bgColor").value)||"#ffffff",
+         tol:parseFloat(($("bgTol")&&$("bgTol").value)||"48")||48,feather:43,out:"transparent",outColor:"#ffffff",fmt:"auto"};
+      var resK;
+      try{resK=spBgKeyCanvas(img,img.width,img.height,oK);}
+      catch(e){msg.textContent="Could not read pixels from that image.";msg.className="msg err";done();return;}
+      var pctK=Math.round(resK.pct);
+      var linesK=["Key colour "+spBgRgbHex(resK.key)+" · "+pctK+"% of the image became "+
+        (oK.out==="transparent"?"transparent.":"the new background.")];
+      if(pctK<2)linesK.push("⚠ Almost nothing matched that colour — this may not be a plain background. Try Auto, raise the tolerance, or use the AI Background Removal tool for messy photos.");
+      else if(pctK>95)linesK.push("⚠ Almost everything matched — the subject is probably the same colour as the background. Lower the tolerance and run again.");
+      var mimeK=oK.out==="transparent"?"image/png":(oK.fmt==="image/png"?"image/png":"image/jpeg");
+      var extK=mimeK==="image/jpeg"?"jpg":"png";
+      var labelK=oK.out==="transparent"?"Background keyed out (PNG with transparency)":
+        "Background replaced with "+(oK.out==="white"?"white":oK.outColor);
+      linesK.push(oK.out==="transparent"?"Downloads as a transparent PNG cut-out — chain it into Add a watermark or the compressor below.":
+        "Downloads as "+(mimeK==="image/jpeg"?"JPG":"PNG")+" on the new background colour.");
+      finish(resK.canvas,"background-removed."+extK,labelK,mimeK,linesK);return;
     }
     if(mode==="sigextract"){
       var thS=parseFloat(($("sigThresh")&&$("sigThresh").value)||"200")||200;
