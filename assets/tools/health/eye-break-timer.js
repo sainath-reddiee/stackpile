@@ -7,18 +7,18 @@ window.eyeState={timer:null,left:20*60,phase:"work",cycles:0,running:false,t0:0}
 window.eyeReg=function(t){try{if(typeof WIDGET!=="undefined"&&WIDGET&&WIDGET.timers)WIDGET.timers.push(t);}catch(e){}return t;};
 window.eyeBeep=function(){try{if(typeof wBeep==="function")wBeep(880,0.5);}catch(e){}};
 window.eyeShow=function(){
-  var s=window.eyeState,left=s.running?Math.max(0,s.left-(Date.now()-s.t0)):s.left;
+  var s=window.eyeState,left=s.running?Math.max(0,s.left-Math.floor((Date.now()-s.t0)/1000)):s.left;
   var m=Math.floor(left/60),sec=left%60,txt=(m<10?"0":"")+m+":"+(sec<10?"0":"")+sec;
   var el=$("eyeDisp");if(!el)return;
   el.innerHTML=txt+"<small>"+(s.phase==="work"?"Work · look away in "+txt:"Break · look at something 20 feet away")+ " · "+s.cycles+" break(s) done</small>";
 };
 window.eyeToggle=function(){
   var s=window.eyeState;
-  if(s.running){s.left=Math.max(0,s.left-(Date.now()-s.t0));s.running=false;var b=$("eyeMain");if(b)b.textContent="Resume";window.eyeShow();return;}
+  if(s.running){s.left=Math.max(0,s.left-Math.floor((Date.now()-s.t0)/1000));s.running=false;var b=$("eyeMain");if(b)b.textContent="Resume";window.eyeShow();return;}
   s.t0=Date.now();s.running=true;
   var b2=$("eyeMain");if(b2)b2.textContent="Pause";
   s.timer=window.eyeReg(setInterval(function(){
-    var left=Math.max(0,s.left-(Date.now()-s.t0));
+    var left=Math.max(0,s.left-Math.floor((Date.now()-s.t0)/1000));
     if(left<=0){
       window.eyeBeep();
       if(s.phase==="work"){s.phase="break";s.left=20;s.cycles++;}

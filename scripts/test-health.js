@@ -219,8 +219,9 @@ console.log("== Batch H health tools ==");
   sourceOnly++; // live ticking (setInterval phases) not exercised in Node
 }
 
-/* 11. eye-break-timer: same self-contained pattern; start/reset exercised
-      against the stub DOM, the 20-min countdown is source-verified only. */
+/* 11. eye-break-timer: start/reset exercised against the stub DOM; phase
+      transitions now exercised with a fake clock (regression test for the
+      ms-vs-seconds bug found live 11 Dec 2026). */
 {
   const t = loadTool("eye-break-timer");
   ok("eye-break registers with widget flag", t.tool && t.tool.widget === "eyebreak");
@@ -234,7 +235,23 @@ console.log("== Batch H health tools ==");
   ok("eye-break start shows 20:00", (t.els.eyeDisp.innerHTML || "").includes("20:00"), t.els.eyeDisp.innerHTML);
   t.sandbox.window.eyeReset();
   ok("eye-break reset restores 20:00", (t.els.eyeDisp.innerHTML || "").includes("20:00"));
-  sourceOnly++;
+  /* Regression test for the ms-vs-seconds bug (11 Dec 2026): the timer used
+     Date.now() differences (ms) against a seconds counter, so a full 20-min
+     work period elapsed in ~1.2s. Fake the clock and drive the interval
+     callback by hand: 60s in it must still be work at 19:00; at 20 min it
+     must flip to a 20s break with 1 cycle; 20s later it must be work again. */
+  let fakeNow = 1000000, capturedTick = null;
+  t.sandbox.Date = { now: () => fakeNow };
+  t.sandbox.setInterval = (fn) => { capturedTick = fn; return 1; };
+  t.sandbox.window.eyeToggle();
+  fakeNow += 60000; capturedTick();
+  ok("eye-break after 60s still work at 19:00", (t.els.eyeDisp.innerHTML || "").includes("19:00"), t.els.eyeDisp.innerHTML);
+  fakeNow += 1140000; capturedTick();
+  ok("eye-break after 20min flips to break, 1 cycle", t.sandbox.window.eyeState.phase === "break" && t.sandbox.window.eyeState.cycles === 1, (t.els.eyeDisp.innerHTML || ""));
+  fakeNow += 20000; capturedTick();
+  ok("eye-break after break returns to work", t.sandbox.window.eyeState.phase === "work" && t.sandbox.window.eyeState.cycles === 1, (t.els.eyeDisp.innerHTML || ""));
+  t.sandbox.window.eyeReset();
+  live++;
 }
 
 /* Cross-tool checks: extras HTML div balance + input id uniqueness. */
