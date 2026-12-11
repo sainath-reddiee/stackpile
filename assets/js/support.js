@@ -10,9 +10,9 @@
            (leave empty until GitHub Sponsors is set up and available for your region) */
 window.STACKPILE_SUPPORT={
   paypal:"https://www.paypal.me/PSATYASAINATHREDDY",
-  paypalQr:"assets/img/paypal-qr.png",
+  paypalQr:"/assets/img/paypal-qr.png",
   coffee:"https://www.buymeacoffee.com/sainath_reddy",
-  coffeeQr:"assets/img/bmc-qr.svg",
+  coffeeQr:"/assets/img/bmc-qr.svg",
   github:""
 };
 
@@ -50,11 +50,11 @@ window.STACKPILE_SUPPORT={
     });
     box.appendChild(row);
     function qrFigure(src,alt,caption){
-      if(!src||!/^assets\/img\/[a-z0-9._-]+\.(png|svg|webp)$/i.test(src))return;
+      if(!src||!/^\/?assets\/img\/[a-z0-9._-]+\.(png|svg|webp)$/i.test(src))return;
       var fig=document.createElement("figure");
       fig.className="support-qr";
       var img=document.createElement("img");
-      img.src=src;img.width=200;img.height=200;img.loading="lazy";
+      img.src="/"+src.replace(/^\//,"");img.width=200;img.height=200;img.loading="lazy";
       img.alt=alt;
       var cap=document.createElement("figcaption");
       cap.textContent=caption;
