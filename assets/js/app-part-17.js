@@ -1220,7 +1220,7 @@ function runImageMode4(f,mode,msg){
       cv.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not produce that image.";msg.className="msg err";done();return;}
         var out=URL.createObjectURL(blob);
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(label)+': '+(blob.size/1024).toFixed(1)+' KB · '+cv.width+'×'+cv.height+'</p><img src="'+out+'" alt="'+esc(label)+' version of your image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>';
+        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(label)+': '+fmtBytes(blob.size)+' · '+cv.width+'×'+cv.height+'</p><img src="'+out+'" alt="'+esc(label)+' version of your image"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>';
         msg.textContent="Done.";msg.className="msg ok";done();
       },mime||"image/png");
     }
@@ -1251,7 +1251,7 @@ function runImageMode4(f,mode,msg){
       cvS.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not re-encode that image.";msg.className="msg err";done();return;}
         var out=URL.createObjectURL(blob),ext=fmt==="image/png"?"png":"jpg";
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Original: '+(f.size/1024).toFixed(1)+' KB ('+esc(f.type||"unknown type")+')<br>Re-encoded, metadata-free: '+(blob.size/1024).toFixed(1)+' KB · '+cvS.width+'×'+cvS.height+'</p><img src="'+out+'" alt="Your image re-encoded without metadata"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="stripped.'+ext+'">Download clean image</a></div><p class="mono" style="font-size:.85rem">The new file was drawn pixel-by-pixel onto a fresh canvas, so EXIF, GPS, XMP and thumbnail blocks are simply absent. Check it with the EXIF Viewer to confirm.</p>';
+        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Original: '+fmtBytes(f.size)+' ('+esc(f.type||"unknown type")+')<br>Re-encoded, metadata-free: '+fmtBytes(blob.size)+' · '+cvS.width+'×'+cvS.height+'</p><img src="'+out+'" alt="Your image re-encoded without metadata"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="stripped.'+ext+'">Download clean image</a></div><p class="mono" style="font-size:.85rem">The new file was drawn pixel-by-pixel onto a fresh canvas, so EXIF, GPS, XMP and thumbnail blocks are simply absent. Check it with the EXIF Viewer to confirm.</p>';
         msg.textContent="Done — metadata stripped.";msg.className="msg ok";done();
       },fmt,(parseInt(($("imgQuality")&&$("imgQuality").value)||"80",10)||80)/100);
       return;
@@ -1473,14 +1473,14 @@ function runImageMode4(f,mode,msg){
     }
     msg.textContent="Unknown image mode.";msg.className="msg err";done();
   };
-  img.onerror=function(){msg.textContent="That file could not be read as an image.";msg.className="msg err";URL.revokeObjectURL(url);};
+  img.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";URL.revokeObjectURL(url);};
   img.src=url;
 }
 function b42LoadImage(f){
   return new Promise(function(res,rej){
     var url=URL.createObjectURL(f),img=new Image();
     img.onload=function(){res({img:img,url:url});};
-    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("Could not read "+f.name+" as an image."));};
+    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG."));};
     img.src=url;
   });
 }
@@ -1491,7 +1491,7 @@ function runImgViewer(f){
   b42LoadImage(f).then(function(r){
     fileBusy(false);
     var zoom=1;
-    b42Result('<p class="mono" style="font-size:.9rem">'+esc(f.name)+' · '+r.img.width+'×'+r.img.height+' · '+(f.size/1024).toFixed(1)+' KB</p><div class="w-row"><button type="button" class="act2" id="vwOut">− Zoom out</button><button type="button" class="act2" id="vwFit">Fit</button><button type="button" class="act2" id="vwIn">+ Zoom in</button><span class="mono" id="vwPct" style="font-size:.88rem">fit</span></div><div style="overflow:auto;max-height:70vh;border:2px solid var(--ink);border-radius:14px;background:var(--panel)"><img id="vwImg" src="'+r.url+'" alt="'+esc(f.name)+'" style="display:block;max-width:100%;margin:0 auto"></div>');
+    b42Result('<p class="mono" style="font-size:.9rem">'+esc(f.name)+' · '+r.img.width+'×'+r.img.height+' · '+fmtBytes(f.size)+'</p><div class="w-row"><button type="button" class="act2" id="vwOut">− Zoom out</button><button type="button" class="act2" id="vwFit">Fit</button><button type="button" class="act2" id="vwIn">+ Zoom in</button><span class="mono" id="vwPct" style="font-size:.88rem">fit</span></div><div style="overflow:auto;max-height:70vh;border:2px solid var(--ink);border-radius:14px;background:var(--panel)"><img id="vwImg" src="'+r.url+'" alt="'+esc(f.name)+'" style="display:block;max-width:100%;margin:0 auto"></div>');
     var imgEl=$("vwImg");
     function apply(){
       if(zoom===1){imgEl.style.width="";imgEl.style.maxWidth="100%";$("vwPct").textContent="fit";}
@@ -1510,7 +1510,7 @@ function runImgDimensions(f){
     var w=r.img.width,h=r.img.height;
     function gcd(a,b){return b?gcd(b,a%b):a;}
     var g=gcd(w,h);
-    b42Result(b42Pre([f.name,"Dimensions: "+w+" × "+h+" px","Aspect ratio: "+(w/g)+":"+(h/g)+" ("+(w/h).toFixed(3)+":1)","Megapixels: "+(w*h/1e6).toFixed(2)+" MP","File size: "+(f.size/1024).toFixed(1)+" KB","Format (browser-reported): "+(f.type||"unknown"),"Print size at 300 DPI: "+(w/300).toFixed(1)+" × "+(h/300).toFixed(1)+" in · at 150 DPI: "+(w/150).toFixed(1)+" × "+(h/150).toFixed(1)+" in"].join("\n")));
+    b42Result(b42Pre([f.name,"Dimensions: "+w+" × "+h+" px","Aspect ratio: "+(w/g)+":"+(h/g)+" ("+(w/h).toFixed(3)+":1)","Megapixels: "+(w*h/1e6).toFixed(2)+" MP","File size: "+fmtBytes(f.size),"Format (browser-reported): "+(f.type||"unknown"),"Print size at 300 DPI: "+(w/300).toFixed(1)+" × "+(h/300).toFixed(1)+" in · at 150 DPI: "+(w/150).toFixed(1)+" × "+(h/150).toFixed(1)+" in"].join("\n")));
     fileMsg("Done.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
@@ -1580,7 +1580,7 @@ function runImgCombine(files){
       if(!blob){fileMsg("This browser could not produce the combined image.",false);return;}
       dlBlob(blob,"combined.png");
       var u=URL.createObjectURL(blob);
-      b42Result('<p class="mono" style="font-size:.9rem">Combined '+imgs.length+' images · '+cv.width+'×'+cv.height+' · '+(blob.size/1024).toFixed(1)+' KB</p><img src="'+u+'" alt="Combined image" style="max-width:100%;border-radius:12px;border:2px solid var(--ink)">');
+      b42Result('<p class="mono" style="font-size:.9rem">Combined '+imgs.length+' images · '+cv.width+'×'+cv.height+' · '+fmtBytes(blob.size)+'</p><img src="'+u+'" alt="Combined image" style="max-width:100%;border-radius:12px;border:2px solid var(--ink)">');
       fileMsg("Done — combined image is ready: tap the Download button below to save it.",true);
     },"image/png");
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
@@ -1610,7 +1610,7 @@ function runContactSheet(files){
       if(!blob){fileMsg("This browser could not produce the contact sheet.",false);return;}
       dlBlob(blob,"contact-sheet.png");
       var u=URL.createObjectURL(blob);
-      b42Result('<p class="mono" style="font-size:.9rem">Contact sheet — '+items.length+' image(s) · '+cols+' across · '+(blob.size/1024).toFixed(1)+' KB</p><img src="'+u+'" alt="Contact sheet of your images" style="max-width:100%;border-radius:12px;border:2px solid var(--ink)">');
+      b42Result('<p class="mono" style="font-size:.9rem">Contact sheet — '+items.length+' image(s) · '+cols+' across · '+fmtBytes(blob.size)+'</p><img src="'+u+'" alt="Contact sheet of your images" style="max-width:100%;border-radius:12px;border:2px solid var(--ink)">');
       fileMsg("Done — contact sheet is ready: tap the Download button below to save it.",true);
     },"image/png");
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
@@ -1621,7 +1621,7 @@ function runBatchTransform(files){
   var rot=parseInt(($("btRotate")&&$("btRotate").value)||"0",10)||0;
   var flip=($("btFlip")&&$("btFlip").value)||"";
   var ratio=parseFloat(($("btRatio")&&$("btRatio").value)||"")||0;
-  var zip=new JSZip(),chain=Promise.resolve(),doneCount=0;
+  var zip=new JSZip(),chain=Promise.resolve(),doneCount=0,failedNames=[];
   Array.prototype.forEach.call(files,function(f){
     chain=chain.then(function(){
       return b42LoadImage(f).then(function(r){
@@ -1638,7 +1638,7 @@ function runBatchTransform(files){
         ctx.drawImage(img,sx0,sy0,tw,th,-tw/2,-th/2,tw,th);
         URL.revokeObjectURL(r.url);
         return new Promise(function(res){cv.toBlob(function(b){if(b){var nm=f.name.replace(/\.[^.]+$/,"")+".png";zip.file(nm,b);doneCount++;}res();},"image/png");});
-      }).catch(function(){});
+      }).catch(function(){failedNames.push(f.name);});
     });
   });
   chain.then(function(){
@@ -1646,7 +1646,7 @@ function runBatchTransform(files){
     return zip.generateAsync({type:"blob"});
   }).then(function(zb){
     fileBusy(false);dlBlob(zb,"batch-transformed.zip");
-    b42Result(b42Pre(doneCount+" image(s) transformed (rotate "+rot+"°"+(flip?", flip "+flip:"")+(ratio?", cropped to ratio "+ratio:"")+") and zipped as PNGs."));
+    b42Result(b42Pre(doneCount+(doneCount===1?" image":" images")+" transformed (rotate "+rot+"°"+(flip?", flip "+flip:"")+(ratio?", cropped to ratio "+ratio:"")+") and zipped as PNGs."+(failedNames.length?" Couldn’t be read and skipped: "+failedNames.join(", ")+".":"")));
     fileMsg("Done — the ZIP is ready: tap the Download button below to save it.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
@@ -1669,7 +1669,7 @@ function runGifMaker(files){
     var bytes=gifEncode(frames,W,H,delay);
     var blob=new Blob([bytes],{type:"image/gif"}),u=URL.createObjectURL(blob);
     fileBusy(false);
-    b42Result('<p class="mono" style="font-size:.9rem">'+frames.length+' frames · '+W+'×'+H+' · '+(blob.size/1024).toFixed(0)+' KB GIF</p><img src="'+u+'" alt="Animated GIF made from your images" style="max-width:100%;border-radius:14px;border:2px solid var(--ink)"><div class="actions"><a class="act" style="text-decoration:none" href="'+u+'" download="animation.gif">Download GIF</a></div>');
+    b42Result('<p class="mono" style="font-size:.9rem">'+frames.length+' frames · '+W+'×'+H+' · '+fmtBytes(blob.size)+' GIF</p><img src="'+u+'" alt="Animated GIF made from your images" style="max-width:100%;border-radius:14px;border:2px solid var(--ink)"><div class="actions"><a class="act" style="text-decoration:none" href="'+u+'" download="animation.gif">Download GIF</a></div>');
     fileMsg("Done — GIF encoded locally.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }

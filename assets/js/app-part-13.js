@@ -1892,7 +1892,6 @@ function initScreenRec(){
   WIDGET.stops.push(function(){if(rec&&rec.state!=="inactive")try{rec.stop();}catch(e){}if(stream)stream.getTracks().forEach(function(t){t.stop();});});
 }
 function initScanPdf(){
-  if(typeof window.__scanPdfInit==="function"){window.__scanPdfInit();return;}
   var d={pages:[],stream:null};
   WIDGET.data.scan=d;
   var msg=$("wScanMsg"),list=$("wScanPages"),video=$("wScanVideo");
@@ -2036,7 +2035,7 @@ function initPassport(){
     var f=this.files&&this.files[0];this.value="";if(!f)return;
     var url=URL.createObjectURL(f);var im=new Image();
     im.onload=function(){img=im;draw();say("Photo loaded — adjust zoom and vertical position so the head and shoulders fill the frame, then download.");var d=$("wPpDl");if(d)d.disabled=false;};
-    im.onerror=function(){URL.revokeObjectURL(url);say("That file could not be read as an image.");};
+    im.onerror=function(){URL.revokeObjectURL(url);say("“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.");};
     im.src=url;
   });
   ["wPpSize","wPpZoom","wPpY"].forEach(function(id){var e=$(id);if(e)e.addEventListener("input",draw);});
@@ -2502,7 +2501,7 @@ function runImageMode2(f,mode,msg){
       cv.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not produce that image.";msg.className="msg err";return;}
         var out=URL.createObjectURL(blob);
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(label)+': '+(blob.size/1024).toFixed(1)+' KB · '+cv.width+'×'+cv.height+'</p><img src="'+out+'" alt="'+esc(label)+'"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>';
+        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(label)+': '+fmtBytes(blob.size)+' · '+cv.width+'×'+cv.height+'</p><img src="'+out+'" alt="'+esc(label)+'"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>';
         msg.textContent="Done.";msg.className="msg ok";URL.revokeObjectURL(url);
       },"image/png");
     }
@@ -2564,7 +2563,7 @@ function runImageMode2(f,mode,msg){
       finish(cv4,"beautified.png","Beautified screenshot");
     }
   };
-  im.onerror=function(){msg.textContent="That file could not be read as an image.";msg.className="msg err";};
+  im.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
   im.src=url;
 }
 function jsonTreeHtml(obj){
@@ -2798,7 +2797,7 @@ function runImageStudio(f,mode,msg){
       cv.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not produce that image.";msg.className="msg err";return;}
         var out=URL.createObjectURL(blob);
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(label)+": "+(blob.size/1024).toFixed(1)+" KB · "+cv.width+"×"+cv.height+'</p><img src="'+out+'" alt="'+esc(label)+'"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>';
+        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(label)+": "+fmtBytes(blob.size)+" · "+cv.width+"×"+cv.height+'</p><img src="'+out+'" alt="'+esc(label)+'"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="'+name+'">Download image</a></div>';
         msg.textContent="Done.";msg.className="msg ok";URL.revokeObjectURL(url);
       },"image/png");
     }
@@ -2817,7 +2816,7 @@ function runImageStudio(f,mode,msg){
       cv.toBlob(function(blob){
         if(!blob){msg.textContent="This browser could not produce that image.";msg.className="msg err";return;}
         var out=URL.createObjectURL(blob);
-        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Edited: '+(blob.size/1024).toFixed(1)+" KB · "+cv.width+"×"+cv.height+" · brightness "+br+"% · contrast "+co+"% · saturation "+sa+"% · blur "+bl+'px</p><img src="'+out+'" alt="Edited photo"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="photo-edited.'+(fmt==="image/png"?"png":"jpg")+'">Download edited photo</a></div>';
+        $("imgResult").innerHTML='<p class="mono" style="font-size:.9rem">Edited: '+fmtBytes(blob.size)+' · '+cv.width+"×"+cv.height+" · brightness "+br+"% · contrast "+co+"% · saturation "+sa+"% · blur "+bl+'px</p><img src="'+out+'" alt="Edited photo"><div class="actions"><a class="act" style="text-decoration:none;display:inline-block" href="'+out+'" download="photo-edited.'+(fmt==="image/png"?"png":"jpg")+'">Download edited photo</a></div>';
         msg.textContent="Done — adjust the sliders and run again to iterate.";msg.className="msg ok";URL.revokeObjectURL(url);
       },fmt,0.92);
       return;
@@ -2886,7 +2885,7 @@ function runImageStudio(f,mode,msg){
       finish(cv5,"redacted.png","Redacted image (region "+rx+","+ry+" "+rw+"×"+rh+", "+rm+")");return;
     }
   };
-  im.onerror=function(){msg.textContent="That file could not be read as an image.";msg.className="msg err";};
+  im.onerror=function(){msg.textContent="“"+f.name+"” could not be read as an image — it may be damaged, or a format this browser can’t open. Try a different copy, ideally JPG or PNG.";msg.className="msg err";};
   im.src=url;
 }
 function runBatchImage(files){
@@ -2907,7 +2906,7 @@ function runBatchImage(files){
           var useFmt=fmt||(f.type==="image/png"||f.type==="image/webp"||f.type==="image/jpeg"?f.type:"image/jpeg");
           var ext=useFmt==="image/png"?"png":(useFmt==="image/webp"?"webp":"jpg");
           cv.toBlob(function(blob){
-            if(blob){var base=f.name.replace(/\.[^.]+$/,"");zip.file(base+"."+ext,blob);report.push(f.name+": "+(f.size/1024).toFixed(0)+" KB → "+(blob.size/1024).toFixed(0)+" KB · "+cv.width+"×"+cv.height+" "+ext.toUpperCase());}
+            if(blob){var base=f.name.replace(/\.[^.]+$/,"");zip.file(base+"."+ext,blob);report.push(f.name+": "+fmtBytes(f.size)+" → "+fmtBytes(blob.size)+" · "+cv.width+"×"+cv.height+" "+ext.toUpperCase());}
             else report.push(f.name+": could not be encoded in this browser — skipped.");
             URL.revokeObjectURL(url);resolve();
           },useFmt,q);
