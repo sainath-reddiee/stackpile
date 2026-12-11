@@ -2060,7 +2060,7 @@ function initSvgPng(){
       URL.revokeObjectURL(url);
       prev.innerHTML="";var pv=new Image();pv.src=cv.toDataURL("image/png");pv.style.maxWidth="100%";pv.style.borderRadius="12px";prev.appendChild(pv);
       cv.toBlob(function(b){if(b)dlBlob(b,"svg.png");},"image/png");
-      say("Rendered at "+cv.width+"×"+cv.height+" px — the PNG download is in the green bar. External images referenced inside the SVG cannot load (browser security), so self-contained SVGs work best.");
+      say("Rendered at "+cv.width+"×"+cv.height+" px — the PNG download is in the Download bar. External images referenced inside the SVG cannot load (browser security), so self-contained SVGs work best.");
     };
     im.onerror=function(){URL.revokeObjectURL(url);say("That SVG could not be rendered — check the markup is a complete <svg> document.");};
     im.src=url;
@@ -2344,7 +2344,7 @@ function runAudioTool(mode,files){
     fileBusy(false);
     dlBlob(blob,name);
     $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(note)+"</pre>";
-    fileMsg("Done — your WAV is ready — tap the green Download button below to save it.",true);
+    fileMsg("Done — your WAV is ready — tap the Download button below to save it.",true);
   }
   function fail(e){fileBusy(false);fileMsg(e.message||String(e),false);}
   if(mode==="merge"){
@@ -2917,7 +2917,7 @@ function runBatchImage(files){
     return zip.generateAsync({type:"blob"}).then(function(zb){
       fileBusy(false);dlBlob(zb,"images-processed.zip");
       $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(report.join("\n"))+"</pre>";
-      fileMsg("Done — images-processed.zip is ready — tap the green Download button below to save it ("+report.length+" file(s) processed).",true);
+      fileMsg("Done — images-processed.zip is ready — tap the Download button below to save it ("+report.length+" file(s) processed).",true);
     });
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
@@ -3066,7 +3066,7 @@ function runVideoTool(mode,files){
                 });
               });
             });
-            return chain2.then(function(){return zip.generateAsync({type:"blob"}).then(function(zb){fileBusy(false);dlBlob(zb,"gif-frames.zip");$("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(head+"\n"+count+" frames split to PNGs in gif-frames.zip.")+"</pre>";fileMsg("Done — frames are ready as a ZIP — tap the green Download button below to save it.",true);});});
+            return chain2.then(function(){return zip.generateAsync({type:"blob"}).then(function(zb){fileBusy(false);dlBlob(zb,"gif-frames.zip");$("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(head+"\n"+count+" frames split to PNGs in gif-frames.zip.")+"</pre>";fileMsg("Done — frames are ready as a ZIP — tap the Download button below to save it.",true);});});
           }
           var delay=delays.length?delays[Math.floor(delays.length/2)]:10;
           var outBytes=gifEncode(frames,W,H,delay);
@@ -3305,7 +3305,7 @@ dlBlob=function(blob,name){
         if(ou){delete DL_FILES[ou];try{URL.revokeObjectURL(ou);}catch(e){}}
       }
     }
-    var sz=blob.size>=1048576?(blob.size/1048576).toFixed(2)+" MB":(blob.size/1024).toFixed(1)+" KB";
+    var sz=fmtBytes(blob.size);
     var wrap=document.createElement("span");wrap.className="dl-item";wrap.setAttribute("data-dl-name",name);wrap.setAttribute("data-dl-url",url);
     var a=document.createElement("a");a.className="act dl-link";a.href=url;a.download=name;
     a.textContent="⬇ Download "+name+" ("+sz+")";

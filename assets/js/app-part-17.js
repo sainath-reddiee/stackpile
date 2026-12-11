@@ -771,7 +771,7 @@ TOOLS.push(
 __lt("developer/keyboard-inspector",{id:"keyboard-inspector",cat:"Developer",name:"Keyboard Inspector",desc:"Press any key and see exactly what the browser reports: key, code, legacy keyCode, modifier state and repeat — for shortcut handling, game controls and 'why doesn't my handler fire?' debugging."},["noInput","widget","extras"]),
 __lt("developer/css-playground",{id:"css-playground",cat:"Developer",name:"CSS Playground",desc:"A focused CSS sandbox: edit the stylesheet and watch a set of sample elements restyle live. Selectors are auto-scoped to the preview, so your experiments cannot leak into the hub's own styles."},["noInput","widget","extras"]),
 __lt("developer/js-playground",{id:"js-playground",cat:"Developer",name:"JavaScript Playground",desc:"Run JavaScript in a sandboxed frame with its console captured beside the code — console.log, errors and all. Nothing runs in the hub's own page; the frame is rebuilt from scratch on every Run."},["noInput","widget","extras"]),
-__lt("developer/code-to-image",{id:"code-to-image",cat:"Developer",name:"Code to Image",desc:"Turn a code snippet into a clean PNG for slides, docs and posts — monospace rendering with basic syntax colouring, on a dark or cream card. Rendered on a local canvas; download from the green bar."},["noInput","widget","extras"]),
+__lt("developer/code-to-image",{id:"code-to-image",cat:"Developer",name:"Code to Image",desc:"Turn a code snippet into a clean PNG for slides, docs and posts — monospace rendering with basic syntax colouring, on a dark or cream card. Rendered on a local canvas; download from the Download bar."},["noInput","widget","extras"]),
 __lt("developer/og-image-gen",{id:"og-image-gen",cat:"Developer",name:"Open Graph Image Generator",desc:"Make the 1200×630 social-share image every page needs: title, subtitle and site name on a branded card, exported as a real PNG at full size. Drawn locally on canvas."},["noInput","widget","extras"]),
 __lt("developer/placeholder-image",{id:"placeholder-image",cat:"Developer",name:"Placeholder Image Generator",desc:"Generate a placeholder PNG at any size with your own colours and label — for wireframes, layout tests and 'image goes here' slots, without hotlinking a placeholder service."},["noInput","widget","extras"]),
 __lt("developer/websocket-tester",{id:"websocket-tester",cat:"Developer",name:"WebSocket Tester",desc:"Connect to a WebSocket server from this tab, send messages and read the replies live. Honest limits: the browser cannot set custom headers on the handshake, the server must accept connections from this page's origin, and it must be reachable over wss:// — if a server refuses, the log says so plainly."},["noInput","widget","extras"]),
@@ -1045,7 +1045,7 @@ function runSpriteSheet(files){
       if(!blob){fileMsg("The sprite sheet could not be rendered.",false);return;}
       dlBlob(blob,"sprite-sheet.png");
       var prev=URL.createObjectURL(blob);
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+n+' image(s) → one sheet, '+cv.width+'×'+cv.height+' px, cells '+cellW+'×'+cellH+'. sprite-sheet.png is staged on the green Download bar.</p><img src="'+prev+'" alt="Sprite sheet preview" style="max-width:100%;border:1px solid var(--line);border-radius:10px"><label class="f">CSS (with background-image: url(sprite-sheet.png))</label><textarea class="out" readonly style="min-height:130px">'+esc(css.join("\n"))+"</textarea>";
+      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+n+' image(s) → one sheet, '+cv.width+'×'+cv.height+' px, cells '+cellW+'×'+cellH+'. sprite-sheet.png is staged on the Download bar.</p><img src="'+prev+'" alt="Sprite sheet preview" style="max-width:100%;border:1px solid var(--line);border-radius:10px"><label class="f">CSS (with background-image: url(sprite-sheet.png))</label><textarea class="out" readonly style="min-height:130px">'+esc(css.join("\n"))+"</textarea>";
       fileMsg("Done — sprite sheet built locally.",true);
     },"image/png");
   }).catch(function(e){fileMsg(e.message||String(e),false);});
@@ -1078,7 +1078,7 @@ function runAppIcons(f){
       return zip.generateAsync({type:"blob"});
     }).then(function(blob){
       dlBlob(blob,"app-icons.zip");
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+sizes.length+' icons + manifest.webmanifest + README — app-icons.zip is staged on the green Download bar below.</p>';
+      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+sizes.length+' icons + manifest.webmanifest + README — app-icons.zip is staged on the Download bar below.</p>';
       fileMsg("Done — icon set generated locally.",true);
     }).catch(function(e){fileMsg(e.message||String(e),false);});
   };
@@ -1581,7 +1581,7 @@ function runImgCombine(files){
       dlBlob(blob,"combined.png");
       var u=URL.createObjectURL(blob);
       b42Result('<p class="mono" style="font-size:.9rem">Combined '+imgs.length+' images · '+cv.width+'×'+cv.height+' · '+(blob.size/1024).toFixed(1)+' KB</p><img src="'+u+'" alt="Combined image" style="max-width:100%;border-radius:12px;border:2px solid var(--ink)">');
-      fileMsg("Done — combined image is ready: tap the green Download button below to save it.",true);
+      fileMsg("Done — combined image is ready: tap the Download button below to save it.",true);
     },"image/png");
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
@@ -1611,7 +1611,7 @@ function runContactSheet(files){
       dlBlob(blob,"contact-sheet.png");
       var u=URL.createObjectURL(blob);
       b42Result('<p class="mono" style="font-size:.9rem">Contact sheet — '+items.length+' image(s) · '+cols+' across · '+(blob.size/1024).toFixed(1)+' KB</p><img src="'+u+'" alt="Contact sheet of your images" style="max-width:100%;border-radius:12px;border:2px solid var(--ink)">');
-      fileMsg("Done — contact sheet is ready: tap the green Download button below to save it.",true);
+      fileMsg("Done — contact sheet is ready: tap the Download button below to save it.",true);
     },"image/png");
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
@@ -1647,7 +1647,7 @@ function runBatchTransform(files){
   }).then(function(zb){
     fileBusy(false);dlBlob(zb,"batch-transformed.zip");
     b42Result(b42Pre(doneCount+" image(s) transformed (rotate "+rot+"°"+(flip?", flip "+flip:"")+(ratio?", cropped to ratio "+ratio:"")+") and zipped as PNGs."));
-    fileMsg("Done — the ZIP is ready: tap the green Download button below to save it.",true);
+    fileMsg("Done — the ZIP is ready: tap the Download button below to save it.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
 function runGifMaker(files){
@@ -1734,7 +1734,7 @@ function runBatchRenameZip(files){
   zip.generateAsync({type:"blob"}).then(function(zb){
     fileBusy(false);dlBlob(zb,"renamed-files.zip");
     b42Result(b42Pre(lines.join("\n")+"\n\n"+files.length+" renamed cop"+(files.length===1?"y":"ies")+" in renamed-files.zip — your originals on disk are untouched."));
-    fileMsg("Done — the ZIP is ready: tap the green Download button below to save it.",true);
+    fileMsg("Done — the ZIP is ready: tap the Download button below to save it.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
 function runPptxPdf(f){
@@ -1770,7 +1770,7 @@ function runPptxPdf(f){
     fileBusy(false);
     dlBlob(new Blob([bytes],{type:"application/pdf"}),"slides.pdf");
     b42Result(b42Pre(names.length+" slide(s) converted to slides.pdf — text-faithful: slide designs, images and animations do not carry over, as the tool states."));
-    fileMsg("Done — slides.pdf is ready: tap the green Download button below to save it.",true);
+    fileMsg("Done — slides.pdf is ready: tap the Download button below to save it.",true);
   }).catch(function(e){fileBusy(false);fileMsg(e.message||String(e),false);});
 }
 function b42LoadVideo(f){
@@ -1985,7 +1985,7 @@ function initWebcam(){
         dlBlob(b,"webcam-photo.png");
         var u=URL.createObjectURL(b),shot=$("wCamShot");
         if(shot)shot.innerHTML='<img src="'+u+'" alt="Your webcam photo" style="max-width:100%;border-radius:12px;border:2px solid var(--ink)">';
-        say("Photo taken — it is staged on the green Download bar below. Take another whenever you like.");
+        say("Photo taken — it is staged on the Download bar below. Take another whenever you like.");
       },"image/png");
     }
     if(delay>0){var left=delay;say("Smile — photo in "+left+"…");var iv=setInterval(function(){left--;if(left<=0){clearInterval(iv);shoot();}else say("Smile — photo in "+left+"…");},1000);WIDGET.timers.push(iv);}
@@ -2001,7 +2001,7 @@ function initWebcam(){
     d.rec.onstop=function(){
       var blob=new Blob(d.chunks,{type:d.rec.mimeType||"video/webm"});
       dlBlob(blob,"webcam-recording.webm");
-      say("Recording saved — it is staged on the green Download bar below ("+(blob.size/1048576).toFixed(2)+" MB).");
+      say("Recording saved — it is staged on the Download bar below ("+(blob.size/1048576).toFixed(2)+" MB).");
       if(recStart)recStart.disabled=false;if(recStop)recStop.disabled=true;
     };
     d.rec.start(200);
@@ -2109,7 +2109,7 @@ document.addEventListener("click",function(e){
     throw new Error("share-unsupported");
   }).catch(function(err){
     if(err&&err.name==="AbortError")return;
-    toast("That save was blocked here — the staged Download / Share buttons in the green bar are the reliable path.");
+    toast("That save was blocked here — the staged Download / Share buttons in the Download bar are the reliable path.");
   });
 },true);
 if($("statTools"))$("statTools").textContent=TOOLS.length;

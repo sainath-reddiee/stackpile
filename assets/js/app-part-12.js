@@ -53,7 +53,7 @@ async function runPdfTool(mode,files){
       dlBlob(sblob,"pdf-page-"+spage+"-region.png");
       var surl=URL.createObjectURL(sblob);
       $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Page '+spage+' region ('+rx+'%, '+ry+') · '+rw+'% × '+rh+'% of the page at 2× render · '+cropC.width+'×'+cropC.height+' px</p><img src="'+surl+'" alt="Captured region of PDF page '+spage+'" style="max-width:100%;border-radius:12px;border:2px solid var(--ink)">';
-      fileMsg("Done — screenshot ready: tap the green Download button below to save it.",true); return;
+      fileMsg("Done — screenshot ready: tap the Download button below to save it.",true); return;
     }finally{try{pdoc42.destroy();}catch(e){}}
   }
   if(mode==="merge"){
@@ -103,7 +103,7 @@ async function runPdfTool(mode,files){
         var qpdfOut=await qpdfRun(["--password="+pwU,"/in.pdf","--decrypt","/out.pdf"],fileBytes.slice(),[pwU]);
         stagePdf(qpdfOut,"unlocked.pdf");
         $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Password removed by qpdf (WebAssembly) on this device — unlocked.pdf is a lossless decrypt: text stays selectable, layout and metadata are preserved, and there is no encryption left on the copy.</p>';
-        fileMsg("Done — unlocked.pdf is ready — tap the green Download button below to save it; no password on the copy.",true); return;
+        fileMsg("Done — unlocked.pdf is ready — tap the Download button below to save it; no password on the copy.",true); return;
       }catch(qe){
         if(qe&&qe.qpdfExit!==undefined){
           if(/password/i.test(qe.qpdfDetail||""))throw new Error("That password did not open the PDF. Unlock only works with the correct password — it removes a password you know, it cannot crack one.");
@@ -131,7 +131,7 @@ async function runPdfTool(mode,files){
       await saveDoc(ndU,"unlocked.pdf");
       }finally{try{pdfU.destroy();}catch(e){}}
       $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Password removed — unlocked.pdf has no password. Honest cost: the pages were rebuilt as high-resolution images (the only way to rebuild an unencrypted copy in a browser), so text is no longer selectable or searchable in the copy. If the PDF only had a permissions (owner) password and opens without one, the other PDF tools here already copy its pages without any password.</p>';
-      fileMsg("Done — unlocked.pdf is ready — tap the green Download button below to save it; no password on the copy.",true); return;
+      fileMsg("Done — unlocked.pdf is ready — tap the Download button below to save it; no password on the copy.",true); return;
     }
     var pdf=await pdfjsLib.getDocument({data:fileBytes.slice()}).promise;
     var keepPdfAlive=false;
@@ -145,7 +145,7 @@ async function runPdfTool(mode,files){
       var snd=await PDFLib.PDFDocument.create(),scps=await snd.copyPages(sdoc,hits);scps.forEach(function(pg){snd.addPage(pg);});
       await saveDoc(snd,"split-by-text.pdf");
       $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+hits.length+" of "+pdf.numPages+" page(s) contain “"+esc(term)+"”: pages "+hits.map(function(h){return h+1;}).join(", ")+". Downloaded as split-by-text.pdf.</p>";
-      fileMsg("Done — matching pages are ready — tap the green Download button below to save it.",true); return;
+      fileMsg("Done — matching pages are ready — tap the Download button below to save it.",true); return;
     }
     if(mode==="splitbookmark"){
       var outline=null;
@@ -213,7 +213,7 @@ async function runPdfTool(mode,files){
         await saveDoc(pdocA,"pdfa-prep.pdf");
         prepOkA=true;
       }catch(ePA){}
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">PDF/A readiness — structural check only (this is not a certified PDF/A conversion, and no browser tool can make one: true conversion needs a Ghostscript-class engine that re-distils the file, embeds an ICC OutputIntent and verifies every font).<br><br>'+rowsA.map(function(r){return (r[1]==="ok"?"✓ ":r[1]==="fix"?"✗ ":"⚠ ")+esc(r[0]);}).join("<br>")+'<br><br>'+(prepOkA?"A prep copy (pdfa-prep.pdf) is ready in the green bar below with an XMP metadata stream declaring PDF/A-2B intent and cleaned document info — a head start for a real converter, not a compliant file.":"The prep copy could not be built for this file (it may be encrypted or damaged).")+'</p>';
+      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">PDF/A readiness — structural check only (this is not a certified PDF/A conversion, and no browser tool can make one: true conversion needs a Ghostscript-class engine that re-distils the file, embeds an ICC OutputIntent and verifies every font).<br><br>'+rowsA.map(function(r){return (r[1]==="ok"?"✓ ":r[1]==="fix"?"✗ ":"⚠ ")+esc(r[0]);}).join("<br>")+'<br><br>'+(prepOkA?"A prep copy (pdfa-prep.pdf) is ready in the Download bar below with an XMP metadata stream declaring PDF/A-2B intent and cleaned document info — a head start for a real converter, not a compliant file.":"The prep copy could not be built for this file (it may be encrypted or damaged).")+'</p>';
       fileMsg("Done — readiness check complete. Read the limits in the result: this does not certify PDF/A.",true); return;
     }
     if(mode==="extractimg"){
@@ -286,7 +286,7 @@ async function runPdfTool(mode,files){
         hdoc.push("</body></html>");
         dlBlob(new Blob([hdoc.join("\n")],{type:"text/html"}),"from-pdf.html");
         $("fileResult").innerHTML='<label class="f">HTML source</label><textarea class="out" readonly style="min-height:220px">'+esc(hdoc.join("\n"))+"</textarea>";
-        fileMsg("Done — from-pdf.html is ready — tap the green Download button below to save it. Built from the text layer only: no images, columns or styling survive.",true); return;
+        fileMsg("Done — from-pdf.html is ready — tap the Download button below to save it. Built from the text layer only: no images, columns or styling survive.",true); return;
       }
       var allFs=[];pageLines.forEach(function(lines){lines.forEach(function(l){allFs.push(l.fs);});});
       allFs.sort(function(a,b){return a-b;});
@@ -304,7 +304,7 @@ async function runPdfTool(mode,files){
       var mdText=mdArr.join("\n").replace(/\n{3,}/g,"\n\n");
       dlBlob(new Blob([mdText],{type:"text/markdown"}),"from-pdf.md");
       $("fileResult").innerHTML='<label class="f">Markdown</label><textarea class="out" readonly style="min-height:220px">'+esc(mdText)+"</textarea>";
-      fileMsg("Done — from-pdf.md is ready — tap the green Download button below to save it. Headings are guessed from font sizes; tables and columns will not survive.",true); return;
+      fileMsg("Done — from-pdf.md is ready — tap the Download button below to save it. Headings are guessed from font sizes; tables and columns will not survive.",true); return;
     }
     if(mode==="json"){
       var metaJ=null;try{metaJ=await pdf.getMetadata();}catch(eMJ){}
@@ -319,7 +319,7 @@ async function runPdfTool(mode,files){
       var jsonJ=JSON.stringify(objJ,null,2);
       dlBlob(new Blob([jsonJ],{type:"application/json"}),"from-pdf.json");
       $("fileResult").innerHTML='<label class="f">JSON ('+pdf.numPages+' pages)</label><textarea class="out" readonly style="min-height:260px">'+esc(jsonJ)+'</textarea>';
-      fileMsg("Done — from-pdf.json is ready — tap the green Download button below to save it. Text comes from the PDF's text layer; scanned-image PDFs produce empty page text (use OCR → Searchable PDF on them first).",true); return;
+      fileMsg("Done — from-pdf.json is ready — tap the Download button below to save it. Text comes from the PDF's text layer; scanned-image PDFs produce empty page text (use OCR → Searchable PDF on them first).",true); return;
     }
     if(mode==="toxml"){
       function xesc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -351,7 +351,7 @@ async function runPdfTool(mode,files){
       var xmlX=xout.join("\n");
       dlBlob(new Blob([xmlX],{type:"text/xml"}),"from-pdf.xml");
       $("fileResult").innerHTML='<label class="f">XML ('+pdf.numPages+' pages)</label><textarea class="out" readonly style="min-height:260px">'+esc(xmlX)+'</textarea>';
-      fileMsg("Done — from-pdf.xml is ready — tap the green Download button below to save it. Built from the text layer, one <line> per text line; scanned-image PDFs produce empty pages (use OCR → Searchable PDF first).",true); return;
+      fileMsg("Done — from-pdf.xml is ready — tap the Download button below to save it. Built from the text layer, one <line> per text line; scanned-image PDFs produce empty pages (use OCR → Searchable PDF first).",true); return;
     }
     if(mode==="grayscale"){
       var ndG=await PDFLib.PDFDocument.create();
@@ -372,7 +372,7 @@ async function runPdfTool(mode,files){
       }
       await saveDoc(ndG,"grayscale.pdf");
       $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Every page was rendered, converted to greyscale and rebuilt as grayscale.pdf. Honest cost of the browser approach: pages become high-resolution images, so text is no longer selectable or searchable in the copy — the file also often shrinks, since colour data is gone.</p>';
-      fileMsg("Done — grayscale.pdf is ready — tap the green Download button below to save it.",true); return;
+      fileMsg("Done — grayscale.pdf is ready — tap the Download button below to save it.",true); return;
     }
     if(mode==="blankpages"){
       var blankList=[],keepList=[];
@@ -393,7 +393,7 @@ async function runPdfTool(mode,files){
       var ndK=await PDFLib.PDFDocument.create(),cpsK=await ndK.copyPages(sdocK,keepList);cpsK.forEach(function(p){ndK.addPage(p);});
       await saveDoc(ndK,"no-blank-pages.pdf");
       $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Removed '+blankList.length+' blank page(s): '+blankList.map(function(n){return n+1;}).join(", ")+'. The remaining '+keepList.length+' page(s) were copied across untouched — text stays selectable, nothing was re-rendered.</p>';
-      fileMsg("Done — no-blank-pages.pdf is ready — tap the green Download button below to save it.",true); return;
+      fileMsg("Done — no-blank-pages.pdf is ready — tap the Download button below to save it.",true); return;
     }
     if(mode==="attachments"){
       var atts=await pdf.getAttachments();
@@ -504,7 +504,7 @@ async function runPdfTool(mode,files){
       if(!totalHits)throw new Error("That text was not found in the text layer — nothing was redacted. Scanned-image PDFs have no text layer to search; the pages were NOT rebuilt.");
       await saveDoc(ndS,"securely-redacted.pdf");
       $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+totalHits+' occurrence(s) permanently redacted. Every page was rasterised at 200 DPI and rebuilt image-only: the redacted text is removed, not covered — and so is ALL other text (nothing in the copy is selectable or searchable). That is the stated cost of secure redaction in a browser.</p>';
-      fileMsg("Done — securely-redacted.pdf is ready — tap the green Download button below to save it (image-only, 200 DPI).",true); return;
+      fileMsg("Done — securely-redacted.pdf is ready — tap the Download button below to save it (image-only, 200 DPI).",true); return;
     }
     if(mode==="pptx"){
       var slides=[];
@@ -525,7 +525,7 @@ async function runPdfTool(mode,files){
       var blobP=await buildPptxBlob(slides);
       dlBlob(blobP,"from-pdf.pptx");
       $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+slides.length+' slide(s) built — one per page, title = first line, bullets = the rest of the text (max 12 per slide). Layout, images and tables are NOT carried over, as stated.</p>';
-      fileMsg("Done — from-pdf.pptx is ready — tap the green Download button below to save it (text slides only).",true); return;
+      fileMsg("Done — from-pdf.pptx is ready — tap the Download button below to save it (text slides only).",true); return;
     }
     if(mode==="text"||mode==="word"){
       var texts=[];
@@ -540,7 +540,7 @@ async function runPdfTool(mode,files){
         });
         var docxBlobW=await buildDocxBlob(parasW);
         dlBlob(docxBlobW,"converted.docx");
-        fileMsg("Done — converted.docx is ready — tap the green Download button below to save it: text in reading order only, layout not preserved.",true); return;
+        fileMsg("Done — converted.docx is ready — tap the Download button below to save it: text in reading order only, layout not preserved.",true); return;
       }
       $("fileResult").innerHTML='<label class="f">Extracted text ('+pdf.numPages+' pages)</label><textarea class="out" readonly style="min-height:260px">'+esc(texts.join("\n\n"))+"</textarea>";
       fileMsg("Done — text extracted locally.",true); return;
@@ -568,7 +568,7 @@ async function runPdfTool(mode,files){
       }
       await saveDoc(ndR,mode==="invert"?"inverted.pdf":"rasterized.pdf");
       $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+(mode==="invert"?"Every page was rendered, colour-inverted and rebuilt as inverted.pdf.":"Every page was rendered at 2× and rebuilt as rasterized.pdf — the document now looks identical but is made of pictures.")+' As stated on the tool: pages are images in the copy, so text is no longer selectable or searchable there.</p>';
-      fileMsg("Done — "+(mode==="invert"?"inverted.pdf":"rasterized.pdf")+" is ready — tap the green Download button below to save it.",true); return;
+      fileMsg("Done — "+(mode==="invert"?"inverted.pdf":"rasterized.pdf")+" is ready — tap the Download button below to save it.",true); return;
     }
     if(mode==="bmp"){
       if(typeof JSZip==="undefined"&&pdf.numPages>1)throw new Error("The ZIP library didn't load — check your connection and reload (it is only needed to bundle several pages).");
@@ -586,7 +586,7 @@ async function runPdfTool(mode,files){
       }
       if(zipB){var zb2=await zipB.generateAsync({type:"blob"});dlBlob(zb2,"pages-bmp.zip");}
       $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+pdf.numPages+' page(s) rendered at 2× and encoded as 24-bit BMP'+(zipB?" — bundled as pages-bmp.zip.":".")+'</p>';
-      fileMsg("Done — your BMP file(s) are ready — tap the green Download button below to save.",true); return;
+      fileMsg("Done — your BMP file(s) are ready — tap the Download button below to save.",true); return;
     }
     if(mode==="tables"){
       var csvLines=[];
@@ -610,7 +610,7 @@ async function runPdfTool(mode,files){
       var csvText=csvLines.join("\n");
       dlBlob(new Blob([csvText],{type:"text/csv"}),"tables.csv");
       $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+csvLines.length+' row(s) extracted from '+pdf.numPages+' page(s), grouped by vertical position. Preview:</p><textarea class="out" readonly style="min-height:180px">'+esc(csvLines.slice(0,30).join("\n"))+'</textarea><p class="mono" style="font-size:.85rem">Check the CSV before trusting it — borderless tables and merged cells can scramble, as the tool states.</p>';
-      fileMsg("Done — tables.csv is ready — tap the green Download button below to save it.",true); return;
+      fileMsg("Done — tables.csv is ready — tap the Download button below to save it.",true); return;
     }
     if(mode==="todocx"){
       var paras=[];
@@ -634,7 +634,7 @@ async function runPdfTool(mode,files){
       var docxBlob=await buildDocxBlob(paras);
       dlBlob(docxBlob,"converted.docx");
       $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Built converted.docx: '+paras.filter(Boolean).length+' paragraph(s) from '+pdf.numPages+' page(s), page breaks preserved. As stated on the tool, layout, tables and columns do not survive — PDF stores positioned glyphs, not paragraphs.</p>';
-      fileMsg("Done — converted.docx is ready — tap the green Download button below to save it.",true); return;
+      fileMsg("Done — converted.docx is ready — tap the Download button below to save it.",true); return;
     }
     var imgFmt=mode==="png"?"image/png":mode==="webp"?"image/webp":"image/jpeg";
     var imgExt=mode==="png"?"png":mode==="webp"?"webp":"jpg";
@@ -662,7 +662,7 @@ async function runPdfTool(mode,files){
       }
     }
     if(zipImg){var zbImg=await zipImg.generateAsync({type:"blob"});dlBlob(zbImg,"pages-"+imgExt+".zip");}
-    fileMsg("Done — your image file(s) are ready — tap the green Download button below to save.",true); return;
+    fileMsg("Done — your image file(s) are ready — tap the Download button below to save.",true); return;
     }finally{if(!keepPdfAlive){try{pdf.destroy();}catch(e){}}}
   }
   if(mode==="repair"){
@@ -688,7 +688,7 @@ async function runPdfTool(mode,files){
     cpsRp.forEach(function(p){ndRp.addPage(p);});
     await saveDoc(ndRp,"repaired.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Recovered '+cpsRp.length+' page(s) into a fresh, cleanly-written file. Browser repair handles mild corruption only — content already lost from the file cannot be recovered.</p>';
-    fileMsg("Done — repaired.pdf is ready — tap the green Download button below to save it.",true);
+    fileMsg("Done — repaired.pdf is ready — tap the Download button below to save it.",true);
     return;
   }
   if(mode==="addimage"){
@@ -709,7 +709,7 @@ async function runPdfTool(mode,files){
     });
     await saveDoc(docAI,"with-image.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Placed '+esc(imgFile.name)+' at the bottom-right of '+(whereAI==="all"?("all "+pagesAI.length+" pages"):(whereAI==="first"?"the first page":"the last page"))+', scaled to at most 180 pt wide. The rest of the PDF is untouched — text stays selectable.</p>';
-    fileMsg("Done — with-image.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — with-image.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="anyimg2pdf"){
     var docA2=await PDFLib.PDFDocument.create();
@@ -749,7 +749,7 @@ async function runPdfTool(mode,files){
     if(!addedA)throw new Error("None of those images could be decoded by this browser. TIFF and HEIC only work where the browser itself supports them (HEIC: Safari; TIFF: almost nowhere) — convert those to PNG or JPG first.");
     await saveDoc(docA2,"images.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+addedA+' image(s) placed into images.pdf, one per page.'+(failedA.length?"<br><br>Could not be decoded by this browser and were skipped: "+failedA.map(esc).join(", ")+".":"")+'</p>';
-    fileMsg("Done — images.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — images.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="cbzpdf"){
     if(typeof JSZip==="undefined")throw new Error("The ZIP library didn't load — check your connection and reload.");
@@ -781,7 +781,7 @@ async function runPdfTool(mode,files){
     if(!addedC)throw new Error("None of the archive's images could be decoded by this browser.");
     await saveDoc(docC,"comic.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+addedC+' page(s) converted from '+esc(files[0].name)+' into comic.pdf, in filename order.'+(failedC.length?"<br><br>Skipped (undecodable): "+failedC.map(esc).join(", "):"")+'</p>';
-    fileMsg("Done — comic.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — comic.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="emlpdf"){
     var rawE=await files[0].text();
@@ -862,7 +862,7 @@ async function runPdfTool(mode,files){
     var bytesML=await SPX.textToPdfBytes(linesML,decodeWords(headers["subject"]||"Email"));
     stagePdf(bytesML,"email.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Converted '+esc(files[0].name)+' to email.pdf — header block plus the '+(boundaryMatch?"plain-text part":"body")+', '+linesML.length+' line(s) before wrapping.'+(attachNames.length?" Attachments listed on the last page: "+attachNames.map(esc).join(", ")+".":"")+'</p>';
-    fileMsg("Done — email.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — email.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="epubpdf"){
     if(typeof JSZip==="undefined")throw new Error("The ZIP library didn't load — check your connection and reload.");
@@ -916,7 +916,7 @@ async function runPdfTool(mode,files){
     var bytesEP=await SPX.textToPdfBytes(linesEP,bookTitle);
     stagePdf(bytesEP,"book.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Converted '+spinePaths.length+' chapter file(s) of '+esc(files[0].name)+' into book.pdf — text in the book\'s reading order, as the tool states: fonts, layout and images do not carry over.</p>';
-    fileMsg("Done — book.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — book.pdf is ready — tap the Download button below to save it.",true); return;
   }
   var doc=await loadFirst();
   if(mode==="pagesizes"||mode==="sizeanalyze"||mode==="colorspace"){
@@ -1008,7 +1008,7 @@ async function runPdfTool(mode,files){
       var zb=await zip.generateAsync({type:"blob"});
       dlBlob(zb,"split-pages.zip");
       $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Split '+total+' page(s) into '+made+' PDF part(s) inside split-pages.zip.</p>';
-      fileMsg("Done — split-pages.zip is ready: tap the green Download button below to save it.",true); return;
+      fileMsg("Done — split-pages.zip is ready: tap the Download button below to save it.",true); return;
     }
     if(smode==="halves"){
       var half=Math.ceil(total/2),iA=[],iB=[];
@@ -1116,7 +1116,7 @@ async function runPdfTool(mode,files){
       try{doc.catalog.delete(PDFLib.PDFName.of("Metadata"));}catch(e){}
       await saveDoc(doc,"metadata-removed.pdf");
       $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Standard fields (title, author, subject, keywords, creator, producer) cleared and the XMP metadata stream removed. Note: save dates are re-stamped by the save itself, and embedded attachments or form data are not metadata and are untouched.</p>';
-      fileMsg("Done — metadata cleared — tap the green Download button below to save the file.",true); return;
+      fileMsg("Done — metadata cleared — tap the Download button below to save the file.",true); return;
     }
     var title2=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim()); if(!title2)throw new Error("Enter a new title first.");
     doc.setTitle(title2); doc.setCreator("Stackpile"); doc.setProducer("Stackpile"); doc.setModificationDate(new Date());
@@ -1152,7 +1152,7 @@ async function runPdfTool(mode,files){
     if(!eTxt&&!eDelSpec)throw new Error("Give the editor something to do: overlay text, pages to delete, or both.");
     await saveDoc(workDoc,"edited.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Edited: '+(eTxt?"overlay “"+esc(eTxt)+"” ("+ePos+")":"no overlay")+" · "+workDoc.getPageCount()+" page(s) in the output"+(eDelSpec?" · pages deleted per your list":"")+". Saved as edited.pdf.</p>";
-    fileMsg("Done — edited.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — edited.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="annotator"){
     var aKind=(($("fpKind")&&$("fpKind").value)||"highlight");
@@ -1172,7 +1172,7 @@ async function runPdfTool(mode,files){
     }
     await saveDoc(doc,"annotated.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(aKind)+" annotation added on page "+aPage+" at ("+aX+", "+aY+") · saved as annotated.pdf.</p>";
-    fileMsg("Done — annotated.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — annotated.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="studio"){
     var ndSt=await PDFLib.PDFDocument.create(),allSt=doc.getPageIndices(),cpsSt=await ndSt.copyPages(doc,allSt);cpsSt.forEach(function(p){ndSt.addPage(p);});
@@ -1180,10 +1180,10 @@ async function runPdfTool(mode,files){
     ndSt.setCreator("Stackpile — PDF Studio"); ndSt.setProducer("Stackpile — PDF Studio"); ndSt.setModificationDate(new Date());
     var sizesSt=ndSt.getPages().map(function(p,i2){var s2=p.getSize();return "  Page "+(i2+1)+": "+Math.round(s2.width)+" × "+Math.round(s2.height)+" pts · rotation "+p.getRotation().angle+"°";});
     var bytesSt=await ndSt.save();
-    var reportSt=["PDF Studio report — "+files[0].name,"Pages: "+ndSt.getPageCount(),"Original size: "+(files[0].size/1024).toFixed(1)+" KB · Studio copy: "+(bytesSt.length/1024).toFixed(1)+" KB","Title: "+(doc.getTitle()||"—")+" · Author: "+(doc.getAuthor()||"—"),"Creator: "+(doc.getCreator()||"—")+" · Producer: "+(doc.getProducer()||"—"),"Keywords: "+(doc.getKeywords()||"—"),"Encrypted (opened with ignoreEncryption): "+(doc.isEncrypted?"yes — the studio copy is a re-save; use Protect/Unlock for password work":"no"),"","Page sizes:"].concat(sizesSt).concat(["","Studio copy is ready as studio.pdf in the green bar below — pages copied into a fresh document, metadata normalised."]);
+    var reportSt=["PDF Studio report — "+files[0].name,"Pages: "+ndSt.getPageCount(),"Original size: "+(files[0].size/1024).toFixed(1)+" KB · Studio copy: "+(bytesSt.length/1024).toFixed(1)+" KB","Title: "+(doc.getTitle()||"—")+" · Author: "+(doc.getAuthor()||"—"),"Creator: "+(doc.getCreator()||"—")+" · Producer: "+(doc.getProducer()||"—"),"Keywords: "+(doc.getKeywords()||"—"),"Encrypted (opened with ignoreEncryption): "+(doc.isEncrypted?"yes — the studio copy is a re-save; use Protect/Unlock for password work":"no"),"","Page sizes:"].concat(sizesSt).concat(["","Studio copy is ready as studio.pdf in the Download bar below — pages copied into a fresh document, metadata normalised."]);
     stagePdf(bytesSt,"studio.pdf");
     $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc(reportSt.join("\n"))+"</pre>";
-    fileMsg("Done — studio.pdf is ready — tap the green Download button below to save it; the report is above.",true); return;
+    fileMsg("Done — studio.pdf is ready — tap the Download button below to save it; the report is above.",true); return;
   }
   if(mode==="inspect"){
     var buf=await files[0].arrayBuffer(); var headTxt=new TextDecoder("latin1").decode(buf.slice(0,16));
@@ -1213,7 +1213,7 @@ async function runPdfTool(mode,files){
     var ndH2=await PDFLib.PDFDocument.create(),cpsH2=await ndH2.copyPages(doc,idxH2); cpsH2.forEach(function(p){ndH2.addPage(p);});
     var bytesH2=await ndH2.save();
     stagePdf(bytesH2,"second-half.pdf");
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Split '+totalH+' pages into first-half.pdf (pages 1–'+half+') and second-half.pdf (pages '+(half+1)+'–'+totalH+') — both are ready in the green bar below: tap each Download button to save it.</p>';
+    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Split '+totalH+' pages into first-half.pdf (pages 1–'+half+') and second-half.pdf (pages '+(half+1)+'–'+totalH+') — both are ready in the Download bar below: tap each Download button to save it.</p>';
     return;
   }
   if(mode==="nup"){
@@ -1244,7 +1244,7 @@ async function runPdfTool(mode,files){
       var bC=await ndC.save();
       stagePdf(bC,"part-"+(cI+1)+".pdf");
     }
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Split '+totC+' pages into '+partsC+' file(s) of up to '+perC+' pages each — part-1.pdf to part-'+partsC+'.pdf each get a Download button in the green bar below: tap each one to save it.</p>';
+    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Split '+totC+' pages into '+partsC+' file(s) of up to '+perC+' pages each — part-1.pdf to part-'+partsC+'.pdf each get a Download button in the Download bar below: tap each one to save it.</p>';
     return;
   }
   if(mode==="splitsize"){
@@ -1263,7 +1263,7 @@ async function runPdfTool(mode,files){
     for(var gI=0;gI<groupsS.length;gI++){
       stagePdf(await buildPart(groupsS[gI]),"size-part-"+(gI+1)+".pdf");
     }
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Split '+doc.getPageCount()+' pages into '+groupsS.length+' part(s) under '+targetMB+' MB: '+groupsS.map(function(g,i){return "part "+(i+1)+" = pages "+(g[0]+1)+"–"+(g[g.length-1]+1)+" ("+(sizesS[i]/1048576).toFixed(2)+" MB)";}).join(" · ")+(overS.length?'<br>⚠ Page(s) '+overS.join(", ")+' alone exceed the target — each ships as its own part, as flagged on the tool.':'')+'<br>Each part has its own Download button in the green bar below — tap each one to save it.</p>';
+    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Split '+doc.getPageCount()+' pages into '+groupsS.length+' part(s) under '+targetMB+' MB: '+groupsS.map(function(g,i){return "part "+(i+1)+" = pages "+(g[0]+1)+"–"+(g[g.length-1]+1)+" ("+(sizesS[i]/1048576).toFixed(2)+" MB)";}).join(" · ")+(overS.length?'<br>⚠ Page(s) '+overS.join(", ")+' alone exceed the target — each ships as its own part, as flagged on the tool.':'')+'<br>Each part has its own Download button in the Download bar below — tap each one to save it.</p>';
     return;
   }
   if(mode==="reorder"){
@@ -1316,7 +1316,7 @@ async function runPdfTool(mode,files){
     try{doc.catalog.delete(PDFLib.PDFName.of("Metadata"));}catch(e){}
     await saveDoc(doc,"metadata-removed.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Standard fields (title, author, subject, keywords, creator, producer) cleared and the XMP metadata stream removed. Note: save dates are re-stamped by the save itself, and embedded attachments or form data are not metadata and are untouched.</p>';
-    fileMsg("Done — metadata cleared — tap the green Download button below to save the file.",true); return;
+    fileMsg("Done — metadata cleared — tap the Download button below to save the file.",true); return;
   }
   if(mode==="interleave"){
     if(!files[1])throw new Error("Choose TWO PDFs: the fronts file and the backs file.");
@@ -1375,7 +1375,7 @@ async function runPdfTool(mode,files){
       try{formF.updateFieldAppearances(await doc.embedFont(PDFLib.StandardFonts.Helvetica));}catch(e){}
       await saveDoc(doc,"filled-form.pdf");
       $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc("Filled "+filledN+" field(s).\n\nFields in this form:\n"+listF.join("\n"))+"</pre>";
-      fileMsg("Done — filled-form.pdf is ready — tap the green Download button below to save it.",true); return;
+      fileMsg("Done — filled-form.pdf is ready — tap the Download button below to save it.",true); return;
     }
     $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc("Form fields ("+fieldsF.length+"):\n"+listF.join("\n")+"\n\nTo fill: put lines of  field-name=value  in the box above and run again.")+"</pre>";
     fileMsg("Done — fields listed below.",true); return;
@@ -1393,7 +1393,7 @@ async function runPdfTool(mode,files){
     ndS.setTitle(""); ndS.setAuthor(""); ndS.setSubject(""); ndS.setKeywords([]); ndS.setCreator(""); ndS.setProducer("");
     await saveDoc(ndS,"sanitized.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Rebuilt '+cpsS.length+' page(s) into a fresh document. Gone in the rebuild: all document metadata (title, author, creator, producer), the form-field catalogue, embedded file attachments, document-level JavaScript and open actions (they live in the catalogue, which is not copied), plus '+annS+' page annotation(s) — comments, highlights and link annotations — deleted explicitly. Page content, text and images are copied untouched. Honest limit: content-stream level items (e.g. JavaScript inside a form field action) are beyond a browser rebuild — for hostile files, use a server-grade sanitiser.</p>';
-    fileMsg("Done — sanitized.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — sanitized.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="removeannots"){
     var annR=0;
@@ -1404,7 +1404,7 @@ async function runPdfTool(mode,files){
     });
     await saveDoc(doc,"annotations-removed.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+(annR?("Removed "+annR+" annotation(s) — comments, highlights, sticky notes and link annotations — from "+doc.getPageCount()+" page(s). Page content and text are untouched."):"This PDF has no annotations — comments, highlights or links — on any page. The file was re-saved unchanged as annotations-removed.pdf.")+'</p>';
-    fileMsg("Done — annotations-removed.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — annotations-removed.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="insertpages"){
     var posTxtI=(($("fpText")&&$("fpText").value)||"").trim();
@@ -1429,7 +1429,7 @@ async function runPdfTool(mode,files){
     seqI2.forEach(function(p){ndI2.addPage(p);});
     await saveDoc(ndI2,"inserted.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Inserted '+extraWhat+' after page '+afterI+' of '+totalI+' — inserted.pdf now has '+seqI2.length+' page(s). Original pages were copied untouched.</p>';
-    fileMsg("Done — inserted.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — inserted.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="rotatecustom"){
     var angTxt=(($("fpText")&&$("fpText").value)||"").trim();
@@ -1452,7 +1452,7 @@ async function runPdfTool(mode,files){
     }
     await saveDoc(outRC,"rotated.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Rotated '+pagesRC.length+' page(s) by '+angC+'° counterclockwise onto pages sized to fit — nothing clipped, text still selectable (pages were embedded, not rendered).</p>';
-    fileMsg("Done — rotated.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — rotated.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="divide"){
     var dirD=(($("fpText")&&$("fpText").value)||"vertical");
@@ -1471,7 +1471,7 @@ async function runPdfTool(mode,files){
     });
     await saveDoc(outDV,"divided.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Divided '+pagesDV.length+' page(s) into '+(dirD==="vertical"?"left + right":"top + bottom")+' halves — divided.pdf has '+(pagesDV.length*2)+' pages. Content was embedded, not rendered, so text stays selectable.</p>';
-    fileMsg("Done — divided.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — divided.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="combine"){
     var outCB=await PDFLib.PDFDocument.create();
@@ -1487,7 +1487,7 @@ async function runPdfTool(mode,files){
     });
     await saveDoc(outCB,"single-page.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Stacked '+pagesCB.length+' page(s) onto one continuous page ('+Math.round(maxWCB)+' × '+Math.round(totalHCB)+' pt). Content embedded, not rendered — text stays selectable.</p>';
-    fileMsg("Done — single-page.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — single-page.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="altmerge"){
     if(!files[1])throw new Error("Choose TWO PDFs — alternate merge interleaves the pages of a first and a second file.");
@@ -1500,7 +1500,7 @@ async function runPdfTool(mode,files){
     }
     await saveDoc(outAM,"alternated.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Interleaved '+doc.getPageCount()+' page(s) of the first PDF with '+docAM2.getPageCount()+' of the second — alternated.pdf has '+outAM.getPageCount()+' pages (A1, B1, A2, B2…).</p>';
-    fileMsg("Done — alternated.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — alternated.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="tozip"){
     if(typeof JSZip==="undefined")throw new Error("The ZIP library didn't load — check your connection and reload.");
@@ -1515,7 +1515,7 @@ async function runPdfTool(mode,files){
     var blobZ=await zipZ.generateAsync({type:"blob"});
     dlBlob(blobZ,"pages.zip");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Exploded '+totalZ+' page(s) into pages.zip — one single-page PDF per page, copied (not re-rendered), so text and quality are untouched.</p>';
-    fileMsg("Done — pages.zip is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — pages.zip is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="posterize"){
     var tilesP=parseInt((($("fpText")&&$("fpText").value)||"2"),10)||2;
@@ -1533,7 +1533,7 @@ async function runPdfTool(mode,files){
     });
     await saveDoc(outPO,"poster.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Each of the '+pagesPO.length+' page(s) became a '+tilesP+' × '+tilesP+' grid — poster.pdf has '+(pagesPO.length*tilesP*tilesP)+' sheets, ordered row by row (top row first, left to right). Print at 100% scale and tape the grid together.</p>';
-    fileMsg("Done — poster.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — poster.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="bgcolor"){
     var hexBG=(($("fpText")&&$("fpText").value)||"fff6e9");
@@ -1548,7 +1548,7 @@ async function runPdfTool(mode,files){
     });
     await saveDoc(outBG,"background.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Background #'+esc(hexBG.toUpperCase())+' placed behind all '+doc.getPageCount()+' page(s). Note: if a page looks unchanged, the source document painted its own opaque (usually white) background over the tint — that is a property of the source file, not a failed run.</p>';
-    fileMsg("Done — background.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — background.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="stamp"){
     var stampTxt=pdfSafeText((($("fpText")&&$("fpText").value)||"APPROVED").trim().toUpperCase()).trim()||"APPROVED";
@@ -1570,7 +1570,7 @@ async function runPdfTool(mode,files){
     });
     await saveDoc(doc,"stamped.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Stamped "'+esc(stampTxt)+'" diagonally across all '+doc.getPageCount()+' page(s). A visible workflow mark — not a digital signature.</p>';
-    fileMsg("Done — stamped.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — stamped.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="tocpage"){
     var specTC=(($("fpText")&&$("fpText").value)||"").trim();
@@ -1607,7 +1607,7 @@ async function runPdfTool(mode,files){
     copiedTC.forEach(function(p){outTC.addPage(p);});
     await saveDoc(outTC,"with-contents.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Added a contents page with '+entriesTC.length+' entr(ies) — with-contents.pdf now has '+outTC.getPageCount()+' pages. Entry page numbers are printed as you gave them (they refer to the original document).</p>';
-    fileMsg("Done — with-contents.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — with-contents.pdf is ready — tap the Download button below to save it.",true); return;
   }
   if(mode==="bookmarks"){
     var specBM=(($("fpText")&&$("fpText").value)||"").trim();
@@ -1718,7 +1718,7 @@ async function runPdfTool(mode,files){
     doc.catalog.set(PDFLib.PDFName.of("PageMode"),PDFLib.PDFName.of("UseOutlines"));
     await saveDoc(doc,"bookmarked.pdf");
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Wrote a new outline with '+itemsBM.length+' bookmark(s) into bookmarked.pdf (any previous outline was replaced). Open it and check the sidebar — then re-run this tool with an empty box on the new file to read the outline back.</p>';
-    fileMsg("Done — bookmarked.pdf is ready — tap the green Download button below to save it.",true); return;
+    fileMsg("Done — bookmarked.pdf is ready — tap the Download button below to save it.",true); return;
   }
   throw new Error("Unknown PDF mode.");
 }
