@@ -457,6 +457,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/alarm-clock</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/amortization</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -1022,6 +1028,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/conversion-rate</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/cooking-converter</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -2377,6 +2389,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/interval-timer</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/invoice-gen</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -3019,6 +3037,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/mental-maths</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/mermaid-erd</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -3086,6 +3110,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/multi-url-opener</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/multiplication-tables</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -4555,6 +4585,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/roman-numerals</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/rsa-gen</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -4705,6 +4741,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/shopping-list</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/shuffle-letters</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -4838,6 +4880,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/spectrogram</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/speed-distance-time</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -5084,6 +5132,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/tool/take-home-salary</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/tally-counter</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -5965,6 +6019,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/alarm-clock</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/amortization</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -6530,6 +6590,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/conversion-rate</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/cooking-converter</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -7885,6 +7951,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/interval-timer</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/invoice-gen</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -8527,6 +8599,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/mental-maths</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/mermaid-erd</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -8594,6 +8672,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/multi-url-opener</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/multiplication-tables</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -10063,6 +10147,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/roman-numerals</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/rsa-gen</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -10213,6 +10303,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/shopping-list</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/shuffle-letters</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -10340,6 +10436,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/spectrogram</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/speed-distance-time</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -10586,6 +10688,12 @@
   </url>
   <url>
     <loc>https://stackpile.dev/blog/take-home-salary</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/tally-counter</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>

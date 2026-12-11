@@ -329,6 +329,51 @@
   "name": "Water Intake Calculator",
   "file": "health/water-intake.js"
  },
+ "alarm-clock": {
+  "cat": "Productivity",
+  "name": "Online Alarm Clock",
+  "file": "productivity/alarm-clock.js"
+ },
+ "cooking-converter": {
+  "cat": "Productivity",
+  "name": "Cooking Measurement Converter",
+  "file": "productivity/cooking-converter.js"
+ },
+ "interval-timer": {
+  "cat": "Productivity",
+  "name": "Interval Timer — HIIT & Tabata",
+  "file": "productivity/interval-timer.js"
+ },
+ "mental-maths": {
+  "cat": "Students",
+  "name": "Mental Maths Practice",
+  "file": "students/mental-maths.js"
+ },
+ "multiplication-tables": {
+  "cat": "Students",
+  "name": "Multiplication Tables",
+  "file": "students/multiplication-tables.js"
+ },
+ "roman-numerals": {
+  "cat": "Students",
+  "name": "Roman Numeral Converter",
+  "file": "students/roman-numerals.js"
+ },
+ "shopping-list": {
+  "cat": "Productivity",
+  "name": "Shopping List",
+  "file": "productivity/shopping-list.js"
+ },
+ "speed-distance-time": {
+  "cat": "Students",
+  "name": "Speed, Distance & Time Calculator",
+  "file": "students/speed-distance-time.js"
+ },
+ "tally-counter": {
+  "cat": "Productivity",
+  "name": "Tally Counter",
+  "file": "productivity/tally-counter.js"
+ },
  "slug": {
   "cat": "Text",
   "name": "Slug Generator",
