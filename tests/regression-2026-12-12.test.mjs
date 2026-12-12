@@ -1,0 +1,10 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const r=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+assert(!r('assets/js/shell-extras.js').includes('Search everything'),'drawer Search everything back');
+assert(!r('assets/js/shell-extras.js').includes('>All categories<'),'drawer All categories back');
+assert(r('assets/js/bergamot.js').includes('data-bergamot-download'),'settings download button missing');
+assert(r('assets/js/app-part-13.js').includes('pileDeck'),'tag deck missing');
+assert(r('assets/css/recent-files.css').includes('100dvh'),'drawer dvh missing');
+assert(r('_headers').includes('Strict-Transport-Security'),'HSTS missing');
+assert(r('assets/js/sponsors.js').includes('Sponsor admin'),'admin missing');
+console.log('regression 7/7');

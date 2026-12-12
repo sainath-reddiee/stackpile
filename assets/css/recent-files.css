@@ -25,7 +25,7 @@
 /* Browse drawer */
 .bd-backdrop{position:fixed;inset:0;z-index:120;background:rgba(38,25,14,.4);opacity:0;transition:opacity .15s}
 .bd-backdrop.on{opacity:1}
-.bd{position:fixed;top:0;bottom:0;left:0;z-index:121;width:min(340px,92vw);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border-right:var(--border);box-shadow:var(--shadow-lg);transform:translateX(-102%);transition:transform .16s}
+.bd{position:fixed;top:0;bottom:0;left:0;height:100dvh;max-height:100dvh;z-index:121;width:min(340px,92vw);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border-right:var(--border);box-shadow:var(--shadow-lg);transform:translateX(-102%);transition:transform .16s}
 .bd.on{transform:none}
 .bd-head{display:flex;align-items:center;justify-content:space-between;font-size:1.1rem}
 .bd-x{appearance:none;width:40px;height:40px;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:var(--ink);font-size:1.6rem;cursor:pointer;border-radius:50%}
@@ -49,8 +49,6 @@
 .bd-link-hi:hover{background:var(--panel-2)}
 html[data-theme="dark"] .bd-link{background:var(--panel-2);color:var(--ink)}
 html[data-theme="dark"] .bd-link-hi{background:var(--yellow-soft)}
-.bd-foot{flex:0 0 auto;display:flex;gap:8px;flex-wrap:wrap}
-.bd-foot .act2{flex:1 1 0;min-width:min(140px,100%);min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center}
 @media (prefers-reduced-motion:reduce){.bd,.bd-backdrop{transition:none}}
 .cmd-chip i{font-style:normal;color:var(--ink-2);margin-left:4px;font-weight:700}
 
@@ -275,32 +273,3 @@ section.hero h1.hero.home-h .hl{text-decoration:none;position:relative;display:i
 .sp-slot-status.is-free{color:#0a7a42;font-weight:700}
 .sp-slot-status.is-booked{color:#b3540a;font-weight:700}
 @media (prefers-reduced-motion:reduce){.sp-home-card{transition:none}.sp-home-card:hover{transform:none}}
-
-/* ===== Sidebar/drawer mobile fix 12 Dec (owner: still broken) =====
-   Root causes: drawer used top/bottom:0 (iOS toolbar overlapped footer),
-   auto-focused filter opened keyboard + double focus ring, pinned footer
-   (links+buttons) ate the category list, background scrolled behind. */
-.bd{height:100dvh;max-height:100dvh;width:min(340px,88vw);overflow:hidden;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-.bd-backdrop{touch-action:none}
-body.bd-open{overflow:hidden}
-body.bd-open .mob-tab{display:none!important}
-.bd-head b{font-size:1.15rem}
-.bd-x{flex:0 0 44px;width:44px;height:44px}
-.bd input[type=search]{font-size:16px;min-height:48px;border-radius:14px}
-.bd input[type=search]:focus{outline:2.5px solid var(--teal,#0e7c66);outline-offset:0;box-shadow:none}
-.bd-list{scrollbar-width:thin}
-.bd-row{min-height:48px;text-decoration:none}
-.bd-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bd-n{flex:0 0 auto}
-.bd-links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.bd-link{min-height:42px;padding:8px 10px;font-size:.86rem}
-.bd-link:last-child{grid-column:1/-1}
-.bd-foot .act2{min-height:46px;padding:10px 12px;font-size:.92rem;text-decoration:none}
-@media (max-width:720px){
-  .bd{width:min(330px,88vw);gap:8px}
-  .lang-modal{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px));align-items:flex-end}
-  .lang-panel{width:100%;max-height:88dvh;border-radius:20px;padding:16px}
-  .cmd-backdrop{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px))}
-  .cmd-palette{max-height:88dvh}
-}
-@media (max-width:380px){.lang-grid{grid-template-columns:1fr}}

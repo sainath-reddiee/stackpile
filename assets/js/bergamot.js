@@ -370,15 +370,15 @@
       var lang = langs[i], have = await isDownloaded(lang);
       rows.push("<div style=\"display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0\">" +
         "<span>English → " + MODELS[lang].name + " · " + mb(modelBytes(lang)) + (have ? " · downloaded" : " · not downloaded") + "</span>" +
-        (have ? "<button type=\"button\" class=\"act2\" data-bergamot-delete=\"" + lang + "\" style=\"min-height:44px\">Delete</button>" : "<button type=\"button\" class=\"act2\" data-bergamot-download=\"" + lang + "\" style=\"min-height:44px\">Download " + mb(modelBytes(lang)+WASM_BYTES) + "</button>") +
+        (have ? "<button type=\"button\" class=\"act2\" data-bergamot-delete=\"" + lang + "\">Delete</button>" : "<button type=\"button\" class=\"act2\" data-bergamot-download=\"" + lang + "\">Download " + mb(modelBytes(lang)+WASM_BYTES) + "</button>") +
         "</div>");
     }
     host.innerHTML = rows.join("") +
       "<p style=\"margin:6px 0 0\">Bergamot engine + Mozilla Firefox Translations models (MPL-2.0), " +
-      "downloaded only when you tap Download beside a language.  Translation runs on this device; " +
+      "downloaded only when you pick a language and tap Download. Translation runs on this device; " +
       "no page text is uploaded.</p>";
     host.querySelectorAll("[data-bergamot-download]").forEach(function (btn) {
-      btn.onclick = async function () { btn.disabled=true; btn.textContent="Downloading…"; var ok=await ensure(btn.getAttribute("data-bergamot-download")); if(!ok){btn.disabled=false;btn.textContent="Retry download";} renderSettings(); };
+      btn.onclick = async function () { btn.disabled = true; await ensure(btn.getAttribute("data-bergamot-download")); renderSettings(); };
     });
     host.querySelectorAll("[data-bergamot-delete]").forEach(function (btn) {
       btn.onclick = async function () { await deleteModel(btn.getAttribute("data-bergamot-delete")); renderSettings(); };

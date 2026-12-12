@@ -78,8 +78,7 @@ function build(){
     +'<a class="bd-link" href="/page/privacy" data-nav-page="privacy" data-bd-link>Privacy</a>'
     +'<a class="bd-link bd-link-hi" href="/page/sponsors" data-nav-page="sponsors" data-bd-link>Sponsor a slot</a>'
     +'<a class="bd-link bd-link-hi" href="/page/coffee" data-nav-page="coffee" data-bd-link>Support Stackpile</a>'
-    +'</nav>'
-    +'';
+    +'</nav>';
   document.body.appendChild(backdrop);document.body.appendChild(drawer);
   backdrop.addEventListener("click",close);
   drawer.addEventListener("click",function(e){
@@ -88,8 +87,6 @@ function build(){
     if(n.closest("[data-bd-link]")){close();return;}
     var c=n.closest("[data-bd-cat]");
     if(c){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(e.button&&e.button>0))return;e.preventDefault();var cat=c.getAttribute("data-bd-cat");close();if(typeof openCategory==="function")openCategory(cat);if(typeof syncNav==="function")syncNav();return;}
-    if(n.closest("[data-bd-all]")){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(e.button&&e.button>0))return;e.preventDefault();close();if(typeof openCategories==="function")openCategories();if(typeof syncNav==="function")syncNav();return;}
-    if(n.closest("[data-bd-search]")){close();if(typeof openCmdPalette==="function")openCmdPalette("");return;}
   });
   $("bdFilter").addEventListener("input",function(){renderRows(this.value);});
   drawer.addEventListener("keydown",function(e){
@@ -103,14 +100,14 @@ function build(){
 function open(){
   build();lastFocus=document.activeElement;
   $("bdFilter").value="";renderRows("");
-  backdrop.hidden=false;drawer.hidden=false;document.body.classList.add("bd-open");
+  backdrop.hidden=false;drawer.hidden=false;
   requestAnimationFrame(function(){drawer.classList.add("on");backdrop.classList.add("on");});
   if(opener)opener.setAttribute("aria-expanded","true");
-  if(!window.matchMedia||!window.matchMedia("(pointer:coarse)").matches)setTimeout(function(){$("bdFilter").focus();},30);
+  setTimeout(function(){$("bdFilter").focus();},30);
 }
 function close(){
   if(!drawer||drawer.hidden)return;
-  drawer.classList.remove("on");backdrop.classList.remove("on");document.body.classList.remove("bd-open");
+  drawer.classList.remove("on");backdrop.classList.remove("on");
   setTimeout(function(){drawer.hidden=true;backdrop.hidden=true;},160);
   if(opener)opener.setAttribute("aria-expanded","false");
   if(lastFocus&&lastFocus.focus)lastFocus.focus();
