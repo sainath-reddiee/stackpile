@@ -875,11 +875,65 @@ X.csvSniff=function(text){
   });
   return best;
 };
+/*SPB3-PURE-START*/
+/* CSV styling palettes (Batch B3): header fill, header text, zebra tint. */
+X.csvPalettes={
+  navy:{head:[0.16,0.23,0.36],headText:[1,1,1],zebra:[0.94,0.95,0.97],css:"#293b5c"},
+  teal:{head:[0.05,0.42,0.42],headText:[1,1,1],zebra:[0.92,0.96,0.96],css:"#0d6b6b"},
+  cream:{head:[0.42,0.27,0.14],headText:[1,0.98,0.94],zebra:[0.97,0.94,0.89],css:"#6b4423"},
+  slate:{head:[0.28,0.30,0.34],headText:[1,1,1],zebra:[0.94,0.94,0.95],css:"#474d57"},
+  plain:{head:[1,1,1],headText:[0.1,0.1,0.1],zebra:[0.96,0.96,0.96],css:"#ffffff"}
+};
+/* Folder bulk: keep CSV/TSV files from a picked folder, sorted by path. */
+X.folderCsv=function(files){
+  var keep=[],skipped=0;
+  Array.prototype.slice.call(files||[]).forEach(function(f){
+    if(/\.(csv|tsv)$/i.test(f.name||""))keep.push(f);else skipped++;
+  });
+  keep.sort(function(a,b){
+    return String(a.webkitRelativePath||a.name).localeCompare(String(b.webkitRelativePath||b.name));});
+  return {keep:keep,skipped:skipped};
+};
+/* Native embedded-image formats beyond JPEG (Batch B3). Returns the
+   untouched-stream file type, or null when the stream is raw pixels
+   (FlateDecode etc.) that are handed back as lossless PNG instead. */
+X.nativeFormat=function(filter){
+  var f=String(filter||"");
+  if(f.indexOf("DCTDecode")>=0)return {ext:"jpg",mime:"image/jpeg",label:"JPEG (native, untouched)"};
+  if(f.indexOf("JPXDecode")>=0)return {ext:"jp2",mime:"image/jp2",label:"JPEG 2000 (native, untouched)"};
+  if(f.indexOf("JBIG2Decode")>=0)return {ext:"jb2",mime:"application/octet-stream",label:"JBIG2 (native stream; needs a JBIG2 viewer)"};
+  if(f.indexOf("CCITTFaxDecode")>=0)return {ext:"tif",mime:"image/tiff",label:"TIFF (native CCITT stream, wrapped)"};
+  return null;
+};
+/* Wrap a raw CCITT Group 3/4 stream in a minimal one-page TIFF so
+   ordinary viewers can open it. k<0 means Group 4, else Group 3. */
+X.ccittTiff=function(bytes,w,h,k){
+  var g4=k<0,entries=[
+    [256,4,1,w],[257,4,1,h],[258,3,1,1],[259,3,1,g4?4:3],
+    [262,3,1,0],[273,4,1,0],[277,3,1,1],[278,4,1,h],[279,4,1,bytes.length]];
+  var ifdOff=8,dataOff=ifdOff+2+entries.length*12+4;
+  entries[5][3]=dataOff;
+  var out=new Uint8Array(dataOff+bytes.length),dv=new DataView(out.buffer);
+  out[0]=0x49;out[1]=0x49;dv.setUint16(2,42,true);dv.setUint32(4,ifdOff,true);
+  dv.setUint16(ifdOff,entries.length,true);
+  entries.forEach(function(e,i){
+    var o=ifdOff+2+i*12;
+    dv.setUint16(o,e[0],true);dv.setUint16(o+2,e[1],true);dv.setUint32(o+4,e[2],true);
+    if(e[1]===3)dv.setUint16(o+8,e[3],true);else dv.setUint32(o+8,e[3],true);
+  });
+  dv.setUint32(ifdOff+2+entries.length*12,0,true);
+  out.set(bytes,dataOff);
+  return out;
+};
+/*SPB3-PURE-END*/
 function csvOpts(){
   return {
     delim:val("pxCDelim","auto"),header:chk("pxCHeader"),zebra:chk("pxCZebra"),
     fontSize:parseFloat(val("pxCFont","10"))||10,orient:val("pxCOrient","auto"),
-    paper:val("pxCPaper","a4"),fit:val("pxCFit","fit")
+    paper:val("pxCPaper","a4"),fit:val("pxCFit","fit"),
+    palette:val("pxCPalette","navy"),border:val("pxCBorder","grid"),
+    showTitle:el("pxCTitleOn")?chk("pxCTitleOn"):true,titleText:val("pxCTitleText","").trim(),
+    pageNums:el("pxCNums")?chk("pxCNums"):true
   };
 }
 async function csvTablePdf(rows,opts,title){
@@ -915,10 +969,18 @@ async function csvTablePdf(rows,opts,title){
     numeric.push(seen>0&&num/seen>=0.8);
   }
   var page=null,y=0,pageNo=0;
+  var pal=X.csvPalettes[opts.palette]||X.csvPalettes.navy;
+  var headRgb=PDFLib.rgb(pal.head[0],pal.head[1],pal.head[2]);
+  var headTextRgb=PDFLib.rgb(pal.headText[0],pal.headText[1],pal.headText[2]);
+  var zebraRgb=PDFLib.rgb(pal.zebra[0],pal.zebra[1],pal.zebra[2]);
+  var borderRgb=PDFLib.rgb(0.82,0.84,0.88);
+  var shownTitle=opts.titleText||title;
   function newPage(){
     page=doc.addPage([PW,PH]);pageNo++;y=PH-M;
-    page.drawText(X.toWinAnsi(title).slice(0,90),{x:M,y:y,size:13,font:bold,color:PDFLib.rgb(0.12,0.12,0.12)});
-    y-=20;
+    if(opts.showTitle!==false){
+      page.drawText(X.toWinAnsi(shownTitle).slice(0,90),{x:M,y:y,size:13,font:bold,color:PDFLib.rgb(0.12,0.12,0.12)});
+      y-=20;
+    }
   }
   function drawRow(r,isHeader,rowIndex){
     var font=isHeader?bold:reg;
@@ -934,34 +996,40 @@ async function csvTablePdf(rows,opts,title){
       if(opts.header&&!isHeader)drawRow(rows[0],true,-1);
     }
     var x=M;
-    if(isHeader)page.drawRectangle({x:M,y:y-rowH,width:avail,height:rowH,color:PDFLib.rgb(0.16,0.23,0.36)});
-    else if(opts.zebra&&rowIndex%2===1)page.drawRectangle({x:M,y:y-rowH,width:avail,height:rowH,color:PDFLib.rgb(0.94,0.95,0.97)});
+    if(isHeader&&opts.palette!=="plain")page.drawRectangle({x:M,y:y-rowH,width:avail,height:rowH,color:headRgb});
+    else if(!isHeader&&opts.zebra&&rowIndex%2===1)page.drawRectangle({x:M,y:y-rowH,width:avail,height:rowH,color:zebraRgb});
     for(c2=0;c2<cols;c2++){
       cellLines[c2].forEach(function(l,li){
         var tw=font.widthOfTextAtSize(l,fs);
         var tx=numeric[c2]&&!isHeader?x+widths[c2]-padX-tw:x+padX;
-        page.drawText(l,{x:tx,y:y-padY-fs-li*lineH,size:fs,font:font,color:isHeader?PDFLib.rgb(1,1,1):PDFLib.rgb(0.1,0.1,0.1)});
+        page.drawText(l,{x:tx,y:y-padY-fs-li*lineH,size:fs,font:font,color:isHeader?headTextRgb:PDFLib.rgb(0.1,0.1,0.1)});
       });
-      page.drawLine({start:{x:x,y:y},end:{x:x,y:y-rowH},thickness:0.4,color:PDFLib.rgb(0.82,0.84,0.88)});
+      if(opts.border==="grid")page.drawLine({start:{x:x,y:y},end:{x:x,y:y-rowH},thickness:0.4,color:borderRgb});
       x+=widths[c2];
     }
-    page.drawLine({start:{x:M+avail,y:y},end:{x:M+avail,y:y-rowH},thickness:0.4,color:PDFLib.rgb(0.82,0.84,0.88)});
-    page.drawLine({start:{x:M,y:y-rowH},end:{x:M+avail,y:y-rowH},thickness:0.4,color:PDFLib.rgb(0.82,0.84,0.88)});
+    if(opts.border==="grid")page.drawLine({start:{x:M+avail,y:y},end:{x:M+avail,y:y-rowH},thickness:0.4,color:borderRgb});
+    if(opts.border!=="none")page.drawLine({start:{x:M,y:y-rowH},end:{x:M+avail,y:y-rowH},thickness:0.4,color:borderRgb});
     y-=rowH;
     return rowH;
   }
   newPage();
   rows.forEach(function(r,i){drawRow(r,opts.header&&i===0,i);});
   var pages=doc.getPages();
-  pages.forEach(function(p,i){
+  if(opts.pageNums!==false)pages.forEach(function(p,i){
     var label="Page "+(i+1)+" of "+pages.length;
     p.drawText(label,{x:PW-M-reg.widthOfTextAtSize(label,8),y:22,size:8,font:reg,color:PDFLib.rgb(0.45,0.45,0.45)});
   });
-  doc.setTitle(title);
+  doc.setTitle(shownTitle);
   return {bytes:verifyPdfBytes(await doc.save()),pages:pages.length,cols:cols,landscape:landscape};
 }
 async function runCsvPdf(files){
   var opts=csvOpts(),made=[],errors=[];
+  if(window.__spCsvFolder&&window.__spCsvFolder.length){
+    var seen={};files.forEach(function(f){seen[f.name+"|"+f.size]=1;});
+    window.__spCsvFolder.forEach(function(f){if(!seen[f.name+"|"+f.size])files.push(f);});
+    window.__spCsvFolder=null;
+  }
+  if(!files.length)throw new Error("Choose a CSV file, several CSVs, or a whole folder of CSVs first.");
   for(var i=0;i<files.length;i++){
     var f=files[i];
     try{
@@ -985,8 +1053,11 @@ async function runCsvPdf(files){
     return;
   }
   if(typeof JSZip==="undefined")throw new Error("The ZIP library didn't load. Check your connection and reload.");
-  var zip=new JSZip();
-  made.forEach(function(m){zip.file(m.name,m.bytes);});
+  var zip=new JSZip(),usedNames={};
+  made.forEach(function(m){
+    var nm=m.name,k=2;
+    while(usedNames[nm.toLowerCase()])nm=m.name.replace(/\.pdf$/i," ("+(k++)+").pdf");
+    usedNames[nm.toLowerCase()]=1;m.name=nm;zip.file(nm,m.bytes);});
   var zb=await zip.generateAsync({type:"blob"});
   download(zb,"csv-pdfs.zip");
   say('<p class="mono" style="font-size:.9rem">'+made.length+' PDFs in csv-pdfs.zip.</p>');
@@ -1010,11 +1081,13 @@ async function csvPreview(){
     var cols=0;rows.forEach(function(r){cols=Math.max(cols,r.length);});
     var delimName={"\t":"tab",",":"comma",";":"semicolon","|":"pipe"};
     var html='<p class="mono" style="font-size:.85rem;margin:8px 0">Preview of '+esc2(f.name)+' - '+rows.length+' rows x '+cols+' columns, delimiter: '+delimName[delim]+(files.length>1?'. '+(files.length-1)+' more file(s) will each become their own PDF in a ZIP.':'')+'</p>';
+    var pal=X.csvPalettes[opts.palette]||X.csvPalettes.navy;
+    if(opts.showTitle!==false)html+='<p style="font-weight:700;margin:6px 0">'+esc2(opts.titleText||baseName(f.name))+'</p>';
     html+='<div style="overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:300px"><table style="border-collapse:collapse;width:100%;font-size:'+Math.max(10,opts.fontSize+2)+'px">';
     rows.slice(0,13).forEach(function(r,i){
       var isHead=opts.header&&i===0;
-      html+='<tr style="'+(isHead?'background:#293b5c;color:#fff;font-weight:700':(opts.zebra&&i%2===1?'background:var(--panel-2)':''))+'">';
-      for(var c=0;c<cols;c++)html+='<td style="padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap">'+esc2(r[c]===undefined?"":r[c])+'</td>';
+      html+='<tr style="'+(isHead?(opts.palette==="plain"?'font-weight:700':'background:'+pal.css+';color:#fff;font-weight:700'):(opts.zebra&&i%2===1?'background:var(--panel-2)':''))+'">';
+      for(var c=0;c<cols;c++)html+='<td style="padding:4px 8px;'+(opts.border==="none"?"":opts.border==="horizontal"?"border-bottom:1px solid var(--line)":"border:1px solid var(--line)")+';white-space:nowrap">'+esc2(r[c]===undefined?"":r[c])+'</td>';
       html+='</tr>';
     });
     html+='</table></div>';
@@ -1259,9 +1332,12 @@ async function hashBytes(bytes){
   for(var i=0;i<bytes.length;i++){h1^=bytes[i];h1=Math.imul(h1,0x01000193);}
   return "fnv"+(h1>>>0).toString(16)+"-"+bytes.length;
 }
-/* Native JPEG streams inside the PDF, keyed "WxH" -> [bytes]. Optional:
-   any failure just means PNG re-encode, as before. */
-async function nativeJpegs(file){
+/* Native embedded-image streams inside the PDF, keyed "WxH" -> queue of
+   {bytes,ext,mime,label}. JPEG, JPEG 2000 and JBIG2 streams are handed
+   back byte-for-byte; CCITT fax streams are wrapped in TIFF. Raw-pixel
+   streams (FlateDecode) have no native file form, so they fall back to
+   lossless PNG at native size. Any failure just means PNG, as before. */
+async function nativeImages(file){
   var map={};
   try{
     var bytes=await pdfReadBytes(file);
@@ -1274,12 +1350,21 @@ async function nativeJpegs(file){
         var d=obj.dict,sub=d.get(PDFLib.PDFName.of("Subtype"));
         if(!sub||sub.toString()!=="/Image")return;
         var filter=d.get(PDFLib.PDFName.of("Filter"));
-        var fname=filter?filter.toString():"";
-        if(fname.indexOf("DCTDecode")<0)return;
+        var fmt=X.nativeFormat(filter?filter.toString():"");
+        if(!fmt)return;
         var wObj=d.get(PDFLib.PDFName.of("Width")),hObj=d.get(PDFLib.PDFName.of("Height"));
         if(!wObj||!hObj)return;
-        var key=wObj.asNumber()+"x"+hObj.asNumber();
-        (map[key]=map[key]||[]).push(obj.contents);
+        var w=wObj.asNumber(),h=hObj.asNumber(),data=obj.contents;
+        if(fmt.ext==="tif"){
+          var k=-1;
+          try{
+            var dp=d.get(PDFLib.PDFName.of("DecodeParms"))||d.get(PDFLib.PDFName.of("DP"));
+            if(dp&&dp.get){var kObj=dp.get(PDFLib.PDFName.of("K"));if(kObj)k=kObj.asNumber();}
+          }catch(eK){}
+          data=X.ccittTiff(data,w,h,k);
+        }
+        var key=w+"x"+h;
+        (map[key]=map[key]||[]).push({bytes:data,ext:fmt.ext,mime:fmt.mime,label:fmt.label});
       }catch(e){}
     });
   }catch(e){}
@@ -1350,16 +1435,17 @@ async function runExtractImages(files){
   var filtered=X.extractFilter(found,{minDim:minDim,dedupe:dedupe,cap:200});
   var kept=filtered.kept;
   fileMsg("Preparing "+kept.length+" image(s)...",true);
-  var natives=fmt==="native"?await nativeJpegs(f):{};
-  var usedNative={};
+  var natives=fmt==="native"?await nativeImages(f):{};
   var gallery=document.createElement("div");
   var zip=(kept.length>1&&typeof JSZip!=="undefined")?new JSZip():null;
-  var nativeCount=0;
+  var nativeCount=0,nativeByLabel={};
   for(var ki=0;ki<kept.length;ki++){
     var item=kept[ki],blob=null,ext="png",how="PNG";
     var key=item.w+"x"+item.h;
-    if(fmt==="native"&&natives[key]&&natives[key].length===1&&!usedNative[key]){
-      blob=new Blob([natives[key][0]],{type:"image/jpeg"});ext="jpg";how="JPEG (native, untouched)";usedNative[key]=1;nativeCount++;
+    if(fmt==="native"&&natives[key]&&natives[key].length){
+      var nat=natives[key].shift();
+      blob=new Blob([nat.bytes],{type:nat.mime});ext=nat.ext;how=nat.label;
+      nativeCount++;nativeByLabel[nat.label]=(nativeByLabel[nat.label]||0)+1;
     }
     var canvas=imageObjToCanvas(item.obj);
     if(!blob){
@@ -1395,13 +1481,35 @@ async function runExtractImages(files){
   if(filtered.dupes)lines.push(filtered.dupes+" duplicate(s) removed (same image reused, for example a logo on every page). Untick Remove duplicates to keep every copy.");
   if(filtered.small)lines.push(filtered.small+" image(s) skipped by the minimum-size filter ("+minDim+" px on the shorter side).");
   if(filtered.overCap)lines.push("Only the first 200 kept images are shown; "+filtered.overCap+" more were found. Narrow the page range or raise the minimum size to reach the rest.");
-  if(nativeCount)lines.push(nativeCount+" image(s) handed back as their original JPEG bytes, untouched. The rest were re-encoded as PNG at native pixel size.");
+  if(nativeCount)lines.push(nativeCount+" image(s) handed back in their native format ("+
+    Object.keys(nativeByLabel).map(function(l){return nativeByLabel[l]+" x "+l;}).join(", ")+
+    "). The rest are raw-pixel streams with no native file form, saved as lossless PNG at native pixel size.");
   if(unreadable)lines.push(unreadable+" image(s) could not be read as pixels (JPEG2000 / JBIG2 style encodings).");
   resultCard({title:"Extracted "+kept.length+" image(s)",lines:lines,warn:!!(filtered.overCap||unreadable),next:[["pdf-jpg","Render whole pages instead"],["pdf-size-analyzer","See what takes space"]],carryBlob:f,carryName:f.name});
   done("Done. Images extracted locally. Tap the Download button below for the ZIP, or use the per-image links.");
 }
 /* CSV preview + CCITT note wiring (delegated; survives tool switches). */
 document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="pxCFolder"){
+    var picked=X.folderCsv(e.target.files);
+    if(!picked.keep.length){
+      fileMsg("That folder has no .csv or .tsv files in it.",false);
+    }else{
+      window.__spCsvFolder=picked.keep;
+      var fi=el("fileIn"),injected=false;
+      try{
+        var dt=new DataTransfer();
+        picked.keep.forEach(function(f){dt.items.add(f);});
+        fi.files=dt.files;injected=true;
+        fi.dispatchEvent(new Event("change",{bubbles:true}));
+      }catch(eDt){}
+      fileMsg(picked.keep.length+" CSV file(s) picked from the folder"+
+        (picked.skipped?", "+picked.skipped+" non-CSV file(s) skipped":"")+
+        ". Each becomes its own PDF in one ZIP when you convert.",true);
+      if(!injected)setTimeout(csvPreview,60);
+    }
+    e.target.value="";
+  }
   if(e.target&&(e.target.id==="fileIn"))setTimeout(csvPreview,60);
   if(e.target&&/^pxC/.test(e.target.id||""))csvPreview();
   if(e.target&&e.target.id==="pxTComp"){
@@ -1436,7 +1544,7 @@ __lt("pdf/pdf-longimage",{id:"pdf-longimage",cat:"PDF",name:"PDF to Long Image",
 __lt("pdf/pdf-scanclean",{id:"pdf-scanclean",cat:"PDF",name:"Scan Cleaner (Shadows, Contrast, B&W)",desc:"Tidy a phone scan or photographed document: flatten uneven lighting and shadows, whiten the paper and sharpen the ink. Choose clean grey, colour with shadows removed, a colour boost, or crisp black and white. Rebuilt as a new PDF on your device."},["special", "pdfMode", "fileAccept", "fileOpts", "sample"]),
 __lt("pdf/pdf-rtf",{id:"pdf-rtf",cat:"PDF",name:"PDF to RTF",desc:"Turn the text of a PDF into an RTF file that Word, WordPad, Pages and LibreOffice open. Lines are rebuilt from the page, page breaks are kept, and accents and symbols are preserved. Text only: no fonts, tables or images."},["special", "pdfMode", "fileAccept", "sample"]),
 __lt("pdf/odf-pdf",{id:"odf-pdf",cat:"PDF",name:"OpenDocument (ODT, ODS, ODP) to PDF",desc:"Convert a LibreOffice or OpenOffice file to PDF without uploading it. Text documents keep headings and lists, spreadsheets become aligned table rows, and presentations get one page per slide. Text only: images, charts and exact fonts are not carried over."},["special", "pdfMode", "fileAccept", "sample"]),
-__lt("pdf/md-pdf",{id:"md-pdf",cat:"PDF",name:"Markdown to PDF",desc:"Turn Markdown into a clean PDF on this device: paste with a split live preview or choose a .md file. GitHub-style tables render as real tables, images embed, and you can add a contents page, heading numbering, themes and custom CSS (colours, size and font family reach the PDF; the full stylesheet styles the preview). Honest limit: LaTeX maths and Mermaid diagrams are not rendered yet — they appear as readable source."},["special", "pdfMode", "fileAccept", "fileOpts", "sample"]),
+__lt("pdf/md-pdf",{id:"md-pdf",cat:"PDF",name:"Markdown to PDF",desc:"Turn Markdown into a clean PDF on this device: paste with a split live preview or choose a .md file. GitHub-style tables render as real tables, images embed, LaTeX maths and Mermaid diagrams render for real, and you can add a contents page, heading numbering, themes and custom CSS. Maths/diagram engines (open source) download only when your document uses them; your document never leaves the device, and anything that cannot render stays as readable source."},["special", "pdfMode", "fileAccept", "fileOpts", "sample"]),
 __lt("pdf/pdf-replace-text",{id:"pdf-replace-text",cat:"PDF",name:"Replace Text in PDF",desc:"Find a word, name, date or number in a PDF and put new text in its place. The old text is covered and the new text drawn on top; tick the option to rebuild pages as images so the old text is truly gone. Works on PDFs with a text layer, one line fragment at a time."},["special", "pdfMode", "fileAccept", "fileOpts", "sample"]),
 __lt("pdf/doc-data-extractor",{id:"doc-data-extractor",cat:"PDF",name:"Invoice, Receipt & Statement Data Extractor",desc:"Pull the key fields out of an invoice, receipt or statement (PDF or photo): number, dates, totals, tax, currency, emails, phones, GSTIN or IBAN, and likely line items, as a table and a CSV. Uses the text layer, or OCR for scans. Pattern based, so check every value."},["special", "pdfMode", "fileAccept", "sample"])
 );

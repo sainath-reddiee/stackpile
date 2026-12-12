@@ -34,8 +34,12 @@ CVX.THEMES={
   mono:{name:"Typewriter",text:"#171310",muted:"#57534e",accent:"#171310",head:"#171310",codeBg:"#f5f0e8",tableHead:"#ece5d8",font:"mono"},
   dark:{name:"Dark page",text:"#f3ead9",muted:"#c9bda6",accent:"#e0a458",head:"#ffffff",codeBg:"#2a2118",tableHead:"#2a2118",font:"sans",bg:"#1d1712"}
 };
-/* Custom CSS: only a small, honest subset reaches the PDF (colours, base
-   size, font family keyword). The full CSS still styles the live preview. */
+/* Custom CSS scope (Batch B3, stated in the tool): colours (--accent/--text/
+   --head/--bg/--muted/--code-bg/--table-head or body/a/h1 rules), base size,
+   font family keyword, line-height (--leading or body), heading sizes
+   (--h1-size/--h2-size or h1/h2 font-size in pt) and paragraph gap
+   (--para-gap or p margin-bottom in pt) reach the PDF. Everything else
+   styles the live preview only. */
 CVX.cssVars=function(css,theme){
   var t=Object.assign({},theme);if(!css)return t;
   function grab(re){var m=re.exec(css);return m?m[1].trim():null;}
@@ -47,6 +51,20 @@ CVX.cssVars=function(css,theme){
   var fam=grab(/font-family\s*:\s*([^;}]+)/i);
   function norm(c){if(c&&c.length===4)return "#"+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return c;}
   if(accent)t.accent=norm(accent);if(text)t.text=norm(text);if(head)t.head=norm(head);if(bg)t.bg=norm(bg);
+  var muted=grab(/--muted\s*:\s*(#[0-9a-f]{3,6})/i);
+  var codeBg=grab(/--code-bg\s*:\s*(#[0-9a-f]{3,6})/i)||grab(/pre\s*\{[^}]*background(?:-color)?\s*:\s*(#[0-9a-f]{3,6})/i);
+  var tableHead=grab(/--table-head\s*:\s*(#[0-9a-f]{3,6})/i)||grab(/th\s*\{[^}]*background(?:-color)?\s*:\s*(#[0-9a-f]{3,6})/i);
+  var h1c=grab(/h1\s*\{[^}]*color\s*:\s*(#[0-9a-f]{3,6})/i);
+  if(muted)t.muted=norm(muted);if(codeBg)t.codeBg=norm(codeBg);
+  if(tableHead)t.tableHead=norm(tableHead);if(h1c&&!head)t.head=norm(h1c);
+  var lead=grab(/--leading\s*:\s*([\d.]+)/i)||grab(/body\s*\{[^}]*line-height\s*:\s*([\d.]+)/i);
+  if(lead)t.leading=Math.max(1,Math.min(2.4,parseFloat(lead)));
+  var h1s=grab(/--h1-size\s*:\s*([\d.]+)pt/i)||grab(/h1\s*\{[^}]*font-size\s*:\s*([\d.]+)pt/i);
+  var h2s=grab(/--h2-size\s*:\s*([\d.]+)pt/i)||grab(/h2\s*\{[^}]*font-size\s*:\s*([\d.]+)pt/i);
+  if(h1s)t.h1Size=Math.max(12,Math.min(40,parseFloat(h1s)));
+  if(h2s)t.h2Size=Math.max(10,Math.min(32,parseFloat(h2s)));
+  var pg=grab(/--para-gap\s*:\s*([\d.]+)(?:pt)?/i)||grab(/(?:^|[;{}\s])p\s*\{[^}]*margin-bottom\s*:\s*([\d.]+)pt/i);
+  if(pg)t.paraGap=Math.max(0,Math.min(36,parseFloat(pg)));
   if(size)t.baseSize=Math.max(8,Math.min(18,parseFloat(size)));
   if(fam){if(/mono|courier|consolas/i.test(fam))t.font="mono";else if(/serif|georgia|times|garamond/i.test(fam)&&!/sans/i.test(fam))t.font="serif";else if(/sans|helvetica|arial|inter/i.test(fam))t.font="sans";}
   return t;
@@ -71,7 +89,7 @@ function inlineRuns(node,style,out){
     else if(t==="u"||t==="ins")st.u=true;
     else if(t==="a"){var href=c.getAttribute("href")||"";if(/^https?:|^mailto:/i.test(href))st.link=href;}
     else if(t==="br"){out.push({s:"\n",b:!!st.b,i:!!st.i});return;}
-    else if(t==="img"){out.push({img:c.getAttribute("src")||"",alt:c.getAttribute("alt")||""});return;}
+    else if(t==="img"){out.push({img:c.getAttribute("src")||"",alt:c.getAttribute("alt")||"",w:parseFloat(c.getAttribute("data-w")||"")||0});return;}
     else if(t==="script"||t==="style")return;
     inlineRuns(c,st,out);
   });
@@ -164,6 +182,9 @@ CVX.htmlToPdf=async function(html,opts){
   opts=opts||{};
   if(typeof PDFLib==="undefined")throw new Error("The PDF engine didn't load — reload the page.");
   var theme=CVX.cssVars(opts.customCss||"",CVX.THEMES[opts.theme]||CVX.THEMES.clean);
+  if(opts.font&&/^(sans|serif|mono)$/.test(opts.font))theme.font=opts.font;
+  if(opts.bg)theme.bg=opts.bg;
+  if(opts.lineLead)theme.leading=Math.max(1,Math.min(2.4,opts.lineLead));
   var paper=CVX.PAPERS[opts.paper]||CVX.PAPERS.a4;
   var PW=opts.landscape?paper[1]:paper[0],PH=opts.landscape?paper[0]:paper[1];
   var M=opts.margin!=null?opts.margin:56;
@@ -200,7 +221,7 @@ CVX.htmlToPdf=async function(html,opts){
     var lines=[],cur=[],curW=0;
     function flush(){lines.push(cur);cur=[];curW=0;}
     (runs||[]).forEach(function(run){
-      if(run.img){flush();lines.push([{img:run.img,alt:run.alt}]);return;}
+      if(run.img){flush();lines.push([{img:run.img,alt:run.alt,w:run.w||0}]);return;}
       var text=CVX.toWinAnsi(run.s||"");
       text.split("\n").forEach(function(part,pi){
         if(pi>0)flush();
@@ -232,7 +253,7 @@ CVX.htmlToPdf=async function(html,opts){
       if(line.length===1&&line[0].img){
         var img=await embedDataImage(doc,line[0].img);
         if(img){stats.images++;
-          var iw=Math.min(maxW-(x0-M),img.width*0.75),ih=img.height*(iw/img.width);
+          var iw=Math.min(maxW-(x0-M),line[0].w>0?line[0].w:img.width*0.75),ih=img.height*(iw/img.width);
           var maxH=PH-2*M;if(ih>maxH){ih=maxH;iw=img.width*(ih/img.height);}
           ensure(ih+6);y-=ih;
           page.drawImage(img,{x:x0,y:y,width:iw,height:ih});y-=6;
@@ -321,12 +342,13 @@ CVX.htmlToPdf=async function(html,opts){
     }
     y-=10;page.drawLine({start:{x:M,y:y},end:{x:PW-M,y:y},thickness:0.6,color:rgbOf(theme.muted)});y-=12;
   }
-  var spec={h1:{s:base+9,lead:1.25,before:16,after:7,bold:true,color:theme.head},
-            h2:{s:base+5,lead:1.25,before:13,after:5,bold:true,color:theme.head},
+  var lead=theme.leading||1.45;
+  var spec={h1:{s:theme.h1Size||base+9,lead:1.25,before:16,after:7,bold:true,color:theme.head},
+            h2:{s:theme.h2Size||base+5,lead:1.25,before:13,after:5,bold:true,color:theme.head},
             h3:{s:base+2.5,lead:1.3,before:10,after:4,bold:true,color:theme.head},
-            p:{s:base,lead:1.45,before:0,after:6,color:theme.text},
-            quote:{s:base,lead:1.45,before:2,after:6,indent:18,color:theme.muted},
-            li:{s:base,lead:1.4,before:0,after:2,color:theme.text}};
+            p:{s:base,lead:lead,before:0,after:theme.paraGap!=null?theme.paraGap:6,color:theme.text},
+            quote:{s:base,lead:lead,before:2,after:6,indent:18,color:theme.muted},
+            li:{s:base,lead:Math.max(1.15,lead-0.05),before:0,after:2,color:theme.text}};
   for(var bi=0;bi<blocks.length;bi++){
     var b=blocks[bi];
     if(b.t==="pb"){newPage();continue;}
@@ -1190,17 +1212,22 @@ async function runPdfExcel(files){
   var blob=new Blob([data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
   var outName=baseName(file.name)+".xlsx";
   dlBlob(blob,outName);
-  /* CSV of the first sheet as a second download */
-  var csvLines=sheets[0].rows.map(function(r){return r.map(function(cell){
-    var s=cell&&typeof cell==="object"?String(cell.v):String(cell==null?"":cell);
-    return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(",");});
-  say("<div class=\"actions\"><button type=\"button\" class=\"act2\" id=\"cvXlCsv\">Also download first sheet as CSV</button></div>");
+  /* CSV downloads: first sheet on its own, or every sheet as a ZIP of
+     CSVs (Batch B3 reverse multi-sheet; one CSV per table/page sheet). */
+  var csvFiles=CVX.sheetsToCsvFiles(sheets,baseName(file.name));
+  say("<div class=\"actions\"><button type=\"button\" class=\"act2\" id=\"cvXlCsv\">Also download first sheet as CSV</button>"+
+      (csvFiles.length>1?" <button type=\"button\" class=\"act2\" id=\"cvXlCsvZip\">Download all "+csvFiles.length+" sheets as CSV ZIP</button>":"")+"</div>");
   var cb=el("cvXlCsv");if(cb)cb.addEventListener("click",function(){
-    dlBlob(new Blob(["\ufeff"+csvLines.join("\n")],{type:"text/csv"}),baseName(file.name)+".csv");});
+    dlBlob(new Blob(["\ufeff"+csvFiles[0].text],{type:"text/csv"}),csvFiles[0].name);});
+  var cz=el("cvXlCsvZip");if(cz)cz.addEventListener("click",async function(){
+    var zip=new JSZip();
+    csvFiles.forEach(function(f){zip.file(f.name,"\ufeff"+f.text);});
+    dlBlob(await zip.generateAsync({type:"blob"}),baseName(file.name)+"-csv-sheets.zip");});
   resultCard({title:"Converted — "+outName+" ready",
     lines:[sheets.length+" sheet(s) · "+tableCount+" table(s) detected across "+pages.length+" page(s)"+
            (ruledPages?" · ruled-line grid used on "+ruledPages+" page(s)":" · whitespace column detection")+
-           (typed?" · numbers, money, percents and dates stored as real typed values":" · values stored as text")+".",
+           (typed?" · numbers, money, percents and dates stored as real typed values":" · values stored as text")+
+           ". CSV: first sheet alone, or all "+csvFiles.length+" sheet(s) as a ZIP of CSVs, from the buttons above.",
            "Check the result before you trust it: borderless or merged-cell tables can still scramble, and prose lines are "+(chk("cvXlProse")?"kept on their own sheets.":"left out (tick “include prose” to keep them).")],
     next:[["sheet-studio","Open in Sheet Studio"],["ocr","OCR a scanned PDF"]],
     carryBlob:blob,carryName:outName});
@@ -1307,19 +1334,179 @@ async function runPdfHtml(files){
 }
 
 /* ============================================================ Markdown */
-CVX.mdToHtmlRich=function(md){
-  /* OFFICE.mdToHtml already renders GFM tables/lists/code. Add heading ids. */
-  var html=OFFICE.mdToHtml(md);
-  return html;
+/* Batch B3: LaTeX maths + Mermaid diagrams, rendered for real.
+   Engines are licence-clean open source (MathJax, Apache-2.0; Mermaid,
+   MIT) and load lazily from the jsDelivr CDN only when the document
+   actually contains maths or a diagram and the matching toggle is on.
+   The document itself never leaves the device; only the engine code is
+   fetched. If the fetch fails (offline), the source is shown in place
+   with an honest note instead of vanishing. */
+/*SPB3-PURE-START*/
+CVX.mdSegments=function(md){
+  var items=[],fences=[],codes=[];
+  var text=String(md||"").replace(/\r\n?/g,"\n");
+  text=text.replace(/^[ \t]*(```|~~~)[ \t]*([\w+-]*)[ \t]*\n([\s\S]*?)^[ \t]*\1[ \t]*$/gm,function(m,mark,lang,body){
+    if(/^mermaid$/i.test(lang)){items.push({kind:"mermaid",src:body.replace(/\n$/,"")});
+      return "\n\n@@SPB3ITEM"+(items.length-1)+"@@\n\n";}
+    fences.push(m);return "\n\n@@SPB3FENCE"+(fences.length-1)+"@@\n\n";
+  });
+  text=text.replace(/`[^`\n]+`/g,function(m){codes.push(m);return "@@SPB3CODE"+(codes.length-1)+"@@";});
+  text=text.replace(/\$\$([\s\S]+?)\$\$/g,function(m,tex){
+    if(!tex.trim())return m;items.push({kind:"math",display:true,src:tex.trim()});
+    return "\n\n@@SPB3ITEM"+(items.length-1)+"@@\n\n";});
+  text=text.replace(/\\\[([\s\S]+?)\\\]/g,function(m,tex){
+    if(!tex.trim())return m;items.push({kind:"math",display:true,src:tex.trim()});
+    return "\n\n@@SPB3ITEM"+(items.length-1)+"@@\n\n";});
+  text=text.replace(/\\\((.+?)\\\)/g,function(m,tex){
+    items.push({kind:"math",display:false,src:tex.trim()});
+    return "@@SPB3ITEM"+(items.length-1)+"@@";});
+  text=text.replace(/\$([^\s$][^$\n]*?[^\s$]|[^\s$])\$(?!\d)/g,function(m,tex){
+    if(!/[A-Za-z\\]/.test(tex))return m; /* "$5, $10" is money, not maths */
+    items.push({kind:"math",display:false,src:tex.trim()});
+    return "@@SPB3ITEM"+(items.length-1)+"@@";});
+  text=text.replace(/@@SPB3FENCE(\d+)@@/g,function(m,i){return fences[+i];});
+  text=text.replace(/@@SPB3CODE(\d+)@@/g,function(m,i){return codes[+i];});
+  return {text:text,items:items};
 };
-CVX.mdPreviewHtml=function(md,themeKey,customCss){
+CVX.sheetsToCsvFiles=function(sheets,base){
+  var used={},out=[];
+  (sheets||[]).forEach(function(sh,i){
+    var stem=String(sh.name||("Sheet "+(i+1))).replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g," ").trim()||("Sheet "+(i+1));
+    var name=(base?base+" - ":"")+stem+".csv",k=2;
+    while(used[name.toLowerCase()])name=(base?base+" - ":"")+stem+" ("+(k++)+").csv";
+    used[name.toLowerCase()]=1;
+    var lines=(sh.rows||[]).map(function(r){return (r||[]).map(function(cell){
+      var v=cell&&typeof cell==="object"?String(cell.v==null?"":cell.v):String(cell==null?"":cell);
+      return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");});
+    out.push({name:name,text:lines.join("\n")+(lines.length?"\n":"")});
+  });
+  return out;
+};
+/*SPB3-PURE-END*/
+var _spb3Loads={};
+function spb3LoadScript(src,check){
+  if(check())return Promise.resolve();
+  if(_spb3Loads[src])return _spb3Loads[src];
+  _spb3Loads[src]=new Promise(function(res,rej){
+    var s=document.createElement("script");s.src=src;s.async=true;
+    s.onload=function(){check()?res():rej(new Error("engine did not initialise"));};
+    s.onerror=function(){delete _spb3Loads[src];rej(new Error("could not download the rendering engine"));};
+    document.head.appendChild(s);
+  });
+  return _spb3Loads[src];
+}
+function spb3LoadMathJax(){
+  if(window.MathJax&&window.MathJax.tex2svg)return Promise.resolve();
+  if(!window.MathJax)window.MathJax={svg:{fontCache:"local"},startup:{typeset:false}};
+  return spb3LoadScript("https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js",
+    function(){return !!(window.MathJax&&window.MathJax.startup);})
+    .then(function(){return window.MathJax.startup.promise;});
+}
+function spb3LoadMermaid(){
+  return spb3LoadScript("https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js",
+    function(){return !!window.mermaid;});
+}
+function spb3SvgSize(svg){
+  var w=parseFloat((/width="([\d.]+)ex"/.exec(svg)||[])[1]||"")*8.5;
+  var vb=/viewBox="([\d.\- ]+)"/.exec(svg);
+  var ratio=0.3;
+  if(vb){var p=vb[1].trim().split(/\s+/).map(Number);if(p[2]>0)ratio=p[3]/p[2];
+    if(!w)w=Math.min(720,p[2]);}
+  if(!w)w=320;
+  return {w:Math.round(w),h:Math.max(12,Math.round(w*ratio))};
+}
+function spb3SvgToPng(svg,bg){
+  var size=spb3SvgSize(svg),scale=3;
+  var sized=svg.replace(/<svg([^>]*)>/,function(m,attrs){
+    attrs=attrs.replace(/\s(width|height)="[^"]*"/g,"").replace(/\sstyle="[^"]*"/,"");
+    return '<svg'+attrs+' width="'+(size.w*scale)+'" height="'+(size.h*scale)+'" xmlns="http://www.w3.org/2000/svg">';
+  });
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(new Blob([sized],{type:"image/svg+xml;charset=utf-8"}));
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var c=document.createElement("canvas");c.width=size.w*scale;c.height=size.h*scale;
+        var g=c.getContext("2d");
+        if(bg){g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);}
+        g.drawImage(img,0,0,c.width,c.height);
+        URL.revokeObjectURL(url);
+        res({uri:c.toDataURL("image/png"),w:size.w,h:size.h});
+      }catch(e){URL.revokeObjectURL(url);rej(e);}
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("diagram image failed"));};
+    img.src=url;
+  });
+}
+/* Render maths/diagrams in Markdown to HTML. forPdf=true rasterises the
+   SVG to PNG data URIs the PDF engine can embed; preview keeps live SVG.
+   opts: {math,mermaid,dark,bg}. Returns counts + failures, never throws
+   for a single bad formula/diagram: that item falls back to source. */
+CVX.renderMdRich=async function(md,opts){
+  opts=opts||{};
+  var seg=CVX.mdSegments(md);
+  var html=OFFICE.mdToHtml(seg.text);
+  var stats={math:0,mermaid:0,rendered:0,failed:0,skipped:0};
+  seg.items.forEach(function(it){stats[it.kind==="mermaid"?"mermaid":"math"]++;});
+  if(!seg.items.length)return {html:html,stats:stats};
+  var wantMath=opts.math!==false&&stats.math>0;
+  var wantMermaid=opts.mermaid!==false&&stats.mermaid>0;
+  var mathOk=false,mermaidOk=false;
+  if(wantMath){try{await spb3LoadMathJax();mathOk=true;}catch(e){}}
+  if(wantMermaid){try{await spb3LoadMermaid();
+    window.mermaid.initialize({startOnLoad:false,securityLevel:"strict",
+      theme:opts.dark?"dark":"default",flowchart:{htmlLabels:false}});
+    mermaidOk=true;}catch(e){}}
+  for(var i=0;i<seg.items.length;i++){
+    var it=seg.items[i],token="@@SPB3ITEM"+i+"@@",replacement=null;
+    var enabled=it.kind==="mermaid"?wantMermaid:wantMath;
+    var ready=it.kind==="mermaid"?mermaidOk:mathOk;
+    if(!enabled){stats.skipped++;}
+    else if(!ready){stats.failed++;}
+    else{
+      try{
+        var svg;
+        if(it.kind==="mermaid"){
+          var r=await window.mermaid.render("spb3mm"+Date.now()+"_"+i,it.src);
+          svg=r.svg;
+        }else{
+          var node=window.MathJax.tex2svg(it.src,{display:!!it.display});
+          svg=node.querySelector("svg").outerHTML;
+          if(opts.dark)svg=svg.replace(/<svg/,'<svg style="color:#f3ead9"');
+        }
+        if(opts.forPdf){
+          var png=await spb3SvgToPng(svg,opts.bg||"");
+          var dw=it.display||it.kind==="mermaid"?Math.min(483,png.w):png.w;
+          replacement='<img src="'+png.uri+'" alt="'+esc(it.kind==="mermaid"?"Diagram":"Formula: "+it.src)+'" data-w="'+Math.round(dw*0.75)+'">';
+        }else{
+          replacement=it.display||it.kind==="mermaid"
+            ?'<div class="cvmd-fig" style="text-align:center;overflow:auto;margin:10px 0">'+svg+"</div>"
+            :'<span class="cvmd-imath">'+svg+"</span>";
+        }
+        stats.rendered++;
+      }catch(e){stats.failed++;}
+    }
+    if(!replacement){
+      var srcText=it.kind==="mermaid"?it.src:(it.display?"$$"+it.src+"$$":"$"+it.src+"$");
+      replacement=it.display||it.kind==="mermaid"
+        ?"<pre><code>"+esc(srcText)+"</code></pre>"
+        :"<code>"+esc(srcText)+"</code>";
+    }
+    html=html.split("<p>"+token+"</p>").join(replacement);
+    html=html.split(token).join(replacement);
+  }
+  return {html:html,stats:stats};
+};
+CVX.mdToHtmlRich=function(md){return OFFICE.mdToHtml(md);};
+CVX.mdPreviewHtml=function(md,themeKey,customCss,renderedHtml){
   var theme=CVX.THEMES[themeKey]||CVX.THEMES.clean;
   return "<style>.cvmd{font-family:"+(theme.font==="serif"?"Georgia,serif":theme.font==="mono"?"ui-monospace,monospace":"system-ui,sans-serif")+
-    ";color:"+theme.text+";line-height:1.55}"+
+    ";color:"+theme.text+";line-height:1.55"+(theme.bg?";background:"+theme.bg+";padding:12px;border-radius:8px":"")+"}"+
     ".cvmd h1,.cvmd h2,.cvmd h3{color:"+theme.head+"}.cvmd a{color:"+theme.accent+"}"+
     ".cvmd table{border-collapse:collapse}.cvmd th,.cvmd td{border:1px solid #c9bda6;padding:4px 8px}"+
     ".cvmd th{background:"+theme.tableHead+"}.cvmd pre{background:"+theme.codeBg+";padding:10px;overflow:auto}"+
-    ".cvmd img{max-width:100%}"+(customCss||"")+"</style><div class=\"cvmd\">"+CVX.mdToHtmlRich(md)+"</div>";
+    ".cvmd img{max-width:100%}.cvmd-fig svg{max-width:100%;height:auto}"+(customCss||"")+"</style><div class=\"cvmd\">"+
+    (renderedHtml!=null?renderedHtml:CVX.mdToHtmlRich(md))+"</div>";
 };
 async function embedMdImages(html){
   /* data: images embed directly; http(s) images are fetched only if the
@@ -1351,23 +1538,26 @@ async function runMdPdf2(files){
   else throw new Error("Choose a .md file, or paste Markdown in the editor box above, then convert.");
   if(!text.trim())throw new Error("That Markdown is empty.");
   var titleM=/^#\s+(.+)$/m.exec(text);
-  var html=CVX.mdToHtmlRich(text);
-  var imgRes=await embedMdImages(html);
-  var hasMath=/\$\$|\\\(|\\\[|\$[^$\n]+\$/.test(text);
-  var hasMermaid=/```mermaid/.test(text);
+  var themeKey=val("cvMdTheme","clean"),theme=CVX.THEMES[themeKey]||CVX.THEMES.clean;
+  var rich=await CVX.renderMdRich(text,{forPdf:true,math:chk("cvMdMath"),mermaid:chk("cvMdMermaid"),
+    dark:themeKey==="dark",bg:theme.bg||""});
+  var imgRes=await embedMdImages(rich.html);
   var out=await CVX.htmlToPdf(imgRes.html,{
-    theme:val("cvMdTheme","clean"),customCss:(el("cvMdCss")&&el("cvMdCss").value)||"",
+    theme:themeKey,customCss:(el("cvMdCss")&&el("cvMdCss").value)||"",
     paper:val("cvMdPaper","a4"),toc:chk("cvMdToc"),numberHeadings:chk("cvMdNumber"),
     pageNumbers:chk("cvMdNums"),docTitle:titleM?titleM[1].trim():name});
   var blob=new Blob([out.bytes],{type:"application/pdf"});
   dlBlob(blob,name+".pdf");
+  var st=rich.stats;
   var lines=[out.pages+" page(s) · "+out.stats.tables+" GFM table(s) rendered as real tables · "+
     imgRes.embedded+" image(s) embedded"+(imgRes.failed?", "+imgRes.failed+" image(s) could not be embedded (relative path or the host blocks cross-site fetching) and are labelled in place":"")+
     (chk("cvMdToc")?" · contents page included":"")+(chk("cvMdNumber")?" · headings numbered":"")+"."];
-  if(hasMath||hasMermaid)
-    lines.push("Honest limit: "+(hasMath?"LaTeX maths":"")+(hasMath&&hasMermaid?" and ":"")+(hasMermaid?"Mermaid diagrams":"")+
-      " are not rendered in this build (no licence-clean engine is bundled yet) — they appear as readable source text instead of vanishing.");
-  lines.push("Custom CSS: colours, base size and font family reach the PDF; the full stylesheet styles the live preview.");
+  if(st.math||st.mermaid)
+    lines.push(st.rendered+" of "+(st.math+st.mermaid)+" formula/diagram item(s) rendered ("+
+      st.math+" LaTeX, "+st.mermaid+" Mermaid)"+
+      (st.failed?"; "+st.failed+" could not be rendered (bad syntax, or the engine could not be downloaded) and appear as readable source":"")+
+      (st.skipped?"; "+st.skipped+" left as source because its toggle is off":"")+".");
+  lines.push("Custom CSS scope in the PDF: colours, base size, font family, line height, heading sizes and paragraph gap. The full stylesheet styles the live preview.");
   resultCard({title:"Converted — "+name+".pdf ready",lines:lines,
     next:[["markdown-editor","Keep editing"],["pdf-merge","Merge PDFs"]],
     carryBlob:blob,carryName:name+".pdf"});
@@ -1376,13 +1566,29 @@ async function runMdPdf2(files){
 function wireMdPreview(){
   var ta=el("cvMdText"),prev=el("cvMdPreview");
   if(!ta||!prev||ta.__cvWired)return;ta.__cvWired=1;
+  var token=0,timer=0;
   function upd(){
-    var md=ta.value;
-    prev.innerHTML=md.trim()?CVX.mdPreviewHtml(md,val("cvMdTheme","clean"),(el("cvMdCss")&&el("cvMdCss").value)||"")
-      :"<p class=\"mono\" style=\"font-size:.85rem\">Live preview appears here as you type or choose a file. Tables, lists, code and images render as they will in the PDF.</p>";
+    var md=ta.value,my=++token;
+    if(!md.trim()){
+      prev.innerHTML="<p class=\"mono\" style=\"font-size:.85rem\">Live preview appears here as you type or choose a file. Tables, lists, code, images, LaTeX maths and Mermaid diagrams render as they will in the PDF.</p>";
+      return;
+    }
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      var themeKey=val("cvMdTheme","clean");
+      CVX.renderMdRich(md,{math:chk("cvMdMath"),mermaid:chk("cvMdMermaid"),dark:themeKey==="dark"})
+        .then(function(r){
+          if(my!==token)return;
+          prev.innerHTML=CVX.mdPreviewHtml(md,themeKey,(el("cvMdCss")&&el("cvMdCss").value)||"",r.html);
+        }).catch(function(){
+          if(my!==token)return;
+          prev.innerHTML=CVX.mdPreviewHtml(md,themeKey,(el("cvMdCss")&&el("cvMdCss").value)||"");
+        });
+    },250);
   }
   ta.addEventListener("input",upd);
-  ["cvMdTheme","cvMdCss"].forEach(function(id){var e=el(id);if(e)e.addEventListener("input",upd);});
+  ["cvMdTheme","cvMdCss","cvMdMath","cvMdMermaid"].forEach(function(id){
+    var e=el(id);if(e)e.addEventListener("input",upd);});
   upd();
 }
 
@@ -1540,7 +1746,9 @@ CVX.textToPdf=async function(text,opts){
     }
   });
   return CVX.htmlToPdf(blocks,{theme:opts.theme||"clean",paper:opts.paper||"a4",
-    margin:opts.margin,baseSize:opts.baseSize,pageNumbers:opts.pageNumbers,docTitle:opts.title||"Text document"});
+    margin:opts.margin,baseSize:opts.baseSize,pageNumbers:opts.pageNumbers,
+    font:opts.mono?"mono":opts.font,lineLead:opts.lineLead,landscape:opts.landscape,
+    docTitle:opts.title||"Text document"});
 };
 CVX.htmlSnippetToPdf=async function(html,opts){
   opts=opts||{};
@@ -1548,7 +1756,7 @@ CVX.htmlSnippetToPdf=async function(html,opts){
   var clean=html.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<iframe[\s\S]*?<\/iframe>/gi," ");
   var imgRes=await embedMdImages(clean);
   var out=await CVX.htmlToPdf(imgRes.html,{theme:opts.theme||"clean",paper:opts.paper||"a4",
-    margin:opts.margin,pageNumbers:opts.pageNumbers,
+    margin:opts.margin,pageNumbers:opts.pageNumbers,landscape:opts.landscape,
     docTitle:titleM?titleM[1].replace(/<[^>]+>/g,"").trim():"HTML document"});
   out.title=titleM?titleM[1].replace(/<[^>]+>/g,"").trim():"HTML document";
   out.imagesFailed=imgRes.failed;

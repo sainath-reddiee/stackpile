@@ -3,7 +3,35 @@
    (headings, lists, tables, images, links, colours), saves as .docx .pdf (print) .html .md .txt.
    .docx import uses Mammoth; .docx export is the from-scratch writer in office-core.js. */
 (function(root){
-var OFFICE=root.OFFICE,UI=OFFICE&&OFFICE.ui;if(!UI)return;
+var OFFICE=root.OFFICE=root.OFFICE||{};
+/*SPB3-PURE-START*/
+/* Create-PDF page settings (Batch B3): size, orientation, margins,
+   page background. One pure mapping drives the on-screen page, the
+   print stylesheet and the direct-PDF export, so they cannot drift. */
+OFFICE.docPageSettings=function(page){
+  page=page||{};
+  var sizes={a4:{label:"A4",css:"A4",w:794,h:1123,paper:"a4"},
+             letter:{label:"US Letter",css:"Letter",w:816,h:1056,paper:"letter"},
+             a5:{label:"A5",css:"A5",w:559,h:794,paper:"a5"},
+             legal:{label:"Legal",css:"Legal",w:816,h:1344,paper:"legal"}};
+  var margins={narrow:{label:"Narrow",mm:12,px:36,pt:34},
+               normal:{label:"Normal",mm:20,px:72,pt:56},
+               wide:{label:"Wide",mm:28,px:108,pt:80}};
+  var size=sizes[page.size]||sizes.a4;
+  var margin=margins[page.margin]||margins.normal;
+  var landscape=page.orient==="landscape";
+  var bg=/^#[0-9a-f]{6}$/i.test(page.bg||"")?page.bg.toLowerCase():"#ffffff";
+  var lum=(0.2126*parseInt(bg.slice(1,3),16)+0.7152*parseInt(bg.slice(3,5),16)+0.0722*parseInt(bg.slice(5,7),16))/255;
+  return {size:page.size&&sizes[page.size]?page.size:"a4",
+          orient:landscape?"landscape":"portrait",
+          margin:page.margin&&margins[page.margin]?page.margin:"normal",
+          bg:bg,darkBg:lum<0.45,
+          pageCss:"@page{size:"+size.css+(landscape?" landscape":"")+";margin:"+margin.mm+"mm}",
+          width:landscape?size.h:size.w,padding:margin.px,
+          paper:size.paper,landscape:landscape,marginPt:margin.pt};
+};
+/*SPB3-PURE-END*/
+var UI=OFFICE.ui;if(!UI)return;
 var DRAFT_KEY="stackpile_doc_draft_v1";
 
 /* Allowlist scrubber for imported/pasted HTML. Imported files are untrusted: nothing in the result may
@@ -130,16 +158,42 @@ function mount(el){
    '<div class="of-drop" id="dcDrop"><b>Open a document or start writing</b><div class="of-note">Word (.docx), OpenDocument (.odt), HTML, Markdown, text or RTF. Everything stays in this tab. Your work is autosaved in this browser so a refresh does not lose it.</div>'
    +'<div style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><label class="of-btn pri" style="cursor:pointer">Open file<input type="file" id="dcFile" hidden accept=".docx,.odt,.html,.htm,.md,.markdown,.txt,.rtf"></label><button type="button" class="of-btn" id="dcNew">Blank page</button><button type="button" class="of-btn" id="dcRestore" hidden>Restore autosaved draft</button></div></div>'
    +'<div class="of-bar dc-toolbar" id="dcBar"></div>'
+   +'<div class="of-bar" id="dcPageBar" aria-label="Page settings"><b style="font-size:.8rem">Page</b>'
+   +'<label style="font-size:.8rem">Size <select class="of-sel" id="dcPageSize"><option value="a4">A4</option><option value="letter">US Letter</option><option value="a5">A5</option><option value="legal">Legal</option></select></label>'
+   +'<label style="font-size:.8rem">Orientation <select class="of-sel" id="dcPageOrient"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>'
+   +'<label style="font-size:.8rem">Margins <select class="of-sel" id="dcPageMargin"><option value="narrow">Narrow</option><option value="normal" selected>Normal</option><option value="wide">Wide</option></select></label>'
+   +'<label style="font-size:.8rem">Background <input type="color" id="dcPageBg" value="#ffffff" class="of-in" style="width:38px;padding:1px;height:30px;vertical-align:middle" aria-label="Page background colour"></label>'
+   +'<span class="of-note">Applies to the page, print/PDF and direct PDF download.</span></div>'
    +'<div class="of-bar" id="dcTbl" hidden><b style="font-size:.8rem">Table</b></div>'
    +'<div id="dcFind" class="of-bar" hidden><input class="of-in" id="dcFindQ" placeholder="Find" aria-label="Find"><input class="of-in" id="dcFindR" placeholder="Replace with" aria-label="Replace with"><button type="button" class="of-btn" id="dcFindGo">Find next</button><button type="button" class="of-btn" id="dcReplAll">Replace all</button><span class="of-note" id="dcFindMsg"></span></div>'
    +'<div class="dc-stage" id="dcStage"><div id="dcHdr" hidden></div><div class="dc-paper" id="dcPaper" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Document body"><h1>Untitled document</h1><p>Start typing, paste from Word, or open a file. Use the toolbar for headings, lists, tables, images and links.</p></div><div id="dcFtr" hidden></div></div>'
    +'<div class="of-status"><span id="dcCount">0 words</span><span id="dcMsg"></span></div>';
   var paper=$("dcPaper"),bar=$("dcBar"),fileName="document",dirty=false,saveT=0;
+  var PAGE_KEY="stackpile_doc_page_v1";
+  var page={size:"a4",orient:"portrait",margin:"normal",bg:"#ffffff"};
+  try{var savedPage=JSON.parse(localStorage.getItem(PAGE_KEY)||"null");
+    if(savedPage)page=Object.assign(page,savedPage);}catch(e){}
+  function applyPage(){
+    var ps=OFFICE.docPageSettings(page);page={size:ps.size,orient:ps.orient,margin:ps.margin,bg:ps.bg};
+    paper.style.width=ps.width+"px";paper.style.maxWidth="100%";
+    paper.style.padding=(window.innerWidth&&window.innerWidth<=700?Math.min(28,ps.padding):ps.padding)+"px";paper.style.background=ps.bg;
+    paper.style.color=ps.darkBg?"#f3ead9":"";paper.classList.toggle("dc-dark",ps.darkBg);
+    $("dcPageSize").value=ps.size;$("dcPageOrient").value=ps.orient;
+    $("dcPageMargin").value=ps.margin;$("dcPageBg").value=ps.bg;
+    try{localStorage.setItem(PAGE_KEY,JSON.stringify(page));}catch(e){}
+    return ps;
+  }
+  ["dcPageSize","dcPageOrient","dcPageMargin","dcPageBg"].forEach(function(id){
+    $(id).addEventListener("change",function(){
+      page={size:$("dcPageSize").value,orient:$("dcPageOrient").value,
+            margin:$("dcPageMargin").value,bg:$("dcPageBg").value};
+      applyPage();changed();
+    });});
   function msg(t,bad){var m=$("dcMsg");m.textContent=t||"";m.style.color=bad?"#b3261e":"";}
   function exec(cmd,v){paper.focus({preventScroll:true});try{if(document.execCommand)document.execCommand(cmd,false,v==null?null:v);}catch(e){}changed();}
   function changed(){
     dirty=true;count();clearTimeout(saveT);
-    saveT=setTimeout(function(){try{var h=paper.innerHTML;if(h.length<4000000)localStorage.setItem(DRAFT_KEY,JSON.stringify({html:h,name:fileName,at:Date.now(),hf:hf}));}catch(e){}},900);
+    saveT=setTimeout(function(){try{var h=paper.innerHTML;if(h.length<4000000)localStorage.setItem(DRAFT_KEY,JSON.stringify({html:h,name:fileName,at:Date.now(),hf:hf,page:page}));}catch(e){}},900);
   }
   function count(){
     var t=paper.innerText||paper.textContent||"",w=(t.trim().match(/\S+/g)||[]).length;
@@ -185,7 +239,7 @@ function mount(el){
 
   var openLbl=document.createElement("label");openLbl.className="of-btn pri";openLbl.style.cursor="pointer";openLbl.innerHTML='Open<input type="file" hidden accept=".docx,.odt,.html,.htm,.md,.markdown,.txt,.rtf">';
   bar.appendChild(openLbl);UI.dropzone(null,openLbl.querySelector("input"),openFiles);
-  bar.appendChild(UI.menu("Save as",[["Word (.docx)",function(){saveAs("docx");}],["PDF (print dialog)",function(){saveAs("pdf");}],["HTML",function(){saveAs("html");}],["Markdown (.md)",function(){saveAs("md");}],["Plain text (.txt)",function(){saveAs("txt");}]],"pri"));
+  bar.appendChild(UI.menu("Save as",[["Word (.docx)",function(){saveAs("docx");}],["PDF (direct download)",function(){saveAs("pdf-direct");}],["PDF (print dialog)",function(){saveAs("pdf");}],["HTML",function(){saveAs("html");}],["Markdown (.md)",function(){saveAs("md");}],["Plain text (.txt)",function(){saveAs("txt");}]],"pri"));
   sep();
   btn("Undo","Undo (Ctrl+Z)",function(){exec("undo");});btn("Redo","Redo (Ctrl+Y)",function(){exec("redo");});sep();
   sel([["","Style"],["p","Normal"],["h1","Heading 1"],["h2","Heading 2"],["h3","Heading 3"],["h4","Heading 4"],["blockquote","Quote"],["pre","Code block"]],"Paragraph style",function(v){if(v)exec("formatBlock",v);},"92px");
@@ -266,11 +320,20 @@ function mount(el){
     else if(fmt==="md"){done(new Blob([OFFICE.htmlToMd(html)],{type:"text/markdown"}),"md");}
     else if(fmt==="txt"){done(new Blob([OFFICE.htmlToText(html)],{type:"text/plain"}),"txt");}
     else if(fmt==="pdf"){printDoc(html);}
+    else if(fmt==="pdf-direct"){
+      var ps=applyPage();
+      if(typeof CVX==="undefined"||!CVX.htmlToPdf){msg("Direct PDF engine did not load; use PDF (print dialog) instead.",true);return;}
+      CVX.htmlToPdf(sanitize(html),{theme:ps.darkBg?"dark":"clean",paper:ps.paper,
+        landscape:ps.landscape,margin:ps.marginPt,bg:ps.bg,pageNumbers:true,docTitle:fileName})
+        .then(function(out){done(new Blob([out.bytes],{type:"application/pdf"}),"pdf");})
+        .catch(function(e){msg("Could not build the PDF: "+(e&&e.message||e)+". The print dialog path still works.",true);});
+    }
   }
   function printDoc(html){
     var fr=document.createElement("iframe");fr.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.appendChild(fr);
     var d=fr.contentWindow.document;d.open();
-    d.write('<!doctype html><html><head><meta charset="utf-8"><title>'+UI.esc(fileName)+'</title><style>@page{size:A4;margin:20mm}body{font-family:Calibri,Carlito,Arial,sans-serif;font-size:11pt;line-height:1.5;color:#000}h1{font-size:22pt;color:#1f3864}h2{font-size:17pt;color:#2f5496}h3{font-size:14pt;color:#2f5496}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:4px 8px;vertical-align:top}th{background:#f2f2f2}img{max-width:100%}pre{background:#f2f2f2;padding:6px;white-space:pre-wrap}blockquote{border-left:4px solid #bbb;margin-left:0;padding-left:12px;color:#444}tr,img{page-break-inside:avoid}h1,h2,h3{page-break-after:avoid}</style></head><body>'+sanitize(html)+"</body></html>");d.close();
+    var ps=applyPage();
+    d.write('<!doctype html><html><head><meta charset="utf-8"><title>'+UI.esc(fileName)+'</title><style>'+ps.pageCss+'body{font-family:Calibri,Carlito,Arial,sans-serif;font-size:11pt;line-height:1.5;color:'+(ps.darkBg?"#f3ead9":"#000")+';background:'+ps.bg+';-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:22pt;color:#1f3864}h2{font-size:17pt;color:#2f5496}h3{font-size:14pt;color:#2f5496}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:4px 8px;vertical-align:top}th{background:#f2f2f2}img{max-width:100%}pre{background:#f2f2f2;padding:6px;white-space:pre-wrap}blockquote{border-left:4px solid #bbb;margin-left:0;padding-left:12px;color:#444}tr,img{page-break-inside:avoid}h1,h2,h3{page-break-after:avoid}</style></head><body>'+sanitize(html)+"</body></html>");d.close();
     msg("In the print dialog choose Save as PDF as the destination.");
     setTimeout(function(){try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){msg("Printing was blocked by the browser.",true);}setTimeout(function(){fr.remove();},60000);},350);
   }
@@ -285,14 +348,15 @@ function mount(el){
   });
   $("dcNew").addEventListener("click",function(){if(dirty&&!confirm("Discard the current document?"))return;setHtml("<p><br></p>","document");paper.focus();});
   UI.dropzone($("dcDrop"),$("dcFile"),openFiles);UI.dropzone($("dcStage"),null,openFiles);
-  try{var dr=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");if(dr&&dr.html){var rb=$("dcRestore");rb.hidden=false;rb.textContent="Restore autosaved draft ("+new Date(dr.at).toLocaleString()+")";rb.addEventListener("click",function(){setHtml(dr.html,dr.name,dr.hf);rb.hidden=true;msg("Draft restored.");});}}catch(e){}
+  try{var dr=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");if(dr&&dr.html){var rb=$("dcRestore");rb.hidden=false;rb.textContent="Restore autosaved draft ("+new Date(dr.at).toLocaleString()+")";rb.addEventListener("click",function(){setHtml(dr.html,dr.name,dr.hf);if(dr.page){page=Object.assign(page,dr.page);applyPage();}rb.hidden=true;msg("Draft restored.");});}}catch(e){}
   var guard=function(e){if(dirty&&document.getElementById("dcPaper")){e.preventDefault();e.returnValue="";}};
   window.addEventListener("beforeunload",guard);UI.stop(function(){window.removeEventListener("beforeunload",guard);});
-  count();
-  el.__doc={paper:paper,setHtml:setHtml,hf:hf,setHf:setHf,saveAs:saveAs,openFiles:openFiles,findNext:findNext,replaceAll:replaceAll,html:function(){return paper.innerHTML;}};
+  applyPage();count();
+  el.__doc={paper:paper,setHtml:setHtml,hf:hf,setHf:setHf,saveAs:saveAs,openFiles:openFiles,findNext:findNext,replaceAll:replaceAll,html:function(){return paper.innerHTML;},
+    page:function(){return Object.assign({},page);},applyPage:applyPage};
 }
 
 UI.register({id:"doc-studio",name:"Doc Studio: Online Word Editor",widget:"docstudio",mount:mount,
-  desc:"Open and edit Word (.docx), ODT, HTML, Markdown, RTF and text files on a page-style editor with headings, fonts, colours, lists, tables, images, links, find and replace and autosave. Save as DOCX, PDF, HTML, Markdown or text. Free, no sign-up, nothing is uploaded."});
+  desc:"Create and edit documents on a page-style editor: open Word (.docx), ODT, HTML, Markdown, RTF and text files, with headings, fonts, colours, lists, tables, images, links, find and replace, word count and autosave. Page settings cover size (A4, Letter, A5, Legal), orientation, margins and page background. Save as DOCX, direct-download PDF, print-to-PDF, HTML, Markdown or text. Free, no sign-up, nothing is uploaded."});
 OFFICE.rtfToText=rtfToText;
 })(typeof window!=="undefined"?window:globalThis);
