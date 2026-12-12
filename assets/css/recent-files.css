@@ -268,3 +268,21 @@ section.hero h1.hero.home-h .hl{text-decoration:none;position:relative;display:i
 .sp-slot-status.is-free{color:#0a7a42;font-weight:700}
 .sp-slot-status.is-booked{color:#b3540a;font-weight:700}
 @media (prefers-reduced-motion:reduce){.sp-home-card{transition:none}.sp-home-card:hover{transform:none}}
+
+/* Categories bottom sheet (Jellykit-hybrid, own design) */
+body.bd-open{overflow:hidden}
+.bd-top{flex:0 0 auto;display:flex;flex-direction:column;gap:10px}
+.bd-handle{display:none}
+.bd-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+.bd-list{overflow:visible;flex:none}
+.bd-links{margin-top:14px}
+.bd-card-top{display:flex;align-items:center;justify-content:space-between;width:100%}
+.bd-n{background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:2px 9px;font-size:.78rem}
+.bd-desc{color:var(--ink-2);font-size:.8rem;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:720px){
+  .bd{top:auto;left:0;right:0;bottom:0;width:100%;height:88dvh;max-height:88dvh;border-right:0;border-top:var(--border);border-radius:22px 22px 0 0;transform:translateY(103%);padding:8px 14px 0;gap:0}
+  .bd.on{transform:none}
+  .bd-top{position:sticky;top:0;background:var(--panel);padding-bottom:10px;z-index:2}
+  .bd-handle{display:block;width:44px;height:5px;border-radius:999px;background:var(--line);margin:4px auto 6px;touch-action:none;cursor:grab}
+  .bd input[type=search]{font-size:16px}
+}
