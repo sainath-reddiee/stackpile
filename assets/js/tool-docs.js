@@ -102,7 +102,7 @@
     }
     var rb=$("runBtn");
     if(r.run!==false&&rb&&rb.style.display!=="none")rb.click();
-    var nm=$("toolName");if(nm&&nm.scrollIntoView)nm.scrollIntoView({behavior:"smooth",block:"start"});
+    var nm=$("toolName");if(nm&&nm.scrollIntoView)nm.scrollIntoView({behavior:"instant",block:"start"});
   }
 
   function copyText(txt){

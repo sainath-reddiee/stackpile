@@ -408,7 +408,9 @@ function updatePreview(){
   body.appendChild(el("b","sp-name",v.brand||"Your brand"));
   body.appendChild(el("span","sp-tag",v.description||"One line about your product, shown next to the tools."));
   strip.appendChild(body);
-  strip.appendChild(el("span","sp-cta","Visit ↗"));
+  var visitUrl=safeUrl(v.url);
+  if(visitUrl){var cta=el("a","sp-cta","Visit ↗");cta.href=visitUrl;cta.target="_blank";cta.rel="noopener noreferrer";strip.appendChild(cta);}
+  else strip.appendChild(el("span","sp-cta sp-cta-off","Visit ↗"));
   box.appendChild(strip);
   var def=slotDef(v.slotId);
   bk.summary.textContent=(def?def.title:v.slotId)+" · "+v.durationDays+" days · "+
@@ -489,8 +491,10 @@ function checkAvailability(manual){
     var price=(typeof d.priceUsd==="number")?d.priceUsd:(typeof d.price==="number")?d.price:(typeof d.amountUsd==="number")?d.amountUsd:null;
     if(price!=null&&state.prices[v.slotId])state.prices[v.slotId][v.durationDays]=price;
     if(d.available===false){
-      bk.unavailable=true;
-      bk.avail.textContent="Not available for those dates"+(d.reason?": "+d.reason:"")+". Try a later start date.";
+      bk.unavailable=(d.reason!=="checkout_disabled");
+      bk.avail.textContent=(d.reason==="checkout_disabled"||!state.checkoutEnabled)
+        ?"Online checkout is not switched on yet — no payment is taken here. Email "+CONTACT_EMAIL+" to book at the price shown."
+        :"Not available for those dates. Try a later start date, or email "+CONTACT_EMAIL+".";
     }else{
       bk.unavailable=false;
       bk.avail.textContent="Available: "+(slotDef(v.slotId)?slotDef(v.slotId).title:v.slotId)+", "+v.durationDays+
@@ -555,8 +559,7 @@ function submitBooking(e){
     }
     if(!r.ok||d.ok===false||!safeUrl(d.checkoutUrl||"")){
       bk.formErr.hidden=false;
-      bk.formErr.textContent=(d.error&&typeof d.error==="string")?d.error:
-        "The booking could not be started. Check the details, or email "+CONTACT_EMAIL+".";
+      bk.formErr.textContent="The booking could not be started. Check the details, or email "+CONTACT_EMAIL+" to book at the price shown.";
       refreshBooking();return;
     }
     /* Hosted checkout only: redirect to the URL the API returned. */
@@ -643,7 +646,7 @@ function mountBooking(root){
   bk.f.url=field("Link","spBkUrl","url",{required:"",placeholder:"https://your-product.example/",inputmode:"url"},"Plain outbound link; ?ref=stackpile is appended so you can see the visits.");
   bk.f.logo=field("Logo URL (optional)","spBkLogo","url",{placeholder:"https://your-product.example/logo.png",inputmode:"url"},"An https image URL. Leave empty and the card runs without a logo.");
   [bk.f.brand,bk.f.description,bk.f.url,bk.f.logo].forEach(function(f){cardFs.appendChild(f.wrap);});
-  cardFs.appendChild(el("span","sp-label","Live preview"));
+  cardFs.appendChild(el("span","sp-label","Live preview — updates as you type"));
   bk.preview=el("div","sp-preview");
   cardFs.appendChild(bk.preview);
   bk.summary=el("p","sp-summary");bk.summary.setAttribute("aria-live","polite");

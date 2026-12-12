@@ -41,7 +41,7 @@ function openPlayground(idx){
   $("pgTools").innerHTML=real.length?'<div style="font-weight:700;font-size:.9rem;margin-bottom:6px">Full working tools for '+esc(d[0])+' — open one and run it here:</div><div class="row">'+real.map(function(t){return '<div><button type="button" class="act2" style="width:100%" data-pg-tool="'+t.id+'">'+esc(t.name)+'</button></div>';}).join("")+"</div>":"";
   Array.prototype.forEach.call($("pgTools").querySelectorAll("[data-pg-tool]"),function(b){b.addEventListener("click",function(){gotoTool(b.getAttribute("data-pg-tool"));});});
   $("pgOutput").value=""; $("pgMsg").textContent="";
-  document.getElementById("stackPlayground").scrollIntoView({behavior:"smooth",block:"start"});
+  document.getElementById("stackPlayground").scrollIntoView({behavior:"instant",block:"start"});
   generatePlayground();
 }
 function generatePlayground(){
@@ -185,7 +185,7 @@ function openCategories(){
   document.body.classList.add("catsv");
   if(typeof renderMostUsed==="function")renderMostUsed();
   if(typeof syncNav==="function")syncNav();
-  setTimeout(function(){var d=$("pileDeck");if(d)d.scrollIntoView({behavior:"smooth",block:"start"});},80);
+  window.scrollTo({top:0,behavior:"instant"});
 }
 var DISC_PICKS=["snowflake-cost","dbt-model","airflow-dag","soda-gen","kafka-partitions","api-pipeline"];
 var DISC_THEMES=[
@@ -5147,7 +5147,7 @@ function enterFocus(){
   clearViews();
   document.body.classList.add("focus");
   if(activeTool){$("focusName").textContent=tName(activeTool);$("focusCat").textContent=tStr("catPrefix")+tCat(activeTool.cat);}
-  var wb=document.getElementById("workbench");if(wb)wb.scrollIntoView({behavior:"smooth",block:"start"});
+  window.scrollTo({top:0,behavior:"instant"});
 }
 function exitFocus(){
   document.body.classList.remove("focus");

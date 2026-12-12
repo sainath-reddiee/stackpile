@@ -447,7 +447,7 @@ function openCategory(cat){
   var s=$("catSort");if(s)s.value=CATVIEW.sort;
   document.body.classList.add("catv");
   renderCatView();
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({top:0,behavior:"instant"});
   if(typeof syncNav==="function")syncNav();
 }
 function renderCatView(){
