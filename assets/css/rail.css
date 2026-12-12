@@ -235,3 +235,16 @@ section.hero h1.hero.home-h .hl{display:inline;padding-bottom:.06em;box-decorati
 .sp-foot a.fx-cmp-a{display:inline-block;text-decoration:none}
 .sp-foot a.fx-a{text-decoration:none}
 .sp-foot a.fx-a:hover{text-decoration:underline}
+
+/* Pinned footer: Resources + Sponsor / Support (desktop rail only). The category list scrolls above it. */
+@media (min-width:901px){
+  .rail-bottom{flex:0 0 auto;gap:2px;padding:8px 16px 0;margin-top:6px}
+  .rail-res,.rail-act{display:flex;flex-direction:column;gap:2px;width:100%;align-items:center}
+  body.rail-open .rail-res,body.rail-open .rail-act{align-items:stretch}
+  .rail-act{margin-top:4px;padding-top:6px;border-top:1.5px solid var(--line)}
+  .ri-sponsor{background:var(--yellow-soft)}
+  .ri-sponsor:hover{background:var(--yellow)}
+  .rail-bottom .ri{height:40px}
+  .rail-more{bottom:var(--rail-foot,0px)}
+}
+@media (min-width:901px) and (max-height:760px){.rail-res{display:none}}

@@ -503,6 +503,11 @@ export function parseDodoEvent(payload) {
     productIds,
     amount,
     currency: typeof data.currency === "string" ? data.currency : null,
+    // Dodo adaptive pricing: customer pays local currency + tax, while the
+    // settlement_* fields carry the USD amount actually settled to us.
+    settlementAmount: typeof data.settlement_amount === "number" ? data.settlement_amount : null,
+    settlementTax: typeof data.settlement_tax === "number" ? data.settlement_tax : 0,
+    settlementCurrency: typeof data.settlement_currency === "string" ? data.settlement_currency : null,
     status: typeof data.status === "string" ? data.status : null,
     metadata,
   };

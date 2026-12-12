@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Sponsors admin</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/assets/css/sponsors-admin.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <h1>Sponsors admin</h1>
+    <button id="logout" type="button" hidden>Sign out</button>
+  </header>
+
+  <section id="login" hidden>
+    <form id="loginForm" autocomplete="off">
+      <label for="tok">Admin token</label>
+      <input id="tok" type="password" autocomplete="off" required>
+      <button type="submit">Sign in</button>
+      <p id="loginMsg" role="alert" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="bar">
+      <label for="filter">Status</label>
+      <select id="filter">
+        <option value="">All</option>
+        <option value="paid_pending_approval">Awaiting approval</option>
+        <option value="approved">Approved</option>
+        <option value="pending_payment">Pending payment</option>
+        <option value="refund_pending">Refund pending</option>
+        <option value="refunded">Refunded</option>
+        <option value="deactivated">Deactivated</option>
+        <option value="rejected">Rejected</option>
+        <option value="failed">Failed</option>
+      </select>
+      <button id="reload" type="button">Reload</button>
+      <span id="count" aria-live="polite"></span>
+    </div>
+    <p id="msg" role="status" aria-live="polite"></p>
+    <div id="list"></div>
+  </section>
+</main>
+<script src="/assets/js/sponsors-admin.js"></script>
+</body>
+</html>
