@@ -13,7 +13,7 @@
    If OCR fails or is cancelled, the image-only PDF is still delivered. */
 "use strict";
 __lazyFill("scan-pdf",{id:"scan-pdf",cat:"PDF",name:"Scan to PDF",
- desc:"Scan paper pages into a PDF with your camera, your phone's camera app, or photos you already have. Page edges are detected on this device and you can drag the corners to fix them, straighten the page, and pick a Clean grey, Colour, Black & white or Original look per page before building an A4, Letter or fit-to-scan PDF — or downloading the pages as JPGs. Searchable mode (the default) runs OCR on this device in 22 languages including Hindi, Tamil and Telugu, so the PDF text is selectable and searchable, and also gives you the extracted text as a .txt; the OCR engine and language data download once on first use (English about 3 MB, other languages a few MB) and are then cached by your browser, but your photos and text never leave this device. The camera runs only while this tool is open and nothing is stored after you leave. Edge detection can miss on busy backgrounds, so check the corners before confirming each page; OCR can misread poor scans, so proofread anything critical, and pick the page language yourself — the engine cannot reliably auto-detect it.",
+ desc:"Scan paper pages into a PDF with your camera, your phone's camera app, or photos you already have. Page edges are detected on this device and you can drag the corners to fix them, straighten the page, and pick a Clean grey, Colour, Black & white, Board (whiteboard), Photo or Original look per page before building an A4, Letter or fit-to-scan PDF — or downloading the pages as JPGs. Searchable mode (the default) runs OCR on this device in 22 languages including Hindi, Tamil and Telugu, so the PDF text is selectable and searchable, and also gives you the extracted text as a .txt; the OCR engine and language data download once on first use (English about 3 MB, other languages a few MB) and are then cached by your browser, but your photos and text never leave this device. The camera runs only while this tool is open and nothing is stored after you leave. Edge detection can miss on busy backgrounds, so check the corners before confirming each page; OCR can misread poor scans, so proofread anything critical, and pick the page language yourself — the engine cannot reliably auto-detect it.",
  noInput:true,widget:"scanpdf",
  extras:
   '<div id="wScanRoot">'
@@ -101,10 +101,10 @@ window.__scanPdfInit=function(){
   var QUALITY={high:{maxDim:2600,jpeg:0.9,est:1.9,label:"High"},
                balanced:{maxDim:2000,jpeg:0.82,est:1,label:"Balanced"},
                smaller:{maxDim:1400,jpeg:0.7,est:0.55,label:"Smaller"}};
-  var FILTERS=[["clean","Clean grey"],["colour","Colour"],["bw","Black & white"],["original","Original"]];
-  var FILTER_LABEL={clean:"Clean grey",colour:"Colour",bw:"Black & white",original:"Original"};
+  var FILTERS=[["clean","Clean grey"],["colour","Colour"],["bw","Black & white"],["board","Board"],["photo","Photo"],["original","Original"]];
+  var FILTER_LABEL={clean:"Clean grey",colour:"Colour",bw:"Black & white",board:"Board",photo:"Photo",original:"Original"};
   /* Presets visibly map to slider values: picking a filter sets these. */
-  var PRESET={clean:{b:6,c:14},colour:{b:0,c:6},bw:{b:4,c:20},original:{b:0,c:0}};
+  var PRESET={clean:{b:6,c:14},colour:{b:0,c:6},bw:{b:4,c:20},board:{b:8,c:16},photo:{b:2,c:4},original:{b:0,c:0}};
 
   var d={pages:[],pending:[],editor:null,stream:null,track:null,torchOn:false,
          overlayTimer:null,engine:"loading",lastPdf:null,lastTxt:null,busy:false,dead:false,
@@ -751,6 +751,7 @@ window.__scanPdfInit=function(){
         d.pages.push(page);
       }else{
         page=d.pages[ed.pageIndex];
+        page.srcCanvas=ed.srcCanvas;page.name=ed.name;
         page.cache={};
       }
       page.corners=ed.corners.map(function(p){return {x:p.x,y:p.y};});
@@ -793,7 +794,7 @@ window.__scanPdfInit=function(){
     menu.setAttribute("role","menu");
     menu.setAttribute("aria-label","Page "+(i+1)+" actions");
     menu.style.cssText="position:absolute;left:8px;top:8px;z-index:6;background:var(--panel);color:var(--ink);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:170px";
-    [["Edit corners","edit"],["Rotate 90°","rotate"],["Move earlier","left"],["Move later","right"],["Delete page","del"]]
+    [["Edit corners","edit"],["Duplicate page","dup"],["Replace page…","replace"],["Rotate 90°","rotate"],["Move earlier","left"],["Move later","right"],["Delete page","del"]]
     .forEach(function(pair){
       var b=document.createElement("button");
       b.type="button";b.className="act2";b.textContent=pair[0];
@@ -825,6 +826,34 @@ window.__scanPdfInit=function(){
       p.rotation=(p.rotation+90)%360;p.cache={};
       refreshThumb(p).then(renderQueue);
       say("Page "+(i+1)+" rotated to "+p.rotation+"°.");
+    }else if(action==="dup"){
+      if(d.pages.length>=MAX_PAGES){say("This scanner holds up to "+MAX_PAGES+" pages — delete one before duplicating.");return;}
+      var copy={id:++d.seq,srcCanvas:p.srcCanvas,name:p.name,cache:{},
+        corners:p.corners.map(function(c){return {x:c.x,y:c.y};}),
+        filter:p.filter,bright:p.bright,contrast:p.contrast,rotation:p.rotation};
+      d.pages.splice(i+1,0,copy);
+      refreshThumb(copy).then(renderQueue);
+      say("Page "+(i+1)+" duplicated — the copy is page "+(i+2)+". Edit its corners or filter independently.");
+    }else if(action==="replace"){
+      var inp=document.createElement("input");
+      inp.type="file";inp.accept="image/*";inp.hidden=true;
+      document.body.appendChild(inp);
+      inp.addEventListener("change",function(){
+        var f=inp.files&&inp.files[0];inp.remove();
+        if(!f)return;
+        if(!isImageFile(f)){say("\u201c"+f.name+"\u201d is not an image file — page "+(i+1)+" unchanged.","err");return;}
+        if(f.size>60*1024*1024){say("\u201c"+f.name+"\u201d is larger than 60 MB — page "+(i+1)+" unchanged.","err");return;}
+        decodeFile(f).then(function(canvas){
+          openEditor({isNew:false,pageIndex:i,srcCanvas:canvas,name:f.name,source:"replace",
+            corners:fullFrame(canvas.width,canvas.height,0.02),
+            filter:p.filter,bright:p.bright,contrast:p.contrast,rotation:0,
+            flagged:false,engineOff:!engine()});
+          say("Replacing page "+(i+1)+" — check the corners, then confirm. Discard keeps the old page.");
+        }).catch(function(){
+          say("\u201c"+f.name+"\u201d could not be read as an image — page "+(i+1)+" unchanged.","err");
+        });
+      });
+      inp.click();
     }else if(action==="edit"){
       openEditor({
         isNew:false,pageIndex:i,srcCanvas:p.srcCanvas,name:p.name,source:"edit",
@@ -888,6 +917,8 @@ window.__scanPdfInit=function(){
        +'<button type="button" class="act2" data-act="rotate" style="background:var(--panel);color:var(--ink);border:var(--border);border-radius:999px;font-weight:700;cursor:pointer;flex:1 1 60px;min-height:44px;padding:6px 4px" aria-label="Rotate page '+(i+1)+' by 90 degrees">Rotate</button>'
        +'<button type="button" class="act2" data-act="left" style="background:var(--panel);color:var(--ink);border:var(--border);border-radius:999px;font-weight:700;cursor:pointer;flex:1 1 44px;min-height:44px;padding:6px 4px" aria-label="Move page '+(i+1)+' earlier" '+(i===0?'disabled title="Already the first page"':"")+'>Move ←</button>'
        +'<button type="button" class="act2" data-act="right" style="background:var(--panel);color:var(--ink);border:var(--border);border-radius:999px;font-weight:700;cursor:pointer;flex:1 1 44px;min-height:44px;padding:6px 4px" aria-label="Move page '+(i+1)+' later" '+(i===n-1?'disabled title="Already the last page"':"")+'>Move →</button>'
+       +'<button type="button" class="act2" data-act="dup" style="background:var(--panel);color:var(--ink);border:var(--border);border-radius:999px;font-weight:700;cursor:pointer;flex:1 1 70px;min-height:44px;padding:6px 4px" aria-label="Duplicate page '+(i+1)+'">Duplicate</button>'
+       +'<button type="button" class="act2" data-act="replace" style="background:var(--panel);color:var(--ink);border:var(--border);border-radius:999px;font-weight:700;cursor:pointer;flex:1 1 70px;min-height:44px;padding:6px 4px" aria-label="Replace page '+(i+1)+' with a new photo">Replace</button>'
        +'<button type="button" class="act2" data-act="del" style="background:var(--panel);color:var(--ink);border:var(--border);border-radius:999px;font-weight:700;cursor:pointer;flex:1 1 60px;min-height:44px;padding:6px 4px" aria-label="Delete page '+(i+1)+'">Delete</button>'
        +'</span>';
       Array.prototype.forEach.call(card.querySelectorAll("[data-act]"),function(b){

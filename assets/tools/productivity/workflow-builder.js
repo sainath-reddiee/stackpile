@@ -8,7 +8,7 @@
    their consent flow, so this builder says so instead of faking it. */
 "use strict";
 (function(){
-var DESC="Chain tools into one repeatable recipe: build a sequence of steps (24 step types — rotate, flip, watermark, page numbers, headers, metadata, flatten, compress, extract or delete pages, reverse, resize, merge, split, PDF to images, extract text, and image resize, convert, greyscale, rotate, flip, watermark, border and metadata strip), set each step's options, then run the whole chain over one file or a batch. Start from a preset, reorder steps, and save the workflow in this browser or export it as JSON to share or re-import later. Every step reports success or failure in the run log, one bad file never stops the batch, and results download individually or as one ZIP. Everything runs on this device. AI translate and summarise are not steps here — those live in the AI tools with their own model download and key consent.";
+var DESC="Chain tools into one repeatable recipe: build a sequence of steps (29 step types — rotate, flip, watermark, page numbers, headers, metadata, flatten, compress, extract or delete pages, reverse, resize, merge, split, PDF to images, extract text, OCR a scanned PDF or image, AI translate, AI summarise and custom AI instructions (on-device or your own API key), and image resize, convert, greyscale, rotate, flip, watermark, border and metadata strip), set each step's options, then run the whole chain over one file or a batch. Start from a preset, reorder steps, and save the workflow in this browser or export it as JSON to share or re-import later. Every step reports success or failure in the run log, one bad file never stops the batch, and results download individually or as one ZIP. Everything runs on this device unless you pick a bring-your-own-key AI step, in which case only that step\u2019s text goes from your browser directly to your chosen provider with your key (session-only by default, never in the workflow JSON). On-device AI models download once, only when you press Run.";
 function el(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function fmtB(n){return (typeof fmtBytes==="function")?fmtBytes(n):Math.max(1,Math.round(n/1024))+" KB";}
@@ -40,6 +40,94 @@ async function loadPdf(bytes){
 }
 async function savePdf(doc,opts){return await doc.save(Object.assign({useObjectStreams:true},opts||{}));}
 function pdfOut(bytes,name,suffix){return{kind:"pdf",bytes:bytes,name:base(name)+suffix+".pdf",mime:"application/pdf"};}
+
+
+function loadB5(){
+  if(window.StackpileB5Bridge)return true;
+  try{
+    ["b5-audio-ai","b5-bridges"].forEach(function(n){
+      var x=new XMLHttpRequest();
+      x.open("GET","assets/js/"+n+".js"+(window.__SPV?"?v="+window.__SPV:""),false);
+      x.send(null);
+      if(!((x.status>=200&&x.status<300)||(x.status===0&&x.responseText)))throw new Error("HTTP "+x.status);
+      (0,eval)(x.responseText+"\n//# sourceURL=assets/js/"+n+".js");
+    });
+    return !!window.StackpileB5Bridge;
+  }catch(e){return false;}
+}
+function textOf(c){return new TextDecoder().decode(c.bytes);}
+function textOut(c,text,suffix){
+  return{kind:"text",bytes:new TextEncoder().encode(text),mime:"text/plain;charset=utf-8",
+    name:base(c.name)+suffix+".txt"};
+}
+var byokPromise=null;
+function loadByok(){
+  if(window.AiByok)return Promise.resolve(window.AiByok);
+  if(byokPromise)return byokPromise;
+  byokPromise=new Promise(function(resolve,reject){
+    var sc=document.createElement("script");
+    sc.src="assets/js/ai-byok.js"+(window.__SPV?"?v="+window.__SPV:"");
+    sc.onload=function(){if(window.AiByok)resolve(window.AiByok);
+      else{byokPromise=null;reject(new Error("the BYOK module loaded but did not start — reload and try again"));}};
+    sc.onerror=function(){byokPromise=null;reject(new Error("could not load the BYOK module — check your connection and reload"));};
+    document.head.appendChild(sc);
+  });
+  return byokPromise;
+}
+async function byokChat(prompt){
+  var provider=(el("wfAiProvider")&&el("wfAiProvider").value)||"gemini";
+  var keyInput=el("wfAiKey"),typed=keyInput?keyInput.value.trim():"";
+  var remember=!!(el("wfAiRemember")&&el("wfAiRemember").checked);
+  var AiByok=await loadByok();
+  if(typed)AiByok.saveKey(provider,typed,{persist:remember});
+  if(!AiByok.hasKey(provider))
+    throw new Error("this AI step uses your own API key — add a "+provider+" key in the AI panel above (session-only by default), or switch the step engine to On-device");
+  var model=(el("wfAiModel")&&el("wfAiModel").value.trim())||"";
+  if(!model){
+    var models=AiByok.listModels(provider);
+    model=(models&&models[0]&&(models[0].id||models[0]))||"";
+  }
+  var res=await AiByok.chat({provider:provider,model:model||undefined,
+    messages:[{role:"user",parts:[{type:"text",text:prompt}]}]});
+  if(!res||!String(res.text||"").trim())throw new Error("the provider returned an empty answer — try again or pick another model");
+  return String(res.text).trim();
+}
+async function onDeviceTranslate(text,pair){
+  if(typeof aiSeq2Seq!=="function")throw new Error("the on-device AI engine did not load — reload and try again");
+  var chunks=window.StackpileB5?window.StackpileB5.chunkTextPlan(text,3500):[text.slice(0,3500)];
+  var m=await aiSeq2Seq("Xenova/opus-mt-"+pair,"wfStatus");
+  var outs=[];
+  for(var i=0;i<chunks.length;i++){
+    var srcIds=m.tok.encode(chunks[i]);
+    var enc=await aiS2SEncode(m,srcIds);
+    var startId=(m.gen&&m.gen.decoder_start_token_id!==undefined)?m.gen.decoder_start_token_id:65000;
+    var eosId=(m.gen&&m.gen.eos_token_id!==undefined)?m.gen.eos_token_id:0;
+    var ids=await aiS2SDecode(m,enc,{startId:startId,eosIds:[eosId],maxNew:440});
+    outs.push(m.tok.decode(ids,true).trim());
+  }
+  return outs.filter(Boolean).join("\n\n");
+}
+async function onDeviceSummarise(text,styleKey){
+  if(typeof aiSeq2Seq!=="function")throw new Error("the on-device AI engine did not load — reload and try again");
+  var styles={quick:{minNew:20,maxNew:60},standard:{minNew:40,maxNew:140},detailed:{minNew:80,maxNew:220}};
+  var st=styles[styleKey]||styles.standard;
+  var m=await aiSeq2Seq("Xenova/distilbart-cnn-6-6","wfStatus");
+  async function one(chunk){
+    var ids=[0].concat(m.tok.encode(chunk.slice(0,6000))).concat([2]);
+    if(ids.length>1024)ids=ids.slice(0,1024);
+    var enc=await aiS2SEncode(m,ids);
+    var gen=await aiS2SDecode(m,enc,{startId:2,eosIds:[2],maxNew:st.maxNew,forcedFirst:0,minNew:st.minNew});
+    return m.tok.decode(gen,true).trim();
+  }
+  var chunks=window.StackpileB5?window.StackpileB5.chunkTextPlan(text,5000):[text.slice(0,6000)];
+  var parts=[];
+  for(var i=0;i<chunks.length;i++)parts.push(await one(chunks[i]));
+  var joined=parts.filter(Boolean).join(" ");
+  if(chunks.length>1&&joined.length>400)joined=await one(joined);
+  return joined;
+}
+var OCR_LANG_OPTS=[["eng","English"],["hin","Hindi"],["tel","Telugu"],["tam","Tamil"],["kan","Kannada"],["mal","Malayalam"],["ben","Bengali"],["mar","Marathi"],["spa","Spanish"],["fra","French"],["deu","German"],["ara","Arabic"],["jpn","Japanese"],["kor","Korean"],["chi_sim","Chinese (Simplified)"]];
+var ENGINE_OPTS=[["ondevice","On-device (model downloads on Run)"],["byok","Your API key (BYOK)"]];
 
 var STEPS={
  "pdf-merge":{label:"Merge all input PDFs into one",group:"PDF pages",inn:"pdf",out:"pdf",batch:true,opts:[],
@@ -157,7 +245,7 @@ var STEPS={
          name:base(c.name)+"-page-"+p+"."+(o.format==="jpeg"?"jpg":"png")});}}
      finally{try{pdf.destroy();}catch(e){}}
      return{outputs:outs};}},
- "pdf-extract-text":{label:"Extract text (final step)",group:"PDF output",inn:"pdf",out:"text",terminal:true,
+ "pdf-extract-text":{label:"Extract text",group:"PDF output",inn:"pdf",out:"text",
    opts:[{k:"markers",label:"Add page markers",kind:"check",def:true}],
    run:async function(c,o){if(typeof pdfjsLib==="undefined")throw new Error("the PDF reader did not load — reload the page and try again");
      var pdf=await pdfjsLib.getDocument({data:c.bytes.slice(0)}).promise,parts=[];
@@ -167,8 +255,65 @@ var STEPS={
        parts.push((o.markers?"--- Page "+p+" ---\n":"")+lines.join("\n"));}}
      finally{try{pdf.destroy();}catch(e){}}
      var txt=parts.join("\n\n");
-     if(!txt.replace(/--- Page \d+ ---/g,"").trim())throw new Error("no selectable text in this PDF — it is probably scanned; run OCR first");
+     if(!txt.replace(/--- Page \d+ ---/g,"").trim())throw new Error("no selectable text in this PDF — it is probably scanned; use the OCR step instead");
      return{kind:"text",bytes:new TextEncoder().encode(txt),mime:"text/plain;charset=utf-8",name:base(c.name)+".txt"};}},
+
+ "pdf-ocr":{label:"OCR scanned PDF to text",group:"AI & OCR",inn:"pdf",out:"text",
+   opts:[{k:"lang",label:"OCR language",kind:"select",def:"eng",options:OCR_LANG_OPTS},
+     {k:"maxPages",label:"Max pages",kind:"number",def:20,min:1,max:100},
+     {k:"markers",label:"Add page markers",kind:"check",def:true}],
+   hint:"On-device OCR (Tesseract). First run downloads the OCR engine and language data (a few MB), only when you press Run. Slow: roughly 10–60 seconds per page.",
+   run:async function(c,o){
+     if(!loadB5())throw new Error("the OCR module could not load — check your connection and reload");
+     var res=await window.StackpileB5Bridge.ocrPdfPages(c.bytes,{lang:o.lang,maxPages:Math.min(100,Math.max(1,+o.maxPages||20))});
+     var txt=o.markers?res.pages.map(function(p){return "--- Page "+p.page+" ---\n"+p.text;}).join("\n\n"):res.text;
+     if(!txt.replace(/--- Page \d+ ---/g,"").trim())throw new Error("OCR found no readable text in this PDF — try another language or a clearer scan");
+     return textOut(c,txt,"-ocr");}},
+ "img-ocr":{label:"OCR image to text",group:"AI & OCR",inn:"image",out:"text",
+   opts:[{k:"lang",label:"OCR language",kind:"select",def:"eng",options:OCR_LANG_OPTS}],
+   hint:"On-device OCR (Tesseract). First run downloads the OCR engine and language data (a few MB), only when you press Run.",
+   run:async function(c,o){
+     if(!loadB5())throw new Error("the OCR module could not load — check your connection and reload");
+     var blob=new Blob([c.bytes],{type:c.mime||"image/png"});
+     var txt=await window.StackpileB5Bridge.ocrImageFile(blob,o.lang);
+     if(!txt.trim())throw new Error("OCR found no readable text in this image");
+     return textOut(c,txt,"-ocr");}},
+ "ai-translate":{label:"AI translate text",group:"AI & OCR",inn:"text",out:"text",
+   opts:[{k:"engine",label:"Engine",kind:"select",def:"ondevice",options:ENGINE_OPTS},
+     {k:"pair",label:"On-device pair",kind:"select",def:"en-es",options:[["en-es","English → Spanish"],["es-en","Spanish → English"],["en-de","English → German"],["en-fr","English → French"]]},
+     {k:"target",label:"BYOK target language",kind:"text",def:"Hindi"}],
+   hint:"On-device: OPUS-MT, about 100 MB per language pair, downloads only when you press Run; text never leaves this device. BYOK: text goes from your browser directly to your provider with your key.",
+   run:async function(c,o){
+     loadB5();
+     var text=textOf(c);
+     if(!text.trim())throw new Error("no text to translate — put an extract-text or OCR step before this one");
+     var out=o.engine==="byok"
+       ? await byokChat(window.StackpileB5.aiStepPrompt("translate",text,{target:o.target||"Spanish"}))
+       : await onDeviceTranslate(text,o.pair||"en-es");
+     return textOut(c,out,"-translated");}},
+ "ai-summarise":{label:"AI summarise text",group:"AI & OCR",inn:"text",out:"text",
+   opts:[{k:"engine",label:"Engine",kind:"select",def:"ondevice",options:ENGINE_OPTS},
+     {k:"style",label:"Style",kind:"select",def:"standard",options:[["quick","Quick"],["standard","Standard"],["detailed","Detailed"]]}],
+   hint:"On-device: DistilBART, about 271 MB, downloads only when you press Run; long text is chunked and combined. BYOK: text goes from your browser directly to your provider with your key.",
+   run:async function(c,o){
+     loadB5();
+     var text=textOf(c);
+     if(text.trim().length<200)throw new Error("summarising needs a few paragraphs of text — check the step before this one");
+     var styleLabel={quick:"two or three sentences",standard:"a clear paragraph",detailed:"a detailed multi-paragraph summary"}[o.style]||"a clear paragraph";
+     var out=o.engine==="byok"
+       ? await byokChat(window.StackpileB5.aiStepPrompt("summarise",text,{style:styleLabel}))
+       : await onDeviceSummarise(text,o.style||"standard");
+     if(!out.trim())throw new Error("the summariser returned nothing — try the other engine");
+     return textOut(c,out,"-summary");}},
+ "ai-custom":{label:"AI custom instruction (your key)",group:"AI & OCR",inn:"text",out:"text",
+   opts:[{k:"instruction",label:"Instruction",kind:"text",def:"Rewrite the following text clearly, keeping every fact and number."}],
+   hint:"BYOK only: your instruction plus the text go from your browser directly to your chosen provider with your key (AI panel below). The key is never saved into the workflow JSON.",
+   run:async function(c,o){
+     loadB5();
+     var text=textOf(c);
+     if(!text.trim())throw new Error("no text for the AI step — put an extract-text or OCR step before this one");
+     var out=await byokChat(window.StackpileB5.aiStepPrompt("custom",text,{instruction:o.instruction}));
+     return textOut(c,out,"-ai");}},
  "img-resize":{label:"Resize image",group:"Image",inn:"image",out:"image",
    opts:[{k:"maxw",label:"Max width px (0 = keep)",kind:"number",def:1600,min:0,max:12000},{k:"maxh",label:"Max height px (0 = keep)",kind:"number",def:0,min:0,max:12000}],
    run:function(c,o){return imgStep(c,function(cv){var s=1;
@@ -240,7 +385,11 @@ var PRESETS=[
   steps:[{type:"img-resize",opts:{maxw:1280,maxh:720}},{type:"img-border",opts:{pad:16,color:"#ffffff"}},
    {type:"img-watermark",opts:{text:"PREVIEW",opacity:18}}]},
  {name:"Extract text pack",desc:"Pull selectable text out of every PDF in the batch.",
-  steps:[{type:"pdf-extract-text",opts:{markers:true}}]}
+  steps:[{type:"pdf-extract-text",opts:{markers:true}}]},
+ {name:"Scanned PDF to summary",desc:"OCR a scanned PDF on-device, then summarise it on-device.",
+  steps:[{type:"pdf-ocr",opts:{lang:"eng",maxPages:20,markers:false}},{type:"ai-summarise",opts:{engine:"ondevice",style:"standard"}}]},
+ {name:"PDF to translated text",desc:"Extract text, then translate English to Spanish on-device.",
+  steps:[{type:"pdf-extract-text",opts:{markers:false}},{type:"ai-translate",opts:{engine:"ondevice",pair:"en-es",target:"Spanish"}}]}
 ];
 
 function defaultOpts(type){var o={};(STEPS[type].opts||[]).forEach(function(f){o[f.k]=f.def;});return o;}
@@ -267,6 +416,7 @@ function validate(steps){
 function kindOfFile(name,mime){
   if(mime==="application/pdf"||/\.pdf$/i.test(name))return"pdf";
   if(/^image\//.test(mime||"")||/\.(png|jpe?g|webp|gif|bmp)$/i.test(name))return"image";
+  if(/^text\//.test(mime||"")||/\.(txt|md|markdown)$/i.test(name))return"text";
   return"other";
 }
 async function runChain(input,steps,log){
@@ -405,7 +555,7 @@ async function addFiles(list){
 async function runAll(){
   if(busy)return;var errs=validate(steps);
   if(errs.length){say("Chain problem: "+errs.join(" "));return;}
-  if(!files.length){say("Add at least one PDF or image file first.");return;}
+  if(!files.length){say("Add at least one PDF, image or text file first.");return;}
   busy=true;results=[];syncUi();
   var log=[];say("Running "+steps.length+" step(s) over "+files.length+" file(s) on this device…");
   try{
@@ -442,8 +592,8 @@ function init(){
   +'<div class="wf-card"><h3>How to use</h3><p class="wf-note">1. Start from a preset or add steps. '
   +"2. Set each step's options and order. 3. Add one file or a batch, then run — every step reports in the log, "
   +"and one bad file never stops the rest. Save the recipe in this browser or export it as JSON to reuse. "
-  +"Files never leave this device. AI translate/summarise are not steps here: those engines live in the AI tools "
-  +"with their own model-download and key consent, so chain them there instead.</p>"
+  +"Files never leave this device, except a bring-your-own-key AI step sends only its text to your provider. "
+  +"On-device AI/OCR models download once, only when you press Run — each AI step hint states its size.</p>"
   +'<h3>Presets</h3><div class="wf-presets">'+PRESETS.map(function(p,i){
       return '<button type="button" class="act2" data-preset="'+i+'" title="'+esc(p.desc)+'">'+esc(p.name)+"</button>";}).join("")+"</div>"
   +'<p class="wf-note" id="wfPresetDesc"></p></div>'
@@ -459,9 +609,17 @@ function init(){
   +'<button type="button" class="act2" id="wfExport">Export JSON</button>'
   +'<label class="act2" for="wfImport" style="display:inline-flex;align-items:center;cursor:pointer">Import JSON</label>'
   +'<input type="file" id="wfImport" accept="application/json,.json" hidden></div><div id="wfSaved"></div></div>'
+  +'<div class="wf-card"><h3>AI steps — engine &amp; your key (optional)</h3>'
+  +'<p class="wf-note">Only needed for AI steps set to “Your API key” and the custom-instruction step. Your key goes from this browser directly to the provider you pick — Stackpile never sees it. Session-only by default: it is forgotten when the tab closes unless you tick Remember. The key is <strong>never</strong> written into saved or exported workflow JSON.</p>'
+  +'<div class="wf-grid"><div><label class="f" for="wfAiProvider">Provider</label><select id="wfAiProvider">'
+  +'<option value="gemini">Google Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option><option value="mistral">Mistral</option><option value="deepseek">DeepSeek</option><option value="ollama">Ollama (local)</option></select></div>'
+  +'<div><label class="f" for="wfAiKey">API key (session-only by default)</label><input type="password" id="wfAiKey" autocomplete="off" placeholder="Paste key — stored only for this tab unless remembered"></div>'
+  +'<div><label class="f" for="wfAiModel">Model (blank = provider default)</label><input type="text" id="wfAiModel" autocomplete="off" placeholder="Optional model id"></div></div>'
+  +'<label class="wf-check"><input type="checkbox" id="wfAiRemember"> Remember key on this device</label>'
+  +'<p class="wf-note">On-device AI steps need no key and send nothing anywhere; their models download once when you press Run.</p></div>'
   +'<div class="wf-card"><h3>3. Add files and run</h3>'
-  +'<label class="f" for="wfFiles">PDFs or images (batch)</label>'
-  +'<input type="file" id="wfFiles" accept="application/pdf,image/*" multiple><div id="wfFileList"></div>'
+  +'<label class="f" for="wfFiles">PDFs, images or text files (batch)</label>'
+  +'<input type="file" id="wfFiles" accept="application/pdf,image/*,text/plain,.txt,.md" multiple><div id="wfFileList"></div>'
   +'<div class="w-row"><button type="button" class="act" id="wfRun" disabled>Add files to run</button></div>'
   +'<p class="msg" id="wfStatus" role="status" aria-live="polite">Pick a preset or add a step to start.</p>'
   +'<div id="wfResults" hidden></div><div id="wfLog" hidden></div></div></div>';
@@ -499,5 +657,5 @@ __lazyFill("workflow-builder",{id:"workflow-builder",cat:"Productivity",name:"Wo
  widget:"workflow-builder",noInput:true,
  extras:'<div id="workflowRoot"><p class="msg" aria-live="polite">Loading workflow builder…</p></div>',
  run:function(){return "Use the panel above: pick a preset or add steps, set each step's options, add files, and run. "
-   +"Save the recipe in this browser or export/import it as JSON. Everything runs on this device.";}});
+   +"Save the recipe in this browser or export/import it as JSON. On-device steps stay on this device; BYOK AI steps send only their text to your provider with your key.";}});
 })();
