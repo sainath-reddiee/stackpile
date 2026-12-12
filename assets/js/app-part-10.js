@@ -343,7 +343,24 @@ function wireTagChips(container,selected,rerender){
 var HOMEF={tags:[],sort:"rec"};
 var SEARCHF={tags:[],sort:"rec"};
 var ROUTEQ=null;
+/* URL tool-state (B9): ?mode=<value>&s.<controlId>=<value> on tool
+   routes. Only non-text controls are ever captured (selects, toggles,
+   numbers — never typed text, files or secrets; see shell-b9.js), so a
+   shared link preselects a mode/configuration without carrying input. */
+var SP_TOOLQ={tool:null,params:{}};
+function spSetToolState(tool,params){SP_TOOLQ={tool:tool||null,params:params||{}};}
+function toolStateQuery(){
+  if(!SP_TOOLQ.tool||typeof activeTool==="undefined"||!activeTool||activeTool.id!==SP_TOOLQ.tool)return "";
+  var parts=[];
+  Object.keys(SP_TOOLQ.params).sort().forEach(function(k){
+    var v=SP_TOOLQ.params[k];
+    if(v!=null&&String(v)!=="")parts.push(encodeURIComponent(k)+"="+encodeURIComponent(String(v).slice(0,200)));
+  });
+  return parts.length?"?"+parts.join("&"):"";
+}
 function routeQuery(){
+  var cl0=document.body.classList;
+  if(cl0.contains("focus")&&typeof activeTool!=="undefined"&&activeTool)return toolStateQuery();
   var parts=[],all={};
   function grab(state){if(state.tags&&state.tags.length)all.tag=state.tags.join(",");if(state.sort&&state.sort!=="rec")all.sort=state.sort;}
   var cl=document.body.classList;
@@ -354,7 +371,7 @@ function routeQuery(){
   return parts.length?"?"+parts.join("&"):"";
 }
 function parseRouteQuery(qs){
-  var out={tags:[],sort:"",q:""};
+  var out={tags:[],sort:"",q:"",toolState:{}};
   if(!qs)return out;
   qs.split("&").forEach(function(pr){
     var kv=pr.split("=");if(kv.length<2)return;
@@ -362,6 +379,8 @@ function parseRouteQuery(qs){
     if(k==="tag")out.tags=v.split(",").filter(function(g){return TAG_LABELS[g];});
     if(k==="sort"&&["rec","pop","recent","new","az"].indexOf(v)>=0)out.sort=v;
     if(k==="q")out.q=v.slice(0,200);
+    if(k==="mode"&&/^[A-Za-z0-9._-]{1,60}$/.test(v))out.toolState.mode=v;
+    if(/^s\.[A-Za-z][A-Za-z0-9_-]{0,60}$/.test(k))out.toolState[k]=v.slice(0,200);
   });
   return out;
 }
