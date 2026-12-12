@@ -334,26 +334,6 @@ TOOL_DOCS["breakeven"]={
  compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
 };
 
-TOOL_DOCS["pos-bill"]={
- lead:"Make a monospace point-of-sale till bill from item lines, with the GST added and split into CGST and SGST.",
- steps:["Enter the shop name and the GST rate.","Type one item per line as Name | Qty | Price.","Press Run and copy or print the bill."],
- tips:["Use a rate such as 5 for food items.","Paste the output into a thermal-printer app or a message."],
- traps:["One GST rate applies to the whole bill.","Totals are an estimate and not tax advice, and the bill has no GSTIN or invoice number fields. Use GST Invoice Generator for a formal invoice."],
- cheat:[{t:"Formulas",c:["Item","Formula"],r:[["Line amount","Qty x Price"],["Subtotal","Sum of lines"],["GST","Subtotal x Rate / 100"],["Total","Subtotal + GST"]]}],
- faq:[["How is GST shown?","As one line labelled CGST+SGST with the combined amount."]],
- related:["receipt-gen","gst-invoice","gst-calc","invoice-gen"]
-};
-
-TOOL_DOCS["gst-filing"]={
- lead:"Summarise invoice lines into a GSTR-1 style prep report: totals by GST rate and a B2B versus B2C split.",
- steps:["Type one invoice per line as Invoice | Buyer GSTIN | Taxable | Rate.","Use URD or leave GSTIN blank for unregistered buyers.","Press Run and review totals."],
- tips:["Compare the rate-wise totals with your books before filing.","Keep one invoice per line."],
- traps:["A buyer counts as B2B only if the GSTIN field is 15 or more characters and not URD. The GSTIN is not validated.","This is prep only. Results are estimates and not tax or legal advice, so verify on the GST portal."],
- cheat:[{t:"Formulas",c:["Item","Formula"],r:[["Tax per line","Taxable x Rate / 100"],["Invoice value","Taxable + Tax"],["B2B total","Taxable where GSTIN is present"],["B2C total","Taxable where GSTIN is blank or URD"]]}],
- faq:[["Does it split CGST, SGST and IGST?","No. It reports total tax by rate only."]],
- related:["gst-invoice","gst-calc","vat-calc","invoice-gen"]
-};
-
 TOOL_DOCS["thumbmark"]={
  lead:"Generate a printable SVG sheet with a name, today's date and bordered boxes for thumb impressions, for paper forms and agreements that need them.",
  steps:["Type the person's name for the sheet heading.", "Set Impression boxes, from 1 to 6.", "Press Run, save the output as thumbmark.svg and print at 100% scale."],

@@ -6529,6 +6529,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/gst-filing-annexure-purchase-register-batch-ocr</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pos-barcode-scan-escpos-printer</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/audio-to-transcript-pdf-whisper</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
