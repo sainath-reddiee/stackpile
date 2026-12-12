@@ -450,14 +450,14 @@ TOOL_DOCS["ai-summarize"]={
 };
 
 TOOL_DOCS["ai-whisper"]={
- lead:"Transcribe English speech to text with Whisper-tiny. About 39 MB of models download once and the audio is never uploaded. Only the first 30-second window is transcribed.",
- steps:["Choose an audio file.","Run the tool and wait for the model on first use.","Copy the transcript."],
- tips:["Trim your clip to the part you need first, since only 30 seconds are read."],
- traps:["Only the first 30 seconds are transcribed.","English only in this build.","Tiny models make more mistakes on accents, noise and jargon."],
- cheat:[{t:"Limits",c:["Item","Value"],r:[["Model","Whisper-tiny.en"],["Language","English only"],["Window","First 30 seconds"],["Download","about 39 MB"]]}],
- faq:[["Why not the browser speech API?","It streams audio to a server. This tool deliberately avoids it."]],
- related:["audio-trim","audio-studio","ai-audioclass","ai-summarize"]
-};
+ lead:"Transcribe a full recording to text on your device with Whisper: chunked long-audio transcription, model and language pickers, timestamps, and PDF, TXT or SRT downloads. Audio is never uploaded.",
+ steps:["Choose the audio file.", "Pick a model (tiny, base or small; English-only or multilingual) and the spoken language.", "Leave timestamps on if you want chunk time labels, then press transcribe. The model downloads only on that press.", "Download the transcript as PDF, TXT or SRT, or copy it."],
+ tips:["Worked example: a fictional 42-minute English call on the base model produces about 97 chunks and a nine-page transcript PDF; fix the two or three names Whisper mishears before sharing.", "Base is the sweet spot for accents and noise; tiny is fastest for clear speech; small is best and slowest.", "For Hindi, Telugu, Tamil and other languages pick a multilingual model and set the spoken language."],
+ traps:["Timestamps mark 28-second chunks, not individual words.", "No speaker labels: overlapping speakers come out as one stream.", "Symptom: gibberish transcript. Cause: wrong spoken language or too-small model for noisy audio. Fix: check the language, then move up one model size.", "Cancel stops after the current chunk; the model stays cached for the restart."],
+ cheat:[{"t": "Model choice", "c": ["Model", "Download", "Good for"], "r": [["Tiny", "about 39 MB", "Clear speech, speed"], ["Base", "about 74 MB", "Accents, noise, balance"], ["Small (English)", "about 244 MB", "Best accuracy, slow"]]}],
+ faq:[["Is there a length limit?", "No fixed cap. Long audio is chunked automatically; length costs time, not a refusal."], ["When does the model download?", "Only when you press transcribe, never on page open or file selection. It is cached afterwards."], ["Which languages work?", "English-only models for English; multilingual tiny and base cover Hindi, Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Urdu and many more. Accuracy varies by language."], ["Why not the browser speech API?", "It streams audio to a server. This tool deliberately avoids it; transcription runs on your device."], ["PDF, TXT or SRT?", "PDF to share and read, TXT to edit, SRT as subtitles for a video editor."]],
+ related:["pdf-to-audio", "kokoro-tts", "audio-trim", "ai-summarize"],
+ compare:[["Stackpile vs iLovePDF", "vs-ilovepdf"]]};
 
 TOOL_DOCS["ai-audioclass"]={
  lead:"Name the sounds in an audio clip, such as speech, music, dog barking, sirens or typing, from 527 AudioSet classes. The roughly 87 MB AST model downloads once.",

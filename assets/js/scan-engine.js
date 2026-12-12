@@ -5,7 +5,7 @@
  * API: detectQuad(img,opts?) -> {corners:[TL,TR,BR,BL] source px,
  *        confidence:0..1, flagged, reason}   opts {maxDim=512, flagBelow=0.70}
  *      warpPerspective(img,corners,outW,outH) -> img (bilinear, deterministic)
- *      applyFilter(img,mode) -> img  mode: "colour"|"clean" (grey, lighting
+ *      applyFilter(img,mode) -> img  mode: "colour"|"board" (whiteboard)|"photo"|"clean" (grey, lighting
  *        flattened, paper whitened)|"bw" (adaptive/Sauvola)|"original"
  *      sharpen(img,amount=0.6) -> img (unsharp mask)
  *      orderCorners(points[4]) -> [TL,TR,BR,BL]; isConvexQuad(c) -> bool
@@ -240,8 +240,29 @@
    var std = Math.sqrt(Math.max(0, rect(sq, x0, y0, x1, y1) / n - mean * mean)); var thr = mean * (1 + 0.20 * (std / 128 - 1));
    var k = (y * w + x) * 4, bw = gray[y * w + x] > thr ? 255 : 0; od[k] = od[k + 1] = od[k + 2] = bw; od[k + 3] = 255;
   } return out;
- } function filter(img, mode) { check(img); switch (mode) { case "original": return { data: new Uint8ClampedArray(img.data), width: img.width, height: img.height };
+ } function fBoard(img) { // whiteboard: background to white, marker colours deepened
+  var w = img.width, h = img.height, src = img.data, out = blank(w, h), od = out.data;
+  for (var i = 0; i < w * h; i++) { var k = i * 4;
+   var boost = function (v) { var t = clamp((v - 40) * 1.45, 0, 255); return t > 225 ? 255 : t; };
+   var r = boost(src[k]), g = boost(src[k + 1]), b = boost(src[k + 2]);
+   var lum = 0.299 * r + 0.587 * g + 0.114 * b, sat = 1.35;
+   od[k] = clamp(lum + (r - lum) * sat, 0, 255); od[k + 1] = clamp(lum + (g - lum) * sat, 0, 255);
+   od[k + 2] = clamp(lum + (b - lum) * sat, 0, 255); od[k + 3] = 255; }
+  return out;
+ }
+ function fPhoto(img) { // photo: gentle contrast + saturation, no paper whitening
+  var w = img.width, h = img.height, src = img.data, out = blank(w, h), od = out.data;
+  for (var i = 0; i < w * h; i++) { var k = i * 4;
+   var c = function (v) { return clamp((v - 128) * 1.08 + 132, 0, 255); };
+   var r = c(src[k]), g = c(src[k + 1]), b = c(src[k + 2]);
+   var lum = 0.299 * r + 0.587 * g + 0.114 * b, sat = 1.18;
+   od[k] = clamp(lum + (r - lum) * sat, 0, 255); od[k + 1] = clamp(lum + (g - lum) * sat, 0, 255);
+   od[k + 2] = clamp(lum + (b - lum) * sat, 0, 255); od[k + 3] = 255; }
+  return out;
+ }
+ function filter(img, mode) { check(img); switch (mode) { case "original": return { data: new Uint8ClampedArray(img.data), width: img.width, height: img.height };
    case "colour": return fColour(img); case "clean": return fClean(img); case "bw": return fBW(img);
+   case "board": return fBoard(img); case "photo": return fPhoto(img);
    default: throw new TypeError('unknown filter mode "' + mode + '"');
   }
  }
