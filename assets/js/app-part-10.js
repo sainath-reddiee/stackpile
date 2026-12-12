@@ -342,7 +342,7 @@ function wireTagChips(container,selected,rerender){
     });
   });
 }
-var HOMEF={tags:[],sort:"rec"};
+var HOMEF={tags:[],sort:"rec",cat:""};
 var SEARCHF={tags:[],sort:"rec"};
 var ROUTEQ=null;
 /* URL tool-state (B9): ?mode=<value>&s.<controlId>=<value> on tool
@@ -364,7 +364,7 @@ function routeQuery(){
   var cl0=document.body.classList;
   if(cl0.contains("focus")&&typeof activeTool!=="undefined"&&activeTool)return toolStateQuery();
   var parts=[],all={};
-  function grab(state){if(state.tags&&state.tags.length)all.tag=state.tags.join(",");if(state.sort&&state.sort!=="rec")all.sort=state.sort;}
+  function grab(state){if(state.tags&&state.tags.length)all.tag=state.tags.join(",");if(state.sort&&state.sort!=="rec")all.sort=state.sort;if(state.cat)all.cat=state.cat;}
   var cl=document.body.classList;
   if(cl.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat)grab(CATVIEW);
   else if(cl.contains("wb")){grab(SEARCHF);if(typeof toolQuery!=="undefined"&&toolQuery)all.q=toolQuery;}
@@ -373,14 +373,15 @@ function routeQuery(){
   return parts.length?"?"+parts.join("&"):"";
 }
 function parseRouteQuery(qs){
-  var out={tags:[],sort:"",q:"",toolState:{}};
+  var out={tags:[],sort:"",q:"",cat:"",toolState:{}};
   if(!qs)return out;
   qs.split("&").forEach(function(pr){
     var kv=pr.split("=");if(kv.length<2)return;
     var k=decodeURIComponent(kv[0]),v=decodeURIComponent(kv.slice(1).join("="));
     if(k==="tag")out.tags=v.split(",").filter(function(g){return TAG_LABELS[g];});
-    if(k==="sort"&&["rec","pop","recent","new","az"].indexOf(v)>=0)out.sort=v;
+    if(k==="sort"&&["rec","pop","recent","new","az","za"].indexOf(v)>=0)out.sort=v;
     if(k==="q")out.q=v.slice(0,200);
+    if(k==="cat")out.cat=v.slice(0,60);
     if(k==="mode"&&/^[A-Za-z0-9._-]{1,60}$/.test(v))out.toolState.mode=v;
     if(/^s\.[A-Za-z][A-Za-z0-9_-]{0,60}$/.test(k))out.toolState[k]=v.slice(0,200);
   });
@@ -528,16 +529,16 @@ function renderCatView(){
   if(chipsEl){chipsEl.innerHTML=tagChipsHTML(tools,CATVIEW.tags);wireTagChips(chipsEl,CATVIEW.tags,function(){renderCatView();});}
   var meta=$("catFilterMeta");
   if(meta){
-    var filtering=CATVIEW.tags.length||CATVIEW.filter;
+    var filtering=CATVIEW.tags.length||CATVIEW.filter||CATVIEW.sort!=="rec";
     meta.innerHTML="<span>"+list.length+" of "+tools.length+" tools"+(CATVIEW.tags.length?" · tags: "+CATVIEW.tags.map(tagLabel).join(", "):"")+"</span>"+(filtering?'<button type="button" class="fclear" id="catClearFilters">Clear all filters</button>':"");
     var cb=$("catClearFilters");
-    if(cb)cb.addEventListener("click",function(){CATVIEW.tags=[];CATVIEW.filter="";var fi=$("catFilter");if(fi)fi.value="";renderCatView();if(typeof syncRoute==="function")syncRoute();});
+    if(cb)cb.addEventListener("click",function(){CATVIEW.tags=[];CATVIEW.filter="";CATVIEW.sort="rec";var fi=$("catFilter");if(fi)fi.value="";var cs=$("catSort");if(cs)cs.value="rec";renderCatView();if(typeof syncRoute==="function")syncRoute();});
   }
   var emptyEl=$("catEmpty");
   emptyEl.hidden=list.length>0;
   if(!list.length)emptyEl.innerHTML='No tool in this category matches. <button type="button" class="fclear" id="catEmptyClear">Clear all filters</button>';
   var ec=$("catEmptyClear");
-  if(ec)ec.addEventListener("click",function(){CATVIEW.tags=[];CATVIEW.filter="";var fi=$("catFilter");if(fi)fi.value="";renderCatView();if(typeof syncRoute==="function")syncRoute();});
+  if(ec)ec.addEventListener("click",function(){CATVIEW.tags=[];CATVIEW.filter="";CATVIEW.sort="rec";var fi=$("catFilter");if(fi)fi.value="";var cs=$("catSort");if(cs)cs.value="rec";renderCatView();if(typeof syncRoute==="function")syncRoute();});
   Array.prototype.forEach.call(document.querySelectorAll("#catView [data-goto]"),function(b){
     b.addEventListener("click",function(e){if(spNavClick(e))gotoTool(b.getAttribute("data-goto"));});
   });
@@ -1334,9 +1335,9 @@ function renderToolList(){
     if(sSort)sSort.value=SEARCHF.sort;
     if(sMeta){
       var matchCount=toolsWithTags(scope,SEARCHF.tags).length;
-      sMeta.innerHTML="<span>"+matchCount+" of "+TOOLS.length+" tools</span>"+(SEARCHF.tags.length?'<button type="button" class="fclear" id="searchClearFilters">Clear all</button>':"");
+      sMeta.innerHTML="<span>"+matchCount+" of "+scope.length+" matching tools"+(SEARCHF.sort!=="rec"?" · sorted "+({az:"A\u2013Z",za:"Z\u2013A",pop:"Most used",new:"Newest"}[SEARCHF.sort]||""):"")+"</span>"+((SEARCHF.tags.length||SEARCHF.sort!=="rec"||q)?'<button type="button" class="fclear" id="searchClearFilters">Clear all filters</button>':"");
       var scb=$("searchClearFilters");
-      if(scb)scb.addEventListener("click",function(){SEARCHF.tags=[];renderToolList();if(typeof syncRoute==="function")syncRoute();});
+      if(scb)scb.addEventListener("click",function(){SEARCHF.tags=[];SEARCHF.sort="rec";toolQuery="";dirState.q="";var ts=$("topSearch");if(ts)ts.value="";renderToolList();if(typeof syncRoute==="function")syncRoute();});
     }
   }
   var catRows=toolCats().map(function(c){
@@ -1348,6 +1349,13 @@ function renderToolList(){
     return {cat:c[0],tools:inCat,best:best};
   }).filter(function(row){return row.tools.length;});
   if(q&&(!SEARCHF.sort||SEARCHF.sort==="rec"))catRows.sort(function(a,b){return b.best-a.best||a.cat.localeCompare(b.cat);});
+  if(SEARCHF.sort&&SEARCHF.sort!=="rec"){
+    var flat=sortToolsBy(toolsWithTags(scope,SEARCHF.tags),SEARCHF.sort);
+    html=flat.map(function(t){return '<a class="tool-btn'+(activeTool&&activeTool.id===t.id?" active":"")+'" href="/tool/'+t.id+'" data-tool="'+t.id+'"><span class="ticon" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span class="tb-text">'+esc(tName(t))+'<span class="n">'+esc(tCat(t.cat))+" · "+esc(tDesc(t))+'</span></span></a>';}).join("");
+    $("toolList").innerHTML=html||'<p style="padding:8px;color:var(--ink-2)">'+esc(tStr("noMatch"))+'</p>';
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"),function(b){b.addEventListener("click",function(e){if(spNavClick(e))gotoTool(b.getAttribute("data-tool"));});});
+    return;
+  }
   catRows.forEach(function(row){
     var c=[row.cat],inCat=row.tools;
     if(!inCat.length)return;
