@@ -297,6 +297,10 @@
       accept: "image/*", multiple: false,
       desc: "Shrink and convert the image, then wrap it in a tidy PDF page.",
       steps: ["Load image", "Compress", "Convert format", "Build PDF"] },
+    { id: "resume-jd", name: "Résumé → JD match → Cover letter", short: "Résumé → ATS → JD match → Tailor → Cover letter",
+      accept: ".pdf,.docx,.txt,.json", multiple: false, goto: "/tool/resume-builder",
+      desc: "Open Résumé Builder Match & Pipelines: ATS check, weighted JD match, reorder-only tailoring, cover letter, export. Local by default; optional AI with your key.",
+      steps: ["Import résumé", "ATS check", "JD match", "Tailor", "Cover letter", "Export"] },
     { id: "csv-report", name: "CSV → PDF report", short: "CSV → Clean → Chart → PDF report",
       accept: ".csv,.tsv,text/csv,text/plain", multiple: false,
       desc: "Clean the CSV, chart the numbers, download a one-page PDF report.",
@@ -949,7 +953,7 @@
       if (b.__sppBound) return; b.__sppBound = true;
       b.addEventListener("click", function () {
         var p = presetById(b.getAttribute("data-spp-run"));
-        if (p) { openPanel(p, null); pickFiles(p); }
+        if (p && p.goto) { location.href = p.goto; return; } if (p) { openPanel(p, null); pickFiles(p); }
       });
     });
   }

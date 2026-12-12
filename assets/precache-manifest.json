@@ -1,10 +1,10 @@
 {
- "build": "6c3db0a9284d",
- "totalBytes": 4169259,
+ "build": "713e45bdbcbe",
+ "totalBytes": 5314688,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 362193
+   "bytes": 363189
   },
   {
    "url": "/manifest.webmanifest",
@@ -39,8 +39,8 @@
    "bytes": 996
   },
   {
-   "url": "/assets/css/shell.css?v=2b9f5371",
-   "bytes": 160699
+   "url": "/assets/css/shell.css?v=c2a5a6d2",
+   "bytes": 161159
   },
   {
    "url": "/assets/css/tool-docs.css?v=221e9060",
@@ -67,8 +67,8 @@
    "bytes": 5995
   },
   {
-   "url": "/assets/js/boot-registry.js?v=d11ae454",
-   "bytes": 189643
+   "url": "/assets/js/boot-registry.js?v=aee844bd",
+   "bytes": 189688
   },
   {
    "url": "/assets/js/app-part-10.js?v=59b4b72c",
@@ -127,20 +127,68 @@
    "bytes": 89845
   },
   {
+   "url": "/assets/js/office-formula.js?v=053247bf",
+   "bytes": 17987
+  },
+  {
+   "url": "/assets/js/office-core.js?v=f02fafc8",
+   "bytes": 73989
+  },
+  {
+   "url": "/assets/js/office-slides.js?v=b9cbe246",
+   "bytes": 19518
+  },
+  {
+   "url": "/assets/js/office-ui.js?v=25634247",
+   "bytes": 15132
+  },
+  {
+   "url": "/assets/js/office-sheet.js?v=fb568242",
+   "bytes": 31755
+  },
+  {
+   "url": "/assets/js/office-doc.js?v=d7d2b3e3",
+   "bytes": 33498
+  },
+  {
+   "url": "/assets/js/office-slides-ui.js?v=5e3f8f2d",
+   "bytes": 27713
+  },
+  {
+   "url": "/assets/js/office-convert.js?v=0cedc70a",
+   "bytes": 18766
+  },
+  {
    "url": "/assets/js/convert-extras.js?v=63ecd264",
    "bytes": 201382
   },
   {
-   "url": "/assets/js/bundle-stubs.js?v=56cd9a72",
-   "bytes": 23249
+   "url": "/assets/js/med-ri-a.js?v=dff8064a",
+   "bytes": 92348
+  },
+  {
+   "url": "/assets/js/med-ri-b.js?v=71938596",
+   "bytes": 119768
+  },
+  {
+   "url": "/assets/js/med-ri-c.js?v=599b0b9d",
+   "bytes": 151302
+  },
+  {
+   "url": "/assets/js/med-ri-d.js?v=e0b007fa",
+   "bytes": 109394
   },
   {
    "url": "/assets/js/sponsors.js?v=cb89cd38",
    "bytes": 51892
   },
   {
-   "url": "/assets/js/docs-lazy.js?v=f8d21061",
-   "bytes": 3140
+   "url": "/assets/js/docs-lazy-map.js?v=9b9e3076",
+   "bytes": 456517
+  },
+  {
+   "url": "/assets/js/docs-lazy.js?v=91174568",
+   "bytes": 2078
   },
   {
    "url": "/assets/js/tool-docs.js?v=11a0f4ad",
@@ -175,8 +223,8 @@
    "bytes": 24530
   },
   {
-   "url": "/assets/js/preset-pipelines.js?v=6d1ea6c3",
-   "bytes": 54324
+   "url": "/assets/js/preset-pipelines.js?v=90e33b05",
+   "bytes": 54876
   },
   {
    "url": "/assets/js/pwa.js?v=623ff003",
