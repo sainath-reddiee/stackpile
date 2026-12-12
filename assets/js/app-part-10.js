@@ -337,7 +337,6 @@ function wireTagChips(container,selected,rerender){
       var g=b.getAttribute("data-ftag"),i=selected.indexOf(g);
       if(i>=0)selected.splice(i,1);else selected.push(g);
       rerender();
-      var nb=container.querySelector('[data-ftag="'+g+'"]');if(nb&&document.activeElement!==nb)nb.focus({preventScroll:true});
       if(typeof syncRoute==="function")syncRoute();
     });
   });

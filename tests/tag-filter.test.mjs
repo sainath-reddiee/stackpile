@@ -29,7 +29,7 @@ ok(ctx.toolsWithTags(T,['jwt','health']).length===0,'empty combo possible');
 ok(ctx.parseRouteQuery('tag=health,education,productivity,pdf&sort=az').tags.join()=== 'health,education,productivity,pdf','URL tags parse');
 ok(ctx.parseRouteQuery('tag=bogus,pdf').tags.join()==='pdf','bogus tag dropped');
 // source guards: focus restore, empty state, see-matches, aria-live
-ok(src.includes('nb.focus({preventScroll:true})'),'focus restored after toggle');
+ok(!src.includes('nb.focus'),'no focus jump after toggle (iOS)');
 const p13=readFileSync(new URL('../assets/js/app-part-13.js',import.meta.url),'utf8');
 ok(p13.includes('No tools match all of those tags'),'deck empty state');
 ok(p13.includes('homeSeeMatches'),'see matching tools jump');

@@ -1098,7 +1098,7 @@ function wireDeckLinks(wrap){
 function renderHomeTagBar(){
   var chipsEl=$("homeTagChips");if(!chipsEl)return;
   chipsEl.innerHTML=tagChipsHTML(TOOLS,HOMEF.tags);
-  wireTagChips(chipsEl,HOMEF.tags,function(){renderPileDeck();if(typeof renderMostUsed==="function")renderMostUsed();if(HOMEF.tags.length){var d=$("pileDeck");if(d)setTimeout(function(){d.scrollIntoView({behavior:"instant",block:"start"});},30);}});
+  wireTagChips(chipsEl,HOMEF.tags,function(){renderPileDeck();if(typeof renderMostUsed==="function")renderMostUsed();});
   var s=$("homeSort");
   if(s&&!s.getAttribute("data-wired")){s.setAttribute("data-wired","1");s.addEventListener("change",function(){HOMEF.sort=s.value;renderPileDeck();if(typeof syncRoute==="function")syncRoute();});}
   if(s)s.value=HOMEF.sort;
@@ -1110,6 +1110,15 @@ function renderHomeTagBar(){
     var cb=$("homeClearFilters");
     if(cb)cb.addEventListener("click",function(){HOMEF.tags=[];HOMEF.sort="rec";renderPileDeck();if(typeof renderMostUsed==="function")renderMostUsed();if(typeof syncRoute==="function")syncRoute();});
   }
+
+  var res=$("homeTagResults");
+  if(!res){res=document.createElement("div");res.id="homeTagResults";res.setAttribute("aria-live","polite");var bar=$("homeTagBar");if(bar)bar.appendChild(res);}
+  if(HOMEF.tags.length){
+    var matched=sortToolsBy(toolsWithTags(TOOLS,HOMEF.tags),HOMEF.sort);
+    res.innerHTML='<div class="fmeta" style="margin:10px 0 6px"><span><b>'+matched.length+' tools</b> tagged '+esc(HOMEF.tags.map(tagLabel).join(" + "))+'</span><button type="button" class="fclear" id="homeTagClear2">Clear tags</button></div>'+(matched.length?'<div style="display:flex;flex-wrap:wrap;gap:7px">'+matched.slice(0,60).map(function(t){return '<a class="deck-tool" style="text-decoration:none" href="/tool/'+t.id+'" data-open-tool="'+t.id+'"><span>'+esc(tName(t))+'</span></a>';}).join("")+'</div>'+(matched.length>60?'<p style="margin:8px 0 0">Showing first 60 \u2014 full filtered list below.</p>':""):'<p>No tools match all those tags together.</p>');
+    var c2=$("homeTagClear2");if(c2)c2.addEventListener("click",function(){HOMEF.tags=[];renderPileDeck();if(typeof syncRoute==="function")syncRoute();});
+    Array.prototype.forEach.call(res.querySelectorAll("[data-open-tool]"),function(a){a.addEventListener("click",function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();gotoTool(a.getAttribute("data-open-tool"));});});
+  }else{res.innerHTML="";}
 }
 function renderPileDeck(){
   var wrap=$("pileDeck");if(!wrap)return;
