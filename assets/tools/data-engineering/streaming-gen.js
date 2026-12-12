@@ -47,7 +47,7 @@ __lazyFill("streaming-gen",{id:"streaming-gen",cat:"Data Engineering",name:"Stre
      out.push("");
      if(py){
        out.push("from pyspark.sql import SparkSession, functions as F");
-       out.push("from pyspark.sql.types import StructType, StructField, "+cols.map(function(c){return sparkType(c.type).replace(/\(\)/,"");}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(", "));
+       out.push("from pyspark.sql.types import StructType, StructField, "+cols.map(function(c){return sparkType(c.type).replace(/\(.*\)$/,"");}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(", "));
        out.push("");
        out.push("spark = (SparkSession.builder.appName(\""+topic.replace(/\W/g,"_")+"\")");
        out.push("         .config(\"spark.sql.shuffle.partitions\", \"200\")  # size this to the stream's real parallelism");
@@ -69,7 +69,7 @@ __lazyFill("streaming-gen",{id:"streaming-gen",cat:"Data Engineering",name:"Stre
        out.push("# ============ YOUR BUSINESS LOGIC LIVES HERE ============");
        out.push("enriched = events  # replace with the real transformation");
        out.push("");
-       var sinkPy={console:"query = (enriched.writeStream.format(\"console\").option(\"truncate\", \"false\"))",kafka:"query = (enriched.select(F.to_json(F.struct(\"*\")).alias(\"value\")).writeStream.format(\"kafka\").option(\"kafka.bootstrap.servers\", \"kafka:9092\").option(\"topic\", \""+topic+".enriched\"))",iceberg:"query = (enriched.writeStream.format(\"iceberg\").outputMode(\"append\").option(\"fanout-enabled\", \"true\"))",files:"query = (enriched.writeStream.format(\"parquet\").outputMode(\"append\").option(\"path\", \"s3://lake/"+topic+"\"))"}[sink];
+       var sinkPy={console:"query = (enriched.writeStream.format(\"console\").option(\"truncate\", \"false\")",kafka:"query = (enriched.select(F.to_json(F.struct(\"*\")).alias(\"value\")).writeStream.format(\"kafka\").option(\"kafka.bootstrap.servers\", \"kafka:9092\").option(\"topic\", \""+topic+".enriched\")",iceberg:"query = (enriched.writeStream.format(\"iceberg\").outputMode(\"append\").option(\"fanout-enabled\", \"true\")",files:"query = (enriched.writeStream.format(\"parquet\").outputMode(\"append\").option(\"path\", \"s3://lake/"+topic+"\")"}[sink];
        out.push(sinkPy);
        out.push("         .option(\"checkpointLocation\", \"s3://checkpoints/"+topic.replace(/\W/g,"_")+"\")");
        out.push("         .trigger(processingTime=\"1 minute\")");
@@ -106,7 +106,7 @@ __lazyFill("streaming-gen",{id:"streaming-gen",cat:"Data Engineering",name:"Stre
        out.push("  .start()");
        out.push("query.awaitTermination()");
      }
-     out.push("","-- Watermark honesty: events later than the watermark are dropped (Flink) or handled per","-- the engine's late-data rules (Spark) — the delay above is a data-quality decision, not a default.");
+     out.push("",(py?"#":"//")+" Watermark honesty: events later than the watermark are dropped (Flink) or handled per",(py?"#":"//")+" the engine's late-data rules (Spark) — the delay above is a data-quality decision, not a default.");
    }
    return out.join("\n");
  }});

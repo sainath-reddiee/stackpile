@@ -29,6 +29,6 @@ __lazyFill("dbt-tests",{id:"dbt-tests",cat:"Data Engineering",name:"dbt Tests Ge
        if(/_id$/.test(col)&&col!=="id"&&col!==singular)out.push("          # TODO: add a relationships test to the parent model for "+col);
      }
    });
-   out.push("","-- Starter tests only. accepted_values lists are placeholders, unique is only asserted on the primary key, and freshness/recency checks belong in a separate source/model config.");
+   out.push("","# Starter tests only. accepted_values lists are placeholders, unique is only asserted on the primary key, and freshness/recency checks belong in a separate source/model config.");
    return out.join("\n");
  }});

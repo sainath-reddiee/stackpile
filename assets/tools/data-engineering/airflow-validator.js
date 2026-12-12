@@ -5,6 +5,7 @@ __lazyFill("airflow-validator",{id:"airflow-validator",cat:"Data Engineering",na
  extras:'<div class="row"><div><label class="f" for="avVer">Airflow version</label><select id="avVer"><option value="2">Airflow 2.x</option><option value="3">Airflow 3.x</option></select></div></div>',
  run:function(inp){
    if(!inp.trim())throw new Error("Paste an Airflow DAG file (Python) first.");
+   if(inp.length>200000)throw new Error("That paste is "+Math.round(inp.length/1024)+" KB — this static check is capped at 200 KB so the tab stays responsive. Paste the DAG file itself (not logs or generated code), or split it.");
    var ver=($("avVer")&&$("avVer").value)||"2";
    var lines=inp.split("\n");
    var findings=[];function add(sev,msg,line){findings.push({sev:sev,msg:msg,line:line});}
@@ -47,7 +48,7 @@ __lazyFill("airflow-validator",{id:"airflow-validator",cat:"Data Engineering",na
    /* SLA / retries / tags / owner */
    if(!/\bsla\s*=/.test(both))add("WARN","No sla= anywhere — nothing will page anyone when a run overruns. Add sla=timedelta(…) plus an sla_miss_callback if freshness matters.",0);
    if(!/sla_miss_callback/.test(inp)&&/\bsla\s*=/.test(both))add("INFO","sla= is set but no sla_miss_callback — misses are only recorded in the logs and the UI.",0);
-   if(!/retries\s*=/.test(both))add("WARN","No retries in default_args or on the DAG — the first transient failure fails the run. retries=2 with retry_delay is the usual floor.",0);
+   if(!/retries\s*=|["']retries["']\s*:/.test(both))add("WARN","No retries in default_args or on the DAG — the first transient failure fails the run. retries=2 with retry_delay is the usual floor.",0);
    if(!/execution_timeout/.test(inp))add("INFO","No execution_timeout on any task — a hung task holds its slot until something external kills it.",0);
    if(!/tags\s*=/.test(both))add("INFO","No tags= on the DAG — tags are how a 200-DAG deployment stays searchable; add team and domain at minimum.",0);
    if(!/owner/.test(both))add("INFO","No owner in default_args — when this pages at 3 AM, the UI should say whose it is.",0);
@@ -55,7 +56,7 @@ __lazyFill("airflow-validator",{id:"airflow-validator",cat:"Data Engineering",na
    if(/depends_on_past\s*=\s*True/.test(both))add("WARN","depends_on_past=True — one failed run blocks every later run until it is manually cleared. Powerful for stateful loads, a footgun for everything else.",lineOf(/depends_on_past/));
    /* tasks */
    var taskVars={},taskIds={};
-   var assignRe=/^\s*(\w+)\s*=\s*([A-Za-z_][\w.]*?(?:Operator|Sensor|Task))\s*\(/gm,am;
+   var assignRe=/(?:^|;)\s*(\w+)\s*=\s*([A-Za-z_][\w.]*?(?:Operator|Sensor|Task))\s*\(/gm,am;
    while((am=assignRe.exec(inp))!==null){
      var seg=inp.slice(am.index,am.index+600);
      var tid=/task_id\s*=\s*"([^"]+)"/.exec(seg)||/task_id\s*=\s*'([^']+)'/.exec(seg);

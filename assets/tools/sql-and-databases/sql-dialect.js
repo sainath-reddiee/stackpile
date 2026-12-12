@@ -31,7 +31,7 @@ __lazyFill("sql-dialect",{id:"sql-dialect",cat:"SQL & Databases",name:"SQL Diale
        else if(s[k-1]==="\u0002"){var q=s.lastIndexOf("\u0001",k-1);if(q<0)return -1;k=q;}
        else if(/[\w$]/.test(s[k-1])){while(k>0&&/[\w$]/.test(s[k-1]))k--;}
        else return -1;
-       if(k>0&&s[k-1]===".")k--;else break;
+       if(k>0&&(s[k-1]==="."||s[k-1]===":"))k--;else break;
      }
      return k;
    }
@@ -235,7 +235,11 @@ __lazyFill("sql-dialect",{id:"sql-dialect",cat:"SQL & Databases",name:"SQL Diale
          }
          note("ILIKE → LOWER(x) LIKE LOWER(pattern) (BigQuery LIKE is case-sensitive)",n);
        })();
-       nowFns("bq");
+       if(/\bFLATTEN\s*\(/i.test(s))check("FLATTEN has no direct BigQuery form; rewrite with UNNEST over the array column (and check the VALUE/INDEX columns you use).");
+      if(/(?<![\w:])\w+(?:\.\w+)*:(?![\s:=])/.test(s))check("Semi-structured variant access (col:path) was left as-is; BigQuery needs JSON_VALUE / JSON_QUERY or a typed STRUCT field instead.");
+      if(/\bPIVOT\s*\(/i.test(s))check("PIVOT syntax and output aliases differ in BigQuery; check the pivot column list and generated column names by hand.");
+      if(/\bMERGE\s+INTO\b/i.test(s))check("MERGE was left as-is; BigQuery MERGE syntax differs (no alias-only WHEN clauses in some forms) — verify against BigQuery docs.");
+      nowFns("bq");
        if(/\|\|/.test(s))check("BigQuery || needs STRING (or BYTES) operands on both sides; wrap numbers and dates in CAST(... AS STRING).");
        if(/\bQUALIFY\b/i.test(s))check("QUALIFY is supported in BigQuery only together with a WHERE, GROUP BY or HAVING clause (add WHERE TRUE if there is none).");
      }else if(dir==="bq-sf"){
@@ -308,6 +312,10 @@ __lazyFill("sql-dialect",{id:"sql-dialect",cat:"SQL & Databases",name:"SQL Diale
        nowFns("pg");
        if(/\bQUALIFY\b/i.test(s))check("Postgres has no QUALIFY; move the window function into a subquery or CTE and filter it with WHERE.");
        if(/\bLISTAGG\s*\(/i.test(s))check("LISTAGG(x, sep) WITHIN GROUP (ORDER BY y) is STRING_AGG(x, sep ORDER BY y) in Postgres.");
+      if(/\bFLATTEN\s*\(/i.test(s))check("FLATTEN has no Postgres form; rewrite with jsonb_array_elements / LATERAL joins over the JSON column.");
+      if(/(?<![\w:])\w+(?:\.\w+)*:(?![\s:=])/.test(s))check("Semi-structured variant access (col:path) was left as-is; Postgres needs -> / ->> JSON operators instead.");
+      if(/\bPIVOT\s*\(/i.test(s))check("Postgres has no PIVOT; rewrite with FILTER (WHERE ...) aggregates or crosstab.");
+      if(/\bMERGE\s+INTO\b/i.test(s))check("MERGE was left as-is; Postgres 15+ MERGE syntax differs from Snowflake's — verify each WHEN clause.");
      }
      var out=unmask(s,store);
      if(!notes.length)notes.push("No known constructs found. The SQL may already be compatible, or it uses constructs this starter does not cover.");

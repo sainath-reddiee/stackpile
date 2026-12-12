@@ -8,7 +8,7 @@ __lazyFill("soda-gen",{id:"soda-gen",cat:"Data Engineering",name:"SodaCL Checks 
    var lines=["checks for "+t+":","  - row_count > 0","  - duplicate_count("+cols[0]+") = 0:"];
    lines.push("      name: No duplicate "+cols[0]);
    cols.forEach(function(c){lines.push("  - missing_count("+c+") = 0:");lines.push("      name: No nulls in "+c);});
-   var dateCol=cols.filter(function(c){/date|_on$|_at$|timestamp/i.test(c);})[0];
+   var dateCol=cols.filter(function(c){return /date|_on$|_at$|timestamp/i.test(c);})[0];
    if(dateCol){lines.push("  - freshness("+dateCol+") < 26h:");lines.push("      name: Landed in the last 26 hours");}
    return lines.join("\n");
  }});
