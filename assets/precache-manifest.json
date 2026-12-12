@@ -1,6 +1,6 @@
 {
- "build": "81b2afe440f1",
- "totalBytes": 20407580,
+ "build": "6e14ffdd32e7",
+ "totalBytes": 20472166,
  "entries": [
   {
    "url": "/index.html",
@@ -47,20 +47,20 @@
    "bytes": 5995
   },
   {
-   "url": "/assets/js/app-part-10.js?v=0a8ae942",
-   "bytes": 3508262
+   "url": "/assets/js/app-part-10.js?v=cc54286f",
+   "bytes": 3508427
   },
   {
-   "url": "/assets/js/app-part-11.js?v=40ff5a5e",
-   "bytes": 2993752
+   "url": "/assets/js/app-part-11.js?v=e8f001c4",
+   "bytes": 2991190
   },
   {
    "url": "/assets/js/app-part-12.js?v=2553c09a",
    "bytes": 1679417
   },
   {
-   "url": "/assets/js/app-part-13.js?v=1a293ac0",
-   "bytes": 695731
+   "url": "/assets/js/app-part-13.js?v=88f4144a",
+   "bytes": 696637
   },
   {
    "url": "/assets/js/articles-intent.js?v=6e36ae53",
@@ -79,12 +79,12 @@
    "bytes": 3708
   },
   {
-   "url": "/assets/js/app-part-17.js?v=309a1f94",
-   "bytes": 241419
+   "url": "/assets/js/app-part-17.js?v=43a51321",
+   "bytes": 241736
   },
   {
-   "url": "/assets/js/app-02.js?v=7a4777d0",
-   "bytes": 3586066
+   "url": "/assets/js/app-02.js?v=70b1a18f",
+   "bytes": 3573917
   },
   {
    "url": "/assets/js/lang-extra.js?v=e06e2e85",
@@ -131,8 +131,8 @@
    "bytes": 18766
   },
   {
-   "url": "/assets/js/convert-extras.js?v=712c5ee3",
-   "bytes": 134628
+   "url": "/assets/js/convert-extras.js?v=31d4763e",
+   "bytes": 197063
   },
   {
    "url": "/assets/js/med-ri-a.js?v=dff8064a",
@@ -159,28 +159,28 @@
    "bytes": 29589
   },
   {
-   "url": "/assets/js/docs/developer.js?v=7cec5754",
-   "bytes": 54430
+   "url": "/assets/js/docs/developer.js?v=e7882fb9",
+   "bytes": 57011
   },
   {
-   "url": "/assets/js/docs/data-text.js?v=5e9e8559",
-   "bytes": 52862
+   "url": "/assets/js/docs/data-text.js?v=28d4254f",
+   "bytes": 55178
   },
   {
-   "url": "/assets/js/docs/more-1.js?v=ef4c5729",
-   "bytes": 614237
+   "url": "/assets/js/docs/more-1.js?v=03ffa728",
+   "bytes": 615472
   },
   {
-   "url": "/assets/js/docs/more-2.js?v=f68e34ff",
-   "bytes": 510081
+   "url": "/assets/js/docs/more-2.js?v=8731ce98",
+   "bytes": 510004
   },
   {
-   "url": "/assets/js/docs/more-3.js?v=4f4397c2",
-   "bytes": 462503
+   "url": "/assets/js/docs/more-3.js?v=8d93b927",
+   "bytes": 470744
   },
   {
-   "url": "/assets/js/docs/more-4.js?v=e1f01ec4",
-   "bytes": 530862
+   "url": "/assets/js/docs/more-4.js?v=d5d79a9b",
+   "bytes": 532040
   },
   {
    "url": "/assets/js/docs/more-5.js?v=22555116",
