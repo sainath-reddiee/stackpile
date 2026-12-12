@@ -919,7 +919,7 @@ async function pdfPages(file,wantRender){
 function scannedCard(file,total,what){
   resultCard({warn:true,title:"This looks like a scanned PDF — no text layer found",
     lines:["Checked "+esc(file.name)+" ("+total+" page(s)): there is almost no selectable text, so "+what+" would come out empty. Nothing was converted.",
-           "Run OCR first to give it a text layer, then come back — or use the Visual engine, which works from page pictures."],
+           "Run OCR first to give it a text layer (it reads the first 20 pages), then come back — or use the Visual engine, which works from page pictures. PDF to Word, PDF to Excel and Extract Text now OCR scanned pages in-tool."],
     next:[["ocr","Run OCR on this PDF",file,file.name],["pdf-jpg","Page images instead",file,file.name]],
     againLabel:"Choose another file",keep:true});
   msg("No text layer found — see the card above for the OCR handoff.",false);
@@ -1137,52 +1137,71 @@ async function runPdfExcel(files){
   var file=files[0];
   var layout=val("cvXlLayout","table"); /* table | page | one */
   var typed=chk("cvXlTyped"),detect=val("cvXlDetect","auto");
-  var pdf=await openPdf(file),pages=pageRange(pdf.numPages);
-  var sheets=[],totalChars=0,tableCount=0,ruledPages=0;
+  /* Batch B4: shared reader gives OCR fallback for scanned pages;
+     page range comes from cvPageRange via b4Range. */
+  var data=await b4ReadPdf(file,{ruled:detect!=="whitespace"});
+  var sheets=[],tableCount=0,ruledPages=0,mergedTotal=0;
   function gridToSheet(name,grid,merges){
     var rows=grid.map(function(r){return r.map(function(s){
       if(!typed)return s;
       var tv=CVX.typedValue(s);return tv;
     });});
     sheets.push({name:name.slice(0,31),rows:rows,merges:merges||[]});
+    mergedTotal+=(merges||[]).length;
   }
-  for(var i=0;i<pages.length;i++){
-    var page=await pdf.getPage(pages[i]);
-    var vp=page.getViewport({scale:1});
-    var tc=await page.getTextContent();
-    var rows=CVX.pageRows(tc.items,vp.height);
-    totalChars+=rows.map(function(r){return r.text;}).join("").replace(/\s/g,"").length;
-    var ruled=detect!=="whitespace"?await ruledBoundaries(page):null;
+  function offsetMerges(merges,rowOff){
+    return (merges||[]).map(function(m){
+      return {s:{r:m.s.r+rowOff,c:m.s.c},e:{r:m.e.r+rowOff,c:m.e.c}};});
+  }
+  for(var i=0;i<data.pages.length;i++){
+    var pg=data.pages[i],rows=pg.rows;
+    var ruled=detect!=="whitespace"?pg.ruled:null;
     var tables;
-    if(ruled&&detect!=="whitespace"){
+    if(ruled){
       ruledPages++;
       var bounds=ruled.slice(0,-1).map(function(x){return x+2;});
-      tables=[{rows:rows,grid:CVX.rowsToGrid(rows,bounds),bounds:bounds}];
+      var grid=CVX.rowsToGrid(rows,bounds);
+      var mm=CVX.tableMerges(rows,bounds,grid);
+      tables=[{rows:rows,grid:mm.grid,bounds:bounds,merges:mm.merges}];
     }else{
-      tables=CVX.detectTables(rows);
+      tables=CVX.attachMergedHeaders(CVX.detectTables(rows)).map(function(t){
+        if(t.prose||!t.grid[0]||t.grid[0].length<2)return t;
+        var m2=CVX.tableMerges(t.rows,t.bounds,t.grid);
+        return {rows:t.rows,grid:m2.grid,bounds:t.bounds,merges:m2.merges,prose:t.prose};
+      });
     }
     var realTables=tables.filter(function(t){return !t.prose&&t.grid[0]&&t.grid[0].length>=2;});
     tableCount+=realTables.length;
     if(layout==="page"){
-      var all=[];
-      tables.forEach(function(t){t.grid.forEach(function(r){all.push(r);});all.push([]);});
-      gridToSheet("Page "+pages[i],all);
+      var all=[],merges=[];
+      tables.forEach(function(t){
+        merges=merges.concat(offsetMerges(t.merges,all.length));
+        t.grid.forEach(function(r){all.push(r);});all.push([]);
+      });
+      gridToSheet("Page "+pg.n,all,merges);
     }else if(layout==="one"){
       if(!sheets.length)sheets.push({name:"Extracted",rows:[],merges:[]});
-      tables.forEach(function(t){t.grid.forEach(function(r){
-        sheets[0].rows.push(r.map(function(s){return typed?CVX.typedValue(s):s;}));});
-        sheets[0].rows.push([]);});
+      var sh=sheets[0];
+      tables.forEach(function(t){
+        sh.merges=sh.merges.concat(offsetMerges(t.merges,sh.rows.length));
+        mergedTotal+=(t.merges||[]).length;
+        t.grid.forEach(function(r){
+          sh.rows.push(r.map(function(s){return typed?CVX.typedValue(s):s;}));});
+        sh.rows.push([]);
+      });
     }else{
       var ti=0;
       tables.forEach(function(t){
         if(t.prose&&!chk("cvXlProse"))return;
         ti++;
-        gridToSheet("P"+pages[i]+" "+(t.prose?"Text":"Table "+ti),t.grid);
+        gridToSheet("P"+pg.n+" "+(t.prose?"Text":"Table "+ti),t.grid,t.merges);
       });
-      if(!tables.length)gridToSheet("Page "+pages[i],[]);
+      if(!tables.length)gridToSheet("Page "+pg.n,[]);
     }
   }
-  if(totalChars<10){scannedCard(file,pdf.numPages,"a spreadsheet");return;}
+  if(data.totalChars<10)
+    throw new Error("No readable text found in "+file.name+(data.ocrOn?" even with the OCR fallback":" — tick the OCR fallback to read scanned pages here")
+      +", so no empty spreadsheet was made. If it is a scan, pick the page language and try again; if it is damaged, try Repair PDF.");
   if(!sheets.length)throw new Error("No tables were found. Try the whitespace detection setting, or include prose rows.");
   await OFFICE.load("xlsx");
   var X=window.XLSX,wb=X.utils.book_new();
@@ -1208,8 +1227,8 @@ async function runPdfExcel(files){
     while(wb.SheetNames.indexOf(name)>=0)name=(base.slice(0,27)+" "+(k++));
     X.utils.book_append_sheet(wb,ws,name);
   });
-  var data=X.write(wb,{bookType:"xlsx",type:"array"});
-  var blob=new Blob([data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  var xdata=X.write(wb,{bookType:"xlsx",type:"array"});
+  var blob=new Blob([xdata],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
   var outName=baseName(file.name)+".xlsx";
   dlBlob(blob,outName);
   /* CSV downloads: first sheet on its own, or every sheet as a ZIP of
@@ -1223,15 +1242,633 @@ async function runPdfExcel(files){
     var zip=new JSZip();
     csvFiles.forEach(function(f){zip.file(f.name,"\ufeff"+f.text);});
     dlBlob(await zip.generateAsync({type:"blob"}),baseName(file.name)+"-csv-sheets.zip");});
-  resultCard({title:"Converted — "+outName+" ready",
-    lines:[sheets.length+" sheet(s) · "+tableCount+" table(s) detected across "+pages.length+" page(s)"+
+  var lines=[sheets.length+" sheet(s) · "+tableCount+" table(s) detected across "+data.pages.length+" page(s)"+
            (ruledPages?" · ruled-line grid used on "+ruledPages+" page(s)":" · whitespace column detection")+
+           (mergedTotal?" · "+mergedTotal+" merged cell(s) kept as real Excel merges":"")+
            (typed?" · numbers, money, percents and dates stored as real typed values":" · values stored as text")+
            ". CSV: first sheet alone, or all "+csvFiles.length+" sheet(s) as a ZIP of CSVs, from the buttons above.",
-           "Check the result before you trust it: borderless or merged-cell tables can still scramble, and prose lines are "+(chk("cvXlProse")?"kept on their own sheets.":"left out (tick “include prose” to keep them).")],
+           "Check the result before you trust it: borderless tables are detected by spacing and can still scramble, and prose lines are "+(chk("cvXlProse")?"kept on their own sheets.":"left out (tick “include prose” to keep them).")];
+  b4OcrNote(data).forEach(function(n){lines.push(n);});
+  resultCard({title:"Converted — "+outName+" ready",lines:lines,
     next:[["sheet-studio","Open in Sheet Studio"],["ocr","OCR a scanned PDF"]],
     carryBlob:blob,carryName:outName});
   msg("Done — "+outName+" is ready below.",true);
+}
+
+/* ============================================================ Batch B4
+   Text fidelity + OCR fallback: PDF -> Word with real headings, tables
+   (merged cells), lists and embedded images; Extract Text reading and
+   layout modes; PDF -> Excel merged-cell emission; in-tool OCR fallback
+   for pages with no text layer (Word / Excel / Text), unified with the
+   Searchable PDF cap. Own design and copy; everything on this device. */
+/*SPB4-PURE-START*/
+CVX.OCR_CAP=20;
+CVX.xmlEsc=function(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")
+  .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,"");};
+CVX.medianSize=function(rows){
+  var sizes=[];(rows||[]).forEach(function(r){if(r.size)sizes.push(r.size);});
+  sizes.sort(function(a,b){return a-b;});
+  return sizes.length?sizes[Math.floor(sizes.length/2)]:11;
+};
+/* Heading level from font size against the page median. Short lines only:
+   a long line in a big font is a banner or pull-quote, not a heading. */
+CVX.headingLevel=function(size,median,text){
+  var t=String(text||"").trim();
+  if(!t||t.length>140||!median)return 0;
+  var ratio=size/median;
+  if(ratio>=1.55)return 1;
+  if(ratio>=1.3)return 2;
+  if(ratio>=1.15&&t.length<=90)return 3;
+  return 0;
+};
+CVX.listMarker=function(text){
+  var t=String(text||"").trim();
+  var m=/^([•·▪◦\-–—*])\s+(.+)$/.exec(t);
+  if(m)return {kind:"bullet",text:m[2]};
+  m=/^(\d{1,3})[.)]\s+(.+)$/.exec(t);
+  if(m)return {kind:"number",n:+m[1],text:m[2]};
+  return null;
+};
+/* Merged cells from geometry: a cell whose ink starts in column c and
+   runs well into later columns, while no other cell in the row starts in
+   those columns, is a horizontal merge. Returns SheetJS-style ranges and
+   a grid copy with spanned cells cleared. bounds = column start x list. */
+CVX.tableMerges=function(rows,bounds,grid){
+  var merges=[],out=(grid||[]).map(function(r){return r.slice();});
+  if(!bounds||bounds.length<2)return {merges:merges,grid:out};
+  (rows||[]).forEach(function(r,ri){
+    var starts={};
+    r.cells.forEach(function(c){
+      var best=0,bd=1e9;
+      bounds.forEach(function(b,i){var d=Math.abs(c.x-b);if(d<bd){bd=d;best=i;}});
+      starts[best]=c;
+    });
+    r.cells.forEach(function(c){
+      var c0=0,bd=1e9;
+      bounds.forEach(function(b,i){var d=Math.abs(c.x-b);if(d<bd){bd=d;c0=i;}});
+      var end=c.x+(c.w||0),c1=c0;
+      for(var i=c0+1;i<bounds.length;i++){
+        if(end>bounds[i]+8&&!starts[i])c1=i;else break;
+      }
+      if(c1>c0&&out[ri]&&String(out[ri][c0]||"").trim()){
+        merges.push({s:{r:ri,c:c0},e:{r:ri,c:c1}});
+        for(var j=c0+1;j<=c1;j++)if(out[ri])out[ri][j]="";
+      }
+    });
+  });
+  /* drop overlaps (keep the first) */
+  var seen={},clean=[];
+  merges.forEach(function(m){
+    for(var c=m.s.c;c<=m.e.c;c++){var k=m.s.r+":"+c;if(seen[k])return;}
+    for(var c2=m.s.c;c2<=m.e.c;c2++)seen[m.s.r+":"+c2]=1;
+    clean.push(m);
+  });
+  return {merges:clean,grid:out};
+};
+/* A merged header row has one wide cell, so table detection sees it as
+   prose. Attach such a row to the table below it when its ink spans at
+   least two of that table's columns. */
+CVX.attachMergedHeaders=function(tables){
+  var out=[];
+  (tables||[]).forEach(function(t){
+    var prev=out[out.length-1];
+    if(prev&&prev.prose&&prev.rows.length>=1
+       &&prev.rows[prev.rows.length-1].cells.length===1
+       &&!t.prose&&t.bounds&&t.bounds.length>=2&&t.grid&&t.grid[0]&&t.grid[0].length>=2){
+      var head=prev.rows[prev.rows.length-1],c=head.cells[0];
+      if(Math.abs(c.x-t.bounds[0])<=24&&c.x+(c.w||0)>t.bounds[1]+8){
+        var headRow=new Array(t.grid[0].length).fill("");
+        headRow[0]=head.text.trim();
+        t={rows:[head].concat(t.rows),grid:[headRow].concat(t.grid),
+           bounds:t.bounds,prose:false};
+        if(prev.rows.length===1)out.pop();
+        else{prev.rows=prev.rows.slice(0,-1);prev.grid=prev.grid.slice(0,-1);}
+      }
+    }
+    out.push(t);
+  });
+  return out;
+};
+/* Rows -> document blocks. tables (from CVX.detectTables) segment the
+   page in order: real tables become table blocks with merges, prose rows
+   become headings / lists / paragraphs with wrapped lines rejoined. */
+CVX.rowsToBlocks=function(rows,tables,median){
+  var blocks=[],para=null,prevRow=null;
+  function flush(){if(para){blocks.push({t:"p",text:para});para=null;}}
+  function proseRow(r){
+    var t=r.text.trim();if(!t)return;
+    var lvl=CVX.headingLevel(r.size,median,t);
+    var li=lvl?null:CVX.listMarker(t);
+    if(lvl){flush();blocks.push({t:"h"+lvl,text:t});}
+    else if(li){flush();blocks.push({t:"li",kind:li.kind,text:li.text});}
+    else{
+      var gap=prevRow?prevRow.y-r.y:0;
+      var newPara=!para||gap>(r.size||11)*1.9||
+        (prevRow&&Math.abs((prevRow.size||11)-(r.size||11))>1.5);
+      if(newPara){flush();para=t;}
+      else para=para.replace(/-$/,"")+( /-$/.test(para)?"":" ")+t;
+    }
+    prevRow=r;
+  }
+  CVX.attachMergedHeaders(tables||[]).forEach(function(tb){
+    if(tb.prose||!tb.grid||!tb.grid[0]||tb.grid[0].length<2||tb.rows.length<2){
+      tb.rows.forEach(proseRow);return;
+    }
+    flush();prevRow=null;
+    var mm=CVX.tableMerges(tb.rows,tb.bounds,tb.grid);
+    blocks.push({t:"table",grid:mm.grid,merges:mm.merges});
+  });
+  flush();
+  return blocks;
+};
+/* Reading-order text: wrapped lines rejoined, headings and lists kept
+   on their own lines, tables as tab-separated rows. */
+CVX.readingText=function(rows,tables,median){
+  var blocks=CVX.rowsToBlocks(rows,tables,median),out=[];
+  blocks.forEach(function(b){
+    if(b.t==="table")b.grid.forEach(function(r){out.push(r.join("\t").replace(/\t+$/,""));});
+    else if(b.t==="li")out.push((b.kind==="number"?"1. ":"• ")+b.text);
+    else out.push(b.text);
+    out.push("");
+  });
+  return out.join("\n").replace(/\n{3,}/g,"\n\n").trim();
+};
+/* Layout text (pdftotext -layout style): x positions become spaces so
+   columns stay side by side; vertical gaps become blank lines. */
+CVX.layoutText=function(rows,pageW){
+  if(!rows||!rows.length)return "";
+  var median=CVX.medianSize(rows),charW=Math.max(2.5,median*0.5);
+  var minX=1e9;rows.forEach(function(r){r.cells.forEach(function(c){if(c.x<minX)minX=c.x;});});
+  if(minX===1e9)minX=0;
+  var out=[],prevY=null;
+  rows.forEach(function(r){
+    if(prevY!==null){
+      var gap=prevY-r.y;
+      var blanks=Math.max(0,Math.min(3,Math.round(gap/(median*1.35))-1));
+      for(var i=0;i<blanks;i++)out.push("");
+    }
+    var line="";
+    r.cells.forEach(function(c){
+      var col=Math.max(0,Math.round((c.x-minX)/charW));
+      if(line.length<col)line+=new Array(col-line.length+1).join(" ");
+      else if(line&&!/\s$/.test(line))line+=" ";
+      line+=c.s;
+    });
+    out.push(line.replace(/\s+$/,""));
+    prevY=r.y;
+  });
+  return out.join("\n");
+};
+/* OCR words (bbox in canvas pixels, y from top) -> pageRows shape.
+   sx/sy map canvas pixels to PDF points; pageH in points. */
+CVX.ocrWordsToRows=function(words,sx,sy,pageH){
+  var items=(words||[]).filter(function(w){
+    return w&&String(w.text||"").trim()&&w.bbox&&w.bbox.x1>w.bbox.x0&&w.bbox.y1>w.bbox.y0;
+  }).map(function(w){
+    var size=Math.max(6,(w.bbox.y1-w.bbox.y0)*sy);
+    return {str:String(w.text).trim(),transform:[size,0,0,size,w.bbox.x0*sx,pageH-w.bbox.y1*sy],
+      width:(w.bbox.x1-w.bbox.x0)*sx,height:size};
+  });
+  return CVX.pageRows(items,pageH);
+};
+/* DOCX parts. blocks: h1/h2/h3/p/li/table{grid,merges}/image{rel,w,h}
+   (w/h in EMU)/pagebreak. */
+CVX.docxStylesXml=function(){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+  +'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+  +'<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults>'
+  +'<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'
+  +'<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="160"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/><w:color w:val="26190E"/></w:rPr></w:style>'
+  +'<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="300" w:after="120"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="30"/><w:color w:val="26190E"/></w:rPr></w:style>'
+  +'<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="100"/><w:outlineLvl w:val="2"/></w:pPr><w:rPr><w:b/><w:sz w:val="26"/><w:color w:val="26190E"/></w:rPr></w:style>'
+  +'<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:style>'
+  +'<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:tblPr><w:tblBorders>'
+  +["top","left","bottom","right","insideH","insideV"].map(function(e){
+      return '<w:'+e+' w:val="single" w:sz="6" w:space="0" w:color="B8A88F"/>';}).join("")
+  +'</w:tblBorders></w:tblPr></w:style>'
+  +'</w:styles>';
+};
+CVX.docxDocumentXml=function(blocks){
+  function para(text,style){
+    return '<w:p>'+(style?'<w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>':"")
+      +'<w:r><w:t xml:space="preserve">'+CVX.xmlEsc(text)+"</w:t></w:r></w:p>";
+  }
+  var body=(blocks||[]).map(function(b){
+    if(b.t==="pagebreak")return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    if(b.t==="h1")return para(b.text,"Heading1");
+    if(b.t==="h2")return para(b.text,"Heading2");
+    if(b.t==="h3")return para(b.text,"Heading3");
+    if(b.t==="li")return para((b.kind==="number"?"1.  ":"•  ")+b.text,"ListParagraph");
+    if(b.t==="image"){
+      return '<w:p><w:r><w:drawing>'
+        +'<wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0">'
+        +'<wp:extent cx="'+b.w+'" cy="'+b.h+'"/><wp:docPr id="'+b.id+'" name="Image '+b.id+'"/>'
+        +'<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+        +'<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+b.id+'" name="image'+b.id+'.png"/><pic:cNvPicPr/></pic:nvPicPr>'
+        +'<pic:blipFill><a:blip r:embed="'+b.rel+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+        +'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+b.w+'" cy="'+b.h+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
+        +'</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+    }
+    if(b.t==="table"){
+      var cols=0;b.grid.forEach(function(r){cols=Math.max(cols,r.length);});
+      var span={};
+      (b.merges||[]).forEach(function(m){span[m.s.r+":"+m.s.c]=m.e.c-m.s.c+1;});
+      var covered={};
+      (b.merges||[]).forEach(function(m){for(var c=m.s.c+1;c<=m.e.c;c++)covered[m.s.r+":"+c]=1;});
+      var rowsXml=b.grid.map(function(r,ri){
+        var cells="";
+        for(var c=0;c<cols;c++){
+          if(covered[ri+":"+c])continue;
+          var sp=span[ri+":"+c]||1;
+          cells+='<w:tc><w:tcPr>'+(sp>1?'<w:gridSpan w:val="'+sp+'"/>':"")+'</w:tcPr>'
+            +para(r[c]==null?"":String(r[c]))+"</w:tc>";
+        }
+        return "<w:tr>"+cells+"</w:tr>";
+      }).join("");
+      return '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/></w:tblPr>'
+        +rowsXml+"</w:tbl>"+para("");
+    }
+    return para(b.text||"");
+  }).join("");
+  if(!body)body=para("(No extractable text was found in this PDF.)");
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    +'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+    +body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>';
+};
+/* ToUnicode CMap for the invisible OCR layer: CID i+1 -> chars[i], so
+   non-Latin scripts search and copy as themselves (rendering mode 3,
+   no glyphs drawn). Same approach as Scan PDF's layer. */
+CVX.unicodeCmap=function(chars){
+  function hex(n,len){var s=n.toString(16).toUpperCase();while(s.length<len)s="0"+s;return s;}
+  var cmap="/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n"
+    +"/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n"
+    +"/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n"
+    +"1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n";
+  for(var start=0;start<chars.length;start+=100){
+    var slice=chars.slice(start,start+100);
+    cmap+=slice.length+" beginbfchar\n";
+    slice.forEach(function(ch,j){
+      var u="";for(var i=0;i<ch.length;i++)u+=hex(ch.charCodeAt(i),4);
+      cmap+="<"+hex(start+j+1,4)+"> <"+u+">\n";
+    });
+    cmap+="endbfchar\n";
+  }
+  return cmap+"endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n";
+};
+CVX.cidMap=function(allWords){
+  var map={},chars=[];
+  (allWords||[]).forEach(function(w){
+    var text=String((w&&w.text)||""),i=0;
+    while(i<text.length){
+      var cp=text.codePointAt(i),ch=String.fromCodePoint(cp);i+=ch.length;
+      if(!map[ch]){map[ch]=chars.length+1;chars.push(ch);}
+    }
+  });
+  return {map:map,chars:chars};
+};
+CVX.cidEncode=function(text,cid){
+  function hex(n){var s=n.toString(16).toUpperCase();while(s.length<4)s="0"+s;return s;}
+  var out="",i=0;text=String(text||"");
+  while(i<text.length){
+    var cp=text.codePointAt(i),ch=String.fromCodePoint(cp);i+=ch.length;
+    out+=hex(cid.map[ch]||0);
+  }
+  return out;
+};
+/*SPB4-PURE-END*/
+
+/* Invisible Unicode text layer for a pdf-lib document (Searchable PDF).
+   Returns {placed} per page via draw(); null when pdf-lib low-level
+   objects are unavailable, so callers fall back to Helvetica. */
+CVX.unicodeLayer=function(doc,allWords){
+  try{
+    if(typeof PDFLib==="undefined"||!PDFLib.PDFName||!PDFLib.PDFString||!doc.context||!doc.context.flateStream)return null;
+    var cid=CVX.cidMap(allWords);
+    if(!cid.chars.length||cid.chars.length>65000)return null;
+    var cmapRef=doc.context.register(doc.context.flateStream(CVX.unicodeCmap(cid.chars)));
+    var descriptorRef=doc.context.register(doc.context.obj({
+      Type:"FontDescriptor",FontName:"StackpileOCR",Flags:4,
+      FontBBox:[-100,-300,1200,1000],ItalicAngle:0,
+      Ascent:800,Descent:-200,CapHeight:700,StemV:80}));
+    var descendantRef=doc.context.register(doc.context.obj({
+      Type:"Font",Subtype:"CIDFontType2",BaseFont:"StackpileOCR",
+      CIDSystemInfo:{Registry:PDFLib.PDFString.of("Adobe"),
+        Ordering:PDFLib.PDFString.of("Identity"),Supplement:0},
+      FontDescriptor:descriptorRef,CIDToGIDMap:"Identity",DW:500}));
+    var fontRef=doc.context.register(doc.context.obj({
+      Type:"Font",Subtype:"Type0",BaseFont:"StackpileOCR",
+      Encoding:"Identity-H",DescendantFonts:[descendantRef],ToUnicode:cmapRef}));
+    return {draw:function(page,words,rect,imgW,imgH){
+      var sx=rect.w/imgW,sy=rect.h/imgH,placed=0;
+      var clean=(words||[]).map(function(w){
+        return {text:String(w.text||"").replace(/[\u0000-\u001F\u007F]/g,"").trim(),bbox:w.bbox};
+      }).filter(function(w){return w.text&&w.bbox&&w.bbox.x1>w.bbox.x0&&w.bbox.y1>w.bbox.y0;});
+      if(!clean.length||!page.node||typeof page.node.addContentStream!=="function")return 0;
+      var resources=page.node.Resources();
+      if(!resources){resources=doc.context.obj({});page.node.set(PDFLib.PDFName.of("Resources"),resources);}
+      var fontDict=resources.lookup(PDFLib.PDFName.of("Font"));
+      if(!fontDict){fontDict=doc.context.obj({});resources.set(PDFLib.PDFName.of("Font"),fontDict);}
+      fontDict.set(PDFLib.PDFName.of("FspOcr"),fontRef);
+      var ops=clean.map(function(w){
+        var fs=Math.max(4,(w.bbox.y1-w.bbox.y0)*sy);
+        var x=rect.x+w.bbox.x0*sx,y=rect.y+rect.h-w.bbox.y1*sy;
+        var widthPt=Math.max(1,(w.bbox.x1-w.bbox.x0)*sx);
+        var est=Math.max(1,fs*0.5*w.text.length);
+        var tz=Math.max(10,Math.min(500,widthPt/est*100));
+        placed++;
+        return "BT /FspOcr "+fs.toFixed(2)+" Tf 3 Tr "+tz.toFixed(1)+" Tz 1 0 0 1 "
+          +x.toFixed(2)+" "+y.toFixed(2)+" Tm <"+CVX.cidEncode(w.text,cid)+"> Tj ET";
+      });
+      var ref=doc.context.register(doc.context.flateStream(ops.join("\n")));
+      page.node.addContentStream(ref);
+      return placed;
+    }};
+  }catch(e){return null;}
+};
+window.SPB4={OCR_CAP:CVX.OCR_CAP,unicodeLayer:CVX.unicodeLayer};
+
+/* ---- shared page reader with OCR fallback ---- */
+function b4Range(total){
+  var raw=(val("fpRange","")||val("cvPageRange","")||"").trim();
+  if(!raw)return Array.from({length:total},function(_,i){return i+1;});
+  if(typeof spParsePages==="function"){
+    var parsed=spParsePages(raw,total);
+    if(parsed.error)throw new Error(parsed.error);
+    if(!parsed.pages.length)throw new Error("That page range does not match this PDF ("+total+" page(s)). Use something like 1-3, 5.");
+    return parsed.pages;
+  }
+  return pageRange(total);
+}
+function b4OcrOpts(){
+  var toggle=el("b4Ocr");
+  return {on:!toggle||!!toggle.checked,lang:val("b4OcrLang","eng")||"eng"};
+}
+async function b4RenderCanvas(page,scale){
+  var vp=page.getViewport({scale:scale});
+  var cv=document.createElement("canvas");
+  cv.width=Math.max(1,Math.floor(vp.width));cv.height=Math.max(1,Math.floor(vp.height));
+  var g=cv.getContext("2d");g.fillStyle="#ffffff";g.fillRect(0,0,cv.width,cv.height);
+  await page.render({canvasContext:g,viewport:vp}).promise;
+  return cv;
+}
+async function b4PageImages(pdf,page,pageNum,cap){
+  /* Embedded raster images in paint order with their page position
+     (CTM tracking), as PNG blobs for the Word file. */
+  var out=[];
+  try{
+    var OPS=pdfjsLib.OPS,opl=await page.getOperatorList();
+    var ctm=[1,0,0,1,0,0],stack=[];
+    function mul(m,n){return [m[0]*n[0]+m[1]*n[2],m[0]*n[1]+m[1]*n[3],
+      m[2]*n[0]+m[3]*n[2],m[2]*n[1]+m[3]*n[3],m[4]*n[0]+m[5]*n[2]+n[4],m[4]*n[1]+m[5]*n[3]+n[5]];}
+    for(var oi=0;oi<opl.fnArray.length&&out.length<cap;oi++){
+      var fn=opl.fnArray[oi],args=opl.argsArray[oi]||[];
+      if(fn===OPS.save)stack.push(ctm.slice());
+      else if(fn===OPS.restore)ctm=stack.pop()||[1,0,0,1,0,0];
+      else if(fn===OPS.transform)ctm=mul(args,ctm);
+      else if(fn===OPS.paintImageXObject||fn===OPS.paintInlineImageXObject){
+        var nm=args[0],obj=null;
+        if(fn===OPS.paintInlineImageXObject)obj=nm;
+        else{
+          var store=(typeof nm==="string"&&nm.indexOf("g_")===0&&pdf.commonObjs)?pdf.commonObjs:page.objs;
+          obj=await Promise.race([
+            new Promise(function(res){try{store.get(nm,function(o){res(o);});}catch(e){res(null);}}),
+            new Promise(function(res){setTimeout(function(){res(null);},8000);})]);
+        }
+        if(!obj||(!obj.bitmap&&!(obj.data&&obj.width)))continue;
+        if(obj.width<24||obj.height<24)continue;
+        var cv=document.createElement("canvas");cv.width=obj.width;cv.height=obj.height;
+        var g=cv.getContext("2d");
+        if(obj.bitmap)g.drawImage(obj.bitmap,0,0);
+        else{
+          var img=g.createImageData(obj.width,obj.height),src=obj.data,kind=obj.kind;
+          var comps=kind===3?4:kind===2?3:Math.max(1,Math.round(src.length/(obj.width*obj.height)));
+          if(kind===1){
+            var rowBytes=Math.ceil(obj.width/8);
+            for(var y=0;y<obj.height;y++)for(var x=0;x<obj.width;x++){
+              var bit=(src[y*rowBytes+(x>>3)]>>(7-(x&7)))&1,v=bit?255:0,o=(y*obj.width+x)*4;
+              img.data[o]=img.data[o+1]=img.data[o+2]=v;img.data[o+3]=255;
+            }
+          }else{
+            for(var i2=0;i2<obj.width*obj.height;i2++){
+              img.data[i2*4]=src[i2*comps];
+              img.data[i2*4+1]=comps>1?src[i2*comps+1]:src[i2*comps];
+              img.data[i2*4+2]=comps>2?src[i2*comps+2]:src[i2*comps];
+              img.data[i2*4+3]=comps>3?src[i2*comps+3]:255;
+            }
+          }
+          g.putImageData(img,0,0);
+        }
+        var blob=await new Promise(function(res){cv.toBlob(res,"image/png");});
+        if(!blob)continue;
+        /* image unit square under the CTM: top edge y in PDF points */
+        var topY=Math.max(ctm[5],ctm[5]+ctm[3],ctm[5]+ctm[1],ctm[5]+ctm[1]+ctm[3]);
+        var dispW=Math.max(24,Math.abs(ctm[0])+Math.abs(ctm[2]));
+        var dispH=Math.max(18,Math.abs(ctm[3])+Math.abs(ctm[1]));
+        out.push({blob:blob,w:obj.width,h:obj.height,top:topY,dispW:dispW,dispH:dispH,page:pageNum});
+      }
+    }
+  }catch(e){/* images are best-effort; text still converts */}
+  return out;
+}
+async function b4ReadPdf(file,opts){
+  opts=opts||{};
+  var pdf=await openPdf(file);
+  try{
+    var pages=b4Range(pdf.numPages),out=[],ocrDone=[],ocrSkipped=[],empty=[];
+    var ocr=b4OcrOpts(),ocrCount=0,imagesLeft=opts.images?50:0;
+    for(var i=0;i<pages.length;i++){
+      var n=pages[i],page=await pdf.getPage(n),vp=page.getViewport({scale:1});
+      var tc=await page.getTextContent();
+      var rows=CVX.pageRows(tc.items,vp.height);
+      var chars=rows.map(function(r){return r.text;}).join("").replace(/\s/g,"").length;
+      var usedOcr=false;
+      if(chars<10){
+        if(ocr.on&&ocrCount<CVX.OCR_CAP){
+          if(typeof Tesseract==="undefined")
+            throw new Error("Page "+n+" has no text layer and the OCR engine didn't load — check your connection and reload, or untick the OCR fallback to convert the text pages only.");
+          msg("Page "+n+" looks scanned — running OCR on it here ("+(ocrCount+1)+" of up to "+CVX.OCR_CAP+" OCR pages; allow 10–60 seconds per page)…",true);
+          var scale=Math.min(2.5,Math.max(1.5,2000/Math.max(vp.width,vp.height)));
+          var cv=await b4RenderCanvas(page,scale);
+          var res=await Tesseract.recognize(cv,ocr.lang);
+          var words=(res&&res.data&&res.data.words)||[];
+          rows=CVX.ocrWordsToRows(words,vp.width/cv.width,vp.height/cv.height,vp.height);
+          chars=rows.map(function(r){return r.text;}).join("").replace(/\s/g,"").length;
+          usedOcr=true;ocrCount++;ocrDone.push(n);
+          cv.width=cv.height=1;
+        }else if(ocr.on){ocrSkipped.push(n);}
+      }
+      if(chars<10)empty.push(n);
+      var entry={n:n,w:vp.width,h:vp.height,rows:rows,chars:chars,ocr:usedOcr,images:[],ruled:null};
+      if(opts.ruled&&!usedOcr){try{entry.ruled=await ruledBoundaries(page);}catch(e){}}
+      if(imagesLeft>0&&!usedOcr){
+        entry.images=await b4PageImages(pdf,page,n,imagesLeft);
+        imagesLeft-=entry.images.length;
+      }
+      out.push(entry);
+    }
+    return {pages:out,total:pdf.numPages,ocrDone:ocrDone,ocrSkipped:ocrSkipped,
+      empty:empty,ocrOn:ocr.on,lang:ocr.lang,
+      totalChars:out.reduce(function(a,p){return a+p.chars;},0)};
+  }finally{try{pdf.destroy();}catch(e){}}
+}
+function b4OcrNote(data){
+  var notes=[];
+  if(data.ocrDone.length)
+    notes.push("OCR fallback read scanned page(s) "+data.ocrDone.join(", ")
+      +" in this tool — proofread names, numbers and totals there, OCR is weakest exactly on those.");
+  if(data.ocrSkipped.length)
+    notes.push("⚠ Page(s) "+data.ocrSkipped.join(", ")+" also look scanned but were not OCR'd: the fallback reads up to "
+      +CVX.OCR_CAP+" scanned pages per run (10–60 seconds each). Split the PDF or convert a page range to cover the rest.");
+  else if(data.empty.length&&!data.ocrOn)
+    notes.push("Page(s) "+data.empty.join(", ")+" have no text layer and OCR fallback is off, so they contribute nothing. Tick it to read scanned pages here.");
+  else if(data.empty.length&&data.ocrDone.length)
+    notes.push("Page(s) "+data.empty.join(", ")+" still yielded almost no text even after OCR — they may be blank, faint or rotated.");
+  return notes;
+}
+async function b4DocxBlob(blocks,images){
+  if(typeof JSZip==="undefined")throw new Error("The ZIP library didn't load — a .docx is a ZIP package, so check your connection and reload.");
+  var zip=new JSZip(),rels="",ct="";
+  (images||[]).forEach(function(im,i){
+    zip.file("word/media/image"+(i+1)+".png",im.blob);
+    rels+='<Relationship Id="'+im.rel+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image'+(i+1)+'.png"/>';
+  });
+  if((images||[]).length)ct='<Default Extension="png" ContentType="image/png"/>';
+  zip.file("[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+ct+'<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  zip.file("_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  zip.file("word/_rels/document.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+rels+"</Relationships>");
+  zip.file("word/styles.xml",CVX.docxStylesXml());
+  zip.file("word/document.xml",CVX.docxDocumentXml(blocks));
+  return zip.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+async function b4ConvertWordOne(file,pageBreaks){
+  var data=await b4ReadPdf(file,{images:true});
+  if(data.totalChars<10)return {data:data,blob:null};
+  var blocks=[],images=[],stats={h:0,tables:0,merged:0,paras:0};
+  var allRows=[];data.pages.forEach(function(p){allRows=allRows.concat(p.rows);});
+  var median=CVX.medianSize(allRows);
+  data.pages.forEach(function(p,pi){
+    if(pi>0&&pageBreaks)blocks.push({t:"pagebreak"});
+    var tables=CVX.detectTables(p.rows);
+    var pageBlocks=CVX.rowsToBlocks(p.rows,tables,median);
+    /* interleave images by vertical position: rows carry y (PDF points
+       from bottom); a block's anchor is approximate, so images slot in
+       by comparing top against the page's row span in order. */
+    var imgBlocks=p.images.map(function(im){
+      var maxW=468*9525; /* 6.5 inch text width in EMU */
+      var wEmu=Math.round(Math.min(maxW,Math.max(48,im.dispW)*9525));
+      var hEmu=Math.round(wEmu*(im.dispH/Math.max(1,im.dispW)));
+      var rec={blob:im.blob,rel:"rIdImg"+(images.length+1)};
+      images.push(rec);
+      return {t:"image",rel:rec.rel,id:images.length,w:wEmu,h:hEmu,top:im.top};
+    });
+    if(imgBlocks.length&&p.rows.length){
+      var topY=p.rows[0].y,bottomY=p.rows[p.rows.length-1].y,span=Math.max(1,topY-bottomY);
+      imgBlocks.forEach(function(ib){
+        var frac=Math.max(0,Math.min(1,(topY-ib.top)/span));
+        var at=Math.min(pageBlocks.length,Math.round(frac*pageBlocks.length));
+        pageBlocks.splice(at,0,ib);
+      });
+    }else{
+      imgBlocks.forEach(function(ib){pageBlocks.push(ib);});
+    }
+    pageBlocks.forEach(function(b){
+      if(/^h[123]$/.test(b.t))stats.h++;
+      else if(b.t==="table"){stats.tables++;stats.merged+=(b.merges||[]).length;}
+      else if(b.t==="p"||b.t==="li")stats.paras++;
+      blocks.push(b);
+    });
+  });
+  var blob=await b4DocxBlob(blocks,images);
+  return {data:data,blob:blob,stats:stats,images:images.length,name:baseName(file.name)+".docx"};
+}
+async function runPdfWordB4(files,pageBreaks){
+  var outs=[],notes=[],failed=[];
+  for(var i=0;i<files.length;i++){
+    try{
+      var r=await b4ConvertWordOne(files[i],pageBreaks);
+      if(!r.blob){failed.push(files[i].name+" — no readable text found"+(r.data.ocrOn?" even with OCR fallback":" (OCR fallback is off)"));continue;}
+      outs.push(r);
+      b4OcrNote(r.data).forEach(function(n){notes.push(files.length>1?files[i].name+": "+n:n);});
+    }catch(e){failed.push(files[i].name+" — "+(e.message||e));}
+  }
+  if(!outs.length)
+    throw new Error("Nothing converted. "+failed.join(" · ")
+      +". If these are scans, keep the OCR fallback ticked and pick the page language; otherwise try Repair PDF on a damaged file.");
+  outs.forEach(function(r){dlBlob(r.blob,r.name);});
+  if(outs.length>1&&typeof JSZip!=="undefined"){
+    var zip=new JSZip();outs.forEach(function(r){zip.file(r.name,r.blob);});
+    var zb=await zip.generateAsync({type:"blob"});
+    dlBlob(zb,"pdf-to-word.zip",{label:"⬇ Download all "+outs.length+" Word files (pdf-to-word.zip, "+fmtB(zb.size)+")"});
+  }
+  var lines=outs.map(function(r){
+    return "<strong>"+esc(r.name)+"</strong> — "+r.data.pages.length+" page(s) · "
+      +r.stats.h+" heading(s), "+r.stats.paras+" paragraph/list line(s), "
+      +r.stats.tables+" table(s)"+(r.stats.merged?" ("+r.stats.merged+" merged cell(s) kept)":"")
+      +", "+r.images+" image(s) · "+fmtB(r.blob.size)+".";
+  });
+  lines.push("Headings, tables and images are rebuilt from the page — a clean re-layout, not a photocopy: exact fonts, columns and floating boxes can differ, and borderless tables are detected by spacing, so check them.");
+  notes.forEach(function(n){lines.push(n);});
+  failed.forEach(function(f){lines.push("⚠ Not converted: "+esc(f));});
+  resultCard({warn:!!failed.length||notes.some(function(n){return n.indexOf("⚠")===0;}),
+    title:"Converted to Word — "+outs.length+" file(s) ready",lines:lines,
+    next:[["docx-pdf","Turn Word back into PDF"],["pdf-tables","Tables to Excel instead"]],
+    carryBlob:outs[0].blob,carryName:outs[0].name});
+  msg("Done — "+outs.length+" Word file(s) ready below.",true);
+}
+async function runPdfTextB4(files){
+  var mode=val("b4TextMode","reading");
+  var markers=chk("b4TextMarkers");
+  var outs=[],notes=[],failed=[],preview="";
+  for(var i=0;i<files.length;i++){
+    try{
+      var data=await b4ReadPdf(files[i],{});
+      if(data.totalChars<10){failed.push(files[i].name+" — no readable text found"+(data.ocrOn?" even with OCR fallback":" (OCR fallback is off)"));continue;}
+      var allRows=[];data.pages.forEach(function(p){allRows=allRows.concat(p.rows);});
+      var median=CVX.medianSize(allRows);
+      var parts=data.pages.map(function(p){
+        var text=mode==="layout"?CVX.layoutText(p.rows,p.w)
+          :CVX.readingText(p.rows,CVX.detectTables(p.rows),median);
+        return (markers?"----- Page "+p.n+" -----\n":"")+text;
+      });
+      var plain=parts.join("\n\n");
+      var name=baseName(files[i].name)+".txt";
+      outs.push({name:name,text:plain,pages:data.pages.length,
+        words:(plain.match(/\S+/g)||[]).length,chars:plain.length});
+      if(!preview)preview=plain;
+      b4OcrNote(data).forEach(function(n){notes.push(files.length>1?files[i].name+": "+n:n);});
+    }catch(e){failed.push(files[i].name+" — "+(e.message||e));}
+  }
+  if(!outs.length)
+    throw new Error("No text extracted. "+failed.join(" · ")
+      +". If these are scans, keep the OCR fallback ticked and pick the page language.");
+  outs.forEach(function(o){dlBlob(new Blob([o.text],{type:"text/plain;charset=utf-8"}),o.name);});
+  if(outs.length>1&&typeof JSZip!=="undefined"){
+    var zip=new JSZip();outs.forEach(function(o){zip.file(o.name,o.text);});
+    var zb=await zip.generateAsync({type:"blob"});
+    dlBlob(zb,"pdf-to-text.zip",{label:"⬇ Download all "+outs.length+" text files (pdf-to-text.zip, "+fmtB(zb.size)+")"});
+  }
+  say('<label class="f">Extracted text ('+(mode==="layout"?"layout":"reading")+' mode'+(outs.length>1?", first file":"")+')</label>'
+    +'<textarea class="out" id="b4TxtOut" readonly style="min-height:260px">'+esc(preview)+'</textarea>'
+    +'<div class="actions"><button type="button" class="act2" id="b4TxtCopy">Copy text</button></div>');
+  var copyBtn=el("b4TxtCopy");
+  if(copyBtn)copyBtn.addEventListener("click",function(){
+    function doneCopy(){copyBtn.textContent="Copied ✓";setTimeout(function(){copyBtn.textContent="Copy text";},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(preview).then(doneCopy,function(){var ta=el("b4TxtOut");if(ta){ta.select();try{document.execCommand("copy");}catch(e){}}doneCopy();});
+    else{var ta=el("b4TxtOut");if(ta){ta.select();try{document.execCommand("copy");}catch(e){}}doneCopy();}
+  });
+  var lines=outs.map(function(o){
+    return "<strong>"+esc(o.name)+"</strong> — "+o.words.toLocaleString()+" words · "
+      +o.chars.toLocaleString()+" characters from "+o.pages+" page(s).";
+  });
+  lines.push(mode==="layout"
+    ?"Layout mode keeps columns side by side with spaces — open it in a monospace font or it will look ragged. Reading mode rejoins wrapped lines instead."
+    :"Reading mode rejoins wrapped lines into paragraphs and puts table rows on tab-separated lines. Layout mode keeps columns side by side instead.");
+  notes.forEach(function(n){lines.push(n);});
+  failed.forEach(function(f){lines.push("⚠ Not converted: "+esc(f));});
+  resultCard({warn:!!failed.length,title:"Extracted text — "+outs.length+" file(s) ready",lines:lines,
+    next:[["pdf-word","Convert to Word instead"],["ocr-search-pdf","Make a scan searchable"]]});
+  msg("Done — text extracted locally, "+outs.length+" file(s) ready below.",true);
 }
 
 /* ============================================================ PDF -> HTML */
@@ -1764,7 +2401,10 @@ CVX.htmlSnippetToPdf=async function(html,opts){
 };
 
 /* ============================================================ wiring */
-var MODES={pptx:runPdfPptx,tables:runPdfExcel,html:runPdfHtml,mdpdf:runMdPdf2,epubpdf:runEbookPdf};
+var MODES={pptx:runPdfPptx,tables:runPdfExcel,html:runPdfHtml,mdpdf:runMdPdf2,epubpdf:runEbookPdf,
+  word:function(files){return runPdfWordB4(files,false);},
+  todocx:function(files){return runPdfWordB4(files,true);},
+  text:runPdfTextB4};
 if(typeof window.runPdfTool==="function"){
   var origRunPdfTool=window.runPdfTool;
   window.runPdfTool=function(mode,files){

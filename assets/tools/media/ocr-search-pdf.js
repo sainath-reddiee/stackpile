@@ -35,7 +35,7 @@
  +'<select id="ocrSearchLang" style="width:100%;max-width:340px;box-sizing:border-box">'
  +LANGS.map(function(l){return '<option value="'+l[0]+'"'+(l[0]==="eng"?" selected":"")+'>'+l[1]+"</option>";}).join("")
  +'</select>'
- +'<p class="msg" id="ocrSearchLangHint" role="status" aria-live="polite" style="margin:8px 0 0">Pick the language the page is written in — the engine cannot reliably auto-detect it. The OCR engine and the chosen language data download once on first use (English about 3 MB, other languages a few MB), then your browser caches them; covers the first 5 pages of a PDF and your file is never uploaded. One limit: the searchable text layer uses a Latin font, so for scripts like Hindi, Tamil, Arabic or Chinese the PDF keeps the page image but search and copy may find little or nothing.</p>'
+ +'<p class="msg" id="ocrSearchLangHint" role="status" aria-live="polite" style="margin:8px 0 0">Pick the language the page is written in — the engine cannot reliably auto-detect it. The OCR engine and the chosen language data download once on first use (English about 3 MB, other languages a few MB), then your browser caches them; covers the first 20 pages of a PDF and your file is never uploaded. The invisible text layer carries the real characters, so Hindi, Tamil, Arabic, Chinese and other scripts search and copy as themselves.</p>'
  +'</div>';
 
  function installLangPatch(){
@@ -65,7 +65,7 @@
      var hint=document.getElementById(e.target.id==="ocrLang"?"ocrLangHint":"ocrSearchLangHint");
      if(hint&&LABEL[e.target.value])hint.textContent=LABEL[e.target.value]
        +" language data downloads once on first use (a few MB), then your browser caches it and recognition runs on your device. Your file is never uploaded."
-       +(e.target.id==="ocrSearchLang"?" The searchable text layer uses a Latin font, so for non-Latin scripts search and copy may find little or nothing.":"");
+       +(e.target.id==="ocrSearchLang"?" The invisible text layer carries the real characters, so non-Latin scripts search and copy as themselves.":"");
    });
    /* Capture phase: runs before the core's Run handler, so the patch is in
       place even if Tesseract loaded after this tool file. */
@@ -76,6 +76,6 @@
  installLangPatch();
 
  __lazyFill("ocr-search-pdf",{id:"ocr-search-pdf",cat:"Media",name:"OCR → Searchable PDF",
-  desc:"Make a scanned image or image-only PDF searchable: each page is read with OCR and rebuilt as a PDF with an invisible text layer over the page image, so find, selection and copy work. Pick the page language — 22 languages including Hindi, Tamil and Telugu; the OCR engine and language data download once on first use (needs a connection once) and it covers the first 5 pages of a PDF. The text layer uses a Latin font, so non-Latin scripts may not search or copy yet. OCR mistakes become searchable mistakes — proofread critical documents.",
+  desc:"Make a scanned image or image-only PDF searchable: each page is read with OCR and rebuilt as a PDF with an invisible text layer over the page image, so find, selection and copy work. Pick the page language — 22 languages including Hindi, Tamil and Telugu; the OCR engine and language data download once on first use (needs a connection once) and it covers the first 20 pages of a PDF. The invisible text layer carries the real characters, so Hindi, Tamil, Arabic, Chinese and other scripts search and copy as themselves. OCR mistakes become searchable mistakes — proofread critical documents.",
   special:"ocr",ocrMode:"search",fileAccept:"image/*,application/pdf",fileOpts:fileOptsHtml,sample:""});
 })();

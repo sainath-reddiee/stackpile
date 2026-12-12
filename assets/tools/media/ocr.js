@@ -62,7 +62,7 @@
      var hint=document.getElementById(e.target.id==="ocrLang"?"ocrLangHint":"ocrSearchLangHint");
      if(hint&&LABEL[e.target.value])hint.textContent=LABEL[e.target.value]
        +" language data downloads once on first use (a few MB), then your browser caches it and recognition runs on your device. Your file is never uploaded."
-       +(e.target.id==="ocrSearchLang"?" The searchable text layer uses a Latin font, so for non-Latin scripts search and copy may find little or nothing.":"");
+       +(e.target.id==="ocrSearchLang"?" The invisible text layer carries the real characters, so non-Latin scripts search and copy as themselves.":"");
    });
    /* Capture phase: runs before the core's Run handler, so the patch is in
       place even if Tesseract loaded after this tool file. */
@@ -73,6 +73,6 @@
  installLangPatch();
 
  __lazyFill("ocr",{id:"ocr",cat:"Media",name:"OCR — Text from Image / PDF",
-  desc:"Real optical character recognition in your browser via Tesseract.js: pick a photo, scan or PDF (first 5 pages) and the page language — 22 languages including Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Urdu and Arabic. The engine and the chosen language data download once from CDN, then recognition runs on-device. Slower and weaker than cloud OCR on handwriting or poor scans — that limit is real, not hidden.",
+  desc:"Real optical character recognition in your browser via Tesseract.js: pick a photo, scan or PDF (first 20 pages) and the page language — 22 languages including Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Urdu and Arabic. The engine and the chosen language data download once from CDN, then recognition runs on-device. Slower and weaker than cloud OCR on handwriting or poor scans — that limit is real, not hidden.",
   special:"ocr",fileAccept:"image/*,application/pdf",fileOpts:fileOptsHtml,sample:""});
 })();
