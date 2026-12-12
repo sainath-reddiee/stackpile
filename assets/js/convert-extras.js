@@ -1678,6 +1678,13 @@ CVX.docxDocumentXml=function(blocks){
     if(b.t==="h2")return para(b.text,"Heading2");
     if(b.t==="h3")return para(b.text,"Heading3");
     if(b.t==="li")return para((b.kind==="number"?"1.  ":"•  ")+b.text,"ListParagraph");
+    if(b.t==="mono"){
+      return String(b.text||"").split("\n").map(function(line){
+        return '<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>'
+          +'<w:r><w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/><w:sz w:val="16"/></w:rPr>'
+          +'<w:t xml:space="preserve">'+CVX.xmlEsc(line||" ")+"</w:t></w:r></w:p>";
+      }).join("");
+    }
     if(b.t==="image"){
       return '<w:p><w:r><w:drawing>'
         +'<wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0">'
@@ -2001,11 +2008,58 @@ async function b4ConvertWordOne(file,pageBreaks,ocrBudget){
   var blob=await b4DocxBlob(blocks,images);
   return {data:data,blob:blob,stats:stats,images:images.length,name:baseName(file.name)+".docx"};
 }
+CVX.wordModeLabel=function(mode){
+  return {editable:"Editable — headings, tables, lists and images rebuilt",
+    exact:"Exact — layout-faithful monospace text, columns kept by spacing",
+    picture:"Picture-perfect — each page as a full-page image (not editable or searchable)"}[mode]
+    ||"Editable — headings, tables, lists and images rebuilt";
+};
+async function b4ConvertWordExact(file,ocrBudget){
+  var data=await b4ReadPdf(file,{ocrBudget:ocrBudget});
+  if(data.totalChars<10)return {data:data,blob:null};
+  var blocks=[];
+  data.pages.forEach(function(p,pi){
+    if(pi>0)blocks.push({t:"pagebreak"});
+    blocks.push({t:"mono",text:CVX.layoutText(p.rows,p.w)});
+  });
+  var blob=await b4DocxBlob(blocks,[]);
+  return {data:data,blob:blob,stats:{h:0,tables:0,merged:0,paras:data.pages.length},
+    images:0,name:baseName(file.name)+"-exact.docx",mode:"exact"};
+}
+async function b4ConvertWordPicture(file){
+  var pdf=await openPdf(file);
+  try{
+    var pages=b4Range(pdf.numPages),blocks=[],images=[];
+    for(var i=0;i<pages.length;i++){
+      var page=await pdf.getPage(pages[i]);
+      var vp=page.getViewport({scale:1});
+      var scale=Math.min(2.5,Math.max(1,1600/Math.max(vp.width,vp.height)));
+      var cv=await b4RenderCanvas(page,scale);
+      var blob=await new Promise(function(res){cv.toBlob(res,"image/png");});
+      if(!blob)throw new Error("Could not render page "+pages[i]+" as an image.");
+      if(i>0)blocks.push({t:"pagebreak"});
+      var rec={blob:blob,rel:"rIdImg"+(images.length+1)};
+      images.push(rec);
+      var wEmu=468*9525,hEmu=Math.round(wEmu*(vp.height/Math.max(1,vp.width)));
+      blocks.push({t:"image",rel:rec.rel,id:images.length,w:wEmu,h:hEmu});
+      cv.width=cv.height=1;
+    }
+    var out=await b4DocxBlob(blocks,images);
+    return {data:{pages:pages.map(function(n){return {n:n};}),total:pdf.numPages,
+      ocrDone:[],ocrSkipped:[],empty:[],ocrOn:false,totalChars:1},
+      blob:out,stats:{h:0,tables:0,merged:0,paras:0},images:images.length,
+      name:baseName(file.name)+"-picture.docx",mode:"picture"};
+  }finally{try{pdf.destroy();}catch(e){}}
+}
 async function runPdfWordB4(files,pageBreaks){
   var outs=[],notes=[],failed=[],ocrBudget={left:CVX.OCR_CAP};
+  var wordMode=val("b4WordMode","editable");
+  if(["editable","exact","picture"].indexOf(wordMode)<0)wordMode="editable";
   for(var i=0;i<files.length;i++){
     try{
-      var r=await b4ConvertWordOne(files[i],pageBreaks,ocrBudget);
+      var r=wordMode==="exact"?await b4ConvertWordExact(files[i],ocrBudget)
+        :wordMode==="picture"?await b4ConvertWordPicture(files[i])
+        :await b4ConvertWordOne(files[i],pageBreaks,ocrBudget);
       if(!r.blob){failed.push(files[i].name+" — no readable text found"+(r.data.ocrOn?" even with OCR fallback":" (OCR fallback is off)"));continue;}
       outs.push(r);
       b4OcrNote(r.data).forEach(function(n){notes.push(files.length>1?files[i].name+": "+n:n);});
@@ -2027,7 +2081,10 @@ async function runPdfWordB4(files,pageBreaks){
       +r.stats.tables+" table(s)"+(r.stats.merged?" ("+r.stats.merged+" merged cell(s) kept)":"")
       +", "+r.images+" image(s) · "+fmtB(r.blob.size)+".";
   });
-  lines.push("Headings, tables and images are rebuilt from the page — a clean re-layout, not a photocopy: exact fonts, columns and floating boxes can differ, and borderless tables are detected by spacing, so check them.");
+  lines.push("Mode: "+CVX.wordModeLabel(wordMode)+".");
+  if(wordMode==="editable")lines.push("Headings, tables and images are rebuilt from the page — a clean re-layout, not a photocopy: exact fonts, columns and floating boxes can differ, and borderless tables are detected by spacing, so check them.");
+  else if(wordMode==="exact")lines.push("Exact mode keeps columns and spacing with monospace text — it looks closest to the page layout, but headings/tables are plain spaced text, not Word structures. Use Editable to restyle.");
+  else lines.push("Picture-perfect mode embeds each page as an image: it looks exactly like the PDF, but the text cannot be edited, searched or copied. Use Editable for real Word text.");
   notes.forEach(function(n){lines.push(n);});
   failed.forEach(function(f){lines.push("⚠ Not converted: "+esc(f));});
   resultCard({warn:!!failed.length||notes.some(function(n){return n.indexOf("⚠")===0;}),

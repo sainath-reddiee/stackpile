@@ -11,7 +11,7 @@
    context-only personal data are NOT found. Nothing is uploaded or stored. */
 "use strict";
 __lazyFill("auto-redact-pii",{id:"auto-redact-pii",cat:"PDF",name:"Auto-Redact Personal Data (PII)",
- desc:"Scan a PDF for personal data — emails, phone numbers, Aadhaar (Verhoeff-checked), PAN, Luhn-checked cards, IFSC, UPI ids, IBANs (mod-97 checked), US SSNs, dates of birth, passport-like numbers, IP addresses, links carrying tokens and your own custom pattern — review every find, then redact the ticked ones for real: pages with redactions are rebuilt as pictures with black boxes burned in, so the text is removed from the file, not just covered (those pages lose all selectable text; untouched pages are copied as-is). Patterns miss names, addresses and context-only details, so always review the result yourself. Scanned PDFs have no text layer to scan — run OCR first. Everything runs in this tab; nothing is uploaded.",
+ desc:"Scan a PDF for personal data — emails, phone numbers, Aadhaar (Verhoeff-checked), PAN, Luhn-checked cards, IFSC, UPI ids, IBANs (mod-97 checked), US SSNs, dates of birth, passport-like numbers, IP addresses, links carrying tokens and your own custom pattern — review every find with a privacy score plus metadata and hidden-content sections, then redact the ticked ones for real: pages with redactions are rebuilt as pictures with black boxes burned in, so the text is removed from the file, not just covered (those pages lose all selectable text; untouched pages are copied as-is). Patterns miss names, addresses and context-only details, so always review the result yourself. Scanned PDFs have no text layer to scan — run OCR first. Everything runs in this tab; nothing is uploaded.",
  noInput:true,widget:"autoredactpii",
  extras:
   '<style>'
@@ -55,6 +55,7 @@ __lazyFill("auto-redact-pii",{id:"auto-redact-pii",cat:"PDF",name:"Auto-Redact P
  +'<button type="button" class="act2" id="wPiiNone">Untick all</button>'
  +'<span id="wPiiSelCount" role="status" aria-live="polite"></span>'
  +'</div>'
+ +'<div id="wPiiSections"></div>'
  +'<div id="wPiiGroups"></div>'
  +'<div class="pii-row" id="wPiiPrevNav">'
  +'<button type="button" class="act2" id="wPiiPrevPage">← Page</button>'
@@ -68,7 +69,7 @@ __lazyFill("auto-redact-pii",{id:"auto-redact-pii",cat:"PDF",name:"Auto-Redact P
  +'<span id="wPiiDl"></span>'
  +'</div>'
  +'</div>'
- +'<div class="pii-note"><strong>What this cannot see:</strong> pattern matching finds things that <em>look like</em> the listed formats. It does not find names, postal addresses, account numbers with no known format, or anything said in words (“call me on the usual number”). A date is only flagged when labelled as a date of birth. Document metadata (title, author and friends) is scanned and named in the result; annotations and images are not. Always read the redacted copy yourself before sharing it. Pages with redactions are rebuilt as pictures, so all text on those pages stops being selectable; untouched pages are copied unchanged.</div>'
+ +'<div class="pii-note"><strong>What this cannot see:</strong> pattern matching finds things that <em>look like</em> the listed formats. It does not find names, postal addresses, account numbers with no known format, or anything said in words (“call me on the usual number”). A date is only flagged when labelled as a date of birth. Document metadata is scanned and named in its own section, with a privacy score and a hidden-content section (attachments, scripts, layers, annotations, form fields, XMP); images are not scanned. Always read the redacted copy yourself before sharing it. Pages with redactions are rebuilt as pictures, so all text on those pages stops being selectable; untouched pages are copied unchanged.</div>'
  +'</div>',
  run:function(){return "Use the panel above: choose a PDF, review the personal data found (untick anything that should stay), check the page preview, then press “Redact ticked items & download”. Pages with redactions are rebuilt as pictures with the boxes burned in, so the redacted text is removed from the file, not covered. Pattern matching misses names and addresses — always review the copy yourself. Nothing is uploaded.";}});
 
@@ -231,7 +232,38 @@ function findAll(text,customRe){
  kept.sort(function(a,b){return a.start-b.start;});
  return kept;
 }
-window.__autoRedactPii={findAll:findAll,verhoeff:verhoeff,luhn:luhn,ibanOk:ibanOk,ssnOk:ssnOk,TYPES:TYPES,ORDER:ORDER};
+/* Privacy score 0-100 (100 = nothing found): weighted by severity,
+   so one Aadhaar/card hurts more than one IP address. A guide for
+   triage, not a guarantee — patterns miss names and addresses. */
+var SEVERITY={aadhaar:25,card:25,ssn:25,pan:20,iban:20,passport:20,ifsc:12,
+ email:8,upi:8,phone:8,dob:8,urltoken:10,ip:3,custom:10};
+function privacyScore(items,metaHitCount,hiddenCount){
+ var score=100,seen={};
+ (items||[]).forEach(function(it){
+  var w=SEVERITY[it.type]||8;
+  seen[it.type]=(seen[it.type]||0)+1;
+  score-=w/(1+(seen[it.type]-1)*0.7); /* repeats hurt less */
+ });
+ score-=Math.min(30,(metaHitCount||0)*10);
+ score-=Math.min(20,(hiddenCount||0)*7);
+ return Math.max(0,Math.round(score));
+}
+/* Hidden-content markers in raw bytes: attachments, scripts, layers,
+   annotations. Raw scan — compressed object streams can hide these,
+   so absence here is not proof of absence. */
+function hiddenMarkers(text){
+ var checks=[
+  [/\/EmbeddedFiles?\b/,"embedded file attachment(s)"],
+  [/\/JavaScript\b|\/JS\b/,"JavaScript action(s)"],
+  [/\/OCProperties\b/,"optional-content layer(s)"],
+  [/\/Annots\b/,"annotation(s)"],
+  [/\/AcroForm\b/,"form field(s)"],
+  [/\/Metadata\b/,"XMP metadata stream"]];
+ var out=[];
+ checks.forEach(function(c){if(c[0].test(text))out.push(c[1]);});
+ return out;
+}
+window.__autoRedactPii={findAll:findAll,verhoeff:verhoeff,luhn:luhn,ibanOk:ibanOk,ssnOk:ssnOk,TYPES:TYPES,ORDER:ORDER,privacyScore:privacyScore,hiddenMarkers:hiddenMarkers};
 })();
 
 /* ================= widget UI ================= */
@@ -347,6 +379,9 @@ async function scan(file){
      metaHits.push(k+": "+DET.TYPES[m.type].label+" \""+m.value+"\"");});
   });
  }catch(eMeta){}
+ d.metaHits=metaHits;
+ var rawText="";try{for(var bi=0;bi<bytes.length;bi+=65536)rawText+=String.fromCharCode.apply(null,bytes.subarray(bi,Math.min(bytes.length,bi+65536)));}catch(eRaw){}
+ d.hidden=DET.hiddenMarkers(rawText);
  var metaNote=metaHits.length?" ⚠ Personal data also found in the document metadata — "+metaHits.join("; ")
    +". The redacted copy resets metadata, but if you share the original, clear it first (PDF Metadata / Sanitize PDF).":"";
  var totalChars=0;
@@ -372,15 +407,36 @@ async function scan(file){
   return;
  }
  if(!d.items.length){
+  renderSections();$id("wPiiReview").hidden=false;
   say("Scan complete: no personal-data patterns found in the text of "+pdf.numPages+" page(s). That is not a guarantee the document is clean — names, addresses, anything in words, annotations and images are not detected. Read it yourself before sharing."+metaNote+customNote(cp));
   return;
  }
  d.prevPage=d.items[0].page;
- renderGroups();renderPreview();
+ renderSections();renderGroups();renderPreview();
  $id("wPiiReview").hidden=false;
  say("Found "+d.items.length+" item(s) in "+pdf.numPages+" page(s). Everything is ticked — untick anything that should stay, check the preview, then redact. Remember: names and addresses are not detected."+metaNote+customNote(cp));
 }
 
+function renderSections(){
+ var host=$id("wPiiSections");if(!host)return;
+ var score=DET.privacyScore(d.items,(d.metaHits||[]).length,(d.hidden||[]).length);
+ var band=score>=90?"Low exposure":score>=65?"Some exposure":score>=35?"High exposure":"Very high exposure";
+ var html='<div class="pii-group"><h4>Privacy score: '+score+'/100 — '+band+'</h4>'
+  +'<p class="msg" style="margin:4px 0">Weighted by how sensitive each find is (Aadhaar/card/SSN hurt most). A triage guide, not a guarantee — names and addresses are not detected.</p></div>';
+ html+='<div class="pii-group"><h4>Document metadata</h4>'
+  +((d.metaHits&&d.metaHits.length)
+    ?'<p class="msg" style="margin:4px 0">⚠ Personal data in metadata: '+escH(d.metaHits.join("; "))
+      +'. The redacted copy resets metadata; clear the original too (PDF Metadata / Sanitize PDF) before sharing it.</p>'
+    :'<p class="msg" style="margin:4px 0">No personal-data patterns found in title/author/subject/keywords/creator/producer. The redacted copy still resets metadata.</p>')
+  +'</div>';
+ html+='<div class="pii-group"><h4>Hidden content</h4>'
+  +((d.hidden&&d.hidden.length)
+    ?'<p class="msg" style="margin:4px 0">Found in the file structure: '+escH(d.hidden.join(", "))
+      +'. Annotations are stripped from copied pages and rebuilt pages carry none; attachments/scripts/layers may survive on untouched pages — use Sanitize PDF to strip them.</p>'
+    :'<p class="msg" style="margin:4px 0">No attachments, scripts, layers, annotations, form fields or XMP stream found in a raw scan (compressed object streams can hide these, so this is not proof of absence).</p>')
+  +'</div>';
+ host.innerHTML=html;
+}
 function renderGroups(){
  var host=$id("wPiiGroups");host.innerHTML="";
  DET.ORDER.forEach(function(type){

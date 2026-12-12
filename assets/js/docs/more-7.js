@@ -337,7 +337,7 @@ TOOL_DOCS["breakeven"]={
 TOOL_DOCS["thumbmark"]={
  lead:"Generate a printable SVG sheet with a name, today's date and bordered boxes for thumb impressions, for paper forms and agreements that need them.",
  steps:["Type the person's name for the sheet heading.", "Set Impression boxes, from 1 to 6.", "Press Run, save the output as thumbmark.svg and print at 100% scale."],
- tips:["Names containing characters such as an ampersand are escaped properly, so the saved SVG stays valid XML.",
+ tips:["Ink colours include black, blue, red, violet and custom, with an ink-pad sensitivity guide; download a transparent-background PNG to drop onto a form scan, or the printable SVG sheet.","Names containing characters such as an ampersand are escaped properly, so the saved SVG stays valid XML.",
   "Worked example: name 'Tara Menon' with 3 boxes returns SVG code 600 units wide and 300 tall, headed 'Thumb Impression' with her name, today's date, and three bordered boxes labelled Thumb impression 1 to 3, plus a footer telling you to save and print it.",
   "Choose the box count by the document: 1 for a single form, 3 when spare attempts are wise, up to 6 for a set of copies. More boxes widen the sheet rather than shrinking each box, so check your paper size.",
   "Print one test sheet and press an inked thumb straight down without rolling. A clear, full print inside the border is the goal; smudged or partial prints are the usual reason forms get sent back."],
@@ -1404,7 +1404,7 @@ TOOL_DOCS["latex-editor"]={
 TOOL_DOCS["resume-builder"]={
  lead:"Build a resume in a layout studio: five templates, sections you can add, remove, reorder and hide, design controls, a review panel with completeness score and bullet lint, a live A4 preview, and PDF, DOCX, LaTeX, JSON, HTML, text and print export.",
  steps:["Replace the fictional starter content with your own details in the Content tab.","Edit sections: rename them, show or hide them, move them up or down, add entries and bullets, or add a new section type such as Projects or Certifications.","In the Design tab pick a template (classic, modern sidebar, compact, minimal or bold band), accent colour, font, size, spacing, margins and dividers.","Open the Review tab for the completeness score, bullet lint and ATS basics, and paste a job description for keyword coverage.","Export PDF or DOCX for applications, plain text for paste-in forms, or JSON to restore the resume here later."],
- tips:["PDF export keeps characters such as the em dash, middle dot, bullet and accented letters, and writes the rupee sign as Rs. instead of question marks. A malformed JSON import is rejected with the reason and leaves your current resume untouched, and Clear saved resume also turns autosave off so it stays cleared.","Worked example: the fictional starter scores in the nineties once the placeholder phone is replaced, with 6 bullets and 5 of them carrying numbers. The one unquantified bullet is named by the lint so you can add a measure.",
+ tips:["Accent colours come as swatches plus a custom colour. Import works from JSON, plain text (.txt) or Word (.docx) — text structure is guessed, so review every field after importing.","PDF export keeps characters such as the em dash, middle dot, bullet and accented letters, and writes the rupee sign as Rs. instead of question marks. A malformed JSON import is rejected with the reason and leaves your current resume untouched, and Clear saved resume also turns autosave off so it stays cleared.","Worked example: the fictional starter scores in the nineties once the placeholder phone is replaced, with 6 bullets and 5 of them carrying numbers. The one unquantified bullet is named by the lint so you can add a measure.",
   "Put the title of the job you want in Target title, and order skills with the most relevant first. Hidden sections stay in the editor but leave every export, which suits tailoring one resume per application.",
   "The modern sidebar looks designed for humans, while PDF, DOCX and text exports keep a single-column reading order for applicant tracking systems."],
  traps:["Symptom: a bullet is flagged as having no number. Cause: the lint looks for a digit in every achievement bullet. Fix: add scale, time saved, percentage change or team size where honestly true; never invent a figure.",
@@ -1971,7 +1971,7 @@ TOOL_DOCS["text-handwriting"]={
   "Tick Save my letters only if you want captured glyphs kept on this device between visits.",
   "Download the PDF for printing, or PNG pages for slides and messages."
  ],
- "tips": ["The handwriting styles and own-letter capture are Latin. Hindi, Tamil, Telugu, Arabic and other shaping scripts are drawn as whole words in your device font so letterforms stay joined, without per-letter jitter.",
+ "tips": ["Export your captured letters as JSON to back up or move devices, import them back (validated first, so a bad file never wipes your letters), or upload a .txt file instead of typing.","The handwriting styles and own-letter capture are Latin. Hindi, Tamil, Telugu, Arabic and other shaping scripts are drawn as whole words in your device font so letterforms stay joined, without per-letter jitter.",
   "Worked example: a fictional six-line birthday note on margin-ruled paper, ink dark blue, messiness near the middle of the slider. At zero messiness every repeated letter is identical and the page reads as a font. A moderate setting varies the letters enough to pass as a quick handwritten card, while the preview still lets you check every word is legible.",
   "Captured letters only replace characters you drew; the style covers the rest, so draw common letters, digits and punctuation first.",
   "Ruled and margin-ruled paper suit letters and homework. Grid and dotted suit notes. Plain suits cards.",
@@ -2067,7 +2067,7 @@ TOOL_DOCS["pdf-handwriting"]={
   "Optionally draw your own letters on the capture pad so common characters use your hand.",
   "Download the PDF, or PNG pages for slides and messages."
  ],
- "tips": ["PDFs longer than 30 pages are read up to page 30 and the tool says so. Shaping scripts are drawn as whole words so letterforms stay joined.",
+ "tips": ["Export your captured letters as JSON to back up or move devices, import them back (validated first), or upload a .txt file to handwrite instead of a PDF.","PDFs longer than 30 pages are read up to page 30 and the tool says so. Shaping scripts are drawn as whole words so letterforms stay joined.",
   "Worked example: a two-page fictional worksheet with a title, three questions and blank answer lines. Keep-design keeps each question beside its answer space, so the handwritten copy still works as a worksheet. The same file in Reflow becomes continuous handwritten notes and the answer gaps disappear, which is better for revision notes and worse for printing to fill in.",
   "Keep-design suits forms, worksheets and labelled diagrams where position carries meaning.",
   "Reflow suits essays, letters and notes, and it is the mode where editing the extracted text first pays off most.",

@@ -15,14 +15,14 @@
    return !!window.StackpileB5Bridge;
   }catch(e){return false;}
  }
- var DESC="Compare two PDFs page by page on this device: which pages have identical text, a word-level diff showing exactly what was added and removed, and a visual diff that renders both versions and measures how many pixels changed (so layout, image and stamp changes are caught too, even on scanned pages with no text layer). Download the full comparison report as text or PDF. Nothing is uploaded.";
- var state={a:null,b:null,report:"",busy:false};
+ var DESC="Compare two PDFs page by page on this device: which pages have identical text, a word-level diff showing exactly what was added and removed, and a visual diff that renders both versions and measures how many pixels changed (so layout, image and stamp changes are caught too, even on scanned pages with no text layer). Ignore-case and ignore-punctuation toggles keep trivial edits from flagging pages. Download the full comparison report as text or PDF, or a marked-up PDF with the red visual-diff pages. Nothing is uploaded.";
+ var state={a:null,b:null,report:"",busy:false,marked:[]};
  function el(id){return document.getElementById(id);}
  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
  function say(t){var m=el("cmpStatus");if(m)m.textContent=t;}
  function init(){
   var root=el("cmpRoot");if(!root)return;
-  state={a:null,b:null,report:"",busy:false};
+  state={a:null,b:null,report:"",busy:false,marked:[]};
   root.innerHTML='<div style="box-sizing:border-box;max-width:100%">'
   +'<p class="msg" style="margin-top:0">Both PDFs stay on this device. Text diff uses the text layer; visual diff renders each page pair and counts changed pixels.</p>'
   +'<div style="display:flex;flex-wrap:wrap;gap:10px">'
@@ -30,9 +30,13 @@
   +'<div style="flex:1 1 200px;min-width:0"><label class="f" for="cmpB">Second PDF (revised)</label><input type="file" id="cmpB" accept="application/pdf,.pdf" style="width:100%"></div>'
   +'<div style="flex:1 1 150px;min-width:0"><label class="f" for="cmpMax">Max pages to compare</label><select id="cmpMax" style="width:100%"><option value="20">20 pages</option><option value="50" selected>50 pages</option><option value="100">100 pages</option></select></div>'
   +'</div>'
+  +'<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px">'
+  +'<label style="display:inline-flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" id="cmpIgnoreCase"> Ignore case (Hello = hello)</label>'
+  +'<label style="display:inline-flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" id="cmpIgnorePunct"> Ignore punctuation (hello, = hello)</label></div>'
   +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="act" id="cmpRun">Compare PDFs</button>'
   +'<button type="button" class="act2" id="cmpReportTxt" hidden>Download report (.txt)</button>'
-  +'<button type="button" class="act2" id="cmpReportPdf" hidden>Download report (PDF)</button></div>'
+  +'<button type="button" class="act2" id="cmpReportPdf" hidden>Download report (PDF)</button>'
+  +'<button type="button" class="act2" id="cmpMarkedPdf" hidden>Download marked-up PDF (red = changed)</button></div>'
   +'<p class="msg" id="cmpStatus" role="status" aria-live="polite">Choose both PDFs, then press Compare PDFs.</p>'
   +'<div id="cmpResults"></div></div>';
   function pick(id,key){
@@ -52,6 +56,26 @@
    textLinesToPdf(state.report.split("\n"),"PDF comparison report").then(function(bytes){
     if(typeof dlBlob==="function")dlBlob(new Blob([bytes],{type:"application/pdf"}),"pdf-comparison-report.pdf");
    }).catch(function(e){say(e.message||String(e));});
+  });
+  el("cmpMarkedPdf").addEventListener("click",async function(){
+   if(!state.marked.length||typeof PDFLib==="undefined"){say("No marked-up pages yet — run Compare first (pages that differ visually are marked).");return;}
+   try{
+    var doc=await PDFLib.PDFDocument.create();
+    for(var i=0;i<state.marked.length;i++){
+     var mk=state.marked[i];
+     var blob=await new Promise(function(res){mk.canvas.toBlob(res,"image/png");});
+     var img=await doc.embedPng(await blob.arrayBuffer());
+     var page=doc.addPage([595.28,841.89]);
+     var sc=Math.min(595.28/img.width,(841.89-40)/img.height);
+     page.drawImage(img,{x:(595.28-img.width*sc)/2,y:20,width:img.width*sc,height:img.height*sc});
+     var font=await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+     page.drawText("Page "+mk.page+" — red areas changed ("+(mk.fraction*100).toFixed(2)+"% of pixels)",
+       {x:36,y:841.89-28,size:11,font:font,color:PDFLib.rgb(0.7,0.1,0.1)});
+    }
+    var bytes=await doc.save();
+    if(typeof dlBlob==="function")dlBlob(new Blob([bytes],{type:"application/pdf"}),"pdf-comparison-marked-up.pdf");
+    say("Marked-up PDF ready — "+state.marked.length+" differing page(s), red = changed pixels.");
+   }catch(e){say(e.message||String(e));}
   });
  }
  async function pageTexts(bytes,max){
@@ -95,6 +119,9 @@
   state.busy=true;
   try{
    var max=+el("cmpMax").value||50;
+   var normOpts={ignoreCase:!!(el("cmpIgnoreCase")&&el("cmpIgnoreCase").checked),
+     ignorePunct:!!(el("cmpIgnorePunct")&&el("cmpIgnorePunct").checked)};
+   state.marked=[];
    say("Reading both PDFs on this device…");
    var ra=await pageTexts(state.a.bytes,max),rb=await pageTexts(state.b.bytes,max);
    var n=Math.max(ra.pages.length,rb.pages.length);
@@ -110,9 +137,11 @@
      continue;
     }
     say("Comparing page "+pageNo+" of "+n+" (text + visual)…");
-    var identical=pa.text===pb.text;
+    var normA=window.StackpileB5.normalizeCompare(pa.text,normOpts);
+    var normB=window.StackpileB5.normalizeCompare(pb.text,normOpts);
+    var identical=normA===normB;
     var diff=identical?{added:[],removed:[],aWords:window.StackpileB5.wordsOf(pa.text).length,bWords:window.StackpileB5.wordsOf(pb.text).length}
-     :window.StackpileB5.wordDiff(pa.text,pb.text);
+     :window.StackpileB5.wordDiff(normA,normB);
     var vis=null;
     try{vis=await visualDiff(state.a.bytes,state.b.bytes,pageNo);}catch(e){vis=null;}
     var verdictSame=identical&&(!vis||(vis.fraction<0.0005&&!vis.sizeChanged));
@@ -126,6 +155,7 @@
    }
    state.report=window.StackpileB5.compareReport(state.a.name,state.b.name,reportPages)
     +((ra.numPages!==rb.numPages)?"\nPage counts differ: "+ra.numPages+" vs "+rb.numPages+".":"")
+    +((normOpts.ignoreCase||normOpts.ignorePunct)?"\nText compared with"+(normOpts.ignoreCase?" case ignored":"")+(normOpts.ignorePunct?" punctuation ignored":"")+".":"")
     +((ra.truncated||rb.truncated)?"\nNote: comparison stopped at "+max+" pages (your cap). Raise the cap to compare more.":"");
    var same=rows.filter(function(r){return r.identical;}).length;
    var html='<p class="msg"><strong>'+same+" of "+n+" page(s) identical</strong> (text and visual). "
@@ -155,7 +185,10 @@
       slot.appendChild(cap);slot.appendChild(r.vis.canvas);}
     }
    });
+   rows.forEach(function(r){if(r.vis&&r.vis.canvas&&r.vis.fraction>=0.0005)
+     state.marked.push({page:r.page,canvas:r.vis.canvas,fraction:r.vis.fraction});});
    el("cmpReportTxt").hidden=false;el("cmpReportPdf").hidden=false;
+   el("cmpMarkedPdf").hidden=!state.marked.length;
    say("Done — "+same+" of "+n+" page(s) identical. Download the report above for the full record.");
   }finally{state.busy=false;}
  }

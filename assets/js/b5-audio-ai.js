@@ -149,6 +149,15 @@ function encodeMp3(samples,rate){
 }
 /* ---- word diff (LCS, capped) ---- */
 function wordsOf(t){return String(t||"").trim().split(/\s+/).filter(Boolean);}
+/* Compare normalisation: ignore case and/or punctuation so a
+   capitalisation or comma change does not flag a page as different. */
+function normalizeCompare(t,opts){
+ opts=opts||{};
+ var s=String(t||"");
+ if(opts.ignorePunct)s=s.replace(/[^\p{L}\p{N}\s]/gu," ");
+ if(opts.ignoreCase)s=s.toLowerCase();
+ return s.replace(/\s+/g," ").trim();
+}
 function wordDiff(aText,bText,cap){
  var a=wordsOf(aText),b=wordsOf(bText);cap=cap||2500;
  if(a.length>cap||b.length>cap){
@@ -304,7 +313,7 @@ return {chunkWave:chunkWave,fmtTs:fmtTs,fmtSrt:fmtSrt,dedupeOverlap:dedupeOverla
  WHISPER_MODELS:WHISPER_MODELS,WHISPER_LANGS:WHISPER_LANGS,
  splitSpeech:splitSpeech,concatSamples:concatSamples,wavBytes:wavBytes,
  mp3Supported:mp3Supported,encodeMp3:encodeMp3,
- wordDiff:wordDiff,pixelDiff:pixelDiff,compareReport:compareReport,
+ wordDiff:wordDiff,pixelDiff:pixelDiff,compareReport:compareReport,normalizeCompare:normalizeCompare,normalizeCompare:normalizeCompare,
  diagnosePdf:diagnosePdf,scanFilter:scanFilter,chunkTextPlan:chunkTextPlan,
  aiStepPrompt:aiStepPrompt,wordsOf:wordsOf};
 });

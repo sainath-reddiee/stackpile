@@ -647,6 +647,14 @@ async function runPdfTool(mode,files){
   if(mode==="merge"){
     var out=await PDFLib.PDFDocument.create();
     var inPages=0,inBytes=0,mergeLines=[],mergeMeta=null;
+    var unifyName=(($("fpMergeSize")&&$("fpMergeSize").value)||"keep");
+    var unifyPt=unifyName==="keep"?null:SPB2.pageSizePt(unifyName,
+      ($("fpMergeCustomW")&&$("fpMergeCustomW").value),($("fpMergeCustomH")&&$("fpMergeCustomH").value),
+      ($("fpMergeUnit")&&$("fpMergeUnit").value)||"mm");
+    if(unifyName!=="keep"&&!unifyPt)throw new Error("That custom page size is not usable — width and height must each be between about 25 mm and 1.5 m. Check the custom size boxes.");
+    var unifyFit=(($("fpMergeFit")&&$("fpMergeFit").value)||"fit");
+    var unifyMargin=Math.max(0,Math.min(50,parseFloat(($("fpMergeMargin")&&$("fpMergeMargin").value)||"0")||0))*72/25.4;
+    var keepOrient=!($("fpMergeKeepOrient")&&!$("fpMergeKeepOrient").checked);
     for(var i=0;i<files.length;i++){
       var d=await loadPdfForEdit(files[i]),totalI=d.getPageCount();
       inBytes+=files[i].size;
@@ -660,7 +668,39 @@ async function runPdfTool(mode,files){
       inPages+=idxs.length;
       if(i===0){try{mergeMeta={title:d.getTitle()||"",author:d.getAuthor()||"",subject:d.getSubject()||"",
         keywords:d.getKeywords()||"",creator:d.getCreator()||""};}catch(eMeta){mergeMeta=null;}}
-      var ps=await out.copyPages(d,idxs);ps.forEach(function(p){out.addPage(p);});
+      var fileRot=((parseInt(files[i].__spRot,10)||0)%360+360)%360;
+      var fileCrop=Math.max(0,Math.min(40,parseFloat(files[i].__spCrop)||0));
+      if(unifyPt){
+        /* Copy each page and scale/translate its content onto the
+           unified size (vector text preserved; crop inset shifts the
+           content so the cropped region fills the fit rect). */
+        var ups=await out.copyPages(d,idxs);
+        ups.forEach(function(p){
+          var sz0=p.getSize();
+          var ix=sz0.width*fileCrop/100,iy=sz0.height*fileCrop/100;
+          var ew=Math.max(1,sz0.width-2*ix),eh=Math.max(1,sz0.height-2*iy);
+          var dw=unifyPt[0],dh=unifyPt[1];
+          var rotSwap=(fileRot===90||fileRot===270);
+          var dispW=rotSwap?eh:ew,dispH=rotSwap?ew:eh;
+          if(keepOrient&&(dispW>dispH)!==(dw>dh)){var t2=dw;dw=dh;dh=t2;}
+          var rect=SPB2.fitRect(dispW,dispH,dw,dh,unifyFit,unifyMargin);
+          var sx=rect.w/ew,sy=rect.h/eh;
+          if(rotSwap){sx=rect.h/ew;sy=rect.w/eh;}
+          p.setSize(rotSwap?dh:dw,rotSwap?dw:dh);
+          p.setCropBox(0,0,rotSwap?dh:dw,rotSwap?dw:dh);
+          p.scaleContent(sx,sy);
+          p.translateContent((rotSwap?rect.y:rect.x)-ix*sx,(rotSwap?rect.x:rect.y)-iy*sy);
+          if(fileRot)p.setRotation(PDFLib.degrees(((p.getRotation().angle+fileRot)%360+360)%360));
+          out.addPage(p);
+        });
+      }else{
+        var ps=await out.copyPages(d,idxs);
+        ps.forEach(function(p){
+          if(fileCrop>0){var sz1=p.getSize();var jx=sz1.width*fileCrop/100,jy=sz1.height*fileCrop/100;
+            p.setCropBox(jx,jy,sz1.width-2*jx,sz1.height-2*jy);}
+          if(fileRot)p.setRotation(PDFLib.degrees(((p.getRotation().angle+fileRot)%360+360)%360));
+          out.addPage(p);});
+      }
       mergeLines.push((i+1)+". "+esc(files[i].name)+" — "+(rangeSpec?("pages "+esc(idxs.map(function(n){return n+1;}).join(", "))+" of "+totalI):("all "+spPageWord(totalI)))+(files[i].__spPageSize?" · page "+esc(files[i].__spPageSize):""));
     }
     var mergeMetaKept=[];
@@ -677,7 +717,7 @@ async function runPdfTool(mode,files){
     var mergeBlob=await saveDoc(out,mergeName);
     spResultShow({title:"Merged into "+mergeName,
       lines:[files.length+(files.length===1?" file":" files")+" · "+spPageWord(inPages)+" · "+fmtBytes(inBytes)+" → "+fmtBytes(mergeBlob.size)+".",
-             "Honest limits: bookmarks/outlines from the source files are not carried into the merged copy, and page sizes are kept as they were (not unified)."+(mergeMetaKept.length?" Document "+mergeMetaKept.join(", ")+" copied from the first file.":" No title/author metadata was found on the first file to carry over."),
+             "Honest limits: bookmarks/outlines from the source files are not carried into the merged copy. "+(unifyPt?("Every page was unified to "+Math.round(unifyPt[0]*25.4/72)+"×"+Math.round(unifyPt[1]*25.4/72)+" mm ("+unifyFit+(keepOrient?", orientation kept":"")+") — text stays selectable."):"Page sizes were kept as they were (use Page-size unify below the queue to make them all one size).")+(mergeMetaKept.length?" Document "+mergeMetaKept.join(", ")+" copied from the first file.":" No title/author metadata was found on the first file to carry over."),
              "Pages are in the order shown in the queue above:"].concat(mergeLines),
       carryBlob:mergeBlob,carryName:mergeName});
     fileMsg("Done — "+mergeName+" is ready: tap the Download button below to save it.",true);
@@ -688,24 +728,54 @@ async function runPdfTool(mode,files){
     var pageMode=(($("pdfPageSize")&&$("pdfPageSize").value)||"fit");
     var orient=(($("pdfOrient")&&$("pdfOrient").value)||"portrait");
     var marginPt=Math.max(0,parseFloat(($("pdfMargin")&&$("pdfMargin").value)||"0")||0)*72/25.4;
-    for(var j=0;j<files.length;j++){
-      var bf=files[j];
-      var isPng=bf.type==="image/png"||/\.png$/i.test(bf.name);
-      var isJpg=bf.type==="image/jpeg"||/\.jpe?g$/i.test(bf.name);
-      var buf=(!isPng&&!isJpg)?await rasterImageFileToPng(bf):await bf.arrayBuffer();
-      if(!isPng&&!isJpg)isPng=true;
-      var img=isPng?await doc2.embedPng(buf):await doc2.embedJpg(buf);
+    var fitMode=(($("pdfFitMode")&&$("pdfFitMode").value)||"fit");
+    var sortMode=(($("pdfSort")&&$("pdfSort").value)||"queue");
+    var rotateAll=parseInt(($("pdfRotateAll")&&$("pdfRotateAll").value)||"0",10)||0;
+    var qualityTier=(($("pdfQuality")&&$("pdfQuality").value)||"original");
+    var ordered=files.slice();
+    if(sortMode==="name")ordered.sort(function(a,b){return a.name.localeCompare(b.name);});
+    else if(sortMode==="size")ordered.sort(function(a,b){return a.size-b.size;});
+    for(var j=0;j<ordered.length;j++){
+      var bf=ordered[j];
+      var rot=((rotateAll+(parseInt(bf.__spRot,10)||0))%360+360)%360;
+      var needCanvas=rot!==0||qualityTier!=="original";
+      var img;
+      if(needCanvas){
+        var bmp=await createImageBitmap(bf);
+        var swap=rot===90||rot===270;
+        var cv2=document.createElement("canvas");
+        cv2.width=swap?bmp.height:bmp.width;cv2.height=swap?bmp.width:bmp.height;
+        var cx2=cv2.getContext("2d");
+        cx2.fillStyle="#ffffff";cx2.fillRect(0,0,cv2.width,cv2.height);
+        cx2.translate(cv2.width/2,cv2.height/2);cx2.rotate(rot*Math.PI/180);
+        cx2.drawImage(bmp,-bmp.width/2,-bmp.height/2);
+        var qv=qualityTier==="small"?0.68:qualityTier==="balanced"?0.82:0.92;
+        var jb=await new Promise(function(res){cv2.toBlob(res,"image/jpeg",qv);});
+        if(!jb)throw new Error("Could not re-encode "+bf.name+" — try Original quality.");
+        img=await doc2.embedJpg(await jb.arrayBuffer());
+      }else{
+        var isPng=bf.type==="image/png"||/\.png$/i.test(bf.name);
+        var isJpg=bf.type==="image/jpeg"||/\.jpe?g$/i.test(bf.name);
+        var buf=(!isPng&&!isJpg)?await rasterImageFileToPng(bf):await bf.arrayBuffer();
+        if(!isPng&&!isJpg)isPng=true;
+        img=isPng?await doc2.embedPng(buf):await doc2.embedJpg(buf);
+      }
       if(pageMode==="fit"){
         var maxSide=842, scF=Math.min(1, maxSide/Math.max(img.width,img.height));
         var wF=img.width*scF, hF=img.height*scF;
         var pgF=doc2.addPage([wF,hF]); pgF.drawImage(img,{x:0,y:0,width:wF,height:hF});
       }else{
-        var base=pageMode==="letter"?[612,792]:[595.28,841.89];
-        if(orient==="landscape")base=[base[1],base[0]];
+        var base=SPB2.pageSizePt(pageMode)||[595.28,841.89];
+        var landscape=orient==="landscape"||(orient==="auto"&&img.width>img.height);
+        if(landscape)base=[base[1],base[0]];
         var aw=base[0]-2*marginPt, ah=base[1]-2*marginPt;
         if(aw<24||ah<24)throw new Error("That margin is larger than the page.");
-        var scP=Math.min(aw/img.width, ah/img.height);
-        var wP=img.width*scP, hP=img.height*scP;
+        var wP,hP;
+        if(fitMode==="actual"){wP=img.width*72/96;hP=img.height*72/96;}
+        else{
+          var rect2=SPB2.fitRect(img.width,img.height,base[0],base[1],fitMode,marginPt);
+          wP=rect2.w;hP=rect2.h;
+        }
         var pgP=doc2.addPage(base);
         pgP.drawImage(img,{x:(base[0]-wP)/2,y:(base[1]-hP)/2,width:wP,height:hP});
       }
@@ -714,7 +784,8 @@ async function runPdfTool(mode,files){
     var imgPdfBlob=await saveDoc(doc2,imgPdfName);
     spResultShow({title:"Created "+imgPdfName,
       lines:[files.length+(files.length===1?" image":" images")+" · "+spPageWord(files.length)+" · "+fmtBytes(imgPdfBlob.size)+".",
-             pageMode==="fit"?"Each page fits its image.":"Pages are "+(pageMode==="letter"?"US Letter":"A4")+" "+orient+", image centred with a "+Math.round(marginPt*25.4/72)+" mm margin, never stretched."],
+             pageMode==="fit"?"Each page fits its image.":"Pages are "+pageMode.toUpperCase()+" "+orient+", "+fitMode+" placement with a "+Math.round(marginPt*25.4/72)+" mm margin.",
+             (sortMode!=="queue"?"Order: sorted by "+sortMode+". ":"")+(qualityTier!=="original"?"Re-encoded at "+qualityTier+" JPEG quality.":"Original image bytes kept.")],
       carryBlob:imgPdfBlob,carryName:imgPdfName});
     fileMsg("Done — "+imgPdfName+" is ready: tap the Download button below to save it.",true); return;
   }
@@ -1125,18 +1196,21 @@ async function runPdfTool(mode,files){
       return;
     }
     if(mode==="redact"){
-      var termR=(($("fpText")&&$("fpText").value)||"").trim();
-      if(!termR)throw new Error("Enter the text to black out first.");
-      var hitsR=[];
+      var phrasesR=SPB2.parsePhrases(($("fpText")&&$("fpText").value)||"");
+      if(!phrasesR.length)throw new Error("Enter the text to black out first — one phrase per line.");
+      var termR=phrasesR.join("”, “");
+      var hitsR=[],foundR={};
       for(var rp=1;rp<=pdf.numPages;rp++){
         var rpage=await pdf.getPage(rp);var rtc=await rpage.getTextContent();
-        SPB2.redactLineHits(rtc.items,[termR]).forEach(function(hit){
+        SPB2.redactLineHits(rtc.items,phrasesR).forEach(function(hit){
+          if(hit.term)foundR[hit.term]=1;
           hit.segments.forEach(function(sg){
             hitsR.push({page:rp-1,x:sg.x-1,y:sg.y-sg.h*0.22,w:sg.w+2,h:sg.h*1.15});
           });
         });
       }
-      if(!hitsR.length)throw new Error("“"+termR+"” was not found in the text layer — check the spelling, and note scanned-image PDFs have no text layer to search. Nothing was changed.");
+      if(!hitsR.length)throw new Error("None of those phrases was found in the text layer — check the spelling, and note scanned-image PDFs have no text layer to search. Nothing was changed.");
+      var missingR=phrasesR.filter(function(t){return !foundR[t];});
       var rdoc=await loadPdfForEdit(files[0]);
       var rpages=rdoc.getPages();
       hitsR.forEach(function(h){var pgR=rpages[h.page];if(pgR)pgR.drawRectangle({x:h.x,y:h.y,width:h.w,height:h.h,color:PDFLib.rgb(0,0,0)});});
@@ -1145,9 +1219,9 @@ async function runPdfTool(mode,files){
       var redactBlob=stagePdf(rbytes,redactName);
       $("fileResult").innerHTML="";
       spResultShow({warn:true,title:"Blacked out visually — "+redactName+" is ready",
-        lines:[hitsR.length+" black box(es) drawn over “"+esc(termR)+"” · "+spPageWord(pdf.numPages)+" · "+fmtBytes(redactBlob.size)+".",
+        lines:[hitsR.length+" black box(es) drawn over "+phrasesR.length+" phrase(s) (“"+esc(termR)+"”) · "+spPageWord(pdf.numPages)+" · "+fmtBytes(redactBlob.size)+"."+(missingR.length?" Not found, so not covered: “"+esc(missingR.join("”, “"))+"”.":""),
                "WARNING: the words are still inside the file under the boxes and can be copied out by anyone. Do not use this copy for legal or sensitive redaction — use Secure PDF Redaction, which removes the text for real."],
-        next:[["pdf-secure-redact","Redact it for real instead",files[0],files[0].name]],
+        next:[["pdf-secure-redact","Redact it for real instead",files[0],files[0].name],["auto-redact-pii","Auto-detect personal data instead",files[0],files[0].name]],
         carryBlob:redactBlob,carryName:redactName});
       fileMsg("Done — "+redactName+" is ready: tap the Download button below. Read the warning first — the text is covered, not removed.",true); return;
     }
@@ -1281,7 +1355,9 @@ async function runPdfTool(mode,files){
       if(pickedI.error)throw new Error(pickedI.error);
       var invertSetI={};pickedI.pages.forEach(function(n){invertSetI[n]=1;});
       var dpiI=Math.max(72,Math.min(300,parseInt(($("fpDpi")&&$("fpDpi").value)||"150",10)||150));
-      var preserveI=!!($("fpPreserveImages")&&$("fpPreserveImages").checked);
+      var invertModeI=(($("fpInvertMode")&&$("fpInvertMode").value)||"full");
+      if(["full","dark","sepia","grayscale"].indexOf(invertModeI)<0)invertModeI="full";
+      var preserveI=!!($("fpPreserveImages")&&$("fpPreserveImages").checked)&&(invertModeI==="full"||invertModeI==="dark");
       var ndI=await PDFLib.PDFDocument.create();
       var srcDocI=null,preservedI=0,preserveMissI=0;
       if(pickedI.pages.length<pdf.numPages)srcDocI=await loadPdfForEdit(files[0]);
@@ -1303,7 +1379,7 @@ async function runPdfTool(mode,files){
           origCv.getContext("2d").drawImage(rcv,0,0);
         }
         var rid=rctx.getImageData(0,0,rcv.width,rcv.height),rdd=rid.data;
-        for(var ri2=0;ri2<rdd.length;ri2+=4){rdd[ri2]=255-rdd[ri2];rdd[ri2+1]=255-rdd[ri2+1];rdd[ri2+2]=255-rdd[ri2+2];}
+        for(var ri2=0;ri2<rdd.length;ri2+=4){var pxI=SPB2.invertPixel(rdd[ri2],rdd[ri2+1],rdd[ri2+2],invertModeI);rdd[ri2]=pxI[0];rdd[ri2+1]=pxI[1];rdd[ri2+2]=pxI[2];}
         rctx.putImageData(rid,0,0);
         if(preserveI&&origCv){
           /* Restore photo regions from the pre-inversion render. Image
@@ -1341,7 +1417,8 @@ async function runPdfTool(mode,files){
       var invName=spOutName(files[0],"inverted");
       var invBlob=await saveDoc(ndI,invName);
       var keptI=pdf.numPages-pickedI.pages.length;
-      var invLines=[spPageWord(pickedI.pages.length)+" inverted at "+dpiI+" DPI ("+esc(spCompactPages(pickedI.pages))+")"+(keptI?" · "+spPageWord(keptI)+" copied untouched, text still selectable there":"")+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(invBlob.size)+". Inverted pages are pictures in the copy, so their text is no longer selectable or searchable."];
+      var invModeLabel={full:"Full invert",dark:"Dark (soft invert)",sepia:"Sepia (warm paper tone, not inverted)",grayscale:"Grayscale (not inverted)"}[invertModeI];
+      var invLines=[spPageWord(pickedI.pages.length)+" converted — "+invModeLabel+" — at "+dpiI+" DPI ("+esc(spCompactPages(pickedI.pages))+")"+(keptI?" · "+spPageWord(keptI)+" copied untouched, text still selectable there":"")+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(invBlob.size)+". Inverted pages are pictures in the copy, so their text is no longer selectable or searchable."];
       if(preserveI)invLines.push(preservedI?preservedI+" photo region(s) kept in their original colours.":"No photo regions were found to preserve, so every colour on the inverted pages was flipped.");
       if(preserveI&&preserveMissI&&preservedI)invLines.push("On "+preserveMissI+" inverted page(s) no separate photo region could be identified, so those pages were inverted whole.");
       $ ("fileResult").innerHTML="";
@@ -1489,7 +1566,9 @@ async function runPdfTool(mode,files){
         pageBlob=new Blob([tagged],{type:imgFmt});
       }
       imgTotalBytes+=pageBlob.size;
-      var pageName=spBaseName(files[0].name)+"-page-"+q+"."+imgExt;
+      var prefixRaw=(($("fpPrefix")&&$("fpPrefix").value)||"").trim().replace(/[\\/:*?"<>|]/g,"-");
+      var withNum=!($("fpPageNum")&&!$("fpPageNum").checked);
+      var pageName=(prefixRaw||spBaseName(files[0].name))+(withNum?"-page-"+q:(imgList.length>1?"-"+(qi+1):""))+"."+imgExt;
       if(zipImg)zipImg.file(pageName,await pageBlob.arrayBuffer());
       else dlBlob(pageBlob,pageName);
       if(qi<previewCap){

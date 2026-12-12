@@ -234,7 +234,69 @@ function resumeLatex(r){
   out.push("\\end{document}");
   return out.join("\n");
 }
-if(typeof window!=="undefined"){window.__BIZ5=window.__BIZ5||{};window.__BIZ5.resume={TEMPLATES:TEMPLATES,SECTION_TYPES:SECTION_TYPES,review:review,resumeText:resumeText,resumeHTML:resumeHTML,resumeLatex:resumeLatex,demoResume:demoResume,blankResume:blankResume,safePdfText:safePdfText,latexEscape:latexEscape,validateResume:validateResume};}
+/* TXT/DOCX import: heuristic plain-text parse. First non-empty line is
+   the name; email/phone/link are lifted by pattern; known headings
+   start sections; bullet lines become entry bullets. Honest limit:
+   structure is guessed — review every field after import. */
+function parseResumeText(text){
+  var lines=String(text||"").replace(/\r/g,"").split("\n");
+  var r=blankResume();r.sections=[];
+  var joined=lines.join("\n");
+  var em=joined.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+  if(em)r.basics.email=em[0];
+  var ph=joined.match(/(\+?\d[\d\s-]{7,}\d)/);
+  if(ph&&ph[1].replace(/\D/g,"").length>=10)r.basics.phone=ph[1].trim();
+  var lk=joined.match(/(https?:\/\/[^\s]+|(?:www\.)?(?:linkedin|github)\.com\/[^\s]+)/i);
+  if(lk)r.basics.link=lk[0];
+  var HEADINGS={summary:"summary",profile:"summary",objective:"summary",
+    experience:"experience","work experience":"experience",employment:"experience",
+    education:"education",skills:"skills","technical skills":"skills",
+    projects:"projects",certifications:"certifications",certificates:"certifications",
+    languages:"languages",links:"links"};
+  var current=null,entryCur=null,nameDone=false,titleDone=false;
+  function flushEntry(){entryCur=null;}
+  lines.forEach(function(raw){
+    var line=raw.trim();
+    if(!line)return;
+    var key=line.toLowerCase().replace(/[:\-]+$/,"").trim();
+    if(HEADINGS[key]&&(line.length<40)){
+      current=section(HEADINGS[key]);r.sections.push(current);flushEntry();return;
+    }
+    if(!nameDone&&!current){r.basics.name=line.slice(0,80);nameDone=true;return;}
+    if(!titleDone&&!current&&line.indexOf("@")<0&&line.length<80
+       &&!/\d{7,}/.test(line)){r.basics.title=line;titleDone=true;return;}
+    if(!current){current=section("summary");r.sections.push(current);}
+    var kind=SECTION_TYPES[current.type].kind;
+    if(kind==="text"){current.text=(current.text?current.text+" ":"")+line;return;}
+    if(kind==="list"){
+      current.items=(current.items?current.items+", ":"")+line.replace(/^[•\-*]\s*/,"");
+      return;
+    }
+    if(/^[•\-*]\s+/.test(line)){
+      if(!entryCur){entryCur=entry("","","","","");current.entries.push(entryCur);}
+      entryCur.bullets=(entryCur.bullets?entryCur.bullets+"\n":"")+line.replace(/^[•\-*]\s+/,"");
+      return;
+    }
+    var dateM=line.match(/(\b(?:19|20)\d{2}\b[^|]*)$/);
+    entryCur=entry(line.slice(0,120),"",dateM?dateM[1].trim():"","","");
+    current.entries.push(entryCur);
+  });
+  r.sections=r.sections.filter(function(s){
+    return s.text||s.items||s.entries.some(function(e){return e.heading||e.bullets;});});
+  if(!r.basics.name&&!r.sections.length)
+    throw new Error("No résumé text could be read from that file.");
+  if(!r.sections.length)r.sections=[section("summary")];
+  return validateResume(r);
+}
+function docxXmlToText(xml){
+  return String(xml||"")
+    .replace(/<w:tab[^>]*\/>/g," ")
+    .replace(/<\/w:p>/g,"\n")
+    .replace(/<[^>]+>/g,"")
+    .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"')
+    .replace(/&apos;/g,"'").replace(/&amp;/g,"&");
+}
+if(typeof window!=="undefined"){window.__BIZ5=window.__BIZ5||{};window.__BIZ5.resume={TEMPLATES:TEMPLATES,SECTION_TYPES:SECTION_TYPES,review:review,resumeText:resumeText,resumeHTML:resumeHTML,resumeLatex:resumeLatex,demoResume:demoResume,blankResume:blankResume,safePdfText:safePdfText,latexEscape:latexEscape,validateResume:validateResume,parseResumeText:parseResumeText,docxXmlToText:docxXmlToText};}
 var LS_KEY="stackpile_biz5_resume_v1";
 var S={r:demoResume(),remember:false,jd:"",tab:"edit"};
 function loadSaved(){try{var raw=localStorage.getItem(LS_KEY);return raw?JSON.parse(raw):null;}catch(e){return null;}}
@@ -317,6 +379,8 @@ function buildUI(root){
   +'<button type="button" class="act2" id="rbJson">JSON export</button>'
   +'<label class="act2" for="rbImport" style="cursor:pointer;display:inline-flex;align-items:center;padding:0 14px;min-height:44px">Import JSON</label>'
   +'<input type="file" id="rbImport" accept=".json,application/json" hidden>'
+  +'<label class="act2" for="rbImportText" style="cursor:pointer;display:inline-flex;align-items:center;padding:0 14px;min-height:44px">Import TXT / DOCX</label>'
+  +'<input type="file" id="rbImportText" accept=".txt,.docx,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>'
   +'</div><p class="rb-msg" id="rbMsg" aria-live="polite"></p>'
   +'<div class="rb-card"><label style="display:block;padding:6px 0"><input type="checkbox" id="rbRemember" '+(S.remember?"checked":"")+'> Autosave on this device — keep my résumé in this browser only so a refresh does not lose it. Off by default; turning it off deletes the saved copy. Settings → Clear data also removes it.</label>'
   +'<div class="rb-actions"><button type="button" class="act2" id="rbClearSaved">Clear saved résumé</button></div></div>';
@@ -508,6 +572,25 @@ function wire(root){
         msg(root,"Autosave is off and the saved résumé was deleted from this browser.","rb-ok");}
       renderAll(root);
     }
+    if(el.id==="rbImportText"){
+      var f2=el.files&&el.files[0];if(!f2)return;
+      (async function(){
+        try{
+          var text;
+          if(/\.docx$/i.test(f2.name)){
+            if(typeof JSZip==="undefined")throw new Error("The ZIP library didn't load — a .docx is a ZIP package, so check your connection and reload.");
+            var zip=await JSZip.loadAsync(await f2.arrayBuffer());
+            var docFile=zip.file("word/document.xml");
+            if(!docFile)throw new Error("That .docx has no word/document.xml — it may be damaged or not a Word file.");
+            text=docxXmlToText(await docFile.async("string"));
+          }else text=await f2.text();
+          var clean2=parseResumeText(text); /* throws before state changes */
+          S.r=clean2;
+          buildUI(root);save();
+          msg(root,"Résumé imported from "+f2.name+" — structure was guessed from the text, so review every field before exporting.","rb-ok");
+        }catch(err){msg(root,"That file could not be imported ("+(err&&err.message||err)+") — your current résumé is unchanged.","rb-err");}
+      })();
+    }
     if(el.id==="rbImport"){
       var f=el.files&&el.files[0];if(!f)return;
       f.text().then(function(txt){
@@ -583,7 +666,7 @@ function init(){
 }
 if(typeof window!=="undefined"){window.__widgetInit=window.__widgetInit||{};window.__widgetInit.resumestudio=init;}
 __lazyFill("resume-builder",{id:"resume-builder",cat:"Business & Finance",name:"Résumé Builder (Layout Studio)",
- desc:"Build a résumé in a layout studio: five templates (classic, modern sidebar, compact, minimal, bold band), sections you can add, remove, reorder and show or hide, design controls for colour, font, size, spacing, margins and dividers, a review panel with completeness score, ATS basics, bullet lint and optional job-description keyword coverage, a live A4 preview, and PDF, DOCX, LaTeX, JSON, HTML, plain-text and print export with JSON import. Starter content is fictional; autosave is off unless you turn it on, and nothing is uploaded.",
+ desc:"Build a résumé in a layout studio: five templates (classic, modern sidebar, compact, minimal, bold band), sections you can add, remove, reorder and show or hide, design controls for colour, font, size, spacing, margins and dividers, a review panel with completeness score, ATS basics, bullet lint and optional job-description keyword coverage, a live A4 preview, accent-colour swatches plus a custom colour, and PDF, DOCX, LaTeX, JSON, HTML, plain-text and print export with JSON, TXT and DOCX import (text structure is guessed — review after import). Starter content is fictional; autosave is off unless you turn it on, and nothing is uploaded.",
  sample:"",noInput:true,widget:"resumestudio",
  extras:'<div id="rbRoot"><p class="msg">Loading the résumé studio…</p></div>',
  run:function(){var rev=review(S.r,S.jd);
