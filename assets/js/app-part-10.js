@@ -348,19 +348,20 @@ function routeQuery(){
   function grab(state){if(state.tags&&state.tags.length)all.tag=state.tags.join(",");if(state.sort&&state.sort!=="rec")all.sort=state.sort;}
   var cl=document.body.classList;
   if(cl.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat)grab(CATVIEW);
-  else if(cl.contains("wb"))grab(SEARCHF);
+  else if(cl.contains("wb")){grab(SEARCHF);if(typeof toolQuery!=="undefined"&&toolQuery)all.q=toolQuery;}
   else if(!cl.contains("focus")&&!cl.contains("blogv")&&!cl.contains("pagev")&&!cl.contains("discv")&&!cl.contains("dirv")&&!cl.contains("catsv")&&!cl.contains("settings")&&!cl.contains("library"))grab(HOMEF);
   Object.keys(all).forEach(function(k){parts.push(k+"="+encodeURIComponent(all[k]));});
   return parts.length?"?"+parts.join("&"):"";
 }
 function parseRouteQuery(qs){
-  var out={tags:[],sort:""};
+  var out={tags:[],sort:"",q:""};
   if(!qs)return out;
   qs.split("&").forEach(function(pr){
     var kv=pr.split("=");if(kv.length<2)return;
     var k=decodeURIComponent(kv[0]),v=decodeURIComponent(kv.slice(1).join("="));
     if(k==="tag")out.tags=v.split(",").filter(function(g){return TAG_LABELS[g];});
     if(k==="sort"&&["rec","pop","recent","new","az"].indexOf(v)>=0)out.sort=v;
+    if(k==="q")out.q=v.slice(0,200);
   });
   return out;
 }
