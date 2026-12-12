@@ -55,10 +55,10 @@ test("every other view head carries at most one Back", () => {
 });
 
 test("featured lists: valid ids, everyday jobs first", () => {
-  const quick = idList(app13, "var quickIds=");
+  const quick = idList(app13, "var quickPool=");
   const most = idList(app10, "var MOST_USED=");
-  const common = idList(app10, "var COMMON_TASKS=");
-  for (const [name, list] of [["quick", quick], ["most", most], ["common", common]]) {
+  assert.ok(!app10.includes("COMMON_TASKS") && !html.includes('id="commonTasks"'), "Common tasks section removed (Quick actions covers it)");
+  for (const [name, list] of [["quick", quick], ["most", most]]) {
     assert.equal(list[0], "scan-pdf", `${name} leads with Scan to PDF`);
     assert.ok(list.includes("pdf-merge") && list.includes("pdf-compress"), `${name} has merge/compress`);
     for (const id of list) assert.ok(registry.has(id), `${name} id exists: ${id}`);

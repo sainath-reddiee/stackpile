@@ -32,6 +32,7 @@ const STATIC_PATHS = [
   "/page/coffee",
   "/page/sponsors",
   "/page/install",
+  "/page/pipelines",
 ];
 
 const CAT_SLUGS = [

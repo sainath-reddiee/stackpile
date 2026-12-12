@@ -118,7 +118,6 @@ function imgRunLabel(mode){
    (scan/merge/compress/split/convert, all-in-one workflow, image jobs,
    GST/AI/QR/UPI). Real on-device use re-ranks from here — see note. */
 var MOST_USED=["scan-pdf","pdf-merge","pdf-compress","pdf-split","pdf-word","jpg-pdf","workflow-builder","image-compress","image-resize","img-bgremove","gst-invoice","ai-chatpdf-key","ai-summarize","qr-code","upi-qr","password","pdf-sign","resume-builder","json-format","sql-format"];
-var COMMON_TASKS=["scan-pdf","pdf-merge","pdf-compress","pdf-split","pdf-word","docx-pdf","jpg-pdf","pdf-jpg","image-compress","image-convert"];
 var MU_WHY={
 "scan-pdf":"Paper to PDF from the phone in your pocket — the everyday scan job",
 "pdf-split":"Pull the pages you need out of a big PDF",

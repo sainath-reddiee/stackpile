@@ -1062,9 +1062,18 @@
     presetsHost.parentNode.insertBefore(row, presetsHost.nextSibling);
     bindCards(row);
   }
+  /* /page/pipelines: all presets + guides in one place. */
+  function mountPage() {
+    var host = document.getElementById("sppPageCards");
+    if (!host || host.getAttribute("data-spp-mounted")) return;
+    injectCss();
+    host.innerHTML = '<div class="spp-cards">' + PRESETS.map(cardHtml).join("") + "</div>";
+    host.setAttribute("data-spp-mounted", "1");
+    bindCards(host);
+  }
   function init() {
     if (typeof document === "undefined") return;
-    mountHome(); decorateDownloads(); mountWorkflow();
+    mountHome(); mountPage(); decorateDownloads(); mountWorkflow();
     if (typeof root.registerHandoffHandler === "function") {
       root.registerHandoffHandler("workflow-builder", function (file) {
         pendingWorkflowFile = file;
@@ -1083,7 +1092,7 @@
       if (scheduled) return; scheduled = true;
       setTimeout(function () {
         scheduled = false;
-        mountHome(); decorateDownloads(); mountWorkflow();
+        mountHome(); mountPage(); decorateDownloads(); mountWorkflow();
       }, 120);
     });
     observer.observe(document.body, { childList: true, subtree: true });

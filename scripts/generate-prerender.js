@@ -92,7 +92,7 @@ const ALL_SLOTS = [
   "toolExtras", "fileOpts", "calcGuide", "howTo", "catTitle", "catSub", "catEditorial",
   "catFeatured", "catPopular", "catAll", "catTagChips", "catFilterMeta",
   "discPicks", "discThemes", "discGuides", "dirGrid", "catChips", "headCats",
-  "focusName", "focusCat", "quickGrid", "studioGrid", "commonTasks",
+  "focusName", "focusCat", "quickGrid", "studioGrid", 
   "pileDeck", "mostUsed",
 ];
 /* Slots the browser fills via textContent: recorded raw, pre-escaped
@@ -401,7 +401,7 @@ function capture(ids) {
   }
   return slots;
 }
-const HOME_SLOTS = ["quickGrid", "studioGrid", "commonTasks", "mostUsed", "pileDeck"];
+const HOME_SLOTS = ["quickGrid", "studioGrid", "mostUsed", "pileDeck"];
 
 /* Returns { cls, slots, attrs? } with raw (unescaped) text slots;
    finalise() escapes and shapes the chunk record. */
