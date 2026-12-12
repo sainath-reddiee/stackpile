@@ -2141,7 +2141,7 @@ $("fileRun").addEventListener("click",function(e){
   if(activeTool.special==="aiimg"){runAiImageTool(files[0]);return;}
   if(activeTool.special==="aiaudio"){runAiAudioTool(files[0]);return;}
   if(activeTool.special==="aipdf"){runAiPdfChat(files[0]);return;}
-  if(activeTool.special==="qpdf"){runQpdfTool(activeTool.qpdfMode,files[0]);return;}
+  if(activeTool.special==="qpdf"){runQpdfTool(activeTool.qpdfMode,files[0],files);return;}
   if(activeTool.special==="filecrypt"){runFileCrypt(files[0]);return;}
   if(activeTool.special==="audiotool"){runAudioTool(activeTool.audioMode,files);return;}
   if(activeTool.special==="videotool"){runVideoTool(activeTool.videoMode,files);return;}
@@ -2567,6 +2567,62 @@ var SPB2={
  redactColour:function(name){
    var map={black:"#000000",white:"#ffffff",grey:"#6b6b6b",red:"#c22e4d",blue:"#1d2a6b"};
    return map[name]||"#000000";
+ },
+ /* Merge page-size unify: named sizes in PDF points (portrait). */
+ pageSizePt:function(name,customW,customH,unit){
+   var map={a4:[595.28,841.89],a5:[419.53,595.28],a3:[841.89,1190.55],
+     letter:[612,792],legal:[612,1008],tabloid:[792,1224],executive:[522,756]};
+   if(name==="custom"){
+     var f={mm:72/25.4,cm:72/2.54,in:72,pt:1}[unit]||1;
+     var w=parseFloat(customW)*f,h=parseFloat(customH)*f;
+     if(!(w>=72&&w<=4320&&h>=72&&h<=4320))return null;
+     return [w,h];
+   }
+   return map[name]?map[name].slice():null;
+ },
+ /* Place src rect into dst page: fit (whole page visible), fill
+    (cover, edges cropped), stretch (exact, may distort). Margin in pt. */
+ fitRect:function(srcW,srcH,dstW,dstH,mode,margin){
+   margin=Math.max(0,Math.min(margin||0,Math.min(dstW,dstH)/2-6));
+   var aw=dstW-2*margin,ah=dstH-2*margin;
+   if(mode==="stretch")return {x:margin,y:margin,w:aw,h:ah};
+   var sc=mode==="fill"?Math.max(aw/srcW,ah/srcH):Math.min(aw/srcW,ah/srcH);
+   var w=srcW*sc,h=srcH*sc;
+   return {x:(dstW-w)/2,y:(dstH-h)/2,w:w,h:h};
+ },
+ /* Invert modes: full flip; dark = soft dark invert (white->near
+    black, black->soft white, gentler contrast); sepia/grayscale =
+    warm/neutral reading tones of the original (not inverted). */
+ invertPixel:function(r,g,b,mode){
+   if(mode==="dark")return [Math.round(18+(255-r)*0.88),Math.round(18+(255-g)*0.88),Math.round(22+(255-b)*0.88)];
+   if(mode==="grayscale"){var y=Math.round(0.299*r+0.587*g+0.114*b);return [y,y,y];}
+   if(mode==="sepia"){
+     return [Math.min(255,Math.round(r*0.393+g*0.769+b*0.189)),
+             Math.min(255,Math.round(r*0.349+g*0.686+b*0.168)),
+             Math.min(255,Math.round(r*0.272+g*0.534+b*0.131))];
+   }
+   return [255-r,255-g,255-b];
+ },
+ /* Visual redact phrases: one per line (commas stay inside phrases). */
+ parsePhrases:function(raw){
+   var seen={},out=[];
+   String(raw||"").split(/\n+/).forEach(function(t){
+     t=t.trim();if(t&&!seen[t.toLowerCase()]){seen[t.toLowerCase()]=1;out.push(t);}
+   });
+   return out;
+ },
+ /* Editable split part name: keep it a safe .pdf filename. */
+ splitPartName:function(raw,fallback){
+   var n=String(raw||"").trim().replace(/[\\/:*?"<>|\u0000-\u001f]/g,"-").replace(/\s+/g," ");
+   if(!n)return fallback;
+   if(!/\.pdf$/i.test(n))n+=".pdf";
+   return n.slice(0,120);
+ },
+ /* Two-halves cut point from a percentage of the page count. */
+ halfCut:function(total,pct){
+   var p=parseFloat(pct);if(!(p>0))p=50;
+   p=Math.max(1,Math.min(99,p));
+   return Math.max(1,Math.min(total-1,Math.round(total*p/100)));
  }
 };
 /*SPB2-PURE-END*/
@@ -2635,6 +2691,31 @@ function fqRender(){
       rg.setAttribute("aria-label","Pages to take from "+f.name+", blank for all pages");
       rg.addEventListener("input",function(){f.__spRange=rg.value;});
       rgLab.appendChild(rg);card.appendChild(rgLab);
+      var rotLab=document.createElement("label");rotLab.className="mono";
+      rotLab.style.cssText="display:block;font-size:.7rem;margin-top:8px;color:var(--ink-2)";
+      rotLab.textContent="Rotate this file's pages";
+      var rot=document.createElement("select");rot.className="fq-rotate";
+      rot.style.cssText="width:100%;box-sizing:border-box;margin-top:3px;padding:7px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)";
+      [["0","No rotation"],["90","90° clockwise"],["180","180°"],["270","270° clockwise"]].forEach(function(o){
+        var op=document.createElement("option");op.value=o[0];op.textContent=o[1];rot.appendChild(op);});
+      rot.value=String(f.__spRot||0);
+      rot.setAttribute("aria-label","Rotate pages from "+f.name);
+      rot.addEventListener("change",function(){f.__spRot=parseInt(rot.value,10)||0;});
+      rotLab.appendChild(rot);card.appendChild(rotLab);
+      var cropLab=document.createElement("label");cropLab.className="mono";
+      cropLab.style.cssText="display:block;font-size:.7rem;margin-top:8px;color:var(--ink-2)";
+      cropLab.textContent="Crop inset % (all sides, 0 = none)";
+      var crop=document.createElement("input");crop.type="number";crop.className="fq-crop";
+      crop.min="0";crop.max="40";crop.step="1";crop.value=String(f.__spCrop||0);
+      crop.style.cssText="width:100%;box-sizing:border-box;margin-top:3px;padding:7px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)";
+      crop.setAttribute("aria-label","Crop inset percent for "+f.name);
+      crop.addEventListener("input",function(){f.__spCrop=Math.max(0,Math.min(40,parseFloat(crop.value)||0));});
+      cropLab.appendChild(crop);card.appendChild(cropLab);
+    }
+    if(activeTool&&activeTool.id==="jpg-pdf"){
+      var rotBtn=qb("⟳ Rotate image ("+(f.__spRot||0)+"°)",'',function(){
+        f.__spRot=((f.__spRot||0)+90)%360;fqRender();});
+      rotBtn.style.flex="1 1 100%";bar.appendChild(rotBtn);
     }
     card.appendChild(bar);
     grid.appendChild(card);
@@ -3391,7 +3472,12 @@ function sp2SplitPlan(){
   var smode=(($("fpSplitMode")&&$("fpSplitMode").value)||"range");
   var spec=(($("fpPages")&&$("fpPages").value)||"").trim();
   var parts=[];
-  function part(pages){parts.push({pages:pages,name:base+"-pages-"+spCompactPages(pages)+".pdf"});}
+  function part(pages){
+    var fallback=base+"-pages-"+spCompactPages(pages)+".pdf";
+    var key=pages.join(",");
+    var custom=(SP2._partNames&&SP2._partNames[key])||"";
+    parts.push({pages:pages,name:SPB2.splitPartName(custom,fallback),key:key});
+  }
   if(smode==="pick"){
     var picked=Object.keys(SP2.del||{}).map(Number).sort(function(a,b){return a-b;});
     if(spec){
@@ -3443,7 +3529,7 @@ function sp2SplitPlan(){
       var nm=base+"-pages-"+spCompactPages(tp.pages)+".pdf";
       if(seenName[nm])return {error:"\u201c"+tok+"\u201d makes the same file twice ("+nm+") — remove the duplicate range."};
       seenName[nm]=1;
-      parts.push({pages:tp.pages,name:nm});
+      parts.push({pages:tp.pages,name:SPB2.splitPartName((SP2._partNames&&SP2._partNames[tp.pages.join(",")])||"",nm),key:tp.pages.join(",")});
     }
     if(!parts.length)return {error:"Type the ranges to make, like 1-3,5,8-10 — each range becomes its own file."};
     return {mode:smode,parts:parts,cta:"Split into "+parts.length+(parts.length===1?" file":" files")};
@@ -3467,11 +3553,13 @@ function sp2SplitPlan(){
   }
   if(smode==="halves"){
     if(total<2)return {error:"This PDF has only one page — there is nothing to split."};
-    var half=Math.ceil(total/2);
+    var cutPct=parseFloat(($("fpHalfCut")&&$("fpHalfCut").value)||"50");
+    var half=SPB2.halfCut(total,isNaN(cutPct)?50:cutPct);
     part(sp2Identity(half));
     var rest=[];for(var h=half+1;h<=total;h++)rest.push(h);
     part(rest);
-    return {mode:smode,parts:parts,cta:"Split into 2 files"};
+    if((($("fpHalfOrder")&&$("fpHalfOrder").value)||"normal")==="reverse")parts.reverse();
+    return {mode:smode,parts:parts,cta:"Split into 2 files (cut after page "+half+" of "+total+")"};
   }
   /* chunks */
   if(!/^\d+$/.test(spec))return {error:"Type how many pages each part should hold, like 2."};
@@ -3602,10 +3690,17 @@ function sp2RenderSplit(){
     else if(plan.variant){foot.innerHTML='<span class="sp-out-head">'+esc(plan.note)+'</span><div id="spVariantPrev"><p class="sp-prev-note">Checking this PDF for matches…</p></div>';sp2VariantPreview(smode);}
     else{
       var shown=plan.parts.slice(0,12).map(function(p){
-        return '<li><strong>'+esc(p.name)+'</strong> — '+spPageWord(p.pages.length)+' ('+esc(spCompactPages(p.pages))+')</li>';
+        return '<li><input type="text" class="sp-part-name" data-part-key="'+esc(p.key||p.pages.join(","))+'" value="'+esc(p.name)+'" aria-label="File name for pages '+esc(spCompactPages(p.pages))+'" style="max-width:100%;box-sizing:border-box;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)"> — '+spPageWord(p.pages.length)+' ('+esc(spCompactPages(p.pages))+')</li>';
       }).join("");
       if(plan.parts.length>12)shown+='<li>…and '+(plan.parts.length-12)+' more files</li>';
-      foot.innerHTML='<span class="sp-out-head">You will get '+plan.parts.length+(plan.parts.length===1?" file":" files")+(plan.parts.length>1?" — download each one, or all together as a ZIP":"")+':</span><ul class="sp-out-list">'+shown+'</ul>';
+      foot.innerHTML='<span class="sp-out-head">You will get '+plan.parts.length+(plan.parts.length===1?" file":" files")+(plan.parts.length>1?" — download each one, or all together as a ZIP":"")+'. Rename any part below before running:</span><ul class="sp-out-list">'+shown+'</ul>';
+      Array.prototype.forEach.call(foot.querySelectorAll(".sp-part-name"),function(inp){
+        inp.addEventListener("change",function(){
+          SP2._partNames=SP2._partNames||{};
+          SP2._partNames[inp.getAttribute("data-part-key")]=inp.value;
+          sp2RenderSplit();spSyncCtas();
+        });
+      });
     }
   }
 }
@@ -7231,11 +7326,55 @@ async function loadPdfForEdit(file){
     catch(e2){throw new Error("This PDF could not be processed — it may be password-protected or damaged. Try Unlock PDF if you know the password, or Repair PDF for a damaged file.");}
   }
 }
-function runQpdfTool(mode,f){
+function runQpdfTool(mode,f,allFiles){
   function val(id){var e=$(id);return e?e.value:"";}
   var userPw=val("qpUser"),ownerPw=val("qpOwner"),curPw=val("qpCur");
   var state=(typeof sp4PwState==="function")?sp4PwState():{valid:true};
   if(!state.valid){fileMsg(state.hint+".",false);return;}
+  /* Batch encrypt: several files, one shared password, ZIP out.
+     Single-file options (owner password, AES choice) still apply. */
+  if(mode==="protect"&&allFiles&&allFiles.length>1){
+    fileBusy(true);
+    fileMsg("Encrypting "+allFiles.length+" files with the shared password — the password engine downloads once (~1.3 MB), then everything happens on this device…",true);
+    (async function(){
+      try{
+        if(typeof JSZip==="undefined")throw new Error("The ZIP library didn't load — needed to bundle the encrypted files. Reload the page.");
+        var zip=new JSZip(),done=[],skipped=[],usedNames={};
+        var ownerBatch=ownerPw||userPw;
+        var bitsBatch=val("qpBits")==="128"?"128":"256";
+        for(var bi=0;bi<allFiles.length;bi++){
+          var bf=allFiles[bi];
+          try{
+            var bBytes=new Uint8Array(await bf.arrayBuffer());
+            if(typeof pdfBytesHasEncrypt==="function"&&pdfBytesHasEncrypt(bBytes)){
+              skipped.push(bf.name+" — already password-protected, left out");continue;}
+            var bOut=await qpdfRun(["/in.pdf","--encrypt",userPw,ownerBatch,bitsBatch,"--","/out.pdf"],
+              bBytes.slice(),[userPw,ownerBatch]);
+            var bName=spOutName(bf,"protected");
+            if(usedNames[bName]){var bn=2;while(usedNames[bName.replace(/\.pdf$/i," ("+bn+").pdf")])bn++;
+              bName=bName.replace(/\.pdf$/i," ("+bn+").pdf");}
+            usedNames[bName]=1;
+            zip.file(bName,verifyPdfBytes(bOut));
+            done.push(bName);
+            fileMsg("Encrypted "+done.length+" of "+allFiles.length+"…",true);
+          }catch(eB){skipped.push(bf.name+" — "+(eB.message||eB));}
+        }
+        if(!done.length)throw new Error("Nothing was encrypted. "+skipped.join(" · "));
+        var zipBlob=await zip.generateAsync({type:"blob"});
+        dlBlob(zipBlob,"protected-pdfs.zip");
+        spResultShow({warn:!!skipped.length,
+          title:"Batch encrypted — "+done.length+" file(s) in protected-pdfs.zip",
+          lines:["AES-"+bitsBatch+" with the shared open password"+(ownerPw?" and your owner password":"")+" · "+fmtBytes(zipBlob.size)+".",
+                 "Encrypted: "+done.map(esc).join(", ")+"."]
+            .concat(skipped.length?["Skipped: "+skipped.map(esc).join(" · ")+"."]:[])
+            .concat(["Write the password down somewhere safe — it cannot be recovered, for any of these files."]),
+          carryBlob:zipBlob,carryName:"protected-pdfs.zip"});
+        fileMsg("Done — protected-pdfs.zip is ready: tap the Download button below to save it.",true);
+      }catch(eBatch){fileMsg(eBatch.message||String(eBatch),false);}
+      finally{fileBusy(false);}
+    })();
+    return;
+  }
   var suffix=mode==="protect"?"protected":mode==="changepw"?"new-password":"restricted";
   var outName=spOutName(f,suffix);
   fileBusy(true);
