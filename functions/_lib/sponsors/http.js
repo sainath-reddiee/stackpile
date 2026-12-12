@@ -1,5 +1,6 @@
 /** Sponsor API HTTP helpers: JSON, body limits, origin, admin auth, IP hash. */
 import { timingSafeEqualBytes } from "./core.js";
+import { SESSION_COOKIE, readCookie, verifySessionValue } from "./session.js";
 
 export function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -82,9 +83,20 @@ async function sha256Bytes(text) {
   );
 }
 
+/** Constant-time compare of a presented admin token against the configured one. */
+export async function tokenMatches(given, env) {
+  const expected = env && env.SPONSORS_ADMIN_TOKEN;
+  if (typeof expected !== "string" || !expected.trim() || typeof given !== "string") return false;
+  const [g, e] = await Promise.all([sha256Bytes(given.trim()), sha256Bytes(expected.trim())]);
+  return timingSafeEqualBytes(g, e);
+}
+
 /**
- * Admin auth: `Authorization: Bearer <SPONSORS_ADMIN_TOKEN>`, compared in
- * constant time (both sides hashed first, so length leaks nothing).
+ * Admin auth. Accepts either
+ *  - `Authorization: Bearer <SPONSORS_ADMIN_TOKEN>` (scripts / curl), or
+ *  - the signed HttpOnly session cookie from POST /api/sponsors/admin/login.
+ * Cookie-authenticated writes additionally need a same-origin Origin header
+ * and `X-Requested-With: stackpile-admin` (CSRF defence on top of SameSite).
  * Returns null when authorized, else a Response to return.
  */
 export async function requireAdmin(request, env) {
@@ -94,13 +106,19 @@ export async function requireAdmin(request, env) {
   }
   const header = request.headers.get("authorization") || "";
   const match = /^Bearer\s+(.+)$/i.exec(header.trim());
-  if (!match) return json({ ok: false, error: "unauthorized" }, 401);
-  const [givenHash, expectedHash] = await Promise.all([
-    sha256Bytes(match[1].trim()),
-    sha256Bytes(expected.trim()),
-  ]);
-  if (!timingSafeEqualBytes(givenHash, expectedHash)) {
-    return json({ ok: false, error: "unauthorized" }, 401);
+  if (match) {
+    return (await tokenMatches(match[1], env)) ? null : json({ ok: false, error: "unauthorized" }, 401);
   }
-  return null;
+  const cookie = readCookie(request, SESSION_COOKIE);
+  if (cookie && (await verifySessionValue(env, cookie))) {
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      const origin = request.headers.get("origin");
+      if (!origin || !sameOriginOk(request) ||
+          request.headers.get("x-requested-with") !== "stackpile-admin") {
+        return json({ ok: false, error: "cross_origin" }, 403);
+      }
+    }
+    return null;
+  }
+  return json({ ok: false, error: "unauthorized" }, 401);
 }

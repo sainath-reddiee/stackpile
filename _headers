@@ -2,6 +2,16 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Content-Security-Policy: upgrade-insecure-requests
 
+/admin/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-store
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+/api/sponsors/admin/*
+  X-Robots-Tag: noindex
+
 /assets/prerender/*
   X-Robots-Tag: noindex
   Cache-Control: public, max-age=0, must-revalidate

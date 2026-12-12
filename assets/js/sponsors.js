@@ -28,7 +28,6 @@ window.STACKPILE_SPONSORS={
 (function(){
 "use strict";
 var HOUSE_KEY="stackpile_sp_house_dismissed_v1";
-var ADMIN_TOKEN_KEY="stackpile_sp_admin_token";
 var CONTACT_EMAIL="hello@stackpile.dev";
 
 var SLOT_DEFS=[
@@ -762,119 +761,10 @@ function mountBooking(root){
     faq.appendChild(d);
   });
   root.appendChild(faq);
-  root.appendChild(buildAdmin());
   refreshBooking();
   if(state.apiOk)scheduleAvailability();
 }
 
-/* Owner panel: discreet, token kept in sessionStorage only. */
-function buildAdmin(){
-  var details=el("details","sp-admin");
-  details.appendChild(el("summary","sp-admin-summary","Owner access"));
-  var body=el("div","sp-admin-body");
-  var tokField=field("Admin token","spAdminToken","password",{autocomplete:"off"},"Kept in this tab's session storage only — never in the URL or local storage.");
-  body.appendChild(tokField.wrap);
-  var row=el("div","sp-admin-row");
-  var loadBtn=el("button","act2","Load bookings");loadBtn.type="button";
-  var clearBtn=el("button","act2","Forget token");clearBtn.type="button";
-  row.appendChild(loadBtn);row.appendChild(clearBtn);
-  body.appendChild(row);
-  var status=el("p","sp-admin-status");status.setAttribute("aria-live","polite");
-  body.appendChild(status);
-  var list=el("div","sp-admin-list");
-  body.appendChild(list);
-  details.appendChild(body);
-
-  function token(){return tokField.input.value.trim();}
-  function adminFetch(path,opts){
-    opts=opts||{};
-    opts.headers=Object.assign({"Authorization":"Bearer "+token()},opts.headers||{});
-    return fetchJson(path,opts);
-  }
-  function act(booking,action){
-    var label=action.charAt(0).toUpperCase()+action.slice(1);
-    var who=(booking.brand||booking.id||"this booking");
-    if(!window.confirm(label+" the booking for "+who+"?"))return;
-    status.textContent=label+"ing…";
-    adminFetch("/api/sponsors/admin/bookings/"+encodeURIComponent(booking.id)+"/"+action,{
-      method:"POST",headers:{"Content-Type":"application/json"},body:"{}"
-    }).then(function(r){
-      if(!r.ok||(r.data&&r.data.ok===false)){
-        status.textContent=label+" failed ("+r.status+"). "+((r.data&&r.data.error)||"Check the token and try again.");
-        return;
-      }
-      status.textContent=label+" done for "+who+".";
-      load();
-      loadApi();
-    }).catch(function(){status.textContent=label+" failed — connection error.";});
-  }
-  function renderList(bookings){
-    while(list.firstChild)list.removeChild(list.firstChild);
-    if(!bookings.length){list.appendChild(el("p","sp-admin-empty","No bookings yet."));return;}
-    bookings.forEach(function(b){
-      var card=el("div","sp-admin-card");
-      var head=el("div","sp-admin-head");
-      head.appendChild(el("b",null,b.brand||"(no brand)"));
-      head.appendChild(el("span","sp-admin-state",String(b.status||b.paymentStatus||"pending")));
-      card.appendChild(head);
-      var meta=[
-        (slotDef(b.slotId)?slotDef(b.slotId).title:b.slotId||""),
-        b.durationDays?(b.durationDays+" days"):"",
-        b.startDate?("from "+prettyDate(b.startDate)):"",
-        b.endDate?("to "+prettyDate(b.endDate)):"",
-        (typeof b.priceUsd==="number")?money(b.priceUsd):(typeof b.amountUsd==="number")?money(b.amountUsd):(typeof b.price==="number")?money(b.price):""
-      ].filter(Boolean).join(" · ");
-      if(meta)card.appendChild(el("p","sp-admin-meta",meta));
-      if(b.description)card.appendChild(el("p","sp-admin-meta",b.description));
-      var who=[b.name,b.email].filter(Boolean).join(" · ");
-      if(who)card.appendChild(el("p","sp-admin-meta",who));
-      if(b.url&&safeUrl(b.url)){
-        var p=el("p","sp-admin-meta");
-        var a=el("a",null,b.url);a.href=b.url;a.target="_blank";a.rel="noopener nofollow";
-        p.appendChild(a);card.appendChild(p);
-      }
-      if(b.note)card.appendChild(el("p","sp-admin-meta","Note: "+b.note));
-      var btns=el("div","sp-admin-btns");
-      [["approve","Approve"],["reject","Reject"],["deactivate","Deactivate"],["refund","Refund"]].forEach(function(pair){
-        var btn=el("button","act2 sp-admin-btn",pair[1]);btn.type="button";
-        var st=String(b.status||"").toLowerCase();
-        if((pair[0]==="approve"&&(st==="approved"||st==="active"||st==="live"))||
-           (pair[0]==="reject"&&st==="rejected")||
-           (pair[0]==="deactivate"&&(st==="deactivated"||st==="inactive"))||
-           (pair[0]==="refund"&&st==="refunded"))btn.disabled=true;
-        btn.addEventListener("click",function(){act(b,pair[0]);});
-        btns.appendChild(btn);
-      });
-      card.appendChild(btns);
-      list.appendChild(card);
-    });
-  }
-  function load(){
-    if(!token()){status.textContent="Paste the admin token first.";tokField.input.focus();return;}
-    try{sessionStorage.setItem(ADMIN_TOKEN_KEY,token());}catch(e){}
-    status.textContent="Loading bookings…";
-    adminFetch("/api/sponsors/admin/bookings").then(function(r){
-      if(r.status===401||r.status===403){status.textContent="That token was not accepted.";return;}
-      if(!r.ok||!r.data||r.data.ok===false){status.textContent="Could not load bookings ("+r.status+").";return;}
-      var bookings=Array.isArray(r.data.bookings)?r.data.bookings:(Array.isArray(r.data)?r.data:[]);
-      bookings=bookings.map(function(b){b.id=b.id||b.bookingId;return b;});
-      status.textContent=bookings.length+" booking"+(bookings.length===1?"":"s")+".";
-      renderList(bookings);
-    }).catch(function(){status.textContent="Could not load bookings — connection error.";});
-  }
-  loadBtn.addEventListener("click",load);
-  clearBtn.addEventListener("click",function(){
-    tokField.input.value="";
-    try{sessionStorage.removeItem(ADMIN_TOKEN_KEY);}catch(e){}
-    while(list.firstChild)list.removeChild(list.firstChild);
-    status.textContent="Token forgotten for this tab.";
-  });
-  try{
-    var saved=sessionStorage.getItem(ADMIN_TOKEN_KEY);
-    if(saved){tokField.input.value=saved;}
-  }catch(e){}
-  return details;
-}
 function mountBookingIfNeeded(){
   var root=$("spBookRoot");
   if(!root){bk=null;return;}

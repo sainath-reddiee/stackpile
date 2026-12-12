@@ -1,6 +1,6 @@
 {
- "build": "b95bf0fd36eb",
- "totalBytes": 4980006,
+ "build": "986a2ce80179",
+ "totalBytes": 4973384,
  "entries": [
   {
    "url": "/index.html",
@@ -179,8 +179,8 @@
    "bytes": 109394
   },
   {
-   "url": "/assets/js/sponsors.js?v=af681e53",
-   "bytes": 48235
+   "url": "/assets/js/sponsors.js?v=18edc1ab",
+   "bytes": 41613
   },
   {
    "url": "/assets/js/docs-lazy-map.js?v=38b3ff30",
