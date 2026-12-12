@@ -76,3 +76,62 @@ changed.push("__SPV=" + stamp);
 fs.writeFileSync(INDEX, html, "utf8");
 console.log("Stamped index.html:");
 changed.forEach(function (c) { console.log("  " + c); });
+
+/* ---- PWA precache manifest (B8) ----
+ * The service worker precaches the shell only: /index.html, the manifest,
+ * the install icons, and every ?v=-stamped boot asset index.html already
+ * loads. Lazy tool files, vendor engines, data and models are runtime-
+ * cached by sw.js after first use, never precached. The list and a build
+ * hash derived from it are written into sw.js between the __SP_BUILD
+ * markers, so any shell change changes sw.js bytes (browser update
+ * detection) and the shell cache name (atomic swap, no mixed builds).
+ * assets/precache-manifest.json is the human/test-readable record. */
+(function precache() {
+  const refs = [];
+  const seen = new Set();
+  const re = /(?:src|href)="(\/assets\/[^"]+\?v=[A-Za-z0-9]+)"/g;
+  let m;
+  while ((m = re.exec(html))) {
+    if (!seen.has(m[1])) { seen.add(m[1]); refs.push(m[1]); }
+  }
+  function iconBytes(name) {
+    try {
+      const src = fs.readFileSync(path.join(ROOT, "functions", name + ".png.js"), "utf8");
+      const b64 = (src.match(/"([A-Za-z0-9+/=]{40,})"/g) || [])
+        .map((s) => s.slice(1, -1)).join("");
+      return Buffer.from(b64, "base64").length;
+    } catch (e) { return 0; }
+  }
+  const entries = [
+    { url: "/index.html", bytes: Buffer.byteLength(html, "utf8") },
+    { url: "/manifest.webmanifest", bytes: fs.statSync(path.join(ROOT, "manifest.webmanifest")).size },
+    { url: "/icon-192.png", bytes: iconBytes("icon-192") },
+    { url: "/icon-512.png", bytes: iconBytes("icon-512") },
+    { url: "/icon-maskable-512.png", bytes: iconBytes("icon-maskable-512") },
+  ];
+  for (const url of refs) {
+    const rel = url.slice(1).split("?")[0];
+    entries.push({ url: url, bytes: fs.statSync(path.join(ROOT, rel)).size });
+  }
+  const totalBytes = entries.reduce((s, e) => s + e.bytes, 0);
+  const build = crypto.createHash("sha256")
+    .update(entries.map((e) => e.url).join("\n")).digest("hex").slice(0, 12);
+  const swPath = path.join(ROOT, "sw.js");
+  let sw = fs.readFileSync(swPath, "utf8");
+  const block =
+    "/* __SP_BUILD_START__ */\n" +
+    "const BUILD = " + JSON.stringify(build) + ";\n" +
+    "const PRECACHE = " + JSON.stringify(entries.map((e) => e.url)) + ";\n" +
+    "/* __SP_BUILD_END__ */";
+  if (!/\/\* __SP_BUILD_START__ \*\/[\s\S]*?\/\* __SP_BUILD_END__ \*\//.test(sw))
+    throw new Error("sw.js __SP_BUILD markers not found");
+  sw = sw.replace(/\/\* __SP_BUILD_START__ \*\/[\s\S]*?\/\* __SP_BUILD_END__ \*\//, block);
+  fs.writeFileSync(swPath, sw, "utf8");
+  fs.writeFileSync(
+    path.join(ROOT, "assets", "precache-manifest.json"),
+    JSON.stringify({ build: build, totalBytes: totalBytes, entries: entries }, null, 1) + "\n",
+    "utf8"
+  );
+  console.log("PWA precache: build " + build + ", " + entries.length +
+    " entries, " + totalBytes + " bytes (" + (totalBytes / 1048576).toFixed(2) + " MiB shell)");
+})();

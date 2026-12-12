@@ -6535,6 +6535,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/stackpile-offline-install-guide</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/p2p-share-browser-to-browser</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>

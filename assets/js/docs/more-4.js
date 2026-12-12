@@ -55,7 +55,8 @@ TOOL_DOCS["pdf-compress"]={
 ["Why did my file get bigger?","Re-encoding pages as images can outweigh the original, especially for text-heavy PDFs. The tool compares honestly: if nothing beats your original, it says so and leads with keeping the original instead."],
 ["What does Lossless actually change?","Lossless re-saves the PDF with object streams, tidying how the file's internal pieces are packed. Text, images and layout are untouched and stay selectable. Savings are often small, and scanned PDFs barely shrink this way."],
 ["Can I cancel a long compression?","Yes. A Cancel button appears while it runs; pressing it stops between pages and no file is made. Your original is unchanged either way."],
-["Does the PDF leave my device to be compressed?","No. Preview, rendering, JPEG re-encoding and the size comparison all run in your browser. That matters for contracts and ID scans you would not send to a stranger's server."]],
+["Does the PDF leave my device to be compressed?","No. Preview, rendering, JPEG re-encoding and the size comparison all run in your browser. That matters for contracts and ID scans you would not send to a stranger's server."],
+["Does Compress PDF work offline?","Yes. Stackpile is installable and, after your first online visit, the app shell is stored on your device so it opens offline; this tool is part of that shell. A tool, engine or model you have never opened still needs one online download first, and Settings has an Offline and install row to install the app or clear downloaded files."]],
  related:["pdf-size-analyzer","pdf-split-size","pdf-grayscale","pdf-rasterize","pdf-info"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Smallpdf","vs-smallpdf"],["Stackpile vs PDF2Go","vs-pdf2go"]]};
 TOOL_DOCS["pdf-rotate"]={
  lead:"Turn pages the right way up. See every page as a thumbnail, rotate single pages or all of them by 90, 180 or 270 degrees. The rotation is added to each page's existing rotation.",

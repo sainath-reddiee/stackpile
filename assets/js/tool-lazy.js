@@ -54,7 +54,7 @@ var lazyShown=0;
 function lazyFail(id,err){
   var now=Date.now();if(now-lazyShown<8000)return;lazyShown=now;
   var local=location.protocol==="file:";
-  var msg=local?"This tool could not load because the page was opened as a file. Serve the folder over http (for example run: npx serve, or use the hosted site) and reload.":"This tool file could not be downloaded ("+id+"). Check your connection and reload the page.";
+  var msg=local?"This tool could not load because the page was opened as a file. Serve the folder over http (for example run: npx serve, or use the hosted site) and reload.":(navigator.onLine===false?"This tool has not been downloaded to this device yet, so it needs a connection the first time. Reconnect, open it once, and it will be kept for offline use.":"This tool file could not be downloaded ("+id+"). Check your connection and reload the page.");
   function show(){
     var el=document.getElementById("lazyFailBar");
     if(!el){el=document.createElement("div");el.id="lazyFailBar";el.setAttribute("role","alert");el.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:9999;background:#ffe3df;color:#5a1a12;border:2px solid #26190e;border-radius:12px;padding:10px 14px;font:700 14px Nunito,system-ui,sans-serif;box-shadow:3px 3px 0 #26190e";document.body.appendChild(el);}

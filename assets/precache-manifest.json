@@ -1,0 +1,270 @@
+{
+ "build": "0ca8f16f575f",
+ "totalBytes": 20246780,
+ "entries": [
+  {
+   "url": "/index.html",
+   "bytes": 1988238
+  },
+  {
+   "url": "/manifest.webmanifest",
+   "bytes": 1211
+  },
+  {
+   "url": "/icon-192.png",
+   "bytes": 3855
+  },
+  {
+   "url": "/icon-512.png",
+   "bytes": 9870
+  },
+  {
+   "url": "/icon-maskable-512.png",
+   "bytes": 3290
+  },
+  {
+   "url": "/assets/img/favicon.svg?v=4d7efbf3",
+   "bytes": 480
+  },
+  {
+   "url": "/assets/img/apple-touch-icon.png?v=74a02952",
+   "bytes": 996
+  },
+  {
+   "url": "/assets/css/tool-docs.css?v=221e9060",
+   "bytes": 13711
+  },
+  {
+   "url": "/assets/css/recent-files.css?v=e2829d80",
+   "bytes": 18770
+  },
+  {
+   "url": "/assets/css/rail.css?v=ab0382a9",
+   "bytes": 20414
+  },
+  {
+   "url": "/assets/js/tool-lazy.js?v=b571708d",
+   "bytes": 5995
+  },
+  {
+   "url": "/assets/js/app-part-10.js?v=4a6cb339",
+   "bytes": 3507041
+  },
+  {
+   "url": "/assets/js/app-part-11.js?v=e8f001c4",
+   "bytes": 2991190
+  },
+  {
+   "url": "/assets/js/app-part-12.js?v=2553c09a",
+   "bytes": 1679417
+  },
+  {
+   "url": "/assets/js/app-part-13.js?v=ad78e21b",
+   "bytes": 692541
+  },
+  {
+   "url": "/assets/js/app-part-14.js?v=de8312c5",
+   "bytes": 1721
+  },
+  {
+   "url": "/assets/js/app-part-15.js?v=26236e5e",
+   "bytes": 1798
+  },
+  {
+   "url": "/assets/js/app-part-16.js?v=13c4cfff",
+   "bytes": 3708
+  },
+  {
+   "url": "/assets/js/app-part-17.js?v=de09e576",
+   "bytes": 236134
+  },
+  {
+   "url": "/assets/js/app-02.js?v=70b1a18f",
+   "bytes": 3573917
+  },
+  {
+   "url": "/assets/js/lang-extra.js?v=e06e2e85",
+   "bytes": 23218
+  },
+  {
+   "url": "/assets/js/studios-pro.js?v=2afc2e21",
+   "bytes": 134285
+  },
+  {
+   "url": "/assets/js/pdf-extras.js?v=294f44dd",
+   "bytes": 89845
+  },
+  {
+   "url": "/assets/js/office-formula.js?v=053247bf",
+   "bytes": 17987
+  },
+  {
+   "url": "/assets/js/office-core.js?v=f02fafc8",
+   "bytes": 73989
+  },
+  {
+   "url": "/assets/js/office-slides.js?v=b9cbe246",
+   "bytes": 19518
+  },
+  {
+   "url": "/assets/js/office-ui.js?v=93869904",
+   "bytes": 15079
+  },
+  {
+   "url": "/assets/js/office-sheet.js?v=fb568242",
+   "bytes": 31755
+  },
+  {
+   "url": "/assets/js/office-doc.js?v=d7d2b3e3",
+   "bytes": 33498
+  },
+  {
+   "url": "/assets/js/office-slides-ui.js?v=5e3f8f2d",
+   "bytes": 27713
+  },
+  {
+   "url": "/assets/js/office-convert.js?v=0cedc70a",
+   "bytes": 18766
+  },
+  {
+   "url": "/assets/js/convert-extras.js?v=712c5ee3",
+   "bytes": 134628
+  },
+  {
+   "url": "/assets/js/med-ri-a.js?v=dff8064a",
+   "bytes": 92348
+  },
+  {
+   "url": "/assets/js/med-ri-b.js?v=71938596",
+   "bytes": 119768
+  },
+  {
+   "url": "/assets/js/med-ri-c.js?v=599b0b9d",
+   "bytes": 151302
+  },
+  {
+   "url": "/assets/js/med-ri-d.js?v=e0b007fa",
+   "bytes": 109394
+  },
+  {
+   "url": "/assets/js/sponsors.js?v=5bc806f6",
+   "bytes": 41936
+  },
+  {
+   "url": "/assets/js/p2p-core.js?v=8b59969f",
+   "bytes": 29589
+  },
+  {
+   "url": "/assets/js/docs/developer.js?v=e7882fb9",
+   "bytes": 57011
+  },
+  {
+   "url": "/assets/js/docs/data-text.js?v=28d4254f",
+   "bytes": 55178
+  },
+  {
+   "url": "/assets/js/docs/more-1.js?v=ef4c5729",
+   "bytes": 614237
+  },
+  {
+   "url": "/assets/js/docs/more-2.js?v=8731ce98",
+   "bytes": 510004
+  },
+  {
+   "url": "/assets/js/docs/more-3.js?v=8d93b927",
+   "bytes": 470744
+  },
+  {
+   "url": "/assets/js/docs/more-4.js?v=347f31ec",
+   "bytes": 530185
+  },
+  {
+   "url": "/assets/js/docs/more-5.js?v=a49ebfe4",
+   "bytes": 550960
+  },
+  {
+   "url": "/assets/js/docs/more-6.js?v=4bb46ba5",
+   "bytes": 376915
+  },
+  {
+   "url": "/assets/js/docs/more-7.js?v=338cf8da",
+   "bytes": 388067
+  },
+  {
+   "url": "/assets/js/docs/office.js?v=181952ca",
+   "bytes": 208506
+  },
+  {
+   "url": "/assets/js/docs/med-ri-a.js?v=c43d641b",
+   "bytes": 13908
+  },
+  {
+   "url": "/assets/js/docs/med-ri-b.js?v=0c0381af",
+   "bytes": 14095
+  },
+  {
+   "url": "/assets/js/docs/med-ri-c.js?v=b0ec8632",
+   "bytes": 20407
+  },
+  {
+   "url": "/assets/js/docs/med-ri-d.js?v=12c144be",
+   "bytes": 9403
+  },
+  {
+   "url": "/assets/js/docs/security-utilities.js?v=d11b4e34",
+   "bytes": 82295
+  },
+  {
+   "url": "/assets/js/docs/business-design.js?v=50701855",
+   "bytes": 104981
+  },
+  {
+   "url": "/assets/js/docs/money-1.js?v=dfae09c4",
+   "bytes": 61611
+  },
+  {
+   "url": "/assets/js/docs/money-2.js?v=8c98d8ea",
+   "bytes": 70970
+  },
+  {
+   "url": "/assets/js/docs/health-1.js?v=806e47e4",
+   "bytes": 55979
+  },
+  {
+   "url": "/assets/js/docs/students-prod.js?v=ec5cb92e",
+   "bytes": 31907
+  },
+  {
+   "url": "/assets/js/tool-docs.js?v=3dc886c8",
+   "bytes": 14077
+  },
+  {
+   "url": "/assets/js/search-engine.js?v=e4d521dc",
+   "bytes": 18446
+  },
+  {
+   "url": "/assets/js/recent-files.js?v=79043830",
+   "bytes": 11679
+  },
+  {
+   "url": "/assets/js/shell-extras.js?v=e820cad3",
+   "bytes": 13605
+  },
+  {
+   "url": "/assets/js/support.js?v=9e6f2910",
+   "bytes": 8837
+  },
+  {
+   "url": "/assets/js/rail.js?v=195746b0",
+   "bytes": 8741
+  },
+  {
+   "url": "/assets/js/shell-batch8.js?v=5edace38",
+   "bytes": 13352
+  },
+  {
+   "url": "/assets/js/pwa.js?v=3ea558fe",
+   "bytes": 11765
+  }
+ ]
+}

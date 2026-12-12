@@ -61,6 +61,11 @@ const STATIC_FILES = new Set([
   "/favicon.ico",
   "/favicon.svg",
   "/apple-touch-icon.png",
+  "/sw.js",
+  "/manifest.webmanifest",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon-maskable-512.png",
 ]);
 
 // Directory prefixes that are never page navigations.

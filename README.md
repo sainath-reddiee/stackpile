@@ -102,9 +102,38 @@ run, paste-a-file routing. Support nudges share one per-session budget
 (`window.StackpileNudge` in `support.js`; the rail reminder honours it,
 "Don't ask again", and the Support page). The canonical studios list is
 `STACKPILE_STUDIOS` in `app-part-13.js` (home grid + count read it);
-`STUDIO_FOCUS_TOOLS` is only the focus-layout set. No service worker /
-PWA yet — assessed separately (cache invalidation vs the version-skew
-history); do not add one casually.
+`STUDIO_FOCUS_TOOLS` is only the focus-layout set. ## PWA / offline (Batch B8)
+
+`manifest.webmanifest` + hand-written `sw.js` (no Workbox) + registration/
+update-toast/install code in `assets/js/pwa.js`. After one online visit the
+shell — `/index.html`, manifest, install icons and every `?v=`-stamped boot
+asset, 66 entries / 20,246,780 bytes (19.30 MiB) at B8 — is precached
+atomically (any failure discards the new shell cache; the previous worker
+or plain site keeps serving, so quota failure degrades to no-offline, never
+a broken page). Navigations are network-first with the cached shell as the
+offline fallback (navigation HTML is never cached per route); stamped
+assets are cache-first; lazy tool files/vendor runtime-cache after first
+use; `assets/data`, `.wasm` and model hosts go to a 640 MB-capped models
+cache with oldest-first eviction, kept across builds; fonts/small CDN libs
+are stale-while-revalidate (large CDN payloads reroute to the models
+cache); `/api/*` and `/assets/prerender/*` are network-only. Updates never
+`skipWaiting` silently: the page toasts Reload/Later and only Reload posts
+`SKIP_WAITING`, so a session never mixes builds. `scripts/stamp-assets.js`
+generates the precache list + build hash into `sw.js` (between the
+`__SP_BUILD` markers) and writes `assets/precache-manifest.json`; run it
+before every push as before. Install icons are real PNG bytes served by
+`functions/icon-*.png.js` (base64 source) because this repo is pushed as
+UTF-8 text snapshots, which cannot carry binary files. Theme: manifest
+carries cream (the true default); `pwa.js` syncs the `theme-color` meta to
+the manual Dark toggle. Settings > Offline & install installs (where the
+browser offers it; iOS is Share > Add to Home Screen) and clears
+downloaded tool/model files while keeping the shell; Clear data wipes all
+caches including the shell. Kill switch: `localStorage
+stackpile_pwa_off=1` skips registration and unregisters. Rollback drill:
+replace `sw.js` with a self-unregistering worker (activate: delete all
+`sp-*` caches, `registration.unregister()`, navigate clients) and deploy —
+`_headers` serves `/sw.js` with `Cache-Control: no-cache`, so clients pick
+it up on next visit and return to the plain site.
 - `assets/ruff-wasm-classic.js`, `assets/ktfmt.wasm`,
   `assets/wasi-shim-classic.js` — NOT needed. The code comments say the
   formatter engines ship as these files, but the actual loaders embed

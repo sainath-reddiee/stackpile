@@ -1,0 +1,255 @@
+/* Stackpile PWA registration, update toast and install affordance.
+ *
+ * Rules this file keeps:
+ *   - Registration happens after load, never blocks boot, and only on
+ *     https (or localhost for development). file:// is untouched.
+ *   - A waiting update is NEVER applied silently. The toast offers
+ *     Reload / Later; Reload posts SKIP_WAITING and the page reloads
+ *     once the new worker controls it, so a session never mixes builds.
+ *   - Kill switch: localStorage stackpile_pwa_off=1 (or
+ *     window.__SP_PWA_OFF before this script) skips registration and
+ *     unregisters any existing worker, for support/rollback.
+ *   - The install button only appears when the browser offers
+ *     beforeinstallprompt; iOS gets honest Share-sheet instructions in
+ *     Settings instead of a fake prompt.
+ */
+(function () {
+  "use strict";
+  var OFF_KEY = "stackpile_pwa_off";
+  var INSTALL_DISMISS_KEY = "stackpile_install_dismissed_v1";
+  var deferredPrompt = null;
+  var registration = null;
+  var reloading = false;
+
+  function pwaOff() {
+    try {
+      if (window.__SP_PWA_OFF) return true;
+      return localStorage.getItem(OFF_KEY) === "1";
+    } catch (e) { return false; }
+  }
+  function supported() {
+    return "serviceWorker" in navigator &&
+      (location.protocol === "https:" ||
+        location.hostname === "localhost" ||
+        location.hostname === "127.0.0.1");
+  }
+  function standalone() {
+    return window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+  }
+  function isIOS() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  /* theme-color follows the manual Cream/Dark toggle (the manifest
+     itself can only carry the cream default). */
+  function syncThemeColor() {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    meta.setAttribute("content", dark ? "#171310" : "#faf1e2");
+  }
+  try {
+    new MutationObserver(syncThemeColor).observe(document.documentElement, {
+      attributes: true, attributeFilter: ["data-theme"],
+    });
+    syncThemeColor();
+  } catch (e) { /* theme-color stays cream */ }
+
+  /* ---------------- toast ---------------- */
+  function toast(id, text, buttons) {
+    var old = document.getElementById(id);
+    if (old) old.remove();
+    var box = document.createElement("div");
+    box.id = id;
+    box.setAttribute("role", "status");
+    box.style.cssText =
+      "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));" +
+      "z-index:9999;max-width:min(92vw,480px);background:var(--panel,#fffdf7);color:var(--ink,#241a10);" +
+      "border:2px solid var(--line,#241a10);border-radius:14px;box-shadow:5px 5px 0 rgba(0,0,0,.25);" +
+      "padding:12px 14px;font-size:.92rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center";
+    var span = document.createElement("span");
+    span.textContent = text;
+    box.appendChild(span);
+    buttons.forEach(function (b) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = b.primary ? "act" : "act2";
+      btn.textContent = b.label;
+      btn.addEventListener("click", function () { box.remove(); b.onClick(); });
+      box.appendChild(btn);
+    });
+    document.body.appendChild(box);
+    return box;
+  }
+
+  function showUpdateToast(worker) {
+    toast("spUpdateToast",
+      "A new version of Stackpile is ready. Reload to use it — your open work in this tab is not carried over.",
+      [
+        { label: "Reload", primary: true, onClick: function () {
+            /* Re-fetch the waiting worker at click time: an update
+               re-check can replace it, and SKIP_WAITING posted to the
+               now-redundant worker captured when the toast appeared
+               would silently do nothing. */
+            var tries = 0;
+            (function ask() {
+              navigator.serviceWorker.getRegistration().then(function (reg) {
+                var w = (reg && reg.waiting) || null;
+                if (w && w.state !== "redundant") {
+                  w.postMessage({ type: "SKIP_WAITING" });
+                } else if (tries === 0 && worker.state !== "redundant") {
+                  worker.postMessage({ type: "SKIP_WAITING" });
+                }
+                /* Idempotent retry: a re-check can swap the waiting
+                   worker between toast and click (waiting is briefly
+                   null while its replacement installs), losing the
+                   message. Keep asking until it activates;
+                   controllerchange then reloads the page. */
+                if (++tries < 8) setTimeout(ask, 1500);
+                else if (w) {
+                  /* The browser is holding the waiting worker despite
+                     skipWaiting (seen in the wild with other tabs
+                     open). A reload unloads this client, which lets
+                     activation proceed; if it still waits, the toast
+                     reappears and the user can close other tabs. */
+                  location.reload();
+                }
+              }).catch(function () { worker.postMessage({ type: "SKIP_WAITING" }); });
+            })();
+          } },
+        { label: "Later", onClick: function () {
+            try { sessionStorage.setItem("stackpile_update_later_v1", "1"); } catch (e) {}
+          } },
+      ]);
+  }
+
+  function watchRegistration(reg) {
+    registration = reg;
+    function track(worker) {
+      if (!worker) return;
+      worker.addEventListener("statechange", function () {
+        if (worker.state === "installed" && navigator.serviceWorker.controller) {
+          var later = false;
+          try { later = sessionStorage.getItem("stackpile_update_later_v1") === "1"; } catch (e) {}
+          if (!later) showUpdateToast(worker);
+        }
+      });
+    }
+    if (reg.waiting && navigator.serviceWorker.controller) {
+      var laterW = false;
+      try { laterW = sessionStorage.getItem("stackpile_update_later_v1") === "1"; } catch (e) {}
+      if (!laterW) showUpdateToast(reg.waiting);
+    }
+    reg.addEventListener("updatefound", function () { track(reg.installing); });
+    /* Long-lived tabs: check for a new build hourly and when refocused.
+       The check only downloads sw.js; applying stays user-approved. */
+    setInterval(function () { reg.update().catch(function () {}); }, 60 * 60 * 1000);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") reg.update().catch(function () {});
+    });
+  }
+
+  function register() {
+    if (!supported()) { updateSettingsRow(); return; }
+    if (pwaOff()) {
+      navigator.serviceWorker.getRegistrations()
+        .then(function (regs) { regs.forEach(function (r) { r.unregister(); }); })
+        .catch(function () {});
+      updateSettingsRow();
+      return;
+    }
+    navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })
+      .then(function (reg) { watchRegistration(reg); updateSettingsRow(); })
+      .catch(function () { updateSettingsRow(); /* offline is an enhancement, never an error */ });
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    });
+  }
+
+  /* ---------------- install ---------------- */
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    updateSettingsRow();
+    var dismissed = false;
+    try { dismissed = localStorage.getItem(INSTALL_DISMISS_KEY) === "1"; } catch (err) {}
+    if (!dismissed && !standalone()) {
+      toast("spInstallToast",
+        "Install Stackpile as an app: it opens full-screen and works offline after this first visit.",
+        [
+          { label: "Install", primary: true, onClick: promptInstall },
+          { label: "Not now", onClick: function () {
+              try { localStorage.setItem(INSTALL_DISMISS_KEY, "1"); } catch (err) {}
+            } },
+        ]);
+    }
+  });
+  window.addEventListener("appinstalled", function () {
+    deferredPrompt = null;
+    var t = document.getElementById("spInstallToast");
+    if (t) t.remove();
+    updateSettingsRow();
+  });
+  function promptInstall() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function () {
+      deferredPrompt = null;
+      updateSettingsRow();
+    }).catch(function () {});
+  }
+
+  /* ---------------- Settings row ---------------- */
+  function statusText() {
+    if (!supported()) return "This browser does not support offline app storage, so Stackpile needs a connection to load. Tools still run on your device once loaded.";
+    if (pwaOff()) return "Offline storage is switched off on this device (stackpile_pwa_off). Stackpile loads from the network each visit.";
+    if (standalone()) return "Installed as an app on this device. The app shell is stored locally and opens offline; tools you have used once keep working offline, and a tool or model you have never opened still needs one online download first.";
+    if (isIOS()) return "After this first visit the app shell is stored on this device and opens offline. To install: tap Share, then Add to Home Screen. Tools you have used once keep working offline; a tool or model you have never opened still needs one online download first.";
+    return "After this first visit the app shell (about 20 MB, already downloaded to show this page) is stored on this device and opens offline. Tools you have used once keep working offline; a tool, engine or model you have never opened still needs one online download first.";
+  }
+  function updateSettingsRow() {
+    var sub = document.getElementById("setOfflineSub");
+    if (sub) sub.textContent = statusText();
+    var installBtn = document.getElementById("setInstallApp");
+    if (installBtn) installBtn.hidden = !deferredPrompt || standalone();
+  }
+  function wireSettings() {
+    var installBtn = document.getElementById("setInstallApp");
+    if (installBtn) installBtn.addEventListener("click", promptInstall);
+    var clearBtn = document.getElementById("setClearOffline");
+    if (clearBtn) clearBtn.addEventListener("click", function () {
+      /* Clears downloaded tool/model/library files, keeps the app shell
+         so Stackpile still opens offline. Clear data wipes everything. */
+      var done = function (msg) {
+        var el = document.getElementById("setMsg");
+        if (el) el.textContent = msg;
+      };
+      if (!window.caches) { done("This browser has no offline storage to clear."); return; }
+      Promise.all(["sp-models-v1", "sp-runtime-v1", "sp-cdn-v1"].map(function (n) {
+        return caches.delete(n).catch(function () { return false; });
+      })).then(function () {
+        done("Downloaded tool, engine and model files cleared. The app shell stays, so Stackpile still opens offline; tools will download their files again on next online use.");
+      }).catch(function () { done("Could not clear offline downloads in this browser."); });
+    });
+    updateSettingsRow();
+  }
+
+  window.StackpilePWA = {
+    promptInstall: promptInstall,
+    canInstall: function () { return !!deferredPrompt; },
+    standalone: standalone,
+    registration: function () { return registration; },
+  };
+
+  function boot() {
+    wireSettings();
+    if ("requestIdleCallback" in window) requestIdleCallback(register, { timeout: 4000 });
+    else setTimeout(register, 1200);
+  }
+  if (document.readyState === "complete") boot();
+  else window.addEventListener("load", boot);
+})();
