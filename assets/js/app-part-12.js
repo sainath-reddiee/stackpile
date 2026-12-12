@@ -669,39 +669,37 @@ async function runPdfTool(mode,files){
       if(i===0){try{mergeMeta={title:d.getTitle()||"",author:d.getAuthor()||"",subject:d.getSubject()||"",
         keywords:d.getKeywords()||"",creator:d.getCreator()||""};}catch(eMeta){mergeMeta=null;}}
       var fileRot=((parseInt(files[i].__spRot,10)||0)%360+360)%360;
-      var fileCrop=Math.max(0,Math.min(40,parseFloat(files[i].__spCrop)||0));
+      /* Per-side crop from the card editor (legacy uniform inset
+         still counts). Sides are viewer sides after Rotate; the
+         helpers map them into page coordinates per page. */
+      var fileCrop=SPB2.mergeCropForFile(files[i]);
       if(unifyPt){
-        /* Copy each page and scale/translate its content onto the
-           unified size (vector text preserved; crop inset shifts the
-           content so the cropped region fills the fit rect). */
+        /* Crop first, then unify: fit/fill/stretch place the cropped
+           region (vector text preserved), shifted so the cropped
+           area — not the whole original page — fills the fit rect. */
         var ups=await out.copyPages(d,idxs);
-        ups.forEach(function(p){
-          var sz0=p.getSize();
-          var ix=sz0.width*fileCrop/100,iy=sz0.height*fileCrop/100;
-          var ew=Math.max(1,sz0.width-2*ix),eh=Math.max(1,sz0.height-2*iy);
-          var dw=unifyPt[0],dh=unifyPt[1];
-          var rotSwap=(fileRot===90||fileRot===270);
-          var dispW=rotSwap?eh:ew,dispH=rotSwap?ew:eh;
-          if(keepOrient&&(dispW>dispH)!==(dw>dh)){var t2=dw;dw=dh;dh=t2;}
-          var rect=SPB2.fitRect(dispW,dispH,dw,dh,unifyFit,unifyMargin);
-          var sx=rect.w/ew,sy=rect.h/eh;
-          if(rotSwap){sx=rect.h/ew;sy=rect.w/eh;}
-          p.setSize(rotSwap?dh:dw,rotSwap?dw:dh);
-          p.setCropBox(0,0,rotSwap?dh:dw,rotSwap?dw:dh);
+        ups.forEach(function(p,k){
+          var place=SPB2.mergeUnifyPlacement({base:SPB2.mergeCropBase(p),
+            crop:fileCrop,fileRot:fileRot,pageRot:p.getRotation().angle,
+            sourceIndex:idxs[k],unifyPt:unifyPt,fit:unifyFit,
+            margin:unifyMargin,keepOrient:keepOrient});
+          p.setSize(place.boxW,place.boxH);
+          p.setCropBox(0,0,place.boxW,place.boxH);
+          if(p.setMediaBox)p.setMediaBox(0,0,place.boxW,place.boxH);
+          var sx=place.sx,sy=place.sy;
           p.scaleContent(sx,sy);
-          p.translateContent((rotSwap?rect.y:rect.x)-ix*sx,(rotSwap?rect.x:rect.y)-iy*sy);
+          p.translateContent(place.tx,place.ty);
           if(fileRot)p.setRotation(PDFLib.degrees(((p.getRotation().angle+fileRot)%360+360)%360));
           out.addPage(p);
         });
       }else{
         var ps=await out.copyPages(d,idxs);
-        ps.forEach(function(p){
-          if(fileCrop>0){var sz1=p.getSize();var jx=sz1.width*fileCrop/100,jy=sz1.height*fileCrop/100;
-            p.setCropBox(jx,jy,sz1.width-2*jx,sz1.height-2*jy);}
+        ps.forEach(function(p,k){
+          SPB2.mergeCropApply(p,fileCrop,fileRot,idxs[k]);
           if(fileRot)p.setRotation(PDFLib.degrees(((p.getRotation().angle+fileRot)%360+360)%360));
           out.addPage(p);});
       }
-      mergeLines.push((i+1)+". "+esc(files[i].name)+" — "+(rangeSpec?("pages "+esc(idxs.map(function(n){return n+1;}).join(", "))+" of "+totalI):("all "+spPageWord(totalI)))+(files[i].__spPageSize?" · page "+esc(files[i].__spPageSize):""));
+      mergeLines.push((i+1)+". "+esc(files[i].name)+" — "+(rangeSpec?("pages "+esc(idxs.map(function(n){return n+1;}).join(", "))+" of "+totalI):("all "+spPageWord(totalI)))+(files[i].__spPageSize?" · page "+esc(files[i].__spPageSize):"")+(SPB2.mergeCropActive(fileCrop)?" · "+esc(SPB2.mergeCropSummary(fileCrop)):"")+(fileRot?" · rotated "+fileRot+"°":""));
     }
     var mergeMetaKept=[];
     if(mergeMeta){

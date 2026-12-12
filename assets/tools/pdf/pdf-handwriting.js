@@ -11,28 +11,287 @@
 (function(){
 var MODE="pdf"; /* "text" or "pdf" */
 var DESC=MODE==="text"
- ?"Turn typed text into handwriting on paper: four handwriting styles, ink colours, plain, ruled, grid, dotted or margin-ruled paper, and slant, messiness, size and spacing sliders with a live paginated preview. Draw your own letters (a-z, A-Z, 0-9 and punctuation) and they replace the font wherever they appear, with the style as fallback for letters you have not drawn; glyphs save on this device only if you tick the box. Export a PDF or PNG pages. It uses handwriting-style fonts already on your device, so the exact look varies by device — the preview is exactly what exports. Everything runs locally; your text is never uploaded."
- :"Turn a PDF's text into handwriting on paper: the text layer is read on this device, then re-written in four handwriting styles with ink colours, paper types, and slant, messiness, size and spacing sliders. Keep-design mode writes each piece of text back where it sat on the original page; reflow mode lays it out as fresh handwritten pages you can edit first. Draw your own letters and they replace the font, with fallback for the rest. Export PDF or PNG. Scanned PDFs have no text layer to read — this tool says so plainly instead of guessing; run OCR first for those. Nothing is uploaded.";
+ ?"Turn typed or spoken text into handwriting on paper: seven handwriting styles (three bundled open-licence fonts — Caveat, Kalam, Patrick Hand — plus device-font styles), speak-to-type with your browser's speech recognition, ink colours, plain, ruled, grid, dotted or margin-ruled paper, and slant, messiness, size and spacing sliders with a live paginated preview. Draw your own letters (a-z, A-Z, 0-9 and punctuation) and they replace the font wherever they appear, with the style as fallback for letters you have not drawn; glyphs save on this device only if you tick the box. Export a PDF or PNG pages. Bundled styles look the same on every device and download once, only when picked; device-font styles vary by device — either way the preview is exactly what exports. Rendering runs locally and your text is never uploaded by Stackpile; speech recognition is your browser's service (Chrome sends voice to Google), which the tool states plainly before you press Speak."
+ :"Turn a PDF's text into handwriting on paper: the text layer is read on this device, then re-written in seven handwriting styles (three bundled open-licence fonts — Caveat, Kalam, Patrick Hand — plus device-font styles) with ink colours, paper types, and slant, messiness, size and spacing sliders. Keep-design mode writes each piece of text back where it sat on the original page, with toggles to keep the original embedded images and table lines in place; reflow mode lays it out as fresh handwritten pages you can edit first. Draw your own letters and they replace the font, with fallback for the rest. Export PDF or PNG. Scanned PDFs have no text layer to read — this tool says so plainly instead of guessing; run OCR first for those. Nothing is uploaded.";
 function el(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 var STYLES=[
- {id:"casual",label:"Casual print",font:'"Segoe Print","Bradley Hand","Comic Sans MS",cursive',weight:"400",slant:2},
- {id:"cursive",label:"Flowing cursive",font:'"Segoe Script","Snell Roundhand","Apple Chancery",cursive',weight:"400",slant:8},
- {id:"neat",label:"Neat school hand",font:'"Comic Sans MS","Chalkboard SE","Segoe Print",cursive',weight:"400",slant:0},
- {id:"marker",label:"Bold marker notes",font:'"Marker Felt","Segoe Print","Comic Sans MS",cursive',weight:"700",slant:-2}];
+ {id:"casual",label:"Casual print",font:'"Segoe Print","Bradley Hand","Comic Sans MS",cursive',weight:"400",slant:2,mess:35},
+ {id:"cursive",label:"Flowing cursive",font:'"Segoe Script","Snell Roundhand","Apple Chancery",cursive',weight:"400",slant:8,mess:30},
+ {id:"neat",label:"Neat school hand",font:'"Comic Sans MS","Chalkboard SE","Segoe Print",cursive',weight:"400",slant:0,mess:12},
+ {id:"marker",label:"Bold marker notes",font:'"Marker Felt","Segoe Print","Comic Sans MS",cursive',weight:"700",slant:-2,mess:25},
+ {id:"caveat",label:"Caveat — flowing pen (bundled font)",font:'"Caveat","Segoe Script",cursive',weight:"600",slant:4,mess:22,
+  webfont:{family:"Caveat",file:"font-caveat.js",weight:600,kb:74}},
+ {id:"kalam",label:"Kalam — relaxed print, Hindi too (bundled font)",font:'"Kalam","Segoe Print",cursive',weight:"400",slant:0,mess:18,
+  webfont:{family:"Kalam",file:"font-kalam.js",weight:400,kb:183}},
+ {id:"patrick",label:"Patrick Hand — tidy notes (bundled font)",font:'"Patrick Hand","Comic Sans MS",cursive',weight:"400",slant:0,mess:14,
+  webfont:{family:"Patrick Hand",file:"font-patrick-hand.js",weight:400,kb:56}}];
 var PAPERS=[["plain","Plain"],["ruled","Ruled lines"],["margin","Margin ruled"],["grid","Grid"],["dotted","Dotted"]];
 var INKS=[["#1e3a8a","Blue ink"],["#111111","Black ink"],["#7c2d12","Sepia"],["#166534","Green"],["#9d174d","Pink"],["#5b21b6","Purple"]];
 var GLYPH_CHARS="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?;:'\"-()&@#%+/".split("");
 var PAGE_W=794,PAGE_H=1123; /* A4 at ~96dpi */
 var glyphs={},useGlyphs=true,dead=false,lastPages=[],pdfPages=null,currentChar="a",drawing=null;
 function rng(seed){var s=seed>>>0||1;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+
+/* ---- bundled open-licence handwriting fonts (lazy) ----
+   Caveat, Kalam and Patrick Hand are SIL Open Font License 1.1 fonts,
+   self-hosted as subset woff2 (base64 text modules) under assets/vendor/fonts/ with their
+   licence texts beside them. A font file downloads only when its style
+   is first chosen; the other styles use fonts already on the device.
+   Kalam's subset also carries Devanagari, so Hindi words can render in
+   a handwriting face instead of the device font. */
+var HW_FONT_BASE=(function(){try{var s=document.currentScript&&document.currentScript.src;
+  if(s)return new URL("../../vendor/fonts/",s).href;}catch(e){}return "assets/vendor/fonts/";})();
+var hwFontState={}; /* style id -> "loading"|"ready"|"failed" */
+function ensureStyleFont(style){
+  if(!style||!style.webfont)return Promise.resolve(true);
+  if(hwFontState[style.id]==="ready")return Promise.resolve(true);
+  if(hwFontState[style.id]==="loading"&&style._fontPromise)return style._fontPromise;
+  if(typeof FontFace==="undefined"||!document.fonts||!document.fonts.add){
+    hwFontState[style.id]="failed";return Promise.resolve(false);}
+  hwFontState[style.id]="loading";
+  style._fontPromise=new Promise(function(resolve,reject){
+    var have=window.__SP_HW_FONTS&&window.__SP_HW_FONTS[style.webfont.family];
+    if(have)return resolve(have);
+    var sc=document.createElement("script");
+    sc.src=HW_FONT_BASE+style.webfont.file;
+    sc.onload=function(){var d=window.__SP_HW_FONTS&&window.__SP_HW_FONTS[style.webfont.family];
+      d?resolve(d):reject(new Error("font module empty"));};
+    sc.onerror=function(){reject(new Error("font module failed"));};
+    document.head.appendChild(sc);
+  }).then(function(dataUri){
+    var ff=new FontFace(style.webfont.family,'url("'+dataUri+'") format("woff2")',
+      {weight:String(style.webfont.weight||400),style:"normal",display:"swap"});
+    return ff.load();
+  }).then(function(loaded){
+    document.fonts.add(loaded);hwFontState[style.id]="ready";return true;
+  }).catch(function(){hwFontState[style.id]="failed";return false;});
+  return style._fontPromise;
+}
+function styleNoteText(style){
+  if(!style.webfont)return style.label+": uses a handwriting font already on your device, so it can look different on another phone or computer.";
+  var st=hwFontState[style.id];
+  var base=style.label+": bundled "+style.webfont.family+" font (SIL Open Font License 1.1, licence text with the font files), downloaded once ("+style.webfont.kb+" KB) only when you pick this style, so it looks the same on every device.";
+  if(st==="loading")return base+" Loading it now — the preview uses a device font until it arrives.";
+  if(st==="failed")return base+" It could not be loaded just now (offline?), so a device handwriting font is standing in; pick the style again when you are back online.";
+  return base;
+}
+/* ---- speak input (Web Speech API) ----
+   Recognition is the browser's, not Stackpile's: Chrome and some other
+   browsers send the audio to the browser vendor's service. Stackpile
+   never receives, sends or stores the audio; only the transcript text
+   the browser returns is appended to the box. */
+var SPEECH_LANGS=[["en-IN","English (India)"],["en-US","English (US)"],["en-GB","English (UK)"],
+ ["hi-IN","Hindi (हिन्दी)"],["te-IN","Telugu (తెలుగు)"],["ta-IN","Tamil (தமிழ்)"],
+ ["kn-IN","Kannada (ಕನ್ನಡ)"],["ml-IN","Malayalam (മലയാളം)"],["bn-IN","Bengali (বাংলা)"],
+ ["mr-IN","Marathi (मराठी)"],["gu-IN","Gujarati (ગુજરાતી)"],["pa-IN","Punjabi (ਪੰਜਾਬੀ)"],
+ ["ur-IN","Urdu (اردو)"],["es-ES","Spanish"],["fr-FR","French"],["de-DE","German"]];
+var SPEECH_DISCLOSURE="Speak uses your browser's speech recognition, not Stackpile's. "
+ +"In Chrome and some other browsers your voice is sent to the browser vendor's service to be turned into text; "
+ +"Stackpile itself does not receive, send or store your audio — only the transcript your browser returns lands in the box above. "
+ +"If that matters, type or paste instead. Language support depends on the browser; if it rejects a language, pick another or type.";
+function speechAppend(current,finalText){
+  var add=String(finalText||"").replace(/\s+/g," ").trim();
+  if(!add)return current||"";
+  var cur=String(current||"");
+  if(!cur)return add;
+  return cur+(/[\s\n]$/.test(cur)?"":" ")+add;
+}
+function speechErrorText(code){
+  if(code==="not-allowed"||code==="service-not-allowed")
+    return "Microphone permission was refused, so nothing was heard. Allow the microphone for this site in your browser settings, then press Speak again — or type instead.";
+  if(code==="audio-capture")
+    return "No working microphone was found. Check the microphone is connected and not muted, then press Speak again.";
+  if(code==="no-speech")
+    return "Nothing was heard that time. Press Speak and talk a little closer to the microphone.";
+  if(code==="network")
+    return "The browser's recognition service could not be reached (it needs a network connection in Chrome). Check your connection, or type instead.";
+  if(code==="language-not-supported")
+    return "This browser does not support recognition in that language. Pick another language, or type instead.";
+  if(code==="aborted")return "Listening stopped.";
+  return "Speech recognition stopped with an error ("+code+"). Press Speak to try again, or type instead.";
+}
+/* State machine, injectable for tests: env.Recognition is the
+   SpeechRecognition constructor (or null). hooks: onState(state,detail),
+   onInterim(text), onFinal(text). States: idle, listening, stopping,
+   error, unsupported. */
+function createSpeechInput(env,hooks){
+  hooks=hooks||{};
+  var Ctor=env&&env.Recognition;
+  var state=Ctor?"idle":"unsupported",rec=null,userStop=false,errored=false;
+  function setState(s,detail){state=s;if(hooks.onState)hooks.onState(s,detail||"");}
+  function start(lang){
+    if(!Ctor){setState("unsupported",
+      "This browser does not offer speech recognition (Firefox and some others do not), so there is no Speak button that could work here. Type or paste your text instead — everything else in this tool works the same.");return false;}
+    if(state==="listening"||state==="stopping")return false;
+    userStop=false;errored=false;
+    try{rec=new Ctor();}catch(e){setState("error",speechErrorText("start-failed"));return false;}
+    rec.lang=lang||"en-IN";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+    rec.onresult=function(ev){
+      var interim="";
+      for(var i=ev.resultIndex||0;i<ev.results.length;i++){
+        var r=ev.results[i],t=r&&r[0]&&r[0].transcript||"";
+        if(r&&r.isFinal){if(hooks.onFinal)hooks.onFinal(t);}
+        else interim+=t;
+      }
+      if(hooks.onInterim)hooks.onInterim(interim);
+    };
+    rec.onerror=function(ev){
+      var code=(ev&&ev.error)||"unknown";
+      if(code==="aborted"&&userStop)return; /* normal stop path; onend settles state */
+      errored=true;setState("error",speechErrorText(code));
+    };
+    rec.onend=function(){
+      rec=null;
+      if(hooks.onInterim)hooks.onInterim("");
+      if(errored)return; /* keep the error message up */
+      if(userStop)setState("idle","Stopped. Your words are in the box — edit them, or press Speak to add more.");
+      else if(state==="listening"||state==="stopping")
+        setState("idle","Listening stopped (the browser ends a session after a pause). Press Speak to keep dictating.");
+    };
+    try{rec.start();}catch(e){rec=null;setState("error",speechErrorText("start-failed"));return false;}
+    setState("listening","Listening… speak now. Words appear in the box as the browser recognises them; press Stop when you are done.");
+    return true;
+  }
+  function stop(){
+    if(!rec||state!=="listening")return false;
+    userStop=true;setState("stopping","Stopping…");
+    try{rec.stop();}catch(e){}
+    return true;
+  }
+  return{start:start,stop:stop,state:function(){return state;},
+    supported:!!Ctor};
+}
+/* ---- keep-images / keep-table-rules (PDF keep-design) ----
+   Walks a PDF.js operator list tracking the CTM and graphics state.
+   Images: paint ops with their CTM (unit square -> page points).
+   Table rules: stroked paths plus thin filled rectangles (the way
+   most table borders are drawn), already transformed to page points.
+   Vector art, shading and image masks are not carried over. Pure and
+   testable: OPS is pdfjsLib.OPS (or a stand-in with the same keys). */
+function hwMul(m,n){return[m[0]*n[0]+m[1]*n[2],m[0]*n[1]+m[1]*n[3],
+  m[2]*n[0]+m[3]*n[2],m[2]*n[1]+m[3]*n[3],m[4]*n[0]+m[5]*n[2]+n[4],m[4]*n[1]+m[5]*n[3]+n[5]];}
+function hwPt(ctm,x,y){return[ctm[0]*x+ctm[2]*y+ctm[4],ctm[1]*x+ctm[3]*y+ctm[5]];}
+function hwParsePath(args,ctm,OPS){
+  var ops=args&&args[0],coords=args&&args[1];
+  if(!ops||!coords||typeof ops.length!=="number"||typeof coords.length!=="number")return null;
+  var segs=[],rects=[],i=0,cur=null,start=null;
+  function num(){return coords[i++];}
+  for(var k=0;k<ops.length;k++){
+    var op=ops[k];
+    if(op===OPS.moveTo){cur=hwPt(ctm,num(),num());start=cur;}
+    else if(op===OPS.lineTo){var p=hwPt(ctm,num(),num());
+      if(cur)segs.push([cur[0],cur[1],p[0],p[1]]);cur=p;}
+    else if(op===OPS.curveTo){num();num();num();num();var cp=hwPt(ctm,num(),num());
+      if(cur)segs.push([cur[0],cur[1],cp[0],cp[1]]);cur=cp;}
+    else if(op===OPS.curveTo2){num();num();var c2=hwPt(ctm,num(),num());
+      if(cur)segs.push([cur[0],cur[1],c2[0],c2[1]]);cur=c2;}
+    else if(op===OPS.curveTo3){num();num();var c3=hwPt(ctm,num(),num());
+      if(cur)segs.push([cur[0],cur[1],c3[0],c3[1]]);cur=c3;}
+    else if(op===OPS.rectangle){var rx=num(),ry=num(),rw=num(),rh=num();
+      var a=hwPt(ctm,rx,ry),b=hwPt(ctm,rx+rw,ry+rh);
+      var rect=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])];
+      rects.push(rect);
+      segs.push([rect[0],rect[1],rect[0]+rect[2],rect[1]],[rect[0]+rect[2],rect[1],rect[0]+rect[2],rect[1]+rect[3]],
+        [rect[0]+rect[2],rect[1]+rect[3],rect[0],rect[1]+rect[3]],[rect[0],rect[1]+rect[3],rect[0],rect[1]]);
+      cur=[rect[0],rect[1]];start=cur;}
+    else if(op===OPS.closePath){if(cur&&start)segs.push([cur[0],cur[1],start[0],start[1]]);cur=start;}
+    else return null; /* unknown path op: do not guess at the geometry */
+  }
+  return{segs:segs,rects:rects};
+}
+function hwCollectPaintOps(fnArray,argsArray,OPS){
+  var images=[],rules=[],masks=0;
+  var ctm=[1,0,0,1,0,0],stack=[];
+  var stroke="#000000",fill="#000000",lineWidth=1,pending=null;
+  function cssRgb(a){function c(v){return Math.max(0,Math.min(255,Math.round(v>1?v:v*255)));}
+    return "rgb("+c(a[0]||0)+","+c(a[1]||0)+","+c(a[2]||0)+")";}
+  function cssGray(a){var v=Math.max(0,Math.min(255,Math.round((a[0]||0)*255)));
+    return "rgb("+v+","+v+","+v+")";}
+  for(var oi=0;oi<fnArray.length;oi++){
+    var fn=fnArray[oi],args=argsArray[oi]||[];
+    if(fn===OPS.save)stack.push({ctm:ctm.slice(),stroke:stroke,fill:fill,lineWidth:lineWidth});
+    else if(fn===OPS.restore){var s=stack.pop();
+      if(s){ctm=s.ctm;stroke=s.stroke;fill=s.fill;lineWidth=s.lineWidth;}}
+    else if(fn===OPS.transform&&args.length>=6)ctm=hwMul(args.slice(0,6),ctm);
+    else if(fn===OPS.paintFormXObjectBegin){stack.push({ctm:ctm.slice(),stroke:stroke,fill:fill,lineWidth:lineWidth});
+      if(args[0]&&args[0].length>=6)ctm=hwMul([].slice.call(args[0],0,6),ctm);}
+    else if(fn===OPS.paintFormXObjectEnd){var s2=stack.pop();
+      if(s2){ctm=s2.ctm;stroke=s2.stroke;fill=s2.fill;lineWidth=s2.lineWidth;}}
+    else if(fn===OPS.setStrokeRGBColor)stroke=cssRgb(args);
+    else if(fn===OPS.setFillRGBColor)fill=cssRgb(args);
+    else if(fn===OPS.setStrokeGray)stroke=cssGray(args);
+    else if(fn===OPS.setFillGray)fill=cssGray(args);
+    else if(fn===OPS.setLineWidth)lineWidth=args[0]||1;
+    else if(fn===OPS.paintImageXObject)images.push({name:args[0],inline:null,ctm:ctm.slice()});
+    else if(fn===OPS.paintInlineImageXObject)images.push({name:null,inline:args[0],ctm:ctm.slice()});
+    else if(fn===OPS.paintImageMaskXObject)masks++;
+    else if(fn===OPS.constructPath)pending=hwParsePath(args,ctm,OPS);
+    else if(fn===OPS.stroke||fn===OPS.closeStroke){
+      if(pending)pending.segs.forEach(function(sg){
+        rules.push({kind:"line",seg:sg,color:stroke,width:lineWidth});});
+      pending=null;}
+    else if(fn===OPS.fill||fn===OPS.eoFill){
+      if(pending)pending.rects.forEach(function(r){
+        if(Math.min(r[2],r[3])<=3)rules.push({kind:"rect",rect:r,color:fill,width:0});});
+      pending=null;}
+    else if(fn===OPS.fillStroke||fn===OPS.closeFillStroke||fn===OPS.eoFillStroke){
+      if(pending){pending.segs.forEach(function(sg){
+          rules.push({kind:"line",seg:sg,color:stroke,width:lineWidth});});
+        pending.rects.forEach(function(r){
+          if(Math.min(r[2],r[3])<=3)rules.push({kind:"rect",rect:r,color:fill,width:0});});}
+      pending=null;}
+    else if(fn===OPS.endPath||fn===OPS.clip||fn===OPS.eoClip)pending=null;
+    if(rules.length>4000)rules.length=4000;
+  }
+  return{images:images,rules:rules,masks:masks};
+}
+/* Canvas transform for an embedded image: PDF image unit square
+   (v=1 is the top row) under its CTM, scaled to the preview page. */
+function hwImageTransform(ctm,scale,pageHpx,imgW,imgH){
+  var a=ctm[0],b=ctm[1],c=ctm[2],d=ctm[3],e=ctm[4],f=ctm[5];
+  return[scale*a/imgW,-scale*b/imgW,-scale*c/imgH,scale*d/imgH,
+    scale*(c+e),pageHpx-scale*(d+f)];
+}
+function hwImageObjToCanvas(obj){
+  var w=obj.width,h=obj.height;
+  if(!w||!h)return null;
+  var cap=1000,sc=Math.min(1,cap/Math.max(w,h));
+  var full=document.createElement("canvas");full.width=w;full.height=h;
+  var g=full.getContext("2d");
+  if(obj.bitmap)g.drawImage(obj.bitmap,0,0);
+  else if(obj.data){
+    var img=g.createImageData(w,h),src=obj.data,kind=obj.kind,i,x,y;
+    if(kind===1){var rowBytes=Math.ceil(w/8);
+      for(y=0;y<h;y++)for(x=0;x<w;x++){
+        var bit=(src[y*rowBytes+(x>>3)]>>(7-(x&7)))&1,v=bit?255:0,o=(y*w+x)*4;
+        img.data[o]=img.data[o+1]=img.data[o+2]=v;img.data[o+3]=255;}
+    }else{
+      var comps=kind===3?4:kind===2?3:Math.max(1,Math.round(src.length/(w*h)));
+      for(i=0;i<w*h;i++){
+        img.data[i*4]=src[i*comps];
+        img.data[i*4+1]=comps>1?src[i*comps+1]:src[i*comps];
+        img.data[i*4+2]=comps>2?src[i*comps+2]:src[i*comps];
+        img.data[i*4+3]=comps>3?src[i*comps+3]:255;}
+    }
+    g.putImageData(img,0,0);
+  }else return null;
+  if(sc>=1)return full;
+  var small=document.createElement("canvas");
+  small.width=Math.max(1,Math.round(w*sc));small.height=Math.max(1,Math.round(h*sc));
+  small.getContext("2d").drawImage(full,0,0,small.width,small.height);
+  return small;
+}
+
 function opts(){
   function v(id,d){var e=el(id);return e?e.value:d;}
   function n(id,d){var e=el(id);return e?+e.value:d;}
   var style=STYLES.filter(function(s){return s.id===v("hw2Style","casual");})[0]||STYLES[0];
   return{style:style,ink:v("hw2Ink","#1e3a8a"),paper:v("hw2Paper","ruled"),
     slant:n("hw2Slant",style.slant),mess:n("hw2Mess",35),size:n("hw2Size",30),
-    line:n("hw2Line",150),letter:n("hw2Letter",0),paperTint:v("hw2Tint","#fffdf7")};
+    line:n("hw2Line",150),letter:n("hw2Letter",0),paperTint:v("hw2Tint","#fffdf7"),
+    keepImages:!el("hw2KeepImages")||el("hw2KeepImages").checked,
+    keepTables:!el("hw2KeepTables")||el("hw2KeepTables").checked};
 }
 function fontStr(o,size){return o.style.weight+" "+size+"px "+o.style.font;}
 function drawPaper(x,w,h,o,lineH,top){
@@ -146,6 +405,20 @@ function renderKeepDesign(pagesData,o){
     cv.width=PAGE_W;cv.height=Math.round(pd.height*scale);
     var x=cv.getContext("2d"),lineH=o.size*o.line/100;
     drawPaper(x,cv.width,cv.height,o,lineH,40);
+    if(o.keepImages&&pd.images)pd.images.forEach(function(im){
+      if(!im.canvas)return;
+      var t=hwImageTransform(im.ctm,scale,cv.height,im.canvas.width,im.canvas.height);
+      x.save();x.transform(t[0],t[1],t[2],t[3],t[4],t[5]);
+      x.drawImage(im.canvas,0,0);x.restore();});
+    if(o.keepTables&&pd.rules)pd.rules.forEach(function(r){
+      x.save();
+      if(r.kind==="rect"){x.fillStyle=r.color;
+        x.fillRect(r.rect[0]*scale,cv.height-(r.rect[1]+r.rect[3])*scale,
+          Math.max(0.75,r.rect[2]*scale),Math.max(0.75,r.rect[3]*scale));}
+      else{x.strokeStyle=r.color;x.lineWidth=Math.max(0.75,(r.width||1)*scale);x.lineCap="round";
+        x.beginPath();x.moveTo(r.seg[0]*scale,cv.height-r.seg[1]*scale);
+        x.lineTo(r.seg[2]*scale,cv.height-r.seg[3]*scale);x.stroke();}
+      x.restore();});
     var rand=rng(987+pi*131);
     pd.items.forEach(function(it){
       if(!it.str.trim())return;
@@ -162,6 +435,9 @@ function download(blob,name){if(typeof dlBlob==="function"){dlBlob(blob,name);re
   setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}
 function refresh(){
   var o=opts(),host=el("hw2Preview");if(!host)return;
+  var note=el("hw2StyleNote");if(note)note.textContent=styleNoteText(o.style);
+  if(o.style.webfont&&hwFontState[o.style.id]!=="ready"&&hwFontState[o.style.id]!=="failed"){
+    ensureStyleFont(o.style).then(function(){if(!dead)refresh();});}
   var mode=MODE==="pdf"&&el("hw2Mode")?el("hw2Mode").value:"reflow";
   if(MODE==="pdf"&&mode==="keep"){
     if(!pdfPages||!pdfPages.length){host.innerHTML='<p class="hw2-note">Add a PDF first — keep-design writes its text back where it sat.</p>';lastPages=[];syncBtns();return;}
@@ -227,12 +503,29 @@ async function loadPdfFile(file){
   say("Reading "+file.name+" on this device…");
   try{
     var pdf=await pdfjsLib.getDocument({data:(await file.arrayBuffer()).slice(0)}).promise;
-    pdfPages=[];var allText=[],totalPages=pdf.numPages;
+    pdfPages=[];var allText=[],totalPages=pdf.numPages,imgCount=0,ruleCount=0,artNote="";
     for(var p=1;p<=Math.min(pdf.numPages,30);p++){
       var pg=await pdf.getPage(p),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
       var items=tc.items.map(function(it){return{str:it.str,x:it.transform[4],y:it.transform[5],
         height:Math.abs(it.transform[3])||it.height||12};});
-      pdfPages.push({width:vp.width,height:vp.height,items:items});
+      var pageArt={images:[],rules:[]};
+      try{
+        var opl=await pg.getOperatorList();
+        var found=hwCollectPaintOps(opl.fnArray,opl.argsArray,pdfjsLib.OPS);
+        pageArt.rules=found.rules;ruleCount+=found.rules.length;
+        for(var ii=0;ii<found.images.length&&pageArt.images.length<40;ii++){
+          var fim=found.images[ii],obj=fim.inline;
+          if(!obj){
+            var store=(typeof fim.name==="string"&&fim.name.indexOf("g_")===0&&pdf.commonObjs)?pdf.commonObjs:pg.objs;
+            obj=await Promise.race([
+              new Promise(function(res){try{store.get(fim.name,function(ob){res(ob);});}catch(e){res(null);}}),
+              new Promise(function(res){setTimeout(function(){res(null);},4000);})]);
+          }
+          var icv=obj?hwImageObjToCanvas(obj):null;
+          if(icv){pageArt.images.push({canvas:icv,ctm:fim.ctm});imgCount++;}
+        }
+      }catch(eArt){artNote=" Embedded images and table lines could not be read from this PDF, so keep-design will handwrite the text only.";}
+      pdfPages.push({width:vp.width,height:vp.height,items:items,images:pageArt.images,rules:pageArt.rules});
       var line="",lines=[];
       tc.items.forEach(function(it){line+=it.str;if(it.hasEOL){lines.push(line);line="";}else line+=" ";});
       if(line.trim())lines.push(line);
@@ -243,7 +536,9 @@ async function loadPdfFile(file){
     if(!joined.trim()){pdfPages=null;
       say(file.name+" has no selectable text layer — it is probably a scan. This tool cannot invent the words; run Handwriting to PDF or OCR first, then paste the text here.");return;}
     el("hw2Text").value=joined;
-    say("Read "+pdfPages.length+" page(s) from "+file.name+(totalPages>30?" — this PDF has "+totalPages+" pages and only the first 30 were read; split it to handwrite the rest.":".")+" Edit the text if you like, pick a style, and export.");
+    say("Read "+pdfPages.length+" page(s) from "+file.name+(totalPages>30?" — this PDF has "+totalPages+" pages and only the first 30 were read; split it to handwrite the rest.":".")
+      +(imgCount||ruleCount?" Found "+imgCount+" embedded image(s) and "+ruleCount+" table line(s)/rule(s) — in Keep-design layout the toggles below keep them where they sat.":" No embedded images or table lines were found to keep.")
+      +artNote+" Edit the text if you like, pick a style, and export.");
     refresh();
   }catch(e){say("Could not read that PDF: "+(e&&e.message||e));}
 }
@@ -327,10 +622,48 @@ var CSS=".hw2-wrap{box-sizing:border-box;max-width:100%;color:var(--ink,#26190e)
 +".hw2-page{margin-top:12px}.hw2-page canvas{border:2px solid var(--ink,#26190e);border-radius:10px;display:block;max-width:100%}"
 +".hw2-chars{display:flex;flex-wrap:wrap;gap:4px}.hw2-chars button{min-width:2.4rem;min-height:2.4rem;border:1.5px solid var(--ink,#26190e);border-radius:8px;background:var(--panel,#fffdf7);color:var(--ink,#26190e);font:inherit;cursor:pointer}"
 +".hw2-chars button.on{background:var(--yellow-soft,#fff6d9);font-weight:900}.hw2-chars button.has{box-shadow:inset 0 -3px 0 var(--accent,#b45309)}"
-+"@media (max-width:480px){.hw2-card{padding:14px}}";
++".hw2-speak{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:10px}"
+      +".hw2-speak>div{flex:1 1 160px;min-width:0}.hw2-speak .act,.hw2-speak .act2{min-height:2.75rem}"
+      +".hw2-speak button[aria-pressed=true]{outline:3px solid var(--accent,#b45309);outline-offset:2px}"
+      +".hw2-interim{min-height:1.4em;font-style:italic}"
+      +"@media (max-width:480px){.hw2-card{padding:14px}.hw2-speak .act,.hw2-speak .act2{flex:1 1 40%}}";
 function slider(id,label,min,max,val,unit){
   return '<div><label class="f" for="'+id+'">'+label+' <span id="'+id+'Val">'+val+unit+'</span></label>'
     +'<input type="range" id="'+id+'" min="'+min+'" max="'+max+'" value="'+val+'"></div>';
+}
+var speechInput=null;
+function setupSpeak(){
+  var btn=el("hw2Speak"),stopBtn=el("hw2SpeakStop"),langSel=el("hw2SpeakLang");
+  if(!btn)return;
+  var Ctor=(typeof window!=="undefined")&&(window.SpeechRecognition||window.webkitSpeechRecognition);
+  speechInput=createSpeechInput({Recognition:Ctor||null},{
+    onState:function(state,detail){
+      var st=el("hw2SpeakStatus");if(st)st.textContent=detail||"";
+      btn.disabled=(state==="listening"||state==="stopping"||state==="unsupported");
+      btn.setAttribute("aria-pressed",state==="listening"?"true":"false");
+      btn.lastChild.textContent=state==="listening"?" Listening…":"Speak";
+      if(stopBtn)stopBtn.disabled=state!=="listening";
+      if(langSel)langSel.disabled=(state==="listening"||state==="stopping");
+    },
+    onInterim:function(t){var i=el("hw2Interim");if(i)i.textContent=t?("Hearing: "+t):"";},
+    onFinal:function(t){
+      var ta=el("hw2Text");if(!ta)return;
+      ta.value=speechAppend(ta.value,t);refresh();
+    }});
+  if(!speechInput.supported){
+    btn.disabled=true;if(stopBtn)stopBtn.disabled=true;if(langSel)langSel.disabled=true;
+    var st=el("hw2SpeakStatus");
+    if(st)st.textContent="This browser does not offer speech recognition (Firefox and some others do not), so Speak cannot work here. Type or paste your text instead — everything else in this tool works the same.";
+    return;
+  }
+  btn.onclick=function(){
+    var st=el("hw2SpeakStatus");
+    if(st)st.textContent="Your browser will ask for microphone permission if it has not already. "+SPEECH_DISCLOSURE;
+    speechInput.start(langSel?langSel.value:"en-IN");
+  };
+  if(stopBtn)stopBtn.onclick=function(){speechInput.stop();};
+  if(typeof WIDGET!=="undefined"&&WIDGET.stops)WIDGET.stops.push(function(){
+    if(speechInput)speechInput.stop();});
 }
 function init(){
   var root=el("hw2Root");if(!root)return;
@@ -342,13 +675,29 @@ function init(){
   +(MODE==="pdf"?"Add a PDF — its text layer is read on this device — or paste text. Keep-design writes words back where they sat; reflow makes fresh handwritten pages from the editable text. "
                 :"Type or paste text and it is written out by hand on paper, page by page, as you type. ")
   +"Pick a style, ink and paper, tune slant and messiness, and export PDF or PNG. "
-  +"Styles use handwriting fonts already on your device, so they look a little different on every phone and computer — the preview is exactly what exports. The handwriting styles and own-letter capture are Latin (a-z, A-Z, 0-9 and punctuation); Hindi, Tamil, Telugu, Arabic and other shaping scripts are drawn as whole words in your device font so letterforms stay joined, without the per-letter jitter. Nothing is uploaded.</p>"
+  +"Seven styles: Caveat, Kalam and Patrick Hand are bundled open-licence fonts (SIL Open Font License) that download once, only when picked, and look the same everywhere — Kalam also covers Hindi (Devanagari). The other four use handwriting fonts already on your device, so they look a little different on every phone and computer. Either way the preview is exactly what exports. The handwriting styles and own-letter capture are Latin (a-z, A-Z, 0-9 and punctuation); Hindi, Tamil, Telugu, Arabic and other shaping scripts are drawn as whole words so letterforms stay joined, without the per-letter jitter — in the Kalam style Hindi uses Kalam itself, other scripts use your device font. "
+  +(MODE==="pdf"?"In Keep-design layout, toggles can keep the original embedded images and table lines where they sat; vector artwork, shading and image masks are not carried over. ":"")
+  +"Nothing is uploaded by Stackpile"+(MODE==="text"?" — except that Speak uses your browser's own speech recognition, explained under the Speak button":"")+".</p>"
   +(MODE==="pdf"?'<label class="f" for="hw2File">PDF to rewrite by hand</label><input type="file" id="hw2File" accept="application/pdf">'
     +'<div class="hw2-grid" style="margin-top:10px"><div><label class="f" for="hw2Mode">Layout</label><select id="hw2Mode">'
     +'<option value="reflow" selected>Reflow — fresh handwritten pages</option>'
-    +'<option value="keep">Keep original design — words where they sat</option></select></div></div>':"")
+    +'<option value="keep">Keep original design — words where they sat</option></select></div></div>'
+    +'<div><label class="hw2-check"><input type="checkbox" id="hw2KeepImages" checked> Keep original images (Keep-design layout)</label>'
+    +'<label class="hw2-check"><input type="checkbox" id="hw2KeepTables" checked> Keep table lines &amp; rules (Keep-design layout)</label></div>'
+    +'<p class="hw2-note">Keep-design handwrites the text where it sat. With these on, embedded pictures and table borders from the original page are drawn back in place under the handwriting. Vector artwork, shading and image masks are not carried over, and Reflow layout ignores both toggles.</p>':"")
   +'<label class="f" for="hw2Text">'+(MODE==="pdf"?"Extracted text (editable)":"Your text")+'</label>'
   +'<textarea id="hw2Text" placeholder="Dear diary, today the monsoon finally arrived…"></textarea>'
+  +(MODE==="text"
+    ?'<div class="hw2-speak"><div><label class="f" for="hw2SpeakLang">Speak language</label><select id="hw2SpeakLang">'
+      +SPEECH_LANGS.map(function(p){return '<option value="'+p[0]+'">'+esc(p[1])+"</option>";}).join("")+"</select></div>"
+      +'<button type="button" class="act" id="hw2Speak" aria-pressed="false">'
+      +'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>'
+      +'Speak</button>'
+      +'<button type="button" class="act2" id="hw2SpeakStop" disabled>Stop</button></div>'
+      +'<p class="hw2-note hw2-interim" id="hw2Interim" aria-live="polite"></p>'
+      +'<p class="msg" id="hw2SpeakStatus" role="status" aria-live="polite"></p>'
+      +'<p class="hw2-note">'+esc(SPEECH_DISCLOSURE)+"</p>"
+    :"")
   +'<label class="f" for="hw2TxtFile">…or upload a .txt file</label><input type="file" id="hw2TxtFile" accept=".txt,text/plain"></div>'
   +'<div class="hw2-card"><h3>Style, ink and paper</h3><div class="hw2-grid">'
   +'<div><label class="f" for="hw2Style">Handwriting style</label><select id="hw2Style">'
@@ -362,6 +711,7 @@ function init(){
   +'<div><label class="f" for="hw2Tint">Paper tint</label><select id="hw2Tint">'
   +'<option value="#fffdf7" selected>Cream</option><option value="#ffffff">White</option>'
   +'<option value="#fdf3d8">Notebook yellow</option><option value="#eef4fb">Pale blue</option></select></div></div>'
+  +'<p class="hw2-note" id="hw2StyleNote" aria-live="polite"></p>'
   +'<div class="hw2-grid">'
   +slider("hw2Size","Letter size",18,48,30,"px")+slider("hw2Slant","Slant",-15,20,2,"°")
   +slider("hw2Mess","Messiness",0,100,35,"%")+slider("hw2Line","Line spacing",110,220,150,"%")
@@ -400,7 +750,10 @@ function init(){
     e.addEventListener("input",function(){var unit=id==="hw2Slant"?"°":id==="hw2Mess"||id==="hw2Line"?"%":"px";
       el(id+"Val").textContent=e.value+unit;refresh();});});
   el("hw2Style").addEventListener("change",function(){var o=opts();
-    el("hw2Slant").value=o.style.slant;el("hw2SlantVal").textContent=o.style.slant+"°";refresh();});
+    el("hw2Slant").value=o.style.slant;el("hw2SlantVal").textContent=o.style.slant+"°";
+    if(typeof o.style.mess==="number"){el("hw2Mess").value=o.style.mess;
+      el("hw2MessVal").textContent=o.style.mess+"%";}
+    refresh();});
   if(MODE==="pdf")el("hw2File").addEventListener("change",function(){
     var f=this.files&&this.files[0];this.value="";if(f)loadPdfFile(f);});
   el("hw2Pdf").onclick=exportPdf;el("hw2Png").onclick=exportPng;
@@ -442,6 +795,9 @@ function init(){
       say("Loaded "+f.name+" ("+text.length+" characters) — edit it above if you like, then export.");
     }catch(err){say("That text file could not be read — paste the text instead.");}
   });
+  ["hw2KeepImages","hw2KeepTables"].forEach(function(id){var e=el(id);
+    if(e)e.addEventListener("change",refresh);});
+  if(MODE==="text")setupSpeak();
   glyphPadSetup();refresh();
   if(typeof WIDGET!=="undefined"&&WIDGET.stops)WIDGET.stops.push(function(){dead=true;lastPages=[];pdfPages=null;});
 }
@@ -449,10 +805,16 @@ if(typeof SELF_CONTAINED_WIDGETS!=="undefined")SELF_CONTAINED_WIDGETS["pdf-handw
 window.__widgetInit=window.__widgetInit||{};
 window.__widgetInit["pdf-handwriting"]=init;
 window.__handwritingMakerTest={wrapText:wrapText,GLYPH_CHARS:GLYPH_CHARS,STYLES:STYLES,hwNeedsShaping:hwNeedsShaping,hwRuns:hwRuns,
+  SPEECH_LANGS:SPEECH_LANGS,SPEECH_DISCLOSURE:SPEECH_DISCLOSURE,createSpeechInput:createSpeechInput,
+  speechAppend:speechAppend,speechErrorText:speechErrorText,styleNoteText:styleNoteText,
+  hwCollectPaintOps:hwCollectPaintOps,hwImageTransform:hwImageTransform,
+  renderTextPages:renderTextPages,renderKeepDesign:renderKeepDesign,drawLine:drawLine,
   glyphs:function(){return glyphs;},setGlyph:function(c,s){glyphs[c]=s;},glyphExportJson:glyphExportJson,glyphImportValidate:glyphImportValidate};
 __lazyFill("pdf-handwriting",{id:"pdf-handwriting",cat:"PDF",name:"PDF to Handwriting",desc:DESC,
  widget:"pdf-handwriting",noInput:true,
  extras:'<div id="hw2Root"><p class="msg" aria-live="polite">Loading handwriting tool…</p></div>',
- run:function(){return "Use the panel above: "+(MODE==="pdf"?"add a PDF or paste text":"type your text")
-   +", pick a style, ink and paper, tune slant and messiness, optionally draw your own letters, then download the PDF or PNG pages. Everything runs on this device.";}});
+ run:function(){return "Use the panel above: "+(MODE==="pdf"?"add a PDF or paste text":"type your text, or press Speak and dictate it (your browser's speech recognition — Chrome sends voice to Google; Stackpile never receives the audio)")
+   +", pick one of seven styles (Caveat, Kalam and Patrick Hand are bundled open-licence fonts that download once when picked), ink and paper, tune slant and messiness, optionally draw your own letters"
+   +(MODE==="pdf"?", and in Keep-design layout choose whether original images and table lines stay in place":"")
+   +", then download the PDF or PNG pages. Rendering runs on this device.";}});
 })();

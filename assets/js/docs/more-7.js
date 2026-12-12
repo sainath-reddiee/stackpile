@@ -1402,18 +1402,23 @@ TOOL_DOCS["latex-editor"]={
 };
 
 TOOL_DOCS["resume-builder"]={
- lead:"Build a resume in a layout studio: five templates, sections you can add, remove, reorder and hide, design controls, a review panel with completeness score and bullet lint, a live A4 preview, and PDF, DOCX, LaTeX, JSON, HTML, text and print export.",
- steps:["Replace the fictional starter content with your own details in the Content tab.","Edit sections: rename them, show or hide them, move them up or down, add entries and bullets, or add a new section type such as Projects or Certifications.","In the Design tab pick a template (classic, modern sidebar, compact, minimal or bold band), accent colour, font, size, spacing, margins and dividers.","Open the Review tab for the completeness score, bullet lint and ATS basics, and paste a job description for keyword coverage.","Export PDF or DOCX for applications, plain text for paste-in forms, or JSON to restore the resume here later."],
- tips:["Accent colours come as swatches plus a custom colour. Import works from JSON, plain text (.txt) or Word (.docx) — text structure is guessed, so review every field after importing.","PDF export keeps characters such as the em dash, middle dot, bullet and accented letters, and writes the rupee sign as Rs. instead of question marks. A malformed JSON import is rejected with the reason and leaves your current resume untouched, and Clear saved resume also turns autosave off so it stays cleared.","Worked example: the fictional starter scores in the nineties once the placeholder phone is replaced, with 6 bullets and 5 of them carrying numbers. The one unquantified bullet is named by the lint so you can add a measure.",
+ lead:"Build a resume in a layout studio: five templates, sections you can add, remove, reorder and hide, design controls, a review panel with completeness score and bullet lint, a live A4 preview, PDF, TXT, DOCX and JSON import with a partial-parse report, and PDF, DOCX, LaTeX, JSON, HTML, text and print export.",
+ steps:["Replace the fictional starter content with your own details in the Content tab, or use Import PDF, Import TXT / DOCX or Import JSON to start from an existing resume.","After a PDF, TXT or DOCX import, read the import report: sections detected, sections not detected and any unassigned lines. Structure is guessed from the extracted text, so review every field after import before exporting.","Edit sections: rename them, show or hide them, move them up or down, add entries and bullets, or add a new section type such as Projects or Certifications.","In the Design tab pick a template (classic, modern sidebar, compact, minimal or bold band), accent colour, font, size, spacing, margins and dividers.","Open the Review tab for the completeness score, bullet lint and ATS basics, and paste a job description for keyword coverage.","Export PDF or DOCX for applications, plain text for paste-in forms, or JSON to restore the resume here later."],
+ tips:["Accent colours come as swatches plus a custom colour. Import works from PDF, JSON, plain text (.txt) or Word (.docx). PDF import reads the text layer on this device — nothing is uploaded — groups it into lines, reads a two-column layout left column first and then right, and detects the header plus Summary, Experience, Education, Skills, Projects, Certifications, Languages and custom sections such as Awards. Text structure is guessed, so review every field after importing.","PDF export keeps characters such as the em dash, middle dot, bullet and accented letters, and writes the rupee sign as Rs. instead of question marks. A malformed JSON import is rejected with the reason and leaves your current resume untouched, and Clear saved resume also turns autosave off so it stays cleared.","Worked example: the fictional starter scores in the nineties once the placeholder phone is replaced, with 6 bullets and 5 of them carrying numbers. The one unquantified bullet is named by the lint so you can add a measure.",
   "Put the title of the job you want in Target title, and order skills with the most relevant first. Hidden sections stay in the editor but leave every export, which suits tailoring one resume per application.",
   "The modern sidebar looks designed for humans, while PDF, DOCX and text exports keep a single-column reading order for applicant tracking systems."],
  traps:["Symptom: a bullet is flagged as having no number. Cause: the lint looks for a digit in every achievement bullet. Fix: add scale, time saved, percentage change or team size where honestly true; never invent a figure.",
   "Symptom: the completeness score stays low. Cause: a checked item is missing, such as a valid email, phone, skills or education section. Fix: work through the To fix list in the Review tab; each item names the exact gap.",
   "Symptom: a section is missing from the preview and exports. Cause: its Show this section box is unticked, or the section has no content yet. Fix: tick the box and add content; empty sections are left out on purpose.",
-  "Symptom: the resume is gone after a refresh. Cause: autosave is off by default, so nothing was stored. Fix: turn on Autosave on this device, or export JSON before closing the tab."],
+   "Symptom: the resume is gone after a refresh. Cause: autosave is off by default, so nothing was stored. Fix: turn on Autosave on this device, or export JSON before closing the tab.",
+  "Symptom: PDF import says no readable text was found. Cause: the PDF is scanned or image-only, so it has no text layer to read; this importer does not OCR. Fix: run it through OCR — Text from Image / PDF or OCR → Searchable PDF first, then import the OCR result or its text.",
+  "Symptom: PDF import says the file is password-protected. Cause: an encrypted PDF cannot be read here, even to list its text. Fix: unlock it with the Unlock PDF tool using its password, then import the unlocked copy; your current resume is left unchanged either way.",
+  "Symptom: sections arrive in a surprising order, or a section is missing after PDF import. Cause: a two-column resume is read left column first, then right, and headings are recognised by wording — an unusual heading can land in a custom section or an unassigned line. Fix: check the import report (detected, not detected, unassigned), reorder sections in the editor, and copy any unassigned line you need into a section. Limits: the first 30 pages and files up to 25 MB are read; tables, text boxes, headers/footers and rotated text may not reconstruct in reading order."],
  cheat:[{t:"Templates",c:["Template","Character"],r:[["Classic","Single column, serif headings"],["Modern","Colour sidebar for contact and skills"],["Compact","Dense layout, fits more on one page"],["Minimal","Whitespace and thin rules"],["Bold","Colour band header"]]},
-  {t:"Exports",c:["Format","Use it for"],r:[["PDF","Most applications"],["DOCX","Employers who ask for Word"],["Plain text","Paste-in application forms"],["LaTeX","Your own TeX workflow"],["JSON","Backup and restore in this tool"],["HTML","A styled file to share or print"]]}],
- faq:[["Which file should I actually submit?","PDF suits most applications and keeps the layout fixed. Send DOCX when the employer asks for Word, and keep the plain-text version for forms that ask you to paste your resume into boxes."],
+  {t:"Exports",c:["Format","Use it for"],r:[["PDF","Most applications"],["DOCX","Employers who ask for Word"],["Plain text","Paste-in application forms"],["LaTeX","Your own TeX workflow"],["JSON","Backup and restore in this tool"],["HTML","A styled file to share or print"]]},
+  {t:"Imports",c:["Format","What happens"],r:[["PDF","Text layer read on this device; two columns left then right; import report shown"],["TXT / DOCX","Same guessed-structure parse and import report"],["JSON","Exact restore of a resume exported here"],["Scanned PDF","No text layer — OCR it first, then import"]]}],
+ faq:[["Can I import my existing PDF resume?","Yes — Import PDF extracts the text layer in your browser, rebuilds lines (a two-column layout is read left column first, then right), and fills the editor with the header and the sections it recognises. The import report lists sections detected, sections not detected and unassigned lines, because the structure is guessed: review every field after import. A scanned, image-only PDF has no text layer, so OCR it first; a password-protected PDF must be unlocked first."],
+  ["Which file should I actually submit?","PDF suits most applications and keeps the layout fixed. Send DOCX when the employer asks for Word, and keep the plain-text version for forms that ask you to paste your resume into boxes."],
   ["What does the review score mean?","It is a completeness guide: contact details, key sections, enough bullets and numbers in bullets. It cannot promise how a particular employer system will score you, and the keyword check only compares wording with a job description you paste."],
   ["Is my resume saved anywhere?","Only if you turn on Autosave on this device; then it is kept in this browser alone and can be removed with the clear button or Settings Clear data. Nothing is uploaded either way."],
   ["Can I tailor one resume for different jobs?","Yes. Hide sections that do not support an application, reorder what remains, and export a JSON backup per version so you can restore and adjust each one."],
@@ -1962,29 +1967,34 @@ TOOL_DOCS["workflow-builder"]={
  ["Where do saved workflows live?","Only in this browser's local storage, and only after you press Save. Export JSON to move one between devices."]],
  related:["pdf-merge","pdf-compress","batch-image","recipe-chainer"]};
 TOOL_DOCS["text-handwriting"]={
- "lead": "Type or paste text and watch it written out by hand on paper, page by page, on this device. Four styles, ink colours, five paper types, slant and messiness sliders, plus your own captured letters.",
+ "lead": "Type, paste or dictate text and watch it written out by hand on paper, page by page, on this device. Seven styles — Caveat, Kalam and Patrick Hand are bundled open-licence fonts that download once when picked, the other four use device fonts — plus ink colours, five paper types, slant and messiness sliders, speak-to-type, and your own captured letters.",
  "steps": [
-  "Type or paste your text. Line breaks and blank lines shape the pages.",
-  "Pick a style, ink colour and paper type.",
+  "Type or paste your text, upload a .txt file, or press Speak and dictate it (your browser asks for microphone permission; read the privacy note under the button first). Line breaks and blank lines shape the pages.",
+  "Pick one of the seven styles, an ink colour and a paper type. Bundled-font styles download their font once (40-132 KB) the first time you pick them.",
   "Tune slant, messiness, size and spacing while watching the live paginated preview.",
   "Optionally draw your own letters on the capture pad, starting with the most common ones.",
   "Tick Save my letters only if you want captured glyphs kept on this device between visits.",
   "Download the PDF for printing, or PNG pages for slides and messages."
  ],
- "tips": ["Export your captured letters as JSON to back up or move devices, import them back (validated first, so a bad file never wipes your letters), or upload a .txt file instead of typing.","The handwriting styles and own-letter capture are Latin. Hindi, Tamil, Telugu, Arabic and other shaping scripts are drawn as whole words in your device font so letterforms stay joined, without per-letter jitter.",
+ "tips": ["Speak uses your browser's speech recognition, not Stackpile's: in Chrome your voice is sent to Google's service to become text, and Stackpile never receives the audio. Pick the speak language first (English India/US/UK, Hindi, Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Urdu, Spanish, French, German); support varies by browser, and Firefox offers no recognition at all, which the tool says plainly. Interim words show as \u201cHearing:\u2026\u201d and only final words land in the box.","Caveat suits flowing pen letters, Kalam relaxed print (and Hindi, since its bundled subset carries Devanagari), Patrick Hand tidy notes. Bundled styles look identical on every device; the four device-font styles vary. Picking a style also sets its slant and messiness preset, which you can then tune.","Export your captured letters as JSON to back up or move devices, import them back (validated first, so a bad file never wipes your letters), or upload a .txt file instead of typing.","The handwriting styles and own-letter capture are Latin. Hindi, Tamil, Telugu, Arabic and other shaping scripts are drawn as whole words in your device font so letterforms stay joined, without per-letter jitter.",
   "Worked example: a fictional six-line birthday note on margin-ruled paper, ink dark blue, messiness near the middle of the slider. At zero messiness every repeated letter is identical and the page reads as a font. A moderate setting varies the letters enough to pass as a quick handwritten card, while the preview still lets you check every word is legible.",
   "Captured letters only replace characters you drew; the style covers the rest, so draw common letters, digits and punctuation first.",
   "Ruled and margin-ruled paper suit letters and homework. Grid and dotted suit notes. Plain suits cards.",
   "Short lines paginate more predictably than one long paragraph when you want a specific page break."
  ],
  "traps": [
-  "Symptom: the same text looks different on a phone and a computer. Cause: styles use handwriting fonts already on each device. Fix: export from the device whose preview you like; the preview is exactly what exports.",
+  "Symptom: the same text looks different on a phone and a computer. Cause: the four device-font styles use handwriting fonts already on each device. Fix: pick Caveat, Kalam or Patrick Hand for an identical look everywhere, or export from the device whose preview you like; the preview is exactly what exports.","Symptom: a bundled style briefly renders in a different hand, or says it could not load. Cause: its font downloads once when first picked, and offline it cannot. Fix: wait a moment on first pick; if offline, a device font stands in and the note under the style picker says so — pick the style again when back online.","Symptom: Speak is disabled or stops with a permission/network message. Cause: the browser has no speech recognition, microphone permission was refused, or (Chrome) the recognition service needs a network connection. Fix: allow the microphone for this site, check the connection, try Chrome/Edge/Safari, or type — the status line names which of these happened.","Trap: dictation is not private in the way typing here is. Cause: recognition is the browser vendor's service (Chrome sends voice to Google). Fix: do not dictate anything you would not send to that vendor; type sensitive text instead. Stackpile itself never receives, sends or stores the audio.",
   "Symptom: a captured letter looks out of place. Cause: only that character changed, so its size and slant differ from neighbours. Fix: redraw it closer to the style size, or capture the whole alphabet for consistency.",
   "Symptom: text runs to more pages than expected. Cause: size and spacing multiply line height. Fix: reduce size first, then spacing, and watch the page count in the preview.",
   "Symptom: saved letters reappear on a shared device. Cause: Save my letters stores glyphs in this browser. Fix: untick it, and clear site data in Settings on shared machines.",
   "Limits: exported PDF pages are images of handwriting, so the text is not selectable. Keep your typed source if you may need to edit it."
  ],
  "cheat": [
+  {
+   "t": "Styles",
+   "c": ["Style","Font source"],
+   "r": [["Caveat / Kalam / Patrick Hand","Bundled OFL font, downloads once when picked; same everywhere (Kalam also Hindi)"],["Casual print / Flowing cursive / Neat school hand / Bold marker","Handwriting font already on your device; varies by device"]]
+  },
   {
    "t": "Paper",
    "c": [
@@ -2031,7 +2041,15 @@ TOOL_DOCS["text-handwriting"]={
  "faq": [
   [
    "Is my text uploaded?",
-   "No. Rendering happens on this device and nothing leaves the browser."
+   "Typed or pasted text: no. Rendering happens on this device and nothing leaves the browser. Dictated text is the exception: speech recognition is your browser's service, and in Chrome your voice is sent to Google to become text. Stackpile never receives, sends or stores the audio — only the transcript your browser returns."
+  ],
+  [
+   "Which styles look the same on every device?",
+   "Caveat, Kalam and Patrick Hand. They are bundled open-licence fonts (SIL Open Font License 1.1) that download once, only when you pick the style. The other four styles use fonts already on your device and can vary."
+  ],
+  [
+   "Can I dictate in Hindi, Telugu or Tamil?",
+   "Pick the language in the Speak language list first. Whether it works depends on your browser's recognition service — Chrome supports the listed Indian languages, some browsers support fewer, and Firefox offers no recognition. The tool reports a rejected language instead of guessing."
   ],
   [
    "Do I have to draw every letter?",
@@ -2058,16 +2076,16 @@ TOOL_DOCS["text-handwriting"]={
  ]
 };
 TOOL_DOCS["pdf-handwriting"]={
- "lead": "Rewrite a PDF text layer by hand on your device. Reflow makes fresh handwritten pages from editable text; keep-design handwrites words where they sat. Styles, ink, paper, slant and messiness controls included.",
+ "lead": "Rewrite a PDF text layer by hand on your device. Reflow makes fresh handwritten pages from editable text; keep-design handwrites words where they sat and can keep the original embedded images and table lines in place. Seven styles (three bundled open-licence fonts), ink, paper, slant and messiness controls included.",
  "steps": [
   "Add a PDF. Its text layer is read on this device, nothing is uploaded.",
-  "Choose Reflow for fresh pages, or Keep design to handwrite words where they sat.",
+  "Choose Reflow for fresh pages, or Keep design to handwrite words where they sat. In Keep design, leave Keep original images and Keep table lines on to draw embedded pictures and table borders back in place, or untick them for text only.",
   "Read the extracted text and fix slips in the editable box before rendering.",
-  "Pick a style, ink and paper, then tune slant, messiness, size and spacing while watching the live preview.",
+  "Pick one of the seven styles, ink and paper, then tune slant, messiness, size and spacing while watching the live preview. Caveat, Kalam and Patrick Hand download their bundled font once when first picked.",
   "Optionally draw your own letters on the capture pad so common characters use your hand.",
   "Download the PDF, or PNG pages for slides and messages."
  ],
- "tips": ["Export your captured letters as JSON to back up or move devices, import them back (validated first), or upload a .txt file to handwrite instead of a PDF.","PDFs longer than 30 pages are read up to page 30 and the tool says so. Shaping scripts are drawn as whole words so letterforms stay joined.",
+ "tips": ["When a PDF loads, the status line counts the embedded images and table lines it found, so you know before exporting whether there is anything to keep. Keep-design draws them under the handwriting at their original position and size.","Export your captured letters as JSON to back up or move devices, import them back (validated first), or upload a .txt file to handwrite instead of a PDF.","PDFs longer than 30 pages are read up to page 30 and the tool says so. Shaping scripts are drawn as whole words so letterforms stay joined.",
   "Worked example: a two-page fictional worksheet with a title, three questions and blank answer lines. Keep-design keeps each question beside its answer space, so the handwritten copy still works as a worksheet. The same file in Reflow becomes continuous handwritten notes and the answer gaps disappear, which is better for revision notes and worse for printing to fill in.",
   "Keep-design suits forms, worksheets and labelled diagrams where position carries meaning.",
   "Reflow suits essays, letters and notes, and it is the mode where editing the extracted text first pays off most.",
@@ -2076,9 +2094,9 @@ TOOL_DOCS["pdf-handwriting"]={
  ],
  "traps": [
   "Symptom: the tool says there is no text to rewrite. Cause: the PDF is a scan, so pages are pictures with no text layer. Fix: run Handwriting to PDF or OCR first, then rewrite the recognised text.",
-  "Symptom: keep-design output is missing pictures, tables and rules. Cause: only text positions are carried over, not the original artwork. Fix: use Reflow for a clean handwritten version, or keep the original beside it for figures.",
+  "Symptom: keep-design output is missing some artwork. Cause: embedded raster images and table lines/rules are kept (toggles on), but vector artwork, shading, gradients and image masks are not carried over. Fix: check the found-count in the status line after loading; for vector-heavy pages keep the original beside the handwritten copy, or use Reflow for a clean text-only version.","Symptom: a kept image covers handwritten words, or sits slightly off. Cause: images are drawn at their original position and size, and handwriting can be larger than the typed text it replaced. Fix: reduce letter size, or untick Keep original images for that document.",
   "Symptom: words overlap in keep-design. Cause: the handwriting size is larger than the space the typed text occupied. Fix: reduce size, or switch that document to Reflow.",
-  "Symptom: the style looks different on another device. Cause: styles use handwriting fonts already on the device. Fix: judge by the preview on the device you export from; the preview is what exports.",
+  "Symptom: the style looks different on another device. Cause: four styles use handwriting fonts already on the device. Fix: pick Caveat, Kalam or Patrick Hand (bundled open-licence fonts) for an identical look, or judge by the preview on the device you export from; the preview is what exports.",
   "Limits: exported pages are images of handwriting, so the copy text is not selectable or searchable. Keep the original PDF when you need to search or copy text."
  ],
  "cheat": [
@@ -2139,7 +2157,7 @@ TOOL_DOCS["pdf-handwriting"]={
   ],
   [
    "Will images and tables survive keep-design?",
-   "No. Keep-design carries text and its position only. Pictures, table rules and shading from the original are not reproduced."
+   "Embedded pictures and table lines can: leave Keep original images and Keep table lines & rules ticked and they are drawn back where they sat, under the handwriting. The status line counts what was found when the PDF loads. Vector artwork, shading and image masks are not reproduced, and Reflow layout is text-only by design."
   ],
   [
    "Is the exported text selectable?",

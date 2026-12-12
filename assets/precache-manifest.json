@@ -1,6 +1,6 @@
 {
- "build": "fc2d9c65721a",
- "totalBytes": 20525980,
+ "build": "ac46736eb600",
+ "totalBytes": 20561139,
  "entries": [
   {
    "url": "/index.html",
@@ -47,20 +47,20 @@
    "bytes": 5995
   },
   {
-   "url": "/assets/js/app-part-10.js?v=75433025",
-   "bytes": 3527559
+   "url": "/assets/js/app-part-10.js?v=8efc9eaa",
+   "bytes": 3548865
   },
   {
    "url": "/assets/js/app-part-11.js?v=40ff5a5e",
    "bytes": 2993752
   },
   {
-   "url": "/assets/js/app-part-12.js?v=a88790cd",
-   "bytes": 1686387
+   "url": "/assets/js/app-part-12.js?v=de385e5b",
+   "bytes": 1686333
   },
   {
-   "url": "/assets/js/app-part-13.js?v=88f4144a",
-   "bytes": 696637
+   "url": "/assets/js/app-part-13.js?v=436863bc",
+   "bytes": 697190
   },
   {
    "url": "/assets/js/articles-intent.js?v=6e36ae53",
@@ -179,8 +179,8 @@
    "bytes": 462896
   },
   {
-   "url": "/assets/js/docs/more-4.js?v=b5ddafd3",
-   "bytes": 535820
+   "url": "/assets/js/docs/more-4.js?v=a1207706",
+   "bytes": 541717
   },
   {
    "url": "/assets/js/docs/more-5.js?v=4b167b37",
@@ -191,8 +191,8 @@
    "bytes": 376915
   },
   {
-   "url": "/assets/js/docs/more-7.js?v=a14931e4",
-   "bytes": 389794
+   "url": "/assets/js/docs/more-7.js?v=b3ef7da6",
+   "bytes": 397251
   },
   {
    "url": "/assets/js/docs/office.js?v=181952ca",

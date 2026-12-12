@@ -4,7 +4,9 @@
    (colour, font, size, spacing, margins, dividers), a review panel (ATS basics,
    bullet lint, completeness score, optional job-description keyword coverage),
    a live A4 preview, and PDF / DOCX / LaTeX / JSON / HTML / text / print export
-   with JSON import. Defaults are fictional placeholders. Autosave is off unless
+   with JSON, TXT, DOCX and PDF import (PDF text is extracted on this
+   device with the bundled pdf.js; scanned PDFs need OCR first). Defaults
+   are fictional placeholders. Autosave is off unless
    explicitly turned on; saved data uses a stackpile_ key so Settings -> Clear
    data removes it. Pure helpers on window.__BIZ5.resume for headless tests. */
 "use strict";
@@ -234,59 +236,636 @@ function resumeLatex(r){
   out.push("\\end{document}");
   return out.join("\n");
 }
-/* TXT/DOCX import: heuristic plain-text parse. First non-empty line is
-   the name; email/phone/link are lifted by pattern; known headings
-   start sections; bullet lines become entry bullets. Honest limit:
-   structure is guessed — review every field after import. */
-function parseResumeText(text){
-  var lines=String(text||"").replace(/\r/g,"").split("\n");
+/* TXT/DOCX/PDF import: heuristic parse of extracted lines. First
+   header lines give name/title/contact; known headings start
+   sections; bullet lines become entry bullets; wrapped lines are
+   rejoined. parseResumeLines accepts plain strings (TXT/DOCX) or
+   line objects {text,size} (PDF reconstruction) and returns the
+   validated résumé plus an honest partial-parse report: sections
+   detected / not detected, lines left unassigned, and warnings.
+   Structure is guessed — review every field after import. */
+var RESUME_HEADINGS={summary:"summary",profile:"summary",objective:"summary",
+  "professional summary":"summary","professional profile":"summary",
+  "career objective":"summary","about me":"summary",about:"summary",overview:"summary",
+  experience:"experience","work experience":"experience",
+  "professional experience":"experience","employment history":"experience",
+  "work history":"experience","career history":"experience",employment:"experience",
+  education:"education","academic background":"education",
+  "academic qualifications":"education","educational background":"education",
+  skills:"skills","technical skills":"skills","core skills":"skills",
+  "key skills":"skills",competencies:"skills","core competencies":"skills",
+  "technical proficiencies":"skills",technologies:"skills","tech stack":"skills",
+  projects:"projects","personal projects":"projects","selected projects":"projects",
+  "side projects":"projects","portfolio projects":"projects",
+  certifications:"certifications",certificates:"certifications",
+  "professional certifications":"certifications",credentials:"certifications",
+  licences:"certifications",licenses:"certifications",
+  languages:"languages","language skills":"languages",
+  links:"links",profiles:"links","online profiles":"links",
+  contact:"contact","contact details":"contact","contact information":"contact",
+  "personal details":"contact"};
+var RESUME_CUSTOM_HEADINGS={awards:1,honours:1,honors:1,achievements:1,
+  publications:1,volunteering:1,"volunteer experience":1,interests:1,hobbies:1,
+  references:1,activities:1,memberships:1,patents:1,talks:1,presentations:1,
+  courses:1,training:1,workshops:1,"research interests":1,"extracurricular activities":1};
+var RESUME_ROLE_WORDS=/\b(analyst|engineer|developer|manager|designer|consultant|specialist|lead|architect|scientist|executive|officer|intern|teacher|nurse|writer|marketer|accountant|administrator|coordinator|director|product|software|business|marketing|sales|operations|support|quality|research|student|graduate|data|chief|head of)\b/i;
+function cleanResumeLine(s){
+  return String(s==null?"":s).replace(/[\u200B\uFEFF]/g,"")
+    .replace(/[\t\u00A0]+/g," ").replace(/\s+/g," ").trim();
+}
+function headingKeyOf(s){
+  return cleanResumeLine(s).toLowerCase()
+    .replace(/^\d+[.)]\s*/,"").replace(/^[^a-z]+/,"")
+    .replace(/[:\-—–|•·]+$/,"").trim();
+}
+function titleCaseHeading(s){
+  return cleanResumeLine(s).replace(/[:\-—–|•·]+$/,"").trim()
+    .toLowerCase().replace(/(^|\s)([a-z])/g,function(m,p,c){return p+c.toUpperCase();});
+}
+/* A heading is a known section name (optionally "Skills: SQL, …"
+   with inline content), a known custom-section name, a short
+   ALL-CAPS line, or a short line set clearly larger than body text.
+   Entry headings in capitals can therefore be misread as custom
+   sections — the import report names what was detected so the
+   mistake is visible and fixable in the editor. */
+function resumeHeadingInfo(text,size,medianSize){
+  var line=cleanResumeLine(text);
+  if(!line||line.length>90)return null;
+  var colon=line.indexOf(":");
+  if(colon>0&&colon<42){
+    var preKey=headingKeyOf(line.slice(0,colon));
+    if(RESUME_HEADINGS[preKey]||RESUME_CUSTOM_HEADINGS[preKey])
+      return {type:RESUME_HEADINGS[preKey]||"custom",
+        title:RESUME_HEADINGS[preKey]?null:titleCaseHeading(line.slice(0,colon)),
+        rest:line.slice(colon+1).trim()};
+  }
+  if(line.length>48)return null;
+  var key=headingKeyOf(line);
+  if(RESUME_HEADINGS[key])
+    return {type:RESUME_HEADINGS[key],title:null,rest:""};
+  if(RESUME_CUSTOM_HEADINGS[key])
+    return {type:"custom",title:titleCaseHeading(line),rest:""};
+  var words=line.split(/\s+/);
+  var letters=line.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g,"");
+  var isCaps=letters.length>=3&&letters===letters.toUpperCase()
+    &&words.length>=2&&words.length<=5&&!/[.!?,;]$/.test(line)&&!/\d/.test(line);
+  var isBig=size&&medianSize&&size>=medianSize+1.6&&words.length<=5
+    &&!/[.!?,;]$/.test(line)&&!/\d{4}/.test(line)&&line.indexOf("@")<0;
+  if(isCaps||isBig)return {type:"custom",title:titleCaseHeading(line),rest:"",generic:true};
+  return null;
+}
+var MONTH_YEAR="(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?\\s+(?:19|20)\\d{2}";
+var DATE_TOKEN="(?:(?:"+MONTH_YEAR+")|(?:\\d{1,2}\\/(?:19|20)\\d{2})|(?:(?:19|20)\\d{2}))";
+var DATE_RANGE_RE=new RegExp("\\b"+DATE_TOKEN+"\\s*(?:[-–—]|\\bto\\b)\\s*(?:(?:"+DATE_TOKEN+")|present|current|now|ongoing)\\b","i");
+var DATE_SINGLE_RE=new RegExp("\\b(?:"+MONTH_YEAR+"|\\d{1,2}\\/(?:19|20)\\d{2})\\b","i");
+/* Pull a date range (or a trailing year) out of an entry-heading
+   line, returning the remaining text. A bare year only counts at
+   the end of the line or in brackets, so "Class of 2021 reunion
+   project" keeps its words. */
+function extractResumeDates(line){
+  var m=line.match(DATE_RANGE_RE)||line.match(DATE_SINGLE_RE);
+  if(!m){
+    var ym=line.match(/[\[(]\s*((?:19|20)\d{2})\s*[\])]\s*$/)||line.match(/(?:^|[\s,;|—–-])((?:19|20)\d{2})\s*$/);
+    if(ym)m={0:ym[1],index:line.lastIndexOf(ym[1])};
+  }
+  if(!m)return {dates:"",rest:line};
+  var rest=(line.slice(0,m.index)+" "+line.slice(m.index+m[0].length))
+    .replace(/\(\s*\)/g,"").replace(/\s+/g," ")
+    .replace(/^[\s,;|•·—–-]+|[\s,;|•·—–-]+$/g,"").trim();
+  return {dates:m[0].replace(/\s+/g," ").trim(),rest:rest};
+}
+function isDateOnlyLine(line){
+  var d=extractResumeDates(line);
+  return !!d.dates&&d.rest.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g,"").length<=2;
+}
+function splitResumeSegments(line){
+  return line.split(/\s*[|•·]\s*|\s+[—–]\s+/).map(function(s){return s.trim();}).filter(Boolean);
+}
+function isLocationLike(s){
+  s=cleanResumeLine(s);
+  if(!s||s.length>42||RESUME_ROLE_WORDS.test(s)||/\d|@/.test(s))return false;
+  if(s.indexOf(",")>=0)
+    return /^[A-Za-zÀ-ÖØ-öø-ÿ.'-]+(?: [A-Za-zÀ-ÖØ-öø-ÿ.'-]+)*,\s*[A-Za-zÀ-ÖØ-öø-ÿ.'-]+(?: [A-Za-zÀ-ÖØ-öø-ÿ.'-]+)*$/.test(s)
+      &&s.split(/\s+/).length<=5;
+  return false;
+}
+/* Lift email / phone / link out of a line; return what is left.
+   Phone candidates need 10-15 digits and must not be a year range,
+   so "2021 - 2023" is never taken as a phone number. */
+function extractContactBits(line,basics){
+  var rest=" "+line+" ";
+  var em=rest.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+  if(em){if(!basics.email)basics.email=em[0];rest=rest.replace(em[0]," ");}
+  var lk=rest.match(/(https?:\/\/[^\s|•·]+|www\.[^\s|•·]+|(?:linkedin|github)\.com\/[^\s|•·]+)/i);
+  if(lk){if(!basics.link)basics.link=lk[0].replace(/[.,;]+$/,"");rest=rest.replace(lk[0]," ");}
+  var phones=rest.match(/\+?\d[\d\s().-]{7,}\d/g)||[];
+  for(var i=0;i<phones.length;i++){
+    var cand=phones[i].trim(),digits=cand.replace(/\D/g,"");
+    if(digits.length<10||digits.length>15)continue;
+    if(/\b(?:19|20)\d{2}\s*[-–—]\s*(?:19|20)\d{2}\b/.test(cand))continue;
+    if(!basics.phone)basics.phone=cand.replace(/\s+/g," ");
+    rest=rest.replace(phones[i]," ");
+    break;
+  }
+  return cleanResumeLine(rest.replace(/\s*[|•·]\s*/g," | "))
+    .replace(/^\|\s*|\s*\|$/g,"").trim();
+}
+function parseEntryHeading(line,type){
+  var d=extractResumeDates(line);
+  var text=d.rest||line;
+  var segs=splitResumeSegments(text);
+  var heading=segs[0]||"",sub=segs[1]||"",location="";
+  for(var i=2;i<segs.length;i++){
+    if(!location&&(isLocationLike(segs[i])
+        ||(segs[i].split(/\s+/).length<=3&&!/\d/.test(segs[i])
+          &&!RESUME_ROLE_WORDS.test(segs[i])
+          &&/^[A-ZÀ-ÖØ-Þ]/.test(segs[i]))))location=segs[i];
+    else sub=(sub?sub+" — ":"")+segs[i];
+  }
+  if(!sub&&type!=="education"&&type!=="certifications"){
+    var comma=heading.indexOf(", ");
+    if(comma>2&&heading.length-comma>4){
+      var after=heading.slice(comma+2);
+      if(isLocationLike(after)&&heading.slice(0,comma).split(/\s+/).length>=2){
+        location=after;heading=heading.slice(0,comma);
+      }else if(after.split(/\s+/).length>=2&&!/\d/.test(after)){
+        sub=after;heading=heading.slice(0,comma);
+      }
+    }
+  }
+  if(sub&&!location){
+    var sc=sub.lastIndexOf(", ");
+    if(sc>2&&isLocationLike(sub.slice(sc+2))){
+      location=sub.slice(sc+2);sub=sub.slice(0,sc);
+    }
+  }
+  return entry(heading.slice(0,140),sub.slice(0,140),d.dates,location,"");
+}
+function parseResumeLines(input,opts){
+  opts=opts||{};
+  var rawLines=(input||[]).map(function(l){
+    if(l&&typeof l==="object")return {text:cleanResumeLine(l.text!=null?l.text:l.str),size:+l.size||0};
+    return {text:cleanResumeLine(l),size:0};
+  }).filter(function(l){return !!l.text;});
+  if(!rawLines.length)throw new Error("No résumé text could be read from that file.");
+  var sizes=rawLines.map(function(l){return l.size;}).filter(Boolean).sort(function(a,b){return a-b;});
+  var medianSize=sizes.length?sizes[Math.floor(sizes.length/2)]:0;
   var r=blankResume();r.sections=[];
-  var joined=lines.join("\n");
-  var em=joined.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
-  if(em)r.basics.email=em[0];
-  var ph=joined.match(/(\+?\d[\d\s-]{7,}\d)/);
-  if(ph&&ph[1].replace(/\D/g,"").length>=10)r.basics.phone=ph[1].trim();
-  var lk=joined.match(/(https?:\/\/[^\s]+|(?:www\.)?(?:linkedin|github)\.com\/[^\s]+)/i);
-  if(lk)r.basics.link=lk[0];
-  var HEADINGS={summary:"summary",profile:"summary",objective:"summary",
-    experience:"experience","work experience":"experience",employment:"experience",
-    education:"education",skills:"skills","technical skills":"skills",
-    projects:"projects",certifications:"certifications",certificates:"certifications",
-    languages:"languages",links:"links"};
-  var current=null,entryCur=null,nameDone=false,titleDone=false;
-  function flushEntry(){entryCur=null;}
-  lines.forEach(function(raw){
-    var line=raw.trim();
-    if(!line)return;
-    var key=line.toLowerCase().replace(/[:\-]+$/,"").trim();
-    if(HEADINGS[key]&&(line.length<40)){
-      current=section(HEADINGS[key]);r.sections.push(current);flushEntry();return;
+  var warnings=[],unassigned=[],assigned=0;
+  var byKey={},detectedOrder=[],emptyHeadings=[];
+  var current=null,currentEntry=null,inContact=false,contactSeen=false;
+  function getSection(type,title){
+    var key=type==="custom"?"custom:"+(title||"").toLowerCase():type;
+    if(byKey[key]){
+      if(detectedOrder.indexOf(byKey[key])>=0&&current!==byKey[key])
+        warnings.push("The “"+byKey[key].title+"” heading appeared more than once; its content was merged into one section.");
+      return byKey[key];
     }
-    if(!nameDone&&!current){r.basics.name=line.slice(0,80);nameDone=true;return;}
-    if(!titleDone&&!current&&line.indexOf("@")<0&&line.length<80
-       &&!/\d{7,}/.test(line)){r.basics.title=line;titleDone=true;return;}
-    if(!current){current=section("summary");r.sections.push(current);}
+    var s=section(type,title||undefined);
+    s.entries=[]; /* section() seeds an editor entry; imports fill their own */
+    byKey[key]=s;r.sections.push(s);detectedOrder.push(s);
+    return s;
+  }
+  function addBullet(text){
+    if(!currentEntry){currentEntry=entry("","","","","");current.entries.push(currentEntry);}
+    currentEntry.bullets=(currentEntry.bullets?currentEntry.bullets+"\n":"")+text;
+  }
+  function appendToLastBullet(text){
+    if(!currentEntry||!currentEntry.bullets){addBullet(text);return;}
+    var parts=currentEntry.bullets.split("\n");
+    var last=parts[parts.length-1];
+    parts[parts.length-1]=/-$/.test(last)&&/^[a-zà-öø-ÿ]/.test(text)
+      ?last.slice(0,-1)+text:last+" "+text;
+    currentEntry.bullets=parts.join("\n");
+  }
+  function addListItems(text){
+    var items=text.split(/\s*[,;•·|]\s*/).map(function(s){
+      return s.replace(/^[•\-*▪◦]\s*/,"").trim();}).filter(Boolean);
+    var have={};
+    current.items.split(",").forEach(function(s){have[s.trim().toLowerCase()]=1;});
+    items.forEach(function(it){
+      if(!have[it.toLowerCase()]){
+        current.items=(current.items?current.items+", ":"")+it;
+        have[it.toLowerCase()]=1;
+      }
+    });
+  }
+  function addTextLine(text){
+    if(!current.text){current.text=text;return;}
+    current.text=/-$/.test(current.text)&&/^[a-zà-öø-ÿ]/.test(text)
+      ?current.text.slice(0,-1)+text:current.text+" "+text;
+  }
+  var DEGREE_RE=/\b(bachelor|master|ph\.?d|mba|diploma|b\.?\s?tech|m\.?\s?tech|b\.?\s?sc|m\.?\s?sc|b\.?\s?e\.?|m\.?\s?e\.?|b\.?\s?a\.?|m\.?\s?a\.?|degree)\b/i;
+  var DETAIL_RE=/\b(gpa|cgpa|grade|percentage|coursework|thesis|honou?rs|distinction|tech stack|technologies|tools used)\b/i;
+  function addEntryLine(line,nextLine){
+    var bulletM=line.match(/^[•\-*▪◦–]\s+(.*)$/);
+    if(bulletM){addBullet(bulletM[1].trim());return;}
+    if(isDateOnlyLine(line)&&currentEntry&&!currentEntry.dates){
+      var dd=extractResumeDates(line);
+      currentEntry.dates=dd.dates;
+      if(dd.rest&&!currentEntry.location&&isLocationLike(dd.rest))currentEntry.location=dd.rest;
+      return;
+    }
+    if(!currentEntry){
+      currentEntry=parseEntryHeading(line,current.type);
+      current.entries.push(currentEntry);return;
+    }
+    var hasBullets=!!currentEntry.bullets;
+    var startsLower=/^[a-zà-öø-ÿ]/.test(line);
+    var longSentence=line.length>90&&/[.!?]$/.test(line);
+    if(startsLower||(hasBullets&&longSentence&&!DATE_RANGE_RE.test(line))){
+      if(hasBullets)appendToLastBullet(line);
+      else if(currentEntry.sub)addBullet(line);
+      else currentEntry.heading=(currentEntry.heading+" "+line).slice(0,160);
+      return;
+    }
+    var hasDate=!!extractResumeDates(line).dates;
+    if(hasBullets){
+      var nextIsBulletOrDate=!!nextLine&&(/^[•\-*▪◦–]\s+/.test(nextLine)||isDateOnlyLine(nextLine));
+      var headingLike=line.length<=80&&!/[.!?]$/.test(line)
+        &&(hasDate||splitResumeSegments(line).length>1||nextIsBulletOrDate
+          ||line===line.toUpperCase()&&/[A-Z]/.test(line));
+      if(headingLike){
+        currentEntry=parseEntryHeading(line,current.type);
+        current.entries.push(currentEntry);
+      }else appendToLastBullet(line);
+      return;
+    }
+    /* Current entry has a heading but no bullets yet. */
+    if(DETAIL_RE.test(line)){addBullet(line);return;}
+    if(!currentEntry.sub&&line.length<=90&&!longSentence){
+      var segs=splitResumeSegments(line);
+      currentEntry.sub=segs[0];
+      for(var i=1;i<segs.length;i++){
+        if(!currentEntry.location&&isLocationLike(segs[i]))currentEntry.location=segs[i];
+        else currentEntry.sub+=" — "+segs[i];
+      }
+      var sc=currentEntry.sub.lastIndexOf(", ");
+      if(sc>2&&!currentEntry.location&&isLocationLike(currentEntry.sub.slice(sc+2))){
+        currentEntry.location=currentEntry.sub.slice(sc+2);
+        currentEntry.sub=currentEntry.sub.slice(0,sc);
+      }
+      var sd=extractResumeDates(currentEntry.sub);
+      if(sd.dates&&!currentEntry.dates){currentEntry.dates=sd.dates;currentEntry.sub=sd.rest;}
+      return;
+    }
+    if(!currentEntry.location&&isLocationLike(line)){currentEntry.location=line;return;}
+    if((current.type==="certifications"||current.type==="custom")
+        ||(current.type==="education"&&DEGREE_RE.test(line))
+        ||hasDate){
+      currentEntry=parseEntryHeading(line,current.type);
+      current.entries.push(currentEntry);return;
+    }
+    addBullet(line);
+  }
+  function addSectionLine(line,nextLine){
     var kind=SECTION_TYPES[current.type].kind;
-    if(kind==="text"){current.text=(current.text?current.text+" ":"")+line;return;}
-    if(kind==="list"){
-      current.items=(current.items?current.items+", ":"")+line.replace(/^[•\-*]\s*/,"");
+    if(kind==="text")addTextLine(line.replace(/^[•\-*▪◦–]\s+/,""));
+    else if(kind==="list")addListItems(line);
+    else addEntryLine(line,nextLine);
+  }
+  function headerFragment(frag){
+    frag=cleanResumeLine(frag);
+    if(!frag)return true;
+    if(/^(résumé|resume|curriculum vitae|cv)$/i.test(frag)){
+      warnings.push("A document-title line (“"+frag+"”) was skipped, not used as the name.");
+      return false;
+    }
+    var longSentence=frag.length>75||frag.split(/\s+/).length>11;
+    if(!r.basics.name&&!longSentence&&frag.length<=70&&frag.split(/\s+/).length<=7
+        &&!isLocationLike(frag)&&!/[.!?]$/.test(frag)){
+      r.basics.name=frag;return true;
+    }
+    if(longSentence){
+      current=getSection("summary");inContact=false;currentEntry=null;
+      warnings.push("Text before the first heading read like a summary, so it was placed in Summary — check that is right.");
+      addTextLine(frag);return true;
+    }
+    var fragWords=frag.split(/\s+/);
+    var capRatio=fragWords.filter(function(w){
+      return /^[A-ZÀ-ÖØ-Þ]/.test(w)||/^(of|and|for|the|&)$/i.test(w);
+    }).length/Math.max(1,fragWords.length);
+    var titleLike=frag.length<=80&&fragWords.length<=8&&!/[.!?]$/.test(frag)
+      &&(fragWords.length<3||capRatio>=0.5);
+    if(!r.basics.title&&!isLocationLike(frag)&&titleLike){
+      r.basics.title=frag;return true;
+    }
+    if(!r.basics.location&&isLocationLike(frag)){r.basics.location=frag;return true;}
+    if(!r.basics.title&&titleLike){r.basics.title=frag;return true;}
+    if(!r.basics.location&&frag.split(/\s+/).length<=4&&!RESUME_ROLE_WORDS.test(frag)){
+      r.basics.location=frag;return true;
+    }
+    return false;
+  }
+  rawLines.forEach(function(l,idx){
+    var line=l.text;
+    var nextLine=idx+1<rawLines.length?rawLines[idx+1].text:"";
+    var head=resumeHeadingInfo(line,l.size,medianSize);
+    if(head&&head.generic&&!current&&!inContact&&!detectedOrder.length)head=null;
+    if(head&&head.generic&&current&&SECTION_TYPES[current.type].kind==="list")head=null;
+    if(head){
+      assigned++;
+      if(head.type==="contact"){
+        current=null;currentEntry=null;inContact=true;contactSeen=true;
+      }else{
+        current=getSection(head.type,head.title);currentEntry=null;inContact=false;
+      }
+      if(head.rest){
+        if(inContact){
+          var restC=extractContactBits(head.rest,r.basics);
+          if(restC&&!headerFragment(restC))unassigned.push(restC);
+        }else addSectionLine(head.rest,nextLine);
+      }
       return;
     }
-    if(/^[•\-*]\s+/.test(line)){
-      if(!entryCur){entryCur=entry("","","","","");current.entries.push(entryCur);}
-      entryCur.bullets=(entryCur.bullets?entryCur.bullets+"\n":"")+line.replace(/^[•\-*]\s+/,"");
+    if(inContact){
+      var rest1=extractContactBits(line,r.basics);
+      if(!rest1){assigned++;return;}
+      var okC=splitResumeSegments(rest1).every(function(f){return headerFragment(f);});
+      if(okC)assigned++;else unassigned.push(line);
       return;
     }
-    var dateM=line.match(/(\b(?:19|20)\d{2}\b[^|]*)$/);
-    entryCur=entry(line.slice(0,120),"",dateM?dateM[1].trim():"","","");
-    current.entries.push(entryCur);
+    if(!current){
+      var rest2=extractContactBits(line,r.basics);
+      if(!rest2){assigned++;return;}
+      var frags=splitResumeSegments(rest2);
+      var allOk=true;
+      frags.forEach(function(f){if(!headerFragment(f))allOk=false;});
+      if(allOk)assigned++;else unassigned.push(line);
+      return;
+    }
+    assigned++;
+    addSectionLine(line,nextLine);
   });
+  /* Contact details can also sit inside a section (sidebar layouts);
+     lift any still missing from the whole text, as TXT import did. */
+  if(!r.basics.email||!r.basics.phone||!r.basics.link){
+    var probe=Object.assign({},r.basics);
+    rawLines.forEach(function(l){extractContactBits(l.text,probe);});
+    if(!r.basics.email)r.basics.email=probe.email;
+    if(!r.basics.phone)r.basics.phone=probe.phone;
+    if(!r.basics.link)r.basics.link=probe.link;
+  }
   r.sections=r.sections.filter(function(s){
-    return s.text||s.items||s.entries.some(function(e){return e.heading||e.bullets;});});
+    if(sectionHasContent(s))return true;
+    emptyHeadings.push(s.title);return false;
+  });
+  if(emptyHeadings.length)
+    warnings.push("Heading(s) with no content under them were left out: "+emptyHeadings.join(", ")+".");
   if(!r.basics.name&&!r.sections.length)
     throw new Error("No résumé text could be read from that file.");
   if(!r.sections.length)r.sections=[section("summary")];
-  return validateResume(r);
+  if(!r.basics.name)warnings.push("No name was detected in the header — add it in Your details.");
+  if(!r.basics.email)warnings.push("No email address was detected.");
+  if(!r.basics.phone)warnings.push("No phone number was detected.");
+  if(opts.columns&&opts.columns>1)
+    warnings.push("A two-column layout was detected; the left column was read first, then the right. Section order in the editor follows that reading order — reorder sections if you prefer.");
+  if(opts.truncatedPages)
+    warnings.push("Only the first "+opts.truncatedPages+" pages were read; the rest of the PDF was not imported.");
+  var detected=r.sections.filter(sectionHasContent).map(function(s){
+    var kind=SECTION_TYPES[s.type].kind;
+    return {type:s.type,title:s.title,
+      count:kind==="entries"?s.entries.filter(function(e){
+          return (e.heading+e.sub+e.bullets).trim();}).length
+        :kind==="list"?s.items.split(",").filter(function(x){return x.trim();}).length
+        :s.text.trim().split(/\s+/).filter(Boolean).length,
+      unit:kind==="entries"?"entries":kind==="list"?"items":"words"};
+  });
+  if(contactSeen)detected.unshift({type:"contact",title:"Contact",count:0,unit:""});
+  var STANDARD=["summary","experience","education","skills","projects","certifications","languages"];
+  var notDetected=STANDARD.filter(function(t){
+    return !detected.some(function(d){return d.type===t;});
+  }).map(function(t){return SECTION_TYPES[t].name;});
+  var report={
+    source:opts.source||"text",pages:opts.pages||0,columns:opts.columns||1,
+    totalLines:rawLines.length,assignedLines:assigned,
+    unassignedLines:unassigned,detectedSections:detected,
+    notDetected:notDetected,warnings:warnings,
+    contact:{name:!!r.basics.name,title:!!r.basics.title,email:!!r.basics.email,
+      phone:!!r.basics.phone,location:!!r.basics.location,link:!!r.basics.link},
+    reviewNote:"Structure was guessed from the extracted text — review every field after import before exporting."};
+  return {resume:validateResume(r),report:report};
+}
+function parseResumeText(text){
+  return parseResumeLines(String(text||"").replace(/\r/g,"").split("\n"),
+    {source:"text"}).resume;
+}
+/* PDF line reconstruction from pdf.js text items. Items may be raw
+   pdf.js items ({str,transform,width,height}) or plain
+   {str|text,x,y,width,height|size}. Pages are processed one at a
+   time: items are grouped into visual rows by y, a clean vertical
+   gutter (x-gap clustering: a band no text crosses, with real
+   content on both sides) marks a two-column layout, and columns
+   are read left column first, then right; full-width rows (a
+   spanning header or footer) keep their place between blocks. */
+function normalisePdfItem(it){
+  var str=cleanResumeLine(it&&(it.str!=null?it.str:it.text));
+  if(!str)return null;
+  var tr=it.transform||[];
+  var x=it.x!=null?+it.x:+tr[4]||0;
+  var y=it.y!=null?+it.y:+tr[5]||0;
+  var size=+it.size||+it.height||Math.hypot(+tr[1]||0,+tr[3]||0)||Math.abs(+tr[0])||11;
+  var width=+it.width||str.length*size*0.5;
+  return {str:str,x:x,y:y,width:width,size:size};
+}
+function joinPdfRowItems(items){
+  var sorted=items.slice().sort(function(a,b){return a.x-b.x;});
+  var out="",prevEnd=null,prevSize=11;
+  sorted.forEach(function(it){
+    if(prevEnd==null){out=it.str;}
+    else{
+      var gap=it.x-prevEnd;
+      if(gap>28)out+=" | "+it.str;
+      else if(gap>Math.max(1.5,0.22*prevSize)
+          &&!/[\s\-]$/.test(out)&&!/^[,.;:%)\]]/.test(it.str))out+=" "+it.str;
+      else out+=it.str;
+    }
+    prevEnd=Math.max(prevEnd||0,it.x+it.width);prevSize=it.size;
+  });
+  return cleanResumeLine(out);
+}
+function reconstructPdfPage(items,pageNo){
+  var norm=(items||[]).map(normalisePdfItem).filter(Boolean);
+  if(!norm.length)return {lines:[],columns:1};
+  norm.sort(function(a,b){return b.y-a.y||a.x-b.x;});
+  var rows=[];
+  norm.forEach(function(it){
+    var row=rows[rows.length-1];
+    if(row&&Math.abs(it.y-row.y)<=Math.max(2,0.45*Math.max(it.size,row.size))){
+      row.items.push(it);row.size=Math.max(row.size,it.size);
+    }else rows.push({y:it.y,size:it.size,items:[it]});
+  });
+  var minX=Math.min.apply(null,norm.map(function(i){return i.x;}));
+  var maxX=Math.max.apply(null,norm.map(function(i){return i.x+i.width;}));
+  var contentW=Math.max(1,maxX-minX);
+  var best=null;
+  for(var split=minX+contentW*0.18;split<=minX+contentW*0.82;split+=4){
+    var left=[],right=[],spanningRows=0,spanningItems=0,leftRows=0,rightRows=0;
+    rows.forEach(function(row){
+      var hasL=false,hasR=false,hasS=false;
+      row.items.forEach(function(it){
+        if(it.x<split-2&&it.x+it.width>split+2){hasS=true;spanningItems++;}
+        else if(it.x+it.width<=split+2){left.push(it);hasL=true;}
+        else{right.push(it);hasR=true;}
+      });
+      if(hasS)spanningRows++;
+      if(hasL)leftRows++;
+      if(hasR)rightRows++;
+    });
+    if(left.length<Math.max(3,norm.length*0.12))continue;
+    if(right.length<Math.max(3,norm.length*0.12))continue;
+    if(leftRows<3||rightRows<3)continue;
+    if(spanningRows>Math.max(2,Math.ceil(rows.length*0.15)))continue;
+    var maxLeftEnd=Math.max.apply(null,left.map(function(i){return i.x+i.width;}));
+    var minRightX=Math.min.apply(null,right.map(function(i){return i.x;}));
+    var gutter=minRightX-maxLeftEnd;
+    if(gutter<14)continue;
+    var leftYs=rows.filter(function(row){return row.items.some(function(it){
+      return it.x+it.width<=split+2;});}).map(function(row){return row.y;});
+    var rightYs=rows.filter(function(row){return row.items.some(function(it){
+      return it.x>=split-2&&!(it.x<split-2&&it.x+it.width>split+2);});})
+      .map(function(row){return row.y;});
+    var overlap=Math.min(Math.max.apply(null,leftYs),Math.max.apply(null,rightYs))
+      -Math.max(Math.min.apply(null,leftYs),Math.min.apply(null,rightYs));
+    var smallerRange=Math.min(
+      Math.max.apply(null,leftYs)-Math.min.apply(null,leftYs),
+      Math.max.apply(null,rightYs)-Math.min.apply(null,rightYs));
+    if(smallerRange>0&&overlap<0.3*smallerRange)continue;
+    var score=gutter-spanningItems*35-Math.abs(split-(maxLeftEnd+minRightX)/2)*0.01;
+    if(!best||score>best.score)best={split:split,score:score,gutter:gutter};
+  }
+  function lineOf(items,column,y){
+    return {text:joinPdfRowItems(items),
+      size:Math.max.apply(null,items.map(function(i){return i.size;})),
+      column:column,page:pageNo,y:y};
+  }
+  if(!best){
+    return {columns:1,lines:rows.map(function(row){
+      return lineOf(row.items,"full",row.y);}).filter(function(l){return l.text;})};
+  }
+  var split=best.split,lines=[],leftBlock=[],rightBlock=[];
+  function flushColumns(){
+    leftBlock.forEach(function(l){lines.push(l);});
+    if(leftBlock.length&&rightBlock.length)lines.push({text:"",size:0,column:"break",page:pageNo});
+    rightBlock.forEach(function(l){lines.push(l);});
+    leftBlock=[];rightBlock=[];
+  }
+  rows.forEach(function(row){
+    var spanning=row.items.some(function(it){
+      return it.x<split-2&&it.x+it.width>split+2;});
+    if(spanning){
+      flushColumns();
+      lines.push(lineOf(row.items,"full",row.y));
+      return;
+    }
+    var lItems=row.items.filter(function(it){return it.x+it.width<=split+2;});
+    var rItems=row.items.filter(function(it){return it.x+it.width>split+2;});
+    if(lItems.length)leftBlock.push(lineOf(lItems,"left",row.y));
+    if(rItems.length)rightBlock.push(lineOf(rItems,"right",row.y));
+  });
+  flushColumns();
+  return {columns:2,lines:lines.filter(function(l){return l.text||l.column==="break";})};
+}
+function reconstructPdfLines(pagesOrItems){
+  var pages;
+  if(Array.isArray(pagesOrItems)&&pagesOrItems.length&&Array.isArray(pagesOrItems[0]))
+    pages=pagesOrItems;
+  else if(Array.isArray(pagesOrItems)&&pagesOrItems.length
+      &&pagesOrItems[0]&&pagesOrItems[0].page!=null){
+    var byPage={};
+    pagesOrItems.forEach(function(it){
+      (byPage[it.page]=byPage[it.page]||[]).push(it);});
+    pages=Object.keys(byPage).sort(function(a,b){return a-b;})
+      .map(function(k){return byPage[k];});
+  }else pages=[pagesOrItems||[]];
+  var lines=[],columns=1,twoColumnPages=[];
+  pages.forEach(function(items,i){
+    var page=reconstructPdfPage(items,i+1);
+    if(page.columns>columns)columns=page.columns;
+    if(page.columns>1)twoColumnPages.push(i+1);
+    if(i>0&&page.lines.length)lines.push({text:"",size:0,column:"break",page:i+1});
+    page.lines.forEach(function(l){lines.push(l);});
+  });
+  return {lines:lines,columns:columns,pages:pages.length,
+    twoColumnPages:twoColumnPages,
+    text:lines.map(function(l){return l.text;}).join("\n")};
+}
+function pdfNoTextError(){
+  return new Error("No readable text was found in that PDF — it looks scanned or image-only, so there is no text layer to import. "
+    +"Run it through the OCR — Text from Image / PDF tool or OCR → Searchable PDF first, then import the OCR result (or its text) here. Your current résumé is unchanged.");
+}
+function classifyPdfError(e){
+  var name=(e&&e.name)||"",message=(e&&e.message)||String(e||"");
+  if(name==="PasswordException"||/password/i.test(message))
+    return new Error("That PDF is password-protected (encrypted), so its text cannot be read here. "
+      +"Unlock it first with the Unlock PDF tool (you will need its password), then import the unlocked copy. Your current résumé is unchanged.");
+  if(name==="InvalidPDFException"||/invalid pdf/i.test(message))
+    return new Error("That file could not be read as a PDF — it may be damaged or not really a PDF. "
+      +"Try Repair PDF, or choose a different copy. Your current résumé is unchanged.");
+  return new Error("That PDF could not be read ("+message+"). Your current résumé is unchanged.");
+}
+/* Client-side PDF text extraction via the pdf.js already bundled
+   with the site (window.pdfjsLib + ensurePdfJsWorker, the same
+   loader the PDF tools use). Nothing is uploaded. */
+async function extractPdfResumeLines(file){
+  if(typeof pdfjsLib==="undefined")
+    throw new Error("The PDF reader bundled with this site did not load — check your connection and reload the page. Your current résumé is unchanged.");
+  if(file.size>25*1024*1024)
+    throw new Error("That PDF is larger than 25 MB, which is more than this importer reads. Export a smaller copy and try again. Your current résumé is unchanged.");
+  var bytes=new Uint8Array(await file.arrayBuffer());
+  if(bytes.length<5||String.fromCharCode.apply(null,bytes.slice(0,5))!=="%PDF-")
+    throw new Error("That file does not start like a PDF, whatever its name says. Choose a real .pdf file. Your current résumé is unchanged.");
+  if(typeof ensurePdfJsWorker==="function")ensurePdfJsWorker();
+  var pdf;
+  try{pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;}
+  catch(e){throw classifyPdfError(e);}
+  try{
+    var MAX_PAGES=30,pageCount=Math.min(pdf.numPages,MAX_PAGES),pages=[];
+    for(var p=1;p<=pageCount;p++){
+      var page=await pdf.getPage(p);
+      var tc=await page.getTextContent();
+      pages.push(tc.items);
+    }
+    var rebuilt=reconstructPdfLines(pages);
+    var chars=rebuilt.text.replace(/\s/g,"").length;
+    if(chars<20)throw pdfNoTextError();
+    return {lines:rebuilt.lines,columns:rebuilt.columns,pages:pageCount,
+      truncatedPages:pdf.numPages>MAX_PAGES?MAX_PAGES:0};
+  }finally{
+    try{pdf.destroy();}catch(eDestroy){}
+  }
+}
+function importReportHTML(state){
+  if(!state||!state.report)return "";
+  var rep=state.report;
+  function list(items){return items.length?esc(items.join(", ")):"none";}
+  var detected=rep.detectedSections.map(function(d){
+    return d.title+(d.unit?" ("+d.count+" "+d.unit+")":"");});
+  var contactBits=[["name","Name"],["title","Title"],["email","Email"],
+    ["phone","Phone"],["location","Location"],["link","Link"]]
+    .map(function(pair){return pair[1]+(rep.contact[pair[0]]?" ✓":" — not detected");});
+  var unassigned=rep.unassignedLines.slice(0,20);
+  return '<div class="rb-card" id="rbImportReport" aria-live="polite" style="overflow-wrap:anywhere">'
+    +'<h3 style="margin:4px 0">Import report — '+esc(state.fileName||"imported file")+'</h3>'
+    +'<p class="rb-msg"><strong>'+esc(rep.reviewNote)+'</strong></p>'
+    +'<p class="rb-msg">Read '+rep.totalLines+' line(s)'
+    +(rep.pages?' from '+rep.pages+' PDF page(s)':'')
+    +(rep.columns>1?', two-column layout read left column first, then right':'')
+    +'; '+rep.assignedLines+' assigned, '+rep.unassignedLines.length+' unassigned.</p>'
+    +'<p class="rb-msg"><strong>Sections detected:</strong> '+list(detected)+'<br>'
+    +'<strong>Sections not detected:</strong> '+list(rep.notDetected)
+    +' <span>(not detected means no matching heading was recognised — the content may be under a different heading or in an unassigned line)</span></p>'
+    +'<p class="rb-msg"><strong>Header:</strong> '+esc(contactBits.join(" · "))+'</p>'
+    +(rep.warnings.length?'<p class="rb-msg"><strong>Warnings:</strong></p><ul style="margin:4px 0;padding-left:20px">'
+      +rep.warnings.map(function(w){return "<li>"+esc(w)+"</li>";}).join("")+"</ul>":"")
+    +(unassigned.length?'<p class="rb-msg"><strong>Unassigned lines</strong> (kept out of the editor — copy anything you need into a section):</p>'
+      +'<ul style="margin:4px 0;padding-left:20px;overflow-wrap:anywhere">'
+      +unassigned.map(function(u){return "<li>"+esc(u)+"</li>";}).join("")+"</ul>"
+      +(rep.unassignedLines.length>unassigned.length
+        ?'<p class="rb-msg">…and '+(rep.unassignedLines.length-unassigned.length)+' more unassigned line(s).</p>':"")
+      :'<p class="rb-msg">No unassigned lines.</p>')
+    +'<div class="rb-actions"><button type="button" class="act2" data-rb-dismiss-report="1">Dismiss report</button></div>'
+    +'</div>';
 }
 function docxXmlToText(xml){
   return String(xml||"")
@@ -296,9 +875,9 @@ function docxXmlToText(xml){
     .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"')
     .replace(/&apos;/g,"'").replace(/&amp;/g,"&");
 }
-if(typeof window!=="undefined"){window.__BIZ5=window.__BIZ5||{};window.__BIZ5.resume={TEMPLATES:TEMPLATES,SECTION_TYPES:SECTION_TYPES,review:review,resumeText:resumeText,resumeHTML:resumeHTML,resumeLatex:resumeLatex,demoResume:demoResume,blankResume:blankResume,safePdfText:safePdfText,latexEscape:latexEscape,validateResume:validateResume,parseResumeText:parseResumeText,docxXmlToText:docxXmlToText};}
+if(typeof window!=="undefined"){window.__BIZ5=window.__BIZ5||{};window.__BIZ5.resume={TEMPLATES:TEMPLATES,SECTION_TYPES:SECTION_TYPES,review:review,resumeText:resumeText,resumeHTML:resumeHTML,resumeLatex:resumeLatex,demoResume:demoResume,blankResume:blankResume,safePdfText:safePdfText,latexEscape:latexEscape,validateResume:validateResume,parseResumeText:parseResumeText,parseResumeLines:parseResumeLines,reconstructPdfLines:reconstructPdfLines,classifyPdfError:classifyPdfError,pdfNoTextError:pdfNoTextError,importReportHTML:importReportHTML,docxXmlToText:docxXmlToText};}
 var LS_KEY="stackpile_biz5_resume_v1";
-var S={r:demoResume(),remember:false,jd:"",tab:"edit"};
+var S={r:demoResume(),remember:false,jd:"",tab:"edit",importReport:null};
 function loadSaved(){try{var raw=localStorage.getItem(LS_KEY);return raw?JSON.parse(raw):null;}catch(e){return null;}}
 function save(){if(!S.remember)return;try{localStorage.setItem(LS_KEY,JSON.stringify({r:S.r}));}catch(e){}}
 function basicsField(label,k,ph){
@@ -326,7 +905,7 @@ function buildUI(root){
   +'#rbRoot .rb-score{font-size:2rem;font-weight:800}'
   +'@media(max-width:480px){#rbRoot .rb-tab{flex:1 1 30%;padding:8px 6px}}'
   +'</style>'
-  +'<p class="rb-note"><strong>How to use:</strong> edit the sections (the starter content is fictional — replace it), pick a template and design, check the Review tab, then export PDF, DOCX or another format. Everything stays in this tab; autosave is off unless you turn it on.</p>'
+  +'<p class="rb-note"><strong>How to use:</strong> edit the sections (the starter content is fictional — replace it), pick a template and design, check the Review tab, or import an existing résumé (PDF, TXT, DOCX or JSON) and review the import report, then export PDF, DOCX or another format. Everything stays in this tab; autosave is off unless you turn it on.</p>'
   +'<div class="rb-actions"><button type="button" class="act2" id="rbDemo">Reload fictional example</button>'
   +'<button type="button" class="act2" id="rbBlank">Start blank</button></div>'
   +'<div class="rb-tabs" role="tablist" aria-label="Résumé studio">'
@@ -381,7 +960,10 @@ function buildUI(root){
   +'<input type="file" id="rbImport" accept=".json,application/json" hidden>'
   +'<label class="act2" for="rbImportText" style="cursor:pointer;display:inline-flex;align-items:center;padding:0 14px;min-height:44px">Import TXT / DOCX</label>'
   +'<input type="file" id="rbImportText" accept=".txt,.docx,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>'
+  +'<label class="act2" for="rbImportPdf" style="cursor:pointer;display:inline-flex;align-items:center;padding:0 14px;min-height:44px">Import PDF</label>'
+  +'<input type="file" id="rbImportPdf" accept=".pdf,application/pdf" hidden>'
   +'</div><p class="rb-msg" id="rbMsg" aria-live="polite"></p>'
+  +importReportHTML(S.importReport)
   +'<div class="rb-card"><label style="display:block;padding:6px 0"><input type="checkbox" id="rbRemember" '+(S.remember?"checked":"")+'> Autosave on this device — keep my résumé in this browser only so a refresh does not lose it. Off by default; turning it off deletes the saved copy. Settings → Clear data also removes it.</label>'
   +'<div class="rb-actions"><button type="button" class="act2" id="rbClearSaved">Clear saved résumé</button></div></div>';
   wire(root);
@@ -518,8 +1100,22 @@ async function makePdf(){
   doc.setTitle((b.name||"Resume")+" — résumé");
   return await doc.save();
 }
+/* Replace editor state only after a parse has fully succeeded and
+   validated, exactly as JSON/TXT/DOCX import always did; the
+   partial-parse report rides along in S so buildUI can render it. */
+function applyImported(root,parsed,fileName){
+  S.r=parsed.resume;
+  S.importReport={fileName:fileName,report:parsed.report};
+  buildUI(root);save();
+  msg(root,"Résumé imported from "+fileName+" — structure was guessed from the extracted text, so review every field after import before exporting. The import report below lists what was and was not detected.","rb-ok");
+}
 function wire(root){
   root.addEventListener("click",function(e){
+    if(e.target.closest("[data-rb-dismiss-report]")){
+      S.importReport=null;
+      var repEl=root.querySelector("#rbImportReport");
+      if(repEl)repEl.remove();
+      return;}
     var tab=e.target.closest("[data-tab]");
     if(tab){S.tab=tab.getAttribute("data-tab");
       root.querySelectorAll("[data-tab]").forEach(function(x){x.setAttribute("aria-selected",String(x===tab));});
@@ -572,8 +1168,21 @@ function wire(root){
         msg(root,"Autosave is off and the saved résumé was deleted from this browser.","rb-ok");}
       renderAll(root);
     }
+    if(el.id==="rbImportPdf"){
+      var fPdf=el.files&&el.files[0];el.value="";if(!fPdf)return;
+      (async function(){
+        try{
+          msg(root,"Reading "+fPdf.name+" on this device…","");
+          var extracted=await extractPdfResumeLines(fPdf);
+          var parsedPdf=parseResumeLines(extracted.lines,
+            {source:"pdf",pages:extracted.pages,columns:extracted.columns,
+             truncatedPages:extracted.truncatedPages}); /* throws before state changes */
+          applyImported(root,parsedPdf,fPdf.name);
+        }catch(err){msg(root,(err&&err.message)||String(err),"rb-err");}
+      })();
+    }
     if(el.id==="rbImportText"){
-      var f2=el.files&&el.files[0];if(!f2)return;
+      var f2=el.files&&el.files[0];el.value="";if(!f2)return;
       (async function(){
         try{
           var text;
@@ -584,27 +1193,26 @@ function wire(root){
             if(!docFile)throw new Error("That .docx has no word/document.xml — it may be damaged or not a Word file.");
             text=docxXmlToText(await docFile.async("string"));
           }else text=await f2.text();
-          var clean2=parseResumeText(text); /* throws before state changes */
-          S.r=clean2;
-          buildUI(root);save();
-          msg(root,"Résumé imported from "+f2.name+" — structure was guessed from the text, so review every field before exporting.","rb-ok");
+          var parsed2=parseResumeLines(text.replace(/\r/g,"").split("\n"),
+            {source:/\.docx$/i.test(f2.name)?"docx":"txt"}); /* throws before state changes */
+          applyImported(root,parsed2,f2.name);
         }catch(err){msg(root,"That file could not be imported ("+(err&&err.message||err)+") — your current résumé is unchanged.","rb-err");}
       })();
     }
     if(el.id==="rbImport"){
-      var f=el.files&&el.files[0];if(!f)return;
+      var f=el.files&&el.files[0];el.value="";if(!f)return;
       f.text().then(function(txt){
         try{var data=JSON.parse(txt),r=(data&&typeof data==="object")?(data.r||data.resume||data):null;
           var clean=validateResume(r); /* throws before any state changes */
-          S.r=clean;
+          S.r=clean;S.importReport=null;
           buildUI(root);save();msg(root,"Résumé imported from JSON.","rb-ok");
         }catch(err){msg(root,"That file could not be imported ("+(err&&err.message||err)+") — your current résumé is unchanged.","rb-err");}
       });
     }
   });
   function on(id,fn){var b=root.querySelector("#"+id);if(b)b.addEventListener("click",fn);}
-  on("rbDemo",function(){S.r=demoResume();buildUI(root);msg(root,"Fictional example reloaded — replace every value with your own.","rb-warn");});
-  on("rbBlank",function(){S.r=blankResume();buildUI(root);});
+  on("rbDemo",function(){S.r=demoResume();S.importReport=null;buildUI(root);msg(root,"Fictional example reloaded — replace every value with your own.","rb-warn");});
+  on("rbBlank",function(){S.r=blankResume();S.importReport=null;buildUI(root);});
   on("rbAddSection",function(){
     var t=root.querySelector("#rbAddType").value;
     S.r.sections.push(section(t));save();renderSections(root);renderAll(root);
@@ -666,7 +1274,7 @@ function init(){
 }
 if(typeof window!=="undefined"){window.__widgetInit=window.__widgetInit||{};window.__widgetInit.resumestudio=init;}
 __lazyFill("resume-builder",{id:"resume-builder",cat:"Business & Finance",name:"Résumé Builder (Layout Studio)",
- desc:"Build a résumé in a layout studio: five templates (classic, modern sidebar, compact, minimal, bold band), sections you can add, remove, reorder and show or hide, design controls for colour, font, size, spacing, margins and dividers, a review panel with completeness score, ATS basics, bullet lint and optional job-description keyword coverage, a live A4 preview, accent-colour swatches plus a custom colour, and PDF, DOCX, LaTeX, JSON, HTML, plain-text and print export with JSON, TXT and DOCX import (text structure is guessed — review after import). Starter content is fictional; autosave is off unless you turn it on, and nothing is uploaded.",
+ desc:"Build a résumé in a layout studio: five templates (classic, modern sidebar, compact, minimal, bold band), sections you can add, remove, reorder and show or hide, design controls for colour, font, size, spacing, margins and dividers, a review panel with completeness score, ATS basics, bullet lint and optional job-description keyword coverage, a live A4 preview, accent-colour swatches plus a custom colour, and PDF, DOCX, LaTeX, JSON, HTML, plain-text and print export with JSON, TXT, DOCX and PDF import. PDF import extracts the text layer on this device (two-column layouts are read left column first, then right), shows a partial-parse report of sections detected, sections not detected and unassigned lines, and needs OCR first for scanned PDFs; structure is guessed, so review after import. Starter content is fictional; autosave is off unless you turn it on, and nothing is uploaded.",
  sample:"",noInput:true,widget:"resumestudio",
  extras:'<div id="rbRoot"><p class="msg">Loading the résumé studio…</p></div>',
  run:function(){var rev=review(S.r,S.jd);
