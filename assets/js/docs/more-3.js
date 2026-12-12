@@ -2029,7 +2029,7 @@ TOOL_DOCS["file-cost-analysis"]={
  related:["snowflake-cost", "cost-per-query", "warehouse-compare", "snowflake-sizer"]
 };
 TOOL_DOCS["dbt-manifest-lineage"]={
- lead:"Load a dbt manifest.json to draw lineage and get a report with build order, per-model lineage, test coverage and impact analysis. The tool states the manifest is parsed locally.",
+ lead:"Load a dbt manifest.json to draw lineage and get a report with build order, per-model lineage, column lineage from compiled_code, test coverage and impact analysis. The tool states the manifest is parsed locally.",
  steps:["Pick manifest.json or paste its contents, or load the sample manifest.", "Press Draw lineage and check the node and test coverage counts.", "Choose a model in the Impact selector and press Analyse impact.", "Download the SVG graph or the edges CSV if needed."],
  tips:["Worked example: Load sample manifest reports 8 nodes (5 models, 3 sources), test coverage 3 of 5 models (60%), build order raw.customers, raw.legacy_feed, raw.orders, stg_customers, stg_legacy_feed, stg_orders, fct_orders, mart_customer_value. Impact on raw.orders lists stg_orders, fct_orders, mart_customer_value, blast radius 3 of 8.",
   "Regenerate the manifest with dbt compile or dbt build right before analysing, and use target/manifest.json from that run, because the graph is only as fresh as the file.",
@@ -2038,14 +2038,14 @@ TOOL_DOCS["dbt-manifest-lineage"]={
   "Symptom: two packages' orders models merged into one node. Cause: nodes are keyed by short name, the last dotted segment, so model.p1.orders and model.p2.orders collide. Fix: analyse one package at a time, or rename colliding models.",
   "Symptom: test coverage looked generous, with fct_orders credited 2 tests. Cause: a relationships test counts for every model it depends on, and coverage means at least one test, not column coverage. Fix: read counts as presence, not thoroughness.",
   "Symptom: a leaf model was flagged although a dashboard uses it. Cause: only exposures inside the manifest excuse a leaf; BI dependencies outside dbt are invisible. Fix: add an exposure, or accept the flag as a prompt to check.",
-  "Limits: column lineage is only the columns each model declares, not column-to-column mapping. Seeds and snapshots draw as nodes, tests never draw, exposures list as findings only, and very large manifests can be slow to parse and draw in a browser."],
- cheat:[{t:"Report contents",c:["Section", "Shows"],r:[["Build order", "Depth order, alphabetical within depth"], ["Per-model lineage", "Upstream, declared columns, test count"], ["Most relied-on", "Top 5 downstream blast radius"], ["Findings", "Orphans, untested, leaves, exposures"]]},
+  "Limits: column lineage is a static read of each model's compiled_code — explicit select-list columns map to upstream table.column, but SELECT * cannot be expanded without catalog.json and models without compiled_code (parse-only manifest) are listed, not guessed. Seeds and snapshots draw as nodes, tests never draw, exposures list as findings only, and very large manifests can be slow to parse and draw in a browser."],
+ cheat:[{t:"Report contents",c:["Section", "Shows"],r:[["Build order", "Depth order, alphabetical within depth"], ["Per-model lineage", "Upstream, declared columns, test count"], ["Column lineage", "Output column to upstream table.column from compiled_code"], ["Most relied-on", "Top 5 downstream blast radius"], ["Findings", "Orphans, untested, leaves, exposures"]]},
   {t:"Node handling",c:["Resource type", "Treatment"],r:[["model", "Graph node, coverage counted"], ["source", "Graph node as raw.table"], ["seed, snapshot", "Graph node"], ["test", "Counted on models, not drawn"], ["exposure", "Listed in findings only"]]}],
  faq:[["Where is manifest.json?", "dbt writes it to the target folder on compile, build or run, typically target/manifest.json. Use the file from the project and environment you mean to analyse, not an old download."],
   ["Is the manifest uploaded?", "No. The tool states the manifest is parsed locally and no catalog or warehouse is contacted. Model names and columns stay in the tab, which suits private projects."],
   ["What does test coverage mean here?", "The share of models with at least one test attached, plus a per-model test count. A relationships test counts towards each model it references, so it measures presence, not assertion depth."],
   ["Why is a model an orphan or leaf?", "Orphans have no upstream in the manifest, suggesting a missing ref or source. Leaves have nothing downstream and no exposure claiming them, so they are retirement candidates or feed tools outside dbt."],
-  ["Does it show column lineage?", "Only declared columns per model, listed beside its upstream models. For column-to-column mapping from SQL text, use the Lineage Diagrammer on the model SQL instead."]],
+  ["Does it show column lineage?", "Yes, from each model's compiled_code in the manifest: output column to upstream table.column, joined to the manifest dependencies. SELECT * models and models with no compiled_code are named in the report rather than guessed, because expanding a star needs catalog.json."]],
  related:["dbt-lineage", "sql-lineage", "dbt-model", "dbt-tests"]
 };
 TOOL_DOCS["transfer-time"]={
