@@ -1,10 +1,10 @@
 {
- "build": "662b93df57fb",
- "totalBytes": 5240744,
+ "build": "1a7e58eafd20",
+ "totalBytes": 5202008,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 367982
+   "bytes": 368004
   },
   {
    "url": "/manifest.webmanifest",
@@ -39,128 +39,128 @@
    "bytes": 996
   },
   {
-   "url": "/assets/css/shell.css?v=6c88bc35",
-   "bytes": 159351
+   "url": "/assets/css/shell.css?v=6a426234",
+   "bytes": 157510
   },
   {
-   "url": "/assets/css/tool-docs.css?v=d683a348",
-   "bytes": 13859
+   "url": "/assets/css/tool-docs.css?v=221e9060",
+   "bytes": 13711
   },
   {
    "url": "/assets/css/recent-files.css?v=68507590",
    "bytes": 21538
   },
   {
-   "url": "/assets/css/rail.css?v=d7e563e3",
-   "bytes": 21359
+   "url": "/assets/css/rail.css?v=96378daf",
+   "bytes": 21109
   },
   {
-   "url": "/assets/js/vendor-lazy.js?v=72a852dd",
-   "bytes": 2109
+   "url": "/assets/js/vendor-lazy.js?v=1e6da241",
+   "bytes": 2063
   },
   {
-   "url": "/assets/js/cdn-lazy.js?v=17f33a12",
-   "bytes": 2910
+   "url": "/assets/js/cdn-lazy.js?v=202b7436",
+   "bytes": 2864
   },
   {
-   "url": "/assets/js/tool-lazy.js?v=8405c8f7",
-   "bytes": 6112
+   "url": "/assets/js/tool-lazy.js?v=b571708d",
+   "bytes": 5995
   },
   {
-   "url": "/assets/js/boot-registry.js?v=962da33b",
-   "bytes": 189849
+   "url": "/assets/js/boot-registry.js?v=551da876",
+   "bytes": 189118
   },
   {
-   "url": "/assets/js/app-part-10.js?v=1b27699f",
-   "bytes": 660044
+   "url": "/assets/js/app-part-10.js?v=2fb9a90d",
+   "bytes": 650801
   },
   {
-   "url": "/assets/js/app-part-11.js?v=afa87e77",
-   "bytes": 96769
+   "url": "/assets/js/app-part-11.js?v=12cd9758",
+   "bytes": 95084
   },
   {
-   "url": "/assets/js/app-part-12.js?v=063ce047",
-   "bytes": 240349
+   "url": "/assets/js/app-part-12.js?v=1a493fd0",
+   "bytes": 236999
   },
   {
-   "url": "/assets/js/app-part-13.js?v=3644294c",
-   "bytes": 712581
+   "url": "/assets/js/app-part-13.js?v=eb89773d",
+   "bytes": 707550
   },
   {
-   "url": "/assets/js/app-part-14.js?v=4f2f60de",
-   "bytes": 1725
+   "url": "/assets/js/app-part-14.js?v=de8312c5",
+   "bytes": 1721
   },
   {
-   "url": "/assets/js/app-part-15.js?v=975e9e6f",
-   "bytes": 1802
+   "url": "/assets/js/app-part-15.js?v=26236e5e",
+   "bytes": 1798
   },
   {
-   "url": "/assets/js/app-part-16.js?v=31d95905",
-   "bytes": 3715
+   "url": "/assets/js/app-part-16.js?v=13c4cfff",
+   "bytes": 3708
   },
   {
-   "url": "/assets/js/app-part-17.js?v=320e3a8e",
-   "bytes": 244157
+   "url": "/assets/js/app-part-17.js?v=2d130e24",
+   "bytes": 241830
   },
   {
-   "url": "/assets/js/app-02.js?v=105f97df",
-   "bytes": 572786
+   "url": "/assets/js/app-02.js?v=63ac1163",
+   "bytes": 565933
   },
   {
-   "url": "/assets/js/lang-extra.js?v=fd852e44",
-   "bytes": 68442
+   "url": "/assets/js/lang-extra.js?v=2970807a",
+   "bytes": 68385
   },
   {
    "url": "/assets/js/bergamot.js?v=1046d351",
    "bytes": 20184
   },
   {
-   "url": "/assets/js/page-translate.js?v=1d64873e",
-   "bytes": 24174
+   "url": "/assets/js/page-translate.js?v=e0da673c",
+   "bytes": 23675
   },
   {
-   "url": "/assets/js/studios-pro.js?v=b49f5dab",
-   "bytes": 136205
+   "url": "/assets/js/studios-pro.js?v=999f3433",
+   "bytes": 134536
   },
   {
-   "url": "/assets/js/pdf-extras.js?v=ed06e86d",
-   "bytes": 91407
+   "url": "/assets/js/pdf-extras.js?v=294f44dd",
+   "bytes": 89845
   },
   {
-   "url": "/assets/js/office-formula.js?v=6947e261",
-   "bytes": 18325
+   "url": "/assets/js/office-formula.js?v=053247bf",
+   "bytes": 17987
   },
   {
-   "url": "/assets/js/office-core.js?v=3cdc4664",
-   "bytes": 75102
+   "url": "/assets/js/office-core.js?v=f02fafc8",
+   "bytes": 73989
   },
   {
    "url": "/assets/js/office-slides.js?v=b9cbe246",
    "bytes": 19518
   },
   {
-   "url": "/assets/js/office-ui.js?v=ae9362e1",
-   "bytes": 15274
+   "url": "/assets/js/office-ui.js?v=25634247",
+   "bytes": 15132
   },
   {
-   "url": "/assets/js/office-sheet.js?v=4f25c22c",
-   "bytes": 32139
+   "url": "/assets/js/office-sheet.js?v=fb568242",
+   "bytes": 31755
   },
   {
-   "url": "/assets/js/office-doc.js?v=9632ab28",
-   "bytes": 33860
+   "url": "/assets/js/office-doc.js?v=d7d2b3e3",
+   "bytes": 33498
   },
   {
-   "url": "/assets/js/office-slides-ui.js?v=91436548",
-   "bytes": 28004
+   "url": "/assets/js/office-slides-ui.js?v=5e3f8f2d",
+   "bytes": 27713
   },
   {
    "url": "/assets/js/office-convert.js?v=0cedc70a",
    "bytes": 18766
   },
   {
-   "url": "/assets/js/convert-extras.js?v=3f71db68",
-   "bytes": 205164
+   "url": "/assets/js/convert-extras.js?v=63ecd264",
+   "bytes": 201382
   },
   {
    "url": "/assets/js/med-ri-a.js?v=dff8064a",
@@ -179,52 +179,52 @@
    "bytes": 109394
   },
   {
-   "url": "/assets/js/sponsors.js?v=18edc1ab",
-   "bytes": 41613
+   "url": "/assets/js/sponsors.js?v=e821c515",
+   "bytes": 47222
   },
   {
-   "url": "/assets/js/docs-lazy-map.js?v=38b3ff30",
-   "bytes": 455911
+   "url": "/assets/js/docs-lazy-map.js?v=4c5a503d",
+   "bytes": 455908
   },
   {
-   "url": "/assets/js/docs-lazy.js?v=28e6a6e4",
-   "bytes": 2122
+   "url": "/assets/js/docs-lazy.js?v=91174568",
+   "bytes": 2078
   },
   {
-   "url": "/assets/js/tool-docs.js?v=6842700d",
-   "bytes": 14528
+   "url": "/assets/js/tool-docs.js?v=11a0f4ad",
+   "bytes": 14302
   },
   {
-   "url": "/assets/js/search-engine.js?v=9eadefe6",
-   "bytes": 18683
+   "url": "/assets/js/search-engine.js?v=463c24ab",
+   "bytes": 18289
   },
   {
-   "url": "/assets/js/recent-files.js?v=4ae64c33",
-   "bytes": 11909
+   "url": "/assets/js/recent-files.js?v=79043830",
+   "bytes": 11679
   },
   {
-   "url": "/assets/js/shell-extras.js?v=c7c565d9",
-   "bytes": 14451
+   "url": "/assets/js/shell-extras.js?v=7ffec6b3",
+   "bytes": 14219
   },
   {
-   "url": "/assets/js/support.js?v=e23c2831",
-   "bytes": 8841
+   "url": "/assets/js/support.js?v=27a4d283",
+   "bytes": 8676
   },
   {
-   "url": "/assets/js/rail.js?v=8ee57c66",
-   "bytes": 8642
+   "url": "/assets/js/rail.js?v=b4e24f78",
+   "bytes": 8466
   },
   {
-   "url": "/assets/js/shell-batch8.js?v=b8e8f421",
-   "bytes": 13628
+   "url": "/assets/js/shell-batch8.js?v=5edace38",
+   "bytes": 13352
   },
   {
-   "url": "/assets/js/shell-b9.js?v=03c1117b",
-   "bytes": 25014
+   "url": "/assets/js/shell-b9.js?v=6d871038",
+   "bytes": 24530
   },
   {
-   "url": "/assets/js/pwa.js?v=be3f96f2",
-   "bytes": 12020
+   "url": "/assets/js/pwa.js?v=3ea558fe",
+   "bytes": 11765
   }
  ]
 }
