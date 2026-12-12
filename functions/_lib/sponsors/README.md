@@ -5,7 +5,20 @@ with **manual owner approval before anything goes live**. Frontend renders the
 slots and the visible "Sponsored" label / `rel="sponsored nofollow"` links;
 this backend only serves data and money state.
 
-## Slots & placeholder prices (USD, config in `core.js`)
+## Dodo test wiring (12 Dec 2026)
+
+Test-mode products created under the Stackpile brand (brand/product info
+under review; identity + bank approved). IDs live in
+`dodo-test.env.example` (hashes only in `core.js`) (Preview
+env template). Test webhook endpoint `ep_3NN6liCHx706wFfPINYFlb7l69F` →
+`https://stackpile.dev/api/sponsors/webhook`
+(payment.succeeded/failed, refund.succeeded/failed).
+**Guard:** `checkoutConfig()` refuses `DODO_ENVIRONMENT=live` when any
+known test product ID is configured (`DODO_PRODUCT_IDS_LIVE_REQUIRED`),
+so test IDs can never enable production checkout. Production stays
+`checkoutEnabled:false` until compliance approval + live products/keys.
+
+## Slots & final prices (USD, config in `core.js`)
 
 | Slot id          | Placement            | 30 days | 90 days |
 | ---------------- | -------------------- | ------- | ------- |

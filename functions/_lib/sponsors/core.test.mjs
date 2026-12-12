@@ -27,16 +27,13 @@ test("slots and prices", () => {
   assert.equal(productEnvName("guide-category", 90), "DODO_PRODUCT_GUIDE_CATEGORY_90");
 });
 
-test("publicSlots hides prices while checkout disabled/on hold", () => {
+test("publicSlots exposes owner-approved final prices (checkout gated separately)", () => {
   for (const slot of publicSlots()) {
-    assert.equal("prices" in slot, false, `${slot.id} exposed prices while on hold`);
-    assert.equal("currency" in slot, false);
+    assert.ok(slot.prices && slot.prices[30] > 0 && slot.prices[90] > 0);
+    assert.equal(slot.currency, "USD");
     assert.ok(slot.id && slot.label && slot.placement, "slot metadata kept");
   }
-  assert.deepEqual(publicSlots(false), publicSlots());
-  const shown = publicSlots(true);
-  assert.equal(shown[0].prices[30], 79);
-  assert.equal(shown[0].currency, "USD");
+  assert.equal(publicSlots()[0].prices[30], 79);
 });
 
 test("dates", () => {
@@ -72,6 +69,32 @@ test("checkout gates: all required", () => {
   assert.equal(isCheckoutConfigured({ ...env, SPONSORS_DODO_COMPLIANCE_APPROVED: "false" }), false);
   const missing = checkoutConfig({ ...env, DODO_PRODUCT_HOME_TILE_90: "" }).missing;
   assert.deepEqual(missing, ["DODO_PRODUCT_HOME_TILE_90"]);
+});
+
+test("test product IDs never enable live checkout", () => {
+  const env = {
+    SPONSORS_CHECKOUT_ENABLED: "true",
+    SPONSORS_DODO_COMPLIANCE_APPROVED: "true",
+    DODO_PAYMENTS_API_KEY: "k", DODO_PAYMENTS_WEBHOOK_KEY: "whsec_x",
+    SPONSORS_ADMIN_TOKEN: "t", SPONSORS_DB: { prepare() {} },
+    DODO_PRODUCT_HOME_STRIP_30: "pdt_0NtvC4SPqqkIu8HMPlrhd",
+    DODO_PRODUCT_HOME_STRIP_90: "pdt_0NtvC889aPmDmt07SgH4Q",
+    DODO_PRODUCT_HOME_TILE_30: "pdt_0NtvCEeIKdxIEfw8xKw37",
+    DODO_PRODUCT_HOME_TILE_90: "pdt_0NtvCJOwMjmxa1Ibh6s55",
+    DODO_PRODUCT_TOOL_STRIP_30: "pdt_0NtvCNTC6gyAL4hm6Di1B",
+    DODO_PRODUCT_TOOL_STRIP_90: "pdt_0NtvCRopAjn3CKVi3gy60",
+    DODO_PRODUCT_GUIDE_CATEGORY_30: "pdt_0NtvCVqX0t1QZjmFIclrO",
+    DODO_PRODUCT_GUIDE_CATEGORY_90: "pdt_0NtvCZb7K0jM5E2R0Ovo",
+  };
+  assert.equal(isCheckoutConfigured({ ...env, DODO_ENVIRONMENT: "test" }), true);
+  const live = checkoutConfig({ ...env, DODO_ENVIRONMENT: "live" });
+  assert.equal(live.enabled, false);
+  assert.deepEqual(live.missing, ["DODO_PRODUCT_IDS_LIVE_REQUIRED"]);
+  // One stray test ID among live IDs also blocks.
+  const mixed = { ...env, DODO_ENVIRONMENT: "live" };
+  for (const s of SLOTS) for (const d of [30, 90]) mixed[productEnvName(s.id, d)] = "pdt_live_x";
+  mixed.DODO_PRODUCT_HOME_TILE_30 = "pdt_0NtvCEeIKdxIEfw8xKw37";
+  assert.equal(isCheckoutConfigured(mixed), false);
 });
 
 test("verifyDodoSignature (Standard Webhooks)", async () => {

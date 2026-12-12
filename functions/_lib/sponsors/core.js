@@ -47,6 +47,29 @@ export const SLOTS = [
 
 export const SLOT_IDS = SLOTS.map((s) => s.id);
 
+/**
+ * FNV-1a-64 hashes of the Dodo TEST-mode product IDs (created 12 Dec 2026;
+ * the IDs themselves live only in dodo-test.env.example / Preview env).
+ * checkoutConfig() refuses to enable checkout when DODO_ENVIRONMENT=live
+ * and any configured product ID hashes to one of these, so test products
+ * can never take production money. Live IDs are created separately after
+ * compliance approval and supplied via the same env vars in Production.
+ */
+export const TEST_DODO_PRODUCT_ID_HASHES = Object.freeze(new Set([
+  "ff006c18b4557756", "6d43f41f684445a5", "e9f172075abf009e",
+  "601c426a9da9408d", "71f737f3d13b8440", "d9560e0fe0a1bf38",
+  "7e8cbadbca0c174c", "028f5d59817dc4d0",
+]));
+
+export function fnv1a64Hex(value) {
+  let hash = 14695981039346656037n;
+  for (const byte of new TextEncoder().encode(String(value))) {
+    hash ^= BigInt(byte);
+    hash = (hash * 1099511628211n) & 0xffffffffffffffffn;
+  }
+  return hash.toString(16).padStart(16, "0");
+}
+
 export function slotById(slotId) {
   return SLOTS.find((s) => s.id === slotId) || null;
 }
@@ -299,6 +322,14 @@ export function checkoutConfig(env = {}) {
     ? env.DODO_ENVIRONMENT.trim().toLowerCase()
     : "test";
   if (environment !== "test" && environment !== "live") missing.push("DODO_ENVIRONMENT");
+  // Hard guard: known TEST product IDs must never enable live checkout.
+  if (environment === "live") {
+    const usesTestId = SLOTS.some((slot) =>
+      DURATIONS.some((d) =>
+        TEST_DODO_PRODUCT_ID_HASHES.has(fnv1a64Hex(String(env[productEnvName(slot.id, d)] || "").trim()))),
+    );
+    if (usesTestId) missing.push("DODO_PRODUCT_IDS_LIVE_REQUIRED");
+  }
   return { enabled: missing.length === 0, missing, environment };
 }
 
