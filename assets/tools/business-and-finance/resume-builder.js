@@ -52,6 +52,40 @@ function blankResume(){
     sections:[section("summary"),section("skills"),section("experience"),section("education")],
     design:{template:"classic",colour:"#0e7a5f",font:"Georgia, serif",size:11,spacing:1.45,margin:36,divider:"line"}};
 }
+/* Import validation: build a clean, fully-shaped résumé from parsed
+   JSON or throw a named reason. The studio state is only replaced
+   after this succeeds, so a malformed file cannot break the editor. */
+function validateResume(r){
+  if(!r||typeof r!=="object"||Array.isArray(r))throw new Error("the file does not contain a résumé object");
+  if(!r.basics||typeof r.basics!=="object"||Array.isArray(r.basics))throw new Error("the basics block is missing");
+  if(!Array.isArray(r.sections))throw new Error("the sections list is missing");
+  function str(v){return v==null?"":String(v);}
+  var basics={};
+  ["name","title","email","phone","location","link"].forEach(function(k){basics[k]=str(r.basics[k]);});
+  var sections=r.sections.map(function(s,i){
+    if(!s||typeof s!=="object"||Array.isArray(s))throw new Error("section "+(i+1)+" is not an object");
+    if(!SECTION_TYPES[s.type])throw new Error("section "+(i+1)+" has an unknown type \""+str(s.type)+"\"");
+    var entries=[];
+    if(s.entries!=null&&!Array.isArray(s.entries))throw new Error("section \""+str(s.title||s.type)+"\" has a malformed entries list");
+    (s.entries||[]).forEach(function(e,j){
+      if(!e||typeof e!=="object"||Array.isArray(e))throw new Error("entry "+(j+1)+" in section \""+str(s.title||s.type)+"\" is not an object");
+      entries.push({id:"e"+(uid++),heading:str(e.heading),sub:str(e.sub),dates:str(e.dates),
+        location:str(e.location),bullets:Array.isArray(e.bullets)?e.bullets.map(str).join("\n"):str(e.bullets)});
+    });
+    return {id:"s"+(uid++),type:s.type,title:str(s.title)||SECTION_TYPES[s.type].name,
+      visible:s.visible!==false,text:str(s.text),items:Array.isArray(s.items)?s.items.map(str).join(", "):str(s.items),
+      entries:entries};
+  });
+  var design=Object.assign(blankResume().design,(r.design&&typeof r.design==="object"&&!Array.isArray(r.design))?r.design:{});
+  if(!TEMPLATES[design.template])design.template="classic";
+  design.size=Math.max(9,Math.min(14,parseFloat(design.size)||11));
+  design.spacing=Math.max(1.1,Math.min(1.9,parseFloat(design.spacing)||1.45));
+  design.margin=Math.max(16,Math.min(64,parseFloat(design.margin)||36));
+  if(!/^#[0-9a-f]{6}$/i.test(String(design.colour||"")))design.colour="#0e7a5f";
+  design.font=str(design.font)||"Georgia, serif";
+  if(["line","thin","none"].indexOf(design.divider)<0)design.divider="line";
+  return {basics:basics,sections:sections,design:design};
+}
 function bulletsOf(e){return String(e.bullets||"").split("\n").map(function(b){return b.trim();}).filter(Boolean);}
 function visibleSections(r){return r.sections.filter(function(s){return s.visible;});}
 function sectionHasContent(s){
@@ -176,7 +210,7 @@ function resumeHTML(r){
   return "<div style='"+base+";padding:"+d.margin+"px'>"+head2
     +secs.map(function(s){return sectionHTML(r,s,d);}).join("")+"</div>";
 }
-function latexEscape(s){return String(s||"").replace(/\\/g,"\\textbackslash{}").replace(/([&%$#_{}])/g,"\\$1").replace(/~/g,"\\textasciitilde{}").replace(/\^/g,"\\textasciicircum{}");}
+function latexEscape(s){return String(s||"").replace(/\\/g,"\u0001").replace(/([&%$#_{}])/g,"\\$1").replace(/~/g,"\\textasciitilde{}").replace(/\^/g,"\\textasciicircum{}").replace(/\u0001/g,"\\textbackslash{}");}
 function resumeLatex(r){
   var b=r.basics,out=["\\documentclass[11pt,a4paper]{article}",
     "\\usepackage[margin=1.8cm]{geometry}","\\usepackage{enumitem}","\\usepackage{hyperref}",
@@ -200,7 +234,7 @@ function resumeLatex(r){
   out.push("\\end{document}");
   return out.join("\n");
 }
-if(typeof window!=="undefined"){window.__BIZ5=window.__BIZ5||{};window.__BIZ5.resume={TEMPLATES:TEMPLATES,SECTION_TYPES:SECTION_TYPES,review:review,resumeText:resumeText,resumeHTML:resumeHTML,resumeLatex:resumeLatex,demoResume:demoResume,blankResume:blankResume};}
+if(typeof window!=="undefined"){window.__BIZ5=window.__BIZ5||{};window.__BIZ5.resume={TEMPLATES:TEMPLATES,SECTION_TYPES:SECTION_TYPES,review:review,resumeText:resumeText,resumeHTML:resumeHTML,resumeLatex:resumeLatex,demoResume:demoResume,blankResume:blankResume,safePdfText:safePdfText,latexEscape:latexEscape,validateResume:validateResume};}
 var LS_KEY="stackpile_biz5_resume_v1";
 var S={r:demoResume(),remember:false,jd:"",tab:"edit"};
 function loadSaved(){try{var raw=localStorage.getItem(LS_KEY);return raw?JSON.parse(raw):null;}catch(e){return null;}}
@@ -340,7 +374,28 @@ function renderAll(root){
 }
 function msg(root,text,cls){var m=root.querySelector("#rbMsg");if(m){m.textContent=text;m.className="rb-msg "+(cls||"");}}
 function fileName(ext){return ((S.r.basics.name||"resume").replace(/\(fictional\)/i,"").trim().replace(/[^\w\- ]+/g,"").replace(/\s+/g,"-").toLowerCase()||"resume")+"."+ext;}
-function safePdfText(s){return String(s==null?"":s).replace(/[^\x20-\x7E]/g,"?");}
+function safePdfText(s){
+  /* Keep every character the standard PDF fonts can encode (WinAnsi:
+     é, —, –, ·, •, smart quotes, €…); transliterate the common ones
+     they cannot (₹, arrows, ticks); strip accents off other Latin
+     letters; only truly unrepresentable characters become "?". */
+  var t=String(s==null?"":s)
+    .replace(/[\u00A0\u202F\u2009\u2007\u2002\u2003]/g," ")
+    .replace(/₹/g,"Rs.").replace(/→/g,"->").replace(/←/g,"<-").replace(/↔/g,"<->")
+    .replace(/[✓✔☑]/g,"[v]").replace(/[✗✘☒]/g,"[x]")
+    .replace(/≤/g,"<=").replace(/≥/g,">=").replace(/≠/g,"!=").replace(/≈/g,"~")
+    .replace(/[\u200B\uFEFF]/g,"");
+  t=t.split("").map(function(ch){
+    var c=ch.charCodeAt(0);
+    if(c>=0x20&&c<=0x7E)return ch;
+    if(c>=0xA0&&c<=0xFF&&c!==0xAD)return ch; /* Latin-1 supplement */
+    if("\u20AC\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u017D\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u017E\u0178".indexOf(ch)>=0)return ch; /* WinAnsi punctuation */
+    var decomp=ch.normalize?ch.normalize("NFD").replace(/[\u0300-\u036F]/g,""):"";
+    if(decomp&&/^[\x20-\x7E]+$/.test(decomp))return decomp;
+    return "?";
+  }).join("");
+  return t;
+}
 async function makePdf(){
   if(typeof PDFLib==="undefined")throw new Error("The PDF engine did not load — reload the page and try again. Your résumé stays in the form.");
   var r=S.r,d=r.design,b=r.basics;
@@ -456,12 +511,11 @@ function wire(root){
     if(el.id==="rbImport"){
       var f=el.files&&el.files[0];if(!f)return;
       f.text().then(function(txt){
-        try{var data=JSON.parse(txt),r=data.r||data.resume||data;
-          if(!r||!r.basics||!Array.isArray(r.sections))throw new Error("shape");
-          S.r=Object.assign(blankResume(),r);
-          S.r.design=Object.assign(blankResume().design,r.design||{});
+        try{var data=JSON.parse(txt),r=(data&&typeof data==="object")?(data.r||data.resume||data):null;
+          var clean=validateResume(r); /* throws before any state changes */
+          S.r=clean;
           buildUI(root);save();msg(root,"Résumé imported from JSON.","rb-ok");
-        }catch(err){msg(root,"That file is not a résumé JSON export from this tool — nothing was changed.","rb-err");}
+        }catch(err){msg(root,"That file could not be imported ("+(err&&err.message||err)+") — your current résumé is unchanged.","rb-err");}
       });
     }
   });
@@ -515,15 +569,16 @@ function wire(root){
   });
   on("rbClearSaved",function(){
     try{localStorage.removeItem(LS_KEY);}catch(e){}
-    if(S.remember)save();
-    msg(root,"Saved résumé cleared from this browser.","rb-ok");
+    S.remember=false; /* cleared means cleared: autosave off, no re-save */
+    var cb=root.querySelector("#rbRemember");if(cb)cb.checked=false;
+    renderAll(root);
+    msg(root,"Saved résumé cleared from this browser and autosave turned off — nothing will be saved again until you tick autosave.","rb-ok");
   });
 }
 function init(){
   var root=document.getElementById("rbRoot");if(!root)return;
   var saved=loadSaved();
-  if(saved&&saved.r){S.remember=true;S.r=Object.assign(blankResume(),saved.r);
-    S.r.design=Object.assign(blankResume().design,saved.r.design||{});}
+  if(saved&&saved.r){try{S.r=validateResume(saved.r);S.remember=true;}catch(eSaved){try{localStorage.removeItem(LS_KEY);}catch(e2){}}}
   buildUI(root);
 }
 if(typeof window!=="undefined"){window.__widgetInit=window.__widgetInit||{};window.__widgetInit.resumestudio=init;}

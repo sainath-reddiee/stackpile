@@ -68,7 +68,7 @@ __lazyFill("auto-redact-pii",{id:"auto-redact-pii",cat:"PDF",name:"Auto-Redact P
  +'<span id="wPiiDl"></span>'
  +'</div>'
  +'</div>'
- +'<div class="pii-note"><strong>What this cannot see:</strong> pattern matching finds things that <em>look like</em> the listed formats. It does not find names, postal addresses, account numbers with no known format, or anything said in words (“call me on the usual number”). A date is only flagged when labelled as a date of birth. Always read the redacted copy yourself before sharing it. Pages with redactions are rebuilt as pictures, so all text on those pages stops being selectable; untouched pages are copied unchanged.</div>'
+ +'<div class="pii-note"><strong>What this cannot see:</strong> pattern matching finds things that <em>look like</em> the listed formats. It does not find names, postal addresses, account numbers with no known format, or anything said in words (“call me on the usual number”). A date is only flagged when labelled as a date of birth. Document metadata (title, author and friends) is scanned and named in the result; annotations and images are not. Always read the redacted copy yourself before sharing it. Pages with redactions are rebuilt as pictures, so all text on those pages stops being selectable; untouched pages are copied unchanged.</div>'
  +'</div>',
  run:function(){return "Use the panel above: choose a PDF, review the personal data found (untick anything that should stay), check the page preview, then press “Redact ticked items & download”. Pages with redactions are rebuilt as pictures with the boxes burned in, so the redacted text is removed from the file, not covered. Pattern matching misses names and addresses — always review the copy yourself. Nothing is uploaded.";}});
 
@@ -301,13 +301,17 @@ function matchBoxes(line,m,pageH){
  return boxes;
 }
 
+/* Compiled once per scan. An invalid or over-long pattern is returned
+   as a named error so the final result message can surface it —
+   never silently skipped while the scan reports success. */
 function customPattern(){
  var el=$id("wPiiCustom"),txt=el?el.value.trim():"";
- if(!txt)return null;
- if(txt.length>200){say("Custom pattern is too long (200 characters max) — shorten it and scan again. Nothing was changed.");return null;}
- try{return new RegExp(txt,"g");}
- catch(e){say("That custom pattern is not a valid regular expression: "+e.message+" Fix it and scan again — the built-in patterns still ran.");return null;}
+ if(!txt)return {re:null,error:""};
+ if(txt.length>200)return {re:null,error:"Your custom pattern is too long (200 characters max) and did not run — shorten it and scan again."};
+ try{return {re:new RegExp(txt,"g"),error:""};}
+ catch(e){return {re:null,error:"Your custom pattern is not a valid regular expression ("+e.message+") and did not run — fix it and scan again. The built-in patterns still ran."};}
 }
+function customNote(cp){return cp&&cp.error?" ⚠ "+cp.error:"";}
 async function scan(file){
  var seq=++d.seq;
  d.file=file;d.items=[];d.pages=[];d.pdf=null;
@@ -331,6 +335,20 @@ async function scan(file){
  }
  if(pdf.numPages>MAX_PAGES){say("This PDF has "+pdf.numPages+" pages; this tool scans up to "+MAX_PAGES+" at a time. Split it first (Split PDF), then scan each part.");return;}
  d.pdf=pdf;
+ var cp=customPattern();
+ /* Metadata is scanned and named too: PII hiding in Title/Author
+    must not get an all-clear just because the pages are clean. */
+ var metaHits=[];
+ try{
+  var meta=await pdf.getMetadata(),info=(meta&&meta.info)||{};
+  ["Title","Author","Subject","Keywords","Creator","Producer"].forEach(function(k){
+   if(info[k]&&String(info[k]).trim())
+    DET.findAll(String(info[k]),cp.re).forEach(function(m){
+     metaHits.push(k+": "+DET.TYPES[m.type].label+" \""+m.value+"\"");});
+  });
+ }catch(eMeta){}
+ var metaNote=metaHits.length?" ⚠ Personal data also found in the document metadata — "+metaHits.join("; ")
+   +". The redacted copy resets metadata, but if you share the original, clear it first (PDF Metadata / Sanitize PDF).":"";
  var totalChars=0;
  for(var p=1;p<=pdf.numPages;p++){
   if(seq!==d.seq||d.dead)return;
@@ -341,7 +359,7 @@ async function scan(file){
   lines.forEach(function(l){totalChars+=l.text.replace(/\s/g,"").length;});
   d.pages.push({num:p,w:vp.width,h:vp.height});
   lines.forEach(function(line){
-   DET.findAll(line.text,customPattern()).forEach(function(m){
+   DET.findAll(line.text,cp.re).forEach(function(m){
     d.items.push({id:d.items.length,type:m.type,value:m.value,page:p,
                   boxes:matchBoxes(line,m,vp.height),checked:true});
    });
@@ -350,17 +368,17 @@ async function scan(file){
  }
  if(totalChars<10){
   $id("wPiiNoText").hidden=false;
-  say("No readable text layer found in "+file.name+" — see the note below. Nothing was changed.");
+  say("No readable text layer found in "+file.name+" — see the note below. Nothing was changed."+metaNote+customNote(cp));
   return;
  }
  if(!d.items.length){
-  say("Scan complete: no personal-data patterns found in "+pdf.numPages+" page(s). That is not a guarantee the document is clean — names, addresses and anything in words are not detected. Read it yourself before sharing.");
+  say("Scan complete: no personal-data patterns found in the text of "+pdf.numPages+" page(s). That is not a guarantee the document is clean — names, addresses, anything in words, annotations and images are not detected. Read it yourself before sharing."+metaNote+customNote(cp));
   return;
  }
  d.prevPage=d.items[0].page;
  renderGroups();renderPreview();
  $id("wPiiReview").hidden=false;
- say("Found "+d.items.length+" item(s) in "+pdf.numPages+" page(s). Everything is ticked — untick anything that should stay, check the preview, then redact. Remember: names and addresses are not detected.");
+ say("Found "+d.items.length+" item(s) in "+pdf.numPages+" page(s). Everything is ticked — untick anything that should stay, check the preview, then redact. Remember: names and addresses are not detected."+metaNote+customNote(cp));
 }
 
 function renderGroups(){
@@ -510,10 +528,11 @@ $id("wPiiTextGo").addEventListener("click",function(){
  var text=$id("wPiiText").value,host=$id("wPiiTextReview"),msgEl=$id("wPiiTextMsg");
  host.innerHTML="";
  if(!text.trim()){msgEl.textContent="Paste some text first — then press Find personal data in text.";return;}
- var hits=DET.findAll(text,customPattern());
- if(!hits.length){msgEl.textContent="No personal-data patterns found in that text. Names and addresses are not detected — read it yourself before sharing.";return;}
+ var cpT=customPattern();
+ var hits=DET.findAll(text,cpT.re);
+ if(!hits.length){msgEl.textContent="No personal-data patterns found in that text. Names and addresses are not detected — read it yourself before sharing."+customNote(cpT);return;}
  var counts={};hits.forEach(function(h){counts[h.type]=(counts[h.type]||0)+1;});
- msgEl.textContent=hits.length+" hit(s): "+Object.keys(counts).map(function(k){return counts[k]+" \u00d7 "+DET.TYPES[k].label;}).join(" \u00b7 ")+". Untick false alarms, then apply.";
+ msgEl.textContent=hits.length+" hit(s): "+Object.keys(counts).map(function(k){return counts[k]+" \u00d7 "+DET.TYPES[k].label;}).join(" \u00b7 ")+". Untick false alarms, then apply."+customNote(cpT);
  hits.forEach(function(h,i){
   var row=document.createElement("label");row.className="pii-item";
   var cb=document.createElement("input");cb.type="checkbox";cb.checked=true;cb.className="wPiiTextHit";cb.setAttribute("data-i",i);

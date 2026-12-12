@@ -74,13 +74,44 @@ function drawGlyph(x,strokes,cx,baseline,size,ink){
     x.stroke();});
   x.restore();
 }
+/* Scripts that need shaping/ligatures (Indic, Arabic, Hebrew, Thai,
+   combining marks, joiners) must be drawn as a whole run so the
+   browser shapes them; per-letter drawing breaks them into isolated
+   forms. Latin text keeps the per-letter jitter. */
+function hwNeedsShaping(s){
+  return /[\u0300-\u036F\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0750-\u077F\u0780-\u07BF\u0900-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F\u0D80-\u0DFF\u0E00-\u0E7F\u0E80-\u0EFF\u0F00-\u0FFF\u1000-\u109F\u1780-\u17FF\u200C\u200D\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(s);
+}
+function hwRuns(line){
+  var runs=[],cur="",curShaped=null;
+  String(line||"").split(/(\s+)/).forEach(function(part){
+    if(!part)return;
+    if(/^\s+$/.test(part)){if(cur)runs.push({text:cur,shaped:curShaped});cur="";curShaped=null;runs.push({text:part,shaped:false,space:true});return;}
+    var shaped=hwNeedsShaping(part);
+    if(curShaped===null||shaped===curShaped){cur+=part;curShaped=shaped;}
+    else{runs.push({text:cur,shaped:curShaped});cur=part;curShaped=shaped;}
+  });
+  if(cur)runs.push({text:cur,shaped:curShaped});
+  return runs;
+}
 function drawLine(x,line,left,baseline,o,rand){
   var size=o.size,meas=document.createElement("canvas").getContext("2d");
   meas.font=fontStr(o,size);
   var cx=left;
-  for(var i=0;i<line.length;i++){var ch=line[i];
-    var w=meas.measureText(ch).width+o.letter;
-    if(ch!==" "){
+  hwRuns(line).forEach(function(run){
+    if(run.space){cx+=meas.measureText(run.text).width+o.letter*run.text.length;return;}
+    if(run.shaped){
+      var rw=meas.measureText(run.text).width;
+      var rjx=(rand()-0.5)*o.mess*0.04,rjy=(rand()-0.5)*o.mess*0.06;
+      x.save();x.translate(cx+rjx,baseline+rjy);
+      x.transform(1,0,-Math.tan(o.slant*Math.PI/180),1,0,0);
+      x.font=fontStr(o,size);x.fillStyle=o.ink;
+      x.textAlign="left";x.textBaseline="alphabetic";x.fillText(run.text,0,0);
+      x.restore();
+      cx+=rw+o.letter;
+      return;
+    }
+    for(var i=0;i<run.text.length;i++){var ch=run.text[i];
+      var w=meas.measureText(ch).width+o.letter;
       var jx=(rand()-0.5)*o.mess*0.06,jy=(rand()-0.5)*o.mess*0.09,rot=(rand()-0.5)*o.mess*0.0016;
       x.save();x.translate(cx+w/2+jx,baseline+jy);x.rotate(rot);
       x.transform(1,0,-Math.tan(o.slant*Math.PI/180),1,0,0);
@@ -88,9 +119,9 @@ function drawLine(x,line,left,baseline,o,rand){
       else{x.font=fontStr(o,size*(1+(rand()-0.5)*o.mess*0.0012));x.fillStyle=o.ink;
         x.textAlign="center";x.textBaseline="alphabetic";x.fillText(ch,0,0);}
       x.restore();
+      cx+=w;
     }
-    cx+=w;
-  }
+  });
 }
 function renderTextPages(text,o){
   var left=o.paper==="margin"?104:64,right=PAGE_W-56,top=72;
@@ -181,6 +212,11 @@ async function exportPng(){
     }
     download(await zip.generateAsync({type:"blob"}),"handwriting-pages.zip");
     say("Downloaded handwriting-pages.zip ("+lastPages.length+" PNG pages).");
+  }else if(lastPages.length>1){
+    for(var j=0;j<lastPages.length;j++){
+      await new Promise(function(r){lastPages[j].toBlob(function(b){download(b,"handwriting-page-"+(j+1)+".png");r();},"image/png");});
+    }
+    say("The ZIP library did not load, so all "+lastPages.length+" PNG pages were downloaded individually instead — none were dropped.");
   }else{
     lastPages[0].toBlob(function(b){download(b,"handwriting.png");},"image/png");
     say("Downloaded handwriting.png.");
@@ -191,7 +227,7 @@ async function loadPdfFile(file){
   say("Reading "+file.name+" on this device…");
   try{
     var pdf=await pdfjsLib.getDocument({data:(await file.arrayBuffer()).slice(0)}).promise;
-    pdfPages=[];var allText=[];
+    pdfPages=[];var allText=[],totalPages=pdf.numPages;
     for(var p=1;p<=Math.min(pdf.numPages,30);p++){
       var pg=await pdf.getPage(p),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
       var items=tc.items.map(function(it){return{str:it.str,x:it.transform[4],y:it.transform[5],
@@ -207,7 +243,7 @@ async function loadPdfFile(file){
     if(!joined.trim()){pdfPages=null;
       say(file.name+" has no selectable text layer — it is probably a scan. This tool cannot invent the words; run Handwriting to PDF or OCR first, then paste the text here.");return;}
     el("hw2Text").value=joined;
-    say("Read "+pdfPages.length+" page(s) from "+file.name+". Edit the text if you like, pick a style, and export.");
+    say("Read "+pdfPages.length+" page(s) from "+file.name+(totalPages>30?" — this PDF has "+totalPages+" pages and only the first 30 were read; split it to handwrite the rest.":".")+" Edit the text if you like, pick a style, and export.");
     refresh();
   }catch(e){say("Could not read that PDF: "+(e&&e.message||e));}
 }
@@ -276,7 +312,7 @@ function init(){
   +(MODE==="pdf"?"Add a PDF — its text layer is read on this device — or paste text. Keep-design writes words back where they sat; reflow makes fresh handwritten pages from the editable text. "
                 :"Type or paste text and it is written out by hand on paper, page by page, as you type. ")
   +"Pick a style, ink and paper, tune slant and messiness, and export PDF or PNG. "
-  +"Styles use handwriting fonts already on your device, so they look a little different on every phone and computer — the preview is exactly what exports. Nothing is uploaded.</p>"
+  +"Styles use handwriting fonts already on your device, so they look a little different on every phone and computer — the preview is exactly what exports. The handwriting styles and own-letter capture are Latin (a-z, A-Z, 0-9 and punctuation); Hindi, Tamil, Telugu, Arabic and other shaping scripts are drawn as whole words in your device font so letterforms stay joined, without the per-letter jitter. Nothing is uploaded.</p>"
   +(MODE==="pdf"?'<label class="f" for="hw2File">PDF to rewrite by hand</label><input type="file" id="hw2File" accept="application/pdf">'
     +'<div class="hw2-grid" style="margin-top:10px"><div><label class="f" for="hw2Mode">Layout</label><select id="hw2Mode">'
     +'<option value="reflow" selected>Reflow — fresh handwritten pages</option>'
@@ -353,7 +389,7 @@ function init(){
 if(typeof SELF_CONTAINED_WIDGETS!=="undefined")SELF_CONTAINED_WIDGETS["pdf-handwriting"]=1;
 window.__widgetInit=window.__widgetInit||{};
 window.__widgetInit["pdf-handwriting"]=init;
-window.__handwritingMakerTest={wrapText:wrapText,GLYPH_CHARS:GLYPH_CHARS,STYLES:STYLES,
+window.__handwritingMakerTest={wrapText:wrapText,GLYPH_CHARS:GLYPH_CHARS,STYLES:STYLES,hwNeedsShaping:hwNeedsShaping,hwRuns:hwRuns,
   glyphs:function(){return glyphs;},setGlyph:function(c,s){glyphs[c]=s;}};
 __lazyFill("pdf-handwriting",{id:"pdf-handwriting",cat:"PDF",name:"PDF to Handwriting",desc:DESC,
  widget:"pdf-handwriting",noInput:true,

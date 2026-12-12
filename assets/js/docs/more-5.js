@@ -1788,7 +1788,7 @@ TOOL_DOCS["auto-redact-pii"]={
   "Press Redact ticked items and download.",
   "Read the copy yourself before sharing. A pattern scan is a helper, not a guarantee."
  ],
- "tips": [
+ "tips": ["An invalid custom pattern is named in the result instead of being silently skipped, and personal data hiding in document metadata (title, author and friends) is scanned and named too.",
   "Worked example: a fictional invoice PDF containing an email, a phone number, a card number and a date labelled as date of birth. The scan groups all four, the preview shows exactly where each sits, and unticking the invoice date keeps it visible because it was never a find. After redaction the invoice page is a picture with boxes burned in, while the terms page, untouched, still has selectable text.",
   "Aadhaar finds pass the Verhoeff checksum and card finds pass Luhn, so random digit strings are not flagged.",
   "Untouched pages keep selectable text. Only pages with redactions become pictures.",

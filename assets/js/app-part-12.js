@@ -289,7 +289,7 @@ detail:totalTextChars.toLocaleString()+" extractable characters and no black box
 fix:"If this file was meant to be redacted, re-do it with Secure PDF Redaction and check that copy."});
 if(!fail&&!inconclusive&&totalBoxes===0&&totalTextChars<10)
 findings.push({sev:"info",title:"No text layer found",
-detail:"Pages carry no extractable text (typical of a picture rebuild), and no metadata/attachment/script leftovers were found.",
+detail:"Pages carry no extractable text (typical of a picture rebuild)."+(metaFields.length?" Metadata leftovers above still need clearing before sharing.":" No metadata/attachment/script leftovers were found."),
 fix:"Still eyeball every page: this checker cannot prove what the pixels show."});
 findings.sort(function(a,b){return sp4SevRank(a.sev)-sp4SevRank(b.sev);});
 $("fileResult").innerHTML='<p class="mono" style="font-size:.95rem"><strong>Redaction verdict: '+verdict+"</strong> · "+esc(file.name)+" · "+
@@ -298,8 +298,13 @@ spPageWord(pdf.numPages)+" · "+totalBoxes+" box(es) detected · "+totalUnder+" 
 perPage.map(function(x){return "<tr><td style=\"padding:4px 8px\">"+x.page+"</td><td style=\"padding:4px 8px\">"+x.boxes+"</td><td style=\"padding:4px 8px\">"+(x.under.length?"⛔ "+x.under.length:"0")+"</td><td style=\"padding:4px 8px\">"+x.chars.toLocaleString()+"</td></tr>";}).join("")+"</table></div>"+
 sp4FindingsHtml(findings)+
 '<p style="font-size:.85rem;opacity:.85">Honest limits: this checker proves extractable text under detected boxes, leftover metadata, attachments and scripts. It cannot prove pixel-level removal — text burned into a page image, boxes drawn in ways it does not recognise, and content in compressed object streams are beyond it. Always eyeball the final pages too.</p>';
-spResultShow({warn:verdict!=="PASS",title:"Redaction check — "+verdict,
-lines:[verdict==="PASS"?"No extractable text was found under the detected boxes, and no metadata, attachment or script leftovers were found. Pixel-level proof is beyond any checker — eyeball the pages before sharing.":
+var passLeftovers=[];
+if(metaFields.length)passLeftovers.push("metadata ("+metaFields.join(", ")+")");
+if(annTotal)passLeftovers.push(annTotal+" annotation(s)");
+spResultShow({warn:verdict!=="PASS"||passLeftovers.length>0,title:"Redaction check — "+verdict+(verdict==="PASS"&&passLeftovers.length?" (with warnings)":""),
+lines:[verdict==="PASS"?(passLeftovers.length
+  ?"No extractable text was found under the detected boxes, so the redaction itself passes — but leftovers remain: "+passLeftovers.join(" and ")+". Clear those before sharing (findings below). Pixel-level proof is beyond any checker — eyeball the pages too."
+  :"No extractable text was found under the detected boxes, and no metadata, attachment or script leftovers were found. Pixel-level proof is beyond any checker — eyeball the pages before sharing."):
 verdict==="FAIL"?"Do not share this copy as redacted. The findings below name exactly what is still extractable, page by page.":
 "Nothing here could be confirmed as redacted. See the findings below before sharing."],
 next:[["pdf-secure-redact","Redact for real instead",file,file.name],
@@ -641,7 +646,7 @@ async function runPdfTool(mode,files){
   }
   if(mode==="merge"){
     var out=await PDFLib.PDFDocument.create();
-    var inPages=0,inBytes=0,mergeLines=[];
+    var inPages=0,inBytes=0,mergeLines=[],mergeMeta=null;
     for(var i=0;i<files.length;i++){
       var d=await loadPdfForEdit(files[i]),totalI=d.getPageCount();
       inBytes+=files[i].size;
@@ -653,13 +658,26 @@ async function runPdfTool(mode,files){
         idxs=parsedM.pages.map(function(n){return n-1;});
       }else idxs=d.getPageIndices();
       inPages+=idxs.length;
+      if(i===0){try{mergeMeta={title:d.getTitle()||"",author:d.getAuthor()||"",subject:d.getSubject()||"",
+        keywords:d.getKeywords()||"",creator:d.getCreator()||""};}catch(eMeta){mergeMeta=null;}}
       var ps=await out.copyPages(d,idxs);ps.forEach(function(p){out.addPage(p);});
       mergeLines.push((i+1)+". "+esc(files[i].name)+" — "+(rangeSpec?("pages "+esc(idxs.map(function(n){return n+1;}).join(", "))+" of "+totalI):("all "+spPageWord(totalI)))+(files[i].__spPageSize?" · page "+esc(files[i].__spPageSize):""));
+    }
+    var mergeMetaKept=[];
+    if(mergeMeta){
+      try{
+        if(mergeMeta.title){out.setTitle(mergeMeta.title);mergeMetaKept.push("title");}
+        if(mergeMeta.author){out.setAuthor(mergeMeta.author);mergeMetaKept.push("author");}
+        if(mergeMeta.subject){out.setSubject(mergeMeta.subject);mergeMetaKept.push("subject");}
+        if(mergeMeta.keywords){out.setKeywords(String(mergeMeta.keywords).split(/[,;]/).map(function(k){return k.trim();}).filter(Boolean));mergeMetaKept.push("keywords");}
+        if(mergeMeta.creator){out.setCreator(mergeMeta.creator);mergeMetaKept.push("creator");}
+      }catch(eMeta2){}
     }
     var mergeName=spOutName(files[0],"merged");
     var mergeBlob=await saveDoc(out,mergeName);
     spResultShow({title:"Merged into "+mergeName,
       lines:[files.length+(files.length===1?" file":" files")+" · "+spPageWord(inPages)+" · "+fmtBytes(inBytes)+" → "+fmtBytes(mergeBlob.size)+".",
+             "Honest limits: bookmarks/outlines from the source files are not carried into the merged copy, and page sizes are kept as they were (not unified)."+(mergeMetaKept.length?" Document "+mergeMetaKept.join(", ")+" copied from the first file.":" No title/author metadata was found on the first file to carry over."),
              "Pages are in the order shown in the queue above:"].concat(mergeLines),
       carryBlob:mergeBlob,carryName:mergeName});
     fileMsg("Done — "+mergeName+" is ready: tap the Download button below to save it.",true);
@@ -1112,13 +1130,10 @@ async function runPdfTool(mode,files){
       var hitsR=[];
       for(var rp=1;rp<=pdf.numPages;rp++){
         var rpage=await pdf.getPage(rp);var rtc=await rpage.getTextContent();
-        rtc.items.forEach(function(it){
-          if(it.str&&it.str.toLowerCase().indexOf(termR.toLowerCase())>=0){
-            var tr=it.transform;
-            var wR=(it.width||0)*Math.abs(tr[0]); if(!wR)wR=it.str.length*5;
-            var hR=(it.height||0)*Math.abs(tr[3]); if(!hR)hR=Math.abs(tr[3])*1.2||10;
-            hitsR.push({page:rp-1,x:tr[4]-1,y:tr[5]-hR*0.22,w:wR+2,h:hR*1.15});
-          }
+        SPB2.redactLineHits(rtc.items,[termR]).forEach(function(hit){
+          hit.segments.forEach(function(sg){
+            hitsR.push({page:rp-1,x:sg.x-1,y:sg.y-sg.h*0.22,w:sg.w+2,h:sg.h*1.15});
+          });
         });
       }
       if(!hitsR.length)throw new Error("“"+termR+"” was not found in the text layer — check the spelling, and note scanned-image PDFs have no text layer to search. Nothing was changed.");
@@ -1147,15 +1162,11 @@ async function runPdfTool(mode,files){
         var svp1=spage2.getViewport({scale:1});
         var stc2=await spage2.getTextContent();
         var boxes=[];
-        stc2.items.forEach(function(it){
-          var matchedS=it.str?SPB2.termHits(it.str,termsS):[];
-          if(matchedS.length){
-            matchedS.forEach(function(t){perTermS[t]++;});
-            var tr2=it.transform;
-            var wS=(it.width||0)*Math.abs(tr2[0]); if(!wS)wS=it.str.length*5;
-            var hS=(it.height||0)*Math.abs(tr2[3]); if(!hS)hS=Math.abs(tr2[3])*1.2||10;
-            boxes.push({x:tr2[4]-1,yTop:svp1.height-(tr2[5]+hS*0.93),w:wS+2,h:hS*1.15});
-          }
+        SPB2.redactLineHits(stc2.items,termsS).forEach(function(hit){
+          perTermS[hit.term]=(perTermS[hit.term]||0)+1;
+          hit.segments.forEach(function(sg){
+            boxes.push({x:sg.x-1,yTop:svp1.height-(sg.y+sg.h*0.93),w:sg.w+2,h:sg.h*1.15});
+          });
         });
         totalHits+=boxes.length;
         var svp2=spage2.getViewport({scale:scaleS});

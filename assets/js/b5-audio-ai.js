@@ -170,22 +170,32 @@ function wordDiff(aText,bText,cap){
  return {capped:false,added:added,removed:removed,common:common,aWords:n,bWords:m};
 }
 function pixelDiff(a,b,threshold){
- /* a,b: {data,width,height} same size. Returns changed fraction. */
+ /* a,b: {data,width,height}, possibly different sizes. Compared over
+    the full union area: a pixel present on only one page counts
+    against blank white, so content below the shorter page's height
+    (or beside the narrower page) is seen, not cropped away. */
  threshold=(threshold==null?24:threshold);
- var n=Math.min(a.width*b.height,a.data.length/4,b.data.length/4),changed=0;
- for(var i=0;i<n;i++){
-  var k=i*4;
-  var d=Math.max(Math.abs(a.data[k]-b.data[k]),Math.abs(a.data[k+1]-b.data[k+1]),Math.abs(a.data[k+2]-b.data[k+2]));
+ var w=Math.max(a.width,b.width),h=Math.max(a.height,b.height),changed=0;
+ function px(img,x,y){
+  if(x>=img.width||y>=img.height)return [255,255,255];
+  var k=(y*img.width+x)*4;
+  return [img.data[k],img.data[k+1],img.data[k+2]];
+ }
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+  var pa=px(a,x,y),pb=px(b,x,y);
+  var d=Math.max(Math.abs(pa[0]-pb[0]),Math.abs(pa[1]-pb[1]),Math.abs(pa[2]-pb[2]));
   if(d>threshold)changed++;
  }
- return {changed:changed,pixels:n,fraction:n?changed/n:0};
+ var n=w*h;
+ return {changed:changed,pixels:n,fraction:n?changed/n:0,
+  sizeChanged:(a.width!==b.width||a.height!==b.height)};
 }
 function compareReport(nameA,nameB,pages){
  var lines=["PDF comparison report","A: "+nameA,"B: "+nameB,""];
  var same=0,diff=0;
  pages.forEach(function(p){
   if(p.identical)same++;else diff++;
-  lines.push("Page "+p.page+": "+(p.identical?"identical text":"DIFFERS")+
+  lines.push("Page "+p.page+": "+(p.identical?"identical":"DIFFERS")+(p.textSame!=null?" (text "+(p.textSame?"identical":"differs")+")":"")+(p.sizeChanged?" (page size changed)":"")+
    " · words "+p.aWords+" → "+p.bWords+
    (p.added!=null?" · +"+p.added+" added, −"+p.removed+" removed":"")+
    (p.visual!=null?" · visual change "+(p.visual*100).toFixed(2)+"% of pixels":""));
@@ -223,11 +233,19 @@ function diagnosePdf(bytes){
  if(has("/Encrypt",0)>=0)findings.push({level:"warn",msg:"An /Encrypt dictionary is present — the PDF is password-protected or restricted. Repair does not remove passwords; unlock it first with its password."});
  if(has("/ObjStm",0)>=0)findings.push({level:"info",msg:"Object streams present (modern compressed structure) — salvage copies pages into a fresh file."});
  if(has("/Linearized",0,2048)>=0)findings.push({level:"info",msg:"Linearized (fast-web-view) PDF."});
- var pages=0,idx=0;
- while((idx=has("/Type/Page",idx))>=0&&pages<10000){pages++;idx+=10;}
- var pagesAlt=0;idx=0;
- while((idx=has("/Type /Page",idx))>=0&&pagesAlt<10000){pagesAlt++;idx+=11;}
- findings.push({level:"info",msg:"Page objects visible in the raw file: about "+Math.max(pages,pagesAlt)+" (compressed object streams can hide more, so this is a floor, not a count)."});
+ /* Count /Type /Page objects only — the /Type /Pages page-tree root
+    must not inflate the estimate (a 3-page file read "about 4"). */
+ var pages=0;
+ ["/Type/Page","/Type /Page"].forEach(function(pat){
+  var idx=0;
+  while((idx=has(pat,idx))>=0&&pages<10000){
+   var next=bytes[idx+pat.length];
+   var isLetter=next!=null&&((next>=65&&next<=90)||(next>=97&&next<=122));
+   if(!isLetter)pages++;
+   idx+=pat.length;
+  }
+ });
+ findings.push({level:"info",msg:"Page objects visible in the raw file: about "+pages+" (compressed object streams can hide more, so this is a floor, not a count)."});
  return findings;
 }
 /* ---- scan Board / Photo filters (pure pixel ops) ---- */

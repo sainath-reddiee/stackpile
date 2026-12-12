@@ -1468,6 +1468,20 @@ async function runPdfExcel(files){
    Searchable PDF cap. Own design and copy; everything on this device. */
 /*SPB4-PURE-START*/
 CVX.OCR_CAP=20;
+/* Batch output names: same-basename inputs (two report.pdf) must not
+   collide in the ZIP or overwrite each other as downloads. First keeps
+   the name, later ones get " (2)", " (3)" before the extension. */
+CVX.dedupeNames=function(names){
+ var seen={},out=[];
+ (names||[]).forEach(function(name){
+  var n=String(name||"file"),candidate=n,k=2;
+  var dot=n.lastIndexOf(".");
+  var stem=dot>0?n.slice(0,dot):n,ext=dot>0?n.slice(dot):"";
+  while(seen[candidate.toLowerCase()]){candidate=stem+" ("+(k++)+")"+ext;}
+  seen[candidate.toLowerCase()]=1;out.push(candidate);
+ });
+ return out;
+};
 CVX.xmlEsc=function(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")
   .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,"");};
 CVX.medianSize=function(rows){
@@ -1881,6 +1895,7 @@ async function b4ReadPdf(file,opts){
   try{
     var pages=b4Range(pdf.numPages),out=[],ocrDone=[],ocrSkipped=[],empty=[];
     var ocr=b4OcrOpts(),ocrCount=0,imagesLeft=opts.images?50:0;
+    var ocrBudget=opts.ocrBudget||{left:CVX.OCR_CAP}; /* shared across a batch: cap is per run, as labelled */
     for(var i=0;i<pages.length;i++){
       var n=pages[i],page=await pdf.getPage(n),vp=page.getViewport({scale:1});
       var tc=await page.getTextContent();
@@ -1888,17 +1903,17 @@ async function b4ReadPdf(file,opts){
       var chars=rows.map(function(r){return r.text;}).join("").replace(/\s/g,"").length;
       var usedOcr=false;
       if(chars<10){
-        if(ocr.on&&ocrCount<CVX.OCR_CAP){
+        if(ocr.on&&ocrBudget.left>0){
           if(typeof Tesseract==="undefined")
             throw new Error("Page "+n+" has no text layer and the OCR engine didn't load — check your connection and reload, or untick the OCR fallback to convert the text pages only.");
-          msg("Page "+n+" looks scanned — running OCR on it here ("+(ocrCount+1)+" of up to "+CVX.OCR_CAP+" OCR pages; allow 10–60 seconds per page)…",true);
+          msg("Page "+n+" looks scanned — running OCR on it here ("+(CVX.OCR_CAP-ocrBudget.left+1)+" of up to "+CVX.OCR_CAP+" OCR pages this run; allow 10–60 seconds per page)…",true);
           var scale=Math.min(2.5,Math.max(1.5,2000/Math.max(vp.width,vp.height)));
           var cv=await b4RenderCanvas(page,scale);
           var res=await Tesseract.recognize(cv,ocr.lang);
           var words=(res&&res.data&&res.data.words)||[];
           rows=CVX.ocrWordsToRows(words,vp.width/cv.width,vp.height/cv.height,vp.height);
           chars=rows.map(function(r){return r.text;}).join("").replace(/\s/g,"").length;
-          usedOcr=true;ocrCount++;ocrDone.push(n);
+          usedOcr=true;ocrCount++;ocrBudget.left--;ocrDone.push(n);
           cv.width=cv.height=1;
         }else if(ocr.on){ocrSkipped.push(n);}
       }
@@ -1945,8 +1960,8 @@ async function b4DocxBlob(blocks,images){
   zip.file("word/document.xml",CVX.docxDocumentXml(blocks));
   return zip.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
 }
-async function b4ConvertWordOne(file,pageBreaks){
-  var data=await b4ReadPdf(file,{images:true});
+async function b4ConvertWordOne(file,pageBreaks,ocrBudget){
+  var data=await b4ReadPdf(file,{images:true,ocrBudget:ocrBudget});
   if(data.totalChars<10)return {data:data,blob:null};
   var blocks=[],images=[],stats={h:0,tables:0,merged:0,paras:0};
   var allRows=[];data.pages.forEach(function(p){allRows=allRows.concat(p.rows);});
@@ -1987,10 +2002,10 @@ async function b4ConvertWordOne(file,pageBreaks){
   return {data:data,blob:blob,stats:stats,images:images.length,name:baseName(file.name)+".docx"};
 }
 async function runPdfWordB4(files,pageBreaks){
-  var outs=[],notes=[],failed=[];
+  var outs=[],notes=[],failed=[],ocrBudget={left:CVX.OCR_CAP};
   for(var i=0;i<files.length;i++){
     try{
-      var r=await b4ConvertWordOne(files[i],pageBreaks);
+      var r=await b4ConvertWordOne(files[i],pageBreaks,ocrBudget);
       if(!r.blob){failed.push(files[i].name+" — no readable text found"+(r.data.ocrOn?" even with OCR fallback":" (OCR fallback is off)"));continue;}
       outs.push(r);
       b4OcrNote(r.data).forEach(function(n){notes.push(files.length>1?files[i].name+": "+n:n);});
@@ -1999,6 +2014,7 @@ async function runPdfWordB4(files,pageBreaks){
   if(!outs.length)
     throw new Error("Nothing converted. "+failed.join(" · ")
       +". If these are scans, keep the OCR fallback ticked and pick the page language; otherwise try Repair PDF on a damaged file.");
+  CVX.dedupeNames(outs.map(function(r){return r.name;})).forEach(function(n,i){outs[i].name=n;});
   outs.forEach(function(r){dlBlob(r.blob,r.name);});
   if(outs.length>1&&typeof JSZip!=="undefined"){
     var zip=new JSZip();outs.forEach(function(r){zip.file(r.name,r.blob);});
@@ -2023,10 +2039,10 @@ async function runPdfWordB4(files,pageBreaks){
 async function runPdfTextB4(files){
   var mode=val("b4TextMode","reading");
   var markers=chk("b4TextMarkers");
-  var outs=[],notes=[],failed=[],preview="";
+  var outs=[],notes=[],failed=[],preview="",ocrBudget={left:CVX.OCR_CAP};
   for(var i=0;i<files.length;i++){
     try{
-      var data=await b4ReadPdf(files[i],{});
+      var data=await b4ReadPdf(files[i],{ocrBudget:ocrBudget});
       if(data.totalChars<10){failed.push(files[i].name+" — no readable text found"+(data.ocrOn?" even with OCR fallback":" (OCR fallback is off)"));continue;}
       var allRows=[];data.pages.forEach(function(p){allRows=allRows.concat(p.rows);});
       var median=CVX.medianSize(allRows);
@@ -2046,6 +2062,7 @@ async function runPdfTextB4(files){
   if(!outs.length)
     throw new Error("No text extracted. "+failed.join(" · ")
       +". If these are scans, keep the OCR fallback ticked and pick the page language.");
+  CVX.dedupeNames(outs.map(function(o){return o.name;})).forEach(function(n,i){outs[i].name=n;});
   outs.forEach(function(o){dlBlob(new Blob([o.text],{type:"text/plain;charset=utf-8"}),o.name);});
   if(outs.length>1&&typeof JSZip!=="undefined"){
     var zip=new JSZip();outs.forEach(function(o){zip.file(o.name,o.text);});

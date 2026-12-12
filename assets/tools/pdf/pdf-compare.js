@@ -64,18 +64,23 @@
   try{
    var ca=await window.StackpileB5Bridge.renderPageCanvas(pdfA,pageNo,1);
    var cb=await window.StackpileB5Bridge.renderPageCanvas(pdfB,pageNo,1);
-   var w=Math.min(ca.width,cb.width),h=Math.min(ca.height,cb.height);
-   var ia=ca.getContext("2d").getImageData(0,0,w,h);
-   var ib=cb.getContext("2d").getImageData(0,0,w,h);
-   var d=window.StackpileB5.pixelDiff({data:ia.data,width:w,height:h},{data:ib.data,width:w,height:h},24);
+   var w=Math.max(ca.width,cb.width),h=Math.max(ca.height,cb.height);
+   var ia=ca.getContext("2d").getImageData(0,0,ca.width,ca.height);
+   var ib=cb.getContext("2d").getImageData(0,0,cb.width,cb.height);
+   var d=window.StackpileB5.pixelDiff({data:ia.data,width:ca.width,height:ca.height},{data:ib.data,width:cb.width,height:cb.height},24);
    /* diff overlay canvas: changed pixels in red over faded original */
    var out=document.createElement("canvas");out.width=w;out.height=h;
    var ctx=out.getContext("2d"),img=ctx.createImageData(w,h);
-   for(var i=0;i<w*h;i++){
-    var k=i*4;
-    var delta=Math.max(Math.abs(ia.data[k]-ib.data[k]),Math.abs(ia.data[k+1]-ib.data[k+1]),Math.abs(ia.data[k+2]-ib.data[k+2]));
+   function pxAt(im,iw,ih,x,y){
+    if(x>=iw||y>=ih)return [255,255,255];
+    var k=(y*iw+x)*4;return [im.data[k],im.data[k+1],im.data[k+2]];
+   }
+   for(var yy=0;yy<h;yy++)for(var xx=0;xx<w;xx++){
+    var k=(yy*w+xx)*4;
+    var pa=pxAt(ia,ca.width,ca.height,xx,yy),pb=pxAt(ib,cb.width,cb.height,xx,yy);
+    var delta=Math.max(Math.abs(pa[0]-pb[0]),Math.abs(pa[1]-pb[1]),Math.abs(pa[2]-pb[2]));
     if(delta>24){img.data[k]=220;img.data[k+1]=30;img.data[k+2]=30;img.data[k+3]=255;}
-    else{var g=Math.round(0.299*ia.data[k]+0.587*ia.data[k+1]+0.114*ia.data[k+2]);
+    else{var g=Math.round(0.299*pa[0]+0.587*pa[1]+0.114*pa[2]);
      img.data[k]=img.data[k+1]=img.data[k+2]=Math.round(g*0.35+165);img.data[k+3]=255;}
    }
    ctx.putImageData(img,0,0);
@@ -110,9 +115,11 @@
      :window.StackpileB5.wordDiff(pa.text,pb.text);
     var vis=null;
     try{vis=await visualDiff(state.a.bytes,state.b.bytes,pageNo);}catch(e){vis=null;}
-    rows.push({page:pageNo,identical:identical&&(!vis||vis.fraction<0.0005),textSame:identical,
+    var verdictSame=identical&&(!vis||(vis.fraction<0.0005&&!vis.sizeChanged));
+    rows.push({page:pageNo,identical:verdictSame,textSame:identical,
      diff:diff,vis:vis});
-    reportPages.push({page:pageNo,identical:identical,aWords:diff.aWords,bWords:diff.bWords,
+    reportPages.push({page:pageNo,identical:verdictSame,textSame:identical,
+     sizeChanged:!!(vis&&vis.sizeChanged),aWords:diff.aWords,bWords:diff.bWords,
      added:diff.added.length,removed:diff.removed.length,
      addedSample:diff.added.slice(0,40),removedSample:diff.removed.slice(0,40),
      visual:vis?vis.fraction:null});
