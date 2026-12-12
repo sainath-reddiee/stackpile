@@ -25,20 +25,32 @@
 /* Browse drawer */
 .bd-backdrop{position:fixed;inset:0;z-index:120;background:rgba(38,25,14,.4);opacity:0;transition:opacity .15s}
 .bd-backdrop.on{opacity:1}
-.bd{position:fixed;top:0;bottom:0;left:0;z-index:121;width:min(340px,92vw);display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--panel);border-right:var(--border);box-shadow:var(--shadow-lg);transform:translateX(-102%);transition:transform .16s}
+.bd{position:fixed;top:0;bottom:0;left:0;z-index:121;width:min(340px,92vw);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border-right:var(--border);box-shadow:var(--shadow-lg);transform:translateX(-102%);transition:transform .16s}
 .bd.on{transform:none}
 .bd-head{display:flex;align-items:center;justify-content:space-between;font-size:1.1rem}
 .bd-x{appearance:none;width:40px;height:40px;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:var(--ink);font-size:1.6rem;cursor:pointer;border-radius:50%}
 .bd-x:hover{background:var(--panel-2)}
 .bd input[type=search]{width:100%;box-sizing:border-box}
-.bd-list{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+.bd-head,.bd input[type=search]{flex:0 0 auto}
+.bd-list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .bd-row{appearance:none;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;background:none;border:0;box-shadow:none;border-radius:10px;color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer}
 .bd-row:hover,.bd-row:focus-visible{background:var(--yellow-soft)}
 .bd-dot{flex:0 0 12px;width:12px;height:12px;border-radius:4px;border:1.5px solid rgba(38,25,14,.5)}
 .bd-name{flex:1}
 .bd-n{color:var(--ink-2);font-size:.82rem;font-weight:800}
 .bd-none{padding:10px;color:var(--ink-2)}
-.bd-foot{display:flex;gap:8px;flex-wrap:wrap}
+/* Drawer footer links: chips with real tap targets (were unstyled inline
+   anchors, mashed together as one run of text on phones). */
+.bd-links{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1.5px solid var(--line)}
+.bd-link{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel-2);color:var(--ink);font-size:.9rem;font-weight:700;line-height:1.2;text-align:center;text-decoration:none}
+.bd-link:hover{background:var(--yellow-soft);text-decoration:none}
+.bd-link:focus-visible{outline:2.5px solid var(--teal);outline-offset:2px}
+.bd-link-hi{background:var(--yellow-soft);border-color:var(--ink-2);font-weight:800}
+.bd-link-hi:hover{background:var(--panel-2)}
+html[data-theme="dark"] .bd-link{background:var(--panel-2);color:var(--ink)}
+html[data-theme="dark"] .bd-link-hi{background:var(--yellow-soft)}
+.bd-foot{flex:0 0 auto;display:flex;gap:8px;flex-wrap:wrap}
+.bd-foot .act2{flex:1 1 0;min-width:min(140px,100%);min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center}
 @media (prefers-reduced-motion:reduce){.bd,.bd-backdrop{transition:none}}
 .cmd-chip i{font-style:normal;color:var(--ink-2);margin-left:4px;font-weight:700}
 

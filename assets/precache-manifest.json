@@ -1,10 +1,10 @@
 {
- "build": "986a2ce80179",
- "totalBytes": 4973384,
+ "build": "003e6a4091ea",
+ "totalBytes": 4973737,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 106965
+   "bytes": 106213
   },
   {
    "url": "/manifest.webmanifest",
@@ -47,8 +47,8 @@
    "bytes": 13859
   },
   {
-   "url": "/assets/css/recent-files.css?v=0b647316",
-   "bytes": 20433
+   "url": "/assets/css/recent-files.css?v=68507590",
+   "bytes": 21538
   },
   {
    "url": "/assets/css/rail.css?v=d7e563e3",
