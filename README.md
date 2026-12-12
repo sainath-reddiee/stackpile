@@ -257,3 +257,99 @@ binding exists, `GET /api/signal/health` reports `configured:false`, room
 creation returns 503, and both tools fall back to manual code exchange —
 signalling is never faked. The sponsors checkout stays disabled and
 untouched; signalling uses its own binding, not `SPONSORS_DB`.
+
+## Shell, plumbing and intent guides (B9, 12 Dec 2026)
+
+`assets/js/shell-b9.js` (loaded after `shell-batch8.js`, before `pwa.js`)
+adds sidebar groups and badges, recent-files discoverability, a
+share-this-tool copy-link button, and URL tool-state. Everything is
+presentation plus `localStorage` on the device; no network, no tracking.
+
+- **Sidebar**: a "Your tools" section (Recent / Favorites with count
+  badges) sits above the categories, and the expanded rail groups
+  categories under collapsible heads — Files & documents, Data & code,
+  Work & money, Life & learning (unknown categories fall into "More").
+  Collapse state persists in `stackpile_rail_groups_v1`; the active
+  category's group always shows expanded, and the narrow icon rail always
+  shows every category. Recent/Favorites badges also appear on the header
+  nav and the mobile tabs; counts come from the existing
+  `stackpile_recent_v1` / `stackpile_favorites_v1` lists (plus the
+  recent-file count when that feature is on).
+- **Recent discoverability**: opening or dropping a file while recent
+  files are off shows a once-per-session prompt to turn the feature on
+  (dismissal is remembered in `stackpile_recent_files_v1`), and the
+  Recent view gains a name filter over recent tools and recent files.
+- **Share this tool**: the Copy link button beside Favorite copies the
+  tool URL including its current mode and settings. URL tool-state
+  (`?mode=…&s.<controlId>=…`) captures only non-text controls — selects,
+  toggles, numbers, dates — never typed text, file contents or secrets,
+  and only values that differ from the tool's defaults. Changing a
+  setting updates the URL in place (no new history entry); opening such
+  a link preselects the mode and settings. Unknown or malformed state
+  is ignored, never an error.
+- **Intent guides**: nine problem-first articles in
+  `assets/js/articles-intent.js` (CGST+SGST vs IGST, compress image/PDF to
+  a target, GST invoice checklist, PDF won't open, redact properly,
+  remove photo location data, scanned PDF to Word, which PDF split
+  tool), re-checked against the shipped tools on 12 Dec 2026 and linked
+  from the flagship tools' "How it compares" boxes. Article generators
+  scan `app-part-13.js` plus `articles-intent.js` via
+  `scripts/lib-registry.js`.
+- **Titles**: auto guides are now "<Tool>: guide — Stackpile", manual
+  guides drop the "Blog" suffix, and tool titles over 60 characters drop
+  the brand suffix instead of truncating the name. Titles over 60 fell
+  from 461 to 181; the rest are long editorial titles and tool names,
+  kept deliberately (dropping the suffix everywhere was considered and
+  declined — 60 is a display guideline, not a limit).
+- **FAQ schema**: tool routes with 5+ authored FAQ pairs and the intent
+  guides emit FAQPage JSON-LD. Pairs travel in the prerender chunk
+  entry's `f` field, sourced from the authored docs — never scraped from
+  rendered HTML, so templated basics questions cannot contaminate
+  schema. The middleware validates `f` (count and length caps, counted
+  toward the body cap) and fails open to no FAQ schema. 987 routes,
+  4,973 pairs; max chunk 543,872 of the 655,360-byte cap (asserted in
+  `scripts/generate-prerender.js`).
+- **FAQ links**: authored answers may contain `[[tool:id|label]]`,
+  `[[blog:slug|label]]` or `[[page:id|label]]`. Rendering escapes first,
+  then links only allowlisted kinds with `[a-z0-9-]` ids; schema text
+  strips to the label. `scripts/validate-docs.js` rejects unknown
+  targets and malformed `[[`.
+- **Generator order fix**: `generate-route-meta.js` now loads tool docs
+  in `index.html` order (the order the browser sees), so blog excerpts
+  for the business tools come from the deep docs that actually win
+  instead of the thin shadowed copies.
+- **validate-docs**: known ids come from the real registry
+  (`scripts/lib-registry.js`), recipes are shape-checked instead of
+  rejected, compare and FAQ-link targets must exist, and `--all` loads
+  every docs file in index order with a duplicate detector. Errors fail
+  the run; warnings (FAQ depth under 5, missing cheat table, dash
+  style, long lead) are reported only. Current state: 1,056 entries,
+  0 errors, 102 warnings.
+- **Shadowed docs disposition (owner decision pending)**: 18 ids were
+  audited with duplicate `TOOL_DOCS` assignments; `pos-bill` and
+  `gst-filing` were already single when B9 re-checked. The remaining 16
+  — `gst-invoice`, `invoice-gen`, `receipt-gen`, `credit-note`,
+  `proforma-invoice`, `quote-gen`, `timesheet-invoice`, `vat-calc`
+  (thin copies in `more-7.js` shadowed by `business-design.js`), `jwt`,
+  `hash`, `encrypt-text`, `api-key-gen` (shadowed by
+  `security-utilities.js`), `whiteboard` and `pdf-flip` (byte-identical
+  duplicates), `file-hash` and `thumbnail-outline` (both sides carry
+  unique depth) — are named in `SHADOWED_DOCS` in
+  `scripts/lib-registry.js` and reported as warnings. Nothing was
+  deleted or merged in B9: deleting the 14 clear losers and merging
+  `file-hash` / `thumbnail-outline` on a diff is the owner's call. Any
+  new duplicate is a validator error.
+- **Languages**: the interface chrome (headings, buttons, categories)
+  switches across 22 languages; tool names and descriptions stay in
+  English, and the settings copy says so plainly. Translating 1,056
+  tool names and descriptions into 21 more languages is deferred as an
+  owner decision, not silently implied.
+- Also fixed: 62 legacy bare-slug `compare` entries rendered as
+  href "/blog/s" with label "v"; renderers now normalise both forms
+  (`comparePair`).
+
+Tests: `tests/shell-b9.test.mjs` (titles, intent routes, FAQ links,
+URL state, generator order, validator, chunk caps, middleware FAQ
+schema end to end, shell markers, sponsors hold). Regenerate after
+touching any of this with the usual chain:
+`node scripts/generate-route-meta.js && node scripts/generate-sitemap.js && node scripts/generate-prerender.js && node scripts/generate-llms-full.js && node scripts/stamp-assets.js`.
