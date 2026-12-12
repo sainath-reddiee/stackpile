@@ -24,18 +24,20 @@ ja:{tagline:"データスタック・ツールキット",pageTitle:"Stackpile",n
 function applyLang(code){
   CUR_LANG=I18N[code]?code:"en";
   var dict=I18N[CUR_LANG];
+  /* Keys a language lacks fall back to English, never to the previous language's text. */
+  var EN_DICT=I18N.en;
   document.documentElement.lang=CUR_LANG;
   document.documentElement.dir=(CUR_LANG==="ar"||CUR_LANG==="ur"||CUR_LANG==="fa")?"rtl":"ltr";
   document.title=dict.pageTitle||"Stackpile";
   if(typeof updateSiteMeta==="function")updateSiteMeta();
   Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"),function(el){
-    var k=el.getAttribute("data-i18n");if(dict[k])el.textContent=dict[k];
+    var k=el.getAttribute("data-i18n");var v=dict[k]||EN_DICT[k];if(v)el.textContent=v;
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-html]"),function(el){
-    var k=el.getAttribute("data-i18n-html");if(dict[k])el.innerHTML=dict[k];
+    var k=el.getAttribute("data-i18n-html");var v=dict[k]||EN_DICT[k];if(v)el.innerHTML=v;
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-ph]"),function(el){
-    var k=el.getAttribute("data-i18n-ph");if(dict[k])el.setAttribute("placeholder",dict[k]);
+    var k=el.getAttribute("data-i18n-ph");var v=dict[k]||EN_DICT[k];if(v)el.setAttribute("placeholder",v);
   });
   /* Dynamic chrome re-renders in the new language */
   var st3=document.getElementById("statTools3");if(st3)st3.textContent=TOOLS.length;
