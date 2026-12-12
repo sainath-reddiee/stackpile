@@ -103,14 +103,14 @@ function build(){
 function open(){
   build();lastFocus=document.activeElement;
   $("bdFilter").value="";renderRows("");
-  backdrop.hidden=false;drawer.hidden=false;
+  backdrop.hidden=false;drawer.hidden=false;document.body.classList.add("bd-open");
   requestAnimationFrame(function(){drawer.classList.add("on");backdrop.classList.add("on");});
   if(opener)opener.setAttribute("aria-expanded","true");
-  setTimeout(function(){$("bdFilter").focus();},30);
+  if(!window.matchMedia||!window.matchMedia("(pointer:coarse)").matches)setTimeout(function(){$("bdFilter").focus();},30);
 }
 function close(){
   if(!drawer||drawer.hidden)return;
-  drawer.classList.remove("on");backdrop.classList.remove("on");
+  drawer.classList.remove("on");backdrop.classList.remove("on");document.body.classList.remove("bd-open");
   setTimeout(function(){drawer.hidden=true;backdrop.hidden=true;},160);
   if(opener)opener.setAttribute("aria-expanded","false");
   if(lastFocus&&lastFocus.focus)lastFocus.focus();

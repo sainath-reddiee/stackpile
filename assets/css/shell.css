@@ -1839,3 +1839,7 @@ input[type="file"]{min-width:0;max-width:100%}
   .act,.act2,.btn{border-radius:16px}
   .page-body table.audit-tbl{display:block;overflow-x:auto;max-width:100%}
 }
+
+/* Studio tool-list drawer mobile: above dock, dvh-safe, scrollable */
+body.studio-focus.drawer-open .tool-list{top:calc(56px + env(safe-area-inset-top,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:130;overflow-y:auto;overscroll-behavior:contain;border-radius:16px;padding:10px}
+@media (max-width:720px){body.studio-focus.drawer-open .tool-list{left:10px;width:min(320px,calc(100vw - 20px))}}

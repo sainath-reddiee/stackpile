@@ -1,0 +1,17 @@
+import {readFileSync} from "fs";import assert from "assert";
+const css=readFileSync(new URL("../assets/css/recent-files.css",import.meta.url),"utf8");
+const shell=readFileSync(new URL("../assets/css/shell.css",import.meta.url),"utf8");
+const js=readFileSync(new URL("../assets/js/shell-extras.js",import.meta.url),"utf8");
+let n=0;const t=(c,m)=>{assert(c,m);n++};
+t(css.includes("height:100dvh"),"drawer dvh");
+t(css.includes("width:min(330px,88vw)"),"drawer width mobile");
+t(css.includes("body.bd-open{overflow:hidden}"),"scroll lock");
+t(css.includes("body.bd-open .mob-tab{display:none"),"dock hidden under drawer");
+t(css.includes(".bd-links{display:grid;grid-template-columns:1fr 1fr"),"links grid not mashed");
+t(css.includes("font-size:16px"),"input no iOS zoom");
+t(css.includes(".lang-panel{width:100%;max-height:88dvh"),"lang modal dvh");
+t(css.includes(".cmd-palette{max-height:88dvh}"),"cmd dvh");
+t(shell.includes("z-index:130"),"studio drawer above dock");
+t(js.includes('classList.add("bd-open")')&&js.includes('classList.remove("bd-open")'),"bd-open toggle");
+t(js.includes("pointer:coarse"),"no autofocus keyboard on touch");
+console.log(`sidebar-mobile ${n}/${n}`);

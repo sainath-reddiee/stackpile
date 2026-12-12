@@ -275,3 +275,32 @@ section.hero h1.hero.home-h .hl{text-decoration:none;position:relative;display:i
 .sp-slot-status.is-free{color:#0a7a42;font-weight:700}
 .sp-slot-status.is-booked{color:#b3540a;font-weight:700}
 @media (prefers-reduced-motion:reduce){.sp-home-card{transition:none}.sp-home-card:hover{transform:none}}
+
+/* ===== Sidebar/drawer mobile fix 12 Dec (owner: still broken) =====
+   Root causes: drawer used top/bottom:0 (iOS toolbar overlapped footer),
+   auto-focused filter opened keyboard + double focus ring, pinned footer
+   (links+buttons) ate the category list, background scrolled behind. */
+.bd{height:100dvh;max-height:100dvh;width:min(340px,88vw);overflow:hidden;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.bd-backdrop{touch-action:none}
+body.bd-open{overflow:hidden}
+body.bd-open .mob-tab{display:none!important}
+.bd-head b{font-size:1.15rem}
+.bd-x{flex:0 0 44px;width:44px;height:44px}
+.bd input[type=search]{font-size:16px;min-height:48px;border-radius:14px}
+.bd input[type=search]:focus{outline:2.5px solid var(--teal,#0e7c66);outline-offset:0;box-shadow:none}
+.bd-list{scrollbar-width:thin}
+.bd-row{min-height:48px;text-decoration:none}
+.bd-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd-n{flex:0 0 auto}
+.bd-links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bd-link{min-height:42px;padding:8px 10px;font-size:.86rem}
+.bd-link:last-child{grid-column:1/-1}
+.bd-foot .act2{min-height:46px;padding:10px 12px;font-size:.92rem;text-decoration:none}
+@media (max-width:720px){
+  .bd{width:min(330px,88vw);gap:8px}
+  .lang-modal{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px));align-items:flex-end}
+  .lang-panel{width:100%;max-height:88dvh;border-radius:20px;padding:16px}
+  .cmd-backdrop{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px))}
+  .cmd-palette{max-height:88dvh}
+}
+@media (max-width:380px){.lang-grid{grid-template-columns:1fr}}
