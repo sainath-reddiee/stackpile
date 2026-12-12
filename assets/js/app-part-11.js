@@ -9,26 +9,21 @@ function spOcrFailed(f,detail){
 async function runOcrSearchPdf(f){
   if(typeof Tesseract==="undefined"){spOcrFailed(f,"The OCR engine didn't load.");return;}
   if(typeof PDFLib==="undefined"){spOcrFailed(f,"The PDF library didn't load.");return;}
-  fileMsg("Building your searchable PDF — OCR runs on-device; allow 10–60 seconds per page…",true);
+  var CAP=(window.SPB4&&window.SPB4.OCR_CAP)||20;
+  fileMsg("Building your searchable PDF — OCR runs on-device; allow 10–60 seconds per page, up to "+CAP+" pages…",true);
   try{
-    var doc=await PDFLib.PDFDocument.create();
-    var font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
-    var totalWords=0,pagesDone=0,totalPagesOcr=0;
-    async function addPage(cv,pageW,pageH){
+    /* Batch B4: collect every page's words first, then build one
+       invisible Unicode text layer (ToUnicode-mapped, rendering mode 3)
+       so non-Latin scripts search and copy as themselves. Helvetica
+       remains only as a fallback if the layer cannot be built. */
+    var collected=[],totalPagesOcr=0;
+    async function collectPage(cv,pageW,pageH){
       var jpg=await new Promise(function(res){cv.toBlob(res,"image/jpeg",0.92);});
       if(!jpg)throw new Error("Could not encode a page image.");
-      var img=await doc.embedJpg(await jpg.arrayBuffer());
-      var page=doc.addPage([pageW,pageH]);
-      page.drawImage(img,{x:0,y:0,width:pageW,height:pageH});
       var res=await Tesseract.recognize(cv,"eng");
-      var words=(res&&res.data&&res.data.words)||[];
-      var sx=pageW/cv.width,sy=pageH/cv.height,placed=0;
-      words.forEach(function(w){
-        var t=pdfSafeText(w.text||"").trim();if(!t||!w.bbox)return;
-        var fs=Math.max(4,(w.bbox.y1-w.bbox.y0)*sy);
-        try{page.drawText(t,{x:w.bbox.x0*sx,y:pageH-w.bbox.y1*sy,size:fs,font:font,color:PDFLib.rgb(1,1,1),opacity:0});placed++;}catch(e){}
-      });
-      totalWords+=placed;pagesDone++;
+      var words=((res&&res.data&&res.data.words)||[]).filter(function(w){
+        return w&&String(w.text||"").trim()&&w.bbox;});
+      collected.push({jpg:jpg,pageW:pageW,pageH:pageH,cvW:cv.width,cvH:cv.height,words:words});
     }
     if(f.type==="application/pdf"){
       if(typeof pdfjsLib==="undefined")throw new Error("PDF.js didn't load — check your connection and reload.");
@@ -36,14 +31,15 @@ async function runOcrSearchPdf(f){
       var pdf=await pdfjsLib.getDocument({data:(await f.arrayBuffer()).slice(0)}).promise;
       totalPagesOcr=pdf.numPages;
       try{
-        var n=Math.min(5,pdf.numPages);
+        var n=Math.min(CAP,pdf.numPages);
         for(var p=1;p<=n;p++){
-          fileMsg("Searchable PDF: page "+p+" of "+n+"…",true);
+          fileMsg("Searchable PDF: recognising page "+p+" of "+n+"…",true);
           var pg=await pdf.getPage(p);var vp1=pg.getViewport({scale:1});var vp2=pg.getViewport({scale:2});
           var cv=document.createElement("canvas");cv.width=vp2.width;cv.height=vp2.height;
           var sctx=cv.getContext("2d");sctx.fillStyle="#ffffff";sctx.fillRect(0,0,cv.width,cv.height);
           await pg.render({canvasContext:sctx,viewport:vp2}).promise;
-          await addPage(cv,vp1.width,vp1.height);
+          await collectPage(cv,vp1.width,vp1.height);
+          cv.width=cv.height=1;
         }
       }finally{try{pdf.destroy();}catch(e){}}
     }else{
@@ -52,16 +48,38 @@ async function runOcrSearchPdf(f){
       var cv2=document.createElement("canvas");cv2.width=im.width;cv2.height=im.height;
       cv2.getContext("2d").drawImage(im,0,0);
       var sc=Math.min(595/im.width,842/im.height);
-      await addPage(cv2,Math.round(im.width*sc),Math.round(im.height*sc));
+      await collectPage(cv2,Math.round(im.width*sc),Math.round(im.height*sc));
       URL.revokeObjectURL(loaded.url);
+    }
+    var doc=await PDFLib.PDFDocument.create();
+    var allWords=[];collected.forEach(function(c){allWords=allWords.concat(c.words);});
+    var layer=(window.SPB4&&window.SPB4.unicodeLayer)?window.SPB4.unicodeLayer(doc,allWords):null;
+    var font=layer?null:await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+    var totalWords=0,pagesDone=0;
+    for(var ci=0;ci<collected.length;ci++){
+      var c=collected[ci];
+      var img=await doc.embedJpg(await c.jpg.arrayBuffer());
+      var page=doc.addPage([c.pageW,c.pageH]);
+      page.drawImage(img,{x:0,y:0,width:c.pageW,height:c.pageH});
+      if(layer){
+        totalWords+=layer.draw(page,c.words,{x:0,y:0,w:c.pageW,h:c.pageH},c.cvW,c.cvH);
+      }else{
+        var sx=c.pageW/c.cvW,sy=c.pageH/c.cvH;
+        c.words.forEach(function(w){
+          var t=pdfSafeText(w.text||"").trim();if(!t)return;
+          var fs=Math.max(4,(w.bbox.y1-w.bbox.y0)*sy);
+          try{page.drawText(t,{x:w.bbox.x0*sx,y:c.pageH-w.bbox.y1*sy,size:fs,font:font,color:PDFLib.rgb(1,1,1),opacity:0});totalWords++;}catch(e){}
+        });
+      }
+      pagesDone++;
     }
     var bytes=verifyPdfBytes(await doc.save());
     var ocrName=spBaseName(f.name)+"-searchable.pdf";
     var ocrBlob=new Blob([bytes],{type:"application/pdf"});
     dlBlob(ocrBlob,ocrName);
-    var ocrLines=[spPageWord(pagesDone)+" · "+totalWords+" word(s) placed in an invisible text layer over the page images · "+fmtBytes(ocrBlob.size)+". Find, selection and copy now work; OCR mistakes become searchable mistakes, so proofread critical documents."];
-    if(totalPagesOcr>pagesDone)ocrLines.push("Only the first "+pagesDone+" of "+totalPagesOcr+" pages were OCR'd — this tool reads the first 5 pages of a PDF. Split the PDF to OCR the rest in batches.");
-    if(!totalWords)ocrLines.push("No words were recognised — the pages may be too faint, rotated, or not English text (this tool reads English). The PDF still contains the page images.");
+    var ocrLines=[spPageWord(pagesDone)+" · "+totalWords+" word(s) placed in an invisible text layer over the page images · "+fmtBytes(ocrBlob.size)+". Find, selection and copy now work"+(layer?", in the page's own script":"")+"; OCR mistakes become searchable mistakes, so proofread critical documents."];
+    if(totalPagesOcr>pagesDone)ocrLines.push("Only the first "+pagesDone+" of "+totalPagesOcr+" pages were OCR'd — this tool reads the first "+CAP+" pages of a PDF (10–60 seconds each). Split the PDF to OCR the rest in batches.");
+    if(!totalWords)ocrLines.push("No words were recognised — the pages may be too faint, rotated, or in a different language than the one picked above. The PDF still contains the page images.");
     spResultShow({warn:!totalWords||totalPagesOcr>pagesDone,title:"Searchable PDF ready: "+ocrName,lines:ocrLines,carryBlob:ocrBlob,carryName:ocrName});
     $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+esc(ocrName)+' is ready — tap the Download button below to save it. '+pagesDone+' page(s), '+totalWords+' word(s) placed in an invisible text layer over the page images. Find, selection and copy now work; the words are exactly what OCR read, errors included, and the visible pages are rendered images, not the original file\'s content.</p>';
     fileMsg("Done — searchable PDF built on your device.",true);
