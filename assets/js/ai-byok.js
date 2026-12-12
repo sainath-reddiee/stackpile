@@ -13,7 +13,9 @@
  * getSettings/setSettings ({defaultProvider,defaultModel,perProviderModel:{}},
  * extra keys like ollamaBaseUrl preserved),
  * testKey(provider,keyOverride?) -> {ok,models?:[ids],error?},
- * listModels(provider) -> [{id,label?}] (curated fallback: array.fallback),
+ * listModels(provider) -> [{id,label?}] live from provider models endpoint
+ *   with user's key (cached; curated fallback: array.fallback),
+ * cachedModels/allModels(provider) -> curated + cached fetched, deduped,
  * chat({provider,model,messages:[{role,parts:[{type:"text",text}|
  *   {type:"image",mime,dataB64}|{type:"pdf",mime,dataB64}]}],system,
  *   temperature,maxTokens,signal,onToken(textSoFar,delta),onUsage,baseUrl,
@@ -69,7 +71,9 @@
       curatedModels: [
         model("gemini-2.5-flash", "Gemini 2.5 Flash", true, true, 1000),
         model("gemini-2.5-pro", "Gemini 2.5 Pro", true, true, 1000),
-        model("gemini-2.0-flash", "Gemini 2.0 Flash", true, true, 1000)
+        model("gemini-2.5-flash-lite", "Gemini 2.5 Flash-Lite", true, true, 1000),
+        model("gemini-2.0-flash", "Gemini 2.0 Flash", true, true, 1000),
+        model("gemini-2.0-flash-lite", "Gemini 2.0 Flash-Lite", true, true, 1000)
       ] },
     { id: "openrouter", label: "OpenRouter", adapter: "openai",
       baseUrl: "https://openrouter.ai/api/v1", getKeyUrl: "https://openrouter.ai/keys",
@@ -78,7 +82,11 @@
         model("openrouter/auto", "Auto", true, true, 200),
         model("google/gemini-2.5-flash", "Gemini 2.5 Flash", true, true, 1000),
         model("anthropic/claude-sonnet-4.5", "Claude Sonnet 4.5", true, true, 200),
-        model("openai/gpt-4o-mini", "GPT-4o mini", true, false, 128)
+        model("openai/gpt-4o-mini", "GPT-4o mini", true, false, 128),
+        model("deepseek/deepseek-chat-v3-0324", "DeepSeek Chat V3", false, false, 128),
+        model("meta-llama/llama-3.3-70b-instruct", "Llama 3.3 70B", false, false, 128),
+        model("qwen/qwen-2.5-72b-instruct", "Qwen 2.5 72B", false, false, 128),
+        model("google/gemini-2.5-flash-lite", "Gemini 2.5 Flash-Lite", true, true, 1000)
       ] },
     { id: "groq", label: "Groq", adapter: "openai",
       baseUrl: "https://api.groq.com/openai/v1", getKeyUrl: "https://console.groq.com/keys",
@@ -86,7 +94,11 @@
       curatedModels: [
         model("llama-3.3-70b-versatile", "Llama 3.3 70B Versatile", false, false, 128),
         model("llama-3.1-8b-instant", "Llama 3.1 8B Instant", false, false, 128),
-        model("meta-llama/llama-4-scout-17b-16e-instruct", "Llama 4 Scout 17B", true, false, 128)
+        model("meta-llama/llama-4-scout-17b-16e-instruct", "Llama 4 Scout 17B", true, false, 128),
+        model("meta-llama/llama-4-maverick-17b-128e-instruct", "Llama 4 Maverick 17B", true, false, 128),
+        model("qwen/qwen3-32b", "Qwen3 32B", false, false, 128),
+        model("openai/gpt-oss-120b", "GPT-OSS 120B", false, false, 128),
+        model("openai/gpt-oss-20b", "GPT-OSS 20B", false, false, 128)
       ] },
     { id: "anthropic", label: "Anthropic", adapter: "anthropic",
       baseUrl: "https://api.anthropic.com/v1", getKeyUrl: "https://console.anthropic.com/settings/keys",
@@ -94,7 +106,10 @@
       curatedModels: [
         model("claude-sonnet-4-5", "Claude Sonnet 4.5", true, true, 200),
         model("claude-haiku-4-5", "Claude Haiku 4.5", true, true, 200),
-        model("claude-opus-4-5", "Claude Opus 4.5", true, true, 200)
+        model("claude-opus-4-5", "Claude Opus 4.5", true, true, 200),
+        model("claude-sonnet-4-0", "Claude Sonnet 4", true, true, 200),
+        model("claude-3-7-sonnet-latest", "Claude 3.7 Sonnet", true, true, 200),
+        model("claude-3-5-haiku-latest", "Claude 3.5 Haiku", true, true, 200)
       ] },
     { id: "openai", label: "OpenAI", adapter: "openai",
       baseUrl: "https://api.openai.com/v1", getKeyUrl: "https://platform.openai.com/api-keys",
@@ -102,7 +117,12 @@
       curatedModels: [
         model("gpt-4o-mini", "GPT-4o mini", true, true, 128),
         model("gpt-4o", "GPT-4o", true, true, 128),
-        model("gpt-4.1-mini", "GPT-4.1 mini", true, true, 1000)
+        model("gpt-4.1-mini", "GPT-4.1 mini", true, true, 1000),
+        model("gpt-4.1", "GPT-4.1", true, true, 1000),
+        model("gpt-4.1-nano", "GPT-4.1 nano", true, true, 1000),
+        model("o4-mini", "o4-mini", true, true, 200),
+        model("gpt-5-mini", "GPT-5 mini", true, true, 400),
+        model("gpt-5", "GPT-5", true, true, 400)
       ] },
     { id: "mistral", label: "Mistral", adapter: "openai",
       baseUrl: "https://api.mistral.ai/v1", getKeyUrl: "https://console.mistral.ai/api-keys/",
@@ -110,7 +130,10 @@
       curatedModels: [
         model("mistral-small-latest", "Mistral Small", true, false, 128),
         model("mistral-medium-latest", "Mistral Medium", true, false, 128),
-        model("codestral-latest", "Codestral", false, false, 256)
+        model("codestral-latest", "Codestral", false, false, 256),
+        model("mistral-large-latest", "Mistral Large", true, false, 128),
+        model("ministral-8b-latest", "Ministral 8B", true, false, 128),
+        model("pixtral-large-latest", "Pixtral Large", true, false, 128)
       ] },
     { id: "deepseek", label: "DeepSeek", adapter: "openai",
       baseUrl: "https://api.deepseek.com", getKeyUrl: "https://platform.deepseek.com/api_keys",
@@ -125,7 +148,11 @@
       curatedModels: [
         model("llama3.1", "Llama 3.1", false, false, 128),
         model("qwen2.5", "Qwen 2.5", false, false, 128),
-        model("llava", "LLaVA", true, false, 32)
+        model("llava", "LLaVA", true, false, 32),
+        model("qwen2.5-coder", "Qwen 2.5 Coder", false, false, 128),
+        model("deepseek-r1", "DeepSeek R1", false, false, 128),
+        model("gemma3", "Gemma 3", true, false, 128),
+        model("mistral", "Mistral", false, false, 32)
       ] }
   ].map(makeBuilders);
 
@@ -947,6 +974,7 @@
     return validate.then(function () {
       return fetchModels(entry, key, opts || {});
     }).then(function (models) {
+      cacheModels(providerId, models);
       return { ok: true, models: models.map(function (m) { return m.id; }) };
     }).catch(function (err) {
       return { ok: false, error: plainError(err, entry.id, key) };
@@ -974,6 +1002,42 @@
     });
   }
 
+  /* Fetched model lists are cached (ids+labels only, never keys) in
+     settings so every tool bar reuses the full provider list after one
+     fetch in AI Settings. */
+  function cachedModels(providerId) {
+    var entry = provider(providerId);
+    if (!entry) return [];
+    var cache = getSettings().fetchedModels;
+    var list = cache && Array.isArray(cache[providerId]) ? cache[providerId] : [];
+    return list.filter(function (m) { return m && m.id; })
+      .map(function (m) { return { id: m.id, label: m.label || m.id }; });
+  }
+  function cacheModels(providerId, models) {
+    try {
+      var settings = getSettings();
+      var cache = (settings.fetchedModels && typeof settings.fetchedModels === "object")
+        ? settings.fetchedModels : {};
+      cache[providerId] = models.slice(0, 2000).map(function (m) {
+        return { id: m.id, label: m.label || m.id };
+      });
+      setSettings({ fetchedModels: cache });
+    } catch (e) { /* cache is best-effort */ }
+  }
+  /* Curated first (with capability bits), then fetched/cached, deduped. */
+  function allModels(providerId) {
+    var entry = provider(providerId);
+    if (!entry) return [];
+    var seen = {}, out = [];
+    entry.curatedModels.forEach(function (m) {
+      if (!seen[m.id]) { seen[m.id] = 1; out.push({ id: m.id, label: m.label, vision: m.vision, pdf: m.pdf, contextK: m.contextK, curated: true }); }
+    });
+    cachedModels(providerId).forEach(function (m) {
+      if (!seen[m.id]) { seen[m.id] = 1; out.push({ id: m.id, label: m.label, fetched: true }); }
+    });
+    return out;
+  }
+
   function listModels(providerId, opts) {
     var entry = provider(providerId);
     if (!entry) return Promise.reject(unknownProvider(providerId));
@@ -983,6 +1047,7 @@
       if (!models.length) throw typedError("provider-error",
         entry.label + " returned no models.", entry.id, null, key);
       models.fallback = false;
+      cacheModels(providerId, models);
       return models;
     }).catch(function (err) {
       var curated = entry.curatedModels.map(function (m) {
@@ -1153,6 +1218,8 @@
     setSettings: setSettings,
     testKey: testKey,
     listModels: listModels,
+    cachedModels: cachedModels,
+    allModels: allModels,
     chat: chat,
     estimateTokens: estimateTokens,
     escapeHtml: escapeHtml,

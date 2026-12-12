@@ -49,7 +49,8 @@ var BADGE="display:inline-block;background:var(--green-soft);border:1.5px solid 
 
 function modelOptions(p,settings){
   var seen={},out=[];
-  (p.curatedModels||[]).forEach(function(m){if(!seen[m.id]){seen[m.id]=1;out.push({id:m.id,label:m.label||m.id});}});
+  var all=(window.AiByok&&window.AiByok.allModels)?window.AiByok.allModels(p.id):(p.curatedModels||[]);
+  all.forEach(function(m){if(!seen[m.id]){seen[m.id]=1;out.push({id:m.id,label:m.label||m.id});}});
   (liveModels[p.id]||[]).forEach(function(id){if(id&&!seen[id]){seen[id]=1;out.push({id:id,label:id});}});
   var cur=(settings.perProviderModel&&settings.perProviderModel[p.id])||"";
   if(cur&&!seen[cur])out.push({id:cur,label:cur+" (custom)"});
@@ -91,6 +92,12 @@ function providerCard(p,settings){
   h+='<a class="act2" style="text-decoration:none;display:inline-flex;align-items:center" href="'+esc(p.getKeyUrl)+'" target="_blank" rel="noopener noreferrer">'+(isOllama?"Get Ollama":"Get a key")+"</a>";
   h+="</div>";
   h+='<label class="f" for="byok-model-'+esc(p.id)+'">'+esc(p.label)+" model</label>";
+  h+='<p class="st-note" style="margin:2px 0" data-role="model-count">'+opts.length+' models listed (curated'+
+    ((window.AiByok.cachedModels&&window.AiByok.cachedModels(p.id).length)?" + fetched from "+esc(p.label):"")+
+    '). Fetch to load every model your key can use.</p>';
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><div style="flex:1 1 200px;min-width:0">';
+  h+='<input type="search" data-role="model-search" autocomplete="off" spellcheck="false" placeholder="Search models…" aria-label="Search '+esc(p.label)+' models">';
+  h+='</div><button type="button" class="act2" data-role="fetch-models">Fetch models from '+esc(p.label)+'</button></div>';
   h+='<select id="byok-model-'+esc(p.id)+'" data-role="model">';
   opts.forEach(function(m){h+='<option value="'+esc(m.id)+'"'+(m.id===cur?" selected":"")+">"+esc(m.label)+"</option>";});
   h+="</select>";
@@ -157,9 +164,20 @@ function refreshModelPicker(card,p){
   var settings=window.AiByok.getSettings(),sel=card.querySelector('[data-role="model"]');
   if(!sel)return;
   var cur=currentModel(p,settings);
-  sel.innerHTML=modelOptions(p,settings).map(function(m){
+  var qEl=card.querySelector('[data-role="model-search"]');
+  var q=qEl?(qEl.value||"").trim().toLowerCase():"";
+  var opts=modelOptions(p,settings);
+  var shown=q?opts.filter(function(m){return (m.id+" "+m.label).toLowerCase().indexOf(q)!==-1;}):opts;
+  if(cur&&!shown.some(function(m){return m.id===cur;})){
+    var curOpt=opts.filter(function(m){return m.id===cur;})[0]||{id:cur,label:cur};
+    shown=[curOpt].concat(shown);
+  }
+  sel.innerHTML=shown.map(function(m){
     return '<option value="'+esc(m.id)+'"'+(m.id===cur?" selected":"")+">"+esc(m.label)+"</option>";
   }).join("");
+  var count=card.querySelector('[data-role="model-count"]');
+  if(count)count.textContent=(q?shown.length+" of "+opts.length+" models match":opts.length+" models listed")+
+    " — pick any, or type a custom ID below.";
 }
 function refreshDefaults(root){
   var A=window.AiByok,settings=A.getSettings();
@@ -265,6 +283,36 @@ function wire(root){
       cardStatus(card,p.label+" key removed from this browser. Nothing else was changed.",true);
     });
 
+    var searchIn=card.querySelector('[data-role="model-search"]');
+    if(searchIn)searchIn.addEventListener("input",function(){refreshModelPicker(card,p);});
+    var fetchBtn=card.querySelector('[data-role="fetch-models"]');
+    if(fetchBtn)fetchBtn.addEventListener("click",function(){
+      var typed=(keyIn.value||"").trim();
+      if(p.id==="ollama"){
+        var base=(card.querySelector('[data-role="base-url"]').value||"").trim();
+        if(base)A.setSettings({ollamaBaseUrl:base});
+      }
+      if(!typed&&!A.hasKey(p.id)&&p.id!=="ollama"){
+        cardStatus(card,"Save or paste a "+p.label+" key first — fetching uses your key, sent only to "+p.label+". Curated models above still work.",false);
+        return;
+      }
+      fetchBtn.disabled=true;cardStatus(card,"Fetching models from "+p.label+" with your key…",true);
+      A.listModels(p.id,typed?{key:typed}:undefined).then(function(models){
+        fetchBtn.disabled=false;
+        liveModels[p.id]=models.map(function(m){return m.id;});
+        refreshModelPicker(card,p);
+        if(defP&&defP.value===p.id)refreshDefaults(root);
+        if(models.fallback){
+          var why=(models.error&&models.error.message)||"the provider did not answer from this browser (CORS/network).";
+          cardStatus(card,"Could not fetch the full list: "+why+" Showing curated models — custom model ID below always works.",false);
+        }else{
+          cardStatus(card,"Fetched "+models.length+" models from "+p.label+". Search above, pick any — every BYOK tool reuses this list.",true);
+        }
+      }).catch(function(err){
+        fetchBtn.disabled=false;
+        cardStatus(card,((err&&err.message)||"Fetch failed.")+" Curated models still listed; custom ID always works.",false);
+      });
+    });
     var modelSel=card.querySelector('[data-role="model"]');
     modelSel.addEventListener("change",function(){
       var patch={perProviderModel:{}};patch.perProviderModel[p.id]=modelSel.value;

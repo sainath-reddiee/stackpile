@@ -379,7 +379,7 @@
         state.model = null;
       }
       var entry = providerEntry(state.provider) || providers[0];
-      var curated = entry.curatedModels || [];
+      var curated = (c.allModels ? c.allModels(entry.id) : entry.curatedModels) || [];
       if (!state.model) {
         state.model = (settings.perProviderModel && settings.perProviderModel[entry.id]) ||
           (settings.defaultProvider === entry.id ? settings.defaultModel : null) ||
@@ -444,6 +444,11 @@
         "</div>" +
         (allowOverride ? "" : '<p class="aib-keyline">Model is set in AI Settings for this tool.</p>') +
         '<p class="aib-keyline" data-aib="keyline">' + keyLine + "</p>" +
+        (allowOverride && (entry.id === "ollama" || (c.hasKey && c.hasKey(entry.id)))
+          ? '<p class="aib-keyline"><button type="button" class="act2" data-aib="fetch-models">Fetch all ' +
+            escapeHtml(entry.label) + " models</button> " +
+            '<span data-aib="fetch-status">' + curated.length + " models listed — fetch loads every model your key can use.</span></p>"
+          : "") +
         "</div>";
 
       var provSel = el.querySelector('[data-aib="provider"]');
@@ -468,6 +473,25 @@
         state.model = modelSel.value;
         persist();
         notify();
+      });
+      var fetchBtn = el.querySelector('[data-aib="fetch-models"]');
+      if (fetchBtn) fetchBtn.addEventListener("click", function () {
+        var status = el.querySelector('[data-aib="fetch-status"]');
+        fetchBtn.disabled = true;
+        if (status) status.textContent = "Fetching from " + entry.label + " with your key…";
+        c.listModels(entry.id).then(function (models) {
+          if (models.fallback) {
+            fetchBtn.disabled = false;
+            if (status) status.textContent = "Could not fetch full list (" +
+              ((models.error && models.error.message) || "provider did not answer") +
+              "). Curated + custom ID still work.";
+            return;
+          }
+          render(); notify();
+        }).catch(function () {
+          fetchBtn.disabled = false;
+          if (status) status.textContent = "Fetch failed. Curated + custom ID still work.";
+        });
       });
       customInput.addEventListener("change", function () {
         state.model = customInput.value.trim();
