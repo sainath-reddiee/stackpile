@@ -2146,3 +2146,31 @@ TOOL_DOCS["pdf-to-audio"]={
  faq:[["How long can the PDF be?", "Text extraction reads up to 200 pages per pass and says if it stopped. OCR reads up to 20 pages per pass. Use page ranges for longer documents and make several audio files."], ["When do models download?", "Only when you press Speak this PDF, about 117 MB once, then cached. Extracting the preview downloads nothing unless OCR is needed."], ["Which languages and voices?", "English US and UK voices, plus French, Spanish and Japanese."], ["Is the PDF uploaded?", "No. Extraction, OCR and speech all run in your browser tab."], ["Can I listen offline?", "Yes, the downloaded WAV or MP3 plays anywhere."]],
  related:["kokoro-tts", "ai-whisper", "ocr-search-pdf", "pdf-text"],
  compare:[["Stackpile vs iLovePDF", "vs-ilovepdf"]]};
+
+TOOL_DOCS["p2p-share"]={
+ lead:"Send files directly browser-to-browser over an encrypted WebRTC connection: create a room, share the 6-character code, link or QR, approve every joiner, and give each receiver their own revocable link. Compress or password-encrypt before sending. Nothing is uploaded or stored anywhere; keep the tab open until the transfer finishes.",
+ steps:["Choose the files and, if you like, tick Compress before sending or Encrypt with a password (tell the receiver the password separately).",
+ "Press Create room and share the link, code or QR. The # key in the link never reaches our server.",
+ "Approve each joiner by name under People, wait for connected, then press Send files next to that person. Progress, speed and a checksum confirmation show per transfer.",
+ "Receivers open the link, check their display name, press Ask to join, then Accept each file offer and Download when it arrives.",
+ "No room signalling, or you prefer none? Use Manual mode: one side creates an offer code, the other answers, and the first side pastes the answer back. No server is contacted."],
+ tips:["Worked example: a fictional 40 MB video sent to two receivers goes twice, once per person, at whatever speed each direct connection manages — there is no server copy to share from, which is exactly why nothing can leak from a server.",
+ "Per-receiver links: create one labelled link per person, single-use by default. Revoking a link removes that person without disturbing anyone else — use this instead of resharing the main room link.",
+ "Compress only helps when the file can shrink: text, CSV and uncompressed images shrink well; video, JPEG and ZIP barely move, and the tool keeps the original when compression would not help.",
+ "Recent files and GST Invoice hand files straight here: the share button on a kept recent file, and Share PDF via P2P on an invoice, open this tool with the file ready."],
+ traps:["Symptom: the connection never completes. Cause: one network blocks peer-to-peer traffic (symmetric NAT, strict corporate or mobile network) and there is deliberately no relay to fall back to. Fix: try another network such as a phone hotspot, or manual mode on the same Wi-Fi.",
+ "Symptom: a joiner waits forever. Cause: the host has not approved them, or the host tab closed and the room expired after 15 minutes idle. Fix: host approves by name under People; if the room died, create a new one and share the fresh link.",
+ "Symptom: the receiver cannot decrypt. Cause: wrong password — encryption is AES-256-GCM, so there is no recovery and no back door. Fix: confirm the password through a separate channel and resend.",
+ "Symptom: a code-only joiner you do not recognise asks to join. Cause: anyone with the 6-character code can ask; that is why approval exists. Fix: reject names you do not expect, and share # links or per-receiver links for anything sensitive.",
+ "Limits: both tabs must stay open for the whole transfer, the sender uploads once per receiver, and a dropped connection restarts that file rather than resuming it."],
+ cheat:[{"t":"Modes","c":["Mode","Server involved","Best for"],"r":[["Room link / QR","Introductions only; content peer-to-peer","Most sends, several receivers"],["6-character code","Introductions only","Reading a code aloud; host still approves"],["Per-receiver link","Introductions only","One person, revocable, single-use"],["Manual codes","None at all","Signalling off, or maximum privacy"]]},
+ {"t":"Before sending","c":["Option","Effect"],"r":[["Compress before sending","Gzip in your browser; kept only if smaller"],["Encrypt with a password","AES-256-GCM; receiver types the password to accept"],["Display name","Shown to the other side for approval"]]}],
+ faq:[["Does my file go through your server?","No. Our server stores a short room code and passes connection details between browsers while they join — that is all. Files travel directly browser-to-browser over an encrypted WebRTC connection, so we cannot see, store or recover them. The server does see that a room was created, when, and the network addresses joining it; room records are deleted when the room closes or expires."],
+ ["Is there a file-size limit?","No server cap, because there is no server copy. Practical limits are both devices staying awake with the tab open, and memory on the receiving side, which holds the file before download. Very large files on a phone may fail; split them first with the File Splitter."],
+ ["Why did the connection fail on office Wi-Fi?","Some networks block direct peer-to-peer paths and this tool has no relay to fall back to, by design — a relay would see connection metadata and cost bandwidth. Try a phone hotspot, home Wi-Fi, or manual mode on the same network."],
+ ["What does the receiver need?","Just the link and a modern browser. They check their display name, ask to join, you approve, they accept the file offer and download. No account, no install."],
+ ["Can I send to several people at once?","Yes — approve each joiner and press Send files per person. Each transfer is separate and confirmed by checksum; a room holds up to 10 receivers. Give each person their own revocable link if you may need to remove one."],
+ ["What if I close the tab mid-transfer?","The room dies with the tab and the transfer stops; nothing is stored anywhere to resume from. Reopen, create a new room, and resend — the receiver's partial copy is discarded."]],
+ related:["whiteboard","file-encrypt","zip-creator","file-splitter"],
+ compare:[["Stackpile vs iLovePDF","vs-ilovepdf"]]
+};
