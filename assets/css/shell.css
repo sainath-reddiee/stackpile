@@ -1868,3 +1868,11 @@ input[type="file"]{min-width:0;max-width:100%}
   .page-body table.audit-tbl{display:block;overflow-x:auto;max-width:100%}
 }
 .drop-group{margin:10px 0}.drop-suggests{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.drop-suggest{min-height:44px;padding:10px 14px;border:2px solid var(--ink,#222);border-radius:999px;background:var(--card,#fff);color:inherit;font:inherit;font-weight:700;cursor:pointer}.drop-suggest.rec{background:var(--accent,#ffe08a)}.drop-suggest span{font-size:.72em;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+
+/* Mobile perf (2026-12-12): skip off-screen rendering, cut paint cost */
+.deck-card,.studio-card,.blog-card,.guide-card{content-visibility:auto;contain-intrinsic-size:auto 180px}
+@media (max-width:700px){
+ .deck-card{transform:none!important;box-shadow:3px 3px 0 rgba(38,25,14,.10);transition:none}
+ .deck-card.open{transform:none!important}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
