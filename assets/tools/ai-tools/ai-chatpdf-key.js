@@ -7,9 +7,9 @@
    Stackpile never sees the key, the document or the answers. */
 "use strict";
 (function(){
-var DESC="Chat with up to 5 PDFs (or text/Markdown files) using your own API key: the text is extracted on your device first, then your question and the relevant pages go from your browser directly to the provider you choose, with page citations [p.N]. Stackpile never sees your key or document. Prefer no key? The on-device Chat with PDF tool runs entirely on your device.";
+var DESC="Chat with up to 10 PDFs (or text/Markdown files) using your own API key: the text is extracted on your device first, then your question and the relevant pages go from your browser directly to the provider you choose, with page citations [p.N]. Stackpile never sees your key or document. Prefer no key? The on-device Chat with PDF tool runs entirely on your device.";
 var ALT={id:"ai-chatpdf",label:"on-device Chat with PDF"};
-var MAX_DOCS=5, CONFIRM_TOKENS=20000, MAX_MAP_CHUNKS=12;
+var MAX_DOCS=10, CONFIRM_TOKENS=20000, MAX_MAP_CHUNKS=12;
 
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function fmt(n){return Number(n||0).toLocaleString("en-IN");}
@@ -511,7 +511,7 @@ __lazyFill("ai-chatpdf-key",{id:"ai-chatpdf-key",cat:"AI Tools",name:"Chat with 
  noInput:true,
  extras:'<div id="byokChatPdf"><p class="msg" aria-live="polite">Loading Chat with PDF…</p></div>',
  run:function(){
-   return "Chat with up to 5 PDFs (or TXT/Markdown files) using your own API key.\n\n"+
+   return "Chat with up to 10 PDFs (or TXT/Markdown files) using your own API key.\n\n"+
    "1. Add the document — its text is extracted on this device, before any key is needed, and nothing is sent until you ask a question.\n"+
    "2. Choose a provider and model. Add your key in AI Settings if you have not already (session-only by default).\n"+
    "3. Ask questions; answers cite pages like [p.3] and say so when something is not in the document. Follow-up questions keep the conversation.\n\n"+

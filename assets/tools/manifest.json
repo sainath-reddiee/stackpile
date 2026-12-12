@@ -1461,7 +1461,7 @@
  },
  "pdf-repair": {
   "cat": "PDF",
-  "name": "Repair PDF (basic)",
+  "name": "Repair PDF (diagnose + batch)",
   "file": "pdf/pdf-repair.js"
  },
  "pdf-unlock": {
@@ -1771,7 +1771,7 @@
  },
  "ai-whisper": {
   "cat": "AI Tools",
-  "name": "AI Speech to Text (Whisper-tiny)",
+  "name": "AI Speech to Text (Whisper, full-length)",
   "file": "ai-tools/ai-whisper.js"
  },
  "ai-audioclass": {
@@ -4508,5 +4508,10 @@
   "cat": "PDF",
   "name": "Extract PDF Pages",
   "file": "pdf/pdf-extract-pages.js"
+ },
+ "pdf-to-audio": {
+  "cat": "PDF",
+  "name": "PDF to Audio (Kokoro, on-device)",
+  "file": "pdf/pdf-to-audio.js"
  }
 }

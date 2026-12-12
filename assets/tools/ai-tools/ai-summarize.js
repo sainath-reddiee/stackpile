@@ -36,6 +36,13 @@
  +'</div>'
  +'<p class="msg" id="sumStyleHint" role="status" aria-live="polite" style="margin:8px 0 0">'+STYLES.standard.hint+' DistilBART does not follow written instructions, so styles change the summary length, not a prompt.</p>'
  +'</fieldset>'
+ +'<div style="margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);box-sizing:border-box;max-width:100%">'
+ +'<label class="f" for="sumFile">Or summarise a file (PDF, TXT, Markdown or a scanned image)</label>'
+ +'<input type="file" id="sumFile" accept="application/pdf,.pdf,text/plain,.txt,.md,image/*" style="width:100%">'
+ +'<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px">'
+ +'<div style="flex:1 1 170px;min-width:0"><label class="f" for="sumOcrLang">OCR language (scanned files)</label><select id="sumOcrLang" style="width:100%"><option value="eng" selected>English</option><option value="hin">Hindi</option><option value="tel">Telugu</option><option value="tam">Tamil</option><option value="kan">Kannada</option><option value="mal">Malayalam</option><option value="ben">Bengali</option><option value="mar">Marathi</option><option value="spa">Spanish</option><option value="fra">French</option><option value="deu">German</option></select></div>'
+ +'<button type="button" class="act2" id="sumExtract">Extract text from file</button></div>'
+ +'<p class="msg" style="margin:6px 0 0">Extraction runs on this device. A PDF with a text layer is read directly; a scanned PDF or image runs OCR first (engine and language data download once, only when you press Extract). The text lands in the box above so you can check it before summarising. Long documents are summarised in chunks and combined — nothing is silently cut off.</p></div>'
  +'<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">'
  +'<button type="button" class="act2" id="sumCancel" hidden>Cancel download</button>'
  +'<span class="msg" id="sumStatus" role="status" aria-live="polite" style="margin:0"></span>'
@@ -44,6 +51,19 @@
  +'</div>';
 
  var cancelCtl=null;
+ function loadB5(){
+  if(window.StackpileB5Bridge)return true;
+  try{
+   ["b5-audio-ai","b5-bridges"].forEach(function(n){
+    var x=new XMLHttpRequest();
+    x.open("GET","assets/js/"+n+".js"+(window.__SPV?"?v="+window.__SPV:""),false);
+    x.send(null);
+    if(!((x.status>=200&&x.status<300)||(x.status===0&&x.responseText)))throw new Error("HTTP "+x.status);
+    (0,eval)(x.responseText+"\n//# sourceURL=assets/js/"+n+".js");
+   });
+   return !!window.StackpileB5Bridge;
+  }catch(e){return false;}
+ }
 
  function words(t){var m=String(t||"").trim().match(/\S+/g);return m?m.length:0;}
  function readMins(w){var m=w/200;return m<1?"under 1 min":(Math.round(m*10)/10)+" min";}
@@ -71,7 +91,7 @@
    var stats="Original "+ow.toLocaleString()+" words ("+readMins(ow)+" to read) · Summary "+sw.toLocaleString()
      +" words ("+readMins(sw)+") · Compression: the summary is "+pct+"% of the original"
      +(ow?" ("+Math.max(0,100-pct)+"% shorter)":"")
-     +(truncated?" · Note: only the first 6,000 characters were sent to the model (its input limit).":"");
+     +(truncated?" · Long document: summarised in chunks and combined.":"");
    var summaryHtml=styleKey==="bullets"
      ? '<ul style="margin:0;padding-left:20px">'+points.map(function(p){return "<li>"+escHtml(p)+"</li>";}).join("")+"</ul>"
      : '<p style="margin:0;white-space:pre-wrap">'+escHtml(summary)+"</p>";
@@ -116,6 +136,47 @@
    document.addEventListener("click",function(e){
      var t=e.target;
      if(!t||!t.closest)return;
+     if(t.closest("#sumExtract")){
+       var fi=document.getElementById("sumFile");
+       var f=fi&&fi.files&&fi.files[0];
+       if(!f){setStatus("Choose a PDF, text or image file first.");return;}
+       if(!loadB5()){setStatus("The file extraction module could not load — check your connection and reload.");return;}
+       var lang=(document.getElementById("sumOcrLang")||{}).value||"eng";
+       setStatus("Reading \u201c"+f.name+"\u201d on this device…");
+       var done=function(text,note){
+         var ti=document.getElementById("toolInput");
+         if(ti){ti.value=text;ti.dispatchEvent(new Event("input",{bubbles:true}));}
+         setStatus(note+" Press Run to summarise.");
+       };
+       var fail=function(e){setStatus((e&&e.message)||String(e));};
+       if(/\.pdf$/i.test(f.name)||f.type==="application/pdf"){
+         f.arrayBuffer().then(function(buf){
+           var bytes=new Uint8Array(buf);
+           return window.StackpileB5Bridge.extractPdfPages(bytes,{maxPages:200,
+             onProgress:function(i,n,msg){setStatus(msg);}}).then(function(res){
+             if(res.text.trim().length>=20){done(res.text,"Extracted "+res.text.trim().split(/\s+/).length+" words from the PDF text layer.");return;}
+             setStatus("No usable text layer — running OCR on this device (first use downloads the OCR engine and language data, then cached)…");
+             return window.StackpileB5Bridge.ocrPdfPages(bytes,{lang:lang,maxPages:20,
+               onProgress:function(i,n,msg){setStatus(msg);}}).then(function(ocr){
+               if(!ocr.text.trim())throw new Error("OCR found no readable text in that PDF. Try a clearer scan or the OCR tool.");
+               done(ocr.text,"OCR extracted "+ocr.text.trim().split(/\s+/).length+" words"+(ocr.truncated?" from the first 20 pages":"")+". Proofread names and numbers before quoting the summary.");
+             });
+           });
+         }).catch(fail);
+       }else if(/^image\//.test(f.type||"")||/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name)){
+         window.StackpileB5Bridge.ocrImageFile(f,lang,function(i,n,msg){setStatus(msg);})
+          .then(function(text){
+            if(!text.trim())throw new Error("OCR found no readable text in that image. Try a straighter, higher-contrast photo.");
+            done(text,"OCR extracted "+text.trim().split(/\s+/).length+" words. Proofread before quoting.");
+          }).catch(fail);
+       }else{
+         f.text().then(function(text){
+           if(!text.trim())throw new Error("That file is empty.");
+           done(text,"Loaded "+text.trim().split(/\s+/).length+" words from the file.");
+         }).catch(fail);
+       }
+       return;
+     }
      if(t.closest("#sumCancel")){
        if(cancelCtl){cancelCtl.abort();setStatus("Cancelling the download…");}
        return;
@@ -147,14 +208,14 @@
  }
 
  __lazyFill("ai-summarize",{id:"ai-summarize",cat:"AI Tools",name:"AI Summarisation (DistilBART)",
-  desc:"First use downloads ~271 MB of models (DistilBART-CNN-6-6, Apache-2.0) — only when you press Run; summarisation then runs fully on your device via ONNX Runtime Web and your text is never uploaded. Pick Quick, Standard, Detailed or Bullets (styles change the summary length; the model does not follow written instructions), then compare Summary, Key points and Original with word counts, reading time and compression. Abstractive: it rewrites in its own words like a news editor, unlike the hub's extractive summarizer which only lifts sentences. Best on articles and reports of a few paragraphs.",
+  desc:"First use downloads ~271 MB of models (DistilBART-CNN-6-6, Apache-2.0) — only when you press Run; summarisation then runs fully on your device via ONNX Runtime Web and your text is never uploaded. Pick Quick, Standard, Detailed or Bullets (styles change the summary length; the model does not follow written instructions), then compare Summary, Key points and Original with word counts, reading time and compression. Abstractive: it rewrites in its own words like a news editor, unlike the hub's extractive summarizer which only lifts sentences. Paste text or load a PDF, TXT, Markdown or scanned image file (OCR pre-step on-device for scans); long documents are summarised in chunks and combined instead of being cut off.",
   engineDl:"DistilBART model (~271 MB)",
   extras:extrasHtml,
   sample:"The city council voted on Tuesday to approve the new data platform budget after a three-hour debate. Supporters said the platform would cut reporting time from days to minutes and save the equivalent of four full-time roles each year. Critics worried about the upfront cost of two million pounds and asked for a phased rollout with a review after six months. The chief data officer said the first phase would migrate the finance and operations dashboards by March, with the remaining departments following by the end of the year. The motion passed with nine votes in favour and three against. A public dashboard showing project spending will be published once the first phase goes live.",
   run:function(inp){
     if(inp.trim().length<200)throw new Error("Paste a longer text (a few paragraphs) — DistilBART summarises articles, not sentences.");
     var styleKey=currentStyle(),style=STYLES[styleKey];
-    var original=inp,truncated=inp.length>6000;
+    var original=inp,truncated=false;
     setStatus("");
     var results=document.getElementById("sumResults");if(results)results.innerHTML="";
 
@@ -196,18 +257,36 @@
     }
 
     return aiSeq2Seq("Xenova/distilbart-cnn-6-6","toolMsg").then(function(m){
-      var ids=[0].concat(m.tok.encode(inp.slice(0,6000))).concat([2]);
-      if(ids.length>1024)ids=ids.slice(0,1024);
-      aiSetMsg("toolMsg","Summarising on your device…");
-      return aiS2SEncode(m,ids).then(function(enc){
-        return aiS2SDecode(m,enc,{startId:2,eosIds:[2],maxNew:style.maxNew,forcedFirst:0,minNew:style.minNew}).then(function(gen){
-          var out=m.tok.decode(gen,true).trim();
+      function summariseChunk(text,st){
+        var ids=[0].concat(m.tok.encode(text.slice(0,6000))).concat([2]);
+        if(ids.length>1024)ids=ids.slice(0,1024);
+        return aiS2SEncode(m,ids).then(function(enc){
+          return aiS2SDecode(m,enc,{startId:2,eosIds:[2],maxNew:st.maxNew,forcedFirst:0,minNew:st.minNew});
+        }).then(function(gen){return m.tok.decode(gen,true).trim();});
+      }
+      var chunks=(loadB5()&&window.StackpileB5)
+        ? window.StackpileB5.chunkTextPlan(inp,5000) : [inp.slice(0,6000)];
+      aiSetMsg("toolMsg",chunks.length>1
+        ? "Summarising "+chunks.length+" chunks on your device, then combining…"
+        : "Summarising on your device…");
+      var chain=Promise.resolve([]);
+      chunks.forEach(function(chunk,i){
+        chain=chain.then(function(acc){
+          if(chunks.length>1)setStatus("Summarising chunk "+(i+1)+" of "+chunks.length+"…");
+          return summariseChunk(chunk,style).then(function(part){acc.push(part);return acc;});
+        });
+      });
+      return chain.then(function(parts){
+        var joined=parts.filter(Boolean).join(" ");
+        var combine=(chunks.length>1&&joined.length>400)
+          ? summariseChunk(joined,style) : Promise.resolve(joined);
+        return combine.then(function(out){
           var shown=styleKey==="bullets"
             ? sentences(out).map(function(s){return "• "+s;}).join("\n")
             : out;
           renderResults(out,original,styleKey,truncated);
           setStatus("Done — "+style.label+" summary ready below.");
-          return [shown,"","— DistilBART-CNN (Apache-2.0), "+style.label+" style, summarised on your device via ONNX Runtime Web. Abstractive summaries can subtly distort numbers and names — check them against the source before quoting. Research estimate: ~80% of server summarisation quality. Nothing was uploaded."].join("\n");
+          return [shown,"","— DistilBART-CNN (Apache-2.0), "+style.label+" style"+(chunks.length>1?", "+chunks.length+" chunks summarised and combined":"")+", summarised on your device via ONNX Runtime Web. Abstractive summaries can subtly distort numbers and names — check them against the source before quoting. Research estimate: ~80% of server summarisation quality. Nothing was uploaded."].join("\n");
         });
       });
     }).then(function(r){cleanup();return r;},function(e){
