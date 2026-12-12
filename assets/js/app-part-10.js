@@ -2623,8 +2623,146 @@ var SPB2={
    var p=parseFloat(pct);if(!(p>0))p=50;
    p=Math.max(1,Math.min(99,p));
    return Math.max(1,Math.min(total-1,Math.round(total*p/100)));
+ },
+ /* Merge per-side crop. Sides are percentages of the page as it will
+    be seen AFTER the file's Rotate setting (the editor preview is
+    turned the same way), so Left always means the viewer's left.
+    allPages on = every page taken from the file; off = page 1 of the
+    file only (source index 0), even if a range takes other pages. */
+ mergeCropNormalize:function(crop){
+   function side(v){v=parseFloat(v);if(!(v>0))return 0;return Math.min(90,Math.round(v*10)/10);}
+   var c={left:side(crop&&crop.left),right:side(crop&&crop.right),
+     top:side(crop&&crop.top),bottom:side(crop&&crop.bottom),
+     allPages:!(crop&&crop.allPages===false)};
+   /* Keep at least 5% of each dimension: an over-large opposing pair
+      is scaled down proportionally rather than inverting the box. */
+   [["left","right"],["top","bottom"]].forEach(function(pair){
+     var sum=c[pair[0]]+c[pair[1]];
+     if(sum>95){c[pair[0]]=Math.round(c[pair[0]]*95/sum*10)/10;
+       c[pair[1]]=Math.round(c[pair[1]]*95/sum*10)/10;}
+   });
+   return c;
+ },
+ /* The crop stored on a queued file: per-side editor value wins; the
+    older uniform inset (0-40%, all sides, all pages) still counts. */
+ mergeCropForFile:function(f){
+   if(f&&f.__spCropSides)return SPB2.mergeCropNormalize(f.__spCropSides);
+   var u=Math.max(0,Math.min(40,parseFloat(f&&f.__spCrop)||0));
+   if(u>0)return SPB2.mergeCropNormalize({left:u,right:u,top:u,bottom:u,allPages:true});
+   return SPB2.mergeCropNormalize(null);
+ },
+ mergeCropActive:function(crop){
+   var c=SPB2.mergeCropNormalize(crop);
+   return c.left>0||c.right>0||c.top>0||c.bottom>0;
+ },
+ mergeCropApplies:function(crop,sourceIndex){
+   var c=SPB2.mergeCropNormalize(crop);
+   return SPB2.mergeCropActive(c)&&(c.allPages||sourceIndex===0);
+ },
+ /* Viewer sides -> unrotated page-coordinate sides for a page whose
+    total rotation (its own /Rotate plus the file Rotate setting) is
+    totalRot degrees clockwise. Percentages transfer unchanged: the
+    side's denominator dimension swaps with the page. */
+ mergeCropToPageSides:function(crop,totalRot){
+   var c=SPB2.mergeCropNormalize(crop);
+   var r=((Math.round((totalRot||0)/90)*90)%360+360)%360;
+   if(r===90)return {left:c.top,right:c.bottom,top:c.right,bottom:c.left,allPages:c.allPages};
+   if(r===180)return {left:c.right,right:c.left,top:c.bottom,bottom:c.top,allPages:c.allPages};
+   if(r===270)return {left:c.bottom,right:c.top,top:c.left,bottom:c.right,allPages:c.allPages};
+   return c;
+ },
+ /* Visible page area: MediaBox intersect CropBox. */
+ mergeCropBase:function(page){
+   var m=page.getMediaBox(),cb=page.getCropBox();
+   var x=Math.max(m.x,cb.x),y=Math.max(m.y,cb.y);
+   var x2=Math.min(m.x+m.width,cb.x+cb.width),y2=Math.min(m.y+m.height,cb.y+cb.height);
+   if(!(x2>x&&y2>y))return {x:m.x,y:m.y,width:m.width,height:m.height};
+   return {x:x,y:y,width:x2-x,height:y2-y};
+ },
+ /* Cropped rect inside base (PDF points, y from the bottom). ix/iy
+    are the left/bottom insets from the base origin. */
+ mergeCropRect:function(base,pageSides){
+   if(!base||!(base.width>0)||!(base.height>0))return null;
+   var c=SPB2.mergeCropNormalize(pageSides);
+   var ix=base.width*c.left/100,ir=base.width*c.right/100;
+   var iy=base.height*c.bottom/100,it=base.height*c.top/100;
+   return {x:base.x+ix,y:base.y+iy,width:base.width-ix-ir,
+     height:base.height-iy-it,ix:ix,iy:iy};
+ },
+ /* Apply the crop to a copied page (duck-typed pdf-lib page): both
+    CropBox and MediaBox become the cropped rect, so no viewer shows
+    the trimmed area. Returns the rect, or null when this page is not
+    cropped (no crop set, or page-1-only and this is not page 1). */
+ mergeCropApply:function(page,crop,fileRot,sourceIndex){
+   if(!SPB2.mergeCropApplies(crop,sourceIndex))return null;
+   var total=((page.getRotation().angle+(fileRot||0))%360+360)%360;
+   var rect=SPB2.mergeCropRect(SPB2.mergeCropBase(page),
+     SPB2.mergeCropToPageSides(crop,total));
+   if(!rect)return null;
+   page.setCropBox(rect.x,rect.y,rect.width,rect.height);
+   if(page.setMediaBox)page.setMediaBox(rect.x,rect.y,rect.width,rect.height);
+   return rect;
+ },
+ /* Drag-box fractions (x/y from the top-left) <-> crop sides. */
+ mergeCropFractions:function(crop){
+   var c=SPB2.mergeCropNormalize(crop);
+   return {x:c.left/100,y:c.top/100,
+     w:1-(c.left+c.right)/100,h:1-(c.top+c.bottom)/100};
+ },
+ mergeCropFromFractions:function(fr,allPages){
+   return SPB2.mergeCropNormalize({left:fr.x*100,right:(1-fr.x-fr.w)*100,
+     top:fr.y*100,bottom:(1-fr.y-fr.h)*100,allPages:allPages});
+ },
+ /* One drag step: handle is move/nw/n/ne/e/se/s/sw/w, dx/dy are
+    percentage points (dy positive downward, as on screen). The box
+    never leaves the page and always keeps 5% of each dimension. */
+ mergeCropDrag:function(crop,handle,dx,dy){
+   var c=SPB2.mergeCropNormalize(crop);
+   var l=c.left,r=c.right,t=c.top,b=c.bottom,minKeep=5;
+   dx=parseFloat(dx)||0;dy=parseFloat(dy)||0;
+   if(handle==="move"){
+     dx=Math.max(-l,Math.min(r,dx));dy=Math.max(-t,Math.min(b,dy));
+     l+=dx;r-=dx;t+=dy;b-=dy;
+   }else{
+     if(handle.indexOf("w")>=0)l=Math.max(0,Math.min(100-r-minKeep,l+dx));
+     if(handle.indexOf("e")>=0)r=Math.max(0,Math.min(100-l-minKeep,r-dx));
+     if(handle.indexOf("n")>=0)t=Math.max(0,Math.min(100-b-minKeep,t+dy));
+     if(handle.indexOf("s")>=0)b=Math.max(0,Math.min(100-t-minKeep,b-dy));
+   }
+   return SPB2.mergeCropNormalize({left:l,right:r,top:t,bottom:b,allPages:c.allPages});
+ },
+ mergeCropSummary:function(crop){
+   var c=SPB2.mergeCropNormalize(crop);
+   if(!SPB2.mergeCropActive(c))return "No crop";
+   function v(n){return String(Math.round(n*10)/10);}
+   return "Crop L"+v(c.left)+"% · R"+v(c.right)+"% · T"+v(c.top)+"% · B"+v(c.bottom)+"% · "+
+     (c.allPages?"all pages":"page 1 only");
+ },
+ /* Page-size unify placement with the crop applied FIRST: fit/fill/
+    stretch see the cropped dimensions (ew x eh in page coordinates,
+    dispW x dispH as displayed after total rotation), and the content
+    is shifted so the cropped region lands in the fit rect. */
+ mergeUnifyPlacement:function(o){
+   var total=(((o.pageRot||0)+(o.fileRot||0))%360+360)%360;
+   var cropped=SPB2.mergeCropApplies(o.crop,o.sourceIndex);
+   var pageSides=cropped?SPB2.mergeCropToPageSides(o.crop,total)
+     :{left:0,right:0,top:0,bottom:0,allPages:true};
+   var cr=SPB2.mergeCropRect(o.base,pageSides);
+   var ew=Math.max(1,cr.width),eh=Math.max(1,cr.height);
+   var dw=o.unifyPt[0],dh=o.unifyPt[1];
+   var swap=(total===90||total===270);
+   var dispW=swap?eh:ew,dispH=swap?ew:eh;
+   if(o.keepOrient&&(dispW>dispH)!==(dw>dh)){var t2=dw;dw=dh;dh=t2;}
+   var rect=SPB2.fitRect(dispW,dispH,dw,dh,o.fit,o.margin);
+   var sx=rect.w/ew,sy=rect.h/eh;
+   if(swap){sx=rect.h/ew;sy=rect.w/eh;}
+   return {ew:ew,eh:eh,dispW:dispW,dispH:dispH,dw:dw,dh:dh,rect:rect,
+     sx:sx,sy:sy,swap:swap,totalRot:total,cropped:cropped,cropRect:cr,
+     boxW:swap?dh:dw,boxH:swap?dw:dh,
+     tx:(swap?rect.y:rect.x)-cr.x*sx,ty:(swap?rect.x:rect.y)-cr.y*sy};
  }
 };
+
 /*SPB2-PURE-END*/
 function fqRender(){
   var box=$("fileResult");if(!box||!window.__FQ)return;
@@ -2702,15 +2840,16 @@ function fqRender(){
       rot.setAttribute("aria-label","Rotate pages from "+f.name);
       rot.addEventListener("change",function(){f.__spRot=parseInt(rot.value,10)||0;});
       rotLab.appendChild(rot);card.appendChild(rotLab);
-      var cropLab=document.createElement("label");cropLab.className="mono";
-      cropLab.style.cssText="display:block;font-size:.7rem;margin-top:8px;color:var(--ink-2)";
-      cropLab.textContent="Crop inset % (all sides, 0 = none)";
-      var crop=document.createElement("input");crop.type="number";crop.className="fq-crop";
-      crop.min="0";crop.max="40";crop.step="1";crop.value=String(f.__spCrop||0);
-      crop.style.cssText="width:100%;box-sizing:border-box;margin-top:3px;padding:7px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)";
-      crop.setAttribute("aria-label","Crop inset percent for "+f.name);
-      crop.addEventListener("input",function(){f.__spCrop=Math.max(0,Math.min(40,parseFloat(crop.value)||0));});
-      cropLab.appendChild(crop);card.appendChild(cropLab);
+      var cropWrap=document.createElement("div");cropWrap.style.cssText="margin-top:8px";
+      var cropBtn=document.createElement("button");cropBtn.type="button";
+      cropBtn.className="act2 fq-crop";cropBtn.textContent="✂ Crop sides…";
+      cropBtn.style.cssText="width:100%;box-sizing:border-box;padding:8px 6px;font-size:.78rem;background:var(--panel);color:var(--ink)";
+      cropBtn.setAttribute("aria-label","Crop sides for "+f.name);
+      cropBtn.addEventListener("click",function(){spMergeCropEditor(f,function(){fqRender();});});
+      var cropSum=document.createElement("div");cropSum.className="mono fq-crop-summary";
+      cropSum.style.cssText="font-size:.7rem;margin-top:4px;color:var(--ink-2)";
+      cropSum.textContent=SPB2.mergeCropSummary(SPB2.mergeCropForFile(f));
+      cropWrap.appendChild(cropBtn);cropWrap.appendChild(cropSum);card.appendChild(cropWrap);
     }
     if(activeTool&&activeTool.id==="jpg-pdf"){
       var rotBtn=qb("⟳ Rotate image ("+(f.__spRot||0)+"°)",'',function(){
@@ -2726,6 +2865,7 @@ function fqRender(){
           meta.textContent=fmtBytes(f.size)+" · "+doc.numPages+(doc.numPages===1?" page":" pages");
           doc.getPage(1).then(function(pg1){
             var vp1=pg1.getViewport({scale:1});
+            f.__spPageW=vp1.width;f.__spPageH=vp1.height;f.__spPageRot=pg1.rotate||0;
             f.__spPageSize=SPB1.pageSizeText(vp1.width,vp1.height);
             if(activeTool&&activeTool.id==="pdf-merge")meta.textContent+=" · page "+f.__spPageSize;
           }).catch(function(){});
@@ -2750,6 +2890,234 @@ function fqRender(){
     }
   });
 }
+/* Merge per-side crop editor: draggable box over the first-page
+   preview (turned by the file's Rotate setting, so Left/Right/Top/
+   Bottom are the viewer's sides in the merged file), sliders synced
+   two-way, uniform-inset preset, all-pages / page-1-only toggle.
+   Cancel leaves the file untouched; Apply stores __spCropSides. */
+function spMergeCropEditor(f,onDone){
+  var old=$("spMergeCropOverlay");if(old)old.remove();
+  var fileRot=((parseInt(f.__spRot,10)||0)%360+360)%360;
+  var crop=SPB2.mergeCropForFile(f);
+  var overlay=document.createElement("div");overlay.id="spMergeCropOverlay";
+  overlay.style.cssText="position:fixed;inset:0;z-index:10000;background:rgba(20,12,6,.55);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto";
+  var panel=document.createElement("div");
+  panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
+  panel.setAttribute("aria-label","Crop sides for "+f.name);
+  panel.style.cssText="background:var(--panel);color:var(--ink);border:2px solid var(--ink);border-radius:16px;box-shadow:var(--shadow-lg);width:100%;max-width:680px;max-height:94vh;overflow:auto;padding:16px;box-sizing:border-box";
+  overlay.appendChild(panel);
+  function el(tag,css,text){var e=document.createElement(tag);if(css)e.style.cssText=css;if(text!=null)e.textContent=text;return e;}
+  panel.appendChild(el("h3","margin:0 0 6px;font-size:1.05rem","✂ Crop sides — "+f.name));
+  panel.appendChild(el("p","margin:0 0 10px;font-size:.85rem;color:var(--ink-2)",
+    "Drag the box or its handles, or use the sliders. Left, Right, Top and Bottom are percentages of the page as it will appear after this file's Rotate setting"+(fileRot?" ("+fileRot+"°)":"")+". The preview is page 1; the toggle below decides whether the same crop lands on every page or on page 1 only."));
+
+  /* Stage: preview image (or a proportional placeholder) + drag box. */
+  var aspect=(f.__spPageW&&f.__spPageH)?f.__spPageW/f.__spPageH:210/297;
+  if(fileRot===90||fileRot===270)aspect=1/aspect;
+  var stage=el("div","position:relative;margin:0 auto;background:var(--panel-2);border:1.5px solid var(--line);border-radius:10px;overflow:hidden;user-select:none;-webkit-user-select:none");
+  var placeholder=el("div","position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-size:.85rem;color:var(--ink-2)","Loading first-page preview…");
+  var img=document.createElement("img");img.alt="First page of "+f.name;img.draggable=false;
+  img.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none";
+  var box=el("div","position:absolute;border:2.5px solid var(--accent);box-shadow:0 0 0 9999px rgba(20,12,6,.45);cursor:move;touch-action:none;box-sizing:border-box");
+  box.tabIndex=0;box.setAttribute("role","slider");
+  box.setAttribute("aria-label","Crop box. Drag to move, drag a handle to resize. Arrow keys move it, Alt plus arrow keys resize it, Shift makes bigger steps.");
+  stage.appendChild(placeholder);stage.appendChild(img);stage.appendChild(box);
+  var handles={};
+  [["nw","nwse-resize"],["n","ns-resize"],["ne","nesw-resize"],["e","ew-resize"],
+   ["se","nwse-resize"],["s","ns-resize"],["sw","nesw-resize"],["w","ew-resize"]].forEach(function(h){
+    var hd=el("div","position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);background:var(--panel);border:2.5px solid var(--accent);border-radius:8px;touch-action:none;box-sizing:border-box;cursor:"+h[1]);
+    hd.setAttribute("data-handle",h[0]);hd.setAttribute("aria-hidden","true");
+    stage.appendChild(hd);handles[h[0]]=hd;
+  });
+  panel.appendChild(stage);
+  function sizeStage(){
+    stage.style.aspectRatio=String(aspect);
+    stage.style.width="min(100%,"+(54*aspect).toFixed(2)+"vh)";
+  }
+  sizeStage();
+
+  /* Sliders + number boxes, one row per side. */
+  var grid=el("div","display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;margin-top:12px");
+  var controls={};
+  [["left","Left"],["right","Right"],["top","Top"],["bottom","Bottom"]].forEach(function(pair){
+    var side=pair[0],wrap=el("div","");
+    var lab=el("label","display:block;font-size:.8rem;font-weight:700;color:var(--ink-2)",pair[1]+" %");
+    var row=el("div","display:flex;align-items:center;gap:8px");
+    var range=document.createElement("input");range.type="range";
+    range.min="0";range.max="90";range.step="0.5";range.className="fq-crop-range";
+    range.style.cssText="flex:1;min-width:0;accent-color:var(--accent);height:32px";
+    range.setAttribute("aria-label",pair[1]+" crop percent");
+    var num=document.createElement("input");num.type="number";
+    num.min="0";num.max="90";num.step="0.5";num.className="fq-crop-num";
+    num.style.cssText="width:64px;box-sizing:border-box;padding:7px 6px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)";
+    num.setAttribute("aria-label",pair[1]+" crop percent value");
+    function setSide(v){
+      var other={left:"right",right:"left",top:"bottom",bottom:"top"}[side];
+      crop[side]=Math.max(0,Math.min(95-crop[other],parseFloat(v)||0));
+      crop=SPB2.mergeCropNormalize(crop);render();
+    }
+    range.addEventListener("input",function(){setSide(range.value);});
+    num.addEventListener("input",function(){setSide(num.value);});
+    row.appendChild(range);row.appendChild(num);wrap.appendChild(lab);wrap.appendChild(row);
+    grid.appendChild(wrap);controls[side]={range:range,num:num};
+  });
+  panel.appendChild(grid);
+
+  /* Uniform-inset preset (the old all-sides control) + clear. */
+  var preset=el("div","display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px");
+  preset.appendChild(el("span","font-size:.85rem;font-weight:700;color:var(--ink-2)","Uniform inset preset"));
+  var uni=document.createElement("input");uni.type="number";uni.min="0";uni.max="40";uni.step="1";
+  uni.className="fq-crop-uniform";
+  uni.value=String((crop.left===crop.right&&crop.left===crop.top&&crop.left===crop.bottom&&crop.left>0)?crop.left:5);
+  uni.style.cssText="width:64px;box-sizing:border-box;padding:7px 6px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)";
+  uni.setAttribute("aria-label","Uniform inset percent for all sides");
+  var uniBtn=el("button","","Apply to all sides");uniBtn.type="button";uniBtn.className="act2";
+  uniBtn.style.cssText="padding:8px 14px;font-size:.82rem;background:var(--panel);color:var(--ink)";
+  uniBtn.addEventListener("click",function(){
+    var u=Math.max(0,Math.min(40,parseFloat(uni.value)||0));
+    crop=SPB2.mergeCropNormalize({left:u,right:u,top:u,bottom:u,allPages:crop.allPages});render();
+  });
+  var clearBtn=el("button","","Clear crop");clearBtn.type="button";clearBtn.className="act2";
+  clearBtn.style.cssText="padding:8px 14px;font-size:.82rem;background:var(--panel);color:var(--ink)";
+  clearBtn.addEventListener("click",function(){
+    crop=SPB2.mergeCropNormalize({left:0,right:0,top:0,bottom:0,allPages:crop.allPages});render();
+  });
+  preset.appendChild(uni);preset.appendChild(uniBtn);preset.appendChild(clearBtn);
+  panel.appendChild(preset);
+
+  /* Scope toggle, stated plainly both ways. */
+  var scopeLab=el("label","display:block;padding:10px 0 2px;font-size:.9rem;font-weight:700");
+  var scope=document.createElement("input");scope.type="checkbox";scope.className="fq-crop-allpages";
+  scope.checked=crop.allPages;scope.style.cssText="width:20px;height:20px;vertical-align:-4px;accent-color:var(--accent)";
+  scopeLab.appendChild(scope);
+  scopeLab.appendChild(document.createTextNode(" Apply to all pages of this file"));
+  var scopeHint=el("p","margin:2px 0 0;font-size:.82rem;color:var(--ink-2)");
+  scope.addEventListener("change",function(){crop.allPages=scope.checked;render();});
+  panel.appendChild(scopeLab);panel.appendChild(scopeHint);
+  var summary=el("p","margin:8px 0 0;font-size:.85rem");summary.setAttribute("aria-live","polite");
+  panel.appendChild(summary);
+  panel.appendChild(el("p","margin:6px 0 0;font-size:.8rem;color:var(--ink-2)",
+    "Honest limit: cropping trims the page's visible area (CropBox and MediaBox). The trimmed content stays in the file's content stream, so do not use crop to hide anything secret — use Secure PDF Redaction for that."));
+
+  var btnRow=el("div","display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px");
+  var cancelBtn=el("button","","Cancel");cancelBtn.type="button";cancelBtn.className="act2 fq-crop-cancel";
+  cancelBtn.style.cssText="padding:10px 18px;background:var(--panel);color:var(--ink)";
+  var applyBtn=el("button","","Apply crop");applyBtn.type="button";applyBtn.className="act fq-crop-apply";
+  function close(){overlay.remove();document.removeEventListener("keydown",onKey,true);}
+  cancelBtn.addEventListener("click",close);
+  applyBtn.addEventListener("click",function(){
+    if(SPB2.mergeCropActive(crop))f.__spCropSides=SPB2.mergeCropNormalize(crop);
+    else delete f.__spCropSides;
+    f.__spCrop=0;close();if(onDone)onDone();
+  });
+  btnRow.appendChild(cancelBtn);btnRow.appendChild(applyBtn);panel.appendChild(btnRow);
+  overlay.addEventListener("pointerdown",function(e){if(e.target===overlay)close();});
+  function onKey(e){if(e.key==="Escape"){e.preventDefault();close();}}
+  document.addEventListener("keydown",onKey,true);
+
+  function render(){
+    var fr=SPB2.mergeCropFractions(crop);
+    box.style.left=(fr.x*100)+"%";box.style.top=(fr.y*100)+"%";
+    box.style.width=(fr.w*100)+"%";box.style.height=(fr.h*100)+"%";
+    var pos={nw:[fr.x,fr.y],n:[fr.x+fr.w/2,fr.y],ne:[fr.x+fr.w,fr.y],
+      e:[fr.x+fr.w,fr.y+fr.h/2],se:[fr.x+fr.w,fr.y+fr.h],
+      s:[fr.x+fr.w/2,fr.y+fr.h],sw:[fr.x,fr.y+fr.h],w:[fr.x,fr.y+fr.h/2]};
+    Object.keys(handles).forEach(function(k){
+      handles[k].style.left=(pos[k][0]*100)+"%";handles[k].style.top=(pos[k][1]*100)+"%";
+    });
+    ["left","right","top","bottom"].forEach(function(side){
+      controls[side].range.value=String(crop[side]);
+      if(document.activeElement!==controls[side].num)controls[side].num.value=String(crop[side]);
+    });
+    scope.checked=crop.allPages;
+    scopeHint.textContent=crop.allPages
+      ?"Every page taken from this file gets this crop."
+      :"Only page 1 of this file gets this crop; its other pages are left as they are. If the page range on the card excludes page 1, no page is cropped.";
+    summary.textContent=SPB2.mergeCropSummary(crop)+" — keeps "+
+      Math.round(fr.w*100)+"% × "+Math.round(fr.h*100)+"% of the page.";
+    box.setAttribute("aria-valuetext",summary.textContent);
+  }
+
+  /* Pointer drag (mouse + touch): move the box or pull a handle. */
+  function wireDrag(elm,handle){
+    elm.addEventListener("pointerdown",function(e){
+      e.preventDefault();e.stopPropagation();
+      var rect=stage.getBoundingClientRect(),startX=e.clientX,startY=e.clientY,startCrop=crop;
+      try{elm.setPointerCapture(e.pointerId);}catch(err){}
+      function mv(ev){
+        crop=SPB2.mergeCropDrag(startCrop,handle,
+          (ev.clientX-startX)/Math.max(1,rect.width)*100,
+          (ev.clientY-startY)/Math.max(1,rect.height)*100);
+        render();
+      }
+      function up(){
+        elm.removeEventListener("pointermove",mv);
+        elm.removeEventListener("pointerup",up);
+        elm.removeEventListener("pointercancel",up);
+      }
+      elm.addEventListener("pointermove",mv);
+      elm.addEventListener("pointerup",up);
+      elm.addEventListener("pointercancel",up);
+    });
+  }
+  wireDrag(box,"move");
+  Object.keys(handles).forEach(function(k){wireDrag(handles[k],k);});
+  box.addEventListener("keydown",function(e){
+    var step=e.shiftKey?5:1,used=true;
+    if(e.altKey){
+      if(e.key==="ArrowRight")crop=SPB2.mergeCropDrag(crop,"e",step,0);
+      else if(e.key==="ArrowLeft")crop=SPB2.mergeCropDrag(crop,"e",-step,0);
+      else if(e.key==="ArrowDown")crop=SPB2.mergeCropDrag(crop,"s",0,step);
+      else if(e.key==="ArrowUp")crop=SPB2.mergeCropDrag(crop,"s",0,-step);
+      else used=false;
+    }else{
+      if(e.key==="ArrowRight")crop=SPB2.mergeCropDrag(crop,"move",step,0);
+      else if(e.key==="ArrowLeft")crop=SPB2.mergeCropDrag(crop,"move",-step,0);
+      else if(e.key==="ArrowDown")crop=SPB2.mergeCropDrag(crop,"move",0,step);
+      else if(e.key==="ArrowUp")crop=SPB2.mergeCropDrag(crop,"move",0,-step);
+      else used=false;
+    }
+    if(used){e.preventDefault();render();}
+  });
+
+  document.body.appendChild(overlay);
+  render();box.focus();
+
+  /* First-page preview via the shared pdf.js thumbnail renderer,
+     turned by the file's Rotate setting; proportional box fallback. */
+  function fallback(){
+    placeholder.textContent="Preview unavailable — the box is drawn to this page's proportions, and the percentages still apply exactly.";
+  }
+  function showPreview(url){
+    if(!fileRot){img.src=url;img.style.display="block";placeholder.style.display="none";return;}
+    var im=new Image();
+    im.onload=function(){
+      var swap=(fileRot===90||fileRot===270);
+      var cv=document.createElement("canvas");
+      cv.width=swap?im.height:im.width;cv.height=swap?im.width:im.height;
+      var ctx=cv.getContext("2d");
+      ctx.translate(cv.width/2,cv.height/2);ctx.rotate(fileRot*Math.PI/180);
+      ctx.drawImage(im,-im.width/2,-im.height/2);
+      img.src=cv.toDataURL("image/png");img.style.display="block";placeholder.style.display="none";
+    };
+    im.onerror=fallback;im.src=url;
+  }
+  if(typeof pdfjsLib!=="undefined"&&typeof spThumbUrl==="function"){
+    f.arrayBuffer().then(function(ab){return pdfjsLib.getDocument({data:ab.slice(0)}).promise;})
+    .then(function(doc){
+      return doc.getPage(1).then(function(pg){
+        var vp=pg.getViewport({scale:1});
+        f.__spPageW=vp.width;f.__spPageH=vp.height;f.__spPageRot=pg.rotate||0;
+        aspect=vp.width/vp.height;
+        if(fileRot===90||fileRot===270)aspect=1/aspect;
+        sizeStage();
+      }).catch(function(){}).then(function(){
+        return spThumbUrl(doc,1,720).then(showPreview);
+      }).finally(function(){try{doc.destroy();}catch(e){}});
+    }).catch(fallback);
+  }else fallback();
+}
+
 (function(){
   var fi=$("fileIn");if(!fi)return;
   fi.addEventListener("change",function(){
