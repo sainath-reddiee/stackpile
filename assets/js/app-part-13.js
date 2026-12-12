@@ -1019,11 +1019,8 @@ function autoToolArticle(t){
 var _INTENT_LOADED=false;
 function ensureIntentArticles(){
   if(_INTENT_LOADED)return;_INTENT_LOADED=true;
-  var sc=document.createElement("script");sc.async=true;
-  sc.src=location.origin+"/assets/js/articles-intent.js"+(window.__SPV?"?v="+window.__SPV:"");
-  sc.onload=function(){_ARTICLE_INDEX=null;window.dispatchEvent(new CustomEvent("sp:lazy-loaded",{detail:{kind:"intent"}}));};
-  sc.onerror=function(){_INTENT_LOADED=false;};
-  document.head.appendChild(sc);
+  try{var x=new XMLHttpRequest();x.open("GET",location.origin+"/assets/js/articles-intent.js"+(window.__SPV?"?v="+window.__SPV:""),false);x.send(null);
+  if(x.status>=200&&x.status<300)(0,eval)(x.responseText);}catch(e){}
 }
 function articleIndex(){
   ensureIntentArticles();
@@ -5527,5 +5524,3 @@ document.addEventListener("click",function(e){
   }
   renderPage=function(){var r=orig.apply(this,arguments);try{addFallbacks();}catch(e){}return r;};
 })();
-
-//# sourceMappingURL=app-part-13.js.map

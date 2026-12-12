@@ -1888,10 +1888,10 @@ function spImgControls(){
 document.addEventListener("change",function(e){
   if(e.target&&(e.target.id==="imgFmt"||e.target.id==="imgRzFmt"||e.target.id==="smFmt"))spImgControls();
 });
-function selectTool(id,force){
+function selectTool(id){
   /* Re-opening the tool already on screen keeps the work in progress;
      every other tool opens fresh — its own sample/default only. */
-  if(!force&&activeTool&&activeTool.id===id&&document.body.classList.contains("focus")){
+  if(activeTool&&activeTool.id===id&&document.body.classList.contains("focus")){
     syncToolListActive();syncFavBtn();return;
   }
   teardownWidget();
@@ -1940,11 +1940,10 @@ function selectTool(id,force){
       var miss=[];
       if(typeof PDFLib==="undefined")miss.push("pdf-lib");
       if(typeof pdfjsLib==="undefined")miss.push("PDF.js");
-      if(miss.length){if(window.__ensureVendor){window.__ensureVendor("PDFLib");window.__ensureVendor("pdfjsLib");}
-        fileMsg("Loading the PDF engine ("+miss.join(" + ")+")…",true);}
+      if(miss.length)fileMsg("⚠ The PDF engine failed to load ("+miss.join(" + ")+") — this tool cannot run. The libraries ship inside the hub, so reload the page; if it still fails, the page itself did not load completely.",false);
     }
     if((activeTool.special==="docx"||activeTool.special==="xlsx"||activeTool.special==="pptx"||activeTool.special==="batchimg"||activeTool.id==="zip-creator"||activeTool.id==="zip-extract")&&typeof JSZip==="undefined"){
-      if(window.__ensureVendor)window.__ensureVendor("JSZip");fileMsg("Loading the ZIP engine…",true);
+      fileMsg("⚠ The ZIP engine (JSZip) failed to load — this tool cannot run. It ships inside the hub, so reload the page.",false);
     }
   }
   if(activeTool.noInput||activeTool.widget==="bcscan"){$("toolInput").style.display="none";$("inputLabel").style.display="none";$("sampleBtn").style.display="none";}
@@ -1971,16 +1970,6 @@ function selectTool(id,force){
   refreshDropzones();
   enhanceExtrasUploads();
 }
-window.addEventListener("sp:lazy-loaded",function(e){
-  var k=e.detail&&e.detail.kind;
-  if(k==="docs"||k==="docs-map"){if(typeof buildHowTo==="function"&&activeTool)buildHowTo();return;}
-  if(!activeTool||!document.body.classList.contains("focus"))return;
-  if(k==="tool"&&e.detail.id!==activeTool.id)return;
-  if(k==="vendor"){var m=$("fileMsg");if(m&&/Loading the/.test(m.textContent))m.textContent="";return;}
-  if(activeTool.__lazyPending||activeTool.__bundle){var inp=$("toolInput")?$("toolInput").value:"";
-    var id=activeTool.id;selectTool(id,true);
-    if(inp&&$("toolInput")&&!$("toolInput").value)$("toolInput").value=inp;}
-});
 function syncToolListActive(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"),function(b){b.classList.toggle("active",!!(activeTool&&b.getAttribute("data-tool")===activeTool.id));});
 }
@@ -9950,5 +9939,3 @@ function spB6Init(){
   if(activeTool.id==="print-size")spB6PrintInit();
   if(activeTool.id==="img-compare")spB6CompareInit();
 }
-
-//# sourceMappingURL=app-part-10.js.map

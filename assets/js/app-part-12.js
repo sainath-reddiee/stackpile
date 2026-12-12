@@ -3520,4 +3520,3 @@ async function runPdfTool(mode,files){
   }
   throw new Error("Unknown PDF mode.");
 }
-//# sourceMappingURL=app-part-12.js.map
