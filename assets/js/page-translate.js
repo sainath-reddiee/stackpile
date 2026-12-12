@@ -24,8 +24,9 @@
  *      (Safari/Firefox/mobile). The WASM engine (~5 MB) and one
  *      model per language pair (~20-37 MB) are NOT bundled here:
  *      they must be self-hosted same-origin (CORS + offline) and
- *      lazy-loaded only when a language is picked. See
- *      INTEGRATION.md for the vendoring checklist.
+ *      lazy-loaded only when a language is picked. Vendored in
+ *      assets/vendor/bergamot/ + assets/js/bergamot.js (consent,
+ *      progress, Cache Storage, Settings delete).
  *   4. Honest fallback — dictionary + chrome only, with a status
  *      line saying full-page translation is unavailable in this
  *      browser. Nothing is ever sent to a translation server:
@@ -286,14 +287,33 @@
       };
     }
     var berg = global.StackpileBergamot;
-    if (berg && typeof berg.translateBatch === "function") {
-      return {
-        engine: "bergamot-wasm",
-        translate: async function (text) {
-          var r = await berg.translateBatch([text], "en", lang);
-          return r && r[0] ? r[0] : null;
-        }
-      };
+    if (berg && typeof berg.translateBatch === "function" && berg.MODELS && berg.MODELS[lang]) {
+      /* Consent + lazy download (~20-25 MB, ja ~64 MB) happens here,
+         only because the visitor picked this language. Declining
+         falls through to the dictionary, honestly labelled. */
+      var ready = false;
+      try { ready = await berg.ensure(lang); } catch (e) { ready = false; }
+      if (ready) {
+        return {
+          engine: "bergamot-wasm",
+          translate: async function (text) {
+            var pieces = chunk(text);
+            var r = await berg.translateBatch(pieces, "en", lang);
+            if (!r || r.some(function (x) { return !x; })) return null;
+            return r.join("");
+          },
+          translateBatch: async function (texts) {
+            var jobs = texts.map(function (t) { return chunk(t); });
+            var flat = [], owners = [];
+            jobs.forEach(function (pieces, i) { pieces.forEach(function (pc) { flat.push(pc); owners.push(i); }); });
+            var r = await berg.translateBatch(flat, "en", lang);
+            var out = texts.map(function () { return ""; });
+            var bad = {};
+            (r || []).forEach(function (x, i) { if (x) out[owners[i]] += x; else bad[owners[i]] = 1; });
+            return out.map(function (x, i) { return bad[i] ? null : x; });
+          }
+        };
+      }
     }
     return { engine: "dictionary", translate: async function () { return null; } };
   }
@@ -377,14 +397,43 @@
     var translated = 0;
     applying = true;
     try {
-      for (var i = 0; i < nodes.length; i++) {
-        if (token !== runToken) break; // language changed mid-run
-        var node = nodes[i];
+      var srcs = nodes.map(function (node) {
         var src = originals && originals.has(node) ? originals.get(node) : node.nodeValue;
         if (originals && !originals.has(node)) originals.set(node, src);
-        var out = await translateText(src, lang, engine);
-        if (out !== node.nodeValue) node.nodeValue = out;
-        if (out !== src) translated++;
+        return src;
+      });
+      var outs = null;
+      if (typeof engine.translateBatch === "function") {
+        /* Batch: dictionary/cache/glossary per string, one worker
+           batch for the rest (phone performance). */
+        outs = new Array(srcs.length).fill(null);
+        var todoIdx = [], todoMasked = [], todoKept = [];
+        srcs.forEach(function (src, i) {
+          if (!isTranslatable(src)) { outs[i] = src; return; }
+          var hit = cacheGet(lang, src);
+          if (hit !== null) { outs[i] = hit; return; }
+          var dict = dictTranslate(src, lang);
+          if (dict !== null) { cacheSet(lang, src, dict); outs[i] = dict; return; }
+          var pr = protect(src);
+          if (!/[A-Za-z]{2,}/.test(pr.masked.replace(/⟦\d+⟧/g, ""))) { outs[i] = src; return; }
+          todoIdx.push(i); todoMasked.push(pr.masked); todoKept.push(pr.kept);
+        });
+        if (todoMasked.length) {
+          var raw = null;
+          try { raw = await engine.translateBatch(todoMasked); } catch (e) { raw = null; }
+          todoIdx.forEach(function (nodeIdx, j) {
+            if (raw && raw[j]) {
+              outs[nodeIdx] = restore(raw[j], todoKept[j]);
+              cacheSet(lang, srcs[nodeIdx], outs[nodeIdx]);
+            } else outs[nodeIdx] = srcs[nodeIdx];
+          });
+        }
+      }
+      for (var i = 0; i < nodes.length; i++) {
+        if (token !== runToken) break; // language changed mid-run
+        var out = outs ? outs[i] : await translateText(srcs[i], lang, engine);
+        if (out !== nodes[i].nodeValue) nodes[i].nodeValue = out;
+        if (out !== srcs[i]) translated++;
       }
     } finally { applying = false; }
     if (token === runToken) {

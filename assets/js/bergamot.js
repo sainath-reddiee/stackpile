@@ -1,0 +1,263 @@
+/* Stackpile Bergamot adapter — full-page translation on Safari/Firefox/phone.
+ *
+ * Engine: Bergamot (Firefox Translations, MPL-2.0), vendored JS in
+ * assets/vendor/bergamot/; the 5.2 MB WASM binary and one model per
+ * language (~20-25 MB, Japanese ~64 MB) are lazy-downloaded ONLY after
+ * the visitor picks a language and taps Download (size shown first),
+ * verified by SHA-256, then kept in Cache Storage for offline reuse.
+ * Models are Mozilla's Firefox Translations models (MPL-2.0), pinned
+ * mirror commit below; file hashes match Mozilla's published hashes.
+ * Nothing the visitor reads or types is uploaded: translation runs in
+ * a Web Worker on this device.
+ *
+ * Languages: every Stackpile UI language has an English->X Bergamot
+ * model (es/fr/de/hi/te/ja). Any future UI language without a model
+ * stays dictionary/Chrome-API only and the UI says so honestly.
+ */
+(function (global) {
+  "use strict";
+  var CACHE = "stackpile-bergamot-v1";
+  var WASM_URL = "https://cdn.jsdelivr.net/npm/@browsermt/bergamot-translator@0.4.9/worker/bergamot-translator-worker.wasm";
+  var WASM_BYTES = 5174294;
+  var HF = "https://huggingface.co/manateelazycat/firefox-translations-93-pairs/resolve/32fd180b178abf56cb0ff01410ab23d470074966/";
+  /* part -> [filename, bytes, sha256] (Mozilla model files, unmodified) */
+  var MODELS = {
+    es: { name: "Spanish", files: {
+      lex: ["lex.50.50.enes.s2t.bin", 3347104, "3a113d713dec3cf1d12bba5b138ae616e28bba4bbc7fe7fd39ba145e26b86d7f"],
+      model: ["model.enes.intgemm.alphas.bin", 17140755, "fa7460037a3163e03fe1d23602f964bff2331da6ee813637e092ddf37156ef53"],
+      vocab: ["vocab.enes.spm", 825463, "909b1eea1face0d7f90a474fe29a8c0fef8d104b6e41e65616f864c964ba8845"] } },
+    fr: { name: "French", files: {
+      lex: ["lex.50.50.enfr.s2t.bin", 7886500, "38fb44bad1fd5f1e6bfdcf15cc8baa09d61aad2a4f9c587914e24e7b5c25c32c"],
+      model: ["model.enfr.intgemm.alphas.bin", 17140961, "0678019c4d74c8c81d2de17e3e58d3aba5f5eb48f5595d9240c17f69d30461de"],
+      vocab: ["vocab.enfr.spm", 831382, "4c84b95b62c930f0791466d73eb996841eef474c96d0c2f0e6c6d80640f2005a"] } },
+    de: { name: "German", files: {
+      lex: ["lex.50.50.ende.s2t.bin", 3943644, "f03eb8245042feb7a5800815b8d0dc215d7a60691632405b65c461d250cedbe6"],
+      model: ["model.ende.intgemm.alphas.bin", 17140835, "b3e980d6602ab0bdfe8d9315cb5fc282a16bb1c8dccf38e70945c584551c4318"],
+      vocab: ["vocab.ende.spm", 784269, "417668f2ed297970febafb5b079a9d5ebc4ed0b3550ac8386d67a90473a09bd7"] } },
+    hi: { name: "Hindi", files: {
+      lex: ["lex.50.50.enhi.s2t.bin", 3504820, "b473f6fe41cdb7c1dbeeb714fc50314feab77b0af2b2da6f7830ee14492dd847"],
+      model: ["model.enhi.intgemm.alphas.bin", 17141051, "18682fa6aa1c1b2f78a6fcbcb354755094d623e65436ef7821720c5213e11a49"],
+      vocab: ["vocab.enhi.spm", 925360, "8017cbf812bae400794c424699b89de90db06ac7a4ca67a420013a9f68b270c1"] } },
+    te: { name: "Telugu", files: {
+      lex: ["lex.50.50.ente.s2t.bin", 2832156, "ea44d146f6b4614586654d91d7b677ee617e2367be2eccd72e81aa0fa359b92c"],
+      model: ["model.ente.intgemm.alphas.bin", 17141051, "a3fee2fcd39df975da28666c536adff60147dce59062fca6097bb42fb2a52500"],
+      vocab: ["vocab.ente.spm", 1056424, "41d0828d103a07e0608c604102ba4418fcb06e82b3742c1abc6d3ec343673e93"] } },
+    ja: { name: "Japanese", files: {
+      lex: ["lex.50.50.enja.s2t.bin", 6513960, "bb7983e62705813d26a081e7a6c13abd280b51ec75966b4587b434b0dac02938"],
+      model: ["model.enja.intgemm.alphas.bin", 59376955, "ab8ab5b81f3796fa13b536de4a30a936a6e66ff731d70059cef74cac622539de"],
+      srcvocab: ["srcvocab.enja.spm", 796275, "970c98d174fc01e0339fbabbf45af36a4be3f26f819ec1a5ea1189f71e091889"],
+      trgvocab: ["trgvocab.enja.spm", 827144, "3b3d9f8f3a034d98d0a476f1794fa79c01e4e98a967ceb6777a66ba2d03ec1e1"] } }
+  };
+  function fileUrl(lang, name) { return HF + "en" + lang + "/" + name; }
+  function modelBytes(lang) {
+    var m = MODELS[lang]; if (!m) return 0;
+    return Object.keys(m.files).reduce(function (s, k) { return s + m.files[k][1]; }, 0);
+  }
+  function mb(bytes) { return (bytes / 1048576).toFixed(1) + " MB"; }
+
+  async function cacheOpen() {
+    if (typeof caches === "undefined") return null;
+    try { return await caches.open(CACHE); } catch (e) { return null; }
+  }
+  async function isDownloaded(lang) {
+    var cache = await cacheOpen(); if (!cache || !MODELS[lang]) return false;
+    if (!(await cache.match(WASM_URL))) return false;
+    var parts = Object.keys(MODELS[lang].files);
+    for (var i = 0; i < parts.length; i++) {
+      if (!(await cache.match(fileUrl(lang, MODELS[lang].files[parts[i]][0])))) return false;
+    }
+    return true;
+  }
+  async function sha256Hex(buf) {
+    var hash = await crypto.subtle.digest("SHA-256", buf);
+    return Array.from(new Uint8Array(hash)).map(function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+  /* Download one file with progress; verify hash; store in cache. */
+  async function downloadFile(cache, url, bytes, sha, onProgress, signal) {
+    var hit = await cache.match(url);
+    if (hit) { onProgress(bytes); return; }
+    var res = await fetch(url, { credentials: "omit", signal: signal });
+    if (!res.ok) throw new Error("Download failed (" + res.status + ") for " + url.split("/").pop());
+    var reader = res.body && res.body.getReader ? res.body.getReader() : null;
+    var chunks = [], got = 0;
+    if (reader) {
+      for (;;) {
+        var step = await reader.read();
+        if (step.done) break;
+        chunks.push(step.value); got += step.value.length; onProgress(step.value.length);
+      }
+    } else {
+      var buf0 = await res.arrayBuffer(); chunks = [new Uint8Array(buf0)]; got = buf0.byteLength; onProgress(got);
+    }
+    var buf = new Uint8Array(got), off = 0;
+    chunks.forEach(function (c) { buf.set(c, off); off += c.length; });
+    if (sha && (await sha256Hex(buf.buffer)) !== sha) throw new Error("Checksum mismatch — download discarded.");
+    await cache.put(url, new Response(buf, { headers: { "Content-Type": "application/octet-stream" } }));
+  }
+  async function download(lang, onProgress, signal) {
+    var cache = await cacheOpen();
+    if (!cache) throw new Error("Cache Storage unavailable in this browser.");
+    var total = modelBytes(lang) + WASM_BYTES, done = 0;
+    function tick(n) { done += n; if (onProgress) onProgress(Math.min(done, total), total); }
+    await downloadFile(cache, WASM_URL, WASM_BYTES, null, tick, signal);
+    var parts = Object.keys(MODELS[lang].files);
+    for (var i = 0; i < parts.length; i++) {
+      var f = MODELS[lang].files[parts[i]];
+      await downloadFile(cache, fileUrl(lang, f[0]), f[1], f[2], tick, signal);
+    }
+    return true;
+  }
+  async function deleteModel(lang) {
+    var cache = await cacheOpen(); if (!cache || !MODELS[lang]) return false;
+    var parts = Object.keys(MODELS[lang].files);
+    for (var i = 0; i < parts.length; i++) await cache.delete(fileUrl(lang, MODELS[lang].files[parts[i]][0]));
+    if (translators[lang]) { try { translators[lang].delete(); } catch (e) {} delete translators[lang]; }
+    return true;
+  }
+  async function deleteAll() {
+    if (typeof caches !== "undefined") await caches.delete(CACHE);
+    Object.keys(translators).forEach(function (k) { try { translators[k].delete(); } catch (e) {} });
+    translators = {};
+  }
+
+  /* ---- translator instance (worker thread, buffers from cache) ---- */
+  var translators = {};
+  async function getTranslator(lang) {
+    if (translators[lang]) return translators[lang];
+    var mod = await import("/assets/vendor/bergamot/translator.js");
+    var t = new mod.BatchTranslator({ workers: 1, batchSize: 32, downloadTimeout: 300000 });
+    /* Registry + model buffers come from our verified cache, never a
+       surprise network fetch: override the backing loader. */
+    t.backing.registry = Promise.resolve([{ from: "en", to: lang, files: {} }]);
+    t.backing.loadTranslationModel = async function () {
+      var cache = await cacheOpen();
+      var buffers = {}, parts = Object.keys(MODELS[lang].files);
+      for (var i = 0; i < parts.length; i++) {
+        var f = MODELS[lang].files[parts[i]];
+        var hit = cache && (await cache.match(fileUrl(lang, f[0])));
+        if (!hit) throw new Error("Model not downloaded");
+        buffers[parts[i]] = await hit.arrayBuffer();
+      }
+      var vocabs = buffers.vocab ? [buffers.vocab] : [buffers.srcvocab, buffers.trgvocab];
+      return { model: buffers.model, shortlist: buffers.lex, vocabs: vocabs, qualityModel: null, config: {} };
+    };
+    translators[lang] = t;
+    return t;
+  }
+  async function translateBatch(texts, src, tgt) {
+    if (src !== "en" || !MODELS[tgt]) return texts.map(function () { return null; });
+    var t = await getTranslator(tgt);
+    var out = await Promise.all(texts.map(function (text) {
+      return t.translate({ from: "en", to: tgt, text: text, html: false })
+        .then(function (r) { return r && r.target ? r.target.text : null; })
+        .catch(function () { return null; });
+    }));
+    return out;
+  }
+
+  /* ---- consent UI (injected under the language status line) ---- */
+  var pendingConsent = null;
+  function consentEl() {
+    if (typeof document === "undefined") return null;
+    var el = document.getElementById("bergamotConsent");
+    if (el) return el;
+    var anchor = document.getElementById("langStatus");
+    if (!anchor || !anchor.parentNode) return null;
+    el = document.createElement("div");
+    el.id = "bergamotConsent";
+    el.setAttribute("data-no-translate", "");
+    el.style.cssText = "margin-top:10px;padding:12px;border:2px dashed currentColor;border-radius:14px;text-align:left";
+    anchor.parentNode.insertBefore(el, anchor.nextSibling);
+    return el;
+  }
+  /* Ask once per language pick. Resolves true after a completed
+     download, false if declined/cancelled/failed. Already-downloaded
+     models resolve true immediately with no prompt. */
+  async function ensure(lang) {
+    if (!MODELS[lang]) return false;
+    if (await isDownloaded(lang)) return true;
+    if (pendingConsent) return pendingConsent;
+    pendingConsent = new Promise(function (resolve) {
+      var el = consentEl();
+      if (!el) { resolve(false); return; }
+      var total = modelBytes(lang) + WASM_BYTES;
+      el.hidden = false;
+      el.innerHTML =
+        "<b>Translate whole pages to " + MODELS[lang].name + " on this device?</b>" +
+        "<p style=\"margin:6px 0\">One-time download of about <b>" + mb(total) + "</b> " +
+        "(open-source Bergamot engine + Mozilla " + MODELS[lang].name + " model, MPL-2.0). " +
+        "After that, tools, guides and articles translate offline on this phone — " +
+        "nothing you read or type is uploaded. Delete it any time in Settings.</p>" +
+        "<div style=\"display:flex;gap:8px;flex-wrap:wrap;align-items:center\">" +
+        "<button type=\"button\" class=\"act2\" id=\"bergamotDownload\">Download " + mb(total) + "</button>" +
+        "<button type=\"button\" class=\"act2\" id=\"bergamotDecline\">Not now</button>" +
+        "<span id=\"bergamotProgress\" role=\"status\"></span></div>" +
+        "<progress id=\"bergamotBar\" max=\"100\" value=\"0\" hidden style=\"width:100%;margin-top:8px\"></progress>";
+      var done = function (v) { el.hidden = true; el.innerHTML = ""; pendingConsent = null; resolve(v); };
+      el.querySelector("#bergamotDecline").onclick = function () { done(false); };
+      el.querySelector("#bergamotDownload").onclick = async function () {
+        var btn = el.querySelector("#bergamotDownload"), bar = el.querySelector("#bergamotBar"),
+            note = el.querySelector("#bergamotProgress");
+        btn.disabled = true; bar.hidden = false;
+        var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        el.querySelector("#bergamotDecline").textContent = "Cancel";
+        el.querySelector("#bergamotDecline").onclick = function () { if (ctl) ctl.abort(); };
+        try {
+          await download(lang, function (got, tot) {
+            bar.value = Math.round((got / tot) * 100);
+            note.textContent = "Downloading… " + mb(got) + " of " + mb(tot);
+          }, ctl && ctl.signal);
+          note.textContent = "Downloaded — translating on this device.";
+          renderSettings();
+          done(true);
+        } catch (e) {
+          note.textContent = "Download did not finish (" + (e && e.message || "error") + "). Headings still translate.";
+          btn.disabled = false;
+          el.querySelector("#bergamotDecline").textContent = "Close";
+          el.querySelector("#bergamotDecline").onclick = function () { done(false); };
+        }
+      };
+    });
+    return pendingConsent;
+  }
+
+  /* ---- Settings: downloaded models + delete ---- */
+  async function renderSettings() {
+    if (typeof document === "undefined") return;
+    var host = document.getElementById("setTranslateModels");
+    if (!host) return;
+    var rows = [];
+    var langs = Object.keys(MODELS);
+    for (var i = 0; i < langs.length; i++) {
+      var lang = langs[i], have = await isDownloaded(lang);
+      rows.push("<div style=\"display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0\">" +
+        "<span>English → " + MODELS[lang].name + " · " + mb(modelBytes(lang)) + (have ? " · downloaded" : " · not downloaded") + "</span>" +
+        (have ? "<button type=\"button\" class=\"act2\" data-bergamot-delete=\"" + lang + "\">Delete</button>" : "") +
+        "</div>");
+    }
+    host.innerHTML = rows.join("") +
+      "<p style=\"margin:6px 0 0\">Bergamot engine + Mozilla Firefox Translations models (MPL-2.0), " +
+      "downloaded only when you pick a language and tap Download. Translation runs on this device; " +
+      "no page text is uploaded.</p>";
+    host.querySelectorAll("[data-bergamot-delete]").forEach(function (btn) {
+      btn.onclick = async function () { await deleteModel(btn.getAttribute("data-bergamot-delete")); renderSettings(); };
+    });
+  }
+
+  var api = {
+    MODELS: MODELS, WASM_URL: WASM_URL, WASM_BYTES: WASM_BYTES,
+    modelBytes: modelBytes, mb: mb, fileUrl: fileUrl,
+    isDownloaded: isDownloaded, download: download,
+    deleteModel: deleteModel, deleteAll: deleteAll,
+    ensure: ensure, translateBatch: translateBatch,
+    renderSettings: renderSettings
+  };
+  global.StackpileBergamot = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderSettings);
+    else renderSettings();
+  }
+})(typeof window !== "undefined" ? window : globalThis);

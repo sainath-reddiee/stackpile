@@ -28,3 +28,18 @@ License 1.1; each licence text sits beside the font file.
 | fonts/font-caveat.js | Caveat SemiBold (weight 600 instance) | google/fonts `ofl/caveat` | OFL-1.1 (`fonts/LICENSE-Caveat-OFL.txt`) |
 | fonts/font-kalam.js | Kalam Regular (Latin + Devanagari subset) | google/fonts `ofl/kalam` | OFL-1.1 (`fonts/LICENSE-Kalam-OFL.txt`) |
 | fonts/font-patrick-hand.js | Patrick Hand Regular | google/fonts `ofl/patrickhand` | OFL-1.1 (`fonts/LICENSE-PatrickHand-OFL.txt`) |
+
+## Bergamot page translation (`bergamot/`)
+
+| File | Library | Version | Licence |
+| --- | --- | --- | --- |
+| bergamot/translator.js + bergamot/worker/*.js | Bergamot translator (Firefox Translations engine JS) | 0.4.9 (@browsermt/bergamot-translator) | MPL-2.0 (`bergamot/LICENSE-MPL-2.0.txt`) |
+
+The 5.2 MB WASM binary is not in git: it lazy-downloads once from jsDelivr
+(npm `@browsermt/bergamot-translator@0.4.9`) only after the visitor picks a
+language and taps Download, then lives in Cache Storage. Language models are
+Mozilla Firefox Translations models (MPL-2.0, unmodified, SHA-256 verified in
+`assets/js/bergamot.js`), downloaded per language (~20-25 MB, Japanese ~64 MB)
+from a pinned mirror of Mozilla's model files. One local patch in
+`bergamot/worker/translator-worker.js`: WASM loads cache-first from Cache
+Storage / jsDelivr instead of a sibling file.

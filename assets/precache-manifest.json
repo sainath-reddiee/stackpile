@@ -1,10 +1,10 @@
 {
- "build": "becfd9f607c7",
- "totalBytes": 4848545,
+ "build": "ef269941817f",
+ "totalBytes": 4866236,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 103829
+   "bytes": 104288
   },
   {
    "url": "/manifest.webmanifest",
@@ -103,8 +103,12 @@
    "bytes": 23218
   },
   {
-   "url": "/assets/js/page-translate.js?v=7e14f1ca",
-   "bytes": 21126
+   "url": "/assets/js/bergamot.js?v=36695d36",
+   "bytes": 14683
+  },
+  {
+   "url": "/assets/js/page-translate.js?v=e0da673c",
+   "bytes": 23675
   },
   {
    "url": "/assets/js/studios-pro.js?v=2afc2e21",

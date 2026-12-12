@@ -127,6 +127,8 @@ await t("unavailable pair falls back to dictionary, text never blanked", async (
 /* Bergamot adapter hook */
 await t("Bergamot adapter used when present and no Translator API", async () => {
   globalThis.StackpileBergamot = {
+    MODELS: { te: { name: "Telugu", files: {} } },
+    ensure: async () => true, // model already downloaded / consent given
     translateBatch: async (arr) => arr.map((s) => "TE[" + s + "]"),
   };
   const root = el("BODY", [el("P", [text("A long guide paragraph about merging files safely")])]);
@@ -147,6 +149,20 @@ await t("numbers-only and short strings are not translated", () => {
   assert.strictEqual(PT.isTranslatable("1,056"), false);
   assert.strictEqual(PT.isTranslatable("OK"), true);
   assert.strictEqual(PT.isTranslatable("→"), false);
+});
+
+await t("Bergamot download declined falls back to dictionary", async () => {
+  delete globalThis.Translator;
+  globalThis.StackpileBergamot = {
+    MODELS: { de: { name: "German", files: {} } },
+    ensure: async () => false,
+    translateBatch: async () => { throw new Error("must not translate without consent"); },
+  };
+  const root = page();
+  const r = await PT.translatePage("de", root);
+  assert.strictEqual(r.engine, "dictionary");
+  assert.ok(texts(root).every((x) => x.length > 0));
+  delete globalThis.StackpileBergamot;
 });
 
 console.log(`\n${passed} passed`);
