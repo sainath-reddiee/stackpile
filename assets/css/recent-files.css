@@ -292,3 +292,6 @@ html{scrollbar-gutter:stable}
 .sp-home-section{min-height:104px}
 .sp-home-section[hidden]{display:block;visibility:hidden}
 img{max-width:100%;height:auto}
+
+/* Mobile CLS reserve: sponsor header + 2-col tiles */
+@media (max-width:700px){.sp-home-section{min-height:152px}}
