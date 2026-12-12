@@ -177,7 +177,7 @@ function queryTokens(q){
    One defined PDF count: tools in the PDF category (including the two
    honestly deferred pages, badged and ranked last). A bare "pdf" query
    is a browse of that category, so it returns exactly that set. */
-var PDF_POP=["pdf-merge","pdf-compress","pdf-split","pdf-word","jpg-pdf","pdf-jpg","pdf-rotate","pdf-protect","pdf-unlock","pdf-sign","pdf-text","pdf-editor","pdf-studio","pdf-delete","pdf-reorder","pdf-watermark","pdf-pagenum","pdf-crop","pdf-resize","pdf-redact","pdf-secure-redact","pdf-annotator","pdf-formfill","pdf-add-image","pdf-stamp","pdf-header-footer","pdf-insert-pages"];
+var PDF_POP=["pdf-merge","pdf-compress","scan-pdf","pdf-split","pdf-word","jpg-pdf","pdf-jpg","docx-pdf","pdf-sign","pdf-rotate","pdf-protect","pdf-unlock","pdf-text","pdf-editor","pdf-studio","pdf-delete","pdf-reorder","pdf-watermark","pdf-pagenum","pdf-crop","pdf-resize","pdf-redact","pdf-secure-redact","pdf-annotator","pdf-formfill","pdf-add-image","pdf-stamp","pdf-header-footer","pdf-insert-pages"];
 function pdfPopScore(id){
   var i=PDF_POP.indexOf(id);
   return i<0?0:(PDF_POP.length-i)*4;
@@ -283,6 +283,17 @@ function search(raw,limit){
     if(toks.indexOf("word")>=0&&(t.id==="pdf-word"||t.id==="docx-pdf"||t.id==="pdf-to-docx"))score+=t.id==="pdf-word"?9:6;
     if(toks.indexOf("redact")>=0&&(t.id==="pdf-secure-redact"||t.id==="pdf-redact"||t.id==="pdf-studio"))score+=t.id==="pdf-secure-redact"?12:t.id==="pdf-redact"?10:5;
     if(toks.indexOf("sign")>=0&&t.id==="pdf-sign")score+=8;
+    /* Featured revamp: "scan" means Scan to PDF first (the everyday
+       job), not the scan cleaner; "workflow / all in one" means the
+       Workflow Builder. Same pins page and palette (shared engine). */
+    if(toks.indexOf("scan")>=0||toks.indexOf("scanner")>=0||toks.indexOf("scanning")>=0){
+      if(t.id==="scan-pdf")score+=16;
+      else if(t.id==="ocr-search-pdf")score+=6;
+      else if(t.id==="pdf-scanclean")score+=4;
+    }
+    if(toks.indexOf("workflow")>=0||q.indexOf("all in one")>=0||q.indexOf("all-in-one")>=0){
+      if(t.id==="workflow-builder")score+=16;
+    }
     /* Image UX B6: image intent, mirroring the PDF pin above. A bare
        "image" is a browse of the everyday image jobs — compress, resize,
        convert, crop first — not an alphabetical accident. "crop" means

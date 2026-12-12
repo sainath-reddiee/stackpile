@@ -1177,7 +1177,7 @@ var SLUG2CAT={};
    office-ui.js's SLUG2CAT.office patch) could rescue it. The hardcoded list
    mirrors CATORDER as a fallback if it is ever unavailable at this point;
    toolCats() is still overlaid so any extra registered category resolves. */
-(typeof CATORDER!=="undefined"&&CATORDER.length?CATORDER:["Data & Formats","SQL & Databases","Data Engineering","Developer","AI Tools","Agent Skills","Medical Coding","Health","PDF","Images","Media","Files","Text","Security","Design","Business & Finance","Money","Social & Marketing","Utilities","Students","Productivity","Office"]).forEach(function(c){SLUG2CAT[catSlug(c)]=c;});
+(typeof CATORDER!=="undefined"&&CATORDER.length?CATORDER:["PDF","Images","Office","AI Tools","Data & Formats","Data Engineering","SQL & Databases","Developer","Business & Finance","Money","Files","Text","Utilities","Security","Design","Social & Marketing","Media","Productivity","Agent Skills","Students","Health","Medical Coding"]).forEach(function(c){SLUG2CAT[catSlug(c)]=c;});
 toolCats().forEach(function(c){SLUG2CAT[catSlug(c[0])]=c[0];});
 /* First path segments that are never category slugs. Category slugs come
    from catSlug(CATORDER): data-formats, sql-databases, data-engineering,

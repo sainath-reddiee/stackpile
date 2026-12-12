@@ -268,8 +268,8 @@ function openLibrary(which){
 }
 function closeLibrary(){document.body.classList.remove("library","lib-recent","lib-fav");}
 function clearViews(){document.body.classList.remove("wb","dirv","catv","blogv","pagev","catsv","discv");}
-function openWorkbench(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("wb");window.scrollTo({top:0,behavior:"smooth"});}
-function openSearch(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();if(ROUTEQ){SEARCHF.tags=ROUTEQ.tags||[];if(ROUTEQ.sort)SEARCHF.sort=ROUTEQ.sort;ROUTEQ=null;renderToolList();}document.body.classList.add("wb");window.scrollTo({top:0,behavior:"smooth"});setTimeout(function(){var s=$("topSearch");if(s){s.focus();try{s.setSelectionRange(s.value.length,s.value.length);}catch(e){}}},70);if(typeof syncNav==="function")syncNav();}
+function openWorkbench(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("wb");var _wt=document.querySelector("#wbHead .sec-title");if(_wt)_wt.textContent="Tool";window.scrollTo({top:0,behavior:"smooth"});}
+function openSearch(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();var _wt=document.querySelector("#wbHead .sec-title");if(_wt)_wt.textContent="Search";if(ROUTEQ){SEARCHF.tags=ROUTEQ.tags||[];if(ROUTEQ.sort)SEARCHF.sort=ROUTEQ.sort;ROUTEQ=null;renderToolList();}document.body.classList.add("wb");window.scrollTo({top:0,behavior:"smooth"});setTimeout(function(){var s=$("topSearch");if(s){s.focus();try{s.setSelectionRange(s.value.length,s.value.length);}catch(e){}}},70);if(typeof syncNav==="function")syncNav();}
 function openDirectory(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("dirv");window.scrollTo({top:0,behavior:"smooth"});}
 var pageFrom="home";
 function openBlog(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("blogv");renderBlog();window.scrollTo({top:0,behavior:"smooth"});}
@@ -1009,7 +1009,10 @@ $("favBtn").addEventListener("click",function(){
   saveFavorites();syncFavBtn();renderFavs();
 });
 var CATPURPOSE={"Data & Formats":"Convert, clean, profile and inspect JSON, CSV, YAML and friends.","Data Engineering":"Generators and calculators for dbt, Airflow, SodaCL, PySpark, Kafka, Snowflake and the rest of the modern stack — pipelines only, nothing generic.","SQL & Databases":"Format, validate, convert and build SQL — plus the connection strings to run it against a real database.","Developer":"Everyday developer utilities — encode, decode, generate, test, schedule.","Text":"Count, clean, convert and compare text.","Images":"Compress, convert, resize and edit images in the browser.","Media":"Audio and video tools that never upload your files.","Files":"Inspect, convert and wrangle files of every kind.","PDF":"Merge, split, protect and transform PDFs — all on-device.","Security":"Hashes, passwords, tokens and encryption helpers.","Design":"Colours, gradients and CSS generators.","Social & Marketing":"Sizes, captions and assets for social posts.","Business & Finance":"Invoices, receipts and the money maths behind them — loans, interest, tax and returns.","Utilities":"Small tools that save small minutes, every day.","Medical Coding":"Made for my wife, a medical coder, and for coders and revenue integrity teams everywhere: ICD-10-CM, ICD-10-PCS and HCPCS reference, denial and remittance tools, audits and a personal code book. Official CMS/CDC data, version-stamped on every result, no patient data, ever.","AI Tools":"Open models running on-device — nothing you type leaves the tab.","Agent Skills":"Workflow skills for AI coding agents — the data-engineering pack (spec, plan, build, validate, backfill, ship) with its platform presets, personas and starter packs, browsable and bundleable here.","Money":"Indian money maths \u2014 tax, savings schemes, loans and everyday budgets, with the rates stamped on every answer.","Health":"Everyday health numbers \u2014 protein, water, heart-rate zones and more. Reference ranges only, never a diagnosis.","Students":"Practice and converters for students \u2014 tables, mental maths, speed-distance-time and Roman numerals.","Productivity":"Small tools that keep the day moving \u2014 timers, alarms, lists and counters.","Office":"Word, Excel and PowerPoint in the browser \u2014 open, edit and convert Office documents without uploading them."};
-var CATORDER=["Data & Formats","SQL & Databases","Data Engineering","Developer","AI Tools","Agent Skills","Medical Coding","Health","PDF","Images","Media","Files","Text","Security","Design","Business & Finance","Money","Social & Marketing","Utilities","Students","Productivity","Office"];
+/* Featured revamp: deck/rail category order by everyday impact — PDF and
+   Images lead (scan/merge/compress are the highest-frequency jobs), then
+   Office, AI and the data bench; niche/paused categories last. */
+var CATORDER=["PDF","Images","Office","AI Tools","Data & Formats","Data Engineering","SQL & Databases","Developer","Business & Finance","Money","Files","Text","Utilities","Security","Design","Social & Marketing","Media","Productivity","Agent Skills","Students","Health","Medical Coding"];
 function catSlug(c){return String(c).toLowerCase().replace(/[^a-z0-9]+/g,"-");}
 function shortDesc(t){return esc(tDesc(t));}
 var deckOpen=null;
@@ -1074,7 +1077,11 @@ function renderPileDeck(){
 }
 function renderChrome(){
   /* quick actions */
-  var quickIds=["pdf-merge","json-format","sql-format","dbt-model","image-compress","pdf-text","csv-json","cron","snowflake-cost","gst-invoice","airflow-dag","image-convert","agent-skills-explorer","er-diagrammer"];
+  /* Featured revamp (12 Dec): quick actions ranked by everyday-job
+     frequency — scan/merge/compress/split/convert first, the all-in-one
+     Workflow Builder prominent, then image, GST, AI chat, QR; the data
+     bench keeps two slots (JSON/SQL) instead of leading. */
+  var quickIds=["scan-pdf","pdf-merge","pdf-compress","pdf-split","pdf-word","jpg-pdf","workflow-builder","image-compress","img-bgremove","gst-invoice","ai-chatpdf-key","qr-code","json-format","sql-format"];
   $("quickGrid").innerHTML=quickIds.map(function(id){var t=toolById(id);if(!t)return "";
     return '<a class="quick" style="text-decoration:none" href="/tool/'+t.id+'" data-open-tool="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><b>'+esc(tName(t))+'</b></a>';}).join("");
   /* Studios: THE canonical studio list — the home grid, its count and
@@ -1083,8 +1090,8 @@ function renderChrome(){
      app-part-10 is a different thing: the focus-layout tool set.)
      Each card names its category and opens /tool/<id>. */
   var studioIds=window.STACKPILE_STUDIOS=[
-    ["photo-editor","14 live adjustment sliders, one-tap filters, crop and straighten, text, shapes and layers, frames — and a full-resolution export."],
     ["pdf-studio","Combine PDFs and images, drag pages to reorder, annotate any page, sign, watermark, and download one finished PDF."],
+    ["photo-editor","14 live adjustment sliders, one-tap filters, crop and straighten, text, shapes and layers, frames — and a full-resolution export."],
     ["csv-studio","Open a CSV and filter, sort, profile every column, clean it, chart it and export — the grid stays fast on big files."],
     ["json-studio","Validate with the exact error line and column, walk the tree, query with JSONPath, generate a schema, convert anywhere."],
     ["screenshot-studio","Dress a screenshot with backdrops, device frames, 3D tilt and privacy marks, then export a product-shot image."],
@@ -5050,8 +5057,12 @@ function refreshHowTo(){/* How to Use is plain words now — nothing to refresh.
 function enterFocus(){
   document.body.classList.remove("settings");
   document.body.classList.remove("library");
-  document.body.classList.remove("blogv");
-  document.body.classList.remove("pagev");
+  /* One back control per view: clear every view class (wb/catv/discv/
+     dirv/catsv/blogv/pagev) so a section head's .view-back can never
+     stack above the focus bar's Back when a tool opens from Search,
+     a category, Discovery or the Directory. The focus bar (Back +
+     Category + Categories) is the tool view's single nav. */
+  clearViews();
   document.body.classList.add("focus");
   if(activeTool){$("focusName").textContent=tName(activeTool);$("focusCat").textContent=tStr("catPrefix")+tCat(activeTool.cat);}
   var wb=document.getElementById("workbench");if(wb)wb.scrollIntoView({behavior:"smooth",block:"start"});
