@@ -419,7 +419,16 @@ function renderRoute(p, meta) {
        the estimate into the article record. */
     run(`(function(){var a=articleBySlug(${JSON.stringify(slug)});var d=a&&Object.getOwnPropertyDescriptor(a,"body");if(a&&d&&d.get)a.mins=artMins(a.body);})()`, "exactMins");
     run(`renderArticle(${JSON.stringify(slug)})`, "renderArticle");
-    return { cls: "pagev", slots: capture(["pageBody"]) };
+    /* Intent articles carry an authored faq field mirroring the visible
+       FAQ section; emit it as schema pairs (B9). Auto/manual articles
+       without the field stay visible-but-unmarked. */
+    const faq = JSON.parse(run(
+      `(function(){var a=articleBySlug(${JSON.stringify(slug)});` +
+      `if(!a||!Array.isArray(a.faq)||a.faq.length<1)return "null";` +
+      `var plain=(typeof faqPlainText==="function")?faqPlainText:function(x){return String(x);};` +
+      `return JSON.stringify(a.faq.map(function(qa){return [plain(qa[0]),plain(qa[1])];}));})()`,
+      "articleFaq"));
+    return { cls: "pagev", slots: capture(["pageBody"]), faq: faq || undefined };
   }
   if (kind === "category") {
     const cat = run(`(function(){var m={};toolCats().forEach(function(c){m[catSlug(c[0])]=c[0];});return m[${JSON.stringify(p.slice(1))}]||null;})()`, "catLookup");
@@ -462,13 +471,19 @@ function renderRoute(p, meta) {
       if(rel.length)how+="<h4>Related tools</h4>"+relatedHtml(rel);
       how+='<a class="td-relbtn td-guidebtn" href="/blog/'+esc(t.id)+'" data-article="'+esc(t.id)+'">Read the guide</a>';
       slots.howTo=how;
-      return JSON.stringify({slots:slots,cat:t.cat,studioFocus:!!(typeof STUDIO_FOCUS_TOOLS!=="undefined"&&STUDIO_FOCUS_TOOLS[t.id])});
+      var faq=null;
+      if(d&&Array.isArray(d.faq)&&d.faq.length>=5){
+        var plain=(typeof faqPlainText==="function")?faqPlainText:function(x){return String(x);};
+        faq=d.faq.map(function(qa){return [plain(qa[0]),plain(qa[1])];});
+      }
+      return JSON.stringify({slots:slots,cat:t.cat,faq:faq,studioFocus:!!(typeof STUDIO_FOCUS_TOOLS!=="undefined"&&STUDIO_FOCUS_TOOLS[t.id])});
     })()`, "renderTool"));
     if (out.missing) throw new Error("tool not in registry: " + id);
     return {
       cls: out.studioFocus ? "focus studio-focus" : "focus",
       slots: out.slots,
       attrs: { focusCat: { href: run(`"/"+spCatSlug(${JSON.stringify(out.cat)})`, "focusCatHref") } },
+      faq: out.faq || undefined,
     };
   }
   if (kind === "page") {
@@ -512,9 +527,12 @@ function finalise(rec) {
   }
   const out = { b: rec.cls, s };
   if (rec.attrs && Object.keys(rec.attrs).length) out.a = rec.attrs;
+  if (rec.faq && rec.faq.length) out.f = rec.faq;
   return out;
 }
-const bodyBytes = (rec) => Object.values(rec.s).reduce((n, v) => n + bytes(v), 0);
+const bodyBytes = (rec) =>
+  Object.values(rec.s).reduce((n, v) => n + bytes(v), 0) +
+  (rec.f || []).reduce((n, qa) => n + bytes(qa[0]) + bytes(qa[1]), 0);
 
 const allPaths = Object.keys(routes).sort();
 const skipped = []; // { path, reason } — explicit, never silent
@@ -559,7 +577,20 @@ for (const p of allPaths) {
 for (const [p, rec] of records) {
   assert(!routes[p].x, "noindex route leaked into records: " + p);
   const bb = bodyBytes(rec);
-  const bodyChars = Object.values(rec.s).reduce((n, v) => n + v.length, 0);
+  const bodyChars = Object.values(rec.s).reduce((n, v) => n + v.length, 0) +
+    (rec.f || []).reduce((n, qa) => n + qa[0].length + qa[1].length, 0);
+  if (rec.f) {
+    assert(Array.isArray(rec.f) && rec.f.length >= 1 && rec.f.length <= 12,
+      "faq pair count out of range for " + p);
+    for (const qa of rec.f) {
+      assert(Array.isArray(qa) && qa.length === 2 &&
+        typeof qa[0] === "string" && typeof qa[1] === "string" &&
+        qa[0].trim() && qa[1].trim() && qa[0].length <= 300 && qa[1].length <= 2000,
+        "invalid faq pair for " + p + ": " + JSON.stringify(qa).slice(0, 120));
+      assert(!/\[\[(tool|blog|page):/.test(qa[0] + qa[1]),
+        "faq schema pair still carries link syntax for " + p);
+    }
+  }
   /* Middleware caps total slot HTML including the shared headCats rail,
      in JS string chars; assert bytes too so UTF-8-heavy content cannot
      pass here and fail open per-request. */
@@ -677,6 +708,12 @@ console.log("  chunks: " + chunkSizes.length + " files, min " + chunkSizes[0] + 
   " / max " + chunkSizes[chunkSizes.length - 1] + " bytes" +
   " (hash chunks median " + median(hashChunkSizes) + ", max " + hashChunkSizes[hashChunkSizes.length - 1] + ")");
 console.log("  totals: " + totalBytes + " bytes raw, " + totalGzip + " gzip (sum of per-chunk gzip-9)");
+{
+  let faqRoutes = 0, faqPairs = 0;
+  for (const rec of records.values()) if (rec.f) { faqRoutes++; faqPairs += rec.f.length; }
+  console.log("  faq schema: " + faqRoutes + " routes, " + faqPairs + " authored pairs in chunk f fields; " +
+    "max chunk " + chunkSizes[chunkSizes.length - 1] + " of " + MAX_CHUNK + " byte cap");
+}
 
 if (renderSkips.length) {
   console.log("\n  *** WARNING: " + renderSkips.length + " route(s) SKIPPED and will stay meta-only: ***");

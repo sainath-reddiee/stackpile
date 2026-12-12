@@ -7,6 +7,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { articleFiles } = require("./lib-registry");
 
 const ORIGIN = process.env.SITE_ORIGIN || "https://stackpile.dev";
 const ROOT = path.join(__dirname, "..");
@@ -44,7 +45,7 @@ function extractObject(text, pos) {
   return "";
 }
 function field(obj, key) {
-  const m = obj.match(new RegExp(key + ':"((?:[^"\\\\]|\\\\.)*)"'));
+  const m = obj.match(new RegExp('"?'+key+'"?:\\s*"((?:[^"\\\\]|\\\\.)*)"'));
   return m ? m[1] : "";
 }
 function collectTools() {
@@ -147,14 +148,17 @@ function collectTools() {
 function collectArticles() {
   const arts = [];
   try {
-    const text = fs.readFileSync(path.join(JS_DIR, "app-part-13.js"), "utf8");
-    const re = /\{slug:"([^"]+)"/g;
-    let m;
-    while ((m = re.exec(text))) {
-      const obj = extractObject(text, m.index);
-      const title = cleanText(field(obj, "title"));
-      const excerpt = cleanText(field(obj, "excerpt"));
-      if (title) arts.push({ slug: m[1], title, excerpt });
+    for (const file of articleFiles()) {
+      const text = fs.readFileSync(file, "utf8");
+      const re = /\{\s*"?slug"?:\s*"([^"]+)"/g;
+      let m;
+      while ((m = re.exec(text))) {
+        const obj = extractObject(text, m.index);
+        const title = cleanText(field(obj, "title"));
+        const excerpt = cleanText(field(obj, "excerpt"));
+        if (title && !arts.some((a) => a.slug === m[1]))
+          arts.push({ slug: m[1], title, excerpt });
+      }
     }
   } catch (e) {}
   return arts;

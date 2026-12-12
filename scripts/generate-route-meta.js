@@ -13,6 +13,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const { docsOrder, articleFiles } = require("./lib-registry");
 
 const ORIGIN = process.env.SITE_ORIGIN || "https://stackpile.dev";
 const ROOT = path.join(__dirname, "..");
@@ -52,7 +53,7 @@ function extractObject(text, pos) {
   return "";
 }
 function field(obj, key) {
-  const m = obj.match(new RegExp(key + ':"((?:[^"\\\\]|\\\\.)*)"'));
+  const m = obj.match(new RegExp('"?'+key+'"?:\\s*"((?:[^"\\\\]|\\\\.)*)"'));
   return m ? m[1] : "";
 }
 /* Cut to at most n chars at a word boundary, with a single "…" only when
@@ -221,8 +222,10 @@ function collectToolDocs() {
   const ctx = vm.createContext({ window: win, TOOL_DOCS: win.TOOL_DOCS, console });
   const dir = path.join(JS_DIR, "docs");
   try {
-    for (const name of fs.readdirSync(dir).sort()) {
-      if (!name.endsWith(".js")) continue;
+    /* Index load order, not alphabetical: later assignment wins in the
+       browser, so the generator must see the same winner (B9 fix for
+       the 10 business duplicates whose thin copy won alphabetically). */
+    for (const name of docsOrder()) {
       try {
         vm.runInContext(fs.readFileSync(path.join(dir, name), "utf8"), ctx, { filename: name });
       } catch (e) {
@@ -240,15 +243,24 @@ const articleStats = { lead: 0, fallback: 0, reframed: 0, manualOrHelper: 0 };
 function collectArticles(tools, toolDocs) {
   const arts = new Map();
   const text = fs.readFileSync(path.join(JS_DIR, "app-part-13.js"), "utf8");
-  /* manual literal entries: {slug:"...", title:"...", excerpt:"..."} */
-  const re = /\{slug:"([^"]+)"/g;
+  /* manual literal entries: {slug:"...", title:"...", excerpt:"..."}
+     in app-part-13.js, plus the JSON-shaped intent entries in
+     articles-intent.js ("slug":"..."). Title/excerpt/cat precede body
+     in both shapes, so field() reads the entry, not body text. */
   let m;
-  while ((m = re.exec(text))) {
-    const obj = extractObject(text, m.index);
-    const title = cleanText(field(obj, "title"));
-    const excerpt = cleanText(field(obj, "excerpt"));
-    const cat = cleanText(field(obj, "cat")) || "Data Engineering";
-    if (title) arts.set(m[1], { slug: m[1], title, excerpt, cat });
+  for (const file of articleFiles()) {
+    const src = fs.readFileSync(file, "utf8");
+    const re = /\{\s*"?slug"?:\s*"([^"]+)"/g;
+    while ((m = re.exec(src))) {
+      const obj = extractObject(src, m.index);
+      const title = cleanText(field(obj, "title"));
+      const excerpt = cleanText(field(obj, "excerpt"));
+      const cat = cleanText(field(obj, "cat")) || "Data Engineering";
+      const date = field(obj, "date");
+      const updated = field(obj, "updated");
+      if (title && !arts.has(m[1]))
+        arts.set(m[1], { slug: m[1], title, excerpt, cat, date, updated });
+    }
   }
   /* helper-generated entries: deArticle("tool","Title","Intro",...) /
      finArticle("tool","Title","Intro",...,"Category") */
@@ -368,15 +380,36 @@ for (const t of tools) {
   const desc = t.desc || ("Use " + t.name + " free in your browser on Stackpile. No account, no upload.");
   const extra = { n: t.name, c: t.cat || "Utilities" };
   if (DEFERRED_TOOLS.has(t.id)) extra.x = 1;
-  put("/tool/" + t.id, t.name + " — Stackpile", desc, "tool", extra);
+  /* Title formula (B9 steps 1-3): tool title drops the suffix when it
+     would exceed 60 chars. Client updateSiteMeta mirrors this exactly. */
+  const tt = t.name + " — Stackpile";
+  put("/tool/" + t.id, tt.length > 60 ? t.name : tt, desc, "tool", extra);
 }
 
 /* blog articles: manual + helper + auto */
 for (const a of articles) {
-  const date = a.slug.indexOf("vs-") === 0 ? "2026-12-11" : "2026-12-09";
+  /* Authored date wins ("12 Dec 2026" or ISO); vs-* and the rest keep
+     their real first-publication dates. dm only when an authored
+     updated date is later — never auto-stamped. */
+  const MONTHS = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
+  const iso = (s) => {
+    if (!s) return "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const mm = s.match(/^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})$/);
+    return mm ? mm[3] + "-" + MONTHS[mm[2]] + "-" + mm[1].padStart(2, "0") : "";
+  };
+  const date = iso(a.date) || (a.slug.indexOf("vs-") === 0 ? "2026-12-11" : "2026-12-09");
   const extra = { n: a.title, c: a.cat, dt: date };
+  const dm = iso(a.updated);
+  if (dm && dm > date) extra.dm = dm;
   if (DEFERRED_TOOLS.has(a.slug)) extra.x = 1;
-  put("/blog/" + a.slug, a.title + " — Stackpile Blog", a.excerpt || a.title, "article", extra);
+  /* Title formula (B9): auto guide ": how to use it — Stackpile Blog"
+     becomes ": guide — Stackpile"; manual/helper titles keep their
+     wording with the shorter " — Stackpile" suffix. H1 unchanged. */
+  const title = a.auto
+    ? a.title.replace(/: how to use it$/, ": guide") + " — Stackpile"
+    : a.title + " — Stackpile";
+  put("/blog/" + a.slug, title, a.excerpt || a.title, "article", extra);
 }
 
 /* categories */
@@ -389,7 +422,7 @@ for (const cat of cats) {
 
 /* static pages */
 const STATIC = {
-  "/blog": ["Tool guides — Stackpile Blog", "How-to guides for every Stackpile tool."],
+  "/blog": ["Tool guides — Stackpile", "How-to guides for every Stackpile tool."],
   "/categories": ["All categories — Stackpile", "Browse every Stackpile category, from PDF and data engineering to money and health."],
   "/discovery": ["Discovery — Stackpile", "New and notable tools on Stackpile."],
   "/directory": ["Directory — Stackpile", "Every Stackpile tool in one list, with a link to its official site."],

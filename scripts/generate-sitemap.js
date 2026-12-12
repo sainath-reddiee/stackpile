@@ -4,6 +4,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { articleFiles } = require("./lib-registry");
 
 const ORIGIN = process.env.SITE_ORIGIN || "https://stackpile.dev";
 const ROOT = path.join(__dirname, "..");
@@ -131,11 +132,13 @@ function collectToolIds() {
 }
 
 function collectArticleSlugs() {
-  const part13 = fs.readFileSync(path.join(JS_DIR, "app-part-13.js"), "utf8");
   const slugs = new Set();
-  const re = /\{slug:"([^"]+)"/g;
-  let m;
-  while ((m = re.exec(part13))) slugs.add(m[1]);
+  for (const file of articleFiles()) {
+    const text = fs.readFileSync(file, "utf8");
+    const re = /\{\s*"?slug"?:\s*"([^"]+)"/g;
+    let m;
+    while ((m = re.exec(text))) slugs.add(m[1]);
+  }
   DEFERRED_TOOLS.forEach((id) => slugs.delete(id));
   return slugs;
 }
