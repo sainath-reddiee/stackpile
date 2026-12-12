@@ -273,7 +273,7 @@ function openLangModal(){
   if(s)setTimeout(function(){s.focus();},40);
 }
 function closeLangModal(){var m=$("langModal");if(m)m.hidden=true;}
-var TAG_LABELS={data:"Data",json:"JSON",csv:"CSV",sql:"SQL",xml:"XML",yaml:"YAML",toml:"TOML",html:"HTML",css:"CSS",javascript:"JavaScript",markdown:"Markdown",pdf:"PDF",image:"Image",audio:"Audio",video:"Video",file:"File",text:"Text",url:"URL",regex:"Regex",jwt:"JWT",crypto:"Crypto",encoding:"Encoding",git:"Git",api:"API",network:"Network",date:"Date & Time",color:"Color",random:"Random",security:"Security",ai:"AI",finance:"Finance",medical:"Medical",generator:"Generator",formatter:"Formatter",converter:"Converter",validator:"Validator",calculator:"Calculator"};
+var TAG_LABELS={data:"Data",json:"JSON",csv:"CSV",sql:"SQL",xml:"XML",yaml:"YAML",toml:"TOML",html:"HTML",css:"CSS",javascript:"JavaScript",markdown:"Markdown",pdf:"PDF",image:"Image",audio:"Audio",video:"Video",file:"File",text:"Text",url:"URL",regex:"Regex",jwt:"JWT",crypto:"Crypto",encoding:"Encoding",git:"Git",api:"API",network:"Network",date:"Date & Time",color:"Color",random:"Random",security:"Security",ai:"AI",finance:"Finance",medical:"Medical",generator:"Generator",formatter:"Formatter",converter:"Converter",validator:"Validator",calculator:"Calculator",health:"Health",education:"Education",productivity:"Productivity"};
 var TAG_RULES=[
 ["json",/json/],["csv",/csv/],["sql",/sql/],["xml",/xml|sitemap/],["yaml",/yaml/],["toml",/toml/],
 ["html",/html/],["css",/css|scss|less/],["javascript",/javascript|node\.js/],["markdown",/markdown/],
@@ -324,7 +324,8 @@ function sortToolsBy(list,sort){
 function tagChipsHTML(scopeList,selected){
   var counts={};
   scopeList.forEach(function(t){toolTags(t).forEach(function(g){counts[g]=(counts[g]||0)+1;});});
-  var ids=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]||tagLabel(a).localeCompare(tagLabel(b));});
+  selected.forEach(function(g){if(!(g in counts))counts[g]=0;});
+  var ids=Object.keys(counts).sort(function(a,b){return (selected.indexOf(b)>=0)-(selected.indexOf(a)>=0)||counts[b]-counts[a]||tagLabel(a).localeCompare(tagLabel(b));});
   return ids.map(function(g){
     return '<button type="button" class="fchip'+(selected.indexOf(g)>=0?" on":"")+'" data-ftag="'+g+'" aria-pressed="'+(selected.indexOf(g)>=0?"true":"false")+'">'+esc(tagLabel(g))+'<span class="cnt">'+counts[g]+'</span></button>';
   }).join("");
@@ -336,6 +337,7 @@ function wireTagChips(container,selected,rerender){
       var g=b.getAttribute("data-ftag"),i=selected.indexOf(g);
       if(i>=0)selected.splice(i,1);else selected.push(g);
       rerender();
+      var nb=container.querySelector('[data-ftag="'+g+'"]');if(nb&&document.activeElement!==nb)nb.focus({preventScroll:true});
       if(typeof syncRoute==="function")syncRoute();
     });
   });
