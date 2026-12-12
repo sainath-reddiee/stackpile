@@ -308,7 +308,7 @@ for (const mode of ["404", "quota"]) {
   eq((index.match(/id="setBack"/g) || []).length, 1, "Settings keeps exactly one Back");
 
   const headers = read("_headers");
-  ok(/\/sw\.js\n\s+Cache-Control: no-cache/.test(headers), "_headers: sw.js no-cache");
+  ok(/\/sw\.js\n\s+Cache-Control: public, max-age=0, must-revalidate/.test(headers), "_headers: sw.js revalidate");
   ok(headers.includes("Service-Worker-Allowed: /"), "_headers: SW scope allowed");
   ok(/\/manifest\.webmanifest\n\s+Content-Type: application\/manifest\+json/.test(headers),
     "_headers: manifest content type");
