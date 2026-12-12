@@ -283,27 +283,27 @@
   var PRESETS = [
     { id: "scan-ocr-csv", name: "Scanned PDF → CSV", short: "Scan → OCR → Tables → CSV",
       accept: "application/pdf", multiple: false,
-      desc: "OCR every page on this device, read the tables, download a CSV.",
+      blog: "pipeline-scanned-pdf-ocr-tables-csv", desc: "OCR every page on this device, read the tables, download a CSV.",
       steps: ["Read PDF pages", "OCR (on-device)", "Extract tables", "Build CSV"] },
     { id: "merge-protect", name: "Merge → Protect PDF", short: "Merge → Compress → Redact → Protect",
       accept: "application/pdf", multiple: true, needsPassword: true,
-      desc: "Merge PDFs, compress, black out emails/phones/cards/PAN/Aadhaar, lock with a password.",
+      blog: "pipeline-merge-compress-redact-protect-pdf", desc: "Merge PDFs, compress, black out emails/phones/cards/PAN/Aadhaar, lock with a password.",
       steps: ["Merge PDFs", "Compress", "Redact personal data", "Password protect"] },
     { id: "invoice-sql", name: "Invoice → CSV + SQL", short: "Invoice → AI Extract → CSV → SQL",
       accept: "application/pdf", multiple: false, byok: true,
-      desc: "Extract invoice fields and line items to CSV and SQL. With your saved AI key the text goes directly to your provider; without a key it extracts locally on this device.",
+      blog: "pipeline-invoice-extract-csv-sql", desc: "Extract invoice fields and line items to CSV and SQL. With your saved AI key the text goes directly to your provider; without a key it extracts locally on this device.",
       steps: ["Read invoice text", "Extract fields", "Build CSV", "Build SQL"] },
     { id: "image-pdf", name: "Image → PDF", short: "Image → Compress → Convert → PDF",
       accept: "image/*", multiple: false,
-      desc: "Shrink and convert the image, then wrap it in a tidy PDF page.",
+      blog: "pipeline-image-compress-convert-pdf", desc: "Shrink and convert the image, then wrap it in a tidy PDF page.",
       steps: ["Load image", "Compress", "Convert format", "Build PDF"] },
     { id: "resume-jd", name: "Résumé → JD match → Cover letter", short: "Résumé → ATS → JD match → Tailor → Cover letter",
       accept: ".pdf,.docx,.txt,.json", multiple: false, goto: "/tool/resume-builder",
-      desc: "Open Résumé Builder Match & Pipelines: ATS check, weighted JD match, reorder-only tailoring, cover letter, export. Local by default; optional AI with your key.",
+      blog: "pipeline-resume-ats-jd-match-cover-letter", desc: "Open Résumé Builder Match & Pipelines: ATS check, weighted JD match, reorder-only tailoring, cover letter, export. Local by default; optional AI with your key.",
       steps: ["Import résumé", "ATS check", "JD match", "Tailor", "Cover letter", "Export"] },
     { id: "csv-report", name: "CSV → PDF report", short: "CSV → Clean → Chart → PDF report",
       accept: ".csv,.tsv,text/csv,text/plain", multiple: false,
-      desc: "Clean the CSV, chart the numbers, download a one-page PDF report.",
+      blog: "pipeline-csv-clean-chart-pdf-report", desc: "Clean the CSV, chart the numbers, download a one-page PDF report.",
       steps: ["Read CSV", "Clean rows", "Chart numbers", "Build PDF report"] }
   ];
   function presetById(id) {
@@ -782,10 +782,10 @@
 
   /* ---------------- UI (browser only) ---------------- */
   var CSS = ""
-    + ".spp-strip{margin:14px 0 4px}.spp-head{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}"
+    + ".spp-strip{margin:18px 0 6px;padding:14px;border:2px solid var(--accent,#0e7a5f);border-radius:18px;background:linear-gradient(135deg,rgba(14,122,95,.10),rgba(217,164,65,.12))}.spp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}.spp-badge{background:var(--accent,#0e7a5f);color:#fff;font-size:.68rem;font-weight:900;letter-spacing:.08em;padding:3px 8px;border-radius:999px}.spp-sub{margin:0 0 10px;font-size:.85rem;color:var(--ink-2,#5b4a38)}.spp-steps{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.spp-steps i{font-style:normal;font-size:.68rem;font-weight:700;border:1px solid var(--line,#d8c9ae);border-radius:999px;padding:2px 7px}.spp-guide{display:inline-block;margin-top:7px;margin-left:10px;font-size:.78rem;font-weight:800}"
     + ".spp-head h2{font-size:1.05rem;margin:0}.spp-head span{font-size:.82rem;color:var(--ink-2,#5b4a38)}"
-    + ".spp-cards{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}"
-    + ".spp-card{flex:1 0 168px;max-width:230px;text-align:left;cursor:pointer;border:1.5px solid var(--line,#d8c9ae);"
+    + ".spp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding:2px}@media(max-width:560px){.spp-cards{display:flex;overflow-x:auto;padding-bottom:8px}.spp-card{flex:1 0 76%}}"
+    + ".spp-card{text-align:left;cursor:pointer;border:1.5px solid var(--line,#d8c9ae);"
     + "background:var(--panel,#fffaf0);color:var(--ink,#26190e);border-radius:14px;padding:10px 12px;font:inherit}"
     + ".spp-card:hover{border-color:var(--accent,#0e7a5f)}.spp-card b{display:block;font-size:.92rem;margin-bottom:3px}"
     + ".spp-card small{display:block;font-size:.78rem;line-height:1.35;color:var(--ink-2,#5b4a38)}"
@@ -945,8 +945,11 @@
     input.click();
   }
   function cardHtml(p) {
-    return '<button type="button" class="spp-card" data-spp-run="' + p.id + '"><b>' +
-      esc(p.short) + "</b><small>" + esc(p.desc) + '</small><span class="spp-go">One tap →</span></button>';
+    return '<div class="spp-cardwrap"><button type="button" class="spp-card" data-spp-run="' + p.id + '"><b>' +
+      esc(p.short) + "</b><small>" + esc(p.desc) + '</small><span class="spp-steps">' +
+      p.steps.map(function (x) { return "<i>" + esc(x) + "</i>"; }).join("") +
+      '</span><span class="spp-go">▶ Run 1-click pipeline</span></button>' +
+      (p.blog ? '<a class="spp-guide" href="/blog/' + p.blog + '">Read the guide →</a>' : "") + "</div>";
   }
   function bindCards(scope) {
     scope.querySelectorAll("[data-spp-run]").forEach(function (b) {
@@ -957,19 +960,36 @@
       });
     });
   }
-  /* Home: one compact strip before Studios — no big block. */
+  /* Home: prominent 1-Click Pipelines section, above Quick actions.
+     Pipelines are Stackpile's unfair advantage (whole chains, one tap),
+     so they lead; Quick actions rotate daily below them. */
   function mountHome() {
     if (document.getElementById("sppHome")) return;
-    var anchor = document.getElementById("spHomeSection");
-    if (!anchor || !anchor.parentNode) return;
+    var quick = document.getElementById("quickGrid");
+    var anchor = quick && quick.previousElementSibling;
+    if (!anchor || !anchor.parentNode) {
+      anchor = document.getElementById("spHomeSection");
+      if (!anchor || !anchor.parentNode) return;
+      injectCss();
+      var strip0 = document.createElement("section");
+      strip0.className = "spp-strip"; strip0.id = "sppHome";
+      strip0.innerHTML = sppHomeHtml();
+      anchor.parentNode.insertBefore(strip0, anchor.nextSibling);
+      bindCards(strip0); return;
+    }
     injectCss();
-    var strip = document.createElement("div");
+    var strip = document.createElement("section");
     strip.className = "spp-strip"; strip.id = "sppHome";
-    strip.innerHTML = '<div class="spp-head"><h2>1-click pipelines</h2>' +
-      "<span>Whole chains, one tap — files stay on this device</span></div>" +
-      '<div class="spp-cards">' + PRESETS.map(cardHtml).join("") + "</div>";
-    anchor.parentNode.insertBefore(strip, anchor.nextSibling);
+    strip.setAttribute("aria-label", "1-click pipelines");
+    strip.innerHTML = sppHomeHtml();
+    anchor.parentNode.insertBefore(strip, anchor);
     bindCards(strip);
+  }
+  function sppHomeHtml() {
+    return '<div class="spp-head"><span class="spp-badge">1-CLICK</span><h2>1-Click Pipelines</h2></div>' +
+      '<p class="spp-sub">Whole chains in one tap — OCR to CSV, merge to protected PDF, résumé to cover letter. ' +
+      'Files carry through every step and stay on this device (AI steps only with your own key, disclosed).</p>' +
+      '<div class="spp-cards">' + PRESETS.map(cardHtml).join("") + "</div>";
   }
   /* Tool outputs: pills under each staged download that fits a pipeline. */
   function decorateDownloads() {

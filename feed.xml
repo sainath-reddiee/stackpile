@@ -5,6 +5,48 @@
   <description>Guides for Stackpile's free, private, browser-local tools for PDF, data, SQL and developers.</description>
   <language>en</language>
   <item>
+    <title>1-Click Pipeline: scanned PDF to CSV with on-device OCR and table extraction</title>
+    <link>https://stackpile.dev/blog/pipeline-scanned-pdf-ocr-tables-csv</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-scanned-pdf-ocr-tables-csv</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>One tap runs the whole chain: render pages, OCR on your device, read the tables, download CSV. No upload, no step-by-step tool hopping.</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: merge, compress, redact and password-protect a PDF</title>
+    <link>https://stackpile.dev/blog/pipeline-merge-compress-redact-protect-pdf</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-merge-compress-redact-protect-pdf</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Combine PDFs, shrink them, black out emails, phones, cards, PAN and Aadhaar, then lock with AES-256 — one tap, all on your device.</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: invoice PDF to CSV and SQL, with optional AI extraction</title>
+    <link>https://stackpile.dev/blog/pipeline-invoice-extract-csv-sql</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-invoice-extract-csv-sql</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Extract invoice fields and line items to CSV plus ready-to-run SQL. Local extraction by default; your own AI key only if you saved one, disclosed up front.</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: image to a tidy PDF, compressed and converted</title>
+    <link>https://stackpile.dev/blog/pipeline-image-compress-convert-pdf</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-image-compress-convert-pdf</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Shrink a photo, convert it to an efficient format, and wrap it in a fitted A4 PDF — one tap, on your device.</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: résumé ATS check, job-description match, tailoring and cover letter</title>
+    <link>https://stackpile.dev/blog/pipeline-resume-ats-jd-match-cover-letter</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-resume-ats-jd-match-cover-letter</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Import your résumé, check ATS basics, match it against a job description with weighted must-haves, tailor by reordering only, and draft a cover letter —…</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: CSV to a clean charted PDF report</title>
+    <link>https://stackpile.dev/blog/pipeline-csv-clean-chart-pdf-report</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-csv-clean-chart-pdf-report</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Trim, dedupe and repair headers, aggregate and chart the numbers, and download a one-page PDF report — one tap, on your device.</description>
+  </item>
+  <item>
     <title>Stackpile offline: install the app, keep working without a connection</title>
     <link>https://stackpile.dev/blog/stackpile-offline-install-guide</link>
     <guid isPermaLink="true">https://stackpile.dev/blog/stackpile-offline-install-guide</guid>
@@ -661,47 +703,5 @@
     <guid isPermaLink="true">https://stackpile.dev/blog/income-tax</guid>
     <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
     <description>Under the new regime a resident with taxable income up to Rs 12 lakh pays nil tax after the rebate, and a salary up to Rs 12.75 lakh is tax-free once the…</description>
-  </item>
-  <item>
-    <title>RD maths: why the first deposit earns five years of interest and the last earns one</title>
-    <link>https://stackpile.dev/blog/rd-calc</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/rd-calc</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>A recurring deposit is not a fixed deposit with monthly payments. Each deposit earns for a different length of time, so the interest is far less than…</description>
-  </item>
-  <item>
-    <title>SCSS, explained: Rs 30,750 a quarter on Rs 15 lakh, and what tax does to it</title>
-    <link>https://stackpile.dev/blog/scss-calc</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/scss-calc</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>The Senior Citizen Savings Scheme pays 8.2%, the highest rate among the small savings schemes, and it pays it out every quarter instead of compounding…</description>
-  </item>
-  <item>
-    <title>Post Office MIS: a monthly pay cheque from a lump sum, at 7.4%</title>
-    <link>https://stackpile.dev/blog/mis-calc</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/mis-calc</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>The Monthly Income Scheme turns a lump sum into a fixed monthly payout: Rs 9 lakh pays Rs 5,550 a month for five years, and the Rs 9 lakh comes back at…</description>
-  </item>
-  <item>
-    <title>NSC, explained: Rs 10,000 becomes Rs 14,490 in five years, plus the 80C angle</title>
-    <link>https://stackpile.dev/blog/nsc-calc</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/nsc-calc</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>The National Savings Certificate pays 7.7% compounded annually for a fixed five years. The rate is not the reason most people buy it: the investment…</description>
-  </item>
-  <item>
-    <title>KVP, explained: your money doubles in 115 months, which is 7.5% a year</title>
-    <link>https://stackpile.dev/blog/kvp-calc</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/kvp-calc</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Kisan Vikas Patra doubles your money in 115 months at 7.5%. The doubling sounds dramatic until you annualise it: it is 7.5% a year, the same as the rate…</description>
-  </item>
-  <item>
-    <title>Sukanya Samriddhi: Rs 1.5 lakh a year becomes Rs 71.8 lakh in 21 years</title>
-    <link>https://stackpile.dev/blog/ssy-calc</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/ssy-calc</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Sukanya Samriddhi pays 8.2%, the joint-highest small savings rate, and it is the only scheme where the deposit, the interest and the maturity are all…</description>
   </item>
 </channel></rss>

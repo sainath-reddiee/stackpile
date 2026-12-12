@@ -43,8 +43,8 @@ const progress = () => {
   return { events, onStep: (i, s, n) => events.push([i, s, n]) };
 };
 
-test("five presets, entry-point mapping", () => {
-  assert.equal(P.PRESETS.length, 5);
+test("six presets, entry-point mapping", () => {
+  assert.equal(P.PRESETS.length, 6);
   assert.deepEqual(P.presetsForFile("a.pdf", ""), ["scan-ocr-csv", "merge-protect", "invoice-sql"]);
   assert.deepEqual(P.presetsForFile("a.png", ""), ["image-pdf"]);
   assert.deepEqual(P.presetsForFile("a.csv", ""), ["csv-report"]);
