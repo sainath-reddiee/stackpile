@@ -79,7 +79,7 @@ function build(){
     +'<a class="bd-link bd-link-hi" href="/page/sponsors" data-nav-page="sponsors" data-bd-link>Sponsor a slot</a>'
     +'<a class="bd-link bd-link-hi" href="/page/coffee" data-nav-page="coffee" data-bd-link>Support Stackpile</a>'
     +'</nav>'
-    +'<div class="bd-foot"><a class="act2" href="/categories" data-bd-all>All categories</a><button type="button" class="act2" data-bd-search>Search everything</button></div>';
+    +'';
   document.body.appendChild(backdrop);document.body.appendChild(drawer);
   backdrop.addEventListener("click",close);
   drawer.addEventListener("click",function(e){

@@ -382,18 +382,64 @@
     });
   }
 
+
+  /* Explicit download buttons inside the language picker: visible before
+     picking a language, so phone users can fetch a model directly. */
+  async function renderPickerDownloads() {
+    if (typeof document === "undefined") return;
+    var grid = document.getElementById("langGrid");
+    if (!grid || !grid.parentNode) return;
+    var host = document.getElementById("bergamotPickerDownloads");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "bergamotPickerDownloads";
+      host.setAttribute("aria-label", "Download language models for offline translation");
+      host.style.cssText = "margin-top:14px;border-top:1.5px solid var(--line,#ddd);padding-top:12px";
+      var h = document.createElement("b");
+      h.textContent = "Download language model (offline, on-device)";
+      h.style.cssText = "display:block;margin-bottom:8px";
+      host.appendChild(h);
+      grid.parentNode.insertBefore(host, grid.nextSibling);
+    }
+    var langs = Object.keys(MODELS);
+    for (var i = 0; i < langs.length; i++) {
+      (function (lang) {
+        var id = "bergamotDl-" + lang;
+        var btn = document.getElementById(id);
+        if (!btn) {
+          btn = document.createElement("button");
+          btn.type = "button"; btn.id = id; btn.className = "act2";
+          btn.style.cssText = "display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:10px 14px;text-align:left";
+          btn.onclick = async function () {
+            btn.disabled = true;
+            var ok = await ensure(lang);
+            btn.disabled = false;
+            renderPickerDownloads();
+            var st = document.getElementById("langStatus");
+            if (st) { st.hidden = false; st.textContent = ok ? MODELS[lang].name + " model downloaded — pick " + MODELS[lang].name + " above to translate." : "Download not completed. Tap the download button to retry."; }
+          };
+          host.appendChild(btn);
+        }
+        isDownloaded(lang).then(function (done) {
+          btn.textContent = done ? MODELS[lang].name + " model downloaded \u2713" : "Download " + MODELS[lang].name + " language model (" + mb(modelBytes(lang) + WASM_BYTES) + ")";
+          btn.disabled = !!done;
+        });
+      })(langs[i]);
+    }
+  }
+
   var api = {
     MODELS: MODELS, WASM_URL: WASM_URL, WASM_BYTES: WASM_BYTES,
     modelBytes: modelBytes, mb: mb, fileUrl: fileUrl,
     isDownloaded: isDownloaded, download: download,
     deleteModel: deleteModel, deleteAll: deleteAll,
     ensure: ensure, translateBatch: translateBatch, friendlyError: friendlyError,
-    renderSettings: renderSettings
+    renderSettings: renderSettings, renderPickerDownloads: renderPickerDownloads
   };
   global.StackpileBergamot = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document !== "undefined") {
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderSettings);
-    else renderSettings();
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){renderSettings();renderPickerDownloads();});
+    else { renderSettings(); renderPickerDownloads(); }
   }
 })(typeof window !== "undefined" ? window : globalThis);
