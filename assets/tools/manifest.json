@@ -1341,7 +1341,7 @@
  },
  "xlsx-pdf": {
   "cat": "PDF",
-  "name": "Excel (XLSX) → PDF",
+  "name": "Excel → PDF",
   "file": "pdf/xlsx-pdf.js"
  },
  "pdf-split-text": {
@@ -3836,7 +3836,7 @@
  },
  "pdf-epub": {
   "cat": "PDF",
-  "name": "EPUB → PDF (Text)",
+  "name": "eBook (EPUB, MOBI, FB2) → PDF",
   "file": "pdf/pdf-epub.js"
  },
  "pdf-rotate-custom": {
