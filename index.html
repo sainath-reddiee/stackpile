@@ -2420,7 +2420,7 @@ window.QRCode={toString:function(text,opts,cb){
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js" integrity="sha384-sZlPHqJ8Pk1GMyFXfg9vOgDjyUZZe7wE2c0NoPg2z1vs2fmI4wOC0O1ONVyr73qa" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
-<script>window.__SPV="20261212-0332";</script>
+<script>window.__SPV="20261212-0346";</script>
 <script src="/assets/js/tool-lazy.js?v=ff86263a"></script>
 <script>
 "use strict";
@@ -2554,7 +2554,7 @@ __lt("text/case",{id:"case",cat:"Text",name:"Case Converter",desc:"Convert ident
 __lt("text/diff",{id:"diff",cat:"Text",name:"Text Diff",desc:"Line-by-line comparison of two texts — config before/after, SQL versions, schema snapshots."},["sample","extras","run"]),
 __lt("data-engineering/snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Snowflake Cost Calculator",desc:"Estimate a full monthly Snowflake bill: pick your cloud, region and edition for the real per-credit price, then warehouse size and generation, runtime, storage, cloud services, serverless features, data transfer and AI credits. Business questions in Simple mode, full controls in Technical mode. Prices from Snowflake's Service Consumption Table, effective December 7, 2026."},["sample","extras","noInput","run"]),
 __lt("images/image-compress",{id:"image-compress",cat:"Images",name:"Image Compressor",desc:"A batch image compressor with interactive Before/After split inspection: quality slider or aim at a target file size, PNG/JPEG/WebP output, quick max-dimension presets, EXIF metadata strip/keep, 1-click download per file or ZIP all — everything runs locally."},["sample","noInput","hideTextUI","widget","extras"]),
-__lt("pdf/text-pdf",{id:"text-pdf",cat:"PDF",name:"Text → PDF",desc:"Turn plain text into a clean PDF on this device: paste it or load a .txt file, add a title, and choose font size, paper, margins and page numbers. Paragraphs reflow; indented blocks keep their shape as code. A live preview shows the first page before you convert."},["sample", "extras", "run"]),
+__lt("pdf/text-pdf",{id:"text-pdf",cat:"PDF",name:"Text → PDF",desc:"Turn plain text into a clean PDF on this device: paste it or load a .txt file, add a title, and choose font (sans, serif or monospace), font size, line spacing, paper, margins and page numbers. Paragraphs reflow; indented blocks keep their shape as code. A live preview shows the first page before you convert."},["sample", "extras", "run"]),
 __lt("security/password",{id:"password",cat:"Security",name:"Password Generator",desc:"Strong random passwords, memorable passphrases and PINs from the browser crypto API — pick the character classes, exclude look-alike characters, generate a batch of up to 20 at once, and see the entropy of what you made. For database users, service accounts and everything else."},["sample","extras","noInput","run"]),
 __lt("design/aspect",{id:"aspect",cat:"Design",name:"Aspect Ratio Calculator",desc:"Reduce a resolution to its ratio and scale it to common widths — video, dashboards, social creatives."},["sample","extras","noInput","run"]),
 __lt("social-and-marketing/utm",{id:"utm",cat:"Social & Marketing",name:"UTM Link Builder",desc:"Build campaign URLs with utm_source, utm_medium and utm_campaign for posts, newsletters and ads."},["sample","extras","noInput","run"]),
@@ -2642,7 +2642,7 @@ __lt("pdf/pdf-sign",{id:"pdf-sign",cat:"PDF",name:"Sign PDF",desc:"Add a typed s
 __lt("pdf/pdf-text",{id:"pdf-text",cat:"PDF",name:"PDF to Text",desc:"Extract the readable text layer from a PDF — contracts, invoices, reports — on this device. Download it as a .txt named after your file, or copy it, with word and character counts. Scanned pages with no text layer are flagged with an OCR next step instead of returning empty text."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-jpg",{id:"pdf-jpg",cat:"PDF",name:"PDF to Image (JPG · PNG · WebP)",desc:"Convert PDF pages to images at an exact DPI (36–600) and JPEG quality (10–100) — or the Screen / Print presets. JPG for smallest files, PNG for lossless crisp text, WebP for the web; all pages or specific pages; one ZIP or separate files. The DPI is written into JPG and PNG headers, and a size estimate shows before you convert."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-tiff",{id:"pdf-tiff",cat:"PDF",name:"PDF → TIFF Images",desc:"Convert PDF pages to TIFF for print, archive and fax workflows: colour, grey or black and white; 150, 300 or 600 DPI; LZW, Deflate, no compression or CCITT Group 4 for black-and-white scans. One multipage TIFF or a ZIP of single pages, all pages or a page range, made on your device."},["special", "pdfMode", "fileAccept", "fileOpts", "sample"]),
-__lt("pdf/csv-pdf",{id:"csv-pdf",cat:"PDF",name:"CSV → PDF (Styled Table)",desc:"Turn CSV files into clean table PDFs: delimiter detected for you (comma, semicolon, tab or pipe) or chosen by hand, header row that repeats on every page, zebra stripes, font size, paper and orientation. A live preview shows the first rows before you convert, and several CSVs become a ZIP of PDFs. The reverse trip is PDF Tables to CSV."},["special", "pdfMode", "fileAccept", "fileMultiple", "fileOpts", "sample"]),
+__lt("pdf/csv-pdf",{id:"csv-pdf",cat:"PDF",name:"CSV → PDF (Styled Table)",desc:"Turn CSV files into clean table PDFs: delimiter detected for you (comma, semicolon, tab or pipe) or chosen by hand, header row that repeats on every page, colour palettes, border styles, custom title, zebra stripes, font size, paper and orientation. A live preview shows the first rows before you convert. Pick several CSVs, or a whole folder of them, and each becomes its own PDF in one ZIP. The reverse trip is PDF to Excel, with a CSV for every sheet."},["special", "pdfMode", "fileAccept", "fileMultiple", "fileOpts", "sample"]),
 __lt("pdf/pdf-to-epub",{id:"pdf-to-epub",cat:"PDF",name:"PDF → EPUB Ebook",desc:"Turn a text PDF into a reflowable EPUB ebook for Kindle, Kobo and phone readers: chapters split at the PDF bookmarks or large headings (or one chapter per page), a contents page, an optional cover from the first page, and title and author fields. Scanned PDFs are flagged with an OCR next step instead of an empty book."},["special", "pdfMode", "fileAccept", "fileOpts", "sample"]),
 __lt("pdf/jpg-pdf",{id:"jpg-pdf",cat:"PDF",name:"Image to PDF",desc:"Join JPG, PNG or WebP images into one PDF. Fit keeps the photo shape; A4 and US Letter centre the image on the page with a margin and never stretch it. Need SVG, BMP or GIF? Any Image to PDF handles those with the same page options."},["special","pdfMode","fileMultiple","fileAccept","sample","extras"]),
 __lt("pdf/pdf-info",{id:"pdf-info",cat:"PDF",name:"PDF Info & Metadata",desc:"What a PDF says about itself: pages, title, author, subject, keywords, creator, producer, whether it is password-protected, and file size — read from the file itself, without opening it elsewhere."},["special","pdfMode","fileAccept","sample"]),
@@ -2822,7 +2822,7 @@ __lt("text/summarizer",{id:"summarizer",cat:"Text",name:"Extractive Summarizer (
 __lt("pdf/pdf-nup",{id:"pdf-nup",cat:"PDF",name:"PDF N-up (2 or 4 pages per sheet)",desc:"Impose a PDF 2-up or 4-up per sheet — handouts, booklet drafts and paper-saving prints, via pdf-lib, fully local."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-crop",{id:"pdf-crop",cat:"PDF",name:"Crop PDF Margins",desc:"Trim the same margin (in points, 72pt = 1 inch) from every side of every page — removes scanner borders and excess white space."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-chunks",{id:"pdf-chunks",cat:"PDF",name:"Split PDF into Chunks",desc:"Split a PDF into fixed-size chunks (e.g. 10 pages each) — email-attachment limits and per-batch processing. Each part downloads in turn."},["special","pdfMode","fileAccept","fileOpts","sample"]),
-__lt("pdf/pdf-extractimg",{id:"pdf-extractimg",cat:"PDF",name:"Extract Images from PDF",desc:"Pull the embedded raster images out of a PDF - charts, scans and photos - with a gallery showing page and pixel size for each. Duplicates are removed, tiny icons can be filtered out, a page range can be chosen, and JPEG images can be handed back as their original bytes. Up to 200 images per run; the tool says so if there are more."},["special","pdfMode","fileAccept","fileOpts","sample"]),
+__lt("pdf/pdf-extractimg",{id:"pdf-extractimg",cat:"PDF",name:"Extract Images from PDF",desc:"Pull the embedded raster images out of a PDF - charts, scans and photos - with a gallery showing page and pixel size for each. Duplicates are removed, tiny icons can be filtered out, a page range can be chosen, and embedded images are handed back in their native format where the PDF stores one (JPEG, JPEG 2000, JBIG2, CCITT fax as TIFF), else as lossless PNG at native size. Up to 200 images per run; the tool says so if there are more."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-reorder",{id:"pdf-reorder",cat:"PDF",name:"Reorder PDF Pages (Organize)",desc:"Put pages in a new order — drag the page thumbnails (grid zoom included), use the arrow buttons, or type the order. Files never leave your device."},["special","pdfMode","fileAccept","fileOpts","sample"]),
 __lt("pdf/pdf-reverse",{id:"pdf-reverse",cat:"PDF",name:"Reverse PDF Pages",desc:"Flip the page order — last page first. Handy for stacks scanned in reverse."},["special","pdfMode","fileAccept","sample"]),
 __lt("pdf/pdf-duplicate",{id:"pdf-duplicate",cat:"PDF",name:"Duplicate PDF Pages",desc:"Repeat every page N times in place (page 1, page 1, page 2, page 2…) — handouts and multi-copy print runs."},["special","pdfMode","fileAccept","fileOpts","sample"]),
@@ -3146,27 +3146,27 @@ __lt("pdf/pdf-handwriting",{id:"pdf-handwriting",cat:"PDF",name:"PDF to Handwrit
    One copy of ICD-10-CM serves the three tools that used to embed their own. */
 var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",__MEDDATA_3="assets/data/med-pcs27.js",__MEDDATA_4="assets/data/med-cm27.js";
 </script>
-<script src="/assets/js/app-part-10.js?v=ad896b4c"></script>
+<script src="/assets/js/app-part-10.js?v=d694d8fd"></script>
 <script src="/assets/js/app-part-11.js?v=6603473b"></script>
 <script src="/assets/js/app-part-12.js?v=2553c09a"></script>
 <script src="/assets/js/app-part-13.js?v=2e2a9a18"></script>
 <script src="/assets/js/app-part-14.js?v=de8312c5"></script>
 <script src="/assets/js/app-part-15.js?v=26236e5e"></script>
 <script src="/assets/js/app-part-16.js?v=13c4cfff"></script>
-<script src="/assets/js/app-part-17.js?v=7a22c6b8"></script>
+<script src="/assets/js/app-part-17.js?v=37d35fe2"></script>
 <script src="/assets/js/app-02.js?v=86328e3a"></script>
 <script src="/assets/js/lang-extra.js?v=e06e2e85"></script>
 <script src="/assets/js/studios-pro.js?v=2afc2e21"></script>
-<script src="/assets/js/pdf-extras.js?v=07598227"></script>
+<script src="/assets/js/pdf-extras.js?v=294f44dd"></script>
 <script src="/assets/js/office-formula.js?v=053247bf"></script>
 <script src="/assets/js/office-core.js?v=f02fafc8"></script>
 <script src="/assets/js/office-slides.js?v=b9cbe246"></script>
-<script src="/assets/js/office-ui.js?v=85b86763"></script>
+<script src="/assets/js/office-ui.js?v=93869904"></script>
 <script src="/assets/js/office-sheet.js?v=fb568242"></script>
-<script src="/assets/js/office-doc.js?v=a1027a82"></script>
+<script src="/assets/js/office-doc.js?v=d7d2b3e3"></script>
 <script src="/assets/js/office-slides-ui.js?v=5e3f8f2d"></script>
 <script src="/assets/js/office-convert.js?v=0cedc70a"></script>
-<script src="/assets/js/convert-extras.js?v=7d39090a"></script>
+<script src="/assets/js/convert-extras.js?v=51c31a72"></script>
 <script src="/assets/js/med-ri-a.js?v=dff8064a"></script>
 <script src="/assets/js/med-ri-b.js?v=71938596"></script>
 <script src="/assets/js/med-ri-c.js?v=599b0b9d"></script>
@@ -3174,14 +3174,14 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="/assets/js/sponsors.js?v=5bc806f6"></script>
 <script src="/assets/js/docs/developer.js?v=e7882fb9"></script>
 <script src="/assets/js/docs/data-text.js?v=28d4254f"></script>
-<script src="/assets/js/docs/more-1.js?v=c884ec0b"></script>
+<script src="/assets/js/docs/more-1.js?v=ef4c5729"></script>
 <script src="/assets/js/docs/more-2.js?v=8731ce98"></script>
 <script src="/assets/js/docs/more-3.js?v=8d93b927"></script>
-<script src="/assets/js/docs/more-4.js?v=7e6833a1"></script>
+<script src="/assets/js/docs/more-4.js?v=1705a61f"></script>
 <script src="/assets/js/docs/more-5.js?v=446a026c"></script>
 <script src="/assets/js/docs/more-6.js?v=4bb46ba5"></script>
 <script src="/assets/js/docs/more-7.js?v=05082f65"></script>
-<script src="/assets/js/docs/office.js?v=6289619c"></script>
+<script src="/assets/js/docs/office.js?v=181952ca"></script>
 <script src="/assets/js/docs/med-ri-a.js?v=c43d641b"></script>
 <script src="/assets/js/docs/med-ri-b.js?v=0c0381af"></script>
 <script src="/assets/js/docs/med-ri-c.js?v=b0ec8632"></script>
