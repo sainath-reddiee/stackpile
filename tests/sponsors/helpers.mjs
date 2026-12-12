@@ -167,7 +167,7 @@ export function validIntake(overrides = {}) {
     name: "Ada Sponsor",
     email: "ada@acme.example.com",
     note: "Please invoice the marketing team.",
-    slotId: "home-strip",
+    slotId: "home-strip-1",
     durationDays: 30,
     startDate: isoToday(14),
     ...overrides,
@@ -679,7 +679,7 @@ export function bookingFixture(overrides = {}) {
   const durationDays = overrides.durationDays ?? 30;
   return {
     id: "bk_test_1",
-    slotId: "home-strip",
+    slotId: "home-strip-1",
     durationDays,
     startDate,
     endDate: refAddDays(startDate, durationDays - 1),

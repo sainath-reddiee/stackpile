@@ -72,12 +72,20 @@ function build(){
   drawer.innerHTML='<div class="bd-head"><b>Browse</b><button type="button" class="bd-x" aria-label="Close">×</button></div>'
     +'<input type="search" id="bdFilter" placeholder="Filter categories" aria-label="Filter categories" autocomplete="off">'
     +'<ul id="bdList" class="bd-list"></ul>'
+    +'<nav class="bd-links" aria-label="More">'
+    +'<a class="bd-link" href="/blog" data-nav-page="blog" data-bd-link>Blog</a>'
+    +'<a class="bd-link" href="/page/about" data-nav-page="about" data-bd-link>About</a>'
+    +'<a class="bd-link" href="/page/privacy" data-nav-page="privacy" data-bd-link>Privacy</a>'
+    +'<a class="bd-link bd-link-hi" href="/page/sponsors" data-nav-page="sponsors" data-bd-link>Sponsor a slot</a>'
+    +'<a class="bd-link bd-link-hi" href="/page/coffee" data-nav-page="coffee" data-bd-link>Support Stackpile</a>'
+    +'</nav>'
     +'<div class="bd-foot"><a class="act2" href="/categories" data-bd-all>All categories</a><button type="button" class="act2" data-bd-search>Search everything</button></div>';
   document.body.appendChild(backdrop);document.body.appendChild(drawer);
   backdrop.addEventListener("click",close);
   drawer.addEventListener("click",function(e){
     var n=e.target.closest?e.target:null;if(!n)return;
     if(n.closest(".bd-x")){close();return;}
+    if(n.closest("[data-bd-link]")){close();return;}
     var c=n.closest("[data-bd-cat]");
     if(c){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(e.button&&e.button>0))return;e.preventDefault();var cat=c.getAttribute("data-bd-cat");close();if(typeof openCategory==="function")openCategory(cat);if(typeof syncNav==="function")syncNav();return;}
     if(n.closest("[data-bd-all]")){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(e.button&&e.button>0))return;e.preventDefault();close();if(typeof openCategories==="function")openCategories();if(typeof syncNav==="function")syncNav();return;}

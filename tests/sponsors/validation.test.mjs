@@ -131,7 +131,7 @@ describe("email", () => {
 
 describe("slot / duration / start date", () => {
   test("unknown slot is rejected", async () => {
-    for (const slotId of ["home-banner", "HOME-STRIP", "home-strip-1", ""]) {
+    for (const slotId of ["home-banner", "HOME-STRIP", "home-strip-4", "home-strip-0", "guide-category-2", ""]) {
       const r = await validate(core, { slotId });
       assert.equal(r.ok, false, `slotId ${JSON.stringify(slotId)} was accepted`);
     }

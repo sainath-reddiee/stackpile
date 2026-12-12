@@ -19,7 +19,7 @@ import {
 } from "./core.js";
 import {
   approveBooking, cleanupExpired, createPendingBooking, deactivateBooking,
-  findConflicts, getActiveSponsors, getBooking, getBookingByPaymentId,
+  findConflicts, getActiveSponsors, getBookedRanges, getBooking, getBookingByPaymentId,
   isConstraintError, listBookings, markPaid, nowIso, recentBookingsByIp,
   setCheckoutSession, transitionAndRelease, updateBooking,
 } from "./db.js";
@@ -35,6 +35,7 @@ export async function publicSponsors(env) {
   const config = checkoutConfig(env);
   const today = todayUTC();
   let active = [];
+  let booked = [];
   if (env.SPONSORS_DB && typeof env.SPONSORS_DB.prepare === "function") {
     try {
       await cleanupExpired(env.SPONSORS_DB);
@@ -52,6 +53,12 @@ export async function publicSponsors(env) {
     } catch {
       active = []; // DB hiccup must not break the public slots listing.
     }
+    try {
+      const ranges = await getBookedRanges(env.SPONSORS_DB, today);
+      booked = ranges.map((r) => ({ slotId: r.slot_id, startDate: r.start_date, endDate: r.end_date }));
+    } catch {
+      booked = []; // timeline is optional; never fail the listing for it.
+    }
   }
   return json(
     {
@@ -59,6 +66,7 @@ export async function publicSponsors(env) {
       checkoutEnabled: config.enabled,
       slots: publicSlots(config.enabled),
       active,
+      booked,
       serverDate: today,
     },
     200,

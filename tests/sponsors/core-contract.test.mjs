@@ -24,11 +24,32 @@ describe("backend pure module presence", () => {
 });
 
 describe("slots", () => {
-  test("exactly 4 slots with the contract ids", () => {
+  test("4 placements with 8 exclusive positions", () => {
     const { value } = pick(core, ALIASES.slots);
     const slots = normaliseSlots(value);
-    assert.equal(slots.size, 4, `expected 4 slots, got ${[...slots.keys()].join(", ")}`);
-    assert.deepEqual([...slots.keys()].sort(), [...SLOT_IDS].sort());
+    assert.equal(slots.size, 8, `expected 8 positions, got ${[...slots.keys()].join(", ")}`);
+    assert.deepEqual([...slots.keys()].sort(), [
+      "guide-category-1", "home-strip-1", "home-strip-2", "home-strip-3",
+      "home-tile-1", "home-tile-2", "tool-strip-1", "tool-strip-2",
+    ]);
+  });
+
+  test("every position of a placement shares that placement's price", () => {
+    const { value } = pick(core, ALIASES.slots);
+    const slots = normaliseSlots(value);
+    for (const [id, p] of slots) {
+      const group = id.replace(/-\d+$/, "");
+      for (const d of DURATIONS) assert.equal(p[d], EXPECTED_SLOTS[group][d], `${id} ${d}d`);
+    }
+  });
+
+  test("legacy single-slot ids are aliases of position 1", async () => {
+    for (const id of SLOT_IDS) {
+      for (const d of DURATIONS) {
+        assert.equal(await priceFor(core, `${id}-1`, d), EXPECTED_SLOTS[id][d]);
+        assert.equal(await priceFor(core, id, d), EXPECTED_SLOTS[id][d]);
+      }
+    }
   });
 
   test("each slot carries 30/90-day USD prices from the contract", () => {
@@ -36,8 +57,8 @@ describe("slots", () => {
     const slots = normaliseSlots(value);
     for (const id of SLOT_IDS) {
       for (const d of DURATIONS) {
-        assert.equal(slots.get(id)?.[d], EXPECTED_SLOTS[id][d],
-          `${id} ${d}d: expected $${EXPECTED_SLOTS[id][d]}, got ${slots.get(id)?.[d]}`);
+        assert.equal(slots.get(`${id}-1`)?.[d], EXPECTED_SLOTS[id][d],
+          `${id} ${d}d: expected $${EXPECTED_SLOTS[id][d]}, got ${slots.get(`${id}-1`)?.[d]}`);
       }
     }
   });

@@ -76,6 +76,22 @@ export async function getActiveSponsors(db, today) {
   return results || [];
 }
 
+/* Reserved day-ranges per slot from today on (paid, approved or on a pending
+   hold). Public timeline only: slot + dates, no brand, contact or payment data. */
+export async function getBookedRanges(db, today) {
+  const { results } = await db
+    .prepare(
+      `SELECT slot_id, MIN(day) AS start_date, MAX(day) AS end_date
+         FROM reservation_days
+        WHERE day >= ?
+        GROUP BY slot_id, booking_id
+        ORDER BY slot_id, start_date`,
+    )
+    .bind(today)
+    .all();
+  return results || [];
+}
+
 export async function listBookings(db, { status = null, limit = 100, offset = 0 } = {}) {
   const safeLimit = Math.min(Math.max(Number(limit) || 100, 1), 200);
   const safeOffset = Math.max(Number(offset) || 0, 0);

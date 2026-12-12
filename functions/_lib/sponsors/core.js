@@ -1,7 +1,8 @@
 /**
  * Sponsor slots — pure logic (no DB, no network, no env mutation).
  *
- * Exactly 4 exclusive slots, 30/90-day durations, placeholder USD prices.
+ * Four placements with 8 exclusive positions in total, 30/90-day durations,
+ * placeholder USD prices per placement.
  * Prices are config here (single source of truth); the matching Dodo product
  * IDs come from env vars (see productEnvName / README.md). Checkout stays
  * disabled unless every gate in checkoutConfig() is present.
@@ -17,37 +18,46 @@ export const DURATIONS = [30, 90];
 export const PENDING_EXPIRY_MINUTES = 45;
 export const MAX_START_DAYS_AHEAD = 365;
 
-export const SLOTS = [
-  {
-    id: "home-strip",
-    label: "Home strip",
-    placement: "Homepage strip",
-    prices: { 30: 79, 90: 199 },
-  },
-  {
-    id: "home-tile",
-    label: "Home tile",
-    placement: "Homepage tile",
-    prices: { 30: 49, 90: 119 },
-  },
-  {
-    id: "tool-strip",
-    label: "Tool strip",
-    placement: "Tool pages strip",
-    prices: { 30: 99, 90: 249 },
-  },
-  {
-    id: "guide-category",
-    label: "Guide category",
-    placement: "Guide category pages",
-    prices: { 30: 59, 90: 149 },
-  },
+/**
+ * Placements and how many exclusive positions each one has. Prices are per
+ * placement (every position of a placement costs the same) and the matching
+ * Dodo product is per placement + duration, so adding positions needs no new
+ * products or env vars.
+ */
+export const PLACEMENTS = [
+  { id: "home-strip", label: "Home featured", placement: "Homepage strip", positions: 3, prices: { 30: 79, 90: 199 } },
+  { id: "home-tile", label: "Home tile", placement: "Homepage tile", positions: 2, prices: { 30: 49, 90: 119 } },
+  { id: "tool-strip", label: "Tool strip", placement: "Tool pages strip", positions: 2, prices: { 30: 99, 90: 249 } },
+  { id: "guide-category", label: "Guides and categories", placement: "Guide and category pages", positions: 1, prices: { 30: 59, 90: 149 } },
 ];
+
+/** One entry per sellable position, e.g. id "home-strip-2" (group "home-strip", position 2). */
+export const SLOTS = PLACEMENTS.flatMap((g) =>
+  Array.from({ length: g.positions }, (_, i) => ({
+    id: g.id + "-" + (i + 1),
+    group: g.id,
+    position: i + 1,
+    label: g.positions > 1 ? g.label + " " + (i + 1) : g.label,
+    placement: g.placement,
+    prices: g.prices,
+  })),
+);
 
 export const SLOT_IDS = SLOTS.map((s) => s.id);
 
+/** Pre-positions ids (one slot per placement) are aliases of position 1. */
+export const LEGACY_SLOT_IDS = Object.fromEntries(PLACEMENTS.map((g) => [g.id, g.id + "-1"]));
+
+/** Canonical position id for a (possibly legacy) slot id, or null. */
+export function canonicalSlotId(slotId) {
+  if (typeof slotId !== "string") return null;
+  if (SLOT_IDS.includes(slotId)) return slotId;
+  return LEGACY_SLOT_IDS[slotId] || null;
+}
+
 export function slotById(slotId) {
-  return SLOTS.find((s) => s.id === slotId) || null;
+  const id = canonicalSlotId(slotId);
+  return id ? SLOTS.find((s) => s.id === id) || null : null;
 }
 
 /** Placeholder price in whole USD, or null for an unknown slot/duration. */
@@ -58,11 +68,13 @@ export function priceFor(slotId, durationDays) {
   return typeof price === "number" ? price : null;
 }
 
-/** e.g. ("home-strip", 30) -> "DODO_PRODUCT_HOME_STRIP_30" */
+/** e.g. ("home-strip-2", 30) or legacy ("home-strip", 30) -> "DODO_PRODUCT_HOME_STRIP_30" */
 export function productEnvName(slotId, durationDays) {
+  const slot = slotById(slotId);
+  const group = slot ? slot.group : String(slotId).replace(/-\d+$/, "");
   return (
     "DODO_PRODUCT_" +
-    String(slotId).toUpperCase().replace(/-/g, "_") +
+    group.toUpperCase().replace(/-/g, "_") +
     "_" +
     String(Number(durationDays))
   );
@@ -76,7 +88,7 @@ export function productEnvName(slotId, durationDays) {
  */
 export function publicSlots(includePrices = false) {
   return SLOTS.map((s) => {
-    const slot = { id: s.id, label: s.label, placement: s.placement };
+    const slot = { id: s.id, group: s.group, position: s.position, label: s.label, placement: s.placement };
     if (includePrices) {
       slot.prices = { 30: s.prices[30], 90: s.prices[90] };
       slot.currency = CURRENCY;
@@ -156,8 +168,9 @@ function checkHttpsUrl(value, maxLen) {
 }
 
 function validateSlotDurationStart(input, today, errors) {
-  const slotId = cleanString(input.slotId);
-  if (!slotId || !slotById(slotId)) errors.slotId = "unknown_slot";
+  const rawSlot = cleanString(input.slotId);
+  const slotId = canonicalSlotId(rawSlot) || rawSlot;
+  if (!rawSlot || !slotById(rawSlot)) errors.slotId = "unknown_slot";
 
   let durationDays = input.durationDays;
   if (typeof durationDays === "string" && /^\d+$/.test(durationDays.trim())) {
@@ -288,9 +301,9 @@ export function checkoutConfig(env = {}) {
   if (!env.SPONSORS_DB || typeof env.SPONSORS_DB.prepare !== "function") {
     missing.push("SPONSORS_DB");
   }
-  for (const slot of SLOTS) {
+  for (const placement of PLACEMENTS) {
     for (const d of DURATIONS) {
-      const name = productEnvName(slot.id, d);
+      const name = productEnvName(placement.id + "-1", d);
       if (!nonEmpty(env[name])) missing.push(name);
     }
   }

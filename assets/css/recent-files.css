@@ -174,6 +174,8 @@ section.hero .drop-actions .btn{min-height:2.5rem}
 .mu-sponsor:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(38,25,14,.18)}
 .mu-sponsor:focus-visible,.sp-cta:focus-visible,.sp-name:focus-visible,.sp-x:focus-visible,.more-btn:focus-visible,.deck-arrow:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .mu-sponsor .sp-badge{flex:none}
+/* The page-thumbnail .sp-badge in index.html is position:absolute; keep sponsor labels in flow. */
+.sp-strip .sp-badge,.mu-sponsor .sp-badge{position:static;flex:none;font-size:.66rem;font-weight:600;border-radius:6px;pointer-events:auto}
 .mu-sponsor .sp-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .more-row{display:flex;justify-content:center;margin:12px 0 0}
 .more-btn{display:inline-flex;align-items:center;gap:8px;min-height:2.5rem;padding:6px 18px;font-weight:800}
@@ -245,3 +247,38 @@ section.hero h1.hero.home-h .hl{text-decoration:none;position:relative;display:i
 /* Medical Coding is made for the author's wife: a small heart tag on its Home card */
 .deck-love{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#ffe0ea;color:#b4234f;border:2px solid #26190e;font:800 .72rem/1.4 "Nunito",sans-serif;white-space:nowrap;vertical-align:middle}
 [data-theme="dark"] .deck-love{background:#4a1f2e;color:#ffb3c9}
+
+/* sponsors page: slot overview + 90-day timeline */
+.sp-overview{margin:0 0 22px;padding:16px;background:var(--yellow-soft);border:var(--border);border-radius:16px;box-shadow:var(--shadow)}
+.sp-ov-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:10px}
+.sp-ov-title{margin:0;font-size:1.15rem}
+.sp-ov-count{margin:0;font-weight:800;font-size:.92rem}
+.sp-ov-list{display:grid;gap:12px}
+.sp-ov-row{display:grid;gap:4px}
+.sp-ov-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sp-ov-chip{font:700 .72rem/1 "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border:1.5px solid var(--ink);border-radius:999px;background:var(--panel);color:var(--ink)}
+.sp-ov-chip.is-taken{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sp-ov-chip.is-open{background:var(--teal);color:#fff;border-color:var(--teal)}
+.sp-ov-note{color:var(--ink-2);font-size:.84rem}
+.sp-tl{position:relative;height:14px;border:1.5px solid var(--ink);border-radius:999px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(33.333% - 1px),rgba(38,25,14,.18) calc(33.333% - 1px),rgba(38,25,14,.18) 33.333%),var(--panel);overflow:hidden}
+.sp-tl-seg{position:absolute;top:0;bottom:0;background:var(--accent);min-width:3px}
+.sp-tl-today{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ink);z-index:2}
+.sp-tl-scale{display:flex;justify-content:space-between;margin-top:6px;color:var(--ink-2);font:600 .7rem/1 "IBM Plex Mono",ui-monospace,monospace}
+.sp-ov-legend{display:flex;gap:14px;margin:10px 0 0;font-size:.78rem;color:var(--ink-2)}
+.sp-lg::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border:1.5px solid var(--ink);border-radius:3px;vertical-align:-1px}
+.sp-lg-booked::before{background:var(--accent);border-color:var(--accent)}
+.sp-lg-free::before{background:var(--panel)}
+.sp-ov-foot{margin:8px 0 0;font-size:.78rem;color:var(--ink-2)}
+html[data-theme="dark"] .sp-overview{background:var(--panel-2)}
+
+/* Several positions in one placement: cards sit side by side, wrapping on narrow screens */
+.sp-multi{display:block}
+.sp-multi.sp-multi-n{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.sp-multi.sp-multi-n .sp-strip{height:100%}
+.sp-multi.sp-multi-n .sp-strip{flex-wrap:wrap;gap:8px 12px}
+.sp-multi.sp-multi-n .sp-body{flex:1 1 150px;min-width:0}
+.sp-multi.sp-multi-n .sp-cta{margin-left:auto}
+.bd-links{display:flex;flex-wrap:wrap;gap:6px 8px;padding-top:10px;border-top:1.5px dashed rgba(38,25,14,.25)}
+.bd-link{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:12px;font-weight:700;color:var(--ink);text-decoration:none}
+.bd-link:hover,.bd-link:focus-visible{background:var(--yellow-soft)}
+.bd-link-hi{background:var(--yellow-soft);border:1.5px solid rgba(38,25,14,.35)}

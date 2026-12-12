@@ -210,7 +210,7 @@ describe("checkout gating at the handler", { skip: skipReason }, () => {
     const { status, body } = await publicActive(disabledEnv);
     assert.equal(status, 200);
     assert.equal(body.checkoutEnabled, false);
-    assert.equal(body.slots.length, 4, "4 slots still listed");
+    assert.equal(body.slots.length, 8, "8 positions still listed");
     for (const slot of body.slots) {
       assert.ok(slot.id && slot.label, "slot metadata kept");
       assert.equal("prices" in slot, false,
@@ -221,7 +221,7 @@ describe("checkout gating at the handler", { skip: skipReason }, () => {
     if (handlers.availability) {
       const res = await handlers.availability({
         request: new Request(
-          `https://stackpile.dev/api/sponsors/availability?slotId=home-strip&startDate=${isoToday(30)}&durationDays=30`),
+          `https://stackpile.dev/api/sponsors/availability?slotId=home-strip-1&startDate=${isoToday(30)}&durationDays=30`),
         env: disabledEnv, params: {},
       });
       const avail = await res.json();
@@ -298,7 +298,7 @@ describe("double-booking prevention", { skip: skipReason }, () => {
     const query = async (startDate) => {
       const res = await handlers.availability({
         request: new Request(
-          `https://stackpile.dev/api/sponsors/availability?slotId=home-strip&startDate=${startDate}&durationDays=30`),
+          `https://stackpile.dev/api/sponsors/availability?slotId=home-strip-1&startDate=${startDate}&durationDays=30`),
         env, params: {},
       });
       return { status: res.status, body: await res.json() };
@@ -424,7 +424,7 @@ describe("admin lifecycle", { skip: skipReason }, () => {
     assert.equal(bookingRow(db, row.id).status, "approved");
     const { active, body } = await publicActive(env);
     assert.equal(active.length, 1);
-    assert.equal(active[0].slotId, "home-strip");
+    assert.equal(active[0].slotId, "home-strip-1");
     assert.equal(active[0].brand, "Acme Analytics");
     const text = JSON.stringify(body);
     assert.ok(!text.includes("ada@acme.example.com"), "contact email in public payload");

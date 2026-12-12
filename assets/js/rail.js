@@ -70,6 +70,7 @@
   more.innerHTML='<button type="button" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>';
   rail.appendChild(more);
   function cue(){
+    var fb=$("railBottom");if(fb)rail.style.setProperty("--rail-foot",fb.offsetHeight+"px");
     var s=rail.querySelector(".rail-scroll");if(!s)return;
     rail.classList.toggle("has-more",s.scrollHeight-s.scrollTop-s.clientHeight>6);
   }
