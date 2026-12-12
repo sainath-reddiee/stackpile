@@ -1,10 +1,10 @@
 {
- "build": "003e6a4091ea",
- "totalBytes": 4973737,
+ "build": "662b93df57fb",
+ "totalBytes": 5240744,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 106213
+   "bytes": 367982
   },
   {
    "url": "/manifest.webmanifest",
@@ -111,8 +111,8 @@
    "bytes": 68442
   },
   {
-   "url": "/assets/js/bergamot.js?v=3f9fa11c",
-   "bytes": 14946
+   "url": "/assets/js/bergamot.js?v=1046d351",
+   "bytes": 20184
   },
   {
    "url": "/assets/js/page-translate.js?v=1d64873e",

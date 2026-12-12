@@ -74,11 +74,48 @@
       return b.toString(16).padStart(2, "0");
     }).join("");
   }
+  /* Human-readable reason for a failed download: network, checksum,
+     storage quota (common on iOS), cancellation, or cache absence.
+     The sheet shows this verbatim next to a Retry button. */
+  function friendlyError(e) {
+    var msg = (e && e.message) || String(e || "error");
+    var name = (e && e.name) || "";
+    if (name === "AbortError" || /abort|cancel/i.test(msg))
+      return "Download cancelled. Nothing was kept — tap Retry to start again, or Close.";
+    if (name === "QuotaExceededError" || /quota|storage.*full|not enough space/i.test(msg))
+      return "Not enough storage space on this device for the language model. " +
+        "Free up some space, then tap Retry. (" + msg + ")";
+    if (/checksum/i.test(msg))
+      return "Checksum mismatch — the downloaded file did not verify, so it was discarded. " +
+        "Tap Retry to download it again.";
+    if (/cache storage unavailable/i.test(msg))
+      return "Cache Storage is unavailable in this browser (private browsing can block it), " +
+        "so the model cannot be kept on this device.";
+    if (/download failed \(\d+\)/i.test(msg) || name === "TypeError" || /network|fetch|load failed/i.test(msg))
+      return "Network problem while downloading. Check your connection, then tap Retry. (" + msg + ")";
+    return "Download did not finish (" + msg + "). Tap Retry to try again.";
+  }
+  /* Best-effort: ask the browser not to evict the model cache under
+     storage pressure (iOS Safari especially). Never blocks download. */
+  async function requestPersist() {
+    try {
+      if (typeof navigator !== "undefined" && navigator.storage &&
+          typeof navigator.storage.persist === "function")
+        await navigator.storage.persist();
+    } catch (e) { /* best-effort only */ }
+  }
   /* Download one file with progress; verify hash; store in cache. */
   async function downloadFile(cache, url, bytes, sha, onProgress, signal) {
     var hit = await cache.match(url);
     if (hit) { onProgress(bytes); return; }
-    var res = await fetch(url, { credentials: "omit", signal: signal });
+    var res;
+    try {
+      res = await fetch(url, { credentials: "omit", signal: signal });
+    } catch (e) {
+      if (e && e.name === "AbortError") throw e;
+      throw new Error("Network error fetching " + url.split("/").pop() +
+        (e && e.message ? ": " + e.message : ""));
+    }
     if (!res.ok) throw new Error("Download failed (" + res.status + ") for " + url.split("/").pop());
     var reader = res.body && res.body.getReader ? res.body.getReader() : null;
     var chunks = [], got = 0;
@@ -94,9 +131,16 @@
     var buf = new Uint8Array(got), off = 0;
     chunks.forEach(function (c) { buf.set(c, off); off += c.length; });
     if (sha && (await sha256Hex(buf.buffer)) !== sha) throw new Error("Checksum mismatch — download discarded.");
-    await cache.put(url, new Response(buf, { headers: { "Content-Type": "application/octet-stream" } }));
+    try {
+      await cache.put(url, new Response(buf, { headers: { "Content-Type": "application/octet-stream" } }));
+    } catch (e) {
+      if (e && (e.name === "QuotaExceededError" || /quota/i.test(e.message || "")))
+        throw new Error("Storage quota exceeded saving " + url.split("/").pop());
+      throw e;
+    }
   }
   async function download(lang, onProgress, signal) {
+    await requestPersist();
     var cache = await cacheOpen();
     if (!cache) throw new Error("Cache Storage unavailable in this browser.");
     var total = modelBytes(lang) + WASM_BYTES, done = 0;
@@ -157,70 +201,162 @@
     return out;
   }
 
-  /* ---- consent UI (injected under the language status line) ---- */
-  var pendingConsent = null;
-  function consentEl() {
-    if (typeof document === "undefined") return null;
-    var el = document.getElementById("bergamotConsent");
-    if (el) return el;
-    var anchor = document.getElementById("langStatus");
-    if (!anchor || !anchor.parentNode) return null;
-    el = document.createElement("div");
-    el.id = "bergamotConsent";
-    el.setAttribute("data-no-translate", "");
-    el.style.cssText = "margin-top:10px;padding:12px;border:2px dashed currentColor;border-radius:14px;text-align:left";
-    anchor.parentNode.insertBefore(el, anchor.nextSibling);
-    return el;
+  /* ---- consent UI: standalone fixed bottom sheet ----
+   * It MUST NOT live inside #langModal: the language pick handler
+   * (app-part-10.js renderLangGrid) calls setLanguage() and then
+   * closeLangModal() immediately, so a consent card injected under
+   * #langStatus inside the modal was hidden before its Download
+   * button could ever be tapped, and the pending promise never
+   * resolved — blocking every later language pick too. The sheet is
+   * therefore appended to <body>, fixed to the bottom of the
+   * viewport above every modal, so it stays visible and tappable
+   * whichever entry point (language modal, Settings, restore on
+   * load) triggered it. */
+  var pendingConsent = null; /* {lang, promise, resolve, ctl, el, settled} */
+
+  function el(tag, id, text, css) {
+    var n = document.createElement(tag);
+    if (id) n.id = id;
+    if (text != null) n.textContent = text;
+    if (css) n.style.cssText = css;
+    return n;
   }
+
+  function removeSheet(state) {
+    if (state && state.el && state.el.parentNode)
+      state.el.parentNode.removeChild(state.el);
+    else if (typeof document !== "undefined" && document.getElementById) {
+      var old = document.getElementById("bergamotConsent");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+    }
+  }
+
   /* Ask once per language pick. Resolves true after a completed
-     download, false if declined/cancelled/failed. Already-downloaded
-     models resolve true immediately with no prompt. */
+     download, false if declined/cancelled/closed after a failure.
+     Already-downloaded models resolve true immediately, no prompt.
+     Picking a different language while a sheet is open replaces it:
+     the old promise resolves false (any in-flight download is
+     aborted) and a fresh sheet for the new language is shown. */
   async function ensure(lang) {
     if (!MODELS[lang]) return false;
     if (await isDownloaded(lang)) return true;
-    if (pendingConsent) return pendingConsent;
-    pendingConsent = new Promise(function (resolve) {
-      var el = consentEl();
-      if (!el) { resolve(false); return; }
-      var total = modelBytes(lang) + WASM_BYTES;
-      el.hidden = false;
-      el.innerHTML =
-        "<b>Translate whole pages to " + MODELS[lang].name + " on this device?</b>" +
-        "<p style=\"margin:6px 0\">One-time download of about <b>" + mb(total) + "</b> " +
-        "(open-source Bergamot engine + Mozilla " + MODELS[lang].name + " model, MPL-2.0). " +
-        "After that, tools, guides and articles translate offline on this phone — " +
-        "nothing you read or type is uploaded. Delete it any time in Settings.</p>" +
-        "<div style=\"display:flex;gap:8px;flex-wrap:wrap;align-items:center\">" +
-        "<button type=\"button\" class=\"act2\" id=\"bergamotDownload\">Download " + mb(total) + "</button>" +
-        "<button type=\"button\" class=\"act2\" id=\"bergamotDecline\">Not now</button>" +
-        "<span id=\"bergamotProgress\" role=\"status\"></span></div>" +
-        "<progress id=\"bergamotBar\" max=\"100\" value=\"0\" hidden style=\"width:100%;margin-top:8px\"></progress>";
-      var done = function (v) { el.hidden = true; el.innerHTML = ""; pendingConsent = null; resolve(v); };
-      el.querySelector("#bergamotDecline").onclick = function () { done(false); };
-      el.querySelector("#bergamotDownload").onclick = async function () {
-        var btn = el.querySelector("#bergamotDownload"), bar = el.querySelector("#bergamotBar"),
-            note = el.querySelector("#bergamotProgress");
-        btn.disabled = true; bar.hidden = false;
-        var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
-        el.querySelector("#bergamotDecline").textContent = "Cancel";
-        el.querySelector("#bergamotDecline").onclick = function () { if (ctl) ctl.abort(); };
-        try {
-          await download(lang, function (got, tot) {
-            bar.value = Math.round((got / tot) * 100);
-            note.textContent = "Downloading… " + mb(got) + " of " + mb(tot);
-          }, ctl && ctl.signal);
-          note.textContent = "Downloaded — translating on this device.";
-          renderSettings();
-          done(true);
-        } catch (e) {
-          note.textContent = "Download did not finish (" + (e && e.message || "error") + "). Headings still translate.";
-          btn.disabled = false;
-          el.querySelector("#bergamotDecline").textContent = "Close";
-          el.querySelector("#bergamotDecline").onclick = function () { done(false); };
-        }
-      };
-    });
-    return pendingConsent;
+    if (typeof document === "undefined" || !document.body) return false;
+    if (pendingConsent && !pendingConsent.settled) {
+      if (pendingConsent.lang === lang) return pendingConsent.promise;
+      var old = pendingConsent;
+      pendingConsent = null;
+      old.settled = true;
+      if (old.ctl) { try { old.ctl.abort(); } catch (e) {} }
+      removeSheet(old);
+      old.resolve(false);
+    }
+
+    var state = { lang: lang, ctl: null, el: null, settled: false,
+                  resolve: null, promise: null };
+    state.promise = new Promise(function (resolve) { state.resolve = resolve; });
+    pendingConsent = state;
+
+    var total = modelBytes(lang) + WASM_BYTES;
+    var sheet = el("div", "bergamotConsent", null,
+      "position:fixed;left:0;right:0;bottom:0;z-index:2147483000;" +
+      "padding:12px 12px calc(12px + env(safe-area-inset-bottom, 0px));" +
+      "max-height:85vh;max-height:85dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;" +
+      "box-sizing:border-box;pointer-events:none");
+    sheet.setAttribute("data-no-translate", "");
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-label",
+      "Download " + MODELS[lang].name + " translation model");
+    var card = el("div", null, null,
+      "pointer-events:auto;max-width:560px;margin:0 auto;padding:16px;" +
+      "border:2px solid var(--line,#e7d9bf);border-radius:16px;text-align:left;" +
+      "background:var(--panel,#fffdf7);color:var(--ink,#26190e);" +
+      "box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:15px;line-height:1.45");
+    card.appendChild(el("b", null,
+      "Translate whole pages to " + MODELS[lang].name + " on this device?"));
+    card.appendChild(el("p", null,
+      "One-time download of about " + mb(total) +
+      " (open-source Bergamot engine + Mozilla " + MODELS[lang].name +
+      " model, MPL-2.0). After that, tools, guides and articles translate " +
+      "offline on this phone — nothing you read or type is uploaded. " +
+      "Delete it any time in Settings.",
+      "margin:6px 0"));
+    var row = el("div", null, null,
+      "display:flex;gap:8px;flex-wrap:wrap;align-items:center");
+    var downloadBtn = el("button", "bergamotDownload",
+      "Download " + mb(total), "min-height:44px;padding:10px 16px");
+    downloadBtn.setAttribute("type", "button");
+    downloadBtn.className = "act2";
+    var declineBtn = el("button", "bergamotDecline", "Not now",
+      "min-height:44px;padding:10px 16px");
+    declineBtn.setAttribute("type", "button");
+    declineBtn.className = "act2";
+    var note = el("span", "bergamotProgress", "", null);
+    note.setAttribute("role", "status");
+    row.appendChild(downloadBtn);
+    row.appendChild(declineBtn);
+    row.appendChild(note);
+    card.appendChild(row);
+    var bar = el("progress", "bergamotBar", null,
+      "width:100%;margin-top:8px");
+    bar.setAttribute("max", "100");
+    bar.value = 0;
+    bar.hidden = true;
+    card.appendChild(bar);
+    sheet.appendChild(card);
+    state.el = sheet;
+    document.body.appendChild(sheet);
+
+    function finish(v) {
+      if (state.settled) return;
+      state.settled = true;
+      if (pendingConsent === state) pendingConsent = null;
+      removeSheet(state);
+      state.resolve(v);
+    }
+    state.finish = finish;
+
+    declineBtn.onclick = function () { finish(false); };
+
+    async function startDownload() {
+      if (state.settled) return;
+      downloadBtn.disabled = true;
+      bar.hidden = false;
+      bar.value = 0;
+      note.textContent = "Downloading… 0%";
+      var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      state.ctl = ctl;
+      declineBtn.textContent = "Cancel";
+      declineBtn.onclick = function () { if (ctl) ctl.abort(); };
+      try {
+        await download(lang, function (got, tot) {
+          var pct = tot ? Math.round((got / tot) * 100) : 0;
+          bar.value = pct;
+          note.textContent = "Downloading… " + pct + "% (" +
+            mb(got) + " of " + mb(tot) + ")";
+        }, ctl && ctl.signal);
+        if (state.settled) return; /* replaced by another language */
+        note.textContent = "Downloaded — translating on this device.";
+        renderSettings();
+        finish(true);
+      } catch (e) {
+        if (state.settled) return; /* replaced: new sheet owns the UI */
+        /* Keep the sheet open with the reason and a Retry button;
+           the promise stays pending until Retry succeeds or the
+           visitor taps Close (which resolves false). */
+        note.textContent = friendlyError(e) +
+          " Headings still translate in the meantime.";
+        bar.hidden = true;
+        downloadBtn.disabled = false;
+        downloadBtn.textContent = "Retry download " + mb(total);
+        declineBtn.textContent = "Close";
+        declineBtn.onclick = function () { finish(false); };
+      } finally {
+        if (state.ctl === ctl) state.ctl = null;
+      }
+    }
+    downloadBtn.onclick = startDownload;
+    if (downloadBtn.focus) { try { downloadBtn.focus(); } catch (e) {} }
+    return state.promise;
   }
 
   /* ---- Settings: downloaded models + delete ---- */
@@ -251,7 +387,7 @@
     modelBytes: modelBytes, mb: mb, fileUrl: fileUrl,
     isDownloaded: isDownloaded, download: download,
     deleteModel: deleteModel, deleteAll: deleteAll,
-    ensure: ensure, translateBatch: translateBatch,
+    ensure: ensure, translateBatch: translateBatch, friendlyError: friendlyError,
     renderSettings: renderSettings
   };
   global.StackpileBergamot = api;
