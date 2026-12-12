@@ -1099,15 +1099,30 @@ function wireDeckLinks(wrap){
     b.addEventListener("click",function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(e.button&&e.button!==0))return;e.preventDefault();openCategory(b.getAttribute("data-cat-all"));});
   });
 }
+var HOME_TAGS_EXPANDED=false;
+var HOME_SCROLL_RESULTS=false;
 function renderHomeTagBar(){
   var chipsEl=$("homeTagChips");if(!chipsEl)return;
   chipsEl.innerHTML=tagChipsHTML(TOOLS,HOMEF.tags);
-  wireTagChips(chipsEl,HOMEF.tags,function(){renderPileDeck();if(typeof renderMostUsed==="function")renderMostUsed();});
+  wireTagChips(chipsEl,HOMEF.tags,function(){HOME_SCROLL_RESULTS=true;renderPileDeck();if(typeof renderMostUsed==="function")renderMostUsed();});
+  /* Collapse the tag wall: first 12 chips (selected are pinned first by
+     tagChipsHTML) + Show all tags toggle, so filter results directly
+     under the selects stay in the viewport on a phone. */
+  var chipBtns=chipsEl.querySelectorAll("[data-ftag]");
+  if(chipBtns.length>12){
+    Array.prototype.forEach.call(chipBtns,function(b,i){b.style.display=(!HOME_TAGS_EXPANDED&&i>=12)?"none":"";});
+    var tog=document.createElement("button");
+    tog.type="button";tog.className="fchip";tog.id="homeTagsToggle";
+    tog.setAttribute("aria-expanded",HOME_TAGS_EXPANDED?"true":"false");
+    tog.textContent=HOME_TAGS_EXPANDED?"Show fewer tags":("Show all "+chipBtns.length+" tags");
+    tog.addEventListener("click",function(){HOME_TAGS_EXPANDED=!HOME_TAGS_EXPANDED;renderHomeTagBar();});
+    chipsEl.appendChild(tog);
+  }
   var hc=$("homeCat");
-  if(hc&&!hc.getAttribute("data-wired")){hc.setAttribute("data-wired","1");hc.innerHTML='<option value="">All categories</option>'+toolCats().map(function(c){return '<option value="'+esc(c[0])+'">'+esc(tCat(c[0]))+" ("+c[1]+")</option>";}).join("");hc.addEventListener("change",function(){HOMEF.cat=hc.value;renderPileDeck();if(typeof renderMostUsed==="function")renderMostUsed();if(typeof syncRoute==="function")syncRoute();});}
+  if(hc&&!hc.getAttribute("data-wired")){hc.setAttribute("data-wired","1");hc.innerHTML='<option value="">All categories</option>'+toolCats().map(function(c){return '<option value="'+esc(c[0])+'">'+esc(tCat(c[0]))+" ("+c[1]+")</option>";}).join("");hc.addEventListener("change",function(){HOMEF.cat=hc.value;HOME_SCROLL_RESULTS=true;renderPileDeck();if(typeof renderMostUsed==="function")renderMostUsed();if(typeof syncRoute==="function")syncRoute();});}
   if(hc)hc.value=HOMEF.cat||"";
   var s=$("homeSort");
-  if(s&&!s.getAttribute("data-wired")){s.setAttribute("data-wired","1");s.addEventListener("change",function(){HOMEF.sort=s.value;renderPileDeck();if(typeof syncRoute==="function")syncRoute();});}
+  if(s&&!s.getAttribute("data-wired")){s.setAttribute("data-wired","1");s.addEventListener("change",function(){HOMEF.sort=s.value;HOME_SCROLL_RESULTS=true;renderPileDeck();if(typeof syncRoute==="function")syncRoute();});}
   if(s)s.value=HOMEF.sort;
   var meta=$("homeFilterMeta");
   if(meta){
@@ -1119,7 +1134,11 @@ function renderHomeTagBar(){
   }
 
   var res=$("homeTagResults");
-  if(!res){res=document.createElement("div");res.id="homeTagResults";res.setAttribute("aria-live","polite");var bar=$("homeTagBar");if(bar)bar.appendChild(res);}
+  if(!res){res=document.createElement("div");res.id="homeTagResults";res.setAttribute("aria-live","polite");}
+  /* Results go ABOVE the tag chips, directly under the category/sort
+     selects — below the chip wall they were invisible in the viewport. */
+  var bar=$("homeTagBar");
+  if(bar&&chipsEl&&res.nextSibling!==chipsEl)bar.insertBefore(res,chipsEl);
   if(HOMEF.tags.length||HOMEF.sort!=="rec"||HOMEF.cat){
     var matched=sortToolsBy(toolsWithTags(HOMEF.cat?TOOLS.filter(function(t){return t.cat===HOMEF.cat;}):TOOLS,HOMEF.tags),HOMEF.sort);
     var sortLabel={az:"A\u2013Z",za:"Z\u2013A",pop:"Most used",new:"Newest",recent:"Recently used"}[HOMEF.sort]||"";
@@ -1127,23 +1146,36 @@ function renderHomeTagBar(){
     var c2=$("homeTagClear2");if(c2)c2.addEventListener("click",function(){HOMEF.tags=[];HOMEF.sort="rec";HOMEF.cat="";renderPileDeck();if(typeof syncRoute==="function")syncRoute();});
     Array.prototype.forEach.call(res.querySelectorAll("[data-open-tool]"),function(a){a.addEventListener("click",function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();gotoTool(a.getAttribute("data-open-tool"));});});
   }else{res.innerHTML="";}
+  if(HOME_SCROLL_RESULTS){HOME_SCROLL_RESULTS=false;if(res.innerHTML)setTimeout(function(){res.scrollIntoView({behavior:"instant",block:"start"});},30);}
 }
 function renderPileDeck(){
   var wrap=$("pileDeck");if(!wrap)return;
   renderHomeTagBar();
   var filtering=HOMEF.tags.length>0||!!HOMEF.cat;
-  wrap.classList.toggle("is-filtering",filtering);
-  wrap.innerHTML=toolCats().map(function(c,i){
+  var sorting=HOMEF.sort&&HOMEF.sort!=="rec";
+  wrap.classList.toggle("is-filtering",filtering||sorting);
+  /* The deck itself shifts: category cards reorder in place and expand
+     when sorting/filtering, so the change is seen where the tools live.
+     A-Z/Z-A order categories alphabetically, tag/category filtering puts
+     the best-matching categories first. */
+  var deckCats=toolCats().slice();
+  if(HOMEF.sort==="az")deckCats.sort(function(a,b){return a[0].localeCompare(b[0]);});
+  else if(HOMEF.sort==="za")deckCats.sort(function(a,b){return b[0].localeCompare(a[0]);});
+  else if(filtering||sorting)deckCats.sort(function(a,b){
+    var ma=toolsWithTags(TOOLS.filter(function(t){return t.cat===a[0];}),HOMEF.tags).length;
+    var mb=toolsWithTags(TOOLS.filter(function(t){return t.cat===b[0];}),HOMEF.tags).length;
+    return mb-ma;});
+  wrap.innerHTML=deckCats.map(function(c,i){
     var cat=c[0],allInCat=TOOLS.filter(function(t){return t.cat===cat;});
     var tools=sortToolsBy(toolsWithTags(allInCat,HOMEF.tags),HOMEF.sort);if(HOMEF.cat&&cat!==HOMEF.cat)tools=[];
     if(cat==="PDF"&&HOMEF.sort==="rec"&&typeof sp5PdfOrder==="function")tools=sp5PdfOrder(tools);
     if(filtering&&!tools.length)return "";
-    var open=filtering?true:(deckOpen===cat);
+    var open=(filtering||sorting)?true:(deckOpen===cat);
     var h='<div class="deck-card'+(open?" open":"")+'" style="z-index:'+(i+1)+'">';
-    h+='<button type="button" class="deck-head" data-deck-toggle="'+esc(cat)+'" aria-expanded="'+(open?"true":"false")+'"><span class="cat-ico" style="background:'+catColor(cat)+'">'+catGlyph(cat)+'</span><span class="deck-name">'+esc(tCat(cat))+(cat==="Medical Coding"?'<span class="deck-love" title="Made with love for my wife, a medical coder">♥ for my wife</span>':'')+'</span><span class="deck-count'+(filtering?" filtered":"")+'">'+esc(filtering?(tools.length+" of "+c[1]+" tools"):tStr("toolsCount").replace("{n}",c[1]))+'</span><span class="deck-chev" aria-hidden="true">'+(open?"▾ Fan in":"▸ Fan out")+'</span></button>';
+    h+='<button type="button" class="deck-head" data-deck-toggle="'+esc(cat)+'" aria-expanded="'+(open?"true":"false")+'"><span class="cat-ico" style="background:'+catColor(cat)+'">'+catGlyph(cat)+'</span><span class="deck-name">'+esc(tCat(cat))+(cat==="Medical Coding"?'<span class="deck-love" title="Made with love for my wife, a medical coder">♥ for my wife</span>':'')+'</span><span class="deck-count'+(filtering?" filtered":"")+'">'+esc((filtering||sorting)?(tools.length+" of "+c[1]+" tools"):tStr("toolsCount").replace("{n}",c[1]))+'</span><span class="deck-chev" aria-hidden="true">'+(open?"▾ Fan in":"▸ Fan out")+'</span></button>';
     h+='<div class="deck-fan"><div class="deck-fan-clip"><div class="deck-fan-in">';
     h+='<p class="cat-purpose">'+esc(tCatPurpose(cat))+'</p>';
-    h+='<div class="deck-tools">'+tools.map(function(t){return '<a class="deck-tool" style="text-decoration:none" href="/tool/'+t.id+'" data-open-tool="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span>'+esc(tName(t))+'</span></a>';}).join("")+'</div>';
+    h+='<div class="deck-tools">'+(sorting&&!filtering?tools.slice(0,24):tools).map(function(t){return '<a class="deck-tool" style="text-decoration:none" href="/tool/'+t.id+'" data-open-tool="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span>'+esc(tName(t))+'</span></a>';}).join("")+'</div>';
     h+='<a class="act2 cat-all" style="text-decoration:none" href="'+artCatHref(cat)+'" data-nav-cat="'+esc(cat)+'">'+esc(tStr("allToolsN").replace("{n}",c[1]))+'</a>';
     h+='</div></div></div></div>';
     return h;
