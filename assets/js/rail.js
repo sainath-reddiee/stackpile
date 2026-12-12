@@ -139,13 +139,11 @@
     if(window.StackpileNudge&&!window.StackpileNudge.claim())return;
     var d=document.createElement("aside");
     d.id="coffeePop";d.className="coffee-pop";d.setAttribute("aria-label","Support Stackpile");
-    var sup=window.STACKPILE_SUPPORT||{};
-    var coffeeLink=(typeof sup.coffee==="string"&&/^https:\/\/(www\.)?buymeacoffee\.com\/[A-Za-z0-9._-]+\/?$/.test(sup.coffee))
-      ? '<a class="cp-no" href="'+sup.coffee+'" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>' : "";
+    /* Single CTA (owner 12 Dec): "Support Stackpile" alone -> Support page. */
     d.innerHTML='<button type="button" class="cp-x" aria-label="Dismiss">×</button>'+
       '<b>Enjoying Stackpile?</b>'+
       '<p>Every tool is free, with no account and no watermark. If it saved you time, you can help keep it going.</p>'+
-      '<div class="cp-row"><a class="act cp-yes" href="/page/coffee" data-nav-page="coffee">Support Stackpile</a>'+coffeeLink+
+      '<div class="cp-row"><a class="act cp-yes" href="/page/coffee" data-nav-page="coffee">Support Stackpile</a>'+
       '<button type="button" class="cp-no">Not now</button></div>';
     document.body.appendChild(d);
     markShown();
@@ -153,8 +151,6 @@
     d.querySelector(".cp-x").addEventListener("click",close);
     d.querySelector(".cp-no").addEventListener("click",close);
     d.querySelector(".cp-yes").addEventListener("click",function(){setTimeout(close,0);});
-    var cpCoffee=d.querySelector('a[href*="buymeacoffee.com"]');
-    if(cpCoffee)cpCoffee.addEventListener("click",function(){setTimeout(close,0);});
   }
   if(Date.now()-lastShown()>WEEK)setTimeout(showCoffee,DELAY);
 
