@@ -1,10 +1,10 @@
 {
- "build": "7c9ff3dce63f",
- "totalBytes": 4188851,
+ "build": "4f13d7af3529",
+ "totalBytes": 3420207,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 362484
+   "bytes": 363696
   },
   {
    "url": "/manifest.webmanifest",
@@ -39,20 +39,20 @@
    "bytes": 996
   },
   {
-   "url": "/assets/css/shell.css?v=c1d876c1",
-   "bytes": 161173
+   "url": "/assets/css/shell.css?v=e60487eb",
+   "bytes": 129982
   },
   {
-   "url": "/assets/css/tool-docs.css?v=221e9060",
-   "bytes": 13711
+   "url": "/assets/css/tool-docs.css?v=81dfb721",
+   "bytes": 11999
   },
   {
-   "url": "/assets/css/recent-files.css?v=74d164f2",
-   "bytes": 23333
+   "url": "/assets/css/recent-files.css?v=70113d77",
+   "bytes": 21392
   },
   {
-   "url": "/assets/css/rail.css?v=96378daf",
-   "bytes": 21109
+   "url": "/assets/css/rail.css?v=b3e50e7e",
+   "bytes": 19466
   },
   {
    "url": "/assets/js/vendor-lazy.js?v=1e54ca14",
@@ -77,10 +77,6 @@
   {
    "url": "/assets/js/app-part-11.js?v=12cd9758",
    "bytes": 95084
-  },
-  {
-   "url": "/assets/js/app-part-12.js?v=d7d0d4ce",
-   "bytes": 248997
   },
   {
    "url": "/assets/js/app-part-13.js?v=28bf8a50",
@@ -111,26 +107,6 @@
    "bytes": 68385
   },
   {
-   "url": "/assets/js/bergamot.js?v=ca692530",
-   "bytes": 20547
-  },
-  {
-   "url": "/assets/js/page-translate.js?v=e0da673c",
-   "bytes": 23675
-  },
-  {
-   "url": "/assets/js/studios-pro.js?v=70301e89",
-   "bytes": 134577
-  },
-  {
-   "url": "/assets/js/pdf-extras.js?v=294f44dd",
-   "bytes": 89845
-  },
-  {
-   "url": "/assets/js/convert-extras.js?v=e86ed709",
-   "bytes": 201426
-  },
-  {
    "url": "/assets/js/bundle-stubs.js?v=69d3cb59",
    "bytes": 23519
   },
@@ -141,10 +117,6 @@
   {
    "url": "/assets/js/docs-lazy.js?v=bb262f6a",
    "bytes": 3070
-  },
-  {
-   "url": "/assets/js/tool-docs.js?v=11a0f4ad",
-   "bytes": 14302
   },
   {
    "url": "/assets/js/search-engine.js?v=463c24ab",
