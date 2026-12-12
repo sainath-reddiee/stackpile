@@ -1862,11 +1862,10 @@ TOOL_DOCS["auto-redact-pii"]={
   ],
   [
    "Can it redact names?",
-   "Not by pattern. Use Secure PDF Redaction with the name as a term, or draw boxes in PDF Studio, then verify the copy."
+   "Yes, by context: honorifics (Mr/Shri/Smt), Name: labels, S/o-D/o and signature lines, each with a confidence score — low-confidence finds start unticked. A bare name with no context around it is still missed; for that use Secure PDF Redaction with the name as a term, or draw boxes in PDF Studio, then verify the copy."
   ],
   [
-   "What about scanned PDFs?",
-   "There is no text layer to scan. OCR first, then scan the searchable copy, or redact by drawn boxes."
+   "What about scanned PDFs?","Press the OCR button the tool offers for scanned pages: the page pictures are read on this device (Tesseract word boxes) and the same scan runs over the recognised words. OCR can misread digits, so review each find against the preview."
   ]
  ],
  "related": [
