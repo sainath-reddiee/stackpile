@@ -1,13 +1,14 @@
 /* Stackpile tool: whiteboard (Design). Loaded on demand.
-   Solo whiteboard: pen, highlighter, eraser, shapes, arrow, text, sticky
-   notes, image insert, undo/redo, a PDF page as background with page
-   navigation (annotations kept per page), PNG/PDF export, and opt-in
-   local session persistence. Deliberately solo — no room, link or live
-   collaboration, and the copy says so. Nothing is uploaded; a kept
-   session stays in this browser until cleared. */
+   Whiteboard: pen, highlighter, eraser, shapes, arrow, text, sticky
+   notes, image insert, laser pointer, undo/redo (solo), a PDF page as
+   background with page navigation (annotations kept per page), PNG/PDF
+   export, and opt-in local session persistence. Collaboration rooms
+   (code/link/QR, host approval, presence, live cursors, chat) run over
+   the same peer-to-peer channel as P2P Share — board contents never pass
+   through our server; manual code exchange needs no server at all. */
 "use strict";
 (function(){
-var DESC="A solo whiteboard in your browser: pen, highlighter, eraser, rectangle, ellipse, line and arrow shapes, text, sticky notes and image insert, with colour and stroke controls and undo/redo. Open a PDF as the background and annotate page by page — each page keeps its own marks — then export PNG or PDF. Tick the box to keep the board in this browser between visits; otherwise nothing is saved. This board is solo by design: there is no room link or live collaboration, so to share, export and send the file. Nothing is uploaded.";
+var DESC="A whiteboard in your browser, solo or live with others: pen, highlighter, eraser, rectangle, ellipse, line and arrow shapes, text, sticky notes and image insert, with colour and stroke controls and undo/redo. Open a PDF as the background and annotate page by page — each page keeps its own marks — then export PNG or PDF. Tick the box to keep the board in this browser between visits; otherwise nothing is saved. Open a collaboration room to draw together live — presence, cursors, chat and a laser pointer over an encrypted peer-to-peer connection, with host approval for every joiner — or keep it solo. Board contents never pass through our server.";
 var W=1280,H=800;
 var tool="pen",color="#26190e",stroke=4,dead=false;
 var pageIdx=0,bgPages=[],bgName="",layers=[];
@@ -18,6 +19,181 @@ function download(blob,name){if(typeof dlBlob==="function"){dlBlob(blob,name);re
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}
 function cv(){return el("wbCanvas");}
+/* ---------- collaboration (room or manual, peer-to-peer) ---------- */
+var P2P=window.StackpileP2P||null;
+var session=null,manualWb=null,manualLink=null,connectedPeers={},peerNames={},myName="";
+var cursorEls={},lastCursorSent=0,shapeEnd=null;
+function inRoom(){return !!(session||manualLink);}
+function wbSend(obj,exceptId){
+  if(session){session.broadcastJson(obj,exceptId||null);return;}
+  if(manualLink)manualLink.sendJson(obj);
+}
+function wbOp(op){op.t="wb-op";wbSend(op);}
+function applyRemoteSeg(op){
+  if(!layers[op.page])layers[op.page]=blankPage();
+  var x=layers[op.page].getContext("2d");x.save();
+  x.lineCap="round";x.lineJoin="round";
+  if(op.tool==="highlighter"){x.globalAlpha=0.35;x.strokeStyle=op.color;x.lineWidth=op.stroke*5;}
+  else if(op.tool==="eraser"){x.globalAlpha=1;x.lineWidth=op.stroke*7;x.globalCompositeOperation="destination-out";}
+  else{x.globalAlpha=1;x.strokeStyle=op.color;x.lineWidth=op.stroke;}
+  x.beginPath();x.moveTo(op.x1,op.y1);x.lineTo(op.x2,op.y2);x.stroke();x.restore();
+}
+function applyRemoteShape(op){
+  if(!layers[op.page])layers[op.page]=blankPage();
+  var keepTool=tool,keepColor=color,keepStroke=stroke;
+  tool=op.tool;color=op.color;stroke=op.stroke;
+  drawShape(layers[op.page].getContext("2d"),{x:op.x1,y:op.y1},{x:op.x2,y:op.y2});
+  tool=keepTool;color=keepColor;stroke=keepStroke;
+}
+function applyRemoteText(op){
+  if(!layers[op.page])layers[op.page]=blankPage();
+  var keepPage=pageIdx,keepColor=color,keepStroke=stroke;
+  pageIdx=op.page;color=op.color;stroke=op.stroke;
+  var input=el("wbTextInput"),keepVal=input?input.value:"";
+  if(input)input.value=op.text;
+  placeText({x:op.x,y:op.y},op.sticky,true);
+  if(input)input.value=keepVal;
+  pageIdx=keepPage;color=keepColor;stroke=keepStroke;
+}
+function applyWbMessage(fromId,obj){
+  if(obj.t==="wb-op"){
+    if(obj.kind==="seg")applyRemoteSeg(obj);
+    else if(obj.kind==="shape")applyRemoteShape(obj);
+    else if(obj.kind==="text")applyRemoteText(obj);
+    else if(obj.kind==="clear"){layers[obj.page]=blankPage();}
+    else if(obj.kind==="image"&&obj.dataUrl){
+      if(!layers[obj.page])layers[obj.page]=blankPage();
+      var im=new Image();im.onload=function(){
+        var s=Math.min(1,(W*0.6)/im.width,(H*0.6)/im.height);
+        layers[obj.page].getContext("2d").drawImage(im,(W-im.width*s)/2,(H-im.height*s)/2,im.width*s,im.height*s);
+        render();};im.src=obj.dataUrl;
+    }
+    else if(obj.kind==="bg"&&obj.dataUrl){
+      var bg=new Image();bg.onload=function(){
+        var c=document.createElement("canvas");c.width=bg.width;c.height=bg.height;
+        c.getContext("2d").drawImage(bg,0,0);
+        bgPages[obj.page]=c;bgName=obj.name||bgName;
+        if(!layers[obj.page])layers[obj.page]=blankPage();
+        render();};bg.src=obj.dataUrl;
+    }
+    render();
+  }
+  else if(obj.t==="wb-sync"){
+    (obj.pages||[]).forEach(function(data,i){
+      if(!data)return;
+      if(!layers[i])layers[i]=blankPage();
+      var im=new Image();im.onload=function(){layers[i].getContext("2d").drawImage(im,0,0);render();};im.src=data;
+    });
+    (obj.bg||[]).forEach(function(data,i){
+      if(!data)return;
+      var bg=new Image();bg.onload=function(){
+        var c=document.createElement("canvas");c.width=bg.width;c.height=bg.height;
+        c.getContext("2d").drawImage(bg,0,0);bgPages[i]=c;
+        if(!layers[i])layers[i]=blankPage();render();};bg.src=data;
+    });
+    if(obj.bgName)bgName=obj.bgName;
+    say("Board synced from the host.");
+  }
+  else if(obj.t==="wb-cursor"){showCursor(fromId,obj);}
+  else if(obj.t==="wb-laser"){showLaser(fromId,obj);}
+  else if(obj.t==="wb-chat"){addChat(obj.name||peerNames[fromId]||"Peer",obj.text);}
+  else if(obj.t==="hello"){peerNames[fromId]=obj.name||peerNames[fromId];renderPresence();}
+}
+function showCursor(fromId,obj){
+  var stage=el("wbStage");if(!stage||obj.page!==pageIdx)return;
+  var dot=cursorEls[fromId];
+  if(!dot){dot=document.createElement("div");dot.className="wb-cursor";
+    dot.innerHTML="<span></span>";stage.appendChild(dot);cursorEls[fromId]=dot;}
+  dot.style.left=(obj.x/W*100)+"%";dot.style.top=(obj.y/H*100)+"%";
+  dot.style.background=obj.color||"#b3261e";
+  dot.querySelector("span").textContent=obj.name||peerNames[fromId]||"Peer";
+  dot.style.opacity="1";
+  clearTimeout(dot._fade);dot._fade=setTimeout(function(){dot.style.opacity="0";},2500);
+}
+function showLaser(fromId,obj){
+  var stage=el("wbStage");if(!stage||obj.page!==pageIdx)return;
+  var dot=document.createElement("div");dot.className="wb-laser";
+  dot.style.left=(obj.x/W*100)+"%";dot.style.top=(obj.y/H*100)+"%";
+  stage.appendChild(dot);
+  setTimeout(function(){dot.style.opacity="0";},450);
+  setTimeout(function(){dot.remove();},800);
+}
+function addChat(name,text){
+  var box=el("wbChatLog");if(!box)return;
+  var row=document.createElement("div");
+  row.innerHTML="<b></b> <span></span>";
+  row.querySelector("b").textContent=name+":";
+  row.querySelector("span").textContent=text;
+  box.appendChild(row);box.scrollTop=box.scrollHeight;
+}
+function renderPresence(){
+  var box=el("wbPresence");if(!box)return;
+  var people=[];
+  if(session){
+    people.push({name:myName+" (you"+(session.role==="host"?", host":"")+")",on:true});
+    if(session.role==="guest")people.push({name:"Host",on:!!connectedPeers.host});
+    (session.peers||[]).forEach(function(p){
+      if(session.role==="guest"&&p.id===session.selfId)return;
+      peerNames[p.id]=p.name;
+      people.push({name:p.name+(p.status==="pending"?" — waiting":""),on:!!connectedPeers[p.id],id:p.id,status:p.status});
+    });
+  }else if(manualLink){
+    people.push({name:myName+" (you)",on:true});
+    people.push({name:peerNames.manual||"Manual peer",on:!!connectedPeers.manual});
+  }
+  if(!people.length){box.innerHTML='<p class="wb-note">Solo board. Open a room below to draw together.</p>';return;}
+  box.innerHTML=people.map(function(p){
+    var initials=p.name.replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean).slice(0,2)
+      .map(function(w){return w[0].toUpperCase();}).join("")||"?";
+    var html='<span class="wb-person"><span class="wb-avatar'+(p.on?" on":"")+'">'+initials+'</span>'+P2P.esc(p.name)+'</span>';
+    if(session&&session.role==="host"&&p.status==="pending"&&p.id){
+      html+=' <button type="button" class="act" data-wb-approve="'+p.id+'">Approve</button>'
+        +' <button type="button" class="act2" data-wb-reject="'+p.id+'">Reject</button>';
+    }
+    return html;
+  }).join(" ");
+  box.querySelectorAll("[data-wb-approve]").forEach(function(b){
+    b.onclick=function(){session.decide(b.getAttribute("data-wb-approve"),"approve");};});
+  box.querySelectorAll("[data-wb-reject]").forEach(function(b){
+    b.onclick=function(){session.decide(b.getAttribute("data-wb-reject"),"reject");};});
+}
+function wbHooks(){
+  return {
+    onStatus:function(t,e){say(t,e);},
+    onPeers:function(){renderPresence();},
+    onPeerConnected:function(peerId,link){
+      connectedPeers[peerId]=true;
+      link.sendJson({t:"hello",name:myName});
+      if(session&&session.role==="host"){
+        link.sendJson({t:"wb-sync",bgName:bgName,
+          pages:layers.map(function(l){return l?l.toDataURL("image/png"):null;}),
+          bg:bgPages.map(function(c){return c?c.toDataURL("image/jpeg",0.7):null;})});
+      }
+      say("Connected — drawing together live, peer to peer.");
+      renderPresence();syncUi();
+    },
+    onPeerMessage:function(peerId,obj,link){
+      applyWbMessage(peerId,obj);
+      if(session&&session.role==="host"&&obj.t&&obj.t.indexOf("wb-")===0){
+        session.broadcastJson(obj,peerId);
+      }
+    },
+    onPeerGone:function(peerId){
+      delete connectedPeers[peerId];
+      if(cursorEls[peerId]){cursorEls[peerId].remove();delete cursorEls[peerId];}
+      say((peerNames[peerId]||"A peer")+" left the board.");
+      renderPresence();
+    },
+    onPeerFailed:function(){renderPresence();}
+  };
+}
+function broadcastBg(){
+  if(!inRoom())return;
+  bgPages.slice(0,20).forEach(function(c,i){
+    wbOp({kind:"bg",page:i,name:bgName,dataUrl:c.toDataURL("image/jpeg",0.7)});
+  });
+  if(bgPages.length>20)say("Shared the first 20 PDF pages as background; later pages stay local.");
+}
 function blankPage(){var c=document.createElement("canvas");c.width=W;c.height=H;return c;}
 function layer(){if(!layers[pageIdx])layers[pageIdx]=blankPage();return layers[pageIdx];}
 function composite(target){
@@ -53,7 +229,8 @@ function syncUi(){
   if(prev)prev.disabled=pageIdx===0;
   if(next)next.disabled=bgPages.length?pageIdx>=bgPages.length-1:false;
   var u=el("wbUndo"),r=el("wbRedo");
-  if(u)u.disabled=!undoStack.length;if(r)r.disabled=!redoStack.length;
+  if(u)u.disabled=inRoom()||!undoStack.length;if(r)r.disabled=inRoom()||!redoStack.length;
+  if(u)u.title=inRoom()?"Undo is solo-only — in a room, erase your own marks":"";
   document.querySelectorAll("[data-wbtool]").forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-wbtool")===tool);
     b.setAttribute("aria-pressed",b.getAttribute("data-wbtool")===tool?"true":"false");});
@@ -82,10 +259,10 @@ function drawShape(x,a,b){
     x.closePath();x.fill();}
   x.restore();
 }
-function placeText(p,sticky){
+function placeText(p,sticky,remote){
   var input=el("wbTextInput"),text=input?input.value.trim():"";
-  if(!text){say("Type the "+(sticky?"sticky note":"text")+" in the box first, then click the board to place it.");return;}
-  pushUndo();
+  if(!text){if(!remote)say("Type the "+(sticky?"sticky note":"text")+" in the box first, then click the board to place it.");return;}
+  if(!remote)pushUndo();
   var x=layer().getContext("2d"),size=18+stroke*3;
   x.save();x.font="700 "+size+"px sans-serif";
   var words=text.split(/\s+/),lines=[],cur="";
@@ -104,10 +281,14 @@ function placeText(p,sticky){
     lines.forEach(function(l,i){x.fillText(l,p.x,p.y+i*size*1.3);});
   }
   x.restore();render();persist();
-  say((sticky?"Sticky note":"Text")+" placed. Click again to place another, or switch tools.");
+  if(!remote){
+    wbOp({kind:"text",page:pageIdx,text:text,sticky:!!sticky,x:p.x,y:p.y,color:color,stroke:stroke});
+    say((sticky?"Sticky note":"Text")+" placed. Click again to place another, or switch tools.");
+  }
 }
 function onDown(e){
   e.preventDefault();var p=pos(e);
+  if(tool==="laser"){wbSend({t:"wb-laser",page:pageIdx,x:p.x,y:p.y});showLaser("me",{page:pageIdx,x:p.x,y:p.y});drawing=p;return;}
   if(tool==="text"||tool==="sticky"){placeText(p,tool==="sticky");return;}
   pushUndo();
   if(tool==="rect"||tool==="ellipse"||tool==="line"||tool==="arrow"){
@@ -116,11 +297,19 @@ function onDown(e){
   drawing=p;
   var x=layer().getContext("2d");x.save();styleStroke(x);
   x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x+0.01,p.y+0.01);x.stroke();x.restore();
+  wbOp({kind:"seg",page:pageIdx,tool:tool,color:color,stroke:stroke,x1:p.x,y1:p.y,x2:p.x+0.01,y2:p.y+0.01});
   render();
 }
 function onMove(e){
-  if(!drawing)return;e.preventDefault();var p=pos(e);
-  if(shapeStart){
+  var p=pos(e);
+  if(inRoom()){
+    var now=Date.now();
+    if(now-lastCursorSent>60){lastCursorSent=now;
+      wbSend({t:"wb-cursor",page:pageIdx,x:p.x,y:p.y,name:myName,color:color});}
+  }
+  if(!drawing)return;e.preventDefault();
+  if(tool==="laser"){wbSend({t:"wb-laser",page:pageIdx,x:p.x,y:p.y});showLaser("me",{page:pageIdx,x:p.x,y:p.y});drawing=p;return;}
+  if(shapeStart){shapeEnd=p;
     var fresh=blankPage();fresh.getContext("2d").drawImage(baseSnapshot,0,0);
     layers[pageIdx]=fresh;
     drawShape(layer().getContext("2d"),shapeStart,p);render();
@@ -128,11 +317,16 @@ function onMove(e){
   }
   var x=layer().getContext("2d");x.save();styleStroke(x);
   x.beginPath();x.moveTo(drawing.x,drawing.y);x.lineTo(p.x,p.y);x.stroke();x.restore();
+  wbOp({kind:"seg",page:pageIdx,tool:tool,color:color,stroke:stroke,x1:drawing.x,y1:drawing.y,x2:p.x,y2:p.y});
   drawing=p;render();
 }
 function onUp(){
   if(!drawing)return;
-  shapeStart=null;baseSnapshot=null;drawing=null;render();persist();
+  if(shapeStart&&shapeEnd){
+    wbOp({kind:"shape",page:pageIdx,tool:tool,color:color,stroke:stroke,
+      x1:shapeStart.x,y1:shapeStart.y,x2:shapeEnd.x,y2:shapeEnd.y});
+  }
+  shapeStart=null;shapeEnd=null;baseSnapshot=null;drawing=null;render();persist();
 }
 async function loadPdfBg(file){
   if(typeof pdfjsLib==="undefined"){say("The PDF reader did not load — reload the page and try again.");return;}
@@ -149,7 +343,7 @@ async function loadPdfBg(file){
       bgPages.push(c);layers.push(blankPage());
     }
     try{pdf.destroy();}catch(e){}
-    render();
+    render();broadcastBg();
     say(file.name+" loaded: "+bgPages.length+" page(s). Annotate each page; marks are kept per page. Export PDF to get every page back.");
   }catch(e){say("Could not open that PDF: "+(e&&e.message||e));}
 }
@@ -161,6 +355,11 @@ async function insertImage(file){
     var s=Math.min(1,(W*0.6)/im.width,(H*0.6)/im.height);
     layer().getContext("2d").drawImage(im,(W-im.width*s)/2,(H-im.height*s)/2,im.width*s,im.height*s);
     render();persist();say(file.name+" placed in the centre of the board.");
+    if(inRoom()&&file.size<1200000){
+      var reader=new FileReader();
+      reader.onload=function(){wbOp({kind:"image",page:pageIdx,dataUrl:String(reader.result)});};
+      reader.readAsDataURL(file);
+    }else if(inRoom())say("That image is too large to share live (over ~1.2 MB) — it stays on your board only.");
   }catch(e){say("Could not insert that image: "+e.message);}
   finally{URL.revokeObjectURL(url);}
 }
@@ -192,19 +391,58 @@ var CSS=".wb-wrap{box-sizing:border-box;max-width:100%;color:var(--ink,#26190e)}
 +".wb-wrap input[type=range]{width:100%;min-height:2.75rem}"
 +".wb-check{display:inline-flex;gap:8px;align-items:center;font-weight:700;min-height:2.75rem;margin-right:14px}"
 +"#wbCanvas{width:100%;height:auto;border:2px solid var(--ink,#26190e);border-radius:12px;background:#fff;touch-action:none;cursor:crosshair;display:block}"
++"#wbStage{position:relative;max-width:100%}"
++".wb-cursor{position:absolute;width:12px;height:12px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .4s;z-index:3}"
++".wb-cursor span{position:absolute;left:14px;top:-4px;background:var(--ink,#26190e);color:var(--panel,#fffdf7);font-size:.7rem;font-weight:700;padding:1px 6px;border-radius:8px;white-space:nowrap}"
++".wb-laser{position:absolute;width:18px;height:18px;border-radius:50%;background:#e5484d;box-shadow:0 0 14px 6px rgba(229,72,77,.55);transform:translate(-50%,-50%);pointer-events:none;transition:opacity .35s;z-index:3}"
++".wb-person{display:inline-flex;align-items:center;gap:6px;margin:2px 10px 2px 0;font-weight:700}"
++".wb-avatar{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink,#26190e);background:var(--panel,#fffdf7);font-size:.75rem}"
++".wb-avatar.on{background:var(--yellow-soft,#fff6d9)}"
++"#wbChatLog{max-height:160px;overflow:auto;border:2px solid var(--ink,#26190e);border-radius:12px;padding:8px 12px;margin:6px 0;background:var(--panel,#fffdf7)}"
++".wb-wrap textarea{width:100%;background:var(--panel,#fffdf7);color:var(--ink,#26190e);border:2px solid var(--ink,#26190e);border-radius:12px;padding:9px 11px;font:inherit;min-height:4rem;word-break:break-all}"
 +"@media (max-width:480px){.wb-card{padding:14px}}";
 var TOOLS=[["pen","Pen"],["highlighter","Highlighter"],["eraser","Eraser"],["rect","Rectangle"],
- ["ellipse","Ellipse"],["line","Line"],["arrow","Arrow"],["text","Text"],["sticky","Sticky note"]];
+ ["ellipse","Ellipse"],["line","Line"],["arrow","Arrow"],["text","Text"],["sticky","Sticky note"],["laser","Laser pointer"]];
 function init(){
   var root=el("whiteboardRoot");if(!root)return;
   dead=false;tool="pen";layers=[blankPage()];bgPages=[];bgName="";pageIdx=0;
+  session=null;manualWb=null;manualLink=null;connectedPeers={};peerNames={};cursorEls={};
+  myName=P2P?P2P.randomName():"Guest";
   undoStack=[];redoStack=[];drawing=null;shapeStart=null;
   root.innerHTML="<style>"+CSS+"</style><div class=\"wb-wrap\">"
   +'<div class="wb-card"><h3>How to use</h3><p class="wb-note">Pick a tool and draw. '
   +"For text and sticky notes, type in the box first, then click where they should go. "
   +"Open a PDF to annotate it page by page, or just sketch. Export PNG or PDF when done. "
-  +"<b>This board is solo</b> — there is no room link or live collaboration; export and send the file to share. "
+  +"Draw solo, or open a collaboration room below to draw together live. "
   +"Nothing is uploaded, and nothing is saved unless you tick the keep box.</p>"
+  +'<div class="wb-card" style="margin:0 0 14px"><h3>Draw together (optional)</h3>'
+  +'<p class="wb-note">Presence, live cursors, chat and the laser pointer travel directly '
+  +"browser-to-browser, encrypted. Our server only introduces you — it never sees the board. "
+  +"Rooms hold up to 8 people, expire after 15 minutes idle, and every join needs the host's approval. "
+  +"Undo is solo-only; in a room, erase your own marks. Keep this tab open while collaborating.</p>"
+  +'<div class="wb-grid"><div><label class="f" for="wbName">Your display name</label>'
+  +'<input type="text" id="wbName" maxlength="40" autocomplete="off"></div>'
+  +'<div><label class="f" for="wbJoinCode">Join with a 6-character code</label>'
+  +'<input type="text" id="wbJoinCode" maxlength="6" style="text-transform:uppercase;letter-spacing:.3em" autocomplete="off"></div></div>'
+  +'<div class="w-row"><button type="button" class="act" id="wbCreateRoom">Create room</button>'
+  +'<button type="button" class="act2" id="wbJoinRoom">Ask to join</button>'
+  +'<button type="button" class="act2" id="wbLeaveRoom">Leave / close room</button></div>'
+  +'<div id="wbRoomBox" hidden><p class="wb-note">Room code <b id="wbRoomCode" style="letter-spacing:.3em"></b> — share the link or QR:</p>'
+  +'<canvas id="wbQr" width="440" height="440" style="display:block;margin:8px auto;max-width:220px;width:100%;height:auto;border:2px solid var(--ink,#26190e);border-radius:12px;background:#fff" aria-label="QR code for the whiteboard room link"></canvas>'
+  +'<label class="f" for="wbRoomLink">Room link (the # key never reaches our server)</label>'
+  +'<input type="text" id="wbRoomLink" readonly>'
+  +'<div class="w-row"><button type="button" class="act2" id="wbCopyLink">Copy link</button></div></div>'
+  +'<div id="wbPresence"><p class="wb-note">Solo board. Open a room to draw together.</p></div>'
+  +'<details><summary>No-server manual connection</summary>'
+  +'<p class="wb-note">Exchange connection codes instead — nothing touches Stackpile.</p>'
+  +'<div class="w-row"><button type="button" class="act2" id="wbManualCreate">Create my code</button></div>'
+  +'<label class="f" for="wbManualOffer">Your offer code</label><textarea id="wbManualOffer" readonly></textarea>'
+  +'<label class="f" for="wbManualAnswer">Paste their answer code</label><textarea id="wbManualAnswer"></textarea>'
+  +'<div class="w-row"><button type="button" class="act2" id="wbManualAccept">Connect</button></div>'
+  +'<label class="f" for="wbManualJoinOffer">Or paste a sender offer code</label><textarea id="wbManualJoinOffer"></textarea>'
+  +'<div class="w-row"><button type="button" class="act2" id="wbManualJoin">Create answer code</button></div>'
+  +'<label class="f" for="wbManualJoinAnswer">Your answer code</label><textarea id="wbManualJoinAnswer" readonly></textarea>'
+  +"</details></div>"
   +'<div class="wb-tools" role="toolbar" aria-label="Whiteboard tools">'
   +TOOLS.map(function(t){return '<button type="button" class="act2" data-wbtool="'+t[0]+'" aria-pressed="false">'+t[1]+"</button>";}).join("")
   +"</div>"
@@ -225,7 +463,11 @@ function init(){
   +'<b id="wbNav">Board 1 of 1</b>'
   +'<button type="button" class="act2" id="wbNext">Next page →</button>'
   +'<button type="button" class="act2" id="wbAddPage">Add blank board</button></div>'
-  +'<canvas id="wbCanvas" width="'+W+'" height="'+H+'" aria-label="Whiteboard canvas"></canvas>'
+  +'<div id="wbStage"><canvas id="wbCanvas" width="'+W+'" height="'+H+'" aria-label="Whiteboard canvas"></canvas></div>'
+  +'<div id="wbChatBox"><h4>Room chat</h4><div id="wbChatLog" aria-live="polite"></div>'
+  +'<div class="wb-grid"><div style="flex:3 1 220px"><label class="f" for="wbChatIn">Message (peer-to-peer, never stored)</label>'
+  +'<input type="text" id="wbChatIn" maxlength="500" autocomplete="off" placeholder="Join a room to chat"></div>'
+  +'<div style="flex:0 1 auto"><button type="button" class="act2" id="wbChatSend">Send</button></div></div></div>'
   +'<div><label class="wb-check"><input type="checkbox" id="wbPersist"> Keep this board in this browser (annotations only — re-open the PDF for its background)</label></div>'
   +'<div class="w-row"><button type="button" class="act" id="wbPng">Download PNG (this page)</button>'
   +'<button type="button" class="act2" id="wbPdf">Download PDF (all pages)</button>'
@@ -248,7 +490,8 @@ function init(){
   el("wbRedo").onclick=function(){if(!redoStack.length)return;
     undoStack.push(snapshot());restore(redoStack.pop(),function(){persist();});};
   el("wbClear").onclick=function(){pushUndo();layers[pageIdx]=blankPage();render();persist();
-    say("Page cleared. Undo brings the marks back.");};
+    wbOp({kind:"clear",page:pageIdx});
+    say(inRoom()?"Page cleared for everyone in the room.":"Page cleared. Undo brings the marks back.");};
   el("wbPrev").onclick=function(){if(pageIdx>0){pageIdx--;undoStack=[];redoStack=[];render();}};
   el("wbNext").onclick=function(){
     if(bgPages.length){if(pageIdx<bgPages.length-1){pageIdx++;undoStack=[];redoStack=[];render();}}
@@ -263,6 +506,103 @@ function init(){
     else say("Board will not be kept after you leave — export to save it.");});
   el("wbForget").onclick=function(){try{localStorage.removeItem("spWhiteboard");}catch(e){}
     el("wbPersist").checked=false;say("Kept board deleted from this browser.");};
+  el("wbName").value=myName;
+  el("wbName").addEventListener("change",function(){myName=this.value.trim()||myName;renderPresence();});
+  function wbJoin(code,secret,inviteToken){
+    if(!P2P){say("Collaboration core did not load — reload the page.",true);return;}
+    if(session){say("Already in a room — leave it first.",true);return;}
+    myName=el("wbName").value.trim()||myName;
+    session=new P2P.RoomSession("whiteboard",wbHooks());
+    session.join(code,myName,secret,inviteToken).then(function(){
+      say("Asked to join room "+code+". Wait for the host to approve you — keep this tab open.");
+      renderPresence();syncUi();
+    }).catch(function(e){session=null;say(e.message,true);});
+  }
+  el("wbCreateRoom").onclick=function(){
+    if(!P2P){say("Collaboration core did not load — reload the page.",true);return;}
+    if(session){say("A room is already open.",true);return;}
+    myName=el("wbName").value.trim()||myName;
+    session=new P2P.RoomSession("whiteboard",wbHooks());
+    session.create().then(function(data){
+      el("wbRoomBox").hidden=false;
+      el("wbRoomCode").textContent=data.code;
+      var link=P2P.buildJoinLink("whiteboard",data.code,data.secret,"");
+      el("wbRoomLink").value=link;
+      P2P.drawQr(el("wbQr"),link);
+      say("Room "+data.code+" is open. Share the link and approve joiners by name.");
+      renderPresence();syncUi();
+    }).catch(function(e){session=null;say(e.message+" Manual connection below needs no server.",true);});
+  };
+  el("wbJoinRoom").onclick=function(){
+    var code=el("wbJoinCode").value.trim().toUpperCase();
+    if(code.length!==6){say("Room codes are 6 characters.",true);return;}
+    wbJoin(code,"","");
+  };
+  el("wbLeaveRoom").onclick=function(){
+    if(session){session.stop(true);session=null;}
+    if(manualLink){manualLink.close();manualLink=null;manualWb=null;}
+    connectedPeers={};
+    el("wbRoomBox").hidden=true;
+    renderPresence();syncUi();
+    say("Left the room. The board stays as it is on your screen.");
+  };
+  el("wbCopyLink").onclick=function(){
+    if(P2P)P2P.copyText(el("wbRoomLink").value).then(function(){say("Room link copied.");})
+      .catch(function(e){say(e.message,true);});
+  };
+  function manualWbHooks(){
+    var h=wbHooks();
+    return {onConnected:function(){h.onPeerConnected("manual",manualLink);},
+      onMessage:function(obj){applyWbMessage("manual",obj);},
+      onTimeout:function(){say(P2P.NAT_MESSAGE,true);},
+      onState:function(s){if(s==="failed")say(P2P.NAT_MESSAGE,true);}};
+  }
+  el("wbManualCreate").onclick=function(){
+    if(!P2P)return;
+    say("Building your connection code…");
+    P2P.manualOffer(manualWbHooks()).then(function(m){
+      manualWb=m;manualLink=m.link;el("wbManualOffer").value=m.codeText;
+      say("Send that code to the other device, then paste their answer here.");
+      renderPresence();syncUi();
+    }).catch(function(e){say(e.message,true);});
+  };
+  el("wbManualAccept").onclick=function(){
+    if(!manualWb){say("Create your code first.",true);return;}
+    manualWb.acceptAnswer(el("wbManualAnswer").value)
+      .then(function(){say("Answer accepted — connecting directly…");})
+      .catch(function(e){say(e.message,true);});
+  };
+  el("wbManualJoin").onclick=function(){
+    if(!P2P)return;
+    P2P.manualAnswer(el("wbManualJoinOffer").value,manualWbHooks()).then(function(m){
+      manualLink=m.link;el("wbManualJoinAnswer").value=m.codeText;
+      say("Send this answer code back. Keep this tab open.");
+      renderPresence();syncUi();
+    }).catch(function(e){say(e.message,true);});
+  };
+  function sendChat(){
+    var input=el("wbChatIn"),text=input.value.trim();
+    if(!text)return;
+    if(!inRoom()){say("Join a room first — chat travels peer-to-peer.",true);return;}
+    myName=el("wbName").value.trim()||myName;
+    wbSend({t:"wb-chat",name:myName,text:text});
+    addChat(myName+" (you)",text);
+    input.value="";
+  }
+  el("wbChatSend").onclick=sendChat;
+  el("wbChatIn").addEventListener("keydown",function(e){if(e.key==="Enter")sendChat();});
+  if(P2P){
+    var joinLink=P2P.parseJoinLink();
+    if(joinLink){
+      el("wbJoinCode").value=joinLink.code;
+      el("wbJoinRoom").textContent="Ask to join room "+joinLink.code;
+      el("wbJoinRoom").onclick=function(){wbJoin(joinLink.code,joinLink.secret,joinLink.inviteToken);};
+      say("Room link detected for "+joinLink.code+". Check your display name, then press Ask to join.");
+    }
+    P2P.health().then(function(h){
+      if(h&&!h.configured)say("Room signalling is not switched on yet on this site — the no-server manual connection below works fully. Solo drawing works as always.");
+    });
+  }
   try{var kept=JSON.parse(localStorage.getItem("spWhiteboard")||"null");
     if(kept&&kept.pages&&kept.pages.length){
       el("wbPersist").checked=true;
@@ -277,14 +617,17 @@ function init(){
     }}catch(e){}
   render();
   if(typeof WIDGET!=="undefined"&&WIDGET.stops)WIDGET.stops.push(function(){
-    dead=true;window.removeEventListener("mouseup",onUp);});
+    dead=true;window.removeEventListener("mouseup",onUp);
+    if(session)session.stop(false);
+    if(manualLink)manualLink.close();});
 }
 if(typeof SELF_CONTAINED_WIDGETS!=="undefined")SELF_CONTAINED_WIDGETS["whiteboard"]=1;
 window.__widgetInit=window.__widgetInit||{};
 window.__widgetInit["whiteboard"]=init;
 window.__whiteboardTest={tools:function(){return TOOLS.map(function(t){return t[0];});},
   state:function(){return{pageIdx:pageIdx,pages:Math.max(layers.length,bgPages.length),
-    undo:undoStack.length,redo:redoStack.length,tool:tool};}};
+    undo:undoStack.length,redo:redoStack.length,tool:tool,
+    collab:{inRoom:inRoom(),connected:Object.keys(connectedPeers).length}};}};
 __lazyFill("whiteboard",{id:"whiteboard",cat:"Design",name:"Whiteboard",desc:DESC,
  widget:"whiteboard",
  extras:'<div id="whiteboardRoot"><p class="msg" aria-live="polite">Loading whiteboard…</p></div>',

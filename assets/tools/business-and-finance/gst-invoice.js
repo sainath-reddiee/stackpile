@@ -174,7 +174,7 @@ function buildUI(root){
   +'#giRoot .gi-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}'
   +'@media(max-width:480px){#giRoot .gi-tab{flex:1 1 30%;padding:8px 6px}}'
   +'</style>'
-  +'<p class="gi-note"><strong>How to use:</strong> fill the Seller, Buyer, Invoice and Items sections, watch the A4 preview update, run the checklist, then Download PDF or Print. Everything stays in this tab — nothing is uploaded, and nothing is saved unless you turn on “Remember on this device” below.</p>'
+  +'<p class="gi-note"><strong>How to use:</strong> fill the Seller, Buyer, Invoice and Items sections, watch the A4 preview update, run the checklist, then Download PDF, Print, or Share PDF via P2P to send it browser-to-browser with no upload. Everything stays in this tab — nothing is uploaded, and nothing is saved unless you turn on “Remember on this device” below.</p>'
   +'<div class="gi-actions"><button type="button" class="act2" id="giDemo">Load a fictional demo invoice</button>'
   +'<button type="button" class="act2" id="giBlank">Start blank</button></div>'
   +'<div class="gi-tabs" role="tablist" aria-label="Invoice sections">'
@@ -234,6 +234,7 @@ function buildUI(root){
   +'<button type="button" class="act" id="giPdf">Download PDF</button>'
   +'<button type="button" class="act2" id="giPrint">Print / Save as PDF</button>'
   +'<button type="button" class="act2" id="giJson">Download JSON backup</button>'
+  +'<button type="button" class="act2" id="giShare">Share PDF via P2P</button>'
   +'<label class="act2" for="giImport" style="cursor:pointer;display:inline-flex;align-items:center;padding:0 14px;min-height:48px">Import JSON</label>'
   +'<input type="file" id="giImport" accept=".json,application/json" hidden>'
   +'</div><p class="gi-msg" id="giMsg" aria-live="polite"></p>'
@@ -533,6 +534,15 @@ function wire(root){
     try{var bytes=await makePdf();
       dlBlob(new Blob([bytes],{type:"application/pdf"}),"invoice-"+(S.inv.number||"gst")+".pdf");
       recordHistory();renderAll(root);msg(root,"PDF ready in the download bar below.","gi-ok");
+    }catch(err){msg(root,err.message,"gi-err");}
+  });
+  on("giShare",async function(){
+    try{var bytes=await makePdf();
+      window.__spPendingShare={name:"invoice-"+(S.inv.number||"gst")+".pdf",
+        type:"application/pdf",blob:new Blob([bytes],{type:"application/pdf"})};
+      recordHistory();
+      if(typeof gotoTool==="function")gotoTool("p2p-share");
+      else msg(root,"P2P Share could not be opened — download the PDF and send it from the P2P Share tool.","gi-err");
     }catch(err){msg(root,err.message,"gi-err");}
   });
   on("giPrint",function(){

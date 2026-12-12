@@ -115,7 +115,8 @@ function cardHtml(e,i){
   var tool=typeof toolById==="function"?toolById(e.tool):null;
   var th=e.thumb?'<img src="'+e.thumb+'" alt="" width="48" height="48">':'<span class="rf-ext">'+esc2(ext(e.name))+'</span>';
   var meta=(typeof fmtBytes==="function"?fmtBytes(e.size):e.size+" B")+" · "+ago(e.ts)+(tool?" · "+esc2(typeof tName==="function"?tName(tool):tool.name):"");
-  return '<div class="rf-card"><button type="button" class="rf-open" data-rf-open="'+i+'" title="'+(e.blob?"Reopen in the tool":"Open the tool (pick the file again)")+'"><span class="rf-th">'+th+'</span><span class="rf-tx"><b>'+esc2(e.name)+'</b><small>'+meta+'</small></span></button><button type="button" class="rf-x" data-rf-del="'+i+'" aria-label="Remove '+esc2(e.name)+' from recent files">×</button></div>';
+  var share=e.blob?'<button type="button" class="rf-x" data-rf-share="'+i+'" title="Send via P2P Share (browser to browser, no upload)" aria-label="Share '+esc2(e.name)+' via P2P">⇪</button>':"";
+  return '<div class="rf-card"><button type="button" class="rf-open" data-rf-open="'+i+'" title="'+(e.blob?"Reopen in the tool":"Open the tool (pick the file again)")+'"><span class="rf-th">'+th+'</span><span class="rf-tx"><b>'+esc2(e.name)+'</b><small>'+meta+'</small></span></button>'+share+'<button type="button" class="rf-x" data-rf-del="'+i+'" aria-label="Remove '+esc2(e.name)+' from recent files">×</button></div>';
 }
 function sectionHtml(list2,idp){
   var c=cfg();
@@ -182,6 +183,11 @@ document.addEventListener("click",function(ev){
   var n=ev.target&&ev.target.closest?ev.target:null;if(!n)return;
   var o=n.closest("[data-rf-open]");
   if(o){reopen(cache[+o.getAttribute("data-rf-open")]);return;}
+  var sh=n.closest("[data-rf-share]");
+  if(sh){var se=cache[+sh.getAttribute("data-rf-share")];
+    if(se&&se.blob){window.__spPendingShare={name:se.name,type:se.type,blob:se.blob};
+      if(typeof gotoTool==="function")gotoTool("p2p-share");}
+    return;}
   var d=n.closest("[data-rf-del]");
   if(d){var e=cache[+d.getAttribute("data-rf-del")];if(e)removeKey(e.key);return;}
   if(n.closest("[data-rf-clear]")){clearAll();return;}

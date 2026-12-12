@@ -4513,5 +4513,10 @@
   "cat": "PDF",
   "name": "PDF to Audio (Kokoro, on-device)",
   "file": "pdf/pdf-to-audio.js"
+ },
+ "p2p-share": {
+  "cat": "Files",
+  "name": "P2P Share",
+  "file": "files/p2p-share.js"
  }
 }
