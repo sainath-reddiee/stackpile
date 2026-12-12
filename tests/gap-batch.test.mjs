@@ -30,7 +30,7 @@ eq(SPB2.pageSizePt("nope"), null, "unknown size rejected");
   const stretch = SPB2.fitRect(100, 100, 200, 400, "stretch", 10);
   eq([stretch.w, stretch.h, stretch.x], [180, 380, 10], "stretch exact with margin");
 }
-ok(src12.includes("p.scaleContent(sx,sy)") && src12.includes("SPB2.fitRect(dispW"), "merge unify scales vector pages");
+ok(src12.includes("p.scaleContent(sx,sy)") && src10.includes("SPB2.fitRect(dispW"), "merge unify scales vector pages (fitRect in SPB2 placement helper)");
 ok(src10.includes("fq-rotate") && src10.includes("fq-crop"), "per-file rotate/crop on merge cards");
 ok(read("assets/tools/pdf/pdf-merge.js").includes("fpMergeSize"), "unify panel in merge options");
 
