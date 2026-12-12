@@ -4446,6 +4446,7 @@ function p1ParseLineage(sql){
     if(m)target=p1CleanName(m[1]);
     if(!target){m=/insert\s+into\s+([\w."]+)\s*(?:\(([^)]*)\))?/i.exec(st);if(m){target=p1CleanName(m[1]);if(m[2])insertCols=m[2].split(",").map(function(x){return p1CleanName(x.trim());});}}
     if(!target){m=/merge\s+into\s+([\w."]+)/i.exec(st);if(m)target=p1CleanName(m[1]);}
+    if(!target&&/\bselect\b/i.test(st))target="(this model)"; /* bare dbt model SQL: config/ref/source + SELECT, no CREATE */
     if(!target)return;
     var tn=node(target);
     /* CTE names are local, not tables */
@@ -4465,7 +4466,10 @@ function p1ParseLineage(sql){
     while((rm=rre.exec(st))!==null)regUp(rm[1],null);
     var sre=/\{\{\s*source\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)\s*\}\}/gi;
     while((rm=sre.exec(st))!==null)regUp(rm[1]+"."+rm[2],null);
-    var plain=st.replace(/\{\{[\s\S]*?\}\}/g," ");
+    var plain=st.replace(/\{\{\s*config\([\s\S]*?\)\s*\}\}/gi," ")
+      .replace(/\{\{\s*ref\(\s*'([^']+)'\s*\)\s*\}\}/gi,"$1")
+      .replace(/\{\{\s*source\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)\s*\}\}/gi,"$1.$2")
+      .replace(/\{\{[\s\S]*?\}\}/g," ");
     var fre=/(?:from|join)\s+([\w."]+)(?:\s+(?:as\s+)?(\w+))?/gi,fm;
     while((fm=fre.exec(plain))!==null){
       var nm=fm[1];
@@ -4542,14 +4546,15 @@ function initLineage(){
     var tables;
     try{tables=p1ParseLineage(sql);}catch(e){$("linMsg").textContent=e.message;$("linMsg").className="msg err";return;}
     var names=Object.keys(tables);
-    if(!names.length){$("linMsg").textContent="No CREATE TABLE AS / INSERT INTO … SELECT / MERGE statements found — lineage needs statements that write a target from sources.";$("linMsg").className="msg err";return;}
+    if(!names.length){$("linMsg").textContent="No CREATE TABLE AS / INSERT INTO … SELECT / MERGE / dbt model SELECT statements found — lineage needs statements that read sources.";$("linMsg").className="msg err";return;}
     d.tables=tables;
     $("linMsg").textContent=names.length+" tables in the graph.";$("linMsg").className="msg ok";
     /* graph */
     var order=p1LineageOrder(tables);
     var depth={};names.forEach(function(n){depth[n]=0;});
     var changed=true,g=0;
-    while(changed&&g++<50){changed=false;names.forEach(function(n){Object.keys(tables[n].up).forEach(function(u){if(depth[n]<=depth[u]){depth[n]=depth[u]+1;changed=true;}});});}
+    while(changed&&g++<=names.length){changed=false;names.forEach(function(n){Object.keys(tables[n].up).forEach(function(u){if(depth[u]!==undefined&&depth[n]<=depth[u]){depth[n]=depth[u]+1;changed=true;}});});}
+    var linCycle=changed;
     var layers={};names.forEach(function(n){(layers[depth[n]]=layers[depth[n]]||[]).push(n);});
     var BW=190,BH=44,GX=80,GY=22,PAD=14,pos={},maxX=0,maxY=0;
     Object.keys(layers).forEach(function(dp){
@@ -4571,7 +4576,9 @@ function initLineage(){
     $("linGraph").innerHTML=s;
     var sel=$("linImpact");sel.innerHTML=names.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join("");
     /* report */
-    var out=["EXECUTION ORDER (safe build sequence)","  "+order.join(" → "),"","COLUMN LINEAGE (target ← sources)"];
+    var out=[linCycle?"EXECUTION ORDER (⚠ contains a cycle — NOT a safe build sequence)":"EXECUTION ORDER (safe build sequence)","  "+order.join(" → ")];
+    if(linCycle)out.push("","⚠ CYCLE: these statements depend on each other in a loop, so no execution order satisfies every edge. Check for a table reading its own output (directly or through another table).");
+    out.push("","COLUMN LINEAGE (target ← sources)");
     var anyCol=false;
     order.forEach(function(n){
       var cols=tables[n].cols,cks=Object.keys(cols);
@@ -4621,26 +4628,33 @@ function thriftReader(u8){
   var pos=0;
   function varint(){
     var result=0n,shift=0n;
-    while(true){var b=u8[pos++];result|=BigInt(b&0x7f)<<shift;if(!(b&0x80))break;shift+=7n;}
+    while(true){
+      if(pos>=u8.length)throw new Error("Truncated file — the metadata runs past the end of the data.");
+      var b=u8[pos++];result|=BigInt(b&0x7f)<<shift;if(!(b&0x80))break;shift+=7n;
+      if(shift>70n)throw new Error("Corrupt metadata — varint is implausibly long.");
+    }
     return result;
   }
   function zigzag(n){return (n>>1n)^(-(n&1n));}
   function readVal(type){
     switch(type){
       case 1:return true;case 2:return false;
-      case 3:var b=u8[pos++];return b>127?b-256:b;
+      case 3:if(pos>=u8.length)throw new Error("Truncated file — the metadata runs past the end of the data.");var b=u8[pos++];return b>127?b-256:b;
       case 4:case 5:case 6:return zigzag(varint());
-      case 7:var dv=new DataView(u8.buffer,u8.byteOffset+pos,8);pos+=8;return dv.getFloat64(0,true);
-      case 8:var len=Number(varint());var out=u8.slice(pos,pos+len);pos+=len;return out;
+      case 7:if(pos+8>u8.length)throw new Error("Truncated file — the metadata runs past the end of the data.");var dv=new DataView(u8.buffer,u8.byteOffset+pos,8);pos+=8;return dv.getFloat64(0,true);
+      case 8:var len=Number(varint());if(len<0||pos+len>u8.length)throw new Error("Truncated file — a metadata field claims "+len+" bytes past the end of the data.");var out=u8.slice(pos,pos+len);pos+=len;return out;
       case 9:case 10:{
+        if(pos>=u8.length)throw new Error("Truncated file — the metadata runs past the end of the data.");
         var hb=u8[pos++];var et=hb&0x0f;var count=hb>>4;
         if(count===15)count=Number(varint());
+        if(count<0||count>10000000)throw new Error("Corrupt metadata — implausible list length "+count+".");
         var arr=[];for(var i=0;i<count;i++)arr.push(readVal(et));
         return arr;
       }
       case 11:{
         var sz=Number(varint());var map={};
-        if(sz>0){var kh=u8[pos++];var kt=kh>>4,vt=kh&0x0f;for(var j=0;j<sz;j++){var k=readVal(kt);map[String(k)]=readVal(vt);}}
+        if(sz<0||sz>1000000)throw new Error("Corrupt metadata — implausible map size "+sz+".");
+        if(sz>0){if(pos>=u8.length)throw new Error("Truncated file — the metadata runs past the end of the data.");var kh=u8[pos++];var kt=kh>>4,vt=kh&0x0f;for(var j=0;j<sz;j++){var k=readVal(kt);map[String(k)]=readVal(vt);}}
         return map;
       }
       case 12:return readStruct();
@@ -4648,8 +4662,10 @@ function thriftReader(u8){
     return null;
   }
   function readStruct(){
-    var obj={},lastId=0;
+    var obj={},lastId=0,fields=0;
     while(true){
+      if(pos>=u8.length)throw new Error("Truncated file — the metadata runs past the end of the data.");
+      if(++fields>100000)throw new Error("Corrupt metadata — implausible field count.");
       var hb=u8[pos++];
       if(hb===0)break;
       var delta=hb>>4,ftype=hb&0x0f,fid;
@@ -4745,9 +4761,11 @@ function pqParse(u8){
   if(u8.length<12)throw new Error("Too small to be a Parquet file.");
   var tail=new TextDecoder().decode(u8.slice(u8.length-4));
   var head=new TextDecoder().decode(u8.slice(0,4));
-  if(tail!=="PAR1"&&head!=="PAR1")throw new Error("Not a Parquet file — the PAR1 magic is missing.");
+  if(head!=="PAR1")throw new Error("Not a Parquet file — the PAR1 magic is missing at the start.");
+  if(tail!=="PAR1")throw new Error("This Parquet file looks truncated — the closing PAR1 magic is missing, so its footer (schema and row counts) is gone.");
   var dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
   var footerLen=dv.getUint32(u8.length-8,true);
+  if(footerLen<=0||footerLen>u8.length-12)throw new Error("This Parquet file looks truncated or corrupt — its footer length ("+footerLen+") does not fit inside the file.");
   var r=thriftReader(u8.slice(u8.length-8-footerLen,u8.length-8));
   var meta=r.readStruct();
   /* schema tree walk */
@@ -4755,7 +4773,7 @@ function pqParse(u8){
   var leaves=[],idx=0;
   function walk(childrenLeft,path,defMax,repMax){
     while(childrenLeft>0){
-      var se=schemaList[idx++];childrenLeft--;
+      var se=schemaList[idx++];childrenLeft--;if(!se)throw new Error("Corrupt Parquet footer — the schema tree claims more fields than it lists.");
       var nm=new TextDecoder().decode(se[4]);
       var rep=se[3]!==undefined?Number(se[3]):0; /* 0 required,1 optional,2 repeated */
       var d2=defMax+(rep>0?1:0),r2=repMax+(rep===2?1:0);
@@ -5022,7 +5040,7 @@ function avroPreview(ocf,maxRows){
     var raw=r.fixed(size);
     r.fixed(16); /* every block is followed by the 16-byte sync marker */
     if(ocf.codec==="null"){decodeBlock(raw,count);return next();}
-    if(ocf.codec==="snappy"){decodeBlock(snappyDecompress(raw),count);return next();}
+    if(ocf.codec==="snappy"){if(raw.length<4)throw new Error("Truncated Avro snappy block.");decodeBlock(snappyDecompress(raw.slice(0,raw.length-4)),count);return next();} /* Avro appends a 4-byte CRC32 after the snappy stream */
     if(ocf.codec==="deflate"&&typeof DecompressionStream!=="undefined"){
       return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer().then(function(ab){decodeBlock(new Uint8Array(ab),count);return next();});
     }
@@ -5172,7 +5190,7 @@ function arrowPreview(u8,parsed,maxRows){
       for(var i4=0;i4<n;i4++){
         if(valid&&!valid[i4]){vals.push(null);continue;}
         var v64=dv2.getBigInt64(i4*8,true);
-        if(f.kind==="timestamp"){var unit=(f.type.match(/\((\w+)\)/)||[])[1];var ms=unit==="s"?Number(v64)*1000:unit==="ms"?Number(v64):unit==="µs"?Number(v64)/1000:Number(v64)/1000000;vals.push(new Date(ms).toISOString());}
+        if(f.kind==="timestamp"){var unit=(f.type.match(/\(([^)]+)\)/)||[])[1];var ms=unit==="s"?Number(v64)*1000:unit==="ms"?Number(v64):unit==="µs"?Number(v64)/1000:Number(v64)/1000000;vals.push(new Date(ms).toISOString());}
         else vals.push(v64.toString());
       }
     }else if(f.kind==="string"){
@@ -5685,7 +5703,7 @@ function appendToolGuide(box,t,kind){
 
 /* ---------- 1) Bring-a-file warehouse cost analysis ---------- */
 TOOLS.push(
-__lt("data-engineering/file-cost-analysis",{id:"file-cost-analysis",cat:"Data Engineering",name:"Warehouse Cost Analysis (from ACCOUNT_USAGE Export)",desc:"Drop a Snowflake ACCOUNT_USAGE export — QUERY_HISTORY or WAREHOUSE_METERING_HISTORY as CSV or JSON — or a BigQuery / Databricks job-history export, and get the cost breakdown a live connection would give you: totals, cost by warehouse, by user and by day, the most expensive queries, and waste flags. If the export carries credits (metering history) the money is exact at your credit price; if it carries only query timings (query history) the tool attributes cost by each query's share of warehouse busy time at the warehouse size you pick, and labels the result an estimate with the method printed. The file never leaves your device — there is no warehouse connection behind this tool."},["noInput","hideTextUI","widget","extras"])
+__lt("data-engineering/file-cost-analysis",{id:"file-cost-analysis",cat:"Data Engineering",name:"Warehouse Cost Analysis (from ACCOUNT_USAGE Export)",desc:"Drop a Snowflake ACCOUNT_USAGE export — QUERY_HISTORY or WAREHOUSE_METERING_HISTORY as CSV or JSON — or a BigQuery / Databricks job-history export, and get the cost breakdown a live connection would give you: totals, cost by warehouse, by user and by day, the most expensive queries, and waste flags. If the export carries credits (metering history) the money is exact at your credit price, with Snowflake's daily 10% cloud-services allowance applied (CREDITS_USED already includes cloud services, so they are never added twice); if it carries only query timings (query history) the tool attributes cost by wall-clock busy intervals — overlapping queries share the hour instead of each paying for it — using each row's WAREHOUSE_SIZE when present, and labels the result an estimate with the method printed. The file never leaves your device — there is no warehouse connection behind this tool."},["noInput","hideTextUI","widget","extras"])
 );
 var FC_SAMPLE="QUERY_ID,USER_NAME,ROLE_NAME,WAREHOUSE_NAME,START_TIME,EXECUTION_TIME,BYTES_SCANNED,ROWS_PRODUCED,QUERY_TYPE\n"
 +"01b2c3d4-0001,ASHA,DATA_ENGINEER,ETL_WH,2026-12-01 02:00:04,842000,6442450944,182000000,INSERT\n"
@@ -5727,7 +5745,17 @@ function initFileCost(){
     var head=parsed.head,rows=parsed.rows;
     var cWh=fcFindCol(head,["warehouse_name","warehouse","cluster_name"]);
     var cUser=fcFindCol(head,["user_name","user","created_by","username"]);
-    var cCredits=fcFindCol(head,["credits_used","total_credits","credits","credits_used_compute"]);
+    var cCreditsTotal=fcFindCol(head,["credits_used","total_credits","credits"]);
+    var cCompute=fcFindCol(head,["credits_used_compute"]);
+    var cCsCheck=fcFindCol(head,["credits_used_cloud_services"]);
+    function fcColName(i){return i>=0?String(head[i]).trim().toLowerCase():"";}
+    if(cCreditsTotal>=0&&(cCreditsTotal===cCompute||cCreditsTotal===cCsCheck))cCreditsTotal=-1;
+    if(cCompute>=0&&fcColName(cCompute)!=="credits_used_compute")cCompute=-1;
+    var cCredits=cCreditsTotal>=0?cCreditsTotal:cCompute;
+    var cWhSize=fcFindCol(head,["warehouse_size"]);
+    if(cWhSize>=0&&fcColName(cWhSize)!=="warehouse_size")cWhSize=-1;
+    var cCluster=fcFindCol(head,["cluster_number"]);
+    if(cCluster>=0&&fcColName(cCluster)!=="cluster_number")cCluster=-1;
     var cCsCredits=fcFindCol(head,["credits_used_cloud_services"]);
     var cExec=fcFindCol(head,["execution_time","elapsed_time_ms","total_elapsed_time","duration_ms","elapsed_time"]);
     var cBytes=fcFindCol(head,["total_bytes_billed","bytes_billed","bytes_scanned","total_bytes_processed","bytes_processed"]);
@@ -5743,10 +5771,84 @@ function initFileCost(){
     var totalExecMs=0,totalBytes=0,totalCredits=0,totalCost=0;
     var byWh={},byUser={},byDay={},queries=[];
     function bump(map,key,cost,extra){if(!map[key])map[key]={cost:0,n:0,exec:0,bytes:0,credits:0};var m=map[key];m.cost+=cost;m.n++;if(extra){m.exec+=extra.exec||0;m.bytes+=extra.bytes||0;m.credits+=extra.credits||0;}}
-    /* first pass for query-history attribution: busy time per warehouse */
-    var whBusy={};
-    rows.forEach(function(r){var wh=cWh>=0?String(r[cWh]||"(none)"):"(all)";var ex=cExec>=0?fcNum(r[cExec]):0;whBusy[wh]=(whBusy[wh]||0)+ex;});
-    rows.forEach(function(r){
+    /* ---- metering credits: CREDITS_USED already includes cloud services.
+       Billed cloud = cloud above 10% of that warehouse-day's compute. ---- */
+    var meterCredits=null,cloudAllowance=0;
+    if(kind==="metering"||cCredits>=0){
+      var mGroups={};
+      meterCredits=rows.map(function(r){
+        var total=cCreditsTotal>=0?fcNum(r[cCreditsTotal]):null;
+        var cloud=cCsCredits>=0?fcNum(r[cCsCredits]):0;
+        var compute=cCompute>=0?fcNum(r[cCompute]):(total!==null?Math.max(0,total-cloud):0);
+        var base=total!==null?total:compute+cloud;
+        var wh=cWh>=0?String(r[cWh]||"(none)"):"(all)";
+        var day=cTime>=0?String(r[cTime]||"").slice(0,10):"(no date)";
+        var gk=wh+"|"+day;
+        if(!mGroups[gk])mGroups[gk]={compute:0,cloud:0};
+        mGroups[gk].compute+=compute;mGroups[gk].cloud+=cloud;
+        return {base:base,cloud:cloud,gk:gk};
+      });
+      var mReduction={};
+      Object.keys(mGroups).forEach(function(gk){
+        var g=mGroups[gk];
+        mReduction[gk]=g.cloud>0?Math.min(g.cloud,0.1*g.compute):0;
+        cloudAllowance+=mReduction[gk];
+      });
+      meterCredits=meterCredits.map(function(m){
+        var g=mGroups[m.gk];
+        var share=(g.cloud>0&&m.cloud>0)?mReduction[m.gk]*(m.cloud/g.cloud):0;
+        return Math.max(0,m.base-share);
+      });
+    }
+    /* ---- query-history attribution: wall-clock busy intervals per
+       warehouse (union, so concurrency shares the hour), split by
+       execution-time share, priced at each row's WAREHOUSE_SIZE. ---- */
+    var queryCredits=null,usedSizeCol=false,unionFallback=false;
+    if(!meterCredits&&kind!=="bigquery"){
+      var SIZE_RATES={"x-small":1,"xsmall":1,"small":2,"medium":4,"large":8,"x-large":16,"xlarge":16,"2x-large":32,"2xlarge":32,"3x-large":64,"3xlarge":64,"4x-large":128,"4xlarge":128,"5x-large":256,"5xlarge":256,"6x-large":512,"6xlarge":512};
+      function rowRate(r){
+        if(cWhSize>=0){
+          var v=String(r[cWhSize]||"").trim().toLowerCase();
+          if(SIZE_RATES[v]){usedSizeCol=true;return SIZE_RATES[v];}
+          var num=parseFloat(v);if(num>0){usedSizeCol=true;return num;}
+        }
+        return sizeRate;
+      }
+      queryCredits=rows.map(function(){return 0;});
+      var byWhRows={};
+      rows.forEach(function(r,i){
+        var wh=cWh>=0?String(r[cWh]||"(none)"):"(all)";
+        if(cCluster>=0&&r[cCluster]!==undefined&&String(r[cCluster])!=="")wh+="#"+String(r[cCluster]);
+        (byWhRows[wh]=byWhRows[wh]||[]).push(i);
+      });
+      Object.keys(byWhRows).forEach(function(wh){
+        var idxs=byWhRows[wh],events=[],totalEx=0,anyStart=false;
+        idxs.forEach(function(i){
+          var r=rows[i],ex=cExec>=0?Math.max(0,fcNum(r[cExec])):0;totalEx+=ex;
+          var start=cTime>=0?Date.parse(String(r[cTime]||"").replace(" ","T")):NaN;
+          if(!isNaN(start)&&ex>0){anyStart=true;events.push({t:start,i:i,delta:1,ex:ex,rate:rowRate(r)});events.push({t:start+ex,i:i,delta:-1,ex:ex,rate:rowRate(r)});}
+        });
+        if(!anyStart){
+          /* no usable start times: fall back to execution share of summed busy time */
+          unionFallback=true;
+          idxs.forEach(function(i){
+            var ex=cExec>=0?Math.max(0,fcNum(rows[i][cExec])):0;
+            queryCredits[i]=totalEx>0?(totalEx/3600000)*rowRate(rows[i])*(ex/totalEx):0;
+          });
+          return;
+        }
+        events.sort(function(a,b){return a.t-b.t||b.delta-a.delta;});
+        var activeEx=0,activeCount=0,rateCounts={},U=0,lastT=events[0].t,uStart={};
+        function curRate(){var best=sizeRate;Object.keys(rateCounts).forEach(function(k){if(rateCounts[k]>0&&+k>best)best=+k;});return best;}
+        events.forEach(function(ev){
+          if(ev.t>lastT&&activeCount>0&&activeEx>0)U+=(ev.t-lastT)/3600000*curRate()/activeEx;
+          lastT=ev.t;
+          if(ev.delta>0){uStart[ev.i]=U;activeEx+=ev.ex;activeCount++;rateCounts[ev.rate]=(rateCounts[ev.rate]||0)+1;}
+          else{queryCredits[ev.i]=ev.ex*(U-(uStart[ev.i]||0));activeEx-=ev.ex;activeCount--;rateCounts[ev.rate]--;}
+        });
+      });
+    }
+    rows.forEach(function(r,ri){
       var wh=cWh>=0?String(r[cWh]||"(none)"):"(all)";
       var user=cUser>=0?String(r[cUser]||"(unknown)"):"(unknown)";
       var ex=cExec>=0?fcNum(r[cExec]):0;
@@ -5754,9 +5856,9 @@ function initFileCost(){
       var cr=cCredits>=0?fcNum(r[cCredits]):0;
       var cs=cCsCredits>=0?fcNum(r[cCsCredits]):0;
       var cost=0,credits=0;
-      if(kind==="metering"||cCredits>=0){credits=cr+cs;cost=credits*price;}
+      if(meterCredits){credits=meterCredits[ri];cost=credits*price;}
       else if(kind==="bigquery"){cost=(by/1099511627776)*price;credits=0;}
-      else{var busy=whBusy[wh]||0;var whCreditsTotal=(busy/3600000)*sizeRate;credits=busy>0?whCreditsTotal*(ex/busy):0;cost=credits*price;}
+      else{credits=queryCredits?queryCredits[ri]:0;cost=credits*price;}
       totalExecMs+=ex;totalBytes+=by;totalCredits+=credits;totalCost+=cost;
       var extra={exec:ex,bytes:by,credits:credits};
       bump(byWh,wh,cost,extra);bump(byUser,user,cost,extra);
@@ -5780,12 +5882,12 @@ function initFileCost(){
     sum.innerHTML='<b>'+(exact?"Cost (exact — credits in the export)":"Estimated cost ("+(kind==="bigquery"?"bytes billed":"time-share attribution")+')')+': '+fcMoney(totalCost)+'</b>'
       +'<br>Rows analysed: '+rows.length.toLocaleString()+(cCredits>=0||kind!=="bigquery"?' · Credits: '+totalCredits.toFixed(2):'')
       +' · Total runtime: '+(totalExecMs/3600000).toFixed(2)+' h · Data scanned/billed: '+fcBytes(totalBytes)
-      +'<br>Rate used: '+fcMoney(price)+(kind==="bigquery"?" per TB billed":" per credit")+(exact?"":" · Warehouse size assumed: "+sizeRate+" credits/hr");
+      +'<br>Rate used: '+fcMoney(price)+(kind==="bigquery"?" per TB billed":" per credit")+(exact||kind==="bigquery"?"":usedSizeCol?" · Warehouse size from WAREHOUSE_SIZE column":" · Warehouse size assumed: "+sizeRate+" credits/hr");
     $("fcTables").innerHTML=barTable("Cost by warehouse",byWh)+barTable("Cost by user",byUser)+barTable("Cost by day",byDay);
     /* report */
     var out=[];
     out.push("WAREHOUSE COST ANALYSIS — from a file export ("+kind+")");
-    out.push(exact?"Money basis (exact): credits in the export × "+fcMoney(price)+" per credit.":"Money basis: ESTIMATE. "+(kind==="bigquery"?"Bytes billed × "+fcMoney(price)+" per TB.":"Each query is charged its share of its warehouse's busy time in the export window, priced at "+sizeRate+" credits/hr × "+fcMoney(price)+"/credit. Overlapping queries share the hour, so this attributes the bill — it does not re-measure it."));
+    out.push(exact?"Money basis (exact): credits in the export × "+fcMoney(price)+" per credit. CREDITS_USED already includes cloud-services credits, so they are not added again"+(cloudAllowance>0?"; Snowflake's daily 10% cloud-services allowance removed "+cloudAllowance.toFixed(2)+" unbilled credits":"")+".":"Money basis: ESTIMATE. "+(kind==="bigquery"?"Bytes billed × "+fcMoney(price)+" per TB.":(unionFallback?"No usable start times were found, so each query is charged its execution-time share of summed busy time":"Each warehouse is charged for its wall-clock busy intervals (the union of query start→end, so overlapping queries share the hour rather than each paying for it), split between concurrent queries by execution-time share")+", priced at "+(usedSizeCol?"each row's WAREHOUSE_SIZE":"the picked "+sizeRate+" credits/hr")+" × "+fcMoney(price)+"/credit. Idle/auto-suspend time between queries is not in QUERY_HISTORY, so this attributes the busy bill — it does not re-measure it."));
     out.push("Total: "+fcMoney(totalCost)+" across "+rows.length+" rows · runtime "+(totalExecMs/3600000).toFixed(2)+" h · scanned "+fcBytes(totalBytes));
     out.push("","BY WAREHOUSE");
     sorted(byWh).forEach(function(kv){out.push("  "+kv[0]+": "+fcMoney(kv[1].cost)+" ("+(totalCost?kv[1].cost/totalCost*100:0).toFixed(1)+"%) · "+kv[1].n+" rows · "+(kv[1].exec/60000).toFixed(1)+" min busy");});
@@ -5806,7 +5908,7 @@ function initFileCost(){
     if(topWh&&totalCost>0&&topWh[1].cost/totalCost>0.7)flags.push("• One warehouse ("+topWh[0]+") is "+(topWh[1].cost/totalCost*100).toFixed(0)+"% of spend — right-size and auto-suspend settings there move the whole bill.");
     if(!flags.length)flags.push("• No flags tripped on this export. That says nothing about idle time between queries — metering history with auto-suspend gaps is the export that shows idle burn.");
     out=out.concat(flags);
-    out.push("","Method & limits: parsed locally from the file you provided; no warehouse was contacted. "+(exact?"Credits are taken as exported — storage, data transfer and serverless features outside this export are not in these totals.":"For an exact bill, export WAREHOUSE_METERING_HISTORY (it carries real credits) and run it through this same tool."));
+    out.push("","Method & limits: parsed locally from the file you provided; no warehouse was contacted. "+(exact?"Credits are taken as exported, with the daily 10% cloud-services allowance applied where cloud-services credits are present — storage, data transfer and serverless features outside this export are not in these totals.":"For an exact bill, export WAREHOUSE_METERING_HISTORY (it carries real credits) and run it through this same tool."));
     $("fcOut").value=out.join("\n");
     msg("Analysed "+rows.length+" rows — "+fcMoney(totalCost)+(exact?" (exact, from exported credits).":" (estimate — method printed in the report)."),true);
   }
@@ -5851,7 +5953,7 @@ var MF_SAMPLE_OBJ={metadata:{dbt_version:"1.9.0",adapter_type:"snowflake",projec
  },
  exposures:{"exposure.analytics.exec_dashboard":{name:"exec_dashboard",depends_on:{nodes:["model.analytics.mart_customer_value"]}}}
 };
-function mfShort(uid){var p=String(uid).split(".");if(p[0]==="source")return p.slice(2).join(".");return p[p.length-1];}
+function mfShort(uid){var p=String(uid).split(".");if(p[0]==="source")return p.slice(2).join(".");if(/^v\d+$/.test(p[p.length-1])&&p.length>2)return p[p.length-2]+"."+p[p.length-1];return p[p.length-1];}
 function initDbtManifest(){
   var d={graph:null,svg:""};WIDGET.data.mf=d;
   function msg(t,ok){var m=$("mfMsg");m.textContent=t;m.className="msg "+(ok?"ok":"err");}
@@ -5859,12 +5961,15 @@ function initDbtManifest(){
     var text=($("mfIn").value||"").trim();
     if(!text){msg("Paste a manifest.json or pick the file first.",false);return;}
     var man;try{man=JSON.parse(text);}catch(e){msg("That is not valid JSON: "+e.message,false);return;}
-    if(!man.nodes&&!man.sources){msg("No nodes or sources in this JSON — a dbt manifest has both. Check you picked target/manifest.json.",false);return;}
+    if(!man||typeof man!=="object"||Array.isArray(man)||(!man.nodes&&!man.sources)){msg("No nodes or sources in this JSON — a dbt manifest has both. Check you picked target/manifest.json.",false);return;}
+    if((man.nodes&&typeof man.nodes!=="object")||Array.isArray(man.nodes)||(man.sources&&typeof man.sources!=="object")||Array.isArray(man.sources)){msg("This JSON has nodes/sources in the wrong shape — a dbt manifest stores them as objects keyed by unique_id. Check you picked target/manifest.json (not run_results.json or catalog.json).",false);return;}
+    if(!Object.keys(man.nodes||{}).length&&!Object.keys(man.sources||{}).length){msg("This manifest is empty — 0 nodes and 0 sources. Run dbt compile/parse first, then use the fresh target/manifest.json.",false);return;}
     var nodes={}; /* shortName -> {uid,type,deps:[short],tests:n,columns:[],pkg} */
-    var uidToShort={};
+    var uidToShort={},mfWarnings=[],mfCollisions={};
     function reg(uid,obj){
       var s=mfShort(uid);uidToShort[uid]=s;
-      if(!nodes[s])nodes[s]={uid:uid,type:obj.resource_type||"?",deps:[],tests:0,columns:obj.columns?Object.keys(obj.columns):[],pkg:obj.package_name||""};
+      if(nodes[s]&&nodes[s].uid!==uid){mfCollisions[s]=mfCollisions[s]||[nodes[s].uid];if(mfCollisions[s].indexOf(uid)<0)mfCollisions[s].push(uid);}
+      if(!nodes[s])nodes[s]={uid:uid,type:(obj&&obj.resource_type)||"?",deps:[],tests:0,columns:(obj&&obj.columns)?Object.keys(obj.columns):[],pkg:(obj&&obj.package_name)||""};
       return nodes[s];
     }
     Object.keys(man.sources||{}).forEach(function(uid){reg(uid,man.sources[uid]);});
@@ -5878,8 +5983,10 @@ function initDbtManifest(){
       var o=(man.nodes&&man.nodes[nodes[s].uid])||(man.sources&&man.sources[nodes[s].uid])||{};
       nodes[s].tests=testAttach[s]||0;
       (o.depends_on&&o.depends_on.nodes||[]).forEach(function(dep){
-        var ds=uidToShort[dep]||mfShort(dep);
-        if(nodes[ds]&&ds!==s&&nodes[s].deps.indexOf(ds)<0)nodes[s].deps.push(ds);
+        if(!uidToShort[dep]){mfWarnings.push(s+" depends on "+dep+", which is not in this manifest (deleted model, missing package, or a stale manifest) — that edge is not drawn.");return;}
+        var ds=uidToShort[dep];
+        if(ds===s){mfWarnings.push(s+" depends on itself ("+dep+") — a self-dependency dbt would reject; check for a stale or hand-edited manifest.");return;}
+        if(nodes[ds]&&nodes[s].deps.indexOf(ds)<0)nodes[s].deps.push(ds);
       });
     });
     var graphNodes=Object.keys(nodes).filter(function(s){return nodes[s].type!=="test";});
@@ -5887,7 +5994,8 @@ function initDbtManifest(){
     /* depth = longest path from a root */
     var depth={};graphNodes.forEach(function(s){depth[s]=0;});
     var changed=true,g=0;
-    while(changed&&g++<100){changed=false;graphNodes.forEach(function(s){nodes[s].deps.forEach(function(dep){if(depth[dep]!==undefined&&depth[s]<=depth[dep]){depth[s]=depth[dep]+1;changed=true;}});});}
+    while(changed&&g++<=graphNodes.length){changed=false;graphNodes.forEach(function(s){nodes[s].deps.forEach(function(dep){if(depth[dep]!==undefined&&depth[s]<=depth[dep]){depth[s]=depth[dep]+1;changed=true;}});});}
+    var mfCycle=changed; /* depths still rising at the cap means a dependency cycle */
     var layers={};graphNodes.forEach(function(s){(layers[depth[s]]=layers[depth[s]]||[]).push(s);});
     var BW=196,BH=46,GX=84,GY=20,PAD=14,pos={},maxX=0,maxY=0;
     Object.keys(layers).forEach(function(dp){var x=PAD+(+dp)*(BW+GX),y=PAD;layers[dp].forEach(function(s){pos[s]={x:x,y:y};y+=BH+GY;});maxX=Math.max(maxX,x+BW);maxY=Math.max(maxY,y);});
@@ -5911,18 +6019,21 @@ function initDbtManifest(){
     var out=[];
     out.push("DBT MANIFEST LINEAGE — "+(man.metadata&&man.metadata.project_name?man.metadata.project_name:"project")+(man.metadata&&man.metadata.dbt_version?" · dbt "+man.metadata.dbt_version:"")+(man.metadata&&man.metadata.adapter_type?" · "+man.metadata.adapter_type:""));
     out.push(graphNodes.length+" nodes in the graph ("+models.length+" models, "+graphNodes.filter(function(x){return nodes[x].type==="source";}).length+" sources) · test coverage: "+tested.length+" of "+models.length+" models have at least one test ("+(models.length?Math.round(tested.length/models.length*100):0)+"%).");
-    out.push("","BUILD ORDER (safe dbt run sequence)","  "+order.join(" → "));
+    out.push("",mfCycle?"BUILD ORDER (⚠ contains a cycle — NOT a safe run sequence)":"BUILD ORDER (safe dbt run sequence)","  "+order.join(" → "));
     out.push("","PER-MODEL LINEAGE");
     order.forEach(function(n){out.push("  "+n+" ["+nodes[n].type+"] ← "+(nodes[n].deps.length?nodes[n].deps.join(", "):"(root)")+(nodes[n].columns.length?" · columns: "+nodes[n].columns.join(", "):"")+(nodes[n].type==="model"?" · tests: "+nodes[n].tests:""));});
     out.push("","MOST RELIED-ON (largest downstream blast radius)");
     fanout.forEach(function(n){out.push("  "+n+": "+downstream(n).length+" downstream node(s)");});
     out.push("","FINDINGS");
+    if(mfCycle)out.push("  • ⚠ Dependency cycle detected — depths never settle, so the build order above violates at least one edge. dbt itself forbids cycles; this manifest is stale or hand-edited. Find the loop before trusting any order here.");
+    Object.keys(mfCollisions).forEach(function(s){out.push("  • Name collision: "+mfCollisions[s].join(" and ")+" both shorten to '"+s+"' and are merged into one node above — upstream/downstream for '"+s+"' mixes both. Rename one model or read the manifest by unique_id.");});
+    mfWarnings.forEach(function(w){out.push("  • "+w);});
     if(orphans.length)out.push("  • Models with no upstream in the manifest: "+orphans.join(", ")+" — check for a missing ref()/source() or a model reading a table dbt does not know about.");
     var untested=models.filter(function(s){return nodes[s].tests===0;});
     if(untested.length)out.push("  • Models with no tests: "+untested.join(", ")+".");
     if(leaves.length)out.push("  • Leaf models nothing consumes (and no exposure claims): "+leaves.join(", ")+" — candidates for retirement, or the exposure/BI dependency lives outside dbt.");
     if(man.exposures&&Object.keys(man.exposures).length){out.push("  • Exposures: "+Object.keys(man.exposures).map(function(k){return man.exposures[k].name||k;}).join(", ")+".");}
-    if(!orphans.length&&!untested.length)out.push("  • No orphans and every model carries a test. The graph is as healthy as a manifest can show.");
+    if(!orphans.length&&!untested.length&&!mfCycle&&!mfWarnings.length&&!Object.keys(mfCollisions).length)out.push("  • No orphans and every model carries a test. The graph is as healthy as a manifest can show.");
     out.push("","Static limits: the manifest is what dbt compiled at its last run — a stale manifest draws a stale graph. Column lineage here is the columns each model declares in the manifest, not column-to-column mapping (that needs SQL parsing — the Lineage Diagrammer does it from SQL text).");
     $("mfOut").value=out.join("\n");
     msg("Parsed "+graphNodes.length+" nodes from the manifest — graph drawn above.",true);
@@ -5949,7 +6060,7 @@ function initDbtManifest(){
 }
 /* ---------- 3) EXPLAIN plan visualizer ---------- */
 TOOLS.push(
-__lt("sql-and-databases/explain-visualizer",{id:"explain-visualizer",cat:"SQL & Databases",name:"EXPLAIN Plan Visualizer (from EXPLAIN JSON)",desc:"Paste the JSON output of EXPLAIN (FORMAT JSON) — or EXPLAIN ANALYZE — and get the plan as a drawn tree with cost hotspots, instead of running the query anywhere: every operator with its share of total cost, the expensive nodes flagged, sequential scans on big tables, misestimated row counts, external-merge sorts and nested-loop blowups called out. Postgres JSON plans are read in full (costs, rows, widths, buffers and actual times where present); other engines' JSON gets the generic tree and cost ranking. The query itself is never executed — this reads the plan text you paste."},["noInput","hideTextUI","widget","extras"])
+__lt("sql-and-databases/explain-visualizer",{id:"explain-visualizer",cat:"SQL & Databases",name:"EXPLAIN Plan Visualizer (from EXPLAIN JSON)",desc:"Paste the JSON output of EXPLAIN (FORMAT JSON) — or EXPLAIN ANALYZE — and get the plan as a drawn tree with cost hotspots, instead of running the query anywhere: every operator with its share of total cost, the expensive nodes flagged, sequential scans on big tables, misestimated row counts, external-merge sorts and nested-loop blowups called out. Postgres JSON plans are read in full (costs, rows, widths, buffers and actual times where present); Snowflake EXPLAIN USING JSON is read as its Operations tree with partition pruning and bytes assigned; other engines' JSON gets the generic tree and cost ranking. The query itself is never executed — this reads the plan text you paste."},["noInput","hideTextUI","widget","extras"])
 );
 var EX_SAMPLE={Plan:{"Node Type":"Nested Loop","Total Cost":9821.44,"Plan Rows":4200,"Plan Width":68,"Actual Total Time":812.4,"Actual Rows":3980,"Plans":[
  {"Node Type":"Seq Scan","Relation Name":"orders","Total Cost":6120.10,"Plan Rows":1820000,"Plan Width":40,"Actual Total Time":402.2,"Actual Rows":1820000,"Filter":"(status = 'open')","Rows Removed by Filter":1210000},
@@ -5961,6 +6072,22 @@ function exNum(v){var n=parseFloat(v);return isNaN(n)?null:n;}
 function exNormalize(raw){
   var j;try{j=JSON.parse(raw);}catch(e){throw new Error("That is not valid JSON: "+e.message+" — this tool reads EXPLAIN (FORMAT JSON) output; text plans need the JSON format.");}
   if(Array.isArray(j)&&j.length&&j[0].Plan)j=j[0];
+  /* Snowflake EXPLAIN USING JSON: {GlobalStats, Operations:[{id,parent,operation,...}]} */
+  var sfOps=(j&&Array.isArray(j.Operations))?j.Operations:(Array.isArray(j)&&j.length&&j[0]&&j[0].operation!==undefined&&j[0].id!==undefined)?j:null;
+  if(sfOps&&sfOps.length){
+    var byId={},sfRoot=null;
+    sfOps.forEach(function(op){
+      var node={operation:op.operation||"Operation",objects:op.objects||null,
+        partitionsAssigned:op.partitionsAssigned,partitionsTotal:op.partitionsTotal,
+        bytesAssigned:op.bytesAssigned,estimatedRows:op.estimatedRows,expressions:op.expressions||null,children:[]};
+      byId[op.id]=node;op._node=node;
+    });
+    sfOps.forEach(function(op){
+      if(op.parent===null||op.parent===undefined||!byId[op.parent]){if(!sfRoot)sfRoot=op._node;else sfRoot.children.push(op._node);}
+      else byId[op.parent].children.push(op._node);
+    });
+    return {root:sfRoot,engine:"snowflake",globalStats:j.GlobalStats||null};
+  }
   if(j&&j.Plan)return {root:j.Plan,planning:j["Planning Time"],execution:j["Execution Time"],engine:"postgres"};
   if(j&&j["Node Type"])return {root:j,engine:"postgres"};
   /* generic: find the deepest object that looks like a plan node */
@@ -5975,10 +6102,10 @@ function exKids(node){
   ["Plans","children","Children","outputs","inputs"].forEach(function(k){if(Array.isArray(node[k]))node[k].forEach(function(c){if(c&&typeof c==="object")out.push(c);});});
   return out;
 }
-function exCost(node){var c=exNum(node["Total Cost"]);if(c===null)c=exNum(node.cost);if(c===null)c=exNum(node["total_cost"]);return c;}
+function exCost(node){var c=exNum(node["Total Cost"]);if(c===null)c=exNum(node.cost);if(c===null)c=exNum(node["total_cost"]);if(c===null&&node.bytesAssigned!==undefined)c=exNum(node.bytesAssigned);return c;}
 function exLabel(node){
   var t=node["Node Type"]||node.operator||node.operation||node.name||"Node";
-  var rel=node["Relation Name"]||node.relation||node["Object Name"]||node.object||"";
+  var rel=node["Relation Name"]||node.relation||node["Object Name"]||node.object||(Array.isArray(node.objects)&&node.objects.length?node.objects.join(", "):"");
   return rel?t+" on "+rel:String(t);
 }
 function initExplainViz(){
@@ -5991,7 +6118,7 @@ function initExplainViz(){
     var flat=[];
     function walk(node,depth){
       var cost=exCost(node);
-      var rows=exNum(node["Plan Rows"]);if(rows===null)rows=exNum(node.rows);
+      var rows=exNum(node["Plan Rows"]);if(rows===null)rows=exNum(node.rows);if(rows===null)rows=exNum(node.estimatedRows);
       var arows=exNum(node["Actual Rows"]);
       flat.push({node:node,depth:depth,cost:cost,rows:rows,arows:arows,share:(total&&cost!==null)?cost/total*100:null});
       exKids(node).forEach(function(c){walk(c,depth+1);});
@@ -6001,7 +6128,7 @@ function initExplainViz(){
     function heat(share){if(share===null)return "var(--ink-2,#7d6c57)";if(share>=40)return "#b3261e";if(share>=20)return "#c25e00";if(share>=10)return "#8a6d00";return "var(--teal,#0e7a5f)";}
     function treeHtml(node,depth){
       var cost=exCost(node);var share=(total&&cost!==null)?cost/total*100:null;
-      var rows=exNum(node["Plan Rows"]),arows=exNum(node["Actual Rows"]);
+      var rows=exNum(node["Plan Rows"]);if(rows===null)rows=exNum(node.estimatedRows);var arows=exNum(node["Actual Rows"]);
       var h='<div style="margin:4px 0 4px '+(depth*22)+'px;border-left:3px solid '+heat(share)+';padding:4px 8px;background:var(--paper,#fffdf7);border-radius:0 8px 8px 0">'
         +'<b>'+esc(exLabel(node))+'</b>'
         +(cost!==null?' · cost '+cost.toLocaleString():'')
@@ -6009,6 +6136,8 @@ function initExplainViz(){
         +(rows!==null?' · est. rows '+rows.toLocaleString():'')
         +(arows!==null?' · actual rows '+arows.toLocaleString():'')
         +(node["Actual Total Time"]!==undefined?' · '+node["Actual Total Time"]+' ms':'')
+        +(node.partitionsTotal!==undefined?' · partitions '+(node.partitionsAssigned!==undefined?node.partitionsAssigned:"?")+"/"+node.partitionsTotal+" assigned":"")
+        +(node.bytesAssigned!==undefined?' · bytes assigned '+Number(node.bytesAssigned).toLocaleString():'')
         +(node.Filter?' · <span>filter: '+esc(String(node.Filter))+'</span>':'')
         +(node["Sort Method"]?' · <span style="color:#b3261e;font-weight:700">sort: '+esc(String(node["Sort Method"]))+'</span>':'')
         +'</div>';
@@ -6020,20 +6149,21 @@ function initExplainViz(){
     var hot=[];
     flat.forEach(function(f){
       var n=f.node,t=exLabel(n);
-      if(f.share!==null&&f.share>=25)hot.push("• "+t+" takes "+f.share.toFixed(1)+"% of the plan's total cost ("+(f.cost!==null?f.cost.toLocaleString():"?")+"). Start optimisation here — everything else is rounding.");
+      if(f.depth>0&&f.share!==null&&f.share>=25)hot.push("• "+t+" takes "+f.share.toFixed(1)+"% of the plan's total cost ("+(f.cost!==null?f.cost.toLocaleString():"?")+"). Start optimisation here — everything else is rounding.");
       if(/seq scan/i.test(t)&&f.rows!==null&&f.rows>=100000)hot.push("• Sequential scan reading ~"+f.rows.toLocaleString()+" rows"+(n.Filter?" with a filter that discards "+(n["Rows Removed by Filter"]?Number(n["Rows Removed by Filter"]).toLocaleString()+" of them":""):"")+" — an index on the filtered/joined columns is the usual fix.");
       if(n["Sort Method"]&&/external/i.test(String(n["Sort Method"])))hot.push("• Sort spilled to disk ("+esc(String(n["Sort Method"]))+(n["Sort Space Used"]?", "+Number(n["Sort Space Used"]).toLocaleString()+" kB":"")+"). Raising work_mem for this query, or an index that returns rows pre-sorted, removes the spill.");
       if(f.rows!==null&&f.arows!==null&&f.rows>0&&f.arows>0){var ratio=Math.max(f.rows/f.arows,f.arows/f.rows);if(ratio>=10)hot.push("• Row estimate for "+t+" is off by ~"+Math.round(ratio)+"× (planned "+f.rows.toLocaleString()+", actual "+f.arows.toLocaleString()+"). Bad estimates pick bad joins — ANALYZE the table and check for correlated columns.");}
+      if(n.partitionsTotal&&n.partitionsAssigned!==undefined&&n.partitionsAssigned/n.partitionsTotal>=0.5)hot.push("• "+t+" scans "+n.partitionsAssigned+" of "+n.partitionsTotal+" partitions — pruning is barely helping; check the filter against the clustering/partition key.");
       if(/nested loop/i.test(t)&&f.arows!==null&&f.arows>=100000)hot.push("• Nested Loop produced "+f.arows.toLocaleString()+" rows — at this size a hash or merge join is usually cheaper; the planner picked the loop because an estimate upstream is small.");
     });
     var byCost=flat.slice().sort(function(a,b){return (b.cost||0)-(a.cost||0);});
     var out=[];
-    out.push("EXPLAIN PLAN — "+(plan.engine==="postgres"?"PostgreSQL":"generic JSON tree")+(total!==null?" · total cost "+total.toLocaleString():"")+(plan.execution!==undefined?" · execution "+plan.execution+" ms":"")+(plan.planning!==undefined?" · planning "+plan.planning+" ms":""));
+    out.push("EXPLAIN PLAN — "+(plan.engine==="postgres"?"PostgreSQL":plan.engine==="snowflake"?"Snowflake (EXPLAIN USING JSON; cost share is by bytes assigned)":"generic JSON tree")+(total!==null?" · total cost "+total.toLocaleString():"")+(plan.execution!==undefined?" · execution "+plan.execution+" ms":"")+(plan.planning!==undefined?" · planning "+plan.planning+" ms":""));
     out.push(flat.length+" operator nodes.");
     out.push("","COST HOTSPOTS");
     out=out.concat(hot.length?hot:["• No hotspot tripped the thresholds (no node ≥25% of cost, no big seq scan, no spill, no 10× misestimate). The plan's shape is healthy on the numbers pasted."]);
     out.push("","OPERATORS BY COST (most expensive first)");
-    byCost.forEach(function(f){out.push("  "+"  ".repeat(f.depth)+exLabel(f.node)+" — cost "+(f.cost!==null?f.cost.toLocaleString():"?")+(f.share!==null?" ("+f.share.toFixed(1)+"%)":"")+(f.rows!==null?" · est rows "+f.rows.toLocaleString():"")+(f.arows!==null?" · actual "+f.arows.toLocaleString():""));});
+    byCost.forEach(function(f){out.push("  "+"  ".repeat(f.depth)+exLabel(f.node)+" — cost "+(f.cost!==null?f.cost.toLocaleString():"?")+(f.share!==null?" ("+f.share.toFixed(1)+"%)":"")+(f.rows!==null?" · est rows "+f.rows.toLocaleString():"")+(f.arows!==null?" · actual "+f.arows.toLocaleString():"")+(f.node.partitionsTotal!==undefined?" · partitions "+(f.node.partitionsAssigned!==undefined?f.node.partitionsAssigned:"?")+"/"+f.node.partitionsTotal:"")+(f.node.bytesAssigned!==undefined?" · bytes "+Number(f.node.bytesAssigned).toLocaleString():""));});
     out.push("","Read honestly: costs are the planner's own estimates in its own units (Postgres cost is not money and not milliseconds). Shares of total cost are comparable inside this one plan; they are not comparable across queries. Nothing was executed to produce this view.");
     $("exOut").value=out.join("\n");
     msg("Plan drawn — "+flat.length+" operators"+(hot.length?", "+hot.length+" hotspot(s) flagged.":", no hotspots flagged."),true);
