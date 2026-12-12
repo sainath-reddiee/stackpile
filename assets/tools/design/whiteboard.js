@@ -20,6 +20,7 @@ function download(blob,name){if(typeof dlBlob==="function"){dlBlob(blob,name);re
   setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}
 function cv(){return el("wbCanvas");}
 /* ---------- collaboration (room or manual, peer-to-peer) ---------- */
+if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",location.origin+"/assets/js/p2p-core.js"+(window.__SPV?"?v="+window.__SPV:""),false);__x.send(null);if(__x.status>=200&&__x.status<300)(0,eval)(__x.responseText);}catch(e){}}
 var P2P=window.StackpileP2P||null;
 var session=null,manualWb=null,manualLink=null,connectedPeers={},peerNames={},myName="";
 var cursorEls={},lastCursorSent=0,shapeEnd=null;

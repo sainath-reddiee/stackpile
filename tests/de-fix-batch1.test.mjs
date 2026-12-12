@@ -26,7 +26,7 @@ const ctx = { console, Blob:globalThis.Blob, URL, setTimeout, clearTimeout, Text
 ctx.window=ctx; ctx.globalThis=ctx; ctx.$=el;
 vm.createContext(ctx);
 const runCode=(code,name)=>vm.runInContext(code,ctx,{filename:name});
-const idx=read("index.html");
+const idx=read("assets/js/boot-registry.js");
 runCode(idx.slice(idx.indexOf("function parseCSV"),idx.indexOf("var TOOLS=[")),"index-helpers");
 const app17=read("assets/js/app-part-17.js");
 runCode("var SPX={};\n"+app17.slice(app17.indexOf("SPX.yamlScalar="),app17.indexOf("SPX.xmlToObj=")),"spx-yaml");

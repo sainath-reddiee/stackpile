@@ -108,11 +108,8 @@ function build(){
     lit[i]=Object.create(null);
     var tagList=[];
     try{tagList=typeof toolTags==="function"?toolTags(t):[];}catch(e){}
-    var docs=window.TOOL_DOCS&&window.TOOL_DOCS[t.id];
-    var docText="";
-    if(docs){
-      docText=(docs.lead||"")+" "+(docs.cheat||[]).map(function(c){return (c.t||"")+" "+(c.c||"");}).join(" ")+" "+(docs.recipes||[]).map(function(r){return r.t||"";}).join(" ");
-    }
+    var mini=window.DOCS_MINI&&window.DOCS_MINI[t.id];
+    var docText=mini?((mini.lead||"")+" "+(mini.txt||"")):"";
     var parts=[["name",t.name],["id",String(t.id||"").replace(/-/g," ")],["tag",tagList.join(" ")],["cat",t.cat],["desc",t.desc],["doc",docText]];
     parts.forEach(function(pr){
       var fw=FIELD_W[pr[0]];

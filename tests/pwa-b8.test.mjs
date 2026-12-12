@@ -297,7 +297,7 @@ for (const mode of ["404", "quota"]) {
   const index = read("index.html");
   for (const sc of manifest.shortcuts) {
     const id = sc.url.replace("/tool/", "");
-    ok(index.includes(`{id:"${id}"`) || read("assets/js/app-part-17.js").includes(`{id:"${id}"`),
+    ok(index.includes(`{id:"${id}"`) || read("assets/js/boot-registry.js").includes(`{id:"${id}"`) || read("assets/js/app-part-17.js").includes(`{id:"${id}"`),
       `shortcut tool exists: ${id}`);
   }
   ok(index.includes('<link rel="manifest" href="/manifest.webmanifest" />'), "index links manifest");
@@ -334,7 +334,7 @@ for (const mode of ["404", "quota"]) {
     "precache contains no api/prerender/data payloads");
   const total = record.entries.reduce((s, e) => s + e.bytes, 0);
   eq(total, record.totalBytes, "precache total bytes consistent");
-  ok(total > 19 * 1024 * 1024 && total < 21 * 1024 * 1024,
+  ok(total > 3 * 1024 * 1024 && total < 8 * 1024 * 1024,
     `shell size measured and sane: ${total} bytes`);
   for (const e of record.entries.filter((x) => x.url.startsWith("/assets/"))) {
     const file = e.url.slice(1).split("?")[0];
@@ -381,7 +381,7 @@ for (const mode of ["404", "quota"]) {
   ok(docs.includes("Does Compress PDF work offline?"), "TOOL_DOCS offline FAQ on pdf-compress");
   const routeMeta = read("functions/route-meta.js");
   ok(routeMeta.includes("/blog/stackpile-offline-install-guide"), "blog route in route-meta");
-  ok(read("sitemap.xml").includes("/blog/stackpile-offline-install-guide"), "blog in sitemap");
+  ok(read("sitemap-blog.xml").includes("/blog/stackpile-offline-install-guide"), "blog in sitemap");
   const faq = JSON.parse(routeMeta.replace(/^export default /, "").replace(/;\n$/, ""))._faq;
   const offlineFaq = faq.find(([q]) => q === "Does it work offline?");
   ok(offlineFaq && offlineFaq[1].includes("app shell is stored"), "_faq offline answer regenerated");

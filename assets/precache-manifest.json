@@ -1,10 +1,10 @@
 {
- "build": "ac46736eb600",
- "totalBytes": 20561384,
+ "build": "7a46e136f05a",
+ "totalBytes": 4805928,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 1991378
+   "bytes": 102881
   },
   {
    "url": "/manifest.webmanifest",
@@ -31,6 +31,10 @@
    "bytes": 996
   },
   {
+   "url": "/assets/css/shell.css?v=f738442b",
+   "bytes": 152426
+  },
+  {
    "url": "/assets/css/tool-docs.css?v=221e9060",
    "bytes": 13711
   },
@@ -43,28 +47,36 @@
    "bytes": 20414
   },
   {
+   "url": "/assets/js/vendor-lazy.js?v=1e6da241",
+   "bytes": 2063
+  },
+  {
+   "url": "/assets/js/cdn-lazy.js?v=202b7436",
+   "bytes": 2864
+  },
+  {
    "url": "/assets/js/tool-lazy.js?v=b571708d",
    "bytes": 5995
   },
   {
-   "url": "/assets/js/app-part-10.js?v=8efc9eaa",
-   "bytes": 3548865
+   "url": "/assets/js/boot-registry.js?v=551da876",
+   "bytes": 189118
   },
   {
-   "url": "/assets/js/app-part-11.js?v=40ff5a5e",
-   "bytes": 2993752
+   "url": "/assets/js/app-part-10.js?v=2a68bcba",
+   "bytes": 650197
   },
   {
-   "url": "/assets/js/app-part-12.js?v=de385e5b",
-   "bytes": 1686333
+   "url": "/assets/js/app-part-11.js?v=12cd9758",
+   "bytes": 95084
   },
   {
-   "url": "/assets/js/app-part-13.js?v=436863bc",
-   "bytes": 697190
+   "url": "/assets/js/app-part-12.js?v=1a493fd0",
+   "bytes": 236999
   },
   {
-   "url": "/assets/js/articles-intent.js?v=6e36ae53",
-   "bytes": 124972
+   "url": "/assets/js/app-part-13.js?v=e44fcf63",
+   "bytes": 697804
   },
   {
    "url": "/assets/js/app-part-14.js?v=de8312c5",
@@ -83,8 +95,8 @@
    "bytes": 241830
   },
   {
-   "url": "/assets/js/app-02.js?v=1aa39d3a",
-   "bytes": 3598625
+   "url": "/assets/js/app-02.js?v=4caeeee8",
+   "bytes": 565777
   },
   {
    "url": "/assets/js/lang-extra.js?v=e06e2e85",
@@ -155,96 +167,20 @@
    "bytes": 41936
   },
   {
-   "url": "/assets/js/p2p-core.js?v=8b59969f",
-   "bytes": 29589
+   "url": "/assets/js/docs-lazy-map.js?v=4c5a503d",
+   "bytes": 455908
   },
   {
-   "url": "/assets/js/docs/developer.js?v=7cec5754",
-   "bytes": 54430
+   "url": "/assets/js/docs-lazy.js?v=91174568",
+   "bytes": 2078
   },
   {
-   "url": "/assets/js/docs/data-text.js?v=5e9e8559",
-   "bytes": 52862
+   "url": "/assets/js/tool-docs.js?v=001f20bb",
+   "bytes": 14301
   },
   {
-   "url": "/assets/js/docs/more-1.js?v=03ffa728",
-   "bytes": 615472
-  },
-  {
-   "url": "/assets/js/docs/more-2.js?v=f68e34ff",
-   "bytes": 510081
-  },
-  {
-   "url": "/assets/js/docs/more-3.js?v=e928a4b5",
-   "bytes": 462896
-  },
-  {
-   "url": "/assets/js/docs/more-4.js?v=a1207706",
-   "bytes": 541717
-  },
-  {
-   "url": "/assets/js/docs/more-5.js?v=4b167b37",
-   "bytes": 551824
-  },
-  {
-   "url": "/assets/js/docs/more-6.js?v=4bb46ba5",
-   "bytes": 376915
-  },
-  {
-   "url": "/assets/js/docs/more-7.js?v=b3ef7da6",
-   "bytes": 397251
-  },
-  {
-   "url": "/assets/js/docs/office.js?v=181952ca",
-   "bytes": 208506
-  },
-  {
-   "url": "/assets/js/docs/med-ri-a.js?v=c43d641b",
-   "bytes": 13908
-  },
-  {
-   "url": "/assets/js/docs/med-ri-b.js?v=0c0381af",
-   "bytes": 14095
-  },
-  {
-   "url": "/assets/js/docs/med-ri-c.js?v=b0ec8632",
-   "bytes": 20407
-  },
-  {
-   "url": "/assets/js/docs/med-ri-d.js?v=12c144be",
-   "bytes": 9403
-  },
-  {
-   "url": "/assets/js/docs/security-utilities.js?v=d11b4e34",
-   "bytes": 82295
-  },
-  {
-   "url": "/assets/js/docs/business-design.js?v=bf1b6660",
-   "bytes": 105302
-  },
-  {
-   "url": "/assets/js/docs/money-1.js?v=dfae09c4",
-   "bytes": 61611
-  },
-  {
-   "url": "/assets/js/docs/money-2.js?v=8c98d8ea",
-   "bytes": 70970
-  },
-  {
-   "url": "/assets/js/docs/health-1.js?v=806e47e4",
-   "bytes": 55979
-  },
-  {
-   "url": "/assets/js/docs/students-prod.js?v=66e9ad9f",
-   "bytes": 31912
-  },
-  {
-   "url": "/assets/js/tool-docs.js?v=ce28c13f",
-   "bytes": 14259
-  },
-  {
-   "url": "/assets/js/search-engine.js?v=e4d521dc",
-   "bytes": 18446
+   "url": "/assets/js/search-engine.js?v=463c24ab",
+   "bytes": 18289
   },
   {
    "url": "/assets/js/recent-files.js?v=79043830",

@@ -27,7 +27,7 @@ for (const [path, m, keepRe] of cases) {
   ok(!out.includes("<h1 id=\"libViewTitle\""), path + " library demoted");
 }
 // CSS covers demoted h2 variants.
-ok(shell.includes(":is(h1,h2).hero"), "hero css h2 mirror");
+ok(fs.readFileSync(new URL("../assets/css/shell.css", import.meta.url), "utf8").includes(":is(h1,h2).hero"), "hero css h2 mirror");
 ok(shell.includes('rel="alternate" type="application/rss+xml"'), "rss alternate link");
 // Sitemap index + segments + feed are well-formed enough and complete.
 const idx = fs.readFileSync(new URL("../sitemap.xml", import.meta.url), "utf8");

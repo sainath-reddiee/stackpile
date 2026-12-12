@@ -1,7 +1,7 @@
 /* DELTA 1: Merge PDF per-side crop drag-box.
    Pure geometry helpers sliced from the shipped SPB2 block (same
    pattern as gap-batch), plus pdf-lib output verification using the
-   pdf-lib copy bundled in index.html. Fixtures are fictional pages
+   pdf-lib vendored in assets/vendor/. Fixtures are fictional pages
    built here. Run: node tests/delta1-merge-crop.test.mjs */
 import fs from "node:fs";
 import assert from "node:assert";
@@ -107,10 +107,9 @@ eq(SPB2.mergeCropToPageSides(CROP, 0), CROP, "rot 0 identity");
   near(rot.sx, rot.rect.h / 320, "rotate 90 x-scale maps to rect height");
 }
 
-/* ---- pdf-lib output verification (bundled engine from index.html) ---- */
-const idx = read("index.html");
-const m = idx.match(/data:application\/javascript;base64,([A-Za-z0-9+/=]+)/);
-ok(m, "bundled pdf-lib found in index.html");
+/* ---- pdf-lib output verification (vendored engine) ---- */
+const m = [null, Buffer.from(read("assets/vendor/pdf-lib.min.js"), "utf8").toString("base64")];
+ok(m[1], "vendored pdf-lib found");
 /* Evaluate in this realm: a vm realm's Array breaks pdf-lib's
    addPage([w,h]) instanceof check. */
 new Function(Buffer.from(m[1], "base64").toString("utf8"))();

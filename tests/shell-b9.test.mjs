@@ -45,7 +45,7 @@ test("intent guides: 9 routes, authored dates, FAQ in prerender chunk", () => {
     "compress-pdf-under-upload-limit", "gst-invoice-checklist", "pdf-wont-open",
     "redact-pdf-properly", "remove-photo-location-data", "scanned-pdf-to-word",
     "which-pdf-split-tool"];
-  const sitemap = read("sitemap.xml");
+  const sitemap = read("sitemap-blog.xml");
   for (const s of slugs) {
     const r = routes["/blog/" + s];
     assert.ok(r, "missing route /blog/" + s);
@@ -179,7 +179,7 @@ test("shell-b9: badges/groups/share/filter/prompt present, capture is non-text o
   assert.match(src, /SAFE_INPUT=\{number:1,range:1,color:1,date:1,time:1,month:1,week:1,checkbox:1,radio:1\}/);
   assert.ok(!/SAFE_INPUT=\{[^}]*text/.test(src));
   const index = read("index.html");
-  assert.ok(index.indexOf("articles-intent.js") > index.indexOf("app-part-13.js"));
+  assert.ok(!index.includes("articles-intent.js"), "intent articles lazy-loaded, not boot");
   assert.ok(index.indexOf("shell-b9.js") > index.indexOf("shell-batch8.js"));
   assert.ok(index.indexOf("shell-b9.js") < index.indexOf("pwa.js"));
 });

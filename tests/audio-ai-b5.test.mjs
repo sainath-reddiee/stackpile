@@ -137,8 +137,9 @@ const Scan = require("../assets/js/scan-engine.js");
   const p2a = read("assets/tools/pdf/pdf-to-audio.js");
   ok(p2a.includes("ocrPdfPages") && p2a.includes("speakLong") && p2a.includes("p2aRange"),
      "pdf-to-audio OCR pre-step + range + speech");
-  const idx = read("index.html");
-  ok(idx.includes('id:"pdf-to-audio"') && idx.includes('data-open-tool="pdf-to-audio"'), "pdf-to-audio registered + deck");
+  const idx = read("assets/js/boot-registry.js");
+  const deck = read("assets/prerender/chunk-home.json");
+  ok(idx.includes('id:"pdf-to-audio"') && deck.includes('pdf-to-audio'), "pdf-to-audio registered + deck");
   ok(idx.includes("Chat with up to 10 PDFs"), "chat stub says 10");
   const chat = read("assets/tools/ai-tools/ai-chatpdf-key.js");
   ok(chat.includes("MAX_DOCS=10"), "chat MAX_DOCS raised 5 -> 10");

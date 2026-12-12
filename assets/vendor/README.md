@@ -7,10 +7,15 @@ Self-hosted so the editors work without a CDN. Each file is loaded lazily, only 
 | xlsx.full.min.js | SheetJS Community Edition (xlsx) | 0.18.5 | Apache-2.0 |
 | mammoth.browser.min.js | Mammoth.js (docx to HTML) | 1.13.1 | BSD-2-Clause |
 | pptxgen.min.js | PptxGenJS (uses the site JSZip) | 4.0.1 | MIT |
+| pdf-lib.min.js | pdf-lib | 1.17.1 | MIT |
+| pdf.min.js + pdf.worker.min.js | PDF.js | 3.11.174 | Apache-2.0 |
+| jszip.min.js | JSZip | 3.10.1 | MIT OR GPL-3.0 (used under MIT) |
+| qrcode-generator.js | qrcode-generator (Kazuhiko Arase) | — | MIT |
+| engines/*.js | formatter/SQL engine glue (ruff, clang-format, ktfmt, WASI shim, brotli decoder, sql.js) | see file headers | MIT / Apache-2.0 per file |
 
 Their licence texts are bundled in this folder: LICENSE-APACHE-2.0.txt (SheetJS), LICENSE-BSD-2-Clause.txt (Mammoth), LICENSE-MIT.txt (PptxGenJS). Update by re-copying the dist file and bumping this table.
 
-Other libraries used by the hub are not bundled here: PDF tools use pdf-lib (MIT) and PDF.js (Apache-2.0), OCR uses Tesseract.js (Apache-2.0, loaded from jsDelivr), barcodes use JsBarcode (MIT) and maths uses KaTeX (MIT). Each is used under its own licence.
+pdf-lib, PDF.js, JSZip and qrcode-generator lazy-load on first use via assets/js/vendor-lazy.js. OCR uses Tesseract.js (Apache-2.0, loaded from jsDelivr), barcodes use JsBarcode (MIT) and maths uses KaTeX (MIT), all lazy-loaded after boot by assets/js/cdn-lazy.js with SRI hashes. Each is used under its own licence.
 
 ## Handwriting fonts (`fonts/`)
 

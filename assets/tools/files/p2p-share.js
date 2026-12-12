@@ -8,6 +8,7 @@
 (function () {
   var DESC = "Send files directly browser-to-browser over an encrypted WebRTC connection — no upload, no account, no file-size cap from a server. Create a room and share the 6-character code, link or QR; approve every joiner; give each receiver their own revocable link. Optionally compress or password-encrypt before sending. If room signalling is unavailable, exchange connection codes manually with no server involved. Keep the tab open until the transfer finishes: there is no relay and nothing is stored anywhere.";
   function el(id) { return document.getElementById(id); }
+if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",location.origin+"/assets/js/p2p-core.js"+(window.__SPV?"?v="+window.__SPV:""),false);__x.send(null);if(__x.status>=200&&__x.status<300)(0,eval)(__x.responseText);}catch(e){}}
   var P = window.StackpileP2P;
   var session = null, manual = null, manualLink = null;
   var files = [];           // {file, name, size, type}

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
-const html = read("index.html");
+const html = read("index.html") + read("assets/css/shell.css");
 const app10 = read("assets/js/app-part-10.js");
 const app13 = read("assets/js/app-part-13.js");
 const search = read("assets/js/search-engine.js");

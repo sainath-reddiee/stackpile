@@ -23,7 +23,7 @@ const ctx = { console, Blob:globalThis.Blob, URL, setTimeout, clearTimeout, Text
 ctx.window=ctx; ctx.globalThis=ctx; ctx.$=el;
 vm.createContext(ctx);
 const runCode=(code,name)=>vm.runInContext(code,ctx,{filename:name});
-const idx=read("index.html");
+const idx=read("assets/js/boot-registry.js");
 runCode(idx.slice(idx.indexOf("function parseCSVInfo"),idx.indexOf("var TOOLS=[")),"index-helpers");
 const app02=read("assets/js/app-02.js");
 function slice(a,b){const i=app02.indexOf(a),j=app02.indexOf(b,i);assert.ok(i>=0&&j>i,"slice "+a);return app02.slice(i,j);}
@@ -176,7 +176,7 @@ test("sql-lineage phantom/case/perf + CTE column merge",()=>{
 /* ---------- snowflake ---------- */
 test("snowflake-cost clamps + simple storage sync",()=>{
   const base={sfMode:"tech",sfEdition:"1",sfRegion:"0",sfSize:"2",sfGen:"gen1",sfClusters:"1",sfPattern:"hours",sfHours:"8",sfDays:"22",sfStorageTB:"10",sfDiscount:"0",sfCsHours:"0",sfSlCluster:"0",sfSlMv:"0",sfSlSearch:"0",sfSlRepl:"0",sfSlQas:"0",sfSlTasks:"0",sfSlFlex:"0",sfPipeGB:"0",sfEgRegionTB:"0",sfEgRegionRate:"20",sfEgCloudTB:"0",sfEgCloudRate:"90",sfAiCredits:"0",sfAiScope:"global"};
-  // SF globals live in index.html helpers slice
+  // SF globals live in boot-registry.js helpers slice
   setVals({...base,sfHours:"100",sfSlCluster:"-100"});
   const out=run("snowflake-cost","");
   assert.match(out,/clamped to 24/); assert.ok(!/Serverless features: -/.test(out),out);

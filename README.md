@@ -119,7 +119,7 @@ run, paste-a-file routing. Support nudges share one per-session budget
 `manifest.webmanifest` + hand-written `sw.js` (no Workbox) + registration/
 update-toast/install code in `assets/js/pwa.js`. After one online visit the
 shell — `/index.html`, manifest, install icons and every `?v=`-stamped boot
-asset, 66 entries / 20,246,780 bytes (19.30 MiB) at B8 — is precached
+asset, 52 entries / ~4.58 MiB after shell-slimming (12 Dec 2026) — is precached
 atomically (any failure discards the new shell cache; the previous worker
 or plain site keeps serving, so quota failure degrades to no-offline, never
 a broken page). Navigations are network-first with the cached shell as the
@@ -165,6 +165,29 @@ auto-deploy on push). The largest file here is ~11 MB, under Pages'
 `assets/js/search-engine.js` powers the Ctrl K palette, the header search and the Search view. It indexes name, id, category, tags, description and the guide text from `assets/js/docs/*`, then scores with stemming, a concept map (for example "smaller" matches compress and resize), prefix matching, typo tolerance and "A to B" direction. Palette rows show why a tool matched. To teach it a new synonym, add the words to a group in the `GROUPS` object at the top of that file. There is no network call and no model download.
 
 The mobile dock is Home, Categories, Search (raised), Recent, Favorites. Blog is reachable from the Ctrl K palette and the footer.
+
+## Shell slimming (12 Dec 2026)
+
+Boot payload cut from 18.50 MB raw / 5.90 MB gzip of scripts + 1.99 MB HTML
+to ~5.4 MB raw / ~1.7 MB gzip + ~103 KB HTML; PWA precache 20.56 MB ->
+~4.58 MiB. How: the pdf.js worker (was base64-embedded 6 times) and the
+formatter/SQL engines are single vendored files under `assets/vendor/`
+loaded on first use; pdf-lib/PDF.js/JSZip/qrcode lazy-load via
+`assets/js/vendor-lazy.js` getters; JsBarcode/Tesseract/KaTeX lazy-load
+after boot via `assets/js/cdn-lazy.js` (SRI preserved); tool guides
+(`assets/js/docs/*.js`, ~4.2 MB) lazy-load per chunk via
+`assets/js/docs-lazy.js` + generated `docs-lazy-map.js`
+(`node scripts/generate-docs-lazy.js` after editing docs — search and the
+blog list use its compact mini-index); intent articles and p2p-core load
+on first use; baked home-grid slot inners are empty in the shell (edge
+prerender injects them on home, JS renders them elsewhere); inline CSS
+and the boot registry are external stamped files (`assets/css/shell.css`,
+`assets/js/boot-registry.js` — generators scan the latter for tool stubs).
+Versioned asset paths serve immutable cache headers; prerender chunks
+still revalidate. Budgets are guarded by `tests/shell-slim.test.mjs`.
+Offline boundary: shell + previously opened tools/guides/engines work
+offline; first use of a guide, PDF engine or formatter needs one online
+fetch, then it is runtime-cached.
 
 ## Tools are one file each
 

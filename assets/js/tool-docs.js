@@ -6,7 +6,7 @@
   var host=null,curId="";
 
   function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
-  function docsFor(t){return (window.TOOL_DOCS&&window.TOOL_DOCS[t.id])||null;}
+  function docsFor(t){return (window.__docsFor?window.__docsFor(t.id):(window.TOOL_DOCS&&window.TOOL_DOCS[t.id]))||null;}
 
   /* BYOK / cloud-AI exception. The templated basics block (buildHowTo in
      app-part-13.js + appendToolGuide in app-02.js) tells every tool's users

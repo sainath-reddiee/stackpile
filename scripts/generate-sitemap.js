@@ -78,6 +78,7 @@ function collectToolIds() {
     if (
       !/^app-part-\d+\.js$/.test(name) &&
       name !== "app-02.js" &&
+      name !== "boot-registry.js" &&
       name !== "studios-pro.js" &&
       name !== "pdf-extras.js" &&
       !/^office-(sheet|doc|slides-ui|convert)\.js$/.test(name) &&
