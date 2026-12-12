@@ -230,6 +230,19 @@ function jsonLd(path, m, faq) {
       url: ORIGIN + "/",
       description: m.d,
       inLanguage: "en",
+      publisher: { "@id": ORIGIN + "/#org" },
+    });
+    graph.push({
+      "@type": "Organization",
+      "@id": ORIGIN + "/#org",
+      name: "Stackpile",
+      url: ORIGIN + "/",
+      founder: {
+        "@type": "Person",
+        name: "Sainath",
+        url: "https://dataengineerhub.blog",
+        sameAs: ["https://dataengineerhub.blog"],
+      },
     });
     graph.push({
       "@type": "WebApplication",
@@ -280,8 +293,8 @@ function jsonLd(path, m, faq) {
       description: m.d,
       datePublished: m.dt,
       dateModified: m.dm || m.dt,
-      author: { "@type": "Person", name: "Sainath", url: "https://dataengineerhub.blog" },
-      publisher: { "@type": "Organization", name: "Stackpile", url: ORIGIN + "/" },
+      author: { "@type": "Person", name: "Sainath", url: "https://dataengineerhub.blog", sameAs: ["https://dataengineerhub.blog"] },
+      publisher: { "@type": "Organization", "@id": ORIGIN + "/#org", name: "Stackpile", url: ORIGIN + "/" },
       mainEntityOfPage: url,
     });
     graph.push({
@@ -387,6 +400,41 @@ function rewrite(html, path, m, faq) {
   return out;
 }
 
+
+// One H1 per route: the SPA shell carries eight <h1>s (hero, tool, category
+// and five section heads) on every served page, which blurs each route's
+// topic for crawlers. On non-home routes demote the shell headings that are
+// not this route's own heading to <h2> (CSS covers both tags; ids/classes
+// unchanged, so SPA behaviour is identical). Home keeps the hero H1 and
+// demotes the rest. The route's own heading (toolName / catTitle / the
+// prerendered article or page H1 / matching section head) stays <h1>.
+function demoteShellHeadings(html, path, m) {
+  const keep = new Set();
+  if (path === "/") keep.add("hero");
+  if (m && m.k === "tool") keep.add("toolName");
+  if (m && m.k === "category") keep.add("catTitle");
+  if (path === "/blog") keep.add("blogHead");
+  if (path === "/discovery") keep.add("discHead");
+  if (path === "/directory") keep.add("dirHead");
+  const targets = [
+    ["hero", /<h1 class="hero home-h"[^>]*>[\s\S]*?<\/h1>/],
+    ["toolName", /<h1 id="toolName">[^<]*<\/h1>/],
+    ["catTitle", /<h1 id="catTitle">[^<]*<\/h1>/],
+    ["discHead", /<h1>Discovery<\/h1>/],
+    ["dirHead", /<h1 data-i18n="navDir">Directory<\/h1>/],
+    ["libHead", /<h1 id="libViewTitle"[^>]*>[^<]*<\/h1>/],
+    ["settingsHead", /<h1 data-i18n="navSettings">Settings<\/h1>/],
+    ["blogHead", /<h1>Blog<\/h1>/],
+  ];
+  let out = html;
+  for (const [key, re] of targets) {
+    if (keep.has(key)) continue;
+    out = out.replace(re, (s) =>
+      s.replace(/^<h1/, "<h2").replace(/<\/h1>$/, "</h2>")
+    );
+  }
+  return out;
+}
 
 // Head-slice rewrite: every rewrite() target lives in <head> (~140KB of
 // the 1.64MB shell), so run the regexes on the head slice only and
@@ -806,6 +854,7 @@ export const __prerenderTest = {
   validEntry,
   injectBody,
   rewritePage,
+  demoteShellHeadings,
 };
 
 export async function onRequest(context) {
@@ -905,6 +954,7 @@ export async function onRequest(context) {
         /* keep meta + FAQ schema output */
       }
     }
+    try { out = demoteShellHeadings(out, path, m); } catch (e) { /* keep original */ }
     const headers = new Headers(res.headers);
     headers.delete("content-length");
     headers.delete("content-encoding");

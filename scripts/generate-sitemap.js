@@ -3,6 +3,7 @@
  * Run: node scripts/generate-sitemap.js
  */
 const fs = require("fs");
+const crypto = require("crypto");
 const path = require("path");
 const { articleFiles } = require("./lib-registry");
 
@@ -151,9 +152,31 @@ function loc(pathname) {
   return xmlEscape(ORIGIN + pathname);
 }
 
+/* Stable lastmod: Google ignores lastmod when every URL always shows
+   "today". scripts/sitemap-state.json remembers a content hash (route-meta
+   title/description/kind) + date per path; the date only moves when that
+   route's meta actually changes. New routes get today's date. */
+const STATE_PATH = path.join(__dirname, "sitemap-state.json");
+let routeMeta = {};
+try {
+  const raw = fs.readFileSync(path.join(ROOT, "functions", "route-meta.js"), "utf8");
+  routeMeta = JSON.parse(raw.replace(/^export default /, "").replace(/;\s*$/, "")).routes || {};
+} catch (e) {}
+let state = {};
+try { state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8")); } catch (e) {}
+const today = new Date().toISOString().slice(0, 10);
+function lastmodFor(pathname) {
+  const m = routeMeta[pathname] || {};
+  const hash = crypto.createHash("sha1")
+    .update([m.t || "", m.d || "", m.k || "", m.dm || ""].join("|")).digest("hex").slice(0, 12);
+  const prev = state[pathname];
+  if (prev && prev.h === hash) return prev.d;
+  state[pathname] = { h: hash, d: today };
+  return today;
+}
+
 function urlEntry(pathname, priority, changefreq) {
-  const lastmod = new Date().toISOString().slice(0, 10);
-  let x = "  <url>\n    <loc>" + loc(pathname) + "</loc>\n    <lastmod>" + lastmod + "</lastmod>\n";
+  let x = "  <url>\n    <loc>" + loc(pathname) + "</loc>\n    <lastmod>" + lastmodFor(pathname) + "</lastmod>\n";
   if (changefreq) x += "    <changefreq>" + changefreq + "</changefreq>\n";
   if (priority) x += "    <priority>" + priority + "</priority>\n";
   x += "  </url>\n";
@@ -162,22 +185,51 @@ function urlEntry(pathname, priority, changefreq) {
 
 const toolIds = collectToolIds();
 const manualSlugs = collectArticleSlugs();
-const urls = [];
-
-STATIC_PATHS.forEach((p) => urls.push(urlEntry(p, p === "/" ? "1.0" : "0.7", "weekly")));
-CAT_SLUGS.forEach((s) => urls.push(urlEntry("/" + s, "0.8", "weekly")));
-toolIds.forEach((id) => urls.push(urlEntry("/tool/" + id, "0.6", "monthly")));
-manualSlugs.forEach((slug) => urls.push(urlEntry("/blog/" + slug, "0.7", "monthly")));
+/* Segmented sitemaps (pages / tools / blog) under a sitemap index, so
+   Search Console coverage can be read per surface. sitemap.xml stays the
+   submitted URL; it is now the index. */
+const groups = { pages: [], tools: [], blog: [] };
+STATIC_PATHS.forEach((p) => groups.pages.push(urlEntry(p, p === "/" ? "1.0" : "0.7", "weekly")));
+CAT_SLUGS.forEach((s) => groups.pages.push(urlEntry("/" + s, "0.8", "weekly")));
+toolIds.forEach((id) => groups.tools.push(urlEntry("/tool/" + id, "0.6", "monthly")));
+manualSlugs.forEach((slug) => groups.blog.push(urlEntry("/blog/" + slug, "0.7", "monthly")));
 toolIds.forEach((id) => {
-  if (!manualSlugs.has(id)) urls.push(urlEntry("/blog/" + id, "0.5", "monthly"));
+  if (!manualSlugs.has(id)) groups.blog.push(urlEntry("/blog/" + id, "0.5", "monthly"));
 });
 
-const body =
+let total = 0;
+const indexEntries = [];
+for (const [name, entries] of Object.entries(groups)) {
+  const body =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    entries.join("") +
+    "</urlset>\n";
+  const file = "sitemap-" + name + ".xml";
+  fs.writeFileSync(path.join(ROOT, file), body, "utf8");
+  total += entries.length;
+  const maxDate = entries.reduce((a, e) => {
+    const d = (e.match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1] || "";
+    return d > a ? d : a;
+  }, "");
+  indexEntries.push(
+    "  <sitemap>\n    <loc>" + loc("/" + file) + "</loc>\n    <lastmod>" + maxDate + "</lastmod>\n  </sitemap>\n"
+  );
+  console.log("Wrote", file, "—", entries.length, "URLs");
+}
+const indexBody =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  urls.join("") +
-  "</urlset>\n";
-
-const out = path.join(ROOT, "sitemap.xml");
-fs.writeFileSync(out, body, "utf8");
-console.log("Wrote", out, "—", urls.length, "URLs,", toolIds.length, "tools");
+  '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  indexEntries.join("") +
+  "</sitemapindex>\n";
+fs.writeFileSync(path.join(ROOT, "sitemap.xml"), indexBody, "utf8");
+/* Prune state for paths no longer in any sitemap. */
+const live = new Set();
+for (const entries of Object.values(groups))
+  for (const e of entries) {
+    const m = e.match(/<loc>[^<]*?stackpile\.dev([^<]*)<\/loc>/);
+    if (m) live.add(m[1] || "/");
+  }
+for (const k of Object.keys(state)) if (!live.has(k)) delete state[k];
+fs.writeFileSync(STATE_PATH, JSON.stringify(state), "utf8");
+console.log("Wrote sitemap.xml (index) —", total, "URLs,", toolIds.length, "tools");

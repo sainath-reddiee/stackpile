@@ -21,6 +21,19 @@ Live origin: **https://stackpile.dev** (Cloudflare Pages). To change the domain,
   `node scripts/generate-sitemap.js`
 
   In Search Console, add the property for `https://stackpile.dev`, verify ownership, then submit `https://stackpile.dev/sitemap.xml`.
+- `sitemap.xml` is a sitemap **index** over `sitemap-pages.xml` /
+  `sitemap-tools.xml` / `sitemap-blog.xml` (segmented so Search Console
+  coverage reads per surface). `lastmod` is stable: `scripts/sitemap-state.json`
+  remembers a route-meta hash per path and the date only moves when that
+  route's title/description actually changes.
+- `feed.xml` — RSS 2.0, latest 100 blog articles (`node scripts/generate-feed.js`
+  after route-meta regeneration), linked via `rel="alternate"` in the shell head.
+- IndexNow (Bing/Yandex/Naver/Seznam/Yep; Google does not participate): key file
+  at repo root served as `/<key>.txt`; `node scripts/indexnow-ping.js --submit`
+  sends priority URLs, `--all` every sitemap URL, explicit paths as arguments.
+- One H1 per route: edge middleware demotes shell headings that are not the
+  route's own heading to `<h2>` (`demoteShellHeadings`); entity schema
+  (Organization + founder Person, `sameAs` dataengineerhub.blog) on home/articles.
 - `functions/route-meta.js` + `assets/prerender/` + `functions/prerender-meta.js` — per-route SEO meta and prerendered body HTML that the edge middleware (`functions/_middleware.js`) injects into the served shell, so crawlers and no-JS visitors see each route's real title, description and content. Generated files, never edit by hand. Regenerate after adding tools or articles, together with the sitemap:
 
   `node scripts/generate-route-meta.js && node scripts/generate-sitemap.js && node scripts/generate-prerender.js`

@@ -1,0 +1,707 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>Stackpile blog</title>
+  <link>https://stackpile.dev/blog</link>
+  <description>Guides for Stackpile's free, private, browser-local tools for PDF, data, SQL and developers.</description>
+  <language>en</language>
+  <item>
+    <title>Stackpile offline: install the app, keep working without a connection</title>
+    <link>https://stackpile.dev/blog/stackpile-offline-install-guide</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/stackpile-offline-install-guide</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>After one online visit the app shell (about 20 MB) is stored on your device: Stackpile installs, opens offline, and tools you have used keep working…</description>
+  </item>
+  <item>
+    <title>P2P Share: send files browser-to-browser, no upload</title>
+    <link>https://stackpile.dev/blog/p2p-share-browser-to-browser</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/p2p-share-browser-to-browser</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Create a room, share the code, link or QR, approve joiners, and send files directly between browsers — compressed or password-encrypted if you like. No…</description>
+  </item>
+  <item>
+    <title>Whiteboard rooms: draw together live, peer to peer</title>
+    <link>https://stackpile.dev/blog/whiteboard-collaboration-rooms</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/whiteboard-collaboration-rooms</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Presence, live cursors, chat and a laser pointer over an encrypted browser-to-browser connection. Host approval, PDF backgrounds, 8 people, and a manual…</description>
+  </item>
+  <item>
+    <title>GST Filing Prep: annexure schedules, purchase register and batch OCR</title>
+    <link>https://stackpile.dev/blog/gst-filing-annexure-purchase-register-batch-ocr</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/gst-filing-annexure-purchase-register-batch-ocr</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Batch-OCR up to 20 invoice images into flagged draft rows, group outward supplies into cross-footed annexure schedules, and keep a purchase register with…</description>
+  </item>
+  <item>
+    <title>POS billing with camera barcode scanning and ESC/POS thermal printing</title>
+    <link>https://stackpile.dev/blog/pos-barcode-scan-escpos-printer</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pos-barcode-scan-escpos-printer</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Scan products into the bill with the camera (manual, image and hardware-scanner fallbacks), then print ESC/POS receipts to a .bin file, WebUSB or Web…</description>
+  </item>
+  <item>
+    <title>Transcribe a full recording to a PDF transcript with Whisper, on your device</title>
+    <link>https://stackpile.dev/blog/audio-to-transcript-pdf-whisper</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/audio-to-transcript-pdf-whisper</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Long audio no longer stops at 30 seconds: chunked Whisper transcription with model and language pickers, timestamps, and transcript downloads as PDF, TXT…</description>
+  </item>
+  <item>
+    <title>Turn a PDF into spoken audio (WAV or MP3) with Kokoro, on your device</title>
+    <link>https://stackpile.dev/blog/pdf-to-audio-kokoro-wav-mp3</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pdf-to-audio-kokoro-wav-mp3</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Pick pages, preview and trim the text, then Kokoro neural speech reads the PDF aloud in chunks. Scanned PDFs use an on-device OCR pre-step. Download WAV…</description>
+  </item>
+  <item>
+    <title>Workflow Builder AI steps: OCR, translate and summarise in one recipe</title>
+    <link>https://stackpile.dev/blog/workflow-ai-steps-ocr-translate-summarise</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/workflow-ai-steps-ocr-translate-summarise</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Chain OCR into summarise, or extract text into translate, inside Workflow Builder. On-device models download only on Run, or use your own API key with…</description>
+  </item>
+  <item>
+    <title>Chat with up to 10 PDFs using your own API key</title>
+    <link>https://stackpile.dev/blog/chat-with-pdf-10-documents-byok</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/chat-with-pdf-10-documents-byok</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Load up to ten documents, inspect the extracted text before adding any key, then ask questions with page citations. Your key and documents go only to…</description>
+  </item>
+  <item>
+    <title>PDF to Word with headings, tables and images kept</title>
+    <link>https://stackpile.dev/blog/pdf-to-word-headings-tables-images</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pdf-to-word-headings-tables-images</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Convert a PDF to an editable .docx where headings use real Heading styles, tables stay tables with merged cells kept, images are embedded, several files…</description>
+  </item>
+  <item>
+    <title>PDF to Excel: merged cells kept, typed values, OCR for scans</title>
+    <link>https://stackpile.dev/blog/pdf-to-excel-merged-cells-ocr</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pdf-to-excel-merged-cells-ocr</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Extract PDF tables into a real .xlsx where merged header cells stay merged, numbers and dates calculate, sheets organise per table, page or combined, and…</description>
+  </item>
+  <item>
+    <title>OCR fallback everywhere, and searchable PDFs in any script</title>
+    <link>https://stackpile.dev/blog/ocr-fallback-searchable-pdf</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/ocr-fallback-searchable-pdf</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Scanned pages are now OCR'd inside PDF to Word, Excel and Extract Text, the page cap rises from 5 to 20, and the searchable PDF text layer carries real…</description>
+  </item>
+  <item>
+    <title>Merge PDFs in the right order: drag, page ranges and page sizes</title>
+    <link>https://stackpile.dev/blog/merge-pdf-pages-in-order</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/merge-pdf-pages-in-order</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Combine several PDFs into one file in exactly the order you want — drag cards to reorder, take only some pages from a file, and spot a landscape page…</description>
+  </item>
+  <item>
+    <title>Compress a PDF under 2 MB (or any upload limit) without guessing</title>
+    <link>https://stackpile.dev/blog/compress-pdf-under-2mb</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/compress-pdf-under-2mb</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Target-size compression with Under 1, 2, 5 and 10 MB presets, a side-by-side quality preview with zoom, a Cancel button, and an honest answer when the…</description>
+  </item>
+  <item>
+    <title>Split a PDF every way: Pick, ranges, by size, bookmarks and text</title>
+    <link>https://stackpile.dev/blog/split-pdf-every-mode</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/split-pdf-every-mode</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>One Split PDF tool with ten modes — tap-to-pick pages, custom ranges with cut points, equal parts, halves, parts under a size target, chapters by…</description>
+  </item>
+  <item>
+    <title>Delete or extract PDF pages: odd, even and blank shortcuts</title>
+    <link>https://stackpile.dev/blog/delete-or-extract-pdf-pages</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/delete-or-extract-pdf-pages</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Tap pages, type ranges, or mark odd, even and blank pages in one press — with Select all, Invert and grid zoom — whether you are removing pages or…</description>
+  </item>
+  <item>
+    <title>Sign a PDF with initials and a saved signature, on one page or every page</title>
+    <link>https://stackpile.dev/blog/sign-pdf-initials-saved-signature</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/sign-pdf-initials-saved-signature</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Typed signature styles and ink colours, signing every page or a typed list, initials in the corner, and remembering your signature on your own device for…</description>
+  </item>
+  <item>
+    <title>Fill a PDF form: click the fields, navigate them, then flatten or keep fillable</title>
+    <link>https://stackpile.dev/blog/fill-pdf-form-flatten-or-keep-fillable</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/fill-pdf-form-flatten-or-keep-fillable</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>List AcroForm fields with plain-words types, fill by name=value or by clicking field outlines on the page in PDF Studio, step through fields with…</description>
+  </item>
+  <item>
+    <title>Redact several terms at once, in the box colour you choose, and verify removal</title>
+    <link>https://stackpile.dev/blog/redact-pdf-several-terms-box-colour</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/redact-pdf-several-terms-box-colour</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Secure redaction that removes text instead of covering it: several comma-separated terms counted one by one, a choice of box colour, drawn boxes in PDF…</description>
+  </item>
+  <item>
+    <title>Invert PDF colours by page range and resolution, keeping photos natural</title>
+    <link>https://stackpile.dev/blog/invert-pdf-colours-pages-dpi-preserve-photos</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/invert-pdf-colours-pages-dpi-preserve-photos</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Dark-mode reading for bright PDFs: invert all, odd, even or typed pages at 100 to 300 DPI, keep photos in their original colours, and leave untouched…</description>
+  </item>
+  <item>
+    <title>Organize PDF pages: drag, zoom the grid, rotate, duplicate, extract</title>
+    <link>https://stackpile.dev/blog/organize-pdf-pages-grid-zoom</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/organize-pdf-pages-grid-zoom</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Reorder pages visually in PDF Studio’s Organize tab or the Reorder tool — with grid zoom for judging thumbnails, rotate, duplicate, delete and…</description>
+  </item>
+  <item>
+    <title>PDF to ZIP: page images at your DPI, or one PDF per page</title>
+    <link>https://stackpile.dev/blog/pdf-to-zip-page-images</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pdf-to-zip-page-images</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Zip a PDF as JPG, PNG, WebP, BMP or TIFF page images with exact DPI and JPEG quality — or keep the classic one-PDF-per-page archive with text untouched.</description>
+  </item>
+  <item>
+    <title>CGST + SGST vs IGST on a GST invoice</title>
+    <link>https://stackpile.dev/blog/cgst-sgst-vs-igst</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/cgst-sgst-vs-igst</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Same rate, different tax head: worked CGST + SGST and IGST examples at 18% and 5%, how the Stackpile GST tools present each, and what to verify first.</description>
+  </item>
+  <item>
+    <title>Compress an image to a target KB size</title>
+    <link>https://stackpile.dev/blog/compress-image-to-target-size</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/compress-image-to-target-size</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Hit a 20 KB, 200 KB or 1 MB image limit without wrecking the photo: set a target size, shrink dimensions first, pick JPEG or WebP, and check the result.</description>
+  </item>
+  <item>
+    <title>Compress a PDF to fit an upload limit</title>
+    <link>https://stackpile.dev/blog/compress-pdf-under-upload-limit</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/compress-pdf-under-upload-limit</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Fit a PDF under an upload or email limit: use Target size presets or Lossless, Screen, Balanced or Press, check the result, then split or trim if it…</description>
+  </item>
+  <item>
+    <title>GST invoice checklist before you send it</title>
+    <link>https://stackpile.dev/blog/gst-invoice-checklist</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/gst-invoice-checklist</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Before sending a GST invoice, check GSTINs, invoice number, tax head, amount in words and the UPI QR, and know what each Stackpile tool fills for you.</description>
+  </item>
+  <item>
+    <title>PDF won't open? Password, damage or wrong file</title>
+    <link>https://stackpile.dev/blog/pdf-wont-open</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pdf-wont-open</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A PDF that won't open is usually locked, mildly damaged, or not really a PDF. Diagnose which, then unlock, repair or re-download — in that order.</description>
+  </item>
+  <item>
+    <title>Redact a PDF properly: remove, don't cover</title>
+    <link>https://stackpile.dev/blog/redact-pdf-properly</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/redact-pdf-properly</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A black box over text is not redaction — the words stay in the file. Remove them for real, clean metadata and attachments, then verify before sharing.</description>
+  </item>
+  <item>
+    <title>Remove EXIF and location data from a photo</title>
+    <link>https://stackpile.dev/blog/remove-photo-location-data</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/remove-photo-location-data</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Check a JPEG for GPS coordinates with the EXIF Viewer, strip EXIF, XMP and thumbnails by re-encoding, then verify the clean copy before you share it.</description>
+  </item>
+  <item>
+    <title>Scanned PDF to Word: OCR first, then convert</title>
+    <link>https://stackpile.dev/blog/scanned-pdf-to-word</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/scanned-pdf-to-word</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A scanned PDF has no text to convert, so Word tools return nothing. Run OCR first (22 languages, first 20 pages), then convert — with honest quality…</description>
+  </item>
+  <item>
+    <title>Which PDF split tool do you need?</title>
+    <link>https://stackpile.dev/blog/which-pdf-split-tool</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/which-pdf-split-tool</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Split a PDF by pages, halves, chunks, file size, bookmarks or a search word: a plain router across Stackpile's split tools, with outputs and limits.</description>
+  </item>
+  <item>
+    <title>Calculator.net vs Stackpile: calculators, compared</title>
+    <link>https://stackpile.dev/blog/vs-calculator-net</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-calculator-net</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Calculator.net is the reference shelf for calculations — about 200 calculators, free, no account. Stackpile has calculators too, plus 1,000+ other tools…</description>
+  </item>
+  <item>
+    <title>CloudConvert vs Stackpile: file conversion, compared</title>
+    <link>https://stackpile.dev/blog/vs-cloudconvert</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-cloudconvert</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>CloudConvert converts 200+ formats on its servers, metered by credits. Stackpile converts common formats in your browser, free and unlimited. The trade…</description>
+  </item>
+  <item>
+    <title>iLovePDF vs Stackpile: free PDF tools, compared</title>
+    <link>https://stackpile.dev/blog/vs-ilovepdf</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-ilovepdf</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>iLovePDF is the most-used online PDF site in the world — free tools with per-task limits, and a $5-a-month Premium tier. Stackpile does the same jobs in…</description>
+  </item>
+  <item>
+    <title>Smallpdf vs Stackpile: free PDF tools, compared</title>
+    <link>https://stackpile.dev/blog/vs-smallpdf</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-smallpdf</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Smallpdf is the polished PDF suite — 30+ tools, AI features and bundled e-signing, with a daily download limit on the free tier. Stackpile is the free…</description>
+  </item>
+  <item>
+    <title>Sejda vs Stackpile: free PDF tools, compared</title>
+    <link>https://stackpile.dev/blog/vs-sejda</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-sejda</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Sejda is the quiet PDF workhorse — no sign-up, true text editing, and a desktop app that processes files locally. Stackpile is the free, no-upload…</description>
+  </item>
+  <item>
+    <title>PDF24 vs Stackpile: free PDF tools, compared</title>
+    <link>https://stackpile.dev/blog/vs-pdf24</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-pdf24</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>PDF24 is the only big PDF site with no paid tier at all — free, no artificial limits, funded by ads, since 2006. Stackpile is also free, but nothing ever…</description>
+  </item>
+  <item>
+    <title>PDF2Go vs Stackpile: free PDF tools, compared</title>
+    <link>https://stackpile.dev/blog/vs-pdf2go</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-pdf2go</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>PDF2Go is the PDF site with an AI suite — chat with a PDF, summarise, translate, speech tools — on a credit system. Stackpile is the free, no-upload…</description>
+  </item>
+  <item>
+    <title>Soda PDF vs Stackpile: free PDF tools, compared</title>
+    <link>https://stackpile.dev/blog/vs-sodapdf</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-sodapdf</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Soda PDF is the desktop-editor end of PDF tools — a full Windows editor, OCR, e-signing and forms, with a thin free tier online. Stackpile is the free…</description>
+  </item>
+  <item>
+    <title>TinyPNG vs Stackpile: image compression, compared</title>
+    <link>https://stackpile.dev/blog/vs-tinypng</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-tinypng</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>TinyPNG is the specialist image compressor — smart lossy compression, an API, and 9 billion images squeezed. Stackpile compresses images in your browser…</description>
+  </item>
+  <item>
+    <title>remove.bg vs Stackpile: background removal, compared</title>
+    <link>https://stackpile.dev/blog/vs-removebg</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-removebg</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>remove.bg was the one-click AI background remover — but the standalone site wound down in December 2026 and its cutout now lives inside Canva. Stackpile…</description>
+  </item>
+  <item>
+    <title>iLoveIMG vs Stackpile: image editing, compared</title>
+    <link>https://stackpile.dev/blog/vs-iloveimg</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-iloveimg</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>iLoveIMG is bulk image editing on the web — 30 images a task free, AI upscale and background removal on Premium. Stackpile edits images in your browser…</description>
+  </item>
+  <item>
+    <title>JSONLint vs Stackpile: JSON tools, compared</title>
+    <link>https://stackpile.dev/blog/vs-jsonlint</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-jsonlint</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>JSONLint is the JSON specialist — free, client-side, with 40+ JSON tools and a Monaco editor. Stackpile has JSON tools too, plus 1,000+ others. The…</description>
+  </item>
+  <item>
+    <title>IT-Tools vs Stackpile: developer tools, compared</title>
+    <link>https://stackpile.dev/blog/vs-it-tools</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-it-tools</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>IT-Tools is the developer toolbox you can self-host — free, open source, ~86 tools, no backend at all. Stackpile is the hosted hub with 1,000+ tools. The…</description>
+  </item>
+  <item>
+    <title>ConvertCSV vs Stackpile: CSV tools, compared</title>
+    <link>https://stackpile.dev/blog/vs-convertcsv</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vs-convertcsv</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>ConvertCSV is the CSV specialist — free web converters that never upload your data, plus paid desktop tools and an API. Stackpile has CSV tools too, plus…</description>
+  </item>
+  <item>
+    <title>Snowflake pricing, explained: editions, regions, warehouse sizes and the costs nobody lists</title>
+    <link>https://stackpile.dev/blog/snowflake-cost</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/snowflake-cost</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A credit is not a credit everywhere. What Standard, Enterprise, Business Critical and VPS actually cost per credit in each region, how Gen2 changed…</description>
+  </item>
+  <item>
+    <title>Data Masker: share the log, not the PII</title>
+    <link>https://stackpile.dev/blog/data-mask</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/data-mask</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Every debugging session eventually needs a log line, a sample row or a screenshot — and every one of them eventually contains an email address, an…</description>
+  </item>
+  <item>
+    <title>dbt Model Generator: a clean model file in seconds</title>
+    <link>https://stackpile.dev/blog/dbt-model</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/dbt-model</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Every dbt model starts the same way — a config block, a source CTE, an explicit column list — and typing it by hand for the fortieth table is how small…</description>
+  </item>
+  <item>
+    <title>dbt Schema YAML Generator: tested docs without the typing</title>
+    <link>https://stackpile.dev/blog/dbt-schema</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/dbt-schema</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A schema.yml entry with not_null and unique tests is five minutes of typing per model, which is exactly why so many models never get one. Paste a model…</description>
+  </item>
+  <item>
+    <title>SodaCL Checks Generator: data-quality checks for any table</title>
+    <link>https://stackpile.dev/blog/soda-gen</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/soda-gen</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Row counts, missing values, duplicates, freshness — the first checks every table needs are always the same four, and writing them in SodaCL by hand is…</description>
+  </item>
+  <item>
+    <title>Airflow DAG Generator: a production-shaped DAG from one line</title>
+    <link>https://stackpile.dev/blog/airflow-dag</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/airflow-dag</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Most DAGs found in the wild are copies of copies — catchup left on, retries missing, schedules nobody can read. The generator starts from the production…</description>
+  </item>
+  <item>
+    <title>API to Pipeline Generator: production Python ingestion, written for you</title>
+    <link>https://stackpile.dev/blog/api-pipeline</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/api-pipeline</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>API ingestion is where data engineers lose their weekends: pagination styles differ per vendor, retries are an afterthought, and the watermark logic is…</description>
+  </item>
+  <item>
+    <title>PySpark Job Template: a batch job skeleton that starts right</title>
+    <link>https://stackpile.dev/blog/pyspark-template</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pyspark-template</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A PySpark job has a predictable skeleton — SparkSession, read, dedupe on a key, partition, write — and getting the skeleton right is most of the…</description>
+  </item>
+  <item>
+    <title>Kafka / Debezium CDC Config: a Postgres connector that just works</title>
+    <link>https://stackpile.dev/blog/kafka-config</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/kafka-config</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A Debezium connector JSON has a dozen fields that all have to be right at once — snapshot mode, the WAL decoding plugin, the table include list — and a…</description>
+  </item>
+  <item>
+    <title>Iceberg Table DDL: partitioned CREATE TABLE for the lakehouse</title>
+    <link>https://stackpile.dev/blog/iceberg-table</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/iceberg-table</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>An Iceberg table’s partition spec is a decision you make once and query against for years. The generator produces a CREATE TABLE with a sensible…</description>
+  </item>
+  <item>
+    <title>Snowflake MERGE Generator: idempotent upserts, no duplicate loads</title>
+    <link>https://stackpile.dev/blog/snowflake-merge</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/snowflake-merge</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>The duplicate-load incident is a rite of passage: a job reruns, the append lands twice, and every dashboard doubles. A MERGE keyed on the business key…</description>
+  </item>
+  <item>
+    <title>Terraform for Snowflake: database, warehouse and role as code</title>
+    <link>https://stackpile.dev/blog/terraform-gen</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/terraform-gen</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Clicking a warehouse into existence takes a minute and documents nothing. The generator emits Terraform for the standard platform trio — database…</description>
+  </item>
+  <item>
+    <title>Schema Diff: see exactly what changed between two schemas</title>
+    <link>https://stackpile.dev/blog/schema-diff</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/schema-diff</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Two schema dumps and a deploy review — the diff between them is where breaking changes hide. Paste both schemas, one column per line, and get the added…</description>
+  </item>
+  <item>
+    <title>Snowflake vs BigQuery vs Databricks: pricing the same workload</title>
+    <link>https://stackpile.dev/blog/warehouse-compare</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/warehouse-compare</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Every platform comparison goes wrong the same way: each vendor priced on its own favourite workload shape. This tool prices the same workload on all…</description>
+  </item>
+  <item>
+    <title>Data Freshness SLA Calculator: is this table stale, and does it breach?</title>
+    <link>https://stackpile.dev/blog/freshness-sla</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/freshness-sla</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A stakeholder asks whether the dashboard data is fresh, and the honest answer needs two numbers: when the table last landed, and the SLA it is measured…</description>
+  </item>
+  <item>
+    <title>Avro Schema Generator: infer a record schema from a JSON sample</title>
+    <link>https://stackpile.dev/blog/avro-schema</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/avro-schema</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Writing an Avro schema by hand for a nested JSON payload is slow and error-prone in exactly the fields you test least. Paste a JSON sample and get the…</description>
+  </item>
+  <item>
+    <title>dbt Lineage Generator: a graph and build order from a list</title>
+    <link>https://stackpile.dev/blog/dbt-lineage</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/dbt-lineage</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>You cannot fix a pipeline you cannot see. Paste model-and-upstream lines and get a readable lineage graph plus the order dbt would build in — the fastest…</description>
+  </item>
+  <item>
+    <title>Data Contract Generator: owner, SLA, schema and quality rules in YAML</title>
+    <link>https://stackpile.dev/blog/data-contract</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/data-contract</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A data contract is an agreement written down: who owns this table, how fresh it promises to be, what its schema is, and which quality rules guard it. The…</description>
+  </item>
+  <item>
+    <title>Kafka Partition Calculator: sizing partitions with real numbers</title>
+    <link>https://stackpile.dev/blog/kafka-partitions</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/kafka-partitions</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Partition count is Kafka’s one-way door: easy to raise later at some cost, painful to get wrong in either direction today. The calculator estimates…</description>
+  </item>
+  <item>
+    <title>Snowflake Warehouse Sizer: a defensible starting size</title>
+    <link>https://stackpile.dev/blog/snowflake-sizer</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/snowflake-sizer</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Warehouse sizing advice usually arrives as folklore. The sizer gives a rough recommendation from data volume and concurrency — explicitly a starting…</description>
+  </item>
+  <item>
+    <title>Parquet &amp; Partition Designer: fewer small files, faster scans</title>
+    <link>https://stackpile.dev/blog/parquet-designer</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/parquet-designer</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>The small-files problem taxes every query a lakehouse table ever serves. The designer recommends partition columns and file-size targets from your table…</description>
+  </item>
+  <item>
+    <title>Great Expectations Snippets: expectations for a table in one paste</title>
+    <link>https://stackpile.dev/blog/ge-generator</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/ge-generator</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Great Expectations earns its keep when the first suite exists; writing it is the slow part. The generator emits the standard expectation set — row…</description>
+  </item>
+  <item>
+    <title>dbt Incremental Model Generator: unique_key and watermark done right</title>
+    <link>https://stackpile.dev/blog/incremental-gen</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/incremental-gen</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Full refreshes are how a model quietly becomes the most expensive line in the warehouse bill. The generator writes a proper incremental model —…</description>
+  </item>
+  <item>
+    <title>PII Column Classifier: first-pass sensitivity tags from column names</title>
+    <link>https://stackpile.dev/blog/pii-classifier</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pii-classifier</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>You cannot mask what you have not found. The classifier reads column names — no data needed — and tags likely PII sensitivity, giving catalog and masking…</description>
+  </item>
+  <item>
+    <title>Avro to JSON Schema Converter: where the two schema worlds meet</title>
+    <link>https://stackpile.dev/blog/avro-jsonschema</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/avro-jsonschema</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Kafka speaks Avro; APIs speak JSON Schema; the same event often has to exist in both. The converter maps an Avro record to JSON Schema and notes the…</description>
+  </item>
+  <item>
+    <title>Cost-per-Query Calculator: what one dashboard refresh really costs</title>
+    <link>https://stackpile.dev/blog/cost-per-query</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/cost-per-query</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Warehouse credits in, cost per query out: the number that turns the dashboard is slow complaint and the warehouse is expensive complaint into the same…</description>
+  </item>
+  <item>
+    <title>dbt Tests Generator: sensible starter tests from a column list</title>
+    <link>https://stackpile.dev/blog/dbt-tests</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/dbt-tests</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>The dbt Schema YAML generator covers docs and basic tests; this one goes further on tests alone — unique and not_null on the primary key, not_null on…</description>
+  </item>
+  <item>
+    <title>Snowflake COPY INTO Generator: loads that prove what landed</title>
+    <link>https://stackpile.dev/blog/copy-into</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/copy-into</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A COPY INTO that loads without error and loads the wrong thing is worse than one that fails. The generator writes the statement with the right…</description>
+  </item>
+  <item>
+    <title>Mermaid ERD Generator: diagrams from table definitions</title>
+    <link>https://stackpile.dev/blog/mermaid-erd</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/mermaid-erd</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>An ER diagram that lives in a wiki rots; one generated from table definitions can be regenerated whenever the schema changes. Paste table definitions and…</description>
+  </item>
+  <item>
+    <title>Data Quality SQL Generator: a runnable check suite as one query</title>
+    <link>https://stackpile.dev/blog/dq-sql-gen</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/dq-sql-gen</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Not every warehouse has a DQ framework, but every warehouse can run SQL. The generator builds a check suite — not-null, uniqueness, non-negative amounts…</description>
+  </item>
+  <item>
+    <title>Kafka Consumer Lag Calculator: are your consumers keeping up?</title>
+    <link>https://stackpile.dev/blog/kafka-lag</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/kafka-lag</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Lag is the number that decides whether a streaming pipeline is healthy, and it is usually computed by eyeballing three offsets. Paste partition, current…</description>
+  </item>
+  <item>
+    <title>Table Partitioning Advisor: the review questions, answered</title>
+    <link>https://stackpile.dev/blog/partition-advisor</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/partition-advisor</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Before a warehouse table design is approved, a good reviewer asks the same questions: how big, how queried, how often filtered on what. The advisor asks…</description>
+  </item>
+  <item>
+    <title>Cron to Airflow Schedule: presets and the two traps</title>
+    <link>https://stackpile.dev/blog/cron-airflow</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/cron-airflow</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A cron expression goes in; an Airflow schedule comes out — the preset if one exists, the expression if not. Simple, except for the two traps that bite…</description>
+  </item>
+  <item>
+    <title>SCD Type 2 MERGE Generator: dimension history without the hand-written merge</title>
+    <link>https://stackpile.dev/blog/scd2-merge</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/scd2-merge</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A slowly changing dimension load is the same shape every time — hash the tracked columns, expire what changed, insert the new version — and hand-writing…</description>
+  </item>
+  <item>
+    <title>Star Schema Generator: dimensions and a fact, wired correctly</title>
+    <link>https://stackpile.dev/blog/star-schema</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/star-schema</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>The star schema is simple to describe and tedious to type: every dimension gets a surrogate key, the fact references all of them, and the grain gets…</description>
+  </item>
+  <item>
+    <title>JSON → SQL DDL Generator: from API payload to warehouse table</title>
+    <link>https://stackpile.dev/blog/json-ddl</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/json-ddl</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Every API ingestion starts with the same chore: look at one payload, guess the types, write the CREATE TABLE, discover the guess was wrong. The generator…</description>
+  </item>
+  <item>
+    <title>Snowflake RBAC Grants Generator: least privilege, generated</title>
+    <link>https://stackpile.dev/blog/snowflake-rbac</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/snowflake-rbac</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Snowflake access bugs are usually grant bugs: a role with everything because nobody wrote the boring least-privilege version. The generator emits the…</description>
+  </item>
+  <item>
+    <title>Kafka Topic Config Generator: the topic decisions, made up front</title>
+    <link>https://stackpile.dev/blog/kafka-topic</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/kafka-topic</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Partitions, retention and replication are cheap to choose at creation and painful to change later — partitions effectively never shrink, and retention…</description>
+  </item>
+  <item>
+    <title>Spark Executor Sizing Calculator: the 5-core recipe, computed</title>
+    <link>https://stackpile.dev/blog/spark-sizing</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/spark-sizing</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Spark sizing advice is folklore until it is arithmetic: leave one core and a gigabyte per node for the OS, give each executor 5 cores, divide what…</description>
+  </item>
+  <item>
+    <title>Backfill Planner: history loads as idempotent chunks</title>
+    <link>https://stackpile.dev/blog/backfill-planner</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/backfill-planner</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A backfill run as one giant job fails at hour nine and restarts from zero; run as date chunks, it fails in one chunk and resumes. The planner turns a…</description>
+  </item>
+  <item>
+    <title>dbt CI Pipeline Generator: slim CI for pull requests</title>
+    <link>https://stackpile.dev/blog/dbt-ci</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/dbt-ci</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Full dbt builds in CI are slow and expensive, so teams skip them — and merge broken models. Slim CI builds only what a PR changed, plus its children…</description>
+  </item>
+  <item>
+    <title>Docker Compose Data Stack Generator: a local stack in one file</title>
+    <link>https://stackpile.dev/blog/docker-stack</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/docker-stack</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Trying a tool should not start with an afternoon of YAML. Pick the services — Kafka, Postgres, MinIO, Airflow, Spark, Jupyter — and the generator writes…</description>
+  </item>
+  <item>
+    <title>Iceberg Maintenance Generator: the weekly routine, as CALL statements</title>
+    <link>https://stackpile.dev/blog/iceberg-maint</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/iceberg-maint</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Iceberg tables do not maintain themselves: small files accumulate, snapshots pile up, manifests bloat, and the table gets slower every week while looking…</description>
+  </item>
+  <item>
+    <title>Fact Table Designer: grain first, measures classified</title>
+    <link>https://stackpile.dev/blog/fact-designer</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/fact-designer</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Most fact-table mistakes are made before any SQL: an undeclared grain, and measures nobody classified. A balance summed over time, a percentage stored…</description>
+  </item>
+  <item>
+    <title>Surrogate Key SQL Generator: hash keys that agree everywhere</title>
+    <link>https://stackpile.dev/blog/surrogate-key</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/surrogate-key</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Facts and dimensions agree on keys, or nothing joins. Deterministic hash keys — the same business key always hashing to the same surrogate — remove the…</description>
+  </item>
+  <item>
+    <title>Spark Partition &amp; Shuffle Planner: partitions are the work</title>
+    <link>https://stackpile.dev/blog/spark-partition</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/spark-partition</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Spark jobs fail at the extremes: thousands of tiny partitions drowning in task overhead, or a handful of giant ones with one straggler holding the stage…</description>
+  </item>
+  <item>
+    <title>Pre-commit Config Generator: the same checks, locally and in CI</title>
+    <link>https://stackpile.dev/blog/precommit-data</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/precommit-data</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Checks that only run in CI are feedback at the slowest possible speed; checks that only run locally are optional. Pre-commit hooks run both — the…</description>
+  </item>
+  <item>
+    <title>Loan EMI, explained: why tenure quietly decides what a loan costs</title>
+    <link>https://stackpile.dev/blog/emi</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/emi</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>An EMI is engineered to look small. The number that actually describes a loan is the total interest, and it is decided less by the rate than by the…</description>
+  </item>
+  <item>
+    <title>Income tax, old vs new regime: the Rs 12 lakh line that decides everything</title>
+    <link>https://stackpile.dev/blog/income-tax</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/income-tax</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Under the new regime a resident with taxable income up to Rs 12 lakh pays nil tax after the rebate, and a salary up to Rs 12.75 lakh is tax-free once the…</description>
+  </item>
+  <item>
+    <title>RD maths: why the first deposit earns five years of interest and the last earns one</title>
+    <link>https://stackpile.dev/blog/rd-calc</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/rd-calc</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A recurring deposit is not a fixed deposit with monthly payments. Each deposit earns for a different length of time, so the interest is far less than…</description>
+  </item>
+  <item>
+    <title>SCSS, explained: Rs 30,750 a quarter on Rs 15 lakh, and what tax does to it</title>
+    <link>https://stackpile.dev/blog/scss-calc</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/scss-calc</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>The Senior Citizen Savings Scheme pays 8.2%, the highest rate among the small savings schemes, and it pays it out every quarter instead of compounding…</description>
+  </item>
+  <item>
+    <title>Post Office MIS: a monthly pay cheque from a lump sum, at 7.4%</title>
+    <link>https://stackpile.dev/blog/mis-calc</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/mis-calc</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>The Monthly Income Scheme turns a lump sum into a fixed monthly payout: Rs 9 lakh pays Rs 5,550 a month for five years, and the Rs 9 lakh comes back at…</description>
+  </item>
+  <item>
+    <title>NSC, explained: Rs 10,000 becomes Rs 14,490 in five years, plus the 80C angle</title>
+    <link>https://stackpile.dev/blog/nsc-calc</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/nsc-calc</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>The National Savings Certificate pays 7.7% compounded annually for a fixed five years. The rate is not the reason most people buy it: the investment…</description>
+  </item>
+  <item>
+    <title>KVP, explained: your money doubles in 115 months, which is 7.5% a year</title>
+    <link>https://stackpile.dev/blog/kvp-calc</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/kvp-calc</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Kisan Vikas Patra doubles your money in 115 months at 7.5%. The doubling sounds dramatic until you annualise it: it is 7.5% a year, the same as the rate…</description>
+  </item>
+  <item>
+    <title>Sukanya Samriddhi: Rs 1.5 lakh a year becomes Rs 71.8 lakh in 21 years</title>
+    <link>https://stackpile.dev/blog/ssy-calc</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/ssy-calc</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Sukanya Samriddhi pays 8.2%, the joint-highest small savings rate, and it is the only scheme where the deposit, the interest and the maturity are all…</description>
+  </item>
+</channel></rss>

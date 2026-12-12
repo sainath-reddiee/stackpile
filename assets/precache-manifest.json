@@ -1,10 +1,10 @@
 {
  "build": "ac46736eb600",
- "totalBytes": 20561139,
+ "totalBytes": 20561384,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 1991133
+   "bytes": 1991378
   },
   {
    "url": "/manifest.webmanifest",
