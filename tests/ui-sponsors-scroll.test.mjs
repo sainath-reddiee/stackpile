@@ -12,7 +12,7 @@ ok("date input cannot overflow (appearance/max-width)", /input\[type="date"\]\.s
 ok("fieldset/field shrink-safe", /\.sp-fieldset\{[^}]*max-width:100%;box-sizing:border-box/.test(shell) && /\.sp-field\{[^}]*min-width:0/.test(shell));
 ok("no raw reason shown to user", !/": "\+d\.reason/.test(sp) && !/textContent=\(d\.error/.test(sp));
 ok("checkout_disabled mapped to human copy", /d\.reason==="checkout_disabled"[\s\S]{0,200}Online checkout is not switched on yet/.test(sp));
-ok("preview Visit is real link when URL valid", /var cta=el\("a","sp-cta","Visit/.test(sp) && /cta\.rel="noopener noreferrer"/.test(sp));
+ok("preview is compact tile, no Visit button", /sp-strip sp-tile sp-preview-strip/.test(sp) && !/Visit/.test(sp.replace("no Visit button","")));
 ok("preview labelled live-updating", sp.includes("Live preview — updates as you type"));
 ok("mobile bottom padding clears tab bar", /body\{padding-bottom:calc\(110px/.test(shell));
 ok("global smooth scroll off", /html\{scroll-behavior:auto\}/.test(shell));

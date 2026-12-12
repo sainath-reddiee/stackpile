@@ -170,7 +170,7 @@ section.hero .drop-actions .btn{min-height:2.5rem}
   .most-wrap .mu-rank{display:none}
   .most-wrap .mu-name{font-size:.86rem}
 }
-.mu-sponsor{order:0;display:flex;align-items:center;gap:8px;min-height:46px;padding:5px 10px;min-width:0;background:var(--yellow-soft);border:2px dashed var(--ink);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:800;font-size:.88rem}
+.mu-sponsor{order:0;display:flex;align-items:center;gap:8px;min-height:46px;padding:5px 10px;min-width:0;background:var(--panel);border:var(--border);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:800;font-size:.88rem}
 .mu-sponsor:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(38,25,14,.18)}
 .mu-sponsor:focus-visible,.sp-cta:focus-visible,.sp-name:focus-visible,.sp-x:focus-visible,.more-btn:focus-visible,.deck-arrow:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .mu-sponsor .sp-badge{flex:none}
@@ -189,32 +189,30 @@ section.hero .drop-actions .btn{min-height:2.5rem}
 /* category deck: original stacked pile (strip layout removed) */
 .deck-arrow{display:none!important}
 
-/* sponsor slots: labelled, quiet, no tracking */
-.sp-slot{margin:14px 0 0}
-.sp-strip{position:relative;display:flex;align-items:center;gap:14px;min-height:90px;padding:12px 16px;background:var(--yellow-soft);border:var(--border);border-radius:16px;box-shadow:var(--shadow)}
-.sp-strip.sp-house{background:transparent;border:2px dashed var(--ink);box-shadow:none}
-.sp-strip.sp-thin{min-height:56px;padding:8px 14px;border-radius:14px}
-.sp-badge{display:inline-block;font:600 .66rem/1 "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;padding:4px 7px;background:var(--panel);color:var(--ink);border:1.5px solid var(--ink);border-radius:6px}
-.sp-logo{flex:0 0 48px;width:48px;height:48px;border:var(--border);border-radius:12px;background:var(--panel);object-fit:contain}
-.sp-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.sp-name{font-family:"Nunito","Inter",sans-serif;font-weight:900;font-size:1.02rem;color:var(--ink)}
-.sp-tag{color:var(--ink-2);font-size:.88rem;line-height:1.35}
-.sp-cta{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:2.5rem;padding:6px 16px;background:var(--ink);color:var(--bg);border:var(--border);border-radius:999px;font:inherit;font-weight:800;font-size:.88rem;text-decoration:none;cursor:pointer}
-.sp-cta:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(38,25,14,.25)}
-.sp-house .sp-cta{background:var(--panel);color:var(--ink)}
+/* sponsor slots: compact native tiles, same footprint as tool cards.
+   Solid border (no dashed boxes), logo/initial + brand + one-line
+   tagline + small Sponsored label, whole tile clickable. */
+.sp-slot{margin:10px 0 0}
+.sp-strip,.sp-tile{position:relative;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 12px;background:var(--panel);border:var(--border);border-radius:14px;box-shadow:2px 2px 0 rgba(38,25,14,.10);color:var(--ink);text-decoration:none;box-sizing:border-box;min-width:0}
+a.sp-tile:hover{background:var(--yellow-soft);transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(38,25,14,.16)}
+.sp-tile.sp-house{background:transparent;box-shadow:none;color:var(--ink-2)}
+.sp-tile.sp-house .sp-name{color:var(--ink-2)}
+.sp-tile.sp-thin{min-height:54px}
+.sp-strip .sp-badge,.mu-sponsor .sp-badge,.sp-home-card .sp-badge{position:static;flex:none}
+.sp-badge{flex:none;align-self:flex-start;display:inline-block;font:600 .58rem/1 "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;padding:3px 5px;background:var(--green-soft,#e2f2e4);color:var(--ink-2);border:1px solid var(--line);border-radius:5px}
+.sp-logo,.sp-initial{flex:0 0 36px;width:36px;height:36px;border:1.5px solid var(--ink);border-radius:10px;background:var(--yellow-soft);object-fit:contain}
+.sp-initial{display:inline-flex;align-items:center;justify-content:center;font-family:"Nunito","Inter",sans-serif;font-weight:900;font-size:1rem;color:var(--ink)}
+.sp-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sp-name{font-family:"Nunito","Inter",sans-serif;font-weight:900;font-size:.92rem;line-height:1.2;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-tag{color:var(--ink-2);font-size:.76rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-x{flex:none;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;background:none;color:var(--ink-2);border:1.5px solid transparent;border-radius:50%;font-size:1.1rem;line-height:1;cursor:pointer}
-.sp-x:hover{border-color:var(--ink);color:var(--ink)}
-html[data-theme="dark"] .sp-strip:not(.sp-house){background:var(--panel-2)}
+html[data-theme="dark"] .sp-tile{background:var(--panel-2)}
+html[data-theme="dark"] .sp-tile.sp-house{background:transparent}
 html[data-theme="dark"] .mu-sponsor{background:var(--panel-2)}
 html[data-theme="dark"] .hero-search{background:var(--panel)}
-@media (max-width:639px){
-  .sp-strip{flex-wrap:wrap;gap:8px 12px;padding:12px 14px}
-  .sp-body{flex:1 1 60%}
-  .sp-cta{margin-left:auto}
-}
 @media (prefers-reduced-motion:reduce){
-  .more-btn .mb-chev,.hero-search,.sp-cta,.mu-sponsor{transition:none}
-  .hero-search:hover,.sp-cta:hover,.mu-sponsor:hover{transform:none}
+  .more-btn .mb-chev,.hero-search,.sp-tile,.mu-sponsor{transition:none}
+  .hero-search:hover,a.sp-tile:hover,.mu-sponsor:hover{transform:none}
   .pile-deck{scroll-behavior:auto}
 }
 
@@ -246,17 +244,22 @@ section.hero h1.hero.home-h .hl{text-decoration:none;position:relative;display:i
 .deck-love{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#ffe0ea;color:#b4234f;border:2px solid #26190e;font:800 .72rem/1.4 "Nunito",sans-serif;white-space:nowrap;vertical-align:middle}
 [data-theme="dark"] .deck-love{background:#4a1f2e;color:#ffb3c9}
 
-/* dedicated Sponsored section (home) + inventory */
-.sp-home-section{margin:18px 0 4px}
-.sp-sec-head{align-items:baseline;gap:10px;flex-wrap:wrap}
-.sp-inv-meta{font-weight:700}
-.sp-adv-link{font-weight:800;color:var(--accent);text-decoration:none;white-space:nowrap}
-.sp-home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px;margin-top:10px}
-.sp-home-card{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 14px;background:var(--yellow-soft);border:2px dashed var(--ink);border-radius:16px;color:var(--ink);text-decoration:none}
-.sp-home-card:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(38,25,14,.18)}
-.sp-home-card .sp-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.sp-home-card .sp-badge{align-self:flex-start}
-html[data-theme="dark"] .sp-home-card{background:var(--panel-2)}
+/* dedicated Sponsored row (home) + inventory: one compact grid */
+.sp-home-section{margin:16px 0 4px}
+.sp-sec-head{align-items:baseline;gap:8px;flex-wrap:wrap}
+.sp-sec-head h2{font-size:1.05rem}
+.sp-inv-meta{font-weight:700;font-size:.8rem;color:var(--ink-2)}
+.sp-adv-link{font-weight:800;font-size:.8rem;color:var(--accent);text-decoration:none;white-space:nowrap}
+.sp-home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:10px;margin-top:8px}
+.sp-slot-guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
+@media (max-width:639px){
+  .sp-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .sp-home-grid .sp-tile{gap:8px;padding:8px 10px;min-height:56px}
+  .sp-home-grid .sp-badge{font-size:.5rem;padding:2px 4px}
+  .sp-home-grid .sp-name{font-size:.82rem}
+  .sp-home-grid .sp-tag{font-size:.66rem}
+  .sp-logo,.sp-initial{flex-basis:32px;width:32px;height:32px}
+}
 .sp-slot-status.is-free{color:#0a7a42;font-weight:700}
 .sp-slot-status.is-booked{color:#b3540a;font-weight:700}
 @media (prefers-reduced-motion:reduce){.sp-home-card{transition:none}.sp-home-card:hover{transform:none}}
