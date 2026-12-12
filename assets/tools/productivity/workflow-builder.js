@@ -102,7 +102,8 @@ async function byokChat(prompt){
   var keyInput=el("wfAiKey"),typed=keyInput?keyInput.value.trim():"";
   var remember=!!(el("wfAiRemember")&&el("wfAiRemember").checked);
   var AiByok=await loadByok();
-  if(typed)AiByok.saveKey(provider,typed,{persist:remember});
+  if(typed){AiByok.saveKey(provider,typed,{persist:remember});
+    if(keyInput)keyInput.value="";} /* central store: reused by all BYOK tools */
   if(!AiByok.hasKey(provider))
     throw new Error("this AI step uses your own API key — add a "+provider+" key in the AI panel above (session-only by default), or switch the step engine to On-device");
   var model=(el("wfAiModel")&&el("wfAiModel").value.trim())||"";
@@ -645,7 +646,7 @@ function init(){
   +'<label class="act2" for="wfImport" style="display:inline-flex;align-items:center;cursor:pointer">Import JSON</label>'
   +'<input type="file" id="wfImport" accept="application/json,.json" hidden></div><div id="wfSaved"></div></div>'
   +'<div class="wf-card"><h3>AI steps — engine &amp; your key (optional)</h3>'
-  +'<p class="wf-note">Only needed for AI steps set to “Your API key” and the custom-instruction step. Your key goes from this browser directly to the provider you pick — Stackpile never sees it. Session-only by default: it is forgotten when the tab closes unless you tick Remember. The key is <strong>never</strong> written into saved or exported workflow JSON.</p>'
+  +'<p class="wf-note">Only needed for AI steps set to “Your API key” and the custom-instruction step. Your key goes from this browser directly to the provider you pick — Stackpile never sees it. Session-only by default: it is forgotten when the tab closes unless you tick Remember. The key is <strong>never</strong> written into saved or exported workflow JSON. A key saved in <a href="/tool/ai-settings" data-goto-tool="ai-settings">AI Settings</a> is reused here automatically — paste one above only to add or replace it, and it then works in every BYOK tool too.</p>'
   +'<div class="wf-grid"><div><label class="f" for="wfAiProvider">Provider</label><select id="wfAiProvider">'
   +'<option value="gemini">Google Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option><option value="mistral">Mistral</option><option value="deepseek">DeepSeek</option><option value="ollama">Ollama (local)</option></select></div>'
   +'<div><label class="f" for="wfAiKey">API key (session-only by default)</label><input type="password" id="wfAiKey" autocomplete="off" placeholder="Paste key — stored only for this tab unless remembered"></div>'

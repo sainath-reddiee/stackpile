@@ -49,7 +49,7 @@
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
     </style>
-    <link rel="stylesheet" href="/assets/css/shell.css?v=d89a349b" />
+    <link rel="stylesheet" href="/assets/css/shell.css?v=458245bd" />
     <link rel="stylesheet" href="/assets/css/tool-docs.css?v=221e9060" />
     <link rel="stylesheet" href="/assets/css/recent-files.css?v=ba56156c" />
     <link rel="stylesheet" href="/assets/css/rail.css?v=ab0382a9" />
@@ -396,6 +396,10 @@
                   <button type="button" id="setAiManual" class="seg-btn" data-i18n="aiManualL">On Run only</button>
                 </div>
               </div>
+              <div class="set-row" id="setAiKeysRow">
+                <div><b>AI keys (bring your own)</b><span id="setAiKeysSub">Add a provider key once and every cloud AI tool reuses it — Chat with PDF, AI summarise / translate / rewrite, Workflow AI steps, Compare AI meaning and more. Keys stay on this device (session-only unless you tick Remember) and go only to the provider you choose; Stackpile never sees them.</span></div>
+                <a class="act2" href="/tool/ai-settings" data-goto-tool="ai-settings" style="text-decoration:none;display:inline-flex;align-items:center">Manage AI keys</a>
+              </div>
               <div class="set-row">
                 <div><b data-i18n="langLabel">Language</b><span data-i18n="langNote">Headings, buttons and categories switch to the language you pick, and your choice is remembered in this browser. Tool names and descriptions stay in English for now, and results a tool produces stay as they are. For translating text itself, use the language tools:</span></div>
                 <div class="lang-block">
@@ -552,6 +556,7 @@
                       <a class="fx-a" href="/page/coffee" data-nav-page="coffee">Support Stackpile</a>
                       <a class="fx-a" href="/page/contact" data-nav-page="contact" data-i18n="footContact">Contact</a>
                       <a class="fx-a" href="/page/sponsors" data-nav-page="sponsors">Advertise</a>
+                      <a class="fx-a" href="/tool/ai-settings" data-goto-tool="ai-settings">AI Settings</a>
                     </nav>
                     <nav class="fx-col" aria-label="Help">
                       <span>Help</span>
@@ -665,7 +670,7 @@ window.QRCode={toString:function(text,opts,cb){
   }catch(e){cb(e);}
 }};
 </script>
-<script>window.__SPV="20261212-1207";</script>
+<script>window.__SPV="20261212-1214";</script>
 <script src="/assets/js/cdn-lazy.js?v=202b7436"></script>
 <script src="/assets/js/tool-lazy.js?v=b571708d"></script>
 <script src="/assets/js/boot-registry.js?v=551da876"></script>
@@ -692,7 +697,7 @@ window.QRCode={toString:function(text,opts,cb){
    One copy of ICD-10-CM serves the three tools that used to embed their own. */
 var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",__MEDDATA_3="assets/data/med-pcs27.js",__MEDDATA_4="assets/data/med-cm27.js";
 </script>
-<script src="/assets/js/app-part-10.js?v=eefebec7"></script>
+<script src="/assets/js/app-part-10.js?v=941e242b"></script>
 <script src="/assets/js/app-part-11.js?v=12cd9758"></script>
 <script src="/assets/js/app-part-12.js?v=1a493fd0"></script>
 <script src="/assets/js/app-part-13.js?v=63df4584"></script>
@@ -727,7 +732,7 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="/assets/js/support.js?v=27a4d283"></script>
 <script src="/assets/js/rail.js?v=a5ec25bc"></script>
     <script src="/assets/js/shell-batch8.js?v=5edace38"></script>
-<script src="/assets/js/shell-b9.js?v=025df442"></script>
+<script src="/assets/js/shell-b9.js?v=6d871038"></script>
 <script src="/assets/js/pwa.js?v=3ea558fe"></script>
   </body>
 </html>

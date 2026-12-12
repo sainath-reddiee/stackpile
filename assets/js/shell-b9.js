@@ -443,3 +443,42 @@
   window.StackpileShellB9={syncBadges:syncBadges,applyGroups:applyGroups,
     captureToolState:captureToolState,applyToolState:applyToolState,shareUrl:shareUrl};
 })();
+
+/* Settings > AI keys status: provider names only, never key values.
+   The central store lives in assets/js/ai-byok.js; this only checks which
+   provider ids are present so Settings shows reuse state at a glance. */
+(function () {
+  "use strict";
+  var LABELS = { gemini: "Gemini", openrouter: "OpenRouter", groq: "Groq",
+    anthropic: "Anthropic", openai: "OpenAI", mistral: "Mistral",
+    deepseek: "DeepSeek", ollama: "Ollama" };
+  function idsIn(store, name) {
+    try {
+      var raw = store && store.getItem(name);
+      var obj = raw ? JSON.parse(raw) : {};
+      return Object.keys(obj).filter(function (k) { return !!obj[k]; });
+    } catch (e) { return []; }
+  }
+  function refresh() {
+    var sub = document.getElementById("setAiKeysSub");
+    if (!sub) return;
+    var session = idsIn(window.sessionStorage, "stackpile_ai_keys_session_v1");
+    var device = idsIn(window.localStorage, "stackpile_ai_keys_v1")
+      .filter(function (id) { return session.indexOf(id) === -1; });
+    var parts = [];
+    if (device.length) parts.push("remembered on this device: " +
+      device.map(function (id) { return LABELS[id] || id; }).join(", "));
+    if (session.length) parts.push("this session only: " +
+      session.map(function (id) { return LABELS[id] || id; }).join(", "));
+    var base = sub.getAttribute("data-base") || sub.textContent;
+    sub.setAttribute("data-base", base);
+    sub.textContent = base + (parts.length
+      ? " Saved now — " + parts.join("; ") + "."
+      : " No key saved yet.");
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", refresh);
+  } else refresh();
+  window.addEventListener("stackpile:ai-keys-changed", refresh);
+  document.addEventListener("click", function () { setTimeout(refresh, 0); }, true);
+})();

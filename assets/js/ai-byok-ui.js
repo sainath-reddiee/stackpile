@@ -414,8 +414,13 @@
           toolLink(SETTINGS_TOOL_ID, "AI Settings");
       } else if (c.hasKey && c.hasKey(entry.id)) {
         var masked = c.maskedKey ? c.maskedKey(entry.id) : null;
-        keyLine = "Key saved" + (masked ? " (" + escapeHtml(masked) + ")" : "") +
-          " in this browser only. " + toolLink(SETTINGS_TOOL_ID, "Manage keys in AI Settings");
+        var where = c.keyPersistence ? c.keyPersistence(entry.id) : null;
+        keyLine = "Using your saved " + escapeHtml(entry.label) + " key" +
+          (masked ? " (" + escapeHtml(masked) + ")" : "") +
+          (where === "device" ? ", remembered on this device" :
+           where === "session" ? ", for this session only" : "") +
+          " — the same key every BYOK tool here reuses. " +
+          toolLink(SETTINGS_TOOL_ID, "Change it in AI Settings");
       } else {
         keyLine = "No key saved for " + escapeHtml(entry.label) + " yet. " +
           "You can load your document first — add a key when you are ready to run. " +
@@ -470,6 +475,10 @@
       });
     }
 
+    var onKeysChanged = function () { if (!destroyed) render(); };
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("stackpile:ai-keys-changed", onKeysChanged);
+    }
     var ready = loadCore().then(function () { render(); return getSelection(); })
       .catch(function () { render(); return getSelection(); });
     return {
@@ -485,6 +494,9 @@
       },
       destroy: function () {
         destroyed = true;
+        if (typeof window !== "undefined" && window.removeEventListener) {
+          window.removeEventListener("stackpile:ai-keys-changed", onKeysChanged);
+        }
         if (el) el.innerHTML = "";
       }
     };
@@ -539,9 +551,53 @@
         "and press run.</p>" +
         '<div class="aib-actions">' + getKeyBtn +
         toolLink(SETTINGS_TOOL_ID, "Open AI Settings", "act2") + altLink + "</div>" +
+        (entry && entry.id !== "ollama"
+          ? '<details class="aib-inline-add"><summary>Add your ' +
+            escapeHtml(label) + ' key here — saved once, reused by every BYOK tool</summary>' +
+            '<div class="aib-row" style="margin-top:8px"><div class="aib-field">' +
+            '<label>' + escapeHtml(label) + ' API key</label>' +
+            '<input type="password" data-aib="inline-key" autocomplete="off" ' +
+            'autocapitalize="off" spellcheck="false" placeholder="' +
+            escapeHtml(entry.keyHint || "Paste your key") + '"></div></div>' +
+            '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:.9rem">' +
+            '<input type="checkbox" data-aib="inline-remember"> Remember on this device ' +
+            '(off = this session only)</label>' +
+            '<div class="aib-actions"><button type="button" class="act" ' +
+            'data-aib="inline-save">Save key</button>' +
+            '<span data-aib="inline-status" role="status"></span></div>' +
+            '<p style="margin:8px 0 0;font-size:.88rem">Stored only in this browser, ' +
+            'sent only to ' + escapeHtml(label) + ' when you run a tool. ' +
+            'Manage or remove it any time in AI Settings.</p></details>'
+          : "") +
         "</div>";
+      var saveBtn = el.querySelector('[data-aib="inline-save"]');
+      if (saveBtn && entry) {
+        saveBtn.addEventListener("click", function () {
+          var input = el.querySelector('[data-aib="inline-key"]');
+          var remember = el.querySelector('[data-aib="inline-remember"]');
+          var status = el.querySelector('[data-aib="inline-status"]');
+          var typed = input ? input.value.trim() : "";
+          if (!typed) {
+            if (status) status.textContent = "Paste a key first — nothing was saved.";
+            return;
+          }
+          var coreNow = core();
+          if (!coreNow || !coreNow.saveKey) return;
+          coreNow.saveKey(entry.id, typed,
+            { persist: !!(remember && remember.checked) });
+          if (input) input.value = "";
+          if (typeof opts.onSaved === "function") {
+            try { opts.onSaved(entry.id); } catch (e) { /* caller bug */ }
+          }
+          render(); // key now exists: card clears itself
+        });
+      }
     }
 
+    var onKeysChanged = function () { if (!destroyed) render(); };
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("stackpile:ai-keys-changed", onKeysChanged);
+    }
     var ready = loadCore().then(function () { render(); }).catch(function () { render(); });
     return {
       ready: ready,
@@ -554,6 +610,9 @@
       },
       destroy: function () {
         destroyed = true;
+        if (typeof window !== "undefined" && window.removeEventListener) {
+          window.removeEventListener("stackpile:ai-keys-changed", onKeysChanged);
+        }
         if (el) el.innerHTML = "";
       }
     };

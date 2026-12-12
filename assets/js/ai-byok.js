@@ -179,6 +179,19 @@
     }
   }
 
+  /* Central-store change notice: every BYOK tool reads this same store, so
+     a key saved anywhere (AI Settings, inline add, Workflow) refreshes all
+     mounted provider bars. Detail carries provider id only, never the key. */
+  function emitKeysChanged(providerId) {
+    try {
+      if (typeof window !== "undefined" && window.dispatchEvent &&
+          typeof CustomEvent !== "undefined") {
+        window.dispatchEvent(new CustomEvent("stackpile:ai-keys-changed",
+          { detail: { provider: providerId || null } }));
+      }
+    } catch (e) { /* notice is best-effort */ }
+  }
+
   function saveKey(providerId, key, opts) {
     var persist = !!(opts && opts.persist === true);
     var clean = typeof key === "string" ? key.trim() : "";
@@ -194,6 +207,7 @@
     }
     writeJson("local", LOCAL_KEYS, local);
     writeJson("session", SESSION_KEYS, session);
+    emitKeysChanged(providerId);
     return true;
   }
 
@@ -218,12 +232,29 @@
     delete session[providerId];
     writeJson("local", LOCAL_KEYS, local);
     writeJson("session", SESSION_KEYS, session);
+    emitKeysChanged(providerId);
+  }
+
+  /* "session" | "device" | null — where a saved key lives (never the value). */
+  function keyPersistence(providerId) {
+    var session = readJson("session", SESSION_KEYS);
+    if (typeof session[providerId] === "string" && session[providerId]) return "session";
+    var local = readJson("local", LOCAL_KEYS);
+    if (typeof local[providerId] === "string" && local[providerId]) return "device";
+    return null;
+  }
+
+  /* Provider ids with a saved key, for status summaries. Ids only. */
+  function savedProviders() {
+    return PROVIDER_LIST.filter(function (p) { return hasKey(p.id); })
+      .map(function (p) { return p.id; });
   }
 
   function removeAllKeys() {
     writeJson("local", LOCAL_KEYS, null);
     writeJson("session", SESSION_KEYS, null);
     memoryStores.local = {}; memoryStores.session = {};
+    emitKeysChanged(null);
   }
 
   function maskedKey(providerId) {
@@ -1116,6 +1147,8 @@
     removeKey: removeKey,
     removeAllKeys: removeAllKeys,
     maskedKey: maskedKey,
+    keyPersistence: keyPersistence,
+    savedProviders: savedProviders,
     getSettings: getSettings,
     setSettings: setSettings,
     testKey: testKey,
