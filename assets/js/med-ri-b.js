@@ -1394,3 +1394,5 @@ register({id:"med-cc-mcc-lookup",widget:"medccmcc",name:"CC/MCC and HCC Lookup (
   desc:"Drop the CMS CC/MCC list (and optionally PDX exclusion collections) or an HCC mapping file, map its columns, then paste an encounter's diagnosis codes to see each code's CC or MCC status, PDX exclusions, HCC and weight, with counts, the highest severity and a plain explanation of why. Nothing is bundled and nothing is stored: files and codes stay in this tab (an optional remember-mapping box saves only the mapping).",
   mount:mountCC});
 })(typeof window!=="undefined"?window:globalThis);
+
+//# sourceMappingURL=med-ri-b.js.map

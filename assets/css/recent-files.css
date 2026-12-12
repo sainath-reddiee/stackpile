@@ -123,7 +123,7 @@ section.hero h1.hero.home-h{font-size:clamp(1.5rem,2.3vw,2.1rem);line-height:1.0
 .hero-note .dot{flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#22c55e}
 section.hero .drop-card{padding:14px 16px;border-radius:18px;min-width:0}
 section.hero .drop-card .plus{width:34px;height:34px;flex-basis:34px;font-size:1.2rem;border-radius:10px;margin:0}
-section.hero .drop-card h3{font-size:1.2rem;margin:4px 0 0}
+section.hero .drop-card h2,.drop-card h3{font-size:1.2rem;margin:4px 0 0}
 section.hero .drop-card p{margin:0 0 10px;font-size:.88rem}
 section.hero .ftypes{flex-wrap:wrap;overflow:visible;margin-bottom:10px;padding-bottom:2px;scrollbar-width:none}
 section.hero .ftypes::-webkit-scrollbar{display:none}

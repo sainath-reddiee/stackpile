@@ -2326,3 +2326,4 @@ if(sideToggleEl)sideToggleEl.addEventListener("click",function(){
   var sb=document.querySelector(".sidebar"),open=sb.classList.toggle("open");
   sideToggleEl.setAttribute("aria-expanded",open?"true":"false");
 });
+//# sourceMappingURL=app-part-17.js.map

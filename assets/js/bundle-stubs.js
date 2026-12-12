@@ -1,24 +1,32 @@
 "use strict";
 /* Lazy office/medical bundles. GENERATED stubs by scripts/generate-bundle-stubs.js — do not edit stub data.
    Registry/search/counts work from stubs; first read of a stub's extras
-   sync-loads its bundle (same XHR+eval pattern as tool-lazy.js), which
+   async-loads its bundle (script element), which
    replaces the stub in place and installs widget handlers before
    initWidget() runs. Bundle files are runtime-cached by the SW. */
 (function(){
 var FILES={office:["office-formula","office-core","office-slides","office-ui","office-sheet","office-doc","office-slides-ui","office-convert"],med:["office-formula","office-core","office-slides","office-ui","med-ri-a","med-ri-b","med-ri-c","med-ri-d"]};
 var loaded={},loading={};
-function loadFile(name){
-  if(loaded[name])return;loaded[name]=true;
+var pending={};
+function loadFile(name,done){
+  if(loaded[name]){done&&done();return;}
+  if(pending[name]){pending[name].push(done);return;}
+  pending[name]=[done];
   var url=location.origin+"/assets/js/"+name+".js"+(window.__SPV?"?v="+window.__SPV:"");
-  try{var x=new XMLHttpRequest();x.open("GET",url,false);x.send(null);
-    if(!((x.status>=200&&x.status<300)||(x.status===0&&x.responseText)))throw new Error("HTTP "+x.status);
-    (0,eval)(x.responseText+"\n//# sourceURL="+url);
-  }catch(e){loaded[name]=false;if(window.console)console.error("Stackpile: bundle "+name+" could not load: "+e.message);
-    if(typeof toast==="function")toast("This tool needs a connection the first time it opens. Reconnect and try again.");}
+  var sc=document.createElement("script");sc.src=url;sc.async=true;
+  sc.onload=function(){loaded[name]=true;var q=pending[name]||[];delete pending[name];
+    q.forEach(function(f){f&&f();});
+    window.dispatchEvent(new CustomEvent("sp:lazy-loaded",{detail:{kind:"bundle",id:name}}));};
+  sc.onerror=function(){delete pending[name];
+    if(window.console)console.error("Stackpile: bundle "+name+" could not load");
+    if(typeof toast==="function")toast("This tool needs a connection the first time it opens. Reconnect and try again.");};
+  document.head.appendChild(sc);
 }
 window.__ensureBundle=function(bundle){
-  if(loading[bundle])return;loading[bundle]=true;
-  try{(FILES[bundle]||[]).forEach(loadFile);}finally{loading[bundle]=false;}
+  var files=(FILES[bundle]||[]).slice();
+  (function next(){var n=files.shift();if(!n){
+    window.dispatchEvent(new CustomEvent("sp:lazy-loaded",{detail:{kind:"bundle-group",id:bundle}}));return;}
+    loadFile(n,next);})();
 };
 /* convert-extras uses OFFICE.* directly: proxy the entry points it needs. */
 var OFFICE=window.OFFICE=window.OFFICE||{};
