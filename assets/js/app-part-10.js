@@ -114,9 +114,27 @@ function imgRunLabel(mode){
   var map={base64:"imgBase64",convert:"imgConvert",resize:"imgResize",grayscale:"imgGrayscale",rotate90:"imgRotate",flip:"imgFlip",palette:"imgPalette",webp:"imgWebp",cropsquare:"imgCropSq",invert:"imgInvert",meme:"imgMeme",photoeditor:"imgApply",shotstudio:"imgFrameShot",socialmaker:"imgSocial",devicemock:"imgFrameDevice",redactstudio:"imgRedact",pixelate:"imgPixelate",sharpen:"imgSharpen",roundcorners:"imgRound",bmp:"imgBmp",asciiart:"imgAscii",splitimg:"imgSplit",watermark:"imgWatermark",faviconset:"imgFavicon",blur:"imgBlur",crop42:"imgCrop",stripmeta:"imgStripMeta",fxstudio:"imgFx",cbsim:"imgCbSim",circlecrop:"imgCircle",borderframe:"imgBorder",captionbar:"imgCaption",bgremove:"imgBgRemove",sigextract:"imgSig",winframe:"imgWinFrame",socialsizes:"imgSocialSizes",browsermock:"imgBrowserMock",phonemock:"imgPhoneMock",beautify:"imgBeautify"};
   return tStr(map[mode]||"imgCompress");
 }
-var MOST_USED=["photo-editor","pdf-editor","screenshot-studio","image-compress","pdf-studio","pdf-merge","pdf-compress","password","invoice-gen","image-convert","social-image-maker","csv-studio","color-full","pdf-unlock","qr-code","receipt-gen","file-info","markdown-editor","gradient","regex"];
-var COMMON_TASKS=["pdf-word","docx-pdf","xlsx-pdf","pdf-text","json-csv","csv-json","image-convert","image-base64","pdf-split","pdf-merge"];
+/* Featured revamp: starting places ranked by everyday-job frequency
+   (scan/merge/compress/split/convert, all-in-one workflow, image jobs,
+   GST/AI/QR/UPI). Real on-device use re-ranks from here — see note. */
+var MOST_USED=["scan-pdf","pdf-merge","pdf-compress","pdf-split","pdf-word","jpg-pdf","workflow-builder","image-compress","image-resize","img-bgremove","gst-invoice","ai-chatpdf-key","ai-summarize","qr-code","upi-qr","password","pdf-sign","resume-builder","json-format","sql-format"];
+var COMMON_TASKS=["scan-pdf","pdf-merge","pdf-compress","pdf-split","pdf-word","docx-pdf","jpg-pdf","pdf-jpg","image-compress","image-convert"];
 var MU_WHY={
+"scan-pdf":"Paper to PDF from the phone in your pocket — the everyday scan job",
+"pdf-split":"Pull the pages you need out of a big PDF",
+"pdf-word":"Edit a PDF's contents in Word instead of retyping it",
+"jpg-pdf":"Photos and screenshots into one tidy PDF",
+"workflow-builder":"Chain merge, compress, protect and more in one run",
+"image-resize":"Right-size an image for the form or portal asking for it",
+"img-bgremove":"Cut a subject out of its background, on-device",
+"gst-invoice":"A compliant GST invoice with the tax split done for you",
+"ai-chatpdf-key":"Ask questions of a long PDF with your own API key",
+"ai-summarize":"The gist of a long document, summarised on-device",
+"upi-qr":"A payment QR anyone can scan to pay you",
+"pdf-sign":"Sign a document without printing it first",
+"resume-builder":"A clean résumé, exported ready to send",
+"json-format":"Pretty-print and validate JSON in one paste",
+"sql-format":"Readable SQL before it goes into review",
 "photo-editor":"The everyday photo fix-up — crop, light and colour in one place",
 "pdf-editor":"Annotate and tidy a PDF without sending it anywhere",
 "screenshot-studio":"Turns a raw screenshot into an image worth sharing",
@@ -421,7 +439,32 @@ function renderCatView(){
   var edEl=$("catEditorial");if(edEl)edEl.innerHTML=catEditorialHTML(cat);
   /* Image UX B6: featured is curated by everyday use, not registry order
      (which put Image to Base64 in the flagship row). */
-  var SP_B6_FEATURED={"Images":["image-compress","image-resize","image-convert","photo-editor","img-bgremove","passport-photo"]};
+  /* Featured revamp (12 Dec): every category's Featured row is curated by
+     everyday-job frequency, not registry order (which led PDF with
+     text-pdf and AI with a token counter). Medical Coding is paused and
+     deliberately left on the registry-order fallback. */
+  var SP_B6_FEATURED={
+  "PDF":["scan-pdf","pdf-merge","pdf-compress","pdf-split","pdf-word","jpg-pdf"],
+  "Images":["image-compress","image-resize","image-convert","photo-editor","img-bgremove","passport-photo"],
+  "Office":["office-converter","doc-studio","sheet-studio","slide-studio","oc-xlsx-csv","oc-docx-md"],
+  "AI Tools":["ai-chatpdf-key","ai-summarize","ai-bgremove","ai-translate","ai-whisper","ai-vision-key"],
+  "Data & Formats":["json-format","csv-json","json-csv","json-yaml","csv-dedupe","mock-data"],
+  "Data Engineering":["snowflake-cost","dbt-model","airflow-dag","soda-gen","api-pipeline","er-diagrammer"],
+  "SQL & Databases":["sql-format","sql-playground","sql-in","sql-dialect","sql-explainer","explain-visualizer"],
+  "Developer":["regex","jwt","base64","uuid","cron","hash"],
+  "Business & Finance":["gst-invoice","invoice-gen","resume-builder","pos-bill","gst-filing","emi"],
+  "Money":["upi-qr","income-tax","home-loan-eligibility","take-home-salary","expense-splitter","lakh-crore"],
+  "Files":["file-info","zip-creator","zip-extract","file-compare","exif-viewer","batch-renamer"],
+  "Text":["case","diff","find-replace","dedupe-lines","summarizer","slug"],
+  "Utilities":["qr-code","unit-convert","age-calc","date-diff","discount-calc","tz-convert"],
+  "Security":["password","aadhaar-pan","encrypt-text","totp","secret-scanner","api-key-gen"],
+  "Design":["color-full","gradient","palette-gen","contrast","whiteboard","svg-optimizer"],
+  "Social & Marketing":["social-image-maker","social-sizer","utm","whatsapp-link","og-preview","hashtags"],
+  "Media":["ocr","ocr-search-pdf","tts","video-compress","audio-trim","gif-editor"],
+  "Productivity":["workflow-builder","interval-timer","alarm-clock","shopping-list","tally-counter","cooking-converter"],
+  "Agent Skills":["agent-skills-explorer","agent-skills-starter-packs","agent-skills-lifecycle","agent-personas","agent-skills-templates","agent-skills-mcp-templates"],
+  "Students":["mental-maths","multiplication-tables","speed-distance-time","roman-numerals"],
+  "Health":["water-intake","bp-checker","body-fat","protein-intake","heart-rate-zones","eye-break-timer"]};
   var featIds=SP_B6_FEATURED[cat];
   var feat=featIds?featIds.map(function(id){return tools.filter(function(x){return x.id===id;})[0];}).filter(Boolean):tools.slice(0,3);
   $("catFeatured").innerHTML=feat.map(catCardHTML).join("");
@@ -1247,6 +1290,13 @@ function toolSearchRank(t,q){
   if(fieldHasQuery(cat,q,true))s+=30;
   if(fieldHasQuery(desc,q,true))s+=15;
   if(String(t.name||"").toLowerCase().indexOf(q)===0)s+=40;
+  /* Featured revamp: everyday-job intent pins, mirroring search-engine.js
+     so page search and the palette agree — "scan" is Scan to PDF first,
+     "workflow / all in one" is the Workflow Builder. */
+  if(s>0){
+    if((q==="scan"||q==="scanner"||q==="scanning")&&t.id==="scan-pdf")s+=80;
+    if((q.indexOf("workflow")>=0||q.indexOf("all in one")>=0||q.indexOf("all-in-one")>=0)&&t.id==="workflow-builder")s+=80;
+  }
   return s;
 }
 function renderToolList(){
@@ -5240,7 +5290,7 @@ function sp5CtaState(fileCount){
 /* One defined PDF count + high-usage-first order for the PDF category.
    Rule: tools whose category is PDF (103, including the 2 honestly
    deferred pages, badged "Not available yet" and ordered last). */
-var SP5_PDF_ORDER=["pdf-merge","pdf-compress","pdf-split","pdf-word","jpg-pdf","pdf-jpg","pdf-rotate","pdf-flip","pdf-protect","pdf-unlock","pdf-sign","pdf-text","pdf-editor","pdf-studio","pdf-delete","pdf-reorder","pdf-watermark","pdf-pagenum","pdf-crop","pdf-resize","pdf-redact","pdf-secure-redact","pdf-annotator","pdf-formfill","pdf-add-image","pdf-stamp","pdf-header-footer","pdf-bates","pdf-insert-pages","pdf-extractimg","pdf-tables","pdf-to-docx","docx-pdf","xlsx-pdf","pptx-pdf","pdf-pptx","scan-pdf","pdf-anyimg","pdf-viewer","pdf-info","pdf-inspect","pdf-metadata","pdf-compare","pdf-repair","pdf-sanitize","pdf-changepw","pdf-restrict","pdf-sig-check"];
+var SP5_PDF_ORDER=["pdf-merge","pdf-compress","scan-pdf","pdf-split","pdf-word","jpg-pdf","pdf-jpg","docx-pdf","pdf-sign","pdf-rotate","pdf-flip","pdf-protect","pdf-unlock","pdf-text","pdf-editor","pdf-studio","pdf-delete","pdf-reorder","pdf-watermark","pdf-pagenum","pdf-crop","pdf-resize","pdf-redact","pdf-secure-redact","pdf-annotator","pdf-formfill","pdf-add-image","pdf-stamp","pdf-header-footer","pdf-bates","pdf-insert-pages","pdf-extractimg","pdf-tables","pdf-to-docx","xlsx-pdf","pptx-pdf","pdf-pptx","pdf-anyimg","pdf-viewer","pdf-info","pdf-inspect","pdf-metadata","pdf-compare","pdf-repair","pdf-sanitize","pdf-changepw","pdf-restrict","pdf-sig-check"];
 function sp5PdfOrder(list){
   return list.slice().sort(function(a,b){
     var da=/deferred$/.test(a.id)?1:0,db=/deferred$/.test(b.id)?1:0;
