@@ -1,6 +1,6 @@
 {
- "build": "e2b743ca4d63",
- "totalBytes": 4868371,
+ "build": "d5b1c110b7e9",
+ "totalBytes": 4866923,
  "entries": [
   {
    "url": "/index.html",
@@ -39,8 +39,8 @@
    "bytes": 13711
   },
   {
-   "url": "/assets/css/recent-files.css?v=cc58c64c",
-   "bytes": 20132
+   "url": "/assets/css/recent-files.css?v=cac0d935",
+   "bytes": 20168
   },
   {
    "url": "/assets/css/rail.css?v=ab0382a9",
@@ -171,8 +171,8 @@
    "bytes": 109394
   },
   {
-   "url": "/assets/js/sponsors.js?v=0f4b0020",
-   "bytes": 48705
+   "url": "/assets/js/sponsors.js?v=ecb51088",
+   "bytes": 47221
   },
   {
    "url": "/assets/js/docs-lazy-map.js?v=4c5a503d",

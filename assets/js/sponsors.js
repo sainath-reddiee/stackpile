@@ -32,10 +32,10 @@ var ADMIN_TOKEN_KEY="stackpile_sp_admin_token";
 var CONTACT_EMAIL="hello@stackpile.dev";
 
 var SLOT_DEFS=[
-  {id:"home-strip",capacity:2,title:"Home strip",where:"A slim strip on the Home page, right after Quick tools — seen by every Home visitor.",price30:79,price90:199},
-  {id:"home-tile",capacity:4,title:"Home tile",where:"A native tile in the Sponsored section and Most used grid on the Home page. Up to 4 sponsors share this placement.",price30:49,price90:119},
-  {id:"tool-strip",capacity:2,title:"Tool strip",where:"A thin strip under the result area on every tool page.",price30:99,price90:249},
-  {id:"guide-category",capacity:2,title:"Guides & categories card",where:"A card alongside the blog guides and the category listings.",price30:59,price90:149}
+  {id:"home-strip",capacity:2,title:"Home strip",where:"A compact tile in the Sponsored row on the Home page, right after Quick tools.",price30:79,price90:199},
+  {id:"home-tile",capacity:4,title:"Home tile",where:"A native tile in the Sponsored row on the Home page, sized like a tool card. Up to 4 sponsors share this placement.",price30:49,price90:119},
+  {id:"tool-strip",capacity:2,title:"Tool strip",where:"A compact tile under the result area on every tool page.",price30:99,price90:249},
+  {id:"guide-category",capacity:2,title:"Guides & categories card",where:"A compact tile alongside the blog guides and the category listings.",price30:59,price90:149}
 ];
 function slotDef(id){for(var i=0;i<SLOT_DEFS.length;i++)if(SLOT_DEFS[i].id===id)return SLOT_DEFS[i];return null;}
 
@@ -162,18 +162,43 @@ function tune(a,s){
 }
 function badge(){return el("span","sp-badge","Sponsored");}
 
-function buildStrip(s,thin){
-  var box=el("div","sp-strip"+(thin?" sp-thin":""));
-  box.appendChild(badge());
+function initialBox(name){
+  var t=(name||"?").trim();
+  var box=el("span","sp-initial",t?t.charAt(0).toUpperCase():"?");
+  box.setAttribute("aria-hidden","true");
+  return box;
+}
+function tileInner(box,s){
   var logo=safeLogo(s.logo);
-  if(logo){var img=el("img","sp-logo");img.src=logo;img.alt="";img.width=48;img.height=48;img.loading="lazy";img.decoding="async";box.appendChild(img);}
-  var body=el("div","sp-body");
-  var nm=el("a","sp-name",s.name);tune(nm,s);
-  body.appendChild(nm);
+  if(logo){var img=el("img","sp-logo");img.src=logo;img.alt="";img.width=36;img.height=36;img.loading="lazy";img.decoding="async";box.appendChild(img);}
+  else box.appendChild(initialBox(s.name));
+  var body=el("span","sp-body");
+  body.appendChild(el("b","sp-name",s.name));
   if(s.tagline)body.appendChild(el("span","sp-tag",s.tagline));
   box.appendChild(body);
-  var cta=el("a","sp-cta","Visit ↗");tune(cta,s);
-  box.appendChild(cta);
+  box.appendChild(badge());
+  return box;
+}
+/* Compact native tile, same footprint as a tool card: logo/initial,
+   brand, one-line tagline, small Sponsored label. Whole tile clickable,
+   no Visit button. Used for every placement (home, tool, guide). */
+function buildStrip(s,thin){
+  var box=el("a","sp-strip sp-tile"+(thin?" sp-thin":""));
+  tune(box,s);
+  return tileInner(box,s);
+}
+function buildHouseTile(){
+  var box=el("a","sp-strip sp-tile sp-house");
+  box.href="/page/sponsors";
+  box.setAttribute("data-nav-page","sponsors");
+  box.setAttribute("data-sp-house","1");
+  box.setAttribute("aria-label","Your brand here — advertise on Stackpile");
+  box.appendChild(initialBox("+"));
+  var body=el("span","sp-body");
+  body.appendChild(el("b","sp-name","Your brand here"));
+  body.appendChild(el("span","sp-tag","Advertise on Stackpile \u2192"));
+  box.appendChild(body);
+  box.appendChild(el("span","sp-badge","Available"));
   return box;
 }
 function setSlot(host,node,label){
@@ -185,36 +210,11 @@ function setSlot(host,node,label){
   host.hidden=false;
 }
 function houseDismissed(){try{return sessionStorage.getItem(HOUSE_KEY)==="1";}catch(e){return false;}}
-function buildHouse(host){
-  var box=el("div","sp-strip sp-house");
-  box.setAttribute("data-sp-house","1");
-  box.appendChild(el("span","sp-badge","Ad space"));
-  var body=el("div","sp-body");
-  body.appendChild(el("b","sp-name","Your product here"));
-  body.appendChild(el("span","sp-tag","Reach data engineers, analysts and developers who use Stackpile every day."));
-  box.appendChild(body);
-  var cta=el("a","sp-cta","Advertise on Stackpile");
-  cta.href="/page/sponsors";
-  cta.setAttribute("data-nav-page","sponsors");
-  box.appendChild(cta);
-  var x=el("button","sp-x","×");
-  x.type="button";
-  x.setAttribute("aria-label","Dismiss this message for this session");
-  x.addEventListener("click",function(){
-    try{sessionStorage.setItem(HOUSE_KEY,"1");}catch(e){}
-    setSlot(host,null);
-    var h=$("heroSearchBtn");if(h)h.focus();
-  });
-  box.appendChild(x);
-  return box;
-}
-
 function renderHomeStrip(){
+  /* Home sponsors live in ONE compact Sponsored row (renderHomeSection);
+     the old separate strip/house box is gone so nothing duplicates. */
   var host=$("spHomeStrip");if(!host)return;
-  var s=currentSponsor("home-strip");
-  if(s){setSlot(host,buildStrip(s,false),"Sponsored placement");return;}
-  if(houseDismissed()){setSlot(host,null);return;}
-  setSlot(host,buildHouse(host),"Advertising on Stackpile");
+  setSlot(host,null);
 }
 function renderToolStrip(){
   var host=$("spToolStrip");if(!host)return;
@@ -222,56 +222,32 @@ function renderToolStrip(){
   setSlot(host,s?buildStrip(s,true):null,"Sponsored placement");
 }
 function renderTile(){
+  /* No duplicate sponsor tiles in Most used — home sponsors show once,
+     in the compact Sponsored row. Clear any stale tiles. */
   var mu=$("mostUsed");if(!mu)return;
   var old=mu.querySelectorAll(".mu-sponsor");
   for(var i=0;i<old.length;i++)old[i].parentNode.removeChild(old[i]);
-  var list=currentSponsors("home-tile");
-  if(!list.length){mu.classList.remove("has-sp");return;}
-  var note=mu.querySelector(".mu-note");
-  list.slice().reverse().forEach(function(s){
-    var a=el("a","mu-sponsor");
-    tune(a,s);
-    a.appendChild(badge());
-    var logo=safeLogo(s.logo);
-    if(logo){var img=el("img","sp-tile-logo");img.src=logo;img.alt="";img.width=28;img.height=28;img.loading="lazy";img.decoding="async";a.appendChild(img);}
-    var body=el("span","sp-tile-body");
-    body.appendChild(el("span","sp-t",s.name));
-    if(s.tagline)body.appendChild(el("span","sp-tile-tag",s.tagline));
-    a.appendChild(body);
-    if(note&&note.nextSibling)mu.insertBefore(a,note.nextSibling);
-    else if(note)mu.appendChild(a);
-    else mu.insertBefore(a,mu.firstChild);
-  });
-  mu.classList.add("has-sp");
+  mu.classList.remove("has-sp");
 }
 function renderHomeSection(){
   var host=$("spHomeSection");if(!host)return;
   var all=currentSponsors("home-strip").concat(currentSponsors("home-tile"));
+  var tot=state.totals;
+  var available=tot?tot.available:null;
   while(host.firstChild)host.removeChild(host.firstChild);
-  if(!all.length){host.hidden=true;return;}
+  if(!all.length&&available===0){host.hidden=true;return;}
   var head=el("div","sec-head sp-sec-head");
   head.appendChild(el("h2",null,"Sponsored"));
   head.appendChild(el("span","rule"));
-  var tot=state.totals;
-  var meta=tot?(tot.taken+" of "+tot.capacity+" sponsor slots taken · "+tot.available+" available"):"";
+  var meta=tot?(tot.taken+" of "+tot.capacity+" taken \u00b7 "+tot.available+" available"):"";
   if(meta)head.appendChild(el("span","all sp-inv-meta",meta));
-  var adv=el("a","all sp-adv-link","Advertise →");
+  var adv=el("a","all sp-adv-link","Advertise \u2192");
   adv.href="/page/sponsors";adv.setAttribute("data-nav-page","sponsors");
   head.appendChild(adv);
   host.appendChild(head);
   var grid=el("div","sp-home-grid");
-  all.forEach(function(s){
-    var card=el("a","sp-home-card");tune(card,s);
-    card.appendChild(badge());
-    var logo=safeLogo(s.logo);
-    if(logo){var img=el("img","sp-logo");img.src=logo;img.alt="";img.width=48;img.height=48;img.loading="lazy";img.decoding="async";card.appendChild(img);}
-    var body=el("span","sp-body");
-    body.appendChild(el("b","sp-name",s.name));
-    if(s.tagline)body.appendChild(el("span","sp-tag",s.tagline));
-    card.appendChild(body);
-    card.appendChild(el("span","sp-cta","Visit ↗"));
-    grid.appendChild(card);
-  });
+  all.forEach(function(s){grid.appendChild(buildStrip(s,false));});
+  if(available===null||available>0)grid.appendChild(buildHouseTile());
   host.appendChild(grid);
   host.hidden=false;
 }
@@ -469,17 +445,8 @@ function updatePreview(){
   var v=bkValues();
   var box=bk.preview;
   while(box.firstChild)box.removeChild(box.firstChild);
-  var strip=el("div","sp-strip sp-preview-strip");
-  strip.appendChild(badge());
-  var logo=safeLogo(v.logoUrl);
-  if(logo){var img=el("img","sp-logo");img.src=logo;img.alt="";img.width=48;img.height=48;strip.appendChild(img);}
-  var body=el("div","sp-body");
-  body.appendChild(el("b","sp-name",v.brand||"Your brand"));
-  body.appendChild(el("span","sp-tag",v.description||"One line about your product, shown next to the tools."));
-  strip.appendChild(body);
-  var visitUrl=safeUrl(v.url);
-  if(visitUrl){var cta=el("a","sp-cta","Visit ↗");cta.href=visitUrl;cta.target="_blank";cta.rel="noopener noreferrer";strip.appendChild(cta);}
-  else strip.appendChild(el("span","sp-cta sp-cta-off","Visit ↗"));
+  var strip=el("div","sp-strip sp-tile sp-preview-strip");
+  tileInner(strip,{name:v.brand||"Your brand",tagline:v.description||"One line about your product, shown next to the tools.",logo:v.logoUrl||""});
   box.appendChild(strip);
   var def=slotDef(v.slotId);
   bk.summary.textContent=(def?def.title:v.slotId)+" · "+v.durationDays+" days · "+

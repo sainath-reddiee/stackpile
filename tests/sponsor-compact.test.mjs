@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert';import fs from 'node:fs';
+const css=fs.readFileSync('assets/css/recent-files.css','utf8');
+const js=fs.readFileSync('assets/js/sponsors.js','utf8');
+test('no dashed sponsor boxes',()=>{assert.doesNotMatch(css,/\.sp-(strip|tile|home-card|house)[^{]*\{[^}]*dashed/);assert.doesNotMatch(css,/\.mu-sponsor\{[^}]*dashed/);});
+test('compact tile footprint',()=>{assert.match(css,/\.sp-strip,\.sp-tile\{[^}]*min-height:58px/);assert.match(css,/\.sp-logo,\.sp-initial\{flex:0 0 36px/);});
+test('mobile 2-col sponsor grid, badge+tagline kept',()=>{assert.match(css,/@media \(max-width:639px\)\{\s*\.sp-home-grid\{grid-template-columns:repeat\(2/);assert.doesNotMatch(css,/\.sp-home-grid \.sp-(badge|tag)\{display:none\}/);});
+test('whole tile clickable, no Visit button',()=>{assert.match(js,/function buildStrip\(s,thin\)\{\s*var box=el\("a","sp-strip sp-tile"/);assert.doesNotMatch(js,/Visit \\u2197|Visit ↗/);});
+test('one home row: strip host hidden, no most-used duplicates, house tile same size',()=>{assert.match(js,/function renderHomeStrip\(\)\{[^}]*setSlot\(host,null\)/s);assert.match(js,/function renderTile\(\)\{[^}]*mu\.classList\.remove\("has-sp"\)/s);assert.match(js,/buildHouseTile\(\)/);assert.match(js,/Your brand here/);});
+test('inventory text small in header',()=>{assert.match(js,/tot\.taken\+" of "\+tot\.capacity\+" taken/);assert.match(css,/\.sp-inv-meta\{[^}]*font-size:\.8rem/);});
+test('initial avatar when no logo',()=>{assert.match(js,/function initialBox\(name\)/);});
