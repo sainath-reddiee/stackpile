@@ -14,6 +14,7 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
   var files = [];           // {file, name, size, type}
   var receivers = {};       // peerId -> receiver
   var ackWaiters = {};      // transfer id -> fn
+  var acceptWaiters = {};   // transfer id -> fn (accept-before-buffer)
   var peerNames = {};       // peerId -> display name
   var connected = {};       // peerId -> true
   var invites = [];         // {id,label,link,revoked,usedBy}
@@ -48,7 +49,7 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
         progressRow("recv-" + peerId, peerLabel(peerId) + " → you",
           got, total, speed);
       },
-      onFile: function (meta, bytes) { finishReceive(peerId, meta, bytes); },
+      onFile: function (meta, bytes) { return finishReceive(peerId, meta, bytes); },
       onError: function (t) { say(t, true); }
     });
     receivers[peerId] = r;
@@ -100,7 +101,7 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
     if (meta.compressed) {
       chain = chain.then(function (b) { return P.decompressBytes(b); });
     }
-    chain.then(function (plain) {
+    return chain.then(function (plain) {
       var blob = new Blob([plain], { type: meta.type || "application/octet-stream" });
       var row = document.createElement("div");
       row.className = "p2p-file";
@@ -116,6 +117,7 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
     }).catch(function (e) {
       if (offerDiv) offerDiv.remove();
       say(e.message, true);
+      throw e; /* sender gets a failure ack, not a false confirmation */
     });
   }
   function progressRow(id, label, done, total, speed) {
@@ -185,6 +187,8 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
         return P.sendPayload(link, prep.bytes, prep.meta, {
           registerAck: function (id, fn) { ackWaiters[id] = fn; },
           unregisterAck: function (id) { delete ackWaiters[id]; },
+          registerAccept: function (id, fn) { acceptWaiters[id] = fn; },
+          unregisterAccept: function (id) { delete acceptWaiters[id]; },
           onProgress: function (sent, total, speed) {
             progressRow("send-" + peerId, "You → " + peerLabel(peerId) + " · " + f.name, sent, total, speed);
           }
@@ -200,6 +204,13 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
     if (obj.t === "file-ack") {
       var fn = ackWaiters[obj.id];
       if (fn) fn(obj.ok, obj.why);
+      var afn = acceptWaiters[obj.id];
+      if (afn && !obj.ok) afn(false, obj.why);
+      return;
+    }
+    if (obj.t === "file-accept") {
+      var afn2 = acceptWaiters[obj.id];
+      if (afn2) afn2(true);
       return;
     }
     if (obj.t === "hello") {
@@ -424,7 +435,7 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
     var root = el("p2pShareRoot");
     if (!root || !P) return;
     dead = false; session = null; manual = null; manualLink = null;
-    files = []; receivers = {}; ackWaiters = {}; connected = {}; invites = [];
+    files = []; receivers = {}; ackWaiters = {}; acceptWaiters = {}; connected = {}; invites = [];
     root.innerHTML = "<style>" + CSS + "</style><div class=\"p2p-wrap\">"
       + '<div class="p2p-card"><h3>Send or receive, browser to browser</h3>'
       + "<p class=\"p2p-note\">" + P.esc(P.PRIVACY_SHORT) + " There is no relay: "

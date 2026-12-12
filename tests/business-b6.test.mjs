@@ -129,7 +129,7 @@ const purchases = [
     { name: "Dosa", sku: "FD001", qty: 2, price: 120, discount: 0, rate: 5 },
     { name: "Water", sku: "DR002", qty: 1, price: 20, discount: 10, rate: 12 },
   ], 10, true);
-  eq(t.subtotal, 258); eq(t.billDiscount, 25.8); eq(t.total, 232, "worked example total");
+  eq(t.subtotal, 232.2, "subtotal after bill discount (discount reduces taxable/tax)"); eq(t.billDiscount, 25.8); eq(t.total, 232, "worked example total");
   eq(pos.paymentCheck(232, { cash: 500, upi: 0, card: 0 }).change, 268, "change exact");
 }
 

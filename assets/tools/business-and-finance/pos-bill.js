@@ -17,14 +17,21 @@ function r2(x){return Math.round((+x||0)*100)/100;}
 function inr(x){return "₹"+r2(x).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function cartTotals(lines,billDiscountPct,taxInclusive){
-  var gross=0,taxable=0,tax=0,cgst=0,sgst=0,byRate={};
+  /* A bill discount given at the time of supply reduces the taxable
+     value (and therefore the tax), not just the payable total — so it
+     is applied to each line BEFORE the tax split, in both
+     tax-inclusive and tax-exclusive modes. */
+  var bd=Math.min(100,Math.max(0,+billDiscountPct||0));
+  var gross=0,taxable=0,tax=0,cgst=0,sgst=0,byRate={},preTotal=0;
   var out=lines.map(function(l){
     var qty=+l.qty||0,price=+l.price||0,disc=Math.min(100,Math.max(0,+l.discount||0)),rate=+l.rate||0;
-    var amount=r2(qty*price*(1-disc/100));
+    var rawAmount=r2(qty*price*(1-disc/100));
+    var amount=r2(rawAmount*(1-bd/100));
     var base,lineTax;
     if(taxInclusive){base=r2(amount/(1+rate/100));lineTax=r2(amount-base);}
     else{base=amount;lineTax=r2(base*rate/100);}
-    gross=r2(gross+amount);taxable=r2(taxable+base);tax=r2(tax+lineTax);
+    gross=r2(gross+rawAmount);taxable=r2(taxable+base);tax=r2(tax+lineTax);
+    preTotal=r2(preTotal+(taxInclusive?rawAmount:r2(rawAmount+rawAmount*rate/100)));
     cgst=r2(cgst+r2(lineTax/2));sgst=r2(sgst+r2(lineTax-r2(lineTax/2)));
     var k=String(rate);
     if(!byRate[k])byRate[k]={rate:rate,taxable:0,tax:0};
@@ -33,9 +40,8 @@ function cartTotals(lines,billDiscountPct,taxInclusive){
       amount:amount,taxable:base,tax:lineTax,total:taxInclusive?amount:r2(base+lineTax)};
   });
   var subtotal=r2(out.reduce(function(a,l){return a+l.total;},0));
-  var bd=Math.min(100,Math.max(0,+billDiscountPct||0));
-  var billDiscount=r2(subtotal*bd/100);
-  var total=r2(subtotal-billDiscount);
+  var billDiscount=r2(preTotal-subtotal);
+  var total=subtotal;
   var roundOff=r2(Math.round(total)-total);
   return {lines:out,gross:gross,taxable:taxable,tax:tax,cgst:cgst,sgst:sgst,
     subtotal:subtotal,billDiscountPct:bd,billDiscount:billDiscount,
@@ -47,8 +53,20 @@ function paymentCheck(total,payments){
   return {paid:paid,change:r2(Math.max(0,paid-total)),due:r2(Math.max(0,total-paid)),
     ok:paid+0.005>=total};
 }
+/* Local calendar day (YYYY-MM-DD in the shop's timezone), never the
+   UTC date: a bill at 00:30 IST is that local day, not yesterday UTC. */
+function localDateStr(d){
+  d=(d instanceof Date)?d:new Date(d);
+  if(isNaN(d.getTime()))return "";
+  var p=function(n){return (n<10?"0":"")+n;};
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function billLocalDay(b){
+  var s=localDateStr(b&&b.at);
+  return s||String((b&&b.at)||"").slice(0,10);
+}
 function dayTotals(bills,dateStr){
-  var day=bills.filter(function(b){return !b.voided&&String(b.at).slice(0,10)===dateStr;});
+  var day=bills.filter(function(b){return !b.voided&&billLocalDay(b)===dateStr;});
   var out={date:dateStr,bills:day.length,sales:0,tax:0,cgst:0,sgst:0,
     payments:{cash:0,upi:0,card:0},byRate:{}};
   day.forEach(function(b){
@@ -63,7 +81,7 @@ function dayTotals(bills,dateStr){
     });
   });
   out.byRate=Object.keys(out.byRate).map(function(k){return out.byRate[k];}).sort(function(a,b){return a.rate-b.rate;});
-  out.voided=bills.filter(function(b){return b.voided&&String(b.at).slice(0,10)===dateStr;}).length;
+  out.voided=bills.filter(function(b){return b.voided&&billLocalDay(b)===dateStr;}).length;
   return out;
 }
 
@@ -99,7 +117,7 @@ function printerSupport(env){
   env=env||{};
   return {usb:!!env.usb,serial:!!env.serial,file:true,browser:true};
 }
-if(typeof window!=="undefined"){window.__BIZ5=window.__BIZ5||{};window.__BIZ5.pos={cartTotals:cartTotals,paymentCheck:paymentCheck,dayTotals:dayTotals,inr:inr,normalizeCode:normalizeCode,findByCode:findByCode,barcodeSupport:barcodeSupport,escposBytes:escposBytes,printerSupport:printerSupport};}
+if(typeof window!=="undefined"){window.__BIZ5=window.__BIZ5||{};window.__BIZ5.pos={cartTotals:cartTotals,localDateStr:localDateStr,billLocalDay:billLocalDay,paymentCheck:paymentCheck,dayTotals:dayTotals,inr:inr,normalizeCode:normalizeCode,findByCode:findByCode,barcodeSupport:barcodeSupport,escposBytes:escposBytes,printerSupport:printerSupport};}
 
 var LS_KEY="stackpile_biz5_pos_v1";
 function demoCatalogue(){
@@ -107,8 +125,8 @@ function demoCatalogue(){
     {name:"Masala Dosa (demo)",category:"Food",sku:"FD001",barcode:"DEMO-BC-001",price:120,rate:5,stock:40},
     {name:"Filter Coffee (demo)",category:"Drinks",sku:"DR001",barcode:"DEMO-BC-002",price:40,rate:5,stock:100},
     {name:"Veg Biryani (demo)",category:"Food",sku:"FD002",barcode:"DEMO-BC-003",price:180,rate:5,stock:25},
-    {name:"Mineral Water 1L (demo)",category:"Drinks",sku:"DR002",barcode:"DEMO-BC-004",price:20,rate:12,stock:60},
-    {name:"Notebook A5 (demo)",category:"Stationery",sku:"ST001",barcode:"DEMO-BC-005",price:99,rate:12,stock:15}];
+    {name:"Mineral Water 1L (demo)",category:"Drinks",sku:"DR002",barcode:"DEMO-BC-004",price:20,rate:5,stock:60},
+    {name:"Notebook A5 (demo)",category:"Stationery",sku:"ST001",barcode:"DEMO-BC-005",price:99,rate:18,stock:15}];
 }
 var S={settings:{shop:"My Store (demo)",gstin:"",address:"",footer:"Thank you! Visit again.",taxInclusive:true,width:"80",printerMethod:"browser",printerBaud:9600,printerCut:true,drawerKick:false},
   catalogue:demoCatalogue(),cart:[],billDiscount:0,customer:"",phone:"",
@@ -250,7 +268,7 @@ function receiptText(bill){
   out.push(row("Taxable",inr(bill.taxable).replace("₹","Rs.")));
   out.push(row("CGST",inr(bill.cgst).replace("₹","Rs.")));
   out.push(row("SGST",inr(bill.sgst).replace("₹","Rs.")));
-  if(bill.billDiscount)out.push(row("Bill discount "+bill.billDiscountPct+"%","-"+inr(bill.billDiscount).replace("₹","Rs.")));
+  if(bill.billDiscount)out.push(row("Bill discount "+bill.billDiscountPct+"% (in taxable/tax above)","-"+inr(bill.billDiscount).replace("₹","Rs.")));
   if(bill.roundOff)out.push(row("Round off",inr(bill.roundOff).replace("₹","Rs.")));
   out.push(row("TOTAL",inr(bill.total).replace("₹","Rs.")));
   ["cash","upi","card"].forEach(function(k){
@@ -331,7 +349,7 @@ function renderAll(root){
         +"<td>"+inp("price","number")+"</td><td>"+inp("rate","number")+"</td><td>"+inp("stock","number")+"</td>"
         +'<td><button type="button" class="act2" data-pdel="'+i+'" aria-label="Delete product">✕</button></td></tr>';}).join("")
     +"</tbody></table></div>";
-  var today=new Date().toISOString().slice(0,10),day=dayTotals(S.history,today);
+  var today=localDateStr(new Date()),day=dayTotals(S.history,today);
   var dayEl=root.querySelector("#posDay");
   if(dayEl)dayEl.innerHTML="<h3 style='margin:4px 0'>Day totals — "+today+"</h3>"
     +"<p class='pos-msg'><strong>"+day.bills+" bill(s) · Sales "+inr(day.sales)+" · Tax "+inr(day.tax)
@@ -643,14 +661,14 @@ function wire(root){
     }catch(err){msg(root,err.message,"pos-err");}
   });
   on("posReportCsv",function(){
-    var today=new Date().toISOString().slice(0,10),day=dayTotals(S.history,today);
+    var today=localDateStr(new Date()),day=dayTotals(S.history,today);
     var rows=[["POS day report",today],["Bills",day.bills],["Sales",day.sales],["Tax",day.tax],
       ["CGST",day.cgst],["SGST",day.sgst],["Cash",day.payments.cash],["UPI",day.payments.upi],
       ["Card",day.payments.card],["Voided bills",day.voided],[],
       ["GST rate %","Taxable","Tax"]]
       .concat(day.byRate.map(function(r){return [r.rate,r.taxable,r.tax];}))
       .concat([[],["Bill","Time","Customer","Total","Voided"]])
-      .concat(S.history.filter(function(b){return String(b.at).slice(0,10)===today;})
+      .concat(S.history.filter(function(b){return billLocalDay(b)===today;})
         .map(function(b){return [b.number,b.at,b.customer,b.total,b.voided?"yes":"no"];}));
     var csv=rows.map(function(r){return r.map(function(v){v=v==null?"":String(v);
       return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");}).join("\n");
@@ -683,7 +701,7 @@ __lazyFill("pos-bill",{id:"pos-bill",cat:"Business & Finance",name:"POS Bill Gen
  sample:"",noInput:true,widget:"posbill",
  extras:'<div id="posRoot"><p class="msg">Loading the billing counter…</p></div>',
  run:function(){
-   var today=new Date().toISOString().slice(0,10),day=dayTotals(S.history,today),t=totals();
+   var today=localDateStr(new Date()),day=dayTotals(S.history,today),t=totals();
    return ["POS DAY SUMMARY — "+today,
      "Bills completed: "+day.bills+"  Sales: "+inr(day.sales)+"  Tax: "+inr(day.tax),
      "Cash "+inr(day.payments.cash)+" · UPI "+inr(day.payments.upi)+" · Card "+inr(day.payments.card),

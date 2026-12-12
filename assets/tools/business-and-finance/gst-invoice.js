@@ -10,7 +10,7 @@
    Pure helpers are exposed on window.__BIZ5.gstInvoice for headless tests. */
 "use strict";
 (function(){
-var SLABS=[0,5,12,18,28];
+var SLABS=[0,5,18,40]; /* GST-2.0 slabs; custom rates stay allowed per row */
 var STATES={"01":"Jammu & Kashmir","02":"Himachal Pradesh","03":"Punjab","04":"Chandigarh","05":"Uttarakhand","06":"Haryana","07":"Delhi","08":"Rajasthan","09":"Uttar Pradesh","10":"Bihar","11":"Sikkim","12":"Arunachal Pradesh","13":"Nagaland","14":"Manipur","15":"Mizoram","16":"Tripura","17":"Meghalaya","18":"Assam","19":"West Bengal","20":"Jharkhand","21":"Odisha","22":"Chhattisgarh","23":"Madhya Pradesh","24":"Gujarat","25":"Daman & Diu","26":"Dadra & Nagar Haveli and Daman & Diu","27":"Maharashtra","28":"Andhra Pradesh (old)","29":"Karnataka","30":"Goa","31":"Lakshadweep","32":"Kerala","33":"Tamil Nadu","34":"Puducherry","35":"Andaman & Nicobar Islands","36":"Telangana","37":"Andhra Pradesh","38":"Ladakh","97":"Other Territory","99":"Centre Jurisdiction"};
 function r2(x){return Math.round((+x||0)*100)/100;}
 function inr(x){return "₹"+r2(x).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -96,7 +96,7 @@ function checklist(inv,c){
   add(!!(inv.placeOfSupply||inv.buyerState),"Place of supply chosen — decides CGST+SGST vs IGST","Choose the place of supply in the Invoice section.");
   add(c.lines.length>0&&c.lines.every(function(l){return l.desc.trim()&&l.qty>0;}),"Every item has a description and quantity","Fill in each item row, or remove empty rows.");
   add(c.lines.length>0&&c.lines.every(function(l){return (l.hsn||"").trim();}),"HSN/SAC code on every item","Add the HSN (goods) or SAC (services) code to each row.");
-  add(c.lines.every(function(l){return SLABS.indexOf(l.rate)>=0;}),"Every rate is a standard slab (0/5/12/18/28)","Double-check any custom rate against the official slab for your goods/service.");
+  add(c.lines.every(function(l){return SLABS.indexOf(l.rate)>=0;}),"Every rate is a GST-2.0 slab (0/5/18/40) or a deliberate custom rate","Double-check any custom rate against the official slab for your goods/service.");
   if(inv.upiId)add(/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(inv.upiId.trim()),"UPI id format looks right","UPI ids look like name@bank — check for typos, the QR pays exactly this id.");
   add(c.total>0,"Invoice total is above zero","Add items with prices so the total is not zero.");
   return out;
@@ -214,7 +214,8 @@ function buildUI(root){
   +'<div class="gi-actions"><button type="button" class="act2" id="giAddItem">+ Add item row</button></div>'
   +'<div class="gi-grid">'+field("Other charges label","otherLabel","text","e.g. Delivery")
   +field("Other charges ₹ (added after tax)","otherCharges","number","0",'min="0" step="0.01"')+'</div>'
-  +'<p class="gi-msg">Rates are the standard slabs 0 / 5 / 12 / 18 / 28%. Confirm the slab for your goods or service on the official GST portal before issuing — this tool does not decide the rate for you.</p></section>'
+  +'<datalist id="giSlabs">'+SLABS.map(function(r){return '<option value="'+r+'">'+r+'%</option>';}).join("")+'</datalist>'
+  +'<p class="gi-msg">Rates are the GST-2.0 slabs 0 / 5 / 18 / 40% — type any other rate in the row for a custom/special rate (for example 3% on gold). Confirm the slab for your goods or service on the official GST portal before issuing — this tool does not decide the rate for you.</p></section>'
   +'<section data-panel="payment" hidden><div class="gi-grid">'
   +field("UPI id for QR (optional)","upiId","text","name@bank")
   +field("Bank name","bankName","text","")
@@ -259,8 +260,7 @@ function itemRowsHTML(){
     +'<td><input data-i="'+i+'" data-f="unit" value="'+esc(it.unit)+'" aria-label="Item '+(i+1)+' unit"></td>'
     +'<td><input data-i="'+i+'" data-f="price" type="number" min="0" step="0.01" value="'+esc(it.price)+'" aria-label="Item '+(i+1)+' price"></td>'
     +'<td><input data-i="'+i+'" data-f="discount" type="number" min="0" max="100" step="any" value="'+esc(it.discount)+'" aria-label="Item '+(i+1)+' discount percent"></td>'
-    +'<td><select data-i="'+i+'" data-f="rate" aria-label="Item '+(i+1)+' GST rate">'
-    +SLABS.map(function(r){return '<option value="'+r+'"'+(+it.rate===r?" selected":"")+">"+r+"%</option>";}).join("")+"</select></td>"
+    +'<td><input data-i="'+i+'" data-f="rate" type="number" min="0" step="any" list="giSlabs" value="'+esc(it.rate)+'" aria-label="Item '+(i+1)+' GST rate percent (GST-2.0 slabs 0, 5, 18, 40, or a custom rate)"></td>' 
     +"<td>"+inr(line?line.taxable:0)+"</td>"
     +'<td><button type="button" class="act2" data-del="'+i+'" aria-label="Remove item '+(i+1)+'">✕</button></td></tr>';
   }).join("");
@@ -583,7 +583,7 @@ function init(){
 }
 if(typeof window!=="undefined"){window.__widgetInit=window.__widgetInit||{};window.__widgetInit.gstinvoice=init;}
 __lazyFill("gst-invoice",{id:"gst-invoice",cat:"Business & Finance",name:"GST Invoice Generator",
- desc:"Build a complete Indian GST tax invoice in your browser: seller, buyer, invoice and item sections with a row editor, GSTIN format and checksum validation, CGST + SGST or IGST decided by state and place of supply, per-item HSN/SAC and rates (0/5/12/18/28), amount in words, tax summary, UPI QR, logo and signature, themes, a live A4 preview, a compliance checklist, and PDF or print export. Nothing is uploaded; saving your profile, templates and history is off unless you explicitly turn it on.",
+ desc:"Build a complete Indian GST tax invoice in your browser: seller, buyer, invoice and item sections with a row editor, GSTIN format and checksum validation, CGST + SGST or IGST decided by state and place of supply, per-item HSN/SAC and rates (GST-2.0 slabs 0/5/18/40 or a custom rate), amount in words, tax summary, UPI QR, logo and signature, themes, a live A4 preview, a compliance checklist, and PDF or print export. Nothing is uploaded; saving your profile, templates and history is off unless you explicitly turn it on.",
  sample:"",noInput:true,widget:"gstinvoice",
  extras:'<div id="giRoot"><p class="msg">Loading the invoice builder…</p></div>',
  run:function(){return summaryText();}});

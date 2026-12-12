@@ -31,7 +31,23 @@
     });
     return pending[name];
   };
-  function loadAll() { Object.keys(LIBS).forEach(function (n) { window.__cdnLoad(n).catch(function () {}); }); }
+  /* Tesseract is NOT idle-prefetched: it is a large engine most
+     visitors never use, so it loads only on intent — hovering,
+     tapping or opening an OCR/scan tool (below). The small
+     barcode/maths libraries still warm at idle. */
+  function loadAll() {
+    Object.keys(LIBS).forEach(function (n) {
+      if (n !== "tesseract") window.__cdnLoad(n).catch(function () {});
+    });
+  }
+  function maybeTesseract(id) {
+    if (/ocr|scan|handwriting|gst-filing|workflow/.test(id || ""))
+      window.__cdnLoad("tesseract").catch(function () {});
+  }
+  function routeToolId() {
+    var m = /\/tool\/([a-z0-9-]+)/.exec(location.pathname || "");
+    return m ? m[1] : "";
+  }
   /* Immediate load when a relevant tool is about to open. */
   var NEEDS = { "barcode-gen": "jsbarcode", "latex-editor": "katex" };
   document.addEventListener("pointerover", function (e) {
@@ -39,8 +55,15 @@
     if (!a) return;
     var id = a.getAttribute("data-open-tool") || (a.getAttribute("href") || "").replace("/tool/", "");
     if (NEEDS[id]) window.__cdnLoad(NEEDS[id]).catch(function () {});
-    else if (/ocr|scan|handwriting|gst-filing|workflow/.test(id)) window.__cdnLoad("tesseract").catch(function () {});
+    else maybeTesseract(id);
   }, { passive: true });
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest && e.target.closest("[data-open-tool],[href^='/tool/']");
+    if (a) maybeTesseract(a.getAttribute("data-open-tool") ||
+      (a.getAttribute("href") || "").replace("/tool/", ""));
+  }, { passive: true });
+  window.addEventListener("popstate", function () { maybeTesseract(routeToolId()); });
+  maybeTesseract(routeToolId());
   if (window.requestIdleCallback) requestIdleCallback(loadAll, { timeout: 4000 });
   else setTimeout(loadAll, 2500);
 })();

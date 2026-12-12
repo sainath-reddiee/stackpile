@@ -7927,6 +7927,26 @@ function initSqlFmt(){
   var col=$("sfColoring");
   if(col)col.addEventListener("change",function(){$("runBtn").click();});
 }
+/* qpdf compression candidate (pure; unit-tested). qpdf is Apache-2.0;
+   the @jspawn/qpdf-wasm build already shipped for protect/unlock is
+   reused — no Ghostscript/MuPDF (AGPL) anywhere. --optimize-images
+   (lossy: recompresses images as JPEG where that shrinks them) is
+   added ONLY for the lossy levels; lossless/target-structure runs
+   never touch image data. This qpdf 11.0 build has no
+   --jpeg-quality, so levels differ by the smallest image size they
+   will optimise. Text, fonts and layout are preserved either way. */
+function qpdfCompressArgs(level){
+  var args=["--object-streams=generate","--compress-streams=y",
+    "--recompress-flate","--compression-level=9",
+    "--remove-unreferenced-resources=yes"];
+  var min={screen:200,ebook:400,print:800}[level];
+  if(min)args.push("--optimize-images",
+    "--oi-min-width="+min,"--oi-min-height="+min,
+    "--oi-min-area="+(min*min));
+  args.push("/in.pdf","/out.pdf");
+  return args;
+}
+if(typeof window!=="undefined")window.SP_QPDF_COMPRESS={args:qpdfCompressArgs};
 var QPDF_BASE="https://cdn.jsdelivr.net/npm/@jspawn/qpdf-wasm@0.0.2/";
 var qpdfScriptPromise=null;
 function loadQpdf(){

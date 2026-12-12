@@ -30,12 +30,20 @@ for(var j=0;j<num.length;j++)rem=(rem*10+(+num[j]))%97;}
 return rem===1;}
 function sp4SsnOk(v){var p=v.split("-");var a=+p[0],g=+p[1],s=+p[2];
 return a>=1&&a!==666&&a<900&&g>=1&&s>=1;}
+/* GSTIN check character: base-36 Luhn-style over the first 14 chars
+   (factors 1,2,1,2... from the left; quotient+remainder summed). */
+function sp4GstinOk(v){var g=String(v||"").toUpperCase();
+if(!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g))return false;
+var chars="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",sum=0;
+for(var i=0;i<14;i++){var prod=chars.indexOf(g[i])*(i%2?2:1);sum+=Math.floor(prod/36)+(prod%36);}
+return chars[(36-(sum%36))%36]===g[14];}
 var SP4_PII_TYPES=[
 {type:"email",label:"Email address",re:/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g},
-{type:"card",label:"Payment card (Luhn-checked)",re:/\b(?:\d[ -]?){12,18}\d\b/g,check:function(v){var d=v.replace(/\D/g,"");return d.length>=13&&d.length<=19&&sp4Luhn(d);}},
+{type:"card",label:"Payment card (Luhn-checked)",re:/\b(?:\d[ .-]?){12,18}\d\b/g,check:function(v){var d=v.replace(/\D/g,"");return d.length>=13&&d.length<=19&&sp4Luhn(d);}},
 {type:"iban",label:"IBAN (mod-97 checked)",re:/\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,3})?\b/g,check:sp4IbanOk},
-{type:"aadhaar",label:"Aadhaar (Verhoeff-checked)",re:/\b[2-9]\d{3}[ -]?\d{4}[ -]?\d{4}\b/g,check:function(v){return sp4Verhoeff(v.replace(/\D/g,""));}},
-{type:"pan",label:"PAN (Indian tax ID)",re:/\b[A-Z]{3}[PCHFATBLJG][A-Z]\d{4}[A-Z]\b/g},
+{type:"aadhaar",label:"Aadhaar (Verhoeff-checked)",re:/\b[2-9]\d{3}[ .-]?\d{4}[ .-]?\d{4}\b/g,check:function(v){return sp4Verhoeff(v.replace(/\D/g,""));}},
+{type:"gstin",label:"GSTIN (checksum-checked)",re:/\b\d{2}[A-Za-z]{5}\d{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]\b/g,check:sp4GstinOk},
+{type:"pan",label:"PAN (Indian tax ID)",re:/\b[A-Za-z]{3}[PCHFATBLJGpchfatbljg][A-Za-z]\d{4}[A-Za-z]\b/g},
 {type:"ssn",label:"US SSN",re:/\b\d{3}-\d{2}-\d{4}\b/g,check:sp4SsnOk},
 {type:"phone",label:"Phone number",re:/(?:\+?\d{1,3}[ -]?)?(?:\(\d{3,5}\)[ -]?)?\d{5}[ -]?\d{5}\b|\+\d{1,3}[ -]?\d{4,5}[ -]?\d{4,6}\b/g,
 check:function(v){var d=v.replace(/\D/g,"");return d.length>=10&&d.length<=15;}}
@@ -64,7 +72,7 @@ var kept=[],lastEnd=-1;
 hits.forEach(function(h){if(h.start>=lastEnd){kept.push(h);lastEnd=h.end;}});
 return kept;
 }
-if(typeof window!=="undefined")window.SP_PII={detect:sp4DetectPii,luhn:sp4Luhn,verhoeff:sp4Verhoeff,iban:sp4IbanOk,ssn:sp4SsnOk,types:SP4_PII_TYPES};
+if(typeof window!=="undefined")window.SP_PII={detect:sp4DetectPii,luhn:sp4Luhn,verhoeff:sp4Verhoeff,iban:sp4IbanOk,ssn:sp4SsnOk,gstin:sp4GstinOk,types:SP4_PII_TYPES};
 /* ---- shared PDF inspection helpers ---- */
 function sp4ItemBox(it,pageH){
 var tr=it.transform||[1,0,0,1,0,0];
@@ -209,9 +217,26 @@ lines:[findings.length?findings.length+" finding(s) listed below, worst first. O
 next:next,againLabel:"Scan another PDF",keep:true});
 fileMsg("Done — privacy scan complete: "+score+"/100 ("+band+"). Findings and one-click fixes are above.",true);
 }
+/* Overlap-area test (pure): fraction of the text run's box covered by
+   a redaction box. Centre-point tests miss runs whose centre sits
+   outside a box that still covers (and visually hides) part of them —
+   the whole run stays extractable either way. */
+function sp4OverlapFraction(textBox,box){
+var iw=Math.min(textBox.x+textBox.w,box.x+box.w)-Math.max(textBox.x,box.x);
+var ih=Math.min(textBox.yTop+textBox.h,box.yTop+box.h)-Math.max(textBox.yTop,box.yTop);
+if(iw<=0||ih<=0)return 0;
+var area=textBox.w*textBox.h;
+return area>0?(iw*ih)/area:0;
+}
+function sp4RedactionVerdict(s){
+var fail=s.under>0||s.piiHits>0||s.attachments>0||s.scripts;
+if(fail)return "FAIL";
+if(s.boxes===0&&s.textChars>=10)return "INCONCLUSIVE";
+return "PASS";
+}
 async function sp4RedactionCheck(ctx){
 var pdf=ctx.pdf,file=ctx.files[0],findings=[],perPage=[];
-var OPS=pdfjsLib.OPS,totalBoxes=0,totalUnder=0,totalTextChars=0;
+var OPS=pdfjsLib.OPS,totalBoxes=0,totalUnder=0,totalTextChars=0,remainingText=[],annotText=[];
 for(var p=1;p<=pdf.numPages;p++){
 var d=await sp4PageData(pdf,p),boxes=[];
 d.anns.forEach(function(a){
@@ -219,17 +244,16 @@ if((a.subtype==="Square"||a.subtype==="Redact"||a.subtype==="FreeText")&&a.rect)
 boxes.push({x:a.rect[0],yTop:d.vp.height-a.rect[3],w:a.rect[2]-a.rect[0],h:a.rect[3]-a.rect[1],src:a.subtype+" annotation"});
 });
 try{
-var opl=await d.page.getOperatorList(),fillBlack=false,pathRects=[];
+var opl=await d.page.getOperatorList(),fillSet=false,fillAlpha=1,pathRects=[],alphaStack=[];
 var ctm=[1,0,0,1,0,0],ctmStack=[];
 var xform=function(x,y){return [ctm[0]*x+ctm[2]*y+ctm[4],ctm[1]*x+ctm[3]*y+ctm[5]];};
 for(var i=0;i<opl.fnArray.length;i++){
 var fn=opl.fnArray[i],args=opl.argsArray[i]||[];
-if(fn===OPS.save)ctmStack.push(ctm.slice());
-else if(fn===OPS.restore){if(ctmStack.length)ctm=ctmStack.pop();}
+if(fn===OPS.save){ctmStack.push(ctm.slice());alphaStack.push([fillSet,fillAlpha]);}
+else if(fn===OPS.restore){if(ctmStack.length)ctm=ctmStack.pop();if(alphaStack.length){var sv=alphaStack.pop();fillSet=sv[0];fillAlpha=sv[1];}}
 else if(fn===OPS.transform){var m=args;ctm=[ctm[0]*m[0]+ctm[2]*m[1],ctm[1]*m[0]+ctm[3]*m[1],ctm[0]*m[2]+ctm[2]*m[3],ctm[1]*m[2]+ctm[3]*m[3],ctm[0]*m[4]+ctm[2]*m[5]+ctm[4],ctm[1]*m[4]+ctm[3]*m[5]+ctm[5]];}
-else if(fn===OPS.setFillRGBColor)fillBlack=(args[0]<=8&&args[1]<=8&&args[2]<=8);
-else if(fn===OPS.setFillGray)fillBlack=(args[0]<=0.03);
-else if(fn===OPS.setFillCMYKColor)fillBlack=(args[3]>=0.97);
+else if(fn===OPS.setFillRGBColor||fn===OPS.setFillGray||fn===OPS.setFillCMYKColor||fn===OPS.setFillColor||fn===OPS.setFillColorN)fillSet=true;
+else if(fn===OPS.setFillAlpha)fillAlpha=(typeof args[0]==="number"?args[0]:1);
 else if(fn===OPS.constructPath){
 pathRects=[];
 var ops=args[0]||[],coords=args[1]||[],ci=0,pts=[];
@@ -242,8 +266,12 @@ else if(ops[oi]===OPS.curveTo2||ops[oi]===OPS.curveTo3){pts.push(xform(coords[ci
 if(pts.length){var xs=pts.map(function(q){return q[0];}),ys=pts.map(function(q){return q[1];});var bx=Math.min.apply(null,xs),by=Math.min.apply(null,ys);pathRects.push({x:bx,y:by,w:Math.max.apply(null,xs)-bx,h:Math.max.apply(null,ys)-by});}
 }
 else if(fn===OPS.fill||fn===OPS.eoFill||fn===OPS.fillStroke||fn===OPS.eoFillStroke){
-if(fillBlack)pathRects.forEach(function(r){
-if(r.w>8&&r.h>5)boxes.push({x:r.x,yTop:d.vp.height-(r.y+r.h),w:r.w,h:r.h,src:"black filled box"});
+/* Any opaque filled rect can be a redaction box (black, white or
+   coloured) — except a near-full-page rect, which is a page
+   background, not a box over part of the page. */
+if(fillSet&&fillAlpha>=0.95)pathRects.forEach(function(r){
+if(r.w>8&&r.h>5&&r.w*r.h<0.9*d.vp.width*d.vp.height)
+boxes.push({x:r.x,yTop:d.vp.height-(r.y+r.h),w:r.w,h:r.h,src:"opaque filled box"});
 });
 pathRects=[];
 }
@@ -252,12 +280,17 @@ pathRects=[];
 var under=[],chars=0;
 d.items.forEach(function(it){
 if(!it.str)return;chars+=it.str.replace(/\s/g,"").length;
+remainingText.push(it.str);
 if(!it.str.trim())return;
 var b=sp4ItemBox(it,d.vp.height);
-var cx=b.x+b.w/2,cy=b.yTop+b.h/2;
 boxes.forEach(function(box){
-if(cx>=box.x-2&&cx<=box.x+box.w+2&&cy>=box.yTop-2&&cy<=box.yTop+box.h+2)
+if(sp4OverlapFraction(b,box)>=0.05)
 under.push({text:it.str.slice(0,60),src:box.src});
+});
+});
+d.anns.forEach(function(a){
+[a.contents,a.title,a.fieldValue,a.url,a.unsafeUrl].forEach(function(v){
+if(v&&String(v).trim())annotText.push(String(v));
 });
 });
 totalBoxes+=boxes.length;totalUnder+=under.length;totalTextChars+=chars;
@@ -278,16 +311,35 @@ detail:attNames.join(", ")+" — attachments are not touched by drawing boxes on
 var raw=sp4RawMarkers(ctx.fileBytes);
 if(raw.js||raw.openAction)findings.push({sev:"high",title:"Script / open-action leftovers",
 detail:"Script or automatic-action markers remain in the file structure.",fix:"Sanitize PDF."});
+/* PII still readable anywhere — page text, metadata, annotations —
+   means the copy is not safe to share as redacted, boxes or not. */
+var metaText=metaFields.map(function(k){return String(info[k]);}).join("\n");
+var piiSources=[["remaining page text",remainingText.join(" ")],
+["metadata",metaText],["annotations",annotText.join("\n")]];
+var piiHits=[];
+piiSources.forEach(function(src){
+sp4DetectPii(src[1]).forEach(function(h){piiHits.push({source:src[0],label:h.label,value:h.value});});
+});
+if(piiHits.length){
+var bySrc={};
+piiHits.forEach(function(h){bySrc[h.source]=(bySrc[h.source]||0)+1;});
+findings.push({sev:"critical",title:"Personal data still readable ("+piiHits.length+" hit(s))",
+detail:Object.keys(bySrc).map(function(k){return bySrc[k]+" in "+k;}).join(", ")+
+". Examples (masked): "+piiHits.slice(0,5).map(function(h){return h.label+" "+sp4Mask(h.value)+" ("+h.source+")";}).join(" · ")+
+". A redacted copy must be PII-clean, not just boxed.",
+fix:"Re-redact with Auto-Redact PII or Secure PDF Redaction, clear metadata, and remove annotations, then check the new copy."});
+}
 var annTotal=perPage.reduce(function(s,x){return s+x.anns;},0);
 if(annTotal)findings.push({sev:"low",title:"Annotations remain ("+annTotal+")",
 detail:"Comments/highlights/links/form widgets can carry text the boxes do not cover.",fix:"Remove PDF Annotations or Sanitize PDF."});
-var fail=totalUnder>0||attNames.length>0||!!(raw.js||raw.openAction);
-var inconclusive=!fail&&totalBoxes===0&&totalTextChars>=10;
-var verdict=fail?"FAIL":(inconclusive?"INCONCLUSIVE":"PASS");
+var verdict=sp4RedactionVerdict({under:totalUnder,piiHits:piiHits.length,
+attachments:attNames.length,scripts:!!(raw.js||raw.openAction),
+boxes:totalBoxes,textChars:totalTextChars});
+var inconclusive=verdict==="INCONCLUSIVE";
 if(inconclusive)findings.push({sev:"medium",title:"No redaction boxes detected, but a text layer remains",
 detail:totalTextChars.toLocaleString()+" extractable characters and no black box or redaction annotation was found, so there is nothing here this checker can call redacted. If boxes were drawn as images or paths it cannot recognise, it cannot prove removal either.",
 fix:"If this file was meant to be redacted, re-do it with Secure PDF Redaction and check that copy."});
-if(!fail&&!inconclusive&&totalBoxes===0&&totalTextChars<10)
+if(verdict==="PASS"&&totalBoxes===0&&totalTextChars<10)
 findings.push({sev:"info",title:"No text layer found",
 detail:"Pages carry no extractable text (typical of a picture rebuild)."+(metaFields.length?" Metadata leftovers above still need clearing before sharing.":" No metadata/attachment/script leftovers were found."),
 fix:"Still eyeball every page: this checker cannot prove what the pixels show."});
@@ -303,8 +355,8 @@ if(metaFields.length)passLeftovers.push("metadata ("+metaFields.join(", ")+")");
 if(annTotal)passLeftovers.push(annTotal+" annotation(s)");
 spResultShow({warn:verdict!=="PASS"||passLeftovers.length>0,title:"Redaction check — "+verdict+(verdict==="PASS"&&passLeftovers.length?" (with warnings)":""),
 lines:[verdict==="PASS"?(passLeftovers.length
-  ?"No extractable text was found under the detected boxes, so the redaction itself passes — but leftovers remain: "+passLeftovers.join(" and ")+". Clear those before sharing (findings below). Pixel-level proof is beyond any checker — eyeball the pages too."
-  :"No extractable text was found under the detected boxes, and no metadata, attachment or script leftovers were found. Pixel-level proof is beyond any checker — eyeball the pages before sharing."):
+  ?"No extractable text was found under the detected boxes and the remaining text, metadata and annotations are PII-clean, so the redaction itself passes — but leftovers remain: "+passLeftovers.join(" and ")+". Clear those before sharing (findings below). Pixel-level proof is beyond any checker — eyeball the pages too."
+  :"No extractable text was found under the detected boxes, the remaining text, metadata and annotations are PII-clean, and no attachment or script leftovers were found. Pixel-level proof is beyond any checker — eyeball the pages before sharing."):
 verdict==="FAIL"?"Do not share this copy as redacted. The findings below name exactly what is still extractable, page by page.":
 "Nothing here could be confirmed as redacted. See the findings below before sharing."],
 next:[["pdf-secure-redact","Redact for real instead",file,file.name],
@@ -2046,6 +2098,31 @@ async function runPdfTool(mode,files){
        wins, and an inflated file is never pushed as the download. */
     var bytesL=await doc.save({useObjectStreams:true});
     var best={bytes:bytesL,how:"lossless"};
+    /* qpdf candidate(s): structure/stream recompression, plus image
+       optimisation on lossy levels only. Unlike the raster re-encode
+       this preserves selectable text, so a qpdf win is labelled
+       text-preserved. Every candidate is validated (reopens, same
+       page count) before it can win; if the engine cannot load or
+       the file is encrypted, the existing candidates still run. */
+    var origBytesC=null;
+    async function tryQpdfC(level){
+      try{
+        b1CheckCancel();
+        if(typeof qpdfRun!=="function"||typeof qpdfCompressArgs!=="function")return;
+        if(!origBytesC)origBytesC=await pdfReadBytes(files[0]);
+        var outQ=await qpdfRun(qpdfCompressArgs(level),origBytesC.slice(),[]);
+        if(!outQ||!outQ.length||outQ.length>=best.bytes.length)return;
+        var chkQ=await PDFLib.PDFDocument.load(outQ.slice(),{updateMetadata:false});
+        if(chkQ.getPageCount()!==pagesC)return;
+        best={bytes:outQ,how:"qpdf",qpdfLevel:level};
+      }catch(eQ){if(eQ&&/cancel/i.test(eQ.message||""))throw eQ;}
+    }
+    await tryQpdfC("lossless");
+    if(cmode==="screen"||cmode==="ebook"||cmode==="print")await tryQpdfC(cmode);
+    if(cmode==="target"&&best.bytes.length>targetC){
+      await tryQpdfC("ebook");
+      if(best.bytes.length>targetC)await tryQpdfC("screen");
+    }
     var attempts=[];
     if(cmode==="target"){
       if(best.bytes.length>targetC)attempts=SPB1.compressLadder();
@@ -2115,7 +2192,9 @@ async function runPdfTool(mode,files){
     var compBlob=stagePdf(best.bytes,compName);
     spResultShow({title:fmtBytes(beforeC)+" → "+fmtBytes(best.bytes.length)+" · "+pctTxt+" smaller"+(cmode==="target"?" · under "+SPB1.sizeLabel(targetC)+" ✓":""),
       lines:["<strong>"+esc(compName)+"</strong> · "+spPageWord(pagesC)+" · saved "+fmtBytes(beforeC-best.bytes.length)+".",
-             best.how==="lossless"
+             best.how==="qpdf"
+               ?"Text-preserved: qpdf recompressed the file structure"+(best.qpdfLevel==="lossless"?" only — images untouched.":" and optimised embedded images ("+esc(best.qpdfLevel)+" level).")+" Selectable text, fonts and layout stay exactly as they were."
+               :best.how==="lossless"
                ?(cmode==="lossless"?"Lossless: only the file structure shrank — text and images are untouched.":"The lossless re-save was smallest, so you keep full quality and selectable text.")
                :"Pages were re-rendered at "+best.dpi+" DPI ("+esc(levelName)+") — text is now part of the page image, so it is no longer selectable or searchable."],
       carryBlob:compBlob,carryName:compName});

@@ -81,6 +81,7 @@ var TYPES={
  phone:{label:"Phone numbers"},
  aadhaar:{label:"Aadhaar numbers (Verhoeff-checked)"},
  pan:{label:"PAN numbers"},
+ gstin:{label:"GSTINs (checksum-checked)"},
  card:{label:"Card numbers (Luhn-checked)"},
  ifsc:{label:"IFSC codes"},
  upi:{label:"UPI ids"},
@@ -92,7 +93,7 @@ var TYPES={
  ssn:{label:"US Social Security numbers"},
  custom:{label:"Custom pattern"}
 };
-var ORDER=["aadhaar","pan","card","iban","ssn","ifsc","passport","email","upi","urltoken","phone","dob","ip","custom"];
+var ORDER=["gstin","aadhaar","pan","card","iban","ssn","ifsc","passport","email","upi","urltoken","phone","dob","ip","custom"];
 
 /* Verhoeff checksum (Aadhaar's check digit). Standard d/p tables. */
 var VD=[[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],
@@ -124,6 +125,13 @@ function ibanOk(v){
 }
 function ssnOk(v){var q=v.split("-"),a=+q[0],g=+q[1],n=+q[2];
  return a>=1&&a!==666&&a<900&&g>=1&&n>=1;}
+function gstinOk(v){
+ var g=String(v||"").toUpperCase();
+ if(!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g))return false;
+ var chars="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",sum=0;
+ for(var i=0;i<14;i++){var prod=chars.indexOf(g[i])*(i%2?2:1);sum+=Math.floor(prod/36)+(prod%36);}
+ return chars[(36-(sum%36))%36]===g[14];
+}
 
 /* Each finder pushes {type,start,end,value} for one line of text.
    Overlaps are resolved afterwards: earlier in ORDER wins, then longer. */
@@ -148,18 +156,24 @@ function findAll(text,customRe){
   add("upi",m.index,m.index+m[0].length);
  });
  /* Card: 13-19 digits in groups, Luhn must pass, not all the same digit. */
- scan(/(?<!\d)(?:\d[ \-]?){12,18}\d(?!\d)/g,function(m){
+ scan(/(?<!\d)(?:\d[ .\-]?){12,18}\d(?!\d)/g,function(m){
   var d=digitsOf(m[0]);
   if(d.length>=13&&d.length<=19&&!/^(\d)\1+$/.test(d)&&luhn(d))add("card",m.index,m.index+m[0].length);
  });
  /* Aadhaar: 12 digits (4-4-4 or plain), first digit 2-9, Verhoeff must pass.
     A random 12-digit number that fails the checksum is NOT flagged. */
- scan(/(?<!\d)[2-9]\d{3}[ \-]?\d{4}[ \-]?\d{4}(?!\d)/g,function(m){
+ scan(/(?<!\d)[2-9]\d{3}[ .\-]?\d{4}[ .\-]?\d{4}(?!\d)/g,function(m){
   var d=digitsOf(m[0]);
   if(d.length===12&&verhoeff(d))add("aadhaar",m.index,m.index+m[0].length);
  });
- /* PAN: ABCDE1234F, 4th letter is the holder type. Uppercase as printed. */
- scan(/(?<![A-Z0-9])[A-Z]{3}[PCHFATBLJG][A-Z][0-9]{4}[A-Z](?![A-Z0-9])/g,function(m){
+ /* GSTIN: state + PAN + entity + Z + check char; checksum must pass,
+    so a mistyped or invented GSTIN-shaped string is not flagged. */
+ scan(/(?<![A-Za-z0-9])\d{2}[A-Za-z]{5}\d{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z](?![A-Za-z0-9])/g,function(m){
+  if(gstinOk(m[0]))add("gstin",m.index,m.index+m[0].length);
+ });
+ /* PAN: ABCDE1234F, 4th letter is the holder type. Case-insensitive:
+    lowercase PANs in typed text are the same identifier. */
+ scan(/(?<![A-Za-z0-9])[A-Za-z]{3}[PCHFATBLJGpchfatbljg][A-Za-z][0-9]{4}[A-Za-z](?![A-Za-z0-9])/g,function(m){
   add("pan",m.index,m.index+m[0].length);
  });
  /* IFSC: 4 bank letters, 0, 6 branch characters. */
@@ -235,7 +249,7 @@ function findAll(text,customRe){
 /* Privacy score 0-100 (100 = nothing found): weighted by severity,
    so one Aadhaar/card hurts more than one IP address. A guide for
    triage, not a guarantee — patterns miss names and addresses. */
-var SEVERITY={aadhaar:25,card:25,ssn:25,pan:20,iban:20,passport:20,ifsc:12,
+var SEVERITY={aadhaar:25,card:25,ssn:25,pan:20,gstin:12,iban:20,passport:20,ifsc:12,
  email:8,upi:8,phone:8,dob:8,urltoken:10,ip:3,custom:10};
 function privacyScore(items,metaHitCount,hiddenCount){
  var score=100,seen={};
@@ -263,7 +277,7 @@ function hiddenMarkers(text){
  checks.forEach(function(c){if(c[0].test(text))out.push(c[1]);});
  return out;
 }
-window.__autoRedactPii={findAll:findAll,verhoeff:verhoeff,luhn:luhn,ibanOk:ibanOk,ssnOk:ssnOk,TYPES:TYPES,ORDER:ORDER,privacyScore:privacyScore,hiddenMarkers:hiddenMarkers};
+window.__autoRedactPii={findAll:findAll,verhoeff:verhoeff,luhn:luhn,ibanOk:ibanOk,ssnOk:ssnOk,gstinOk:gstinOk,TYPES:TYPES,ORDER:ORDER,privacyScore:privacyScore,hiddenMarkers:hiddenMarkers};
 })();
 
 /* ================= widget UI ================= */

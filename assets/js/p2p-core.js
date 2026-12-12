@@ -546,6 +546,10 @@
   var transferSeq = 0;
   /* Send one prepared payload. meta: {name,type,originalSize,compressed,encrypted,salt,iv}
      hooks: onProgress(sent,total). Resolves when the receiver acknowledges. */
+  /* Receiver cap: a declared (or actually received) payload above this
+     is refused before it can exhaust the tab. 512 MiB of prepared
+     (compressed/encrypted) bytes. */
+  var MAX_RECEIVE_BYTES = 512 * 1024 * 1024;
   function sendPayload(link, bytes, meta, hooks) {
     hooks = hooks || {};
     var id = "f" + (++transferSeq) + "-" + Date.now().toString(36);
@@ -560,6 +564,17 @@
         });
         else { clearTimeout(timer); resolve(); }
       });
+      ack.catch(function () {}); /* decline rejects via acceptGate too */
+      /* Accept-before-buffer: when the caller wires registerAccept, no
+         chunk is sent until the receiver has accepted the offer, so a
+         declined/oversized file is never buffered at the other end.
+         Registered BEFORE file-start so a fast refusal cannot race it. */
+      var acceptGate = hooks.registerAccept ? new Promise(function (resolve, reject) {
+        hooks.registerAccept(id, function (ok, why) {
+          if (hooks.unregisterAccept) hooks.unregisterAccept(id);
+          if (ok) resolve(); else reject(new Error(why || "Receiver declined the file."));
+        });
+      }) : Promise.resolve();
       link.sendJson({ t: "file-start", id: id, name: meta.name, type: meta.type || "",
         size: bytes.length, originalSize: meta.originalSize, compressed: !!meta.compressed,
         encrypted: !!meta.encrypted, salt: meta.salt || "", iv: meta.iv || "", sha256: digest });
@@ -577,7 +592,7 @@
             return next();
           });
       }
-      return next();
+      return acceptGate.then(next);
     });
   }
   function sha256HexBytes(bytes) {
@@ -589,19 +604,36 @@
      job via onFile receiving still-encrypted bytes plus meta. */
   function makeReceiver(hooks) {
     var current = null;
+    var maxBytes = hooks.maxBytes || MAX_RECEIVE_BYTES;
     return {
       handleJson: function (obj, reply) {
         if (obj.t === "file-start") {
-          current = { meta: obj, chunks: [], received: 0, started: Date.now(), accepted: null };
+          var declared = +obj.size || 0;
+          if (!(declared >= 0) || declared > maxBytes) {
+            if (reply) reply({ t: "file-ack", id: obj.id, ok: false,
+              why: "File is larger than the receiver limit (" + fmtBytes(maxBytes) + ")." });
+            if (hooks.onError) hooks.onError("Refused " + (obj.name || "a file") +
+              ": larger than the " + fmtBytes(maxBytes) + " receiver limit.");
+            current = null;
+            return;
+          }
+          current = { meta: obj, chunks: [], received: 0, started: Date.now(),
+            accepted: null, refused: false };
+          var mine = current;
           var acceptP = hooks.onOffer ? hooks.onOffer(obj) : Promise.resolve(true);
           current.accepted = Promise.resolve(acceptP).then(function (ok) {
-            if (!ok && reply) reply({ t: "file-ack", id: obj.id, ok: false, why: "Receiver declined the file." });
+            if (!ok) {
+              mine.refused = true; mine.chunks = [];
+              if (reply) reply({ t: "file-ack", id: obj.id, ok: false, why: "Receiver declined the file." });
+            } else if (reply) {
+              reply({ t: "file-accept", id: obj.id, ok: true });
+            }
             return ok;
           });
         } else if (obj.t === "file-end" && current && current.meta.id === obj.id) {
           var done = current; current = null;
           done.accepted.then(function (ok) {
-            if (!ok) return;
+            if (!ok || done.refused) return;
             var bytes = new Uint8Array(done.received), off = 0;
             done.chunks.forEach(function (c) { bytes.set(c, off); off += c.length; });
             return sha256HexBytes(bytes).then(function (digest) {
@@ -610,15 +642,34 @@
                 if (hooks.onError) hooks.onError("Checksum mismatch for " + done.meta.name + " — ask the sender to resend.");
                 return;
               }
-              if (reply) reply({ t: "file-ack", id: obj.id, ok: true });
-              if (hooks.onFile) hooks.onFile(done.meta, bytes);
+              /* Ack only AFTER the caller's onFile settles: decrypt and
+                 decompress happen there, so a wrong password or a
+                 corrupt gzip must reach the sender as a failure, not
+                 a false "confirmed" success. */
+              return Promise.resolve(hooks.onFile ? hooks.onFile(done.meta, bytes) : null)
+                .then(function () {
+                  if (reply) reply({ t: "file-ack", id: obj.id, ok: true });
+                }, function (e) {
+                  var why = (e && e.message) || "Receiver could not process the file.";
+                  if (reply) reply({ t: "file-ack", id: obj.id, ok: false, why: why });
+                  if (hooks.onError) hooks.onError(why);
+                });
             });
           });
         }
       },
       handleBinary: function (buf) {
-        if (!current) return;
+        if (!current || current.refused) return;
         var chunk = new Uint8Array(buf);
+        /* Cap on actual bytes too: a sender lying about size, or
+           sending past the declared size, is cut off and refused. */
+        if (current.received + chunk.length > maxBytes ||
+            current.received + chunk.length > (+current.meta.size || 0)) {
+          current.refused = true; current.chunks = [];
+          if (hooks.onError) hooks.onError("Refused " + (current.meta.name || "a file") +
+            ": more data arrived than the declared size / receiver limit.");
+          return;
+        }
         current.chunks.push(chunk);
         current.received += chunk.length;
         if (hooks.onProgress) {
@@ -642,7 +693,7 @@
     manualOffer: manualOffer, manualAnswer: manualAnswer,
     compressBytes: compressBytes, decompressBytes: decompressBytes,
     encryptBytes: encryptBytes, decryptBytes: decryptBytes,
-    sendPayload: sendPayload, makeReceiver: makeReceiver,
+    sendPayload: sendPayload, makeReceiver: makeReceiver, MAX_RECEIVE_BYTES: MAX_RECEIVE_BYTES,
     drawQr: function (canvas, text) {
       if (typeof qrDrawCanvas === "function") return qrDrawCanvas(canvas, text, "#1d150c", "#ffffff");
       return false;

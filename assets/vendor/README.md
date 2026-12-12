@@ -11,11 +11,12 @@ Self-hosted so the editors work without a CDN. Each file is loaded lazily, only 
 | pdf.min.js + pdf.worker.min.js | PDF.js | 3.11.174 | Apache-2.0 |
 | jszip.min.js | JSZip | 3.10.1 | MIT OR GPL-3.0 (used under MIT) |
 | qrcode-generator.js | qrcode-generator (Kazuhiko Arase) | — | MIT |
+| (CDN, not vendored) @jspawn/qpdf-wasm | qpdf | 0.0.2 (qpdf 11.0) | Apache-2.0 |
 | engines/*.js | formatter/SQL engine glue (ruff, clang-format, ktfmt, WASI shim, brotli decoder, sql.js) | see file headers | MIT / Apache-2.0 per file |
 
 Their licence texts are bundled in this folder: LICENSE-APACHE-2.0.txt (SheetJS), LICENSE-BSD-2-Clause.txt (Mammoth), LICENSE-MIT.txt (PptxGenJS). Update by re-copying the dist file and bumping this table.
 
-pdf-lib, PDF.js, JSZip and qrcode-generator lazy-load on first use via assets/js/vendor-lazy.js. OCR uses Tesseract.js (Apache-2.0, loaded from jsDelivr), barcodes use JsBarcode (MIT) and maths uses KaTeX (MIT), all lazy-loaded after boot by assets/js/cdn-lazy.js with SRI hashes. Each is used under its own licence.
+pdf-lib, PDF.js, JSZip and qrcode-generator lazy-load on first use via assets/js/vendor-lazy.js. qpdf (Apache-2.0) is not vendored: the @jspawn/qpdf-wasm 0.0.2 build lazy-loads from jsDelivr with an SRI hash on first use (protect/unlock/restrictions and the Compress PDF qpdf candidate — structure/stream recompression plus `--optimize-images` on lossy levels, text preserved). No Ghostscript or MuPDF (AGPL) is used anywhere. OCR uses Tesseract.js (Apache-2.0, loaded from jsDelivr), barcodes use JsBarcode (MIT) and maths uses KaTeX (MIT), all lazy-loaded after boot by assets/js/cdn-lazy.js with SRI hashes. Each is used under its own licence.
 
 ## Handwriting fonts (`fonts/`)
 

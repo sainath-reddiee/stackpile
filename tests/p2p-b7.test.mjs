@@ -263,7 +263,7 @@ const P = loadCore();
     onError: (t) => { throw new Error(t); },
   });
   const link = {
-    sendJson: (obj) => receiver.handleJson(obj, (reply) => { if (ackFn) ackFn(reply.ok, reply.why); }),
+    sendJson: (obj) => receiver.handleJson(obj, (reply) => { if (reply.t === "file-ack" && ackFn) ackFn(reply.ok, reply.why); }),
     sendBinary: async (buf) => receiver.handleBinary(buf),
   };
   const payload = new Uint8Array(200000).map((_, i) => i % 251);
@@ -300,7 +300,7 @@ const P = loadCore();
   ok(privacy.includes("No file is ever stored server-side"), "privacy: no server file storage");
   const index = read("index.html");
   ok(index.includes('id="faq-how-does-p2p-share-work"'), "homepage FAQ entry");
-  ok(index.includes("/assets/js/p2p-core.js"), "core script wired");
+  ok(share.includes("/assets/js/p2p-core.js"), "core script wired (lazy, from p2p-share)");
   const manifest = JSON.parse(read("assets/tools/manifest.json"));
   eq(manifest["p2p-share"].file, "files/p2p-share.js", "manifest entry");
   const recent = read("assets/js/recent-files.js");

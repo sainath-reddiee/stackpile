@@ -302,8 +302,11 @@ function init(){
   function keywords(q){
     var stop={what:1,which:1,where:1,when:1,does:1,this:1,that:1,with:1,from:1,about:1,document:1,please:1,tell:1,give:1,list:1,main:1};
     var seen={},out=[];
-    String(q||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ").split(/\s+/).forEach(function(w){
-      if(w.length>2&&!stop[w]&&!seen[w]){seen[w]=1;out.push(w);}
+    /* Unicode letters/numbers, not just a-z: Hindi, Telugu, accented
+       French/Spanish and CJK questions must produce keywords too.
+       Combining marks (\p{M}) stay attached to their base letter. */
+    String(q||"").toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]+/gu," ").split(/\s+/).forEach(function(w){
+      if([...w].length>2&&!stop[w]&&!seen[w]){seen[w]=1;out.push(w);}
     });
     return out;
   }

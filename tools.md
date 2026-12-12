@@ -884,7 +884,7 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 - [Expense Report Builder](https://stackpile.dev/tool/expense-report) — Paste expense lines (Date | Category | Description | Amount) and get totals per category plus a clean report.
 - [FD Calculator (Fixed Deposit)](https://stackpile.dev/tool/fd-calc) — Fixed-deposit maturity with compounding frequency — the quarterly-compounding default Indian banks actually use, plus the effective annual yield.
 - [Freelance Rate Calculator](https://stackpile.dev/tool/freelance-rate) — The hourly rate you actually need: target income, billable hours and overheads in — a defensible rate out.
-- [GST Calculator](https://stackpile.dev/tool/gst-calc) — Add or remove GST at 5 / 12 / 18 / 28% — shows the tax split both ways.
+- [GST Calculator](https://stackpile.dev/tool/gst-calc) — Add or remove GST at the GST-2.0 slabs 0 / 5 / 18 / 40%, or a custom rate — shows the tax split both ways.
 - [GST Filing Prep (GSTR-1 Summary)](https://stackpile.dev/tool/gst-filing) — Prepare GST filing data in your browser: enter invoices in an editable review table or import them from CSV, JSON, pasted lines or OCR of an invoice image, catch duplicate invoices, GSTIN checksum er…
 - [GST Invoice Generator](https://stackpile.dev/tool/gst-invoice) — Build a complete Indian GST tax invoice in your browser: seller, buyer, invoice and item sections with a row editor, GSTIN format and checksum validation, CGST + SGST or IGST decided by state and pla…
 - [Hourly ↔ Annual Salary Converter](https://stackpile.dev/tool/salary-convert) — Convert pay between hourly, weekly, monthly and annual — for offers, contracts and rate negotiations.

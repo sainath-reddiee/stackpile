@@ -302,7 +302,7 @@ function demoRows(){
 function demoPurchases(){
   return [
     {number:"DEMO-P01",date:"2026-11-04",supplier:"Sample Supplier (demo)",gstin:"29ABCDE1234F1ZW",taxable:10000,rate:18,cgst:0,sgst:0,igst:1800,value:11800,itc:"eligible"},
-    {number:"DEMO-P02",date:"2026-11-08",supplier:"Example Local Vendor (demo)",gstin:"36ABCDE1234F1Z1",taxable:5000,rate:12,cgst:300,sgst:300,igst:0,value:5600,itc:"review"}];
+    {number:"DEMO-P02",date:"2026-11-08",supplier:"Example Local Vendor (demo)",gstin:"36ABCDE1234F1Z1",taxable:5000,rate:18,cgst:450,sgst:450,igst:0,value:5900,itc:"review"}];
 }
 function stateOptions(sel){
   return '<option value="">— state —</option>'+Object.keys(STATES).sort().map(function(k){

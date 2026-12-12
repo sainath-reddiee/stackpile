@@ -4909,7 +4909,7 @@ var CALC_GUIDES={
 "gst-calc":{
  inputs:[
   ["Amount (₹)","The figure you have — the calculator answers both readings: if it excludes GST, and if it already includes GST. Most GST mistakes are picking the wrong one of these two."],
-  ["GST rate","The slab for the goods or service: 5 / 12 / 18 / 28%. Within a state, the tax splits evenly into CGST + SGST; across states it is IGST instead — the total is the same."]
+  ["GST rate","The slab for the goods or service: GST-2.0 slabs 0 / 5 / 18 / 40% (custom rates exist for special cases). Within a state, the tax splits evenly into CGST + SGST; across states it is IGST instead — the total is the same."]
  ],
  personas:[
   ["Engineer","Removing GST is division, not subtraction: base = amount ÷ (1 + rate). Subtracting 18% from an inclusive price is the classic bug — it overstates the tax."],
