@@ -204,7 +204,7 @@ describe("checkout gating at the handler", { skip: skipReason }, () => {
     void env;
   });
 
-  test("public API + availability hide prices while checkout disabled/on hold", async () => {
+  test("public API + availability publish approved prices while checkout disabled", async () => {
     const { db } = await setup();
     const disabledEnv = { SPONSORS_DB: db };
     const { status, body } = await publicActive(disabledEnv);
@@ -213,11 +213,11 @@ describe("checkout gating at the handler", { skip: skipReason }, () => {
     assert.equal(body.slots.length, 4, "4 slots still listed");
     for (const slot of body.slots) {
       assert.ok(slot.id && slot.label, "slot metadata kept");
-      assert.equal("prices" in slot, false,
-        `${slot.id} exposed prices while on hold: ${JSON.stringify(slot)}`);
+      assert.ok(slot.prices && slot.prices[30] > 0 && slot.prices[90] > 0,
+        `${slot.id} missing published prices: ${JSON.stringify(slot)}`);
     }
-    assert.doesNotMatch(JSON.stringify(body.slots), /\b(79|199|49|119|99|249|59|149)\b/,
-      "placeholder price amount leaked in public slots");
+    assert.match(JSON.stringify(body.slots), /79/,
+      "approved price amounts missing from public slots");
     if (handlers.availability) {
       const res = await handlers.availability({
         request: new Request(
@@ -226,7 +226,7 @@ describe("checkout gating at the handler", { skip: skipReason }, () => {
       });
       const avail = await res.json();
       assert.equal(avail.checkoutEnabled, false);
-      assert.equal(avail.price, null, "availability exposed a price while on hold");
+      assert.equal(avail.price, 79, "availability must publish approved home-strip 30d price");
     }
   });
 

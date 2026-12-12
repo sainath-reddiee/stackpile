@@ -57,7 +57,7 @@ export async function publicSponsors(env) {
     {
       ok: true,
       checkoutEnabled: config.enabled,
-      slots: publicSlots(config.enabled),
+      slots: publicSlots(true),
       active,
       serverDate: today,
     },
@@ -78,7 +78,7 @@ export async function availability(env, params) {
     slotId: v.slotId,
     startDate: v.startDate,
     endDate: v.endDate,
-    price: config.enabled ? v.price : null,
+    price: v.price,
     currency: v.currency,
     checkoutEnabled: config.enabled,
   };

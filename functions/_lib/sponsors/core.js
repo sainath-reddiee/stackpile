@@ -1,7 +1,8 @@
 /**
  * Sponsor slots — pure logic (no DB, no network, no env mutation).
  *
- * Exactly 4 exclusive slots, 30/90-day durations, placeholder USD prices.
+ * Exactly 4 exclusive slots, 30/90-day durations, owner-approved final USD prices
+ * (published publicly 12 Dec 2026; checkout still gated separately).
  * Prices are config here (single source of truth); the matching Dodo product
  * IDs come from env vars (see productEnvName / README.md). Checkout stays
  * disabled unless every gate in checkoutConfig() is present.
@@ -50,7 +51,7 @@ export function slotById(slotId) {
   return SLOTS.find((s) => s.id === slotId) || null;
 }
 
-/** Placeholder price in whole USD, or null for an unknown slot/duration. */
+/** Final price in whole USD, or null for an unknown slot/duration. */
 export function priceFor(slotId, durationDays) {
   const slot = slotById(slotId);
   if (!slot) return null;
@@ -69,12 +70,12 @@ export function productEnvName(slotId, durationDays) {
 }
 
 /**
- * Public slot listing. Prices are config (above) but are only exposed
- * publicly while checkout is enabled; while sponsor slots are on hold /
- * checkout is disabled the public API omits price amounts entirely and
- * pricing is handled by email enquiry. Enabling checkout restores them.
+ * Public slot listing. Owner-approved final prices are always exposed
+ * publicly (transparency / payment-brand review); checkout enablement is
+ * a separate gate (checkoutConfig) and stays off until compliance
+ * approval + live keys.
  */
-export function publicSlots(includePrices = false) {
+export function publicSlots(includePrices = true) {
   return SLOTS.map((s) => {
     const slot = { id: s.id, label: s.label, placement: s.placement };
     if (includePrices) {

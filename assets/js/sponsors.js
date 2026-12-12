@@ -387,9 +387,10 @@ function bkValues(){
     companyWebsite:bk.honeypot.value
   };
 }
-/* Placeholder prices stay in config but are only rendered publicly while
-   checkout is enabled; on hold, pricing is by email enquiry. */
-function pricesVisible(){return state.apiOk&&state.checkoutEnabled;}
+/* Owner-approved final prices (12 Dec 2026) are published publicly for
+   transparency/brand review. Checkout itself stays hard-disabled until
+   compliance approval + live keys; booking CTA remains email enquiry. */
+function pricesVisible(){return true;}
 function bkPrice(v){
   var p=state.prices[v.slotId];
   return p?p[v.durationDays]:0;
@@ -457,7 +458,7 @@ function refreshBooking(){
   if(!state.apiOk){
     bk.checkoutNote.textContent="Online checkout is not reachable right now. Email "+CONTACT_EMAIL+" instead — the button below pre-fills your booking details.";
   }else if(!state.checkoutEnabled){
-    bk.checkoutNote.textContent="Online checkout is not switched on yet. Email "+CONTACT_EMAIL+" to book and confirm pricing — the button below pre-fills your booking details, and slots are confirmed first-come by reply.";
+    bk.checkoutNote.textContent="Online checkout is not switched on yet — no payment is taken here. Email "+CONTACT_EMAIL+" to book at the price shown; the button below pre-fills your booking details, and slots are confirmed first-come by reply.";
   }else if(bk.unavailable){
     bk.checkoutNote.textContent="That slot is not free for the dates picked. Choose a later start date, or email "+CONTACT_EMAIL+".";
   }else{

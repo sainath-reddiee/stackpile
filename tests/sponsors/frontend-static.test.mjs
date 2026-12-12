@@ -69,11 +69,13 @@ describe("frontend sponsor placements", () => {
       "ref=stackpile is not appended to sponsor outbound links");
   });
 
-  test("prices render only while checkout enabled; on hold pricing is by email", () => {
+  test("approved final prices render publicly; checkout stays email-gated", () => {
     assert.match(sponsorNamedText, /pricesVisible\(\)/,
       "no pricesVisible gate in sponsor frontend");
-    assert.match(sponsorNamedText, /pricing by email enquiry/,
-      "no email-enquiry pricing wording while on hold");
+    assert.match(sponsorNamedText, /function pricesVisible\(\)\{return true;\}/,
+      "approved prices must be visible even while checkout is disabled");
+    assert.match(sponsorNamedText, /no payment is taken here/,
+      "checkout-disabled honesty wording missing");
     // Every public money() render is behind the gate (admin panel excepted:
     // it renders booking amounts from the token-gated admin API).
     const moneyLines = sponsorNamedText.split("\n")
@@ -82,10 +84,15 @@ describe("frontend sponsor placements", () => {
       assert.ok(/pricesVisible|priceUsd|amountUsd/.test(line),
         `ungated public price render: ${line.trim()}`);
     }
-    // The static Sponsors page body must not bake in placeholder prices.
-    assert.doesNotMatch(frontendText,
-      /\$(79|199|49|119|99|249|59|149)\s*\/\s*(30|90) days/,
-      "placeholder price baked into static page/frontend copy");
+    // The static Sponsors page body publishes the approved final prices
+    // (payment-brand review needs visible pricing).
+    const pageCopy = readIfExists(join(ROOT, "assets/js/app-part-13.js")) || "";
+    for (const frag of ["$79 / 30 days", "$199 / 90 days", "$49 / 30 days",
+      "$119 / 90 days", "$99 / 30 days", "$249 / 90 days",
+      "$59 / 30 days", "$149 / 90 days"]) {
+      assert.ok(pageCopy.includes(frag),
+        `approved price missing from static copy: ${frag}`);
+    }
   });
 
   test("contract prices are shown or fetched from the sponsor API", () => {
