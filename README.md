@@ -353,3 +353,42 @@ URL state, generator order, validator, chunk caps, middleware FAQ
 schema end to end, shell markers, sponsors hold). Regenerate after
 touching any of this with the usual chain:
 `node scripts/generate-route-meta.js && node scripts/generate-sitemap.js && node scripts/generate-prerender.js && node scripts/generate-llms-full.js && node scripts/stamp-assets.js`.
+
+## Format honesty tail (Batch B10)
+
+Engines in `assets/js/convert-extras.js` (pure helpers between the
+`SPB10-PURE` markers, tested by `tests/format-b10.test.mjs`):
+
+- **eBook → PDF** (`pdf-epub`): EPUB, MOBI/AZW and FB2. MOBI/AZW books are
+  read in MOBI6 form by an in-house PalmDB + PalmDOC parser (EXTH
+  author/cover, trailing-entry stripping, `recindex` images, page-break
+  chapters). KF8-only AZW3, KFX, HUFF/CDIC-compressed and DRM-protected
+  books are refused plainly by name — no DRM stripping, no invented
+  reassembly. FB2 keeps structure: nested sections, poems, epigraphs,
+  inline binary images, cover, annotation and the notes body as a Notes
+  chapter. Chapters and sub-headings become real PDF outline bookmarks
+  (`CVX.addOutline`, toggleable), and author metadata is written.
+- **CBZ → PDF** (`pdf-cbz`): batch archives to a ZIP of PDFs, page size
+  Fit/A4/Letter without stretching, margin, quality tiers
+  (2400/1600/1100 px), reverse order for right-to-left reading, optional
+  page numbers, ComicInfo.xml title/writer into PDF metadata,
+  `__MACOSX` entries ignored. CBR (RAR) still refused.
+- **HTML → PDF** (`html-to-pdf`): fetch-by-address with the network step
+  disclosed in the tool, on the Privacy page and in the homepage FAQ.
+  The browser contacts the named site directly, credentials omitted,
+  15 s timeout, 5 MB cap, credential-bearing addresses refused; fetched
+  markup lands in the editor for review before conversion, relative
+  links are made absolute, and CORS blocks are explained with the
+  save-and-load workaround.
+- **Excel → PDF** (`xlsx-pdf`): `.xlsx`/`.xlsm` keep the full styling
+  path; legacy `.xls`, `.ods`, `.csv`/`.tsv` are read via the bundled
+  SheetJS for values, number formats, merges and column widths (the
+  result names what does not carry over). Conditional formatting now
+  covers cell-value, colour scales, data bars, icon sets (simplified
+  coloured dots), top-10, above/below average, duplicates/uniques,
+  text rules and a formula subset (comparisons, AND/OR/NOT, IF,
+  SUM/AVERAGE/MIN/MAX/COUNT ranges); unsupported rules are counted and
+  named in the result. Charts on included sheets are redrawn from
+  cached series values (column/bar incl. stacked, line, area, pie,
+  doughnut, scatter) on their own labelled pages — a redraw, never
+  claimed as Excel's rendering.
