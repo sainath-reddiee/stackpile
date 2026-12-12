@@ -738,7 +738,7 @@
       .art-body .art-meta,.page-body .art-meta{color:var(--ink-2);font-size:.84rem;font-weight:700;margin:2px 0 10px}
       .art-body .art-cta{margin:20px 0 4px}
       .art-body code,.page-body code{background:var(--panel-2);border:1.5px solid var(--line);border-radius:6px;padding:0 5px;font-size:.88em}
-      .slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}
+      .slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px;margin:14px 0}
       .slot{background:var(--panel);border:2px dashed var(--ink-2);border-radius:16px;padding:18px;text-align:center}
       .slot b{display:block;font-size:1rem;margin-bottom:4px}
       .slot span{color:var(--ink-2);font-size:.86rem;line-height:1.45;display:block}
@@ -752,9 +752,9 @@
       .sp-return{background:var(--green-soft);border:var(--border);border-radius:16px;padding:14px 16px;margin:14px 0;line-height:1.5}
       .sp-book-form{display:flex;flex-direction:column;gap:18px;margin:16px 0}
       .sp-fieldset{border:var(--border);border-radius:18px;background:var(--panel);padding:16px;margin:0;box-shadow:3px 3px 0 rgba(38,25,14,.10);min-width:0}
-      .sp-fieldset legend{padding:0 6px}
+      .sp-fieldset legend{padding:2px 8px;background:var(--panel);border-radius:8px;float:none;width:auto}
       .sp-label{display:block;font-family:"Nunito","Inter",sans-serif;font-weight:900;font-size:.95rem;margin:0 0 8px;color:var(--ink)}
-      .sp-slotpick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+      .sp-slotpick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px}
       .sp-slotpick{display:flex;gap:10px;align-items:flex-start;background:var(--yellow-soft);border:2px dashed var(--ink-2);border-radius:16px;padding:14px;cursor:pointer}
       .sp-slotpick:has(input:checked){border:var(--border);box-shadow:3px 3px 0 rgba(38,25,14,.14)}
       .sp-slotpick input,.sp-durpick input,.sp-agree input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--accent)}
@@ -1281,7 +1281,7 @@
          thick dark borders, hard offset shadows, pills; dark theme rides the
          same CSS variables. ===== */
       .fchips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 8px}
-      .fchip{border:var(--border);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;min-height:2.25rem;display:inline-flex;align-items:center;gap:6px;max-width:100%}
+      .fchip{border:var(--border);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:.92rem;line-height:1.25;white-space:nowrap;flex:0 0 auto;font-weight:600;cursor:pointer;min-height:2.25rem;display:inline-flex;align-items:center;gap:6px;max-width:100%}
       .fchip .cnt{font-size:.74rem;font-weight:700;color:var(--ink-2);background:var(--panel-2);border-radius:999px;padding:1px 7px}
       .fchip.on{background:var(--ink);color:var(--bg);box-shadow:3px 3px 0 rgba(0,0,0,.25)}
       .fchip.on .cnt{background:rgba(255,255,255,.22);color:inherit}
@@ -1322,7 +1322,7 @@
       .play-frame{width:100%;min-height:220px;border:var(--border);border-radius:12px;background:#fff}
       .console-out{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;white-space:pre-wrap;min-height:90px;margin-top:10px}
       .ws-log{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.83rem;white-space:pre-wrap;height:180px;overflow-y:auto;margin-top:10px}
-      @media (max-width:480px){.fchip{font-size:.8rem;padding:5px 10px}.sf-row input[type="text"]{min-width:0;width:100%}}
+      @media (max-width:480px){.fchip{font-size:.9rem;padding:8px 13px;min-height:44px}.sf-row input[type="text"]{min-width:0;width:100%}}
 /* ===== Depth programme: studio workbenches (photo / PDF / screenshot / data) ===== */
       .st-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
       .st-bar .sp{flex:1}

@@ -184,7 +184,7 @@ section.hero .drop-actions .btn{min-height:2.5rem}
 .common-tasks{gap:6px}
 .common-tasks button{min-height:2.25rem;padding:4px 13px;font-size:.84rem}
 .home-fbar{margin:20px 0 4px}
-#homeTagChips{max-height:86px;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 4px}
+#homeTagChips{max-height:none;overflow:visible;padding:2px}
 
 /* category deck: original stacked pile (strip layout removed) */
 .deck-arrow{display:none!important}
