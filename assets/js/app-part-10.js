@@ -1172,61 +1172,415 @@ var HOME_ACCEPT={image:"image/*",pdf:".pdf",csv:".csv,text/csv",json:".json,appl
 function routeFileKind(f){
   var n=(f.name||"").toLowerCase(),ty=f.type||"";
   if(ty.indexOf("image/svg")===0||/\.svg$/.test(n))return "svg";
-  if(ty.indexOf("image/")===0)return "image";
+  if(ty.indexOf("image/")===0||/\.(png|jpe?g|gif|webp|avif|bmp|ico|heic|heif|tiff?)$/.test(n))return "image";
   if(ty==="application/pdf"||/\.pdf$/.test(n))return "pdf";
+  if(/\.xlsx?$/.test(n)||ty.indexOf("spreadsheet")>=0||ty==="application/vnd.ms-excel")return "xlsx";
+  if(/\.docx?$/.test(n)||ty.indexOf("wordprocessing")>=0||ty==="application/msword")return "docx";
+  if(/\.pptx?$/.test(n)||ty.indexOf("presentation")>=0)return "pptx";
   if(/\.csv$/.test(n)||ty==="text/csv")return "csv";
-  if(/\.json$/.test(n)||ty==="application/json")return "json";
-  if(/\.zip$/.test(n)||ty.indexOf("zip")>=0)return "zip";
-  if(ty.indexOf("audio/")===0)return "audio";
-  if(ty.indexOf("video/")===0)return "video";
+  if(/\.jsonl?$/.test(n)||ty==="application/json")return "json";
+  if(/\.parquet$/.test(n))return "parquet";
+  if(/\.(zip|tar|gz|tgz|7z|rar)$/.test(n)||ty.indexOf("zip")>=0||ty.indexOf("compressed")>=0)return "zip";
+  if(ty.indexOf("audio/")===0||/\.(mp3|wav|ogg|m4a|flac|aac)$/.test(n))return "audio";
+  if(ty.indexOf("video/")===0||/\.(mp4|webm|mov|mkv|avi)$/.test(n))return "video";
   if(/\.(ttf|otf|woff2?)$/.test(n)||ty.indexOf("font")===0)return "font";
-  if(ty.indexOf("text/")===0||/\.(txt|md|log)$/.test(n))return "text";
+  if(/\.sql$/.test(n))return "sql";
+  if(/\.xml$/.test(n)||ty.indexOf("xml")>=0)return "xml";
+  if(/\.ya?ml$/.test(n))return "yaml";
+  if(/\.html?$/.test(n)||ty==="text/html")return "html";
+  if(/\.md$/.test(n))return "markdown";
+  if(/\.(js|ts|py|java|c|cpp|css|sh|php|rb|go|rs)$/.test(n))return "code";
+  if(ty.indexOf("text/")===0||/\.(txt|log)$/.test(n))return "text";
   return "other";
 }
-var HOME_ROUTES={image:{tool:"image-compress",kind:"image"},pdf:{tool:"pdf-merge",kind:"file"},csv:{tool:"csv-json",kind:"file"},json:{tool:"json-format",kind:"textfile"},zip:{tool:"zip-extract",kind:"file"},audio:{tool:"audio-trim",kind:"file"},video:{tool:"video-frame",kind:"file"},svg:{tool:"svg-optimizer",kind:"textfile"},text:{tool:"text-counters",kind:"textfile"},font:{tool:"file-info",kind:"file"},other:{tool:"file-info",kind:"file"}};
+/* Ranked suggestions per kind: [toolId, carryKind]. First = recommended.
+   Carry kinds: file -> #fileIn, image -> #imgFile, textfile -> read as text. */
+var HOME_SUGGEST={
+ pdf:[["pdf-merge","file"],["pdf-compress","file"],["pdf-split","file"],["pdf-word","file"],["pdf-editor","file"]],
+ image:[["image-compress","image"],["image-convert","image"],["image-resize","image"],["photo-editor","image"]],
+ csv:[["csv-studio","file"],["csv-json","file"]],
+ json:[["json-format","textfile"],["json-studio","textfile"]],
+ zip:[["zip-extract","file"],["file-info","file"]],
+ audio:[["audio-trim","file"],["audio-studio","file"],["audio-inspect","file"]],
+ video:[["video-frame","file"],["video-trim","file"],["video-studio","file"]],
+ svg:[["svg-optimizer","textfile"],["svg-png","file"],["svg-viewer","textfile"]],
+ text:[["text-counters","textfile"],["markdown-editor","textfile"]],
+ markdown:[["markdown-editor","textfile"],["text-counters","textfile"]],
+ sql:[["sql-format","textfile"]],
+ xml:[["xml-format","textfile"]],
+ yaml:[["yaml-format","textfile"]],
+ html:[["html-format","textfile"]],
+ code:[["text-counters","textfile"],["file-info","file"]],
+ xlsx:[["xlsx-csv","file"],["xlsx-pdf","file"]],
+ docx:[["docx-pdf","file"],["docx-text","file"]],
+ pptx:[["pptx-pdf","file"],["pptx-text","file"]],
+ parquet:[["parquet-viewer","file"],["file-info","file"]],
+ font:[["file-info","file"],["file-hash","file"]],
+ other:[["file-info","file"],["file-hash","file"],["zip-creator","file"]]
+};
+var HOME_ROUTES={};
+Object.keys(HOME_SUGGEST).forEach(function(k){HOME_ROUTES[k]={tool:HOME_SUGGEST[k][0][0],kind:HOME_SUGGEST[k][0][1]};});
 function dropStatusSet(text,ok){
   var s=$("dropStatus");if(!s)return;
   s.textContent=text||"";s.className="drop-status"+(ok?" ok":"");
+}
+function openDropSuggestion(toolId,kind,group,text){
+  gotoTool(toolId);
+  var tries=0;
+  (function attempt(){
+    tries++;
+    if(kind==="textfile"||text!=null){
+      var ti=$("toolInput");
+      if(ti){
+        if(text!=null){ti.value=text;ti.dispatchEvent(new Event("input",{bubbles:true}));var rb=$("runBtn");if(rb&&activeTool&&typeof activeTool.run==="function")rb.click();return;}
+        var rd=new FileReader();
+        rd.onload=function(){ti.value=String(rd.result||"");ti.dispatchEvent(new Event("input",{bubbles:true}));var rb=$("runBtn");if(rb&&activeTool&&typeof activeTool.run==="function")rb.click();};
+        rd.onerror=function(){toast("Could not read that file as text.");};
+        rd.readAsText(group[0]);return;
+      }
+    }else{
+      var input=$(kind==="image"?"imgFile":"fileIn")||$("fileIn")||$("imgFile");
+      if(input){
+        try{var dt=new DataTransfer();group.forEach(function(f){dt.items.add(f);});input.files=dt.files;}catch(e){}
+        input.dispatchEvent(new Event("change",{bubbles:true}));
+        if(typeof refreshDropzones==="function")refreshDropzones();
+        return;
+      }
+    }
+    if(tries<25)setTimeout(attempt,160);
+    else toast("Tool opened — choose the file there to continue.");
+  })();
 }
 function homeRouteFiles(files){
   files=Array.prototype.slice.call(files||[]);if(!files.length)return;
   var groups={},order=[];
   files.forEach(function(f){var k=routeFileKind(f);if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(f);});
   var box=$("dropFiles");
-  if(box){
-    box.hidden=false;
-    box.innerHTML=files.map(function(f){
-      var r=HOME_ROUTES[routeFileKind(f)],t=toolById(r.tool);
-      return '<span class="dchip"><span>'+esc(f.name)+'</span><span class="dsize">'+fmtBytes(f.size)+'</span><span class="dtool">→ '+esc(t?tName(t):r.tool)+'</span></span>';
-    }).join("")+'<div class="dz-progress" id="dropProg"><i style="width:12%"></i></div>';
-    var bar=$("dropProg").firstChild,w=12;
-    var pi=setInterval(function(){w=Math.min(w+22,92);bar.style.width=w+"%";},140);
-    setTimeout(function(){clearInterval(pi);bar.style.width="100%";},650);
+  if(!box){var r=HOME_ROUTES[order[0]];openDropSuggestion(r.tool,r.kind,groups[order[0]]);return;}
+  box.hidden=false;
+  box.innerHTML=order.map(function(k,gi){
+    var group=groups[k];
+    var chips=group.map(function(f){return '<span class="dchip"><span>'+esc(f.name)+'</span><span class="dsize">'+fmtBytes(f.size)+'</span></span>';}).join("");
+    var btns=(HOME_SUGGEST[k]||HOME_SUGGEST.other).filter(function(sg){return toolById(sg[0]);}).map(function(sg,i){
+      var t=toolById(sg[0]);
+      return '<button type="button" class="drop-suggest'+(i===0?" rec":"")+'" data-drop-group="'+gi+'" data-drop-tool="'+sg[0]+'" data-drop-kind="'+sg[1]+'">'+esc(t?tName(t):sg[0])+(i===0?' <span>Recommended</span>':"")+'</button>';
+    }).join("");
+    return '<div class="drop-group">'+chips+'<div class="drop-suggests" role="group" aria-label="Suggested tools">'+btns+'</div></div>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-drop-tool]"),function(b){
+    b.addEventListener("click",function(){
+      var k=order[+b.getAttribute("data-drop-group")];
+      openDropSuggestion(b.getAttribute("data-drop-tool"),b.getAttribute("data-drop-kind"),groups[k]);
+    });
+  });
+  dropStatusSet(files.length+(files.length===1?" file":" files")+" ready — pick a tool, your file carries over.",true);
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function homePaste(){
+  function armToast(){toast(tStr("pressCtrlV"));homePaste._armed=true;}
+  if(navigator.clipboard&&navigator.clipboard.read){
+    navigator.clipboard.read().then(function(items){
+      var files=[],texts=[],pending=0,done=false;
+      function finish(){if(done)return;done=true;if(files.length)homeRouteFiles(files);else if(texts.length)homeRouteText(texts[0]);else armToast();}
+      items.forEach(function(it){
+        it.types.forEach(function(ty){
+          if(ty==="text/plain"){pending++;it.getType(ty).then(function(b){b.text().then(function(tx){if(tx)texts.push(tx);if(--pending<=0)finish();});},function(){if(--pending<=0)finish();});}
+          else{pending++;it.getType(ty).then(function(b){files.push(new File([b],"pasted-file."+(ty.split("/")[1]||"bin"),{type:ty}));if(--pending<=0)finish();},function(){if(--pending<=0)finish();});}
+        });
+      });
+      if(!pending)finish();
+    },function(){
+      if(navigator.clipboard.readText){navigator.clipboard.readText().then(function(tx){if(tx)homeRouteText(tx);else armToast();},function(){armToast();});}
+      else armToast();
+    });
+  }else if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(tx){if(tx)homeRouteText(tx);else armToast();},function(){armToast();});
+  }else armToast();
+}
+function detectTextKind(tx){
+  var t=String(tx||"").trim();
+  if(!t)return "text";
+  try{JSON.parse(t);return "json";}catch(e){}
+  if(/^https?:\/\/\S+$/.test(t))return "url";
+  if(/^(select|insert|update|delete|create|with)\b/i.test(t))return "sql";
+  if(/^<\?xml|^<[a-z][\s\S]*<\/[a-z]+>$/i.test(t))return "xml";
+  var lines=t.split(/\n/).filter(function(l){return l.trim();});
+  if(lines.length>1&&lines.every(function(l){return l.indexOf(",")>=0;}))return "csv";
+  if(/^[\w-]+:\s/m.test(t)&&lines.length>1)return "yaml";
+  if(/^#{1,6}\s/m.test(t))return "markdown";
+  return "text";
+}
+function homeRouteText(tx){
+  var kind=detectTextKind(tx);
+  var map={json:[["json-format"],["json-studio"]],sql:[["sql-format"]],xml:[["xml-format"]],yaml:[["yaml-format"]],markdown:[["markdown-editor"],["text-counters"]],csv:[["csv-json"]],url:[["text-counters"]],text:[["text-counters"],["markdown-editor"]]};
+  var box=$("dropFiles");
+  if(!box){openDropSuggestion(map[kind][0][0],"textfile",null,tx);return;}
+  box.hidden=false;
+  box.innerHTML='<div class="drop-group"><span class="dchip"><span>Pasted '+esc(kind.toUpperCase())+' text</span><span class="dsize">'+tx.length+' chars</span></span><div class="drop-suggests">'+map[kind].filter(function(sg){return toolById(sg[0]);}).map(function(sg,i){var t=toolById(sg[0]);return '<button type="button" class="drop-suggest'+(i===0?" rec":"")+'" data-drop-text-tool="'+sg[0]+'">'+esc(t?tName(t):sg[0])+(i===0?' <span>Recommended</span>':"")+'</button>';}).join("")+'</div></div>';
+  Array.prototype.forEach.call(box.querySelectorAll("[data-drop-text-tool]"),function(b){
+    b.addEventListener("click",function(){openDropSuggestion(b.getAttribute("data-drop-text-tool"),"textfile",null,tx);});
+  });
+  dropStatusSet("Pasted text ready — pick a tool.",true);
+}
+document.addEventListener("paste",function(e){
+  var key=dzPasteInto._armed;if(!key)return;
+  dzPasteInto._armed=null;
+  var z=DZONES[key];if(!z)return;
+  var files=e.clipboardData&&e.clipboardData.files;
+  if(files&&files.length){
+    if(z.input.multiple){
+      var dt=new DataTransfer();
+      dzFiles(z.input).forEach(function(x){dt.items.add(x);});
+      Array.prototype.forEach.call(files,function(f){dt.items.add(f);});
+      z.input.files=dt.files;
+    }else z.input.files=files;
+    z.input.dispatchEvent(new Event("change",{bubbles:true}));
   }
-  var first=order[0],r=HOME_ROUTES[first],group=groups[first];
-  var t=toolById(r.tool);
-  dropStatusSet(t?tName(t):r.tool,true);
-  setTimeout(function(){
-    if(r.kind==="textfile"){
-      var rd=new FileReader();
-      rd.onload=function(){
-        gotoTool(r.tool);
-        $("toolInput").value=String(rd.result||"");
-        var rb=$("runBtn");if(rb&&activeTool&&typeof activeTool.run==="function")rb.click();
-      };
-      rd.readAsText(group[0]);
+});
+function buildDropzones(){
+  buildDropzone("file","fileIn","fileMsg");
+  buildDropzone("image","imgFile","imgMsg");
+  var ir=$("imgRun");
+  if(ir&&!ir.getAttribute("data-dz-wired")){ir.setAttribute("data-dz-wired","1");ir.addEventListener("click",function(){if($("imgFile")&&$("imgFile").files.length)dzProgress("image",true);});}
+}
+function refreshDropzones(){
+  Object.keys(DZONES).forEach(function(key){
+    var z=DZONES[key];
+    var txt=z.zone.querySelector(".dz-txt"),sub=z.zone.querySelector(".dz-sub");
+    if(key==="file"&&activeTool){
+      var info=spAcceptInfo(activeTool.fileAccept||z.input.accept||"");
+      var multi=!!activeTool.fileMultiple;
+      var multiWord=info.noun==="image"?"images":info.label==="PDF"?"PDF files":"files";
+      if(CUR_LANG==="en")txt.textContent="Drag & drop "+(multi?multiWord:info.a)+" here, or";
+      else txt.textContent=tStr("dzDrag");
+      var dzNote=SP_DZ_NOTE[activeTool.id];
+      sub.textContent=info.label+" · "+(dzNote||(multi?"multiple "+multiWord:"one "+info.noun))+" · "+tStr("localNote");
+      var lbl=document.querySelector('label[for="fileIn"]');
+      if(lbl&&CUR_LANG==="en")lbl.textContent="Choose "+(multi?multiWord:info.a)+" — or drag & drop "+(multi?"them":"it")+" onto this panel";
+    }else if(key==="image"){
+      var imgMulti=!!(activeTool&&typeof SP_IMG_MULTI!=="undefined"&&SP_IMG_MULTI[activeTool.id]);
+      if(CUR_LANG==="en")txt.textContent=imgMulti?"Drag & drop images here, or":"Drag & drop an image here, or";
+      else txt.textContent=tStr("dzDrag");
+      var imgNote=activeTool&&SP_DZ_NOTE[activeTool.id];
+      sub.textContent="Images (JPG, PNG, WebP and more) · "+(imgNote||"one image")+" · "+(spIsByokTool(activeTool)?spByokNote():tStr("localNote"));
+      var ilbl=document.querySelector('label[for="imgFile"]');
+      if(ilbl&&CUR_LANG==="en")ilbl.textContent=imgMulti?"Choose images — or drag & drop them onto this panel":"Choose an image — or drag & drop it onto this panel";
     }else{
-      gotoTool(r.tool);
-      var input=$(r.kind==="image"?"imgFile":"fileIn");
-      if(input){
-        var dt=new DataTransfer();
-        group.forEach(function(f){dt.items.add(f);});
-        try{input.files=dt.files;}catch(e){}
-        input.dispatchEvent(new Event("change",{bubbles:true}));
+      /* Extras-upload zones (studios, widgets): same truthful shell as
+         the main dropzones — formats, one-image, on-device note. */
+      var acc=(z.input.accept||"");
+      if(/image/.test(acc)){
+        txt.textContent="Drag & drop an image here, or";
+        if(sub)sub.textContent="Images (JPG, PNG, WebP and more) · one image · "+tStr("localNote");
+      }else{
+        txt.textContent=tStr("dzDrag");
+        if(sub)sub.textContent=tStr("localNote");
       }
-      if(typeof refreshDropzones==="function")refreshDropzones();
     }
-  },700);
+    z.zone.querySelector('[data-dz-act="paste"]').textContent=tStr("dzPaste");
+    z.zone.querySelector('[data-dz-act="clear"]').textContent=tStr("dzClear");
+    dzRenderChips(key);
+  });
+  spSyncCtas();
+}
+/* BYOK AI tools (bring your own key): on Run, content + the user's own key go
+   from the browser directly to the provider they chose. Their badge and
+   dropzone note must say so; every other tool keeps the on-device wording. */
+var SP_BYOK_TOOLS={"ai-settings":1,"ai-chatpdf-key":1,"ai-summarize-key":1,"ai-translate-key":1,"ai-rewrite-key":1,"ai-extract-key":1,"ai-vision-key":1,"ai-sheet-key":1,"ai-code-key":1};
+function spIsByokTool(t){return !!(t&&t.id&&SP_BYOK_TOOLS[t.id]);}
+function spByokNote(){return "Uses your API key — content goes to your provider";}
+function spSyncByokBadge(){
+  try{
+    var badge=document.querySelector(".td-local");
+    if(!badge||typeof activeTool==="undefined"||!activeTool)return;
+    var byok=spIsByokTool(activeTool);
+    var want=byok?spByokNote():"Runs on your device — nothing uploaded";
+    var title=byok?"This BYOK AI tool sends your content from your browser directly to the AI provider you choose, using your own API key. Stackpile never sees your content or key. The on-device AI tools need no key.":"This tool runs in your browser. Your input is not uploaded.";
+    if(badge.textContent.replace(/^\s+|\s+$/g,"")!==want)badge.innerHTML='<i aria-hidden="true"></i>'+want;
+    if(badge.getAttribute("title")!==title)badge.setAttribute("title",title);
+    if(byok)badge.setAttribute("data-byok","1");else badge.removeAttribute("data-byok");
+  }catch(e){}
+}
+(function(){
+  try{
+    var titleEl=document.getElementById("toolName");
+    var host=titleEl&&titleEl.parentNode?titleEl.parentNode:document.body;
+    if(host&&typeof MutationObserver!=="undefined"){
+      new MutationObserver(function(){spSyncByokBadge();}).observe(host,{childList:true,subtree:true,characterData:true});
+    }
+  }catch(e){}
+  /* app-02.js (loaded after this file) redefines I18N with all languages, so the
+     English strings above are overwritten before first paint completes. Patch
+     I18N.en back once every script has run; translations are left untouched
+     (noted gap — do not machine-translate privacy copy). */
+  function patchEn(){
+    try{
+      if(typeof I18N!=="undefined"&&I18N.en){
+        var en=I18N.en;
+        en.localNote="Nothing leaves this device, except in BYOK AI tools you connect";
+        en.privacy1="Nothing is uploaded — every tool runs on this device, in this tab, except BYOK AI tools you connect with your own key.";
+        en.privacy2="No Stackpile account, and your files and text are never tracked or logged by Stackpile. In a BYOK AI tool, your content goes to the provider you chose, under its terms.";
+        en.privacy3="Favorites, recents and settings are remembered in this browser only — nothing is sent anywhere, Clear data in Settings wipes them, and BYOK API keys are session-only unless you tick Remember.";
+        en.faq1a="Yes. Tools run in your browser, so there is no Stackpile server bill to pass on — no account, no watermark, no per-file limits. BYOK AI tools use your own provider key, so any provider charges are on your provider account.";
+        en.faq2a="Nowhere, for almost every tool: files are processed on your device and never uploaded. The exception is the BYOK AI tools — there, pressing Run sends your content from your browser directly to the AI provider you chose, using your own key. Stackpile never sees it. Only small preferences (favorites, recents, settings, language) are remembered in this browser, and Clear data in Settings wipes them.";
+        en.faq3a="The on-device AI tools run open models on your device: the first run downloads the model — its size is stated on the tool — and after that it works in the tab, offline. The BYOK AI tools download no model; they call a provider you choose, with your own key, when you press Run.";
+        en.faq4a="Once the page has loaded, most tools keep working without a connection, because everything runs locally. On-device AI tools need their one-time model download first, and Markdown maths and diagrams download their open-source rendering engines only when a document uses them; your files still never leave the device. BYOK AI tools need a connection, because they call your chosen provider.";
+      }
+      if((typeof CUR_LANG==="undefined"||CUR_LANG==="en")&&typeof I18N!=="undefined"&&I18N.en){
+        ["localNote","privacy1","privacy2","privacy3","faq1a","faq2a","faq3a","faq4a"].forEach(function(k){
+          Array.prototype.forEach.call(document.querySelectorAll('[data-i18n="'+k+'"]'),function(el){el.textContent=I18N.en[k];});
+        });
+      }
+      spSyncByokBadge();
+    }catch(e){}
+  }
+  /* Boot scripts may run after DOMContentLoaded, and app-02.js loads after
+     this file, so patch again on window load and after every language
+     switch back to English (applyLang would otherwise restore the old
+     unscoped English strings from its own table). */
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",patchEn);
+  else patchEn();
+  [0,250,1000].forEach(function(ms){setTimeout(patchEn,ms);});
+  window.addEventListener("load",function(){
+    patchEn();
+    try{
+      if(typeof applyLang==="function"&&!applyLang.__spByokWrapped){
+        var origApplyLang=applyLang;
+        var wrapped=function(code){var r=origApplyLang.apply(this,arguments);patchEn();return r;};
+        wrapped.__spByokWrapped=1;
+        window.applyLang=wrapped;
+      }
+    }catch(e){}
+  });
+})();
+function enhanceExtrasUploads(){
+  var ex=$("toolExtras");if(!ex)return;
+  var msgEl=ex.querySelector(".msg,.st-msg,.dz-status");
+  var msgId=(msgEl&&msgEl.id)?msgEl.id:"toolMsg";
+  Array.prototype.forEach.call(ex.querySelectorAll('input[type="file"]'),function(inp){
+    if(inp.hasAttribute("hidden"))return;
+    var id=inp.id;if(!id)return;
+    var key="x-"+id;
+    var z=DZONES[key];
+    if(z&&z.input!==inp){
+      /* The extras were re-rendered since this zone was built — its
+         input is a detached node now. Retire the stale zone and build
+         a fresh one around the live input. */
+      if(z.zone&&z.zone.parentNode)z.zone.parentNode.removeChild(z.zone);
+      if(z._pi){clearInterval(z._pi);z._pi=null;}
+      delete DZONES[key];z=null;
+    }
+    if(z)return;
+    buildDropzone(key,id,msgId);
+  });
+}
+var HOME_ACCEPT={image:"image/*",pdf:".pdf",csv:".csv,text/csv",json:".json,application/json",zip:".zip",text:".txt,.md,text/plain",audio:"audio/*",video:"video/*",svg:".svg,image/svg+xml",font:".ttf,.otf,.woff,.woff2"};
+function routeFileKind(f){
+  var n=(f.name||"").toLowerCase(),ty=f.type||"";
+  if(ty.indexOf("image/svg")===0||/\.svg$/.test(n))return "svg";
+  if(ty.indexOf("image/")===0||/\.(png|jpe?g|gif|webp|avif|bmp|ico|heic|heif|tiff?)$/.test(n))return "image";
+  if(ty==="application/pdf"||/\.pdf$/.test(n))return "pdf";
+  if(/\.xlsx?$/.test(n)||ty.indexOf("spreadsheet")>=0||ty==="application/vnd.ms-excel")return "xlsx";
+  if(/\.docx?$/.test(n)||ty.indexOf("wordprocessing")>=0||ty==="application/msword")return "docx";
+  if(/\.pptx?$/.test(n)||ty.indexOf("presentation")>=0)return "pptx";
+  if(/\.csv$/.test(n)||ty==="text/csv")return "csv";
+  if(/\.jsonl?$/.test(n)||ty==="application/json")return "json";
+  if(/\.parquet$/.test(n))return "parquet";
+  if(/\.(zip|tar|gz|tgz|7z|rar)$/.test(n)||ty.indexOf("zip")>=0||ty.indexOf("compressed")>=0)return "zip";
+  if(ty.indexOf("audio/")===0||/\.(mp3|wav|ogg|m4a|flac|aac)$/.test(n))return "audio";
+  if(ty.indexOf("video/")===0||/\.(mp4|webm|mov|mkv|avi)$/.test(n))return "video";
+  if(/\.(ttf|otf|woff2?)$/.test(n)||ty.indexOf("font")===0)return "font";
+  if(/\.sql$/.test(n))return "sql";
+  if(/\.xml$/.test(n)||ty.indexOf("xml")>=0)return "xml";
+  if(/\.ya?ml$/.test(n))return "yaml";
+  if(/\.html?$/.test(n)||ty==="text/html")return "html";
+  if(/\.md$/.test(n))return "markdown";
+  if(/\.(js|ts|py|java|c|cpp|css|sh|php|rb|go|rs)$/.test(n))return "code";
+  if(ty.indexOf("text/")===0||/\.(txt|log)$/.test(n))return "text";
+  return "other";
+}
+/* Ranked suggestions per kind: [toolId, carryKind]. First = recommended.
+   Carry kinds: file -> #fileIn, image -> #imgFile, textfile -> read as text. */
+var HOME_SUGGEST={
+ pdf:[["pdf-merge","file"],["pdf-compress","file"],["pdf-split","file"],["pdf-word","file"],["pdf-editor","file"]],
+ image:[["image-compress","image"],["image-convert","image"],["image-resize","image"],["photo-editor","image"]],
+ csv:[["csv-studio","file"],["csv-json","file"]],
+ json:[["json-format","textfile"],["json-studio","textfile"]],
+ zip:[["zip-extract","file"],["file-info","file"]],
+ audio:[["audio-trim","file"],["audio-studio","file"],["audio-inspect","file"]],
+ video:[["video-frame","file"],["video-trim","file"],["video-studio","file"]],
+ svg:[["svg-optimizer","textfile"],["svg-png","file"],["svg-viewer","textfile"]],
+ text:[["text-counters","textfile"],["markdown-editor","textfile"]],
+ markdown:[["markdown-editor","textfile"],["text-counters","textfile"]],
+ sql:[["sql-format","textfile"]],
+ xml:[["xml-format","textfile"]],
+ yaml:[["yaml-format","textfile"]],
+ html:[["html-format","textfile"]],
+ code:[["text-counters","textfile"],["file-info","file"]],
+ xlsx:[["xlsx-csv","file"],["xlsx-pdf","file"]],
+ docx:[["docx-pdf","file"],["docx-text","file"]],
+ pptx:[["pptx-pdf","file"],["pptx-text","file"]],
+ parquet:[["parquet-viewer","file"],["file-info","file"]],
+ font:[["file-info","file"],["file-hash","file"]],
+ other:[["file-info","file"],["file-hash","file"],["zip-creator","file"]]
+};
+var HOME_ROUTES={};
+Object.keys(HOME_SUGGEST).forEach(function(k){HOME_ROUTES[k]={tool:HOME_SUGGEST[k][0][0],kind:HOME_SUGGEST[k][0][1]};});
+function dropStatusSet(text,ok){
+  var s=$("dropStatus");if(!s)return;
+  s.textContent=text||"";s.className="drop-status"+(ok?" ok":"");
+}
+function openDropSuggestion(toolId,kind,group,text){
+  gotoTool(toolId);
+  var tries=0;
+  (function attempt(){
+    tries++;
+    if(kind==="textfile"||text!=null){
+      var ti=$("toolInput");
+      if(ti){
+        if(text!=null){ti.value=text;ti.dispatchEvent(new Event("input",{bubbles:true}));var rb=$("runBtn");if(rb&&activeTool&&typeof activeTool.run==="function")rb.click();return;}
+        var rd=new FileReader();
+        rd.onload=function(){ti.value=String(rd.result||"");ti.dispatchEvent(new Event("input",{bubbles:true}));var rb=$("runBtn");if(rb&&activeTool&&typeof activeTool.run==="function")rb.click();};
+        rd.onerror=function(){toast("Could not read that file as text.");};
+        rd.readAsText(group[0]);return;
+      }
+    }else{
+      var input=$(kind==="image"?"imgFile":"fileIn")||$("fileIn")||$("imgFile");
+      if(input){
+        try{var dt=new DataTransfer();group.forEach(function(f){dt.items.add(f);});input.files=dt.files;}catch(e){}
+        input.dispatchEvent(new Event("change",{bubbles:true}));
+        if(typeof refreshDropzones==="function")refreshDropzones();
+        return;
+      }
+    }
+    if(tries<25)setTimeout(attempt,160);
+    else toast("Tool opened — choose the file there to continue.");
+  })();
+}
+function homeRouteFiles(files){
+  files=Array.prototype.slice.call(files||[]);if(!files.length)return;
+  var groups={},order=[];
+  files.forEach(function(f){var k=routeFileKind(f);if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(f);});
+  var box=$("dropFiles");
+  if(!box){var r=HOME_ROUTES[order[0]];openDropSuggestion(r.tool,r.kind,groups[order[0]]);return;}
+  box.hidden=false;
+  box.innerHTML=order.map(function(k,gi){
+    var group=groups[k];
+    var chips=group.map(function(f){return '<span class="dchip"><span>'+esc(f.name)+'</span><span class="dsize">'+fmtBytes(f.size)+'</span></span>';}).join("");
+    var btns=(HOME_SUGGEST[k]||HOME_SUGGEST.other).filter(function(sg){return toolById(sg[0]);}).map(function(sg,i){
+      var t=toolById(sg[0]);
+      return '<button type="button" class="drop-suggest'+(i===0?" rec":"")+'" data-drop-group="'+gi+'" data-drop-tool="'+sg[0]+'" data-drop-kind="'+sg[1]+'">'+esc(t?tName(t):sg[0])+(i===0?' <span>Recommended</span>':"")+'</button>';
+    }).join("");
+    return '<div class="drop-group">'+chips+'<div class="drop-suggests" role="group" aria-label="Suggested tools">'+btns+'</div></div>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-drop-tool]"),function(b){
+    b.addEventListener("click",function(){
+      var k=order[+b.getAttribute("data-drop-group")];
+      openDropSuggestion(b.getAttribute("data-drop-tool"),b.getAttribute("data-drop-kind"),groups[k]);
+    });
+  });
+  dropStatusSet(files.length+(files.length===1?" file":" files")+" ready — pick a tool, your file carries over.",true);
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function homePaste(){
   function armToast(){toast(tStr("pressCtrlV"));homePaste._armed=true;}
@@ -1256,7 +1610,9 @@ function homeRouteText(tx){
   var rb=$("runBtn");if(rb&&activeTool&&typeof activeTool.run==="function")rb.click();
 }
 document.addEventListener("paste",function(e){
-  if(!homePaste._armed)return;
+  var card=$("dropCard");
+  var onHome=card&&card.offsetParent!==null;
+  if(!homePaste._armed&&!onHome)return;
   var tag=(e.target&&e.target.tagName)||"";
   if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
   homePaste._armed=false;
@@ -1270,6 +1626,8 @@ function wireHomeDrop(){
   if(!card||!hf)return;
   ["dragenter","dragover"].forEach(function(ev){card.addEventListener(ev,function(e){e.preventDefault();card.classList.add("drag");});});
   ["dragleave","drop"].forEach(function(ev){card.addEventListener(ev,function(e){e.preventDefault();card.classList.remove("drag");});});
+  window.addEventListener("dragover",function(e){if(card.offsetParent!==null)e.preventDefault();});
+  window.addEventListener("drop",function(e){if(card.offsetParent!==null&&e.target!==card&&!(card.contains&&card.contains(e.target))){var wf=e.dataTransfer&&e.dataTransfer.files;if(wf&&wf.length){e.preventDefault();homeRouteFiles(wf);}}});
   card.addEventListener("drop",function(e){
     var files=e.dataTransfer&&e.dataTransfer.files;
     if(files&&files.length)homeRouteFiles(files);
@@ -2812,7 +3170,9 @@ function fqRender(){
       card.appendChild(handle);
       card.addEventListener("dragover",function(e){if(q._drag!=null&&q._drag!==i){e.preventDefault();card.style.outline="3px solid var(--accent)";}});
       card.addEventListener("dragleave",function(){card.style.outline="";});
-      card.addEventListener("drop",function(e){
+      window.addEventListener("dragover",function(e){if(card.offsetParent!==null)e.preventDefault();});
+  window.addEventListener("drop",function(e){if(card.offsetParent!==null&&e.target!==card&&!(card.contains&&card.contains(e.target))){var wf=e.dataTransfer&&e.dataTransfer.files;if(wf&&wf.length){e.preventDefault();homeRouteFiles(wf);}}});
+  card.addEventListener("drop",function(e){
         e.preventDefault();card.style.outline="";
         var from=q._drag;if(from==null||from===i)return;
         var moved=q.files.splice(from,1)[0];q.files.splice(i,0,moved);
@@ -3721,7 +4081,9 @@ function sp2BuildGrid(){
       card.addEventListener("dragend",function(){card.classList.remove("dragging");SP2._dragPage=null;});
       card.addEventListener("dragover",function(e){e.preventDefault();card.classList.add("drop-target");});
       card.addEventListener("dragleave",function(){card.classList.remove("drop-target");});
-      card.addEventListener("drop",function(e){
+      window.addEventListener("dragover",function(e){if(card.offsetParent!==null)e.preventDefault();});
+  window.addEventListener("drop",function(e){if(card.offsetParent!==null&&e.target!==card&&!(card.contains&&card.contains(e.target))){var wf=e.dataTransfer&&e.dataTransfer.files;if(wf&&wf.length){e.preventDefault();homeRouteFiles(wf);}}});
+  card.addEventListener("drop",function(e){
         e.preventDefault();card.classList.remove("drop-target");
         var from=SP2._dragPage;if(!from||from===pageNum)return;
         var order2=SP2.order.slice();
