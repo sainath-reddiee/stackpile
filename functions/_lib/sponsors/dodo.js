@@ -32,8 +32,11 @@ async function dodoPost(env, path, payload) {
     data = null;
   }
   if (!res.ok) {
-    // Status only — response bodies can echo request data; keep them out of logs/DB.
-    const err = new Error(`dodo_http_${res.status}`);
+    // Status + sanitized provider error code only — bodies can echo request
+    // data; keep everything except a short machine code out of logs/DB.
+    const rawCode = data && (data.code || data.error_code || (data.error && data.error.code));
+    const code = typeof rawCode === "string" && /^[A-Za-z0-9_.-]{1,64}$/.test(rawCode) ? `:${rawCode}` : "";
+    const err = new Error(`dodo_http_${res.status}${code}`);
     err.status = res.status;
     throw err;
   }

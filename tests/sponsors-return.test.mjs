@@ -1,0 +1,13 @@
+import { readFileSync } from "node:fs";
+const sponsors = readFileSync(new URL("../assets/js/sponsors.js", import.meta.url), "utf8");
+const dodo = readFileSync(new URL("../functions/_lib/sponsors/dodo.js", import.meta.url), "utf8");
+let pass = 0, fail = 0;
+const ok = (c, name) => { if (c) { pass++; } else { fail++; console.error("FAIL", name); } };
+ok(sponsors.includes('qs.get("payment_id")'), "payment_id return param read");
+ok(sponsors.includes("Payment received — your booking is pending approval."), "success banner copy");
+ok(sponsors.includes("Payment not completed — no charge was taken."), "failed banner copy");
+ok(sponsors.includes("Booking reference: "), "booking reference shown");
+ok(sponsors.includes("scrollIntoView"), "banner scrolled into view");
+ok(dodo.includes("dodo_http_${res.status}${code}"), "sanitized dodo error code surfaced");
+console.log(`sponsors-return: ${pass} pass, ${fail} fail`);
+process.exit(fail ? 1 : 0);
