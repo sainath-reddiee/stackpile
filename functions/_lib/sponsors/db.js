@@ -4,7 +4,7 @@
  * primary-key clash = slot already taken that day) rolls back everything.
  * That PK, not application checks, is the double-booking guard.
  */
-import { dateRange } from "./core.js";
+import { addDays, capacityFor, dateRange } from "./core.js";
 
 let schemaReady=false;
 export async function ensureSchema(db){
@@ -13,6 +13,17 @@ export async function ensureSchema(db){
  const names=(cols.results||[]).map(r=>r.name);
  if(names.length && !names.includes("slot_id")){
    await db.batch([db.prepare("DROP TABLE IF EXISTS reservation_days"),db.prepare("DROP TABLE IF EXISTS webhook_events"),db.prepare("DROP TABLE IF EXISTS bookings")]);
+ }
+ const rd = await db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='reservation_days'").first().catch(()=>null);
+ if(rd && rd.sql && /PRIMARY KEY \(slot_id, day\)/.test(rd.sql)){
+   await db.batch([
+     db.prepare(`CREATE TABLE reservation_days_new (
+  slot_id TEXT NOT NULL, day TEXT NOT NULL, booking_id TEXT NOT NULL,
+  PRIMARY KEY (slot_id, day, booking_id))`),
+     db.prepare("INSERT OR IGNORE INTO reservation_days_new SELECT slot_id, day, booking_id FROM reservation_days"),
+     db.prepare("DROP TABLE reservation_days"),
+     db.prepare("ALTER TABLE reservation_days_new RENAME TO reservation_days"),
+   ]);
  }
  await db.batch([
   db.prepare(`CREATE TABLE IF NOT EXISTS bookings (
@@ -69,7 +80,7 @@ export async function ensureSchema(db){
                 ('home-strip','home-tile','tool-strip','guide-category')),
   day         TEXT NOT NULL,  -- YYYY-MM-DD (UTC)
   booking_id  TEXT NOT NULL REFERENCES bookings (id),
-  PRIMARY KEY (slot_id, day)
+  PRIMARY KEY (slot_id, day, booking_id)
 )`),
   db.prepare(`CREATE INDEX IF NOT EXISTS idx_reservation_days_booking
   ON reservation_days (booking_id)`),
@@ -135,18 +146,46 @@ export async function getBookingByPaymentId(db, paymentId) {
     .first();
 }
 
-/** Days in [startDate, endDate] already reserved for slotId by someone else. */
+/** Days in [startDate, endDate] already AT capacity for slotId (multi-sponsor:
+ * a day conflicts only when capacity other bookings already hold it). */
 export async function findConflicts(db, slotId, startDate, endDate, excludeBookingId = null) {
   const { results } = await db
     .prepare(
-      `SELECT day, booking_id FROM reservation_days
+      `SELECT day, COUNT(*) AS n FROM reservation_days
         WHERE slot_id = ? AND day BETWEEN ? AND ?
           AND (? IS NULL OR booking_id != ?)
-        ORDER BY day`,
+        GROUP BY day HAVING n >= ? ORDER BY day`,
     )
-    .bind(slotId, startDate, endDate, excludeBookingId, excludeBookingId)
+    .bind(slotId, startDate, endDate, excludeBookingId, excludeBookingId, capacityFor(slotId))
     .all();
   return results || [];
+}
+
+/** Per-slot inventory for public display: capacity, live taken, pending
+ * holds/approvals, available now, sold-out + next available date. */
+export async function getInventory(db, today) {
+  const { results } = await db.prepare(
+    `SELECT slot_id, status, start_date, end_date FROM bookings
+      WHERE status IN ('approved','paid_pending_approval','pending_payment','refund_pending')
+        AND end_date >= ? ORDER BY slot_id, end_date`).bind(today).all();
+  const rows = results || [];
+  return rows;
+}
+export function inventoryFor(slotId, rows, today) {
+  const capacity = capacityFor(slotId);
+  const mine = rows.filter((r) => r.slot_id === slotId);
+  const live = mine.filter((r) => r.status === "approved" && r.start_date <= today && r.end_date >= today);
+  const pending = mine.filter((r) => r.status !== "approved" && r.start_date <= today && r.end_date >= today);
+  const bookedAhead = mine.filter((r) => r.status === "approved" && r.start_date > today).length;
+  const taken = live.length;
+  const available = Math.max(0, capacity - taken - pending.length);
+  const soldOut = available === 0;
+  let nextAvailableDate = null;
+  if (soldOut && live.length) {
+    const ends = live.map((r) => r.end_date).sort();
+    nextAvailableDate = addDays(ends[0], 1);
+  }
+  return { capacity, taken, pending: pending.length, bookedAhead, available, soldOut, nextAvailableDate };
 }
 
 export async function getActiveSponsors(db, today) {
@@ -185,11 +224,26 @@ export async function recentBookingsByIp(db, ipHash, sinceIso) {
 }
 
 function reservationInserts(db, booking) {
+  const cap = capacityFor(booking.slotId);
   return dateRange(booking.startDate, booking.durationDays).map((day) =>
     db.prepare(
-      "INSERT INTO reservation_days (slot_id, day, booking_id) VALUES (?, ?, ?)",
-    ).bind(booking.slotId, day, booking.id),
+      `INSERT OR IGNORE INTO reservation_days (slot_id, day, booking_id)
+       SELECT ?, ?, ? WHERE (SELECT COUNT(*) FROM reservation_days
+         WHERE slot_id = ? AND day = ? AND booking_id != ?) < ?`,
+    ).bind(booking.slotId, day, booking.id, booking.slotId, day, booking.id, cap),
   );
+}
+async function assertFullyReserved(db, booking) {
+  const row = await db.prepare("SELECT COUNT(*) AS n FROM reservation_days WHERE booking_id = ?")
+    .bind(booking.id).first();
+  if (!row || row.n < booking.durationDays) {
+    await db.batch([
+      db.prepare("DELETE FROM reservation_days WHERE booking_id = ?").bind(booking.id),
+    ]).catch(() => {});
+    const err = new Error("dates_unavailable: slot at capacity");
+    err.code = "capacity_full";
+    throw err;
+  }
 }
 
 /**
@@ -214,6 +268,11 @@ export async function createPendingBooking(db, booking) {
     ),
     ...reservationInserts(db, booking),
   ]);
+  try { await assertFullyReserved(db, booking); }
+  catch (err) {
+    await db.prepare("DELETE FROM bookings WHERE id = ?").bind(booking.id).run().catch(() => {});
+    throw err;
+  }
 }
 
 export async function setCheckoutSession(db, bookingId, sessionId) {
@@ -285,6 +344,8 @@ export async function approveBooking(db, booking, newStartDate, newEndDate) {
     durationDays: booking.duration_days,
     startDate: newStartDate,
   };
+  const conflicts = await findConflicts(db, booking.slot_id, newStartDate, newEndDate, booking.id);
+  if (conflicts.length) { const e = new Error("dates_unavailable: slot at capacity"); e.code = "capacity_full"; throw e; }
   await db.batch([
     db.prepare("DELETE FROM reservation_days WHERE booking_id = ?").bind(booking.id),
     ...reservationInserts(db, shifted),
@@ -309,6 +370,8 @@ export async function markPaid(db, booking, paymentId) {
     .first();
   const stmts = [];
   if (!held || held.n === 0) {
+    const conflicts = await findConflicts(db, booking.slot_id, booking.start_date, booking.end_date, booking.id);
+    if (conflicts.length) { const e = new Error("dates_unavailable: slot at capacity"); e.code = "capacity_full"; throw e; }
     stmts.push(
       ...reservationInserts(db, {
         id: booking.id,
@@ -329,5 +392,5 @@ export async function markPaid(db, booking, paymentId) {
 }
 
 export function isConstraintError(err) {
-  return /constraint|unique|primary key/i.test(String((err && err.message) || err));
+  return /constraint|unique|primary key|capacity_full|dates_unavailable/i.test(String((err && err.message) || err));
 }

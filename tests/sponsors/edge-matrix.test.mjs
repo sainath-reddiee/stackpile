@@ -108,8 +108,10 @@ describe("edge matrix", { skip }, () => {
     await dbMod.createPendingBooking(db, a);
     // hold lapses: release A, B takes same days
     await dbMod.transitionAndRelease(db, a.id, "expired", {});
-    const b = bookingFixture({ id:"bk_edge_b", slotId: "home-tile", price:49, priceCents:4900, startDate: isoToday(20) });
-    await dbMod.createPendingBooking(db, b);
+    for (let i=0;i<4;i++) {
+      const b = bookingFixture({ id:"bk_edge_b"+i, slotId: "home-tile", price:49, priceCents:4900, startDate: isoToday(20) });
+      await dbMod.createPendingBooking(db, b);
+    }
     // A payment arrives late; status expired may block transition — accept
     // either conflict-flagged paid or ignored, but never double-reserve/live.
     await webhook(env, { type: "payment.succeeded", data: {
@@ -118,7 +120,7 @@ describe("edge matrix", { skip }, () => {
     const ra = row(db, a.id);
     assert.ok(["expired", "paid_pending_approval"].includes(ra.status), ra.status);
     if (ra.status === "paid_pending_approval") assert.equal(ra.reservation_conflict, 1);
-    assert.equal(row(db, b.id).status, "pending_payment");
+    assert.equal(row(db, "bk_edge_b0").status, "pending_payment");
   });
 
   test("decline variants (generic/insufficient/UPI failure) release hold", async () => {

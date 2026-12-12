@@ -32,16 +32,16 @@ var ADMIN_TOKEN_KEY="stackpile_sp_admin_token";
 var CONTACT_EMAIL="hello@stackpile.dev";
 
 var SLOT_DEFS=[
-  {id:"home-strip",title:"Home strip",where:"A slim strip on the Home page, right after Quick tools — seen by every Home visitor.",price30:79,price90:199},
-  {id:"home-tile",title:"Home tile",where:"A native tile in the Most used grid on the Home page.",price30:49,price90:119},
-  {id:"tool-strip",title:"Tool strip",where:"A thin strip under the result area on every tool page.",price30:99,price90:249},
-  {id:"guide-category",title:"Guides & categories card",where:"A card alongside the blog guides and the category listings.",price30:59,price90:149}
+  {id:"home-strip",capacity:2,title:"Home strip",where:"A slim strip on the Home page, right after Quick tools — seen by every Home visitor.",price30:79,price90:199},
+  {id:"home-tile",capacity:4,title:"Home tile",where:"A native tile in the Sponsored section and Most used grid on the Home page. Up to 4 sponsors share this placement.",price30:49,price90:119},
+  {id:"tool-strip",capacity:2,title:"Tool strip",where:"A thin strip under the result area on every tool page.",price30:99,price90:249},
+  {id:"guide-category",capacity:2,title:"Guides & categories card",where:"A card alongside the blog guides and the category listings.",price30:59,price90:149}
 ];
 function slotDef(id){for(var i=0;i<SLOT_DEFS.length;i++)if(SLOT_DEFS[i].id===id)return SLOT_DEFS[i];return null;}
 
 /* Live state from /api/sponsors. apiOk=false until a fetch succeeds;
    checkout stays disabled and the email fallback is shown until then. */
-var state={apiOk:false,checkoutEnabled:false,serverDate:null,active:{},prices:{}};
+var state={apiOk:false,checkoutEnabled:false,serverDate:null,active:{},prices:{},inventory:{},totals:null};
 SLOT_DEFS.forEach(function(d){state.prices[d.id]={30:d.price30,90:d.price90};});
 /* Static config prices may override the defaults above. */
 (function(){
@@ -125,8 +125,31 @@ function staticSlot(placement){
   }
   return null;
 }
+function currentSponsors(placement){
+  var list=state.active[placement];
+  if(Array.isArray(list)&&list.length)return list;
+  var st=staticSlot(placement);
+  return st?[st]:[];
+}
 function currentSponsor(placement){
-  return state.active[placement]||staticSlot(placement);
+  /* Strips rotate daily among active sponsors so every buyer gets
+     first position on some days; tiles/cards show all at once. */
+  var list=currentSponsors(placement);
+  if(!list.length)return null;
+  var day=Math.floor(Date.parse(todayStr()+"T00:00:00Z")/86400000);
+  return list[Math.abs(day)%list.length];
+}
+function inventoryText(id){
+  var inv=state.inventory[id];
+  var def=slotDef(id);
+  var cap=inv?inv.capacity:(def?def.capacity:1);
+  if(!inv)return cap+" slot"+(cap>1?"s":"")+" · availability confirmed by email.";
+  var t=inv.taken+" of "+cap+" taken";
+  if(inv.pending)t+=" · "+inv.pending+" pending";
+  if(inv.soldOut)t+=" · Sold out"+(inv.nextAvailableDate?" until "+prettyDate(inv.nextAvailableDate):"");
+  else t+=" · "+inv.available+" available";
+  if(inv.bookedAhead)t+=" · "+inv.bookedAhead+" booked ahead";
+  return t+".";
 }
 function describe(s){
   return "Sponsored: "+s.name+(s.tagline?". "+s.tagline:"")+" (opens in a new tab)";
@@ -202,20 +225,55 @@ function renderTile(){
   var mu=$("mostUsed");if(!mu)return;
   var old=mu.querySelectorAll(".mu-sponsor");
   for(var i=0;i<old.length;i++)old[i].parentNode.removeChild(old[i]);
-  var s=currentSponsor("home-tile");
-  var hasRows=!!mu.querySelector(".mu-row");
-  if(!s||!hasRows){mu.classList.remove("has-sp");return;}
-  var a=el("a","mu-sponsor");
-  tune(a,s);
-  a.appendChild(badge());
-  var logo=safeLogo(s.logo);
-  if(logo){var img=el("img","sp-tile-logo");img.src=logo;img.alt="";img.width=28;img.height=28;img.loading="lazy";img.decoding="async";a.appendChild(img);}
-  var body=el("span","sp-tile-body");
-  body.appendChild(el("span","sp-t",s.name));
-  if(s.tagline)body.appendChild(el("span","sp-tile-tag",s.tagline));
-  a.appendChild(body);
-  mu.appendChild(a);
+  var list=currentSponsors("home-tile");
+  if(!list.length){mu.classList.remove("has-sp");return;}
+  var note=mu.querySelector(".mu-note");
+  list.slice().reverse().forEach(function(s){
+    var a=el("a","mu-sponsor");
+    tune(a,s);
+    a.appendChild(badge());
+    var logo=safeLogo(s.logo);
+    if(logo){var img=el("img","sp-tile-logo");img.src=logo;img.alt="";img.width=28;img.height=28;img.loading="lazy";img.decoding="async";a.appendChild(img);}
+    var body=el("span","sp-tile-body");
+    body.appendChild(el("span","sp-t",s.name));
+    if(s.tagline)body.appendChild(el("span","sp-tile-tag",s.tagline));
+    a.appendChild(body);
+    if(note&&note.nextSibling)mu.insertBefore(a,note.nextSibling);
+    else if(note)mu.appendChild(a);
+    else mu.insertBefore(a,mu.firstChild);
+  });
   mu.classList.add("has-sp");
+}
+function renderHomeSection(){
+  var host=$("spHomeSection");if(!host)return;
+  var all=currentSponsors("home-strip").concat(currentSponsors("home-tile"));
+  while(host.firstChild)host.removeChild(host.firstChild);
+  if(!all.length){host.hidden=true;return;}
+  var head=el("div","sec-head sp-sec-head");
+  head.appendChild(el("h2",null,"Sponsored"));
+  head.appendChild(el("span","rule"));
+  var tot=state.totals;
+  var meta=tot?(tot.taken+" of "+tot.capacity+" sponsor slots taken · "+tot.available+" available"):"";
+  if(meta)head.appendChild(el("span","all sp-inv-meta",meta));
+  var adv=el("a","all sp-adv-link","Advertise →");
+  adv.href="/page/sponsors";adv.setAttribute("data-nav-page","sponsors");
+  head.appendChild(adv);
+  host.appendChild(head);
+  var grid=el("div","sp-home-grid");
+  all.forEach(function(s){
+    var card=el("a","sp-home-card");tune(card,s);
+    card.appendChild(badge());
+    var logo=safeLogo(s.logo);
+    if(logo){var img=el("img","sp-logo");img.src=logo;img.alt="";img.width=48;img.height=48;img.loading="lazy";img.decoding="async";card.appendChild(img);}
+    var body=el("span","sp-body");
+    body.appendChild(el("b","sp-name",s.name));
+    if(s.tagline)body.appendChild(el("span","sp-tag",s.tagline));
+    card.appendChild(body);
+    card.appendChild(el("span","sp-cta","Visit ↗"));
+    grid.appendChild(card);
+  });
+  host.appendChild(grid);
+  host.hidden=false;
 }
 
 /* Guide/category slot: one host node, moved (never duplicated) into the
@@ -224,6 +282,7 @@ function renderTile(){
 var guideHost=null,guideSig="";
 function ensureGuide(){
   var s=currentSponsor("guide-category");
+  var guideList=currentSponsors("guide-category");
   var existing=document.querySelectorAll("#spGuideCat");
   for(var i=0;i<existing.length;i++){
     if(existing[i]!==guideHost&&existing[i].parentNode)existing[i].parentNode.removeChild(existing[i]);
@@ -252,10 +311,14 @@ function ensureGuide(){
     guideHost=el("div","sp-slot sp-slot-guide");
     guideHost.id="spGuideCat";
   }
-  var sig=s.name+"|"+s.tagline+"|"+s.url+"|"+s.logo;
+  var sig=guideList.map(function(x){return x.name+"|"+x.tagline+"|"+x.url+"|"+x.logo;}).join(";");
   if(sig!==guideSig){
     guideSig=sig;
-    setSlot(guideHost,buildStrip(s,false),"Sponsored placement");
+    while(guideHost.firstChild)guideHost.removeChild(guideHost.firstChild);
+    guideList.forEach(function(x){guideHost.appendChild(buildStrip(x,false));});
+    guideHost.setAttribute("role","region");
+    guideHost.setAttribute("aria-label","Sponsored placements");
+    guideHost.hidden=false;
   }
   if(guideHost.parentNode!==parent||guideHost.nextSibling!==before){
     parent.insertBefore(guideHost,before||null);
@@ -320,8 +383,13 @@ function loadApi(){
       var id=raw.slotId||raw.placement;
       if(!slotDef(id))return;
       var n=normalize(raw,id);
-      if(n)state.active[id]=n;
+      if(n){(state.active[id]=state.active[id]||[]).push(n);}
     });
+    state.inventory={};
+    (Array.isArray(r.data.slots)?r.data.slots:[]).forEach(function(sl){
+      if(sl&&sl.id&&sl.inventory)state.inventory[sl.id]=sl.inventory;
+    });
+    state.totals=r.data.inventory||null;
     renderPlacements();
     refreshBooking();
     if(bk&&document.body.contains(bk.root))scheduleAvailability();
@@ -336,6 +404,7 @@ function loadApi(){
 }
 function renderPlacements(){
   renderHomeStrip();
+  renderHomeSection();
   renderToolStrip();
   renderTile();
   ensureGuide();
@@ -439,10 +508,10 @@ function refreshBooking(){
   SLOT_DEFS.forEach(function(d){
     var card=bk.slotCards[d.id];if(!card)return;
     card.price.textContent=pricesVisible()?money(state.prices[d.id][30])+" / 30 days · "+money(state.prices[d.id][90])+" / 90 days":"30 or 90 days · pricing by email enquiry";
-    var run=state.active[d.id];
-    if(run){
-      card.status.textContent="Booked now"+(run.endDate?" until "+prettyDate(run.endDate):"")+" — you can still pick a later start date.";
-      card.status.className="sp-slot-status is-booked";
+    var inv=state.inventory[d.id];
+    if(state.apiOk&&inv){
+      card.status.textContent=inventoryText(d.id)+(inv.soldOut?" Pick a start date after that, or email "+CONTACT_EMAIL+" for the waitlist.":"");
+      card.status.className="sp-slot-status "+(inv.soldOut?"is-booked":"is-free");
     }else if(state.apiOk){
       card.status.textContent="Available to book.";
       card.status.className="sp-slot-status is-free";
@@ -925,6 +994,7 @@ function afterMostUsed(){renderTile();syncMore();}
 function afterDeck(){wireDeck();syncDeck();}
 function renderAll(){
   renderHomeStrip();
+  renderHomeSection();
   renderToolStrip();
   renderTile();
   wireMore();syncMore();

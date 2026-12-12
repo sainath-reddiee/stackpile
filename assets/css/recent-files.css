@@ -170,7 +170,7 @@ section.hero .drop-actions .btn{min-height:2.5rem}
   .most-wrap .mu-rank{display:none}
   .most-wrap .mu-name{font-size:.86rem}
 }
-.mu-sponsor{order:999;display:flex;align-items:center;gap:8px;min-height:46px;padding:5px 10px;min-width:0;background:var(--yellow-soft);border:2px dashed var(--ink);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:800;font-size:.88rem}
+.mu-sponsor{order:0;display:flex;align-items:center;gap:8px;min-height:46px;padding:5px 10px;min-width:0;background:var(--yellow-soft);border:2px dashed var(--ink);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:800;font-size:.88rem}
 .mu-sponsor:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(38,25,14,.18)}
 .mu-sponsor:focus-visible,.sp-cta:focus-visible,.sp-name:focus-visible,.sp-x:focus-visible,.more-btn:focus-visible,.deck-arrow:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .mu-sponsor .sp-badge{flex:none}
@@ -245,3 +245,18 @@ section.hero h1.hero.home-h .hl{text-decoration:none;position:relative;display:i
 /* Medical Coding is made for the author's wife: a small heart tag on its Home card */
 .deck-love{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#ffe0ea;color:#b4234f;border:2px solid #26190e;font:800 .72rem/1.4 "Nunito",sans-serif;white-space:nowrap;vertical-align:middle}
 [data-theme="dark"] .deck-love{background:#4a1f2e;color:#ffb3c9}
+
+/* dedicated Sponsored section (home) + inventory */
+.sp-home-section{margin:18px 0 4px}
+.sp-sec-head{align-items:baseline;gap:10px;flex-wrap:wrap}
+.sp-inv-meta{font-weight:700}
+.sp-adv-link{font-weight:800;color:var(--accent);text-decoration:none;white-space:nowrap}
+.sp-home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px;margin-top:10px}
+.sp-home-card{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 14px;background:var(--yellow-soft);border:2px dashed var(--ink);border-radius:16px;color:var(--ink);text-decoration:none}
+.sp-home-card:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(38,25,14,.18)}
+.sp-home-card .sp-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sp-home-card .sp-badge{align-self:flex-start}
+html[data-theme="dark"] .sp-home-card{background:var(--panel-2)}
+.sp-slot-status.is-free{color:#0a7a42;font-weight:700}
+.sp-slot-status.is-booked{color:#b3540a;font-weight:700}
+@media (prefers-reduced-motion:reduce){.sp-home-card{transition:none}.sp-home-card:hover{transform:none}}
