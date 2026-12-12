@@ -1,10 +1,10 @@
 {
- "build": "2484ff918a07",
- "totalBytes": 20252765,
+ "build": "99ee17049eee",
+ "totalBytes": 20405836,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 1988238
+   "bytes": 1988361
   },
   {
    "url": "/manifest.webmanifest",
@@ -47,8 +47,8 @@
    "bytes": 5995
   },
   {
-   "url": "/assets/js/app-part-10.js?v=400ea557",
-   "bytes": 3507146
+   "url": "/assets/js/app-part-10.js?v=0a8ae942",
+   "bytes": 3508262
   },
   {
    "url": "/assets/js/app-part-11.js?v=e8f001c4",
@@ -59,8 +59,12 @@
    "bytes": 1679417
   },
   {
-   "url": "/assets/js/app-part-13.js?v=9e729d59",
-   "bytes": 693833
+   "url": "/assets/js/app-part-13.js?v=1a293ac0",
+   "bytes": 695731
+  },
+  {
+   "url": "/assets/js/articles-intent.js?v=6e36ae53",
+   "bytes": 124972
   },
   {
    "url": "/assets/js/app-part-14.js?v=de8312c5",
@@ -75,8 +79,8 @@
    "bytes": 3708
   },
   {
-   "url": "/assets/js/app-part-17.js?v=4b512527",
-   "bytes": 240722
+   "url": "/assets/js/app-part-17.js?v=36571a96",
+   "bytes": 241325
   },
   {
    "url": "/assets/js/app-02.js?v=70b1a18f",
@@ -175,12 +179,12 @@
    "bytes": 470744
   },
   {
-   "url": "/assets/js/docs/more-4.js?v=347f31ec",
-   "bytes": 530185
+   "url": "/assets/js/docs/more-4.js?v=e1f01ec4",
+   "bytes": 530862
   },
   {
-   "url": "/assets/js/docs/more-5.js?v=a49ebfe4",
-   "bytes": 550960
+   "url": "/assets/js/docs/more-5.js?v=22555116",
+   "bytes": 551406
   },
   {
    "url": "/assets/js/docs/more-6.js?v=4bb46ba5",
@@ -215,8 +219,8 @@
    "bytes": 82295
   },
   {
-   "url": "/assets/js/docs/business-design.js?v=50701855",
-   "bytes": 104981
+   "url": "/assets/js/docs/business-design.js?v=bf1b6660",
+   "bytes": 105302
   },
   {
    "url": "/assets/js/docs/money-1.js?v=dfae09c4",
@@ -231,12 +235,12 @@
    "bytes": 55979
   },
   {
-   "url": "/assets/js/docs/students-prod.js?v=ec5cb92e",
-   "bytes": 31907
+   "url": "/assets/js/docs/students-prod.js?v=66e9ad9f",
+   "bytes": 31912
   },
   {
-   "url": "/assets/js/tool-docs.js?v=3dc886c8",
-   "bytes": 14077
+   "url": "/assets/js/tool-docs.js?v=ce28c13f",
+   "bytes": 14259
   },
   {
    "url": "/assets/js/search-engine.js?v=e4d521dc",
@@ -261,6 +265,10 @@
   {
    "url": "/assets/js/shell-batch8.js?v=5edace38",
    "bytes": 13352
+  },
+  {
+   "url": "/assets/js/shell-b9.js?v=025df442",
+   "bytes": 22728
   },
   {
    "url": "/assets/js/pwa.js?v=3ea558fe",
