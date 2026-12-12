@@ -349,6 +349,7 @@ function ensurePdfJsWorker(){
 }
 ensurePdfJsWorker();
 async function runPdfTool(mode,files){
+  window.__SPB1_CANCEL=false;
   if(mode==="jpg"||mode==="png"||mode==="webp"){var fmtEl=$("fpText");if(fmtEl&&fmtEl.tagName==="SELECT")mode=fmtEl.value;}
   var PD=PDFLib.PDFDocument;
   async function loadFirst(){return await loadPdfForEdit(files[0]);}
@@ -382,6 +383,188 @@ async function runPdfTool(mode,files){
     var set={};parsed.pages.forEach(function(n){set[n]=1;});return set;
   }
   function stIsPdf(f){return !!f&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name||""));}
+  /* ===== Batch B1 shared split engines (dedicated tools + unified
+     Split PDF variant modes call the same code) ===== */
+  function b1CancelUI(label){
+    window.__SPB1_CANCEL=false;
+    var fr=$("fileResult");
+    if(fr)fr.innerHTML='<p class="mono" style="font-size:.9rem">'+esc(label)+' <button type="button" class="act2" id="spB1Cancel">Cancel</button></p>';
+    var b=$("spB1Cancel");
+    if(b)b.addEventListener("click",function(){window.__SPB1_CANCEL=true;b.disabled=true;b.textContent="Cancelling…";});
+  }
+  function b1CheckCancel(){
+    if(window.__SPB1_CANCEL)throw new Error("Cancelled — no file was made and your original is unchanged. Press the button again when you are ready.");
+  }
+  async function b1StageParts(parts,zipName,title,extraLines){
+    /* parts: [{name,pages,bytes}] — each part gets its own Download
+       button (up to 12) and all of them ship together in a ZIP. */
+    if(parts.length===1){
+      var one=stagePdf(parts[0].bytes,parts[0].name);
+      spResultShow({title:title,lines:[parts[0].name+" — "+spPageWord(parts[0].pages.length)+" ("+spCompactPages(parts[0].pages)+") · "+fmtBytes(one.size)+"."].concat(extraLines||[]),
+        carryBlob:one,carryName:parts[0].name});
+      return one;
+    }
+    if(typeof JSZip==="undefined")throw new Error("The ZIP engine didn't load — reload the page.");
+    var zip=new JSZip();
+    parts.forEach(function(p){zip.file(p.name,p.bytes);});
+    var zb=await zip.generateAsync({type:"blob"});
+    if(parts.length<=12)parts.forEach(function(p){stagePdf(p.bytes,p.name);});
+    dlBlob(zb,zipName,{label:"⬇ Download all "+parts.length+" files ("+zipName+", "+fmtBytes(zb.size)+")"});
+    var lines=parts.slice(0,12).map(function(p){
+      return "<strong>"+esc(p.name)+"</strong> — "+spPageWord(p.pages.length)+" ("+esc(spCompactPages(p.pages))+") · "+fmtBytes(p.bytes.length);
+    });
+    if(parts.length>12)lines.push("…and "+(parts.length-12)+" more files in the ZIP.");
+    lines.push(parts.length<=12?"Download each file on its own, or all together as "+esc(zipName)+".":"All "+parts.length+" files are inside "+esc(zipName)+".");
+    spResultShow({title:title,lines:lines.concat(extraLines||[])});
+    return zb;
+  }
+  async function b1BuildParts(srcDoc,partSpecs){
+    var out=[];
+    for(var i=0;i<partSpecs.length;i++){
+      b1CheckCancel();
+      var nd=await PDFLib.PDFDocument.create();
+      var cps=await nd.copyPages(srcDoc,partSpecs[i].pages.map(function(n){return n-1;}));
+      cps.forEach(function(pg){nd.addPage(pg);});
+      out.push({name:partSpecs[i].name,pages:partSpecs[i].pages,bytes:await nd.save()});
+    }
+    return out;
+  }
+  async function b1SplitBySize(file,srcDoc,target){
+    if(!target)throw new Error("Type a target size per part (or pick a preset), like 2 MB or 500 KB.");
+    b1CancelUI("Packing pages into parts under "+SPB1.sizeLabel(target)+"…");
+    async function buildPart(idxs){
+      var nd=await PDFLib.PDFDocument.create();
+      var cps=await nd.copyPages(srcDoc,idxs);cps.forEach(function(pg){nd.addPage(pg);});
+      return await nd.save();
+    }
+    var groups=[],cur=[],over=[];
+    for(var i=0;i<srcDoc.getPageCount();i++){
+      b1CheckCancel();
+      var trial=cur.concat([i]),tb=await buildPart(trial);
+      if(tb.length<=target||!cur.length){cur=trial;if(tb.length>target)over.push(i+1);}
+      else{groups.push(cur);cur=[i];if((await buildPart(cur)).length>target)over.push(i+1);}
+    }
+    if(cur.length)groups.push(cur);
+    var base=spBaseName(file.name);
+    var specs=groups.map(function(g,i){
+      return {name:base+"-part-"+(i+1)+"-pages-"+(g[0]+1)+"-"+(g[g.length-1]+1)+".pdf",
+              pages:g.map(function(n){return n+1;})};
+    });
+    var parts=await b1BuildParts(srcDoc,specs);
+    var extra=over.length?["⚠ Page(s) "+over.join(", ")+" alone exceed "+SPB1.sizeLabel(target)+" — each ships as its own part, because a page cannot be split further without re-rendering it. Try Compress PDF on that page's part."]:[];
+    await b1StageParts(parts,base+"-split-by-size.zip",
+      "Split "+spPageWord(srcDoc.getPageCount())+" into "+parts.length+" part(s) under "+SPB1.sizeLabel(target),extra);
+    fileMsg("Done — your "+parts.length+" part(s) are ready: tap a Download button below to save them.",true);
+  }
+  async function b1PdfJsDoc(file){
+    if(typeof pdfjsLib==="undefined")throw new Error("PDF.js didn't load — check your connection and reload.");
+    ensurePdfJsWorker();
+    var bytes=await pdfReadBytes(file);
+    try{return await pdfjsLib.getDocument({data:bytes.slice()}).promise;}
+    catch(e){
+      if(e&&(e.name==="PasswordException"||/password/i.test(e.message||"")))
+        throw new Error("This PDF is password-protected. Unlock it first (Unlock PDF, with its password), then use this tool on the unlocked copy.");
+      throw new Error("Couldn't read this file as a PDF — it may be damaged. Try Repair PDF, or choose a different copy.");
+    }
+  }
+  async function b1SplitByText(file,opts){
+    var terms=SPB1.parseTerms(opts.termsRaw);
+    if(!terms.length)throw new Error("Type the text to search for first — comma-separated for several terms, like invoice, receipt.");
+    b1CancelUI("Searching pages for "+terms.map(function(x){return "“"+x+"”";}).join(", ")+"…");
+    var pdf=await b1PdfJsDoc(file);
+    try{
+      var texts=[],chars=0,empty=[];
+      for(var p=1;p<=pdf.numPages;p++){
+        b1CheckCancel();
+        var pg=await pdf.getPage(p),tc=await pg.getTextContent();
+        var text=tc.items.map(function(it){return it.str;}).join(" ");
+        texts.push(text);
+        var pc=text.replace(/\s/g,"").length;chars+=pc;if(pc===0)empty.push(p);
+      }
+      if(chars<10){spScannedShow(file,pdf.numPages);return;}
+      var matched=SPB1.matchPages(texts,terms,{regex:opts.regex,caseSensitive:opts.caseSensitive});
+      if(matched.error)throw new Error(matched.error);
+      if(!matched.hits.length)throw new Error("No page contains "+terms.map(function(x){return "“"+x+"”";}).join(" or ")+" — checked all "+spPageWord(pdf.numPages)+" of "+file.name+". "+(opts.regex?"The pattern is a regular expression; check it matches plain page text.":"Search is exact text; try a shorter term, or turn on Regular expression for patterns."));
+      var srcDoc=await loadPdfForEdit(file),base=spBaseName(file.name);
+      var emptyNote=spEmptyPagesNote(empty,pdf.numPages);
+      if(opts.mode==="atmatch"){
+        var sections=SPB1.textSections(matched.hits,pdf.numPages,opts.pre||"keep");
+        var specs=sections.map(function(s,i){
+          return {name:base+"-section-"+(i+1)+"-pages-"+spCompactPages(s.pages)+".pdf",pages:s.pages};
+        });
+        var parts=await b1BuildParts(srcDoc,specs);
+        var extra=["A new file starts on every matching page ("+matched.hits.join(", ")+") and runs until the next match. Pages were copied untouched — text stays selectable."];
+        if(emptyNote)extra.push(emptyNote);
+        await b1StageParts(parts,base+"-split-by-text.zip",
+          "Split at "+matched.hits.length+" match(es) into "+parts.length+" file(s)",extra);
+        fileMsg("Done — your "+parts.length+" file(s) are ready: tap a Download button below to save them.",true);
+        return;
+      }
+      if(opts.out==="each"){
+        var specs2=matched.hits.map(function(pg){
+          return {name:base+"-page-"+pg+".pdf",pages:[pg]};
+        });
+        var parts2=await b1BuildParts(srcDoc,specs2);
+        var extra2=[matched.hits.length+" of "+spPageWord(pdf.numPages)+" contain the search text: pages "+matched.hits.join(", ")+"."];
+        if(emptyNote)extra2.push(emptyNote);
+        await b1StageParts(parts2,base+"-matching-pages.zip",
+          "Kept "+spPageWord(matched.hits.length)+" as separate files",extra2);
+        fileMsg("Done — your "+parts2.length+" file(s) are ready: tap a Download button below to save them.",true);
+        return;
+      }
+      var nd=await PDFLib.PDFDocument.create();
+      var cps=await nd.copyPages(srcDoc,matched.hits.map(function(n){return n-1;}));
+      cps.forEach(function(pg){nd.addPage(pg);});
+      var name=spOutName(file,"matching-pages"),blob=await saveDoc(nd,name);
+      var lines=[matched.hits.length+" of "+spPageWord(pdf.numPages)+" contain "+terms.map(function(x){return "“"+esc(x)+"”";}).join(" or ")+": pages "+matched.hits.join(", ")+" · "+fmtBytes(file.size)+" → "+fmtBytes(blob.size)+". Pages were copied untouched — text stays selectable."];
+      if(emptyNote)lines.push(emptyNote);
+      spResultShow({title:"Kept "+spPageWord(matched.hits.length)+" — "+name+" is ready",lines:lines,carryBlob:blob,carryName:name});
+      fileMsg("Done — "+name+" is ready: tap the Download button below to save it.",true);
+    }finally{try{pdf.destroy();}catch(e){}}
+  }
+  async function b1SplitByBookmark(file,opts){
+    b1CancelUI("Reading bookmarks…");
+    var pdf=await b1PdfJsDoc(file);
+    try{
+      var outline=null;
+      try{outline=await pdf.getOutline();}catch(eO){}
+      if(!outline||!outline.length)throw new Error("This PDF has no bookmarks (outline) to split on. Bookmarks are the entries in a PDF reader's sidebar — if this file never had any, split by text search or into page-range chunks instead.");
+      async function resolve(items){
+        var out=[];
+        for(var i=0;i<(items||[]).length;i++){
+          var it=items[i],dest=it.dest,pIdx=-1;
+          try{
+            if(typeof dest==="string")dest=await pdf.getDestination(dest);
+            if(Array.isArray(dest)&&dest[0])pIdx=await pdf.getPageIndex(dest[0]);
+          }catch(eD){}
+          out.push({title:String(it.title||"Section").trim()||"Section",page:pIdx,
+                    children:await resolve(it.items)});
+        }
+        return out;
+      }
+      var tree=await resolve(outline);
+      var maxLevel=opts.level==="all"?99:parseInt(opts.level,10)||1;
+      var marks=SPB1.flattenOutline(tree,maxLevel);
+      if(!marks.length)throw new Error("The bookmarks in this PDF could not be resolved to pages — its outline points somewhere PDF.js cannot follow.");
+      var partSpecs0=SPB1.bookmarkParts(marks,pdf.numPages,opts.pre||"keep");
+      if(!partSpecs0.length)throw new Error("No bookmark lands on a page in this PDF, so there is nothing to split.");
+      var usedNames={};
+      var specs=partSpecs0.map(function(s,i){
+        var clean=(s.title.replace(/[\\/:*?"<>|]/g," ").replace(/\s+/g," ").trim().slice(0,60))||("section-"+(i+1));
+        var name=clean+".pdf",n=2;
+        while(usedNames[name]){name=clean+" ("+(n++)+").pdf";}
+        usedNames[name]=1;
+        return {name:name,pages:s.pages,title:s.title};
+      });
+      var srcDoc=await loadPdfForEdit(file);
+      var parts=await b1BuildParts(srcDoc,specs);
+      var lvlText=maxLevel===1?"top-level bookmarks":maxLevel===2?"bookmarks down to level 2":"bookmarks at every level";
+      await b1StageParts(parts,"split-by-bookmarks.zip",
+        "Split into "+parts.length+" section(s) at the "+lvlText,
+        ["Parts are named from their bookmark titles. Pages before the first bookmark: "+(opts.pre==="attach"?"attached to the first section.":opts.pre==="drop"?"left out of every file, as chosen.":"kept as a first part.")]);
+      fileMsg("Done — split at "+parts.length+" bookmark section(s): tap a Download button below to save them.",true);
+    }finally{try{pdf.destroy();}catch(e){}}
+  }
 
   if(mode==="fontinspect"||mode==="screenshot"){
     if(typeof pdfjsLib==="undefined")throw new Error("PDF.js didn't load — check your connection and reload.");
@@ -458,13 +641,26 @@ async function runPdfTool(mode,files){
   }
   if(mode==="merge"){
     var out=await PDFLib.PDFDocument.create();
-    var inPages=0,inBytes=0;
-    for(var i=0;i<files.length;i++){var d=await loadPdfForEdit(files[i]);inPages+=d.getPageCount();inBytes+=files[i].size;var ps=await out.copyPages(d,d.getPageIndices());ps.forEach(function(p){out.addPage(p);});}
+    var inPages=0,inBytes=0,mergeLines=[];
+    for(var i=0;i<files.length;i++){
+      var d=await loadPdfForEdit(files[i]),totalI=d.getPageCount();
+      inBytes+=files[i].size;
+      var rangeSpec=String(files[i].__spRange||"").trim(),idxs=null;
+      if(rangeSpec){
+        var parsedM=SPB1.parsePagesOrdered(rangeSpec,totalI);
+        if(parsedM.error)throw new Error(files[i].name+": "+parsedM.error);
+        if(!parsedM.pages.length)throw new Error(files[i].name+": the page range is empty — type pages like 1-3,5 or leave it blank for all pages.");
+        idxs=parsedM.pages.map(function(n){return n-1;});
+      }else idxs=d.getPageIndices();
+      inPages+=idxs.length;
+      var ps=await out.copyPages(d,idxs);ps.forEach(function(p){out.addPage(p);});
+      mergeLines.push((i+1)+". "+esc(files[i].name)+" — "+(rangeSpec?("pages "+esc(idxs.map(function(n){return n+1;}).join(", "))+" of "+totalI):("all "+spPageWord(totalI)))+(files[i].__spPageSize?" · page "+esc(files[i].__spPageSize):""));
+    }
     var mergeName=spOutName(files[0],"merged");
     var mergeBlob=await saveDoc(out,mergeName);
     spResultShow({title:"Merged into "+mergeName,
       lines:[files.length+(files.length===1?" file":" files")+" · "+spPageWord(inPages)+" · "+fmtBytes(inBytes)+" → "+fmtBytes(mergeBlob.size)+".",
-             "Pages are in the order shown in the queue above."],
+             "Pages are in the order shown in the queue above:"].concat(mergeLines),
       carryBlob:mergeBlob,carryName:mergeName});
     fileMsg("Done — "+mergeName+" is ready: tap the Download button below to save it.",true);
     return;
@@ -584,53 +780,20 @@ async function runPdfTool(mode,files){
     var keepPdfAlive=false;
     try{
     if(mode==="splittext"){
-      var term=(($("fpText")&&$("fpText").value)||"").trim().toLowerCase(); if(!term)throw new Error("Enter the text to search for first.");
-      var hits=[],charsST=0,emptyST=[];
-      for(var sp=1;sp<=pdf.numPages;sp++){var spage=await pdf.getPage(sp);var stc=await spage.getTextContent();var stext=stc.items.map(function(it){return it.str;}).join(" ").toLowerCase();var pcST=stext.replace(/\s/g,"").length;charsST+=pcST;if(pcST<10)emptyST.push(sp);if(stext.indexOf(term)>=0)hits.push(sp-1);}
-      if(charsST<10){spScannedShow(files[0],pdf.numPages);return;}
-      if(!hits.length)throw new Error("No page contains “"+term+"” — checked all "+spPageWord(pdf.numPages)+" of "+files[0].name+". Search is exact text; try a shorter or different term.");
-      var sdoc=await loadPdfForEdit(files[0]);
-      var snd=await PDFLib.PDFDocument.create(),scps=await snd.copyPages(sdoc,hits);scps.forEach(function(pg){snd.addPage(pg);});
-      var stName=spOutName(files[0],"matching-pages");
-      var stBlob=await saveDoc(snd,stName);
-      $("fileResult").innerHTML="";
-      var stLines=[hits.length+" of "+spPageWord(pdf.numPages)+" contain “"+esc(term)+"”: pages "+hits.map(function(h){return h+1;}).join(", ")+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(stBlob.size)+". Pages were copied untouched — text stays selectable."];
-      var stEmpty=spEmptyPagesNote(emptyST,pdf.numPages);if(stEmpty)stLines.push(stEmpty);
-      spResultShow({title:"Kept "+spPageWord(hits.length)+" — "+stName+" is ready",lines:stLines,carryBlob:stBlob,carryName:stName});
-      fileMsg("Done — "+stName+" is ready: tap the Download button below to save it.",true); return;
+      await b1SplitByText(files[0],{
+        termsRaw:(($("fpText")&&$("fpText").value)||""),
+        mode:(($("fpTextMode")&&$("fpTextMode").value)||"extract"),
+        out:(($("fpTextOut")&&$("fpTextOut").value)||"one"),
+        pre:(($("fpTextPre")&&$("fpTextPre").value)||"keep"),
+        regex:!!($("fpTextRegex")&&$("fpTextRegex").checked),
+        caseSensitive:!!($("fpTextCase")&&$("fpTextCase").checked)});
+      return;
     }
     if(mode==="splitbookmark"){
-      var outline=null;
-      try{outline=await pdf.getOutline();}catch(eO){}
-      if(!outline||!outline.length)throw new Error("This PDF has no bookmarks (outline) to split on. Bookmarks are the entries in a PDF reader's sidebar — if this file never had any, split by text search or into page-range chunks instead.");
-      var marks=[];
-      for(var bi=0;bi<outline.length;bi++){
-        var itm=outline[bi],dest=itm.dest,pIdx=-1;
-        try{
-          if(typeof dest==="string")dest=await pdf.getDestination(dest);
-          if(Array.isArray(dest)&&dest[0])pIdx=await pdf.getPageIndex(dest[0]);
-        }catch(eD){}
-        if(pIdx>=0&&pIdx<pdf.numPages)marks.push({title:String(itm.title||("Section "+(bi+1))).trim(),page:pIdx});
-      }
-      if(!marks.length)throw new Error("The bookmarks in this PDF could not be resolved to pages — its outline points somewhere PDF.js cannot follow.");
-      marks.sort(function(a,b){return a.page-b.page;});
-      var uniqM=[];marks.forEach(function(mk){if(!uniqM.length||uniqM[uniqM.length-1].page!==mk.page)uniqM.push(mk);});
-      var sdocB=await loadPdfForEdit(files[0]);
-      var zipB=(uniqM.length>1&&typeof JSZip!=="undefined")?new JSZip():null;
-      var madeB=[];
-      for(var si=0;si<uniqM.length;si++){
-        var fromB=uniqM[si].page,toB=(si+1<uniqM.length?uniqM[si+1].page:pdf.numPages)-1;
-        var ndB=await PDFLib.PDFDocument.create(),idxsB=[];
-        for(var pp2=fromB;pp2<=toB;pp2++)idxsB.push(pp2);
-        var cpsB=await ndB.copyPages(sdocB,idxsB);cpsB.forEach(function(pg){ndB.addPage(pg);});
-        var fnameB=(uniqM[si].title.replace(/[\\/:*?"<>|]/g," ").replace(/\s+/g," ").trim().slice(0,60))||("section-"+(si+1));
-        var bytesB=await ndB.save();
-        madeB.push({name:fnameB,from:fromB+1,to:toB+1});
-        if(zipB)zipB.file(fnameB+".pdf",bytesB);else stagePdf(bytesB,fnameB+".pdf");
-      }
-      if(zipB){var zbB=await zipB.generateAsync({type:"blob"});dlBlob(zbB,"split-by-bookmarks.zip");}
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Split into '+madeB.length+' section(s) at the top-level bookmarks:<br>'+madeB.map(function(m2){return "• "+esc(m2.name)+" — pages "+m2.from+"–"+m2.to;}).join("<br>")+(zipB?"<br>Downloaded together as split-by-bookmarks.zip.":"")+'</p>';
-      fileMsg("Done — split at "+madeB.length+" bookmark(s).",true); return;
+      await b1SplitByBookmark(files[0],{
+        level:(($("fpLevel")&&$("fpLevel").value)||"1"),
+        pre:(($("fpPreBookmark")&&$("fpPreBookmark").value)||"keep")});
+      return;
     }
     if(mode==="pdfacheck"){
       var metaA=null;try{metaA=await pdf.getMetadata();}catch(eMA){}
@@ -865,7 +1028,7 @@ async function runPdfTool(mode,files){
         var bdata=bctx.getImageData(0,0,bcv.width,bcv.height).data,nonWhite=0,totalPx=bdata.length/4;
         for(var bi2=0;bi2<bdata.length;bi2+=16){if(bdata[bi2]<245||bdata[bi2+1]<245||bdata[bi2+2]<245)nonWhite++;}
         var fracB=nonWhite/Math.ceil(totalPx/4);
-        if(fracB<0.001)blankList.push(bp2-1);else keepList.push(bp2-1);
+        if(fracB<0.0002)blankList.push(bp2-1);else keepList.push(bp2-1);
       }
       if(!blankList.length){
         $("fileResult").innerHTML="";
@@ -1215,19 +1378,29 @@ async function runPdfTool(mode,files){
     if(imgRange){var parsedI=spParsePages(imgRange,pdf.numPages);if(parsedI.error)throw new Error(parsedI.error);imgPages=parsedI.pages;}
     var imgList=imgPages||Array.from({length:pdf.numPages},function(_,i){return i+1;});
     var imgQual=(($("fpQuality")&&$("fpQuality").value)==="print")?"print":"screen";
-    var imgScale=imgQual==="print"?2.5:1.5,imgQ=imgQual==="print"?0.92:0.85;
+    var dpiIn2=parseFloat(($("fpDpi")&&$("fpDpi").value)||"");
+    var imgDpi=dpiIn2>0?Math.max(36,Math.min(600,dpiIn2)):(imgQual==="print"?180:108);
+    var imgScale=imgDpi/72;
+    var jqIn2=parseFloat(($("fpJpegQ")&&$("fpJpegQ").value)||"");
+    var imgQ=jqIn2>0?Math.max(0.1,Math.min(1,jqIn2/100)):(imgQual==="print"?0.92:0.85);
     var imgPack=(($("fpPack")&&$("fpPack").value)||"zip");
     var useZip=imgList.length>1&&imgPack!=="separate";
     if(useZip&&typeof JSZip==="undefined")throw new Error("The ZIP library didn't load — needed to bundle multiple pages. Choose 'Separate image files' or reload.");
     var zipImg=useZip?new JSZip():null;
-    var res=$("fileResult");res.innerHTML="<p class='mono' style='font-size:.9rem'>Rendering "+imgList.length+" page(s) as "+imgExt.toUpperCase()+" ("+(imgQual==="print"?"Print":"Screen")+" quality):</p>";
+    var res=$("fileResult");res.innerHTML="<p class='mono' style='font-size:.9rem'>Rendering "+imgList.length+" page(s) as "+imgExt.toUpperCase()+" at "+Math.round(imgDpi)+" DPI"+(imgExt==="jpg"||imgExt==="webp"?", quality "+Math.round(imgQ*100):"")+":</p>";
     var previewCap=Math.min(5,imgList.length),imgTotalBytes=0;
     for(var qi=0;qi<imgList.length;qi++){var q=imgList[qi];
       var pg2=await pdf.getPage(q);var vp=pg2.getViewport({scale:imgScale});var cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
       var ctxImg=cv.getContext("2d");ctxImg.fillStyle="#ffffff";ctxImg.fillRect(0,0,cv.width,cv.height);
       await pg2.render({canvasContext:ctxImg,viewport:vp}).promise;
-      var pageBlob=await new Promise(function(resB){cv.toBlob(resB,imgFmt,imgQ);});
-      if(!pageBlob)throw new Error("Failed to encode page "+q+" as image.");
+      var rawBlob=await new Promise(function(resB){cv.toBlob(resB,imgFmt,imgQ);});
+      if(!rawBlob)throw new Error("Failed to encode page "+q+" as image.");
+      var pageBlob=rawBlob;
+      if(imgExt==="jpg"||imgExt==="png"){
+        var rawBytes=new Uint8Array(await rawBlob.arrayBuffer());
+        var tagged=imgExt==="jpg"?SPB1.jpegSetDpi(rawBytes,imgDpi):SPB1.pngSetDpi(rawBytes,imgDpi);
+        pageBlob=new Blob([tagged],{type:imgFmt});
+      }
       imgTotalBytes+=pageBlob.size;
       var pageName=spBaseName(files[0].name)+"-page-"+q+"."+imgExt;
       if(zipImg)zipImg.file(pageName,await pageBlob.arrayBuffer());
@@ -1246,7 +1419,8 @@ async function runPdfTool(mode,files){
     if(zipImg){var zbImg=await zipImg.generateAsync({type:"blob"});imgOutSize=zbImg.size;dlBlob(zbImg,imgZipName);}
     if(imgList.length>previewCap){var moreP=document.createElement("p");moreP.className="mono";moreP.style.fontSize=".85rem";moreP.textContent="Preview shows the first "+previewCap+" pages — all "+imgList.length+" pages were converted"+(zipImg?" and are in "+imgZipName:".");res.appendChild(moreP);}
     spResultShow({title:"Converted "+spPageWord(imgList.length)+" to "+imgExt.toUpperCase(),
-      lines:[imgList.length+" image(s)"+(imgPages?" (pages "+spCompactPages(imgList)+" of "+pdf.numPages+")":"")+" at "+(imgQual==="print"?"Print":"Screen")+" quality · "+fmtBytes(imgOutSize)+(zipImg?" in "+imgZipName:imgList.length>1?" as separate downloads on the Download bar":"")+"."]});
+      lines:[imgList.length+" image(s)"+(imgPages?" (pages "+spCompactPages(imgList)+" of "+pdf.numPages+")":"")+" at "+Math.round(imgDpi)+" DPI"+(imgExt==="jpg"||imgExt==="webp"?", quality "+Math.round(imgQ*100):"")+" · "+fmtBytes(imgOutSize)+(zipImg?" in "+imgZipName:imgList.length>1?" as separate downloads on the Download bar":"")+"."+(imgExt==="webp"?" WebP has no standard DPI tag; the pixel size carries the resolution.":" The DPI is written into each image header.")]});
+
     fileMsg("Done — your image file(s) are ready — tap the Download button below to save.",true); return;
     }finally{if(!keepPdfAlive){try{pdf.destroy();}catch(e){}}}
   }
@@ -1609,6 +1783,8 @@ async function runPdfTool(mode,files){
       /* No preview state (e.g. preview failed): plan from the controls
          with the same strict parsing, so errors stay plain. */
       var smode0=(($("fpSplitMode")&&$("fpSplitMode").value)||"range");
+      if(smode0==="pick"||smode0==="bysize"||smode0==="bybookmark"||smode0==="bytext")
+        throw new Error("The page preview did not load, so this split mode cannot run safely. Reload the page and choose the file again.");
       var spec0=(($("fpPages")&&$("fpPages").value)||"").trim();
       var base0=spBaseName(files[0].name),parts0=[];
       function part0(pages){parts0.push({pages:pages,name:base0+"-pages-"+spCompactPages(pages)+".pdf"});}
@@ -1637,6 +1813,24 @@ async function runPdfTool(mode,files){
       plan={mode:smode0,parts:parts0};
     }
     if(plan.error)throw new Error(plan.error);
+    if(plan.variant){
+      if(plan.mode==="bysize"){
+        var tgtV=SPB1.sizeTargetBytes(($("fpSplitSize")&&$("fpSplitSize").value)||"",($("fpSplitUnit")&&$("fpSplitUnit").value)||"MB",($("fpSplitPreset")&&$("fpSplitPreset").value)||"custom");
+        await b1SplitBySize(files[0],doc,tgtV);return;
+      }
+      if(plan.mode==="bybookmark"){
+        await b1SplitByBookmark(files[0],{level:(($("fpSplitLevel")&&$("fpSplitLevel").value)||"1"),
+          pre:(($("fpSplitPreBookmark")&&$("fpSplitPreBookmark").value)||"keep")});return;
+      }
+      await b1SplitByText(files[0],{
+        termsRaw:(($("fpSplitText")&&$("fpSplitText").value)||""),
+        mode:(($("fpSplitTextMode")&&$("fpSplitTextMode").value)||"extract"),
+        out:(($("fpSplitTextOut")&&$("fpSplitTextOut").value)||"one"),
+        pre:(($("fpSplitTextPre")&&$("fpSplitTextPre").value)||"keep"),
+        regex:!!($("fpSplitTextRegex")&&$("fpSplitTextRegex").checked),
+        caseSensitive:!!($("fpSplitTextCase")&&$("fpSplitTextCase").checked)});
+      return;
+    }
     var madeParts=[];
     for(var pi2=0;pi2<plan.parts.length;pi2++){
       var ndP=await PDFLib.PDFDocument.create();
@@ -1672,55 +1866,93 @@ async function runPdfTool(mode,files){
     var compRadio=document.querySelector('input[name="fpCompMode"]:checked');
     var cmode=compRadio?compRadio.value:(($("fpCompMode")&&$("fpCompMode").value)||"ebook");
     var compName=spOutName(files[0],"compressed");
-    var levelName={lossless:"Lossless",screen:"Screen",ebook:"Balanced",print:"Press quality"}[cmode]||cmode;
+    var levelName={lossless:"Lossless",screen:"Screen",ebook:"Balanced",print:"Press quality",target:"Target size"}[cmode]||cmode;
+    var targetC=0;
+    if(cmode==="target"){
+      var presetC=document.querySelector('input[name="fpCompPreset"]:checked');
+      targetC=SPB1.sizeTargetBytes(($("fpCompTarget")&&$("fpCompTarget").value)||"",
+        ($("fpCompUnit")&&$("fpCompUnit").value)||"MB",presetC?presetC.value:"custom");
+      if(!targetC)throw new Error("Pick an Under-X-MB preset or type a target size, like 2 MB or 500 KB.");
+    }
+    b1CancelUI(cmode==="target"
+      ?"Compressing toward under "+SPB1.sizeLabel(targetC)+" — levels are tried best-quality first…"
+      :"Compressing at "+levelName+"…");
     /* The lossless re-save is cheap and never loses quality, so it is
        always tried alongside a re-encode: the smallest honest result
        wins, and an inflated file is never pushed as the download. */
     var bytesL=await doc.save({useObjectStreams:true});
     var best={bytes:bytesL,how:"lossless"};
-    if(cmode!=="lossless"){
+    var attempts=[];
+    if(cmode==="target"){
+      if(best.bytes.length>targetC)attempts=SPB1.compressLadder();
+    }else if(cmode!=="lossless"){
+      attempts=[[cmode==="screen"?100:cmode==="print"?220:150,
+                 cmode==="screen"?0.55:cmode==="print"?0.85:0.72]];
+    }
+    if(attempts.length){
       if(typeof pdfjsLib==="undefined")throw new Error("PDF.js didn't load — check your connection and reload.");
       ensurePdfJsWorker();
-      var dpi=cmode==="screen"?100:cmode==="print"?220:150;
-      var jq=cmode==="screen"?0.55:cmode==="print"?0.85:0.72;
       var pdataC=(await pdfReadBytes(files[0])).slice();
-      var pdocC=await pdfjsLib.getDocument({data:pdataC}).promise;
-      var outC=await PDFLib.PDFDocument.create();
-      try{
-      for(var cp=1;cp<=pdocC.numPages;cp++){
-        var pgC=await pdocC.getPage(cp);
-        var vp1=pgC.getViewport({scale:1});
-        var vpS=pgC.getViewport({scale:dpi/72});
-        var cvC=document.createElement("canvas");cvC.width=Math.round(vpS.width);cvC.height=Math.round(vpS.height);
-        var cxC=cvC.getContext("2d");cxC.fillStyle="#ffffff";cxC.fillRect(0,0,cvC.width,cvC.height);
-        await pgC.render({canvasContext:cxC,viewport:vpS}).promise;
-        var blobC=await new Promise(function(res){cvC.toBlob(res,"image/jpeg",jq);});
-        if(!blobC)throw new Error("This browser could not re-encode page "+cp+".");
-        var imgC=await outC.embedJpg(await blobC.arrayBuffer());
-        var pageC=outC.addPage([vp1.width,vp1.height]);
-        pageC.drawImage(imgC,{x:0,y:0,width:vp1.width,height:vp1.height});
+      var pdocC;
+      try{pdocC=await pdfjsLib.getDocument({data:pdataC}).promise;}
+      catch(eC){
+        if(eC&&(eC.name==="PasswordException"||/password/i.test(eC.message||"")))
+          throw new Error("This PDF is password-protected. Unlock it first, then compress the unlocked copy.");
+        throw new Error("Couldn't read this file as a PDF — it may be damaged. Try Repair PDF, or choose a different copy.");
       }
+      try{
+        for(var ai=0;ai<attempts.length;ai++){
+          b1CheckCancel();
+          var dpi=attempts[ai][0],jq=attempts[ai][1];
+          var outC=await PDFLib.PDFDocument.create();
+          for(var cp=1;cp<=pdocC.numPages;cp++){
+            b1CheckCancel();
+            var pgC=await pdocC.getPage(cp);
+            var vp1=pgC.getViewport({scale:1});
+            var vpS=pgC.getViewport({scale:dpi/72});
+            var cvC=document.createElement("canvas");cvC.width=Math.round(vpS.width);cvC.height=Math.round(vpS.height);
+            var cxC=cvC.getContext("2d");cxC.fillStyle="#ffffff";cxC.fillRect(0,0,cvC.width,cvC.height);
+            await pgC.render({canvasContext:cxC,viewport:vpS}).promise;
+            var blobC=await new Promise(function(res){cvC.toBlob(res,"image/jpeg",jq);});
+            if(!blobC)throw new Error("This browser could not re-encode page "+cp+".");
+            var imgC=await outC.embedJpg(await blobC.arrayBuffer());
+            var pageC=outC.addPage([vp1.width,vp1.height]);
+            pageC.drawImage(imgC,{x:0,y:0,width:vp1.width,height:vp1.height});
+          }
+          var bytesC=await outC.save({useObjectStreams:true});
+          if(bytesC.length<best.bytes.length)best={bytes:bytesC,how:"raster",dpi:dpi,jq:jq};
+          if(cmode==="target"&&best.bytes.length<=targetC)break;
+        }
       }finally{try{pdocC.destroy();}catch(e){}}
-      var bytesC=await outC.save({useObjectStreams:true});
-      if(bytesC.length<best.bytes.length)best={bytes:bytesC,how:"raster",dpi:dpi,jq:jq};
     }
+    b1CheckCancel();
     var pctC=Math.round((1-best.bytes.length/beforeC)*100);
     var pctTxt=pctC>0?pctC+"%":"<1%";
+    if(cmode==="target"&&best.bytes.length>targetC&&best.bytes.length<beforeC){
+      var missBlob=stagePdf(best.bytes,compName);
+      spResultShow({warn:true,title:"Smallest honest result: "+fmtBytes(best.bytes.length)+" — still over "+SPB1.sizeLabel(targetC),
+        lines:["<strong>"+esc(files[0].name)+"</strong> is "+fmtBytes(beforeC)+" ("+spPageWord(pagesC)+"). Every level down to 40 DPI was tried; "+fmtBytes(best.bytes.length)+" ("+pctTxt+" smaller) is the floor without making pages unreadable, so the target was not met and this card says so instead of pretending.",
+               "Options that can still fit: split it by size into parts under the limit, remove pages first, or accept this smallest copy."],
+        next:[["pdf-split-size","Split it under the limit instead",files[0],files[0].name]],
+        carryBlob:missBlob,carryName:compName});
+      fileMsg("Done — smallest result is "+fmtBytes(best.bytes.length)+", still over "+SPB1.sizeLabel(targetC)+". Details below.",true);
+      return;
+    }
     if(best.bytes.length>=beforeC){
       var bigBlob=stagePdf(best.bytes,compName,{secondary:true,
         label:"Download anyway — "+compName+" ("+fmtBytes(best.bytes.length)+", bigger than your original)"});
-      spResultShow({warn:true,title:"Already optimised — keep your original",
+      spResultShow({warn:true,title:cmode==="target"&&beforeC<=targetC?"Already under "+SPB1.sizeLabel(targetC)+" — keep your original":cmode==="target"?"Target not met — keep your original":"Already optimised — keep your original",
         lines:["<strong>"+esc(files[0].name)+"</strong> is "+fmtBytes(beforeC)+" ("+spPageWord(pagesC)+"). The "+esc(levelName)+" result came out at "+fmtBytes(best.bytes.length)+" — no smaller, so there is nothing worth downloading.",
-               cmode==="screen"||cmode==="lossless"?"This file is already about as small as it gets without losing quality.":"Try the Screen level for the smallest file, or keep this original — it is already well optimised."],
+               cmode==="screen"||cmode==="lossless"?"This file is already about as small as it gets without losing quality.":cmode==="target"?(beforeC<=targetC?"It already fits your target at full quality.":"Even the smallest re-encode did not beat your original, so the target was not met \u2014 split it by size into parts under the limit instead."):"Try the Screen level, or a target size, for the smallest file — or keep this original, it is already well optimised."],
         carryBlob:files[0],carryName:files[0].name});
       fileMsg("Done checking — your original is already the smallest version. Details below.",true);
       return;
     }
     var compBlob=stagePdf(best.bytes,compName);
-    spResultShow({title:fmtBytes(beforeC)+" → "+fmtBytes(best.bytes.length)+" · "+pctTxt+" smaller",
+    spResultShow({title:fmtBytes(beforeC)+" → "+fmtBytes(best.bytes.length)+" · "+pctTxt+" smaller"+(cmode==="target"?" · under "+SPB1.sizeLabel(targetC)+" ✓":""),
       lines:["<strong>"+esc(compName)+"</strong> · "+spPageWord(pagesC)+" · saved "+fmtBytes(beforeC-best.bytes.length)+".",
              best.how==="lossless"
-               ?(cmode==="lossless"?"Lossless: only the file structure shrank — text and images are untouched.":"The lossless re-save beat the "+esc(levelName)+" re-encode, so you keep full quality and selectable text.")
+               ?(cmode==="lossless"?"Lossless: only the file structure shrank — text and images are untouched.":"The lossless re-save was smallest, so you keep full quality and selectable text.")
                :"Pages were re-rendered at "+best.dpi+" DPI ("+esc(levelName)+") — text is now part of the page image, so it is no longer selectable or searchable."],
       carryBlob:compBlob,carryName:compName});
     fileMsg("Done — "+compName+" is "+pctTxt+" smaller: tap the Download button below to save it.",true);
@@ -1941,6 +2173,42 @@ async function runPdfTool(mode,files){
       lines:[spPageWord(totalD)+" → "+spPageWord(keep.length)+" · removed page"+(delPages.length===1?" ":"s ")+esc(spCompactPages(delPages))+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(delBlob.size)+"."],
       carryBlob:delBlob,carryName:delName});
     fileMsg("Done — "+delName+" is ready: tap the Download button below to save it.",true);
+    return;
+  }
+  if(mode==="extractpages"){
+    var totalE=doc.getPageCount(),pickPages=null;
+    if(window.SP2&&SP2.file===files[0]&&SP2.pages===totalE&&!SP2.textErr){
+      pickPages=Object.keys(SP2.del).map(Number).sort(function(a,b){return a-b;});
+    }else{
+      var specE=(($("fpPages")&&$("fpPages").value)||"").trim();
+      if(!specE)throw new Error("Tap the pages you want to extract, or type their numbers like 2,4-5.");
+      var parsedE=spParsePages(specE,totalE);
+      if(parsedE.error)throw new Error(parsedE.error);
+      pickPages=parsedE.pages;
+    }
+    if(!pickPages.length)throw new Error("Tap the pages you want to extract, or type their numbers like 2,4-5.");
+    var outE=(($("fpExtractOut")&&$("fpExtractOut").value)||"one");
+    if(outE==="each"){
+      var specsE=pickPages.map(function(pg){
+        return {name:spBaseName(files[0].name)+"-page-"+pg+".pdf",pages:[pg]};
+      });
+      b1CancelUI("Extracting "+pickPages.length+" page(s) as separate files…");
+      var partsE=await b1BuildParts(doc,specsE);
+      await b1StageParts(partsE,spBaseName(files[0].name)+"-extracted-pages.zip",
+        "Extracted "+spPageWord(pickPages.length)+" as separate files",
+        ["Pages "+esc(spCompactPages(pickPages))+" of "+totalE+", copied untouched — text stays selectable."]);
+      fileMsg("Done — your "+partsE.length+" file(s) are ready: tap a Download button below to save them.",true);
+      return;
+    }
+    var ndE=await PDFLib.PDFDocument.create();
+    var cpsE=await ndE.copyPages(doc,pickPages.map(function(n){return n-1;}));
+    cpsE.forEach(function(pg){ndE.addPage(pg);});
+    var extName=spOutName(files[0],"extracted-pages");
+    var extBlob=await saveDoc(ndE,extName);
+    spResultShow({title:"Extracted "+spPageWord(pickPages.length)+" — "+extName,
+      lines:["Pages "+esc(spCompactPages(pickPages))+" of "+totalE+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(extBlob.size)+". Pages were copied untouched — text stays selectable."],
+      carryBlob:extBlob,carryName:extName});
+    fileMsg("Done — "+extName+" is ready: tap the Download button below to save it.",true);
     return;
   }
   if(mode==="bates"){
@@ -2253,22 +2521,9 @@ async function runPdfTool(mode,files){
     return;
   }
   if(mode==="splitsize"){
-    var targetMB=parseFloat(($("fpText")&&$("fpText").value)||"5");
-    if(!(targetMB>0))throw new Error("Enter a target size in MB (e.g. 5).");
-    var targetBytes=Math.floor(targetMB*1024*1024);
-    async function buildPart(idxs){var nd=await PDFLib.PDFDocument.create();var cps=await nd.copyPages(doc,idxs);cps.forEach(function(p){nd.addPage(p);});return await nd.save();}
-    var groupsS=[],curS=[],sizesS=[],overS=[];
-    for(var sI=0;sI<doc.getPageCount();sI++){
-      var trialS=curS.concat([sI]);
-      var bTrial=await buildPart(trialS);
-      if(bTrial.length<=targetBytes||!curS.length){curS=trialS;if(bTrial.length>targetBytes)overS.push(sI+1);}
-      else{groupsS.push(curS);sizesS.push((await buildPart(curS)).length);curS=[sI];var bSingle=await buildPart(curS);if(bSingle.length>targetBytes)overS.push(sI+1);}
-    }
-    if(curS.length){groupsS.push(curS);sizesS.push((await buildPart(curS)).length);}
-    for(var gI=0;gI<groupsS.length;gI++){
-      stagePdf(await buildPart(groupsS[gI]),"size-part-"+(gI+1)+".pdf");
-    }
-    $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Split '+doc.getPageCount()+' pages into '+groupsS.length+' part(s) under '+targetMB+' MB: '+groupsS.map(function(g,i){return "part "+(i+1)+" = pages "+(g[0]+1)+"–"+(g[g.length-1]+1)+" ("+(sizesS[i]/1048576).toFixed(2)+" MB)";}).join(" · ")+(overS.length?'<br>⚠ Page(s) '+overS.join(", ")+' alone exceed the target — each ships as its own part, as flagged on the tool.':'')+'<br>Each part has its own Download button in the Download bar below — tap each one to save it.</p>';
+    var targetS=SPB1.sizeTargetBytes(($("fpText")&&$("fpText").value)||"",
+      ($("fpUnit")&&$("fpUnit").value)||"MB",($("fpPreset")&&$("fpPreset").value)||"custom");
+    await b1SplitBySize(files[0],doc,targetS);
     return;
   }
   if(mode==="reorder"){
@@ -2605,22 +2860,74 @@ async function runPdfTool(mode,files){
   }
   if(mode==="tozip"){
     if(typeof JSZip==="undefined")throw new Error("The ZIP library didn't load — check your connection and reload.");
-    var zipZ=new JSZip();
-    var totalZ=doc.getPageCount();
-    for(var zi=0;zi<totalZ;zi++){
-      var oneZ=await PDFLib.PDFDocument.create();
-      var cpZ=await oneZ.copyPages(doc,[zi]);
-      oneZ.addPage(cpZ[0]);
-      zipZ.file("page-"+String(zi+1).padStart(3,"0")+".pdf",await oneZ.save());
+    var contents=(($("fpZipContents")&&$("fpZipContents").value)||"jpg");
+    var rangeZ=(($("fpZipRange")&&$("fpZipRange").value)||"").trim();
+    var totalZ=doc.getPageCount(),listZ=null;
+    if(rangeZ){
+      var parsedZ=spParsePages(rangeZ,totalZ);
+      if(parsedZ.error)throw new Error(parsedZ.error);
+      listZ=parsedZ.pages;
+    }else listZ=Array.from({length:totalZ},function(_,i){return i+1;});
+    var zipZ=new JSZip(),baseZ=spBaseName(files[0].name);
+    if(contents==="pdfs"){
+      b1CancelUI("Copying "+listZ.length+" page(s) as single-page PDFs…");
+      for(var zi=0;zi<listZ.length;zi++){
+        b1CheckCancel();
+        var oneZ=await PDFLib.PDFDocument.create();
+        var cpZ=await oneZ.copyPages(doc,[listZ[zi]-1]);
+        oneZ.addPage(cpZ[0]);
+        zipZ.file("page-"+String(listZ[zi]).padStart(3,"0")+".pdf",await oneZ.save());
+      }
+      var blobZ=await zipZ.generateAsync({type:"blob"});
+      var zipName=spConvName(files[0],"zip","pages");
+      dlBlob(blobZ,zipName);
+      $("fileResult").innerHTML="";
+      spResultShow({title:"Split into "+zipName,
+        lines:[spPageWord(listZ.length)+(rangeZ?" (pages "+esc(spCompactPages(listZ))+" of "+totalZ+")":"")+" from "+esc(files[0].name)+" → "+listZ.length+" single-page PDFs in one ZIP · "+fmtBytes(blobZ.size)+". Pages were copied, not re-rendered, so text and quality are untouched."],
+        carryBlob:files[0],carryName:files[0].name});
+      fileMsg("Done — "+zipName+" is ready: tap the Download button below to save it.",true); return;
     }
-    var blobZ=await zipZ.generateAsync({type:"blob"});
-    var zipName=spConvName(files[0],"zip","pages");
-    dlBlob(blobZ,zipName);
+    /* Page images in the ZIP (the ihatepdf PDF-to-ZIP semantics). */
+    var dpiZ=Math.max(36,Math.min(600,parseFloat(($("fpZipDpi")&&$("fpZipDpi").value)||"150")||150));
+    var jqZ=Math.max(0.1,Math.min(1,(parseFloat(($("fpZipQ")&&$("fpZipQ").value)||"85")||85)/100));
+    b1CancelUI("Rendering "+listZ.length+" page(s) as "+contents.toUpperCase()+" at "+Math.round(dpiZ)+" DPI…");
+    var pdfZ=await b1PdfJsDoc(files[0]);
+    try{
+      for(var zj=0;zj<listZ.length;zj++){
+        b1CheckCancel();
+        var pgZ=await pdfZ.getPage(listZ[zj]);
+        var vpZ=pgZ.getViewport({scale:dpiZ/72});
+        var cvZ=document.createElement("canvas");
+        cvZ.width=Math.max(1,Math.round(vpZ.width));cvZ.height=Math.max(1,Math.round(vpZ.height));
+        var ctxZ=cvZ.getContext("2d");ctxZ.fillStyle="#ffffff";ctxZ.fillRect(0,0,cvZ.width,cvZ.height);
+        await pgZ.render({canvasContext:ctxZ,viewport:vpZ}).promise;
+        var nameZ=baseZ+"-page-"+listZ[zj]+"."+(contents==="jpg"?"jpg":contents);
+        if(contents==="bmp"){
+          var idataZ=ctxZ.getImageData(0,0,cvZ.width,cvZ.height);
+          zipZ.file(nameZ,SPX.bmpBytes(idataZ.data,cvZ.width,cvZ.height));
+        }else if(contents==="tiff"){
+          var idataT=ctxZ.getImageData(0,0,cvZ.width,cvZ.height);
+          zipZ.file(nameZ,SPB1.tiffBytes(idataT.data,cvZ.width,cvZ.height,dpiZ));
+        }else{
+          var mimeZ=contents==="png"?"image/png":contents==="webp"?"image/webp":"image/jpeg";
+          var blobImgZ=await new Promise(function(res){cvZ.toBlob(res,mimeZ,jqZ);});
+          if(!blobImgZ)throw new Error("This browser could not encode page "+listZ[zj]+" as "+contents.toUpperCase()+".");
+          var bytesZ=new Uint8Array(await blobImgZ.arrayBuffer());
+          if(contents==="jpg")bytesZ=SPB1.jpegSetDpi(bytesZ,dpiZ);
+          if(contents==="png")bytesZ=SPB1.pngSetDpi(bytesZ,dpiZ);
+          zipZ.file(nameZ,bytesZ);
+        }
+      }
+    }finally{try{pdfZ.destroy();}catch(e){}}
+    var blobZZ=await zipZ.generateAsync({type:"blob"});
+    var zipNameZ=spConvName(files[0],"zip","images");
+    dlBlob(blobZZ,zipNameZ);
     $("fileResult").innerHTML="";
-    spResultShow({title:"Split into "+zipName,
-      lines:[spPageWord(totalZ)+" from "+esc(files[0].name)+" → "+totalZ+" single-page PDFs (page-001.pdf … page-"+String(totalZ).padStart(3,"0")+".pdf) in one ZIP · "+fmtBytes(blobZ.size)+". Pages were copied, not re-rendered, so text and quality are untouched."],
+    spResultShow({title:"Page images in "+zipNameZ,
+      lines:[listZ.length+" "+contents.toUpperCase()+" image(s)"+(rangeZ?" (pages "+esc(spCompactPages(listZ))+" of "+totalZ+")":"")+" at "+Math.round(dpiZ)+" DPI"+(contents==="jpg"||contents==="webp"?", quality "+Math.round(jqZ*100):"")+" · "+fmtBytes(blobZZ.size)+" in "+zipNameZ+".",
+             contents==="webp"?"WebP has no standard DPI tag, so the pixel size carries the resolution; JPG, PNG and TIFF files state it in their headers.":"The DPI is written into each image header, so print tools report the intended size."],
       carryBlob:files[0],carryName:files[0].name});
-    fileMsg("Done — "+zipName+" is ready: tap the Download button below to save it.",true); return;
+    fileMsg("Done — "+zipNameZ+" is ready: tap the Download button below to save it.",true); return;
   }
   if(mode==="posterize"){
     var tilesP=parseInt((($("fpText")&&$("fpText").value)||"2"),10)||2;
