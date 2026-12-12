@@ -61,7 +61,7 @@ function renderRows(filter){
   var rows=catRows(filter);
   list.innerHTML=rows.length?rows.map(function(r){
     var color=typeof catColor==="function"?catColor(r[0]):"#ccc";
-    return '<li><a class="bd-row" href="/'+String(r[0]).toLowerCase().replace(/[^a-z0-9]+/g,"-")+'" data-bd-cat="'+esc2(r[0])+'"><span class="bd-dot" style="background:'+color+'"></span><span class="bd-name">'+esc2(typeof tCat==="function"?tCat(r[0]):r[0])+'</span><span class="bd-n">'+r[1]+'</span></a></li>';
+    var glyph=typeof catGlyph==="function"?catGlyph(r[0]):"";return '<li><a class="bd-row" href="/'+String(r[0]).toLowerCase().replace(/[^a-z0-9]+/g,"-")+'" data-bd-cat="'+esc2(r[0])+'"><span class="bd-ico" style="background:'+color+'">'+esc2(glyph)+'</span><span class="bd-name">'+esc2(typeof tCat==="function"?tCat(r[0]):r[0])+'</span><span class="bd-n">'+r[1]+' tools</span></a></li>';
   }).join(""):'<li class="bd-none">No category matches.</li>';
 }
 function build(){
@@ -69,7 +69,7 @@ function build(){
   backdrop=document.createElement("div");backdrop.className="bd-backdrop";backdrop.hidden=true;
   drawer=document.createElement("aside");
   drawer.id="browseDrawer";drawer.className="bd";drawer.hidden=true;drawer.setAttribute("role","dialog");drawer.setAttribute("aria-modal","true");drawer.setAttribute("aria-label","Browse categories");
-  drawer.innerHTML='<div class="bd-head"><b>Browse</b><button type="button" class="bd-x" aria-label="Close">×</button></div>'
+  drawer.innerHTML='<div class="bd-head"><b>Categories</b><button type="button" class="bd-x" aria-label="Close">×</button></div>'
     +'<input type="search" id="bdFilter" placeholder="Filter categories" aria-label="Filter categories" autocomplete="off">'
     +'<ul id="bdList" class="bd-list"></ul>'
     +'<nav class="bd-links" aria-label="More">'

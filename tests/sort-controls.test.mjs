@@ -8,9 +8,7 @@ assert.deepEqual(sortToolsBy(TOOLS,'az').map(t=>t.name),['Apple','Banana','Cherr
 assert.deepEqual(sortToolsBy(TOOLS,'za').map(t=>t.name),['Cherry','Banana','Apple']);
 assert.deepEqual(sortToolsBy(TOOLS,'pop').map(t=>t.id),['c','a','b']);
 assert.deepEqual(sortToolsBy(TOOLS,'new').map(t=>t.id),['c','a','b']);
-// inline results visible on sort alone (not only tags) + sorted label
-assert.ok(p13.includes('HOMEF.tags.length||HOMEF.sort!=="rec"'),'inline on sort');
-assert.ok(p13.includes('sorted '),'sorted label');
-// Z-A option in all three selects
-assert.equal((idx.match(/value="za"/g)||[]).length,3);
+// home sort removed; search/category sorts remain
+assert.ok(!idx.includes('id="homeSort"'),'no home sort');
+assert.equal((idx.match(/value="za"/g)||[]).length,2);
 console.log('sort-controls 7/7');

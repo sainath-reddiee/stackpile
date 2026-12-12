@@ -206,7 +206,6 @@ function renderMostUsed(){
     if(window.StackpileHome&&StackpileHome.afterMostUsed)StackpileHome.afterMostUsed();
     return;
   }
-  if(typeof HOMEF!=="undefined"&&HOMEF.tags&&HOMEF.tags.length&&typeof toolsWithTags==="function"){var okIds={};toolsWithTags(TOOLS,HOMEF.tags).forEach(function(t){okIds[t.id]=1;});ids=ids.filter(function(id){return okIds[id];});}
   ids.sort(function(a,b){
     var d=muScore(b)-muScore(a);if(d)return d;
     var ia=MOST_USED.indexOf(a),ib=MOST_USED.indexOf(b);
@@ -342,7 +341,6 @@ function wireTagChips(container,selected,rerender){
     });
   });
 }
-var HOMEF={tags:[],sort:"rec",cat:""};
 var SEARCHF={tags:[],sort:"rec"};
 var ROUTEQ=null;
 /* URL tool-state (B9): ?mode=<value>&s.<controlId>=<value> on tool
@@ -368,7 +366,6 @@ function routeQuery(){
   var cl=document.body.classList;
   if(cl.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat)grab(CATVIEW);
   else if(cl.contains("wb")){grab(SEARCHF);if(typeof toolQuery!=="undefined"&&toolQuery)all.q=toolQuery;}
-  else if(!cl.contains("focus")&&!cl.contains("blogv")&&!cl.contains("pagev")&&!cl.contains("discv")&&!cl.contains("dirv")&&!cl.contains("catsv")&&!cl.contains("settings")&&!cl.contains("library"))grab(HOMEF);
   Object.keys(all).forEach(function(k){parts.push(k+"="+encodeURIComponent(all[k]));});
   return parts.length?"?"+parts.join("&"):"";
 }

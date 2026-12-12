@@ -7,7 +7,7 @@ const ctx={console,window:{},__lt:(p,o)=>o,esc:s=>String(s)};
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL('../assets/js/boot-registry.js',import.meta.url),'utf8'),ctx);
 const src=readFileSync(new URL('../assets/js/app-part-10.js',import.meta.url),'utf8');
-vm.runInContext(src.slice(src.indexOf('var TAG_LABELS'),src.indexOf('var HOMEF')),ctx);
+vm.runInContext(src.slice(src.indexOf('var TAG_LABELS'),src.indexOf('var SEARCHF')),ctx);
 vm.runInContext(src.slice(src.indexOf('function parseRouteQuery'),src.indexOf('function spNavClick')),ctx);
 const T=ctx.TOOLS;
 ok(T.length>500,'registry sample loaded '+T.length);
@@ -31,11 +31,9 @@ ok(ctx.parseRouteQuery('tag=bogus,pdf').tags.join()==='pdf','bogus tag dropped')
 // source guards: focus restore, empty state, see-matches, aria-live
 ok(!src.includes('nb.focus'),'no focus jump after toggle (iOS)');
 const p13=readFileSync(new URL('../assets/js/app-part-13.js',import.meta.url),'utf8');
-ok(p13.includes('No tools match all of those tags'),'deck empty state');
-ok(p13.includes('homeSeeMatches'),'see matching tools jump');
 const idx=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-ok(idx.includes('id="homeFilterMeta" aria-live="polite"'),'meta aria-live');
-ok(idx.includes('Filter the pile by tag'),'bar present');
+ok(!idx.includes('Filter the pile by tag'),'home filter bar removed');
+ok(!p13.includes('HOMEF'),'no home filter state');
 // perf: full tag derivation well under a frame budget at scale
 const t0=Date.now();for(let i=0;i<10;i++){ctx.TOOL_TAG_CACHE={};T.forEach(t=>ctx.toolTags(t));}
 ok(Date.now()-t0<2000,'tag derivation fast '+(Date.now()-t0)+'ms/10x');

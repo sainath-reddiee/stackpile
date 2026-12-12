@@ -25,18 +25,18 @@
 /* Browse drawer */
 .bd-backdrop{position:fixed;inset:0;z-index:120;background:rgba(38,25,14,.4);opacity:0;transition:opacity .15s}
 .bd-backdrop.on{opacity:1}
-.bd{position:fixed;top:0;bottom:0;left:0;height:100dvh;max-height:100dvh;z-index:121;width:min(340px,92vw);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border-right:var(--border);box-shadow:var(--shadow-lg);transform:translateX(-102%);transition:transform .16s}
+.bd{position:fixed;top:0;bottom:0;left:0;height:100dvh;max-height:100dvh;z-index:121;width:min(420px,94vw);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border-right:var(--border);box-shadow:var(--shadow-lg);transform:translateX(-102%);transition:transform .16s}
 .bd.on{transform:none}
 .bd-head{display:flex;align-items:center;justify-content:space-between;font-size:1.1rem}
 .bd-x{appearance:none;width:40px;height:40px;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:var(--ink);font-size:1.6rem;cursor:pointer;border-radius:50%}
 .bd-x:hover{background:var(--panel-2)}
 .bd input[type=search]{width:100%;box-sizing:border-box}
 .bd-head,.bd input[type=search]{flex:0 0 auto}
-.bd-list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.bd-row{appearance:none;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;background:none;border:0;box-shadow:none;border-radius:10px;color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.bd-list{list-style:none;margin:0;padding:2px;overflow-y:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.bd-row{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-height:84px;box-sizing:border-box;padding:12px;background:var(--panel-2);border:1.5px solid var(--line);box-shadow:none;border-radius:14px;color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer;text-decoration:none}
 .bd-row:hover,.bd-row:focus-visible{background:var(--yellow-soft)}
-.bd-dot{flex:0 0 12px;width:12px;height:12px;border-radius:4px;border:1.5px solid rgba(38,25,14,.5)}
-.bd-name{flex:1}
+.bd-ico{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 6px;border-radius:10px;border:1.5px solid rgba(38,25,14,.35);font-size:.8rem;font-weight:900}
+.bd-name{line-height:1.2}
 .bd-n{color:var(--ink-2);font-size:.82rem;font-weight:800}
 .bd-none{padding:10px;color:var(--ink-2)}
 /* Drawer footer links: chips with real tap targets (were unstyled inline
@@ -190,8 +190,6 @@ section.hero .drop-actions .btn{min-height:2.5rem}
 /* common tasks and tag bar: tighter */
 .common-tasks{gap:6px}
 .common-tasks button{min-height:2.25rem;padding:4px 13px;font-size:.84rem}
-.home-fbar{margin:20px 0 4px}
-#homeTagChips{max-height:none;overflow:visible;padding:2px}
 
 /* category deck: original stacked pile (strip layout removed) */
 .deck-arrow{display:none!important}

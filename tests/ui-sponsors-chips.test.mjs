@@ -13,7 +13,7 @@ const app = read("assets/js/app-part-13.js");
 ok("page open scrolls instantly to top", /function openPage\(key\)\{[^}]*behavior:"instant"/.test(app));
 ok("no smooth scroll-to-top on view opens", !/scrollTo\(\{top:0,behavior:"smooth"\}\)/.test(app));
 const recent = read("assets/css/recent-files.css");
-ok("home tag chips not height-capped", /#homeTagChips\{max-height:none;overflow:visible/.test(recent));
+ok("home tag bar removed", !recent.includes("#homeTagChips"));
 ok("no 86px chip scroll box", !/#homeTagChips\{max-height:86px/.test(recent));
 const shell = read("assets/css/shell.css");
 ok("chips readable size, no shrink", /\.fchip\{[^}]*font-size:\.92rem/.test(shell) && /\.fchip\{[^}]*flex:0 0 auto/.test(shell));

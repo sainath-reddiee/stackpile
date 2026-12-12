@@ -1,10 +1,10 @@
 {
- "build": "2f23e00366d9",
- "totalBytes": 5226251,
+ "build": "92875a80e338",
+ "totalBytes": 5214222,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 368313
+   "bytes": 362859
   },
   {
    "url": "/manifest.webmanifest",
@@ -39,16 +39,16 @@
    "bytes": 996
   },
   {
-   "url": "/assets/css/shell.css?v=cd81e6d7",
-   "bytes": 160335
+   "url": "/assets/css/shell.css?v=58f3b454",
+   "bytes": 160275
   },
   {
    "url": "/assets/css/tool-docs.css?v=221e9060",
    "bytes": 13711
   },
   {
-   "url": "/assets/css/recent-files.css?v=003fe962",
-   "bytes": 21500
+   "url": "/assets/css/recent-files.css?v=87628752",
+   "bytes": 21688
   },
   {
    "url": "/assets/css/rail.css?v=96378daf",
@@ -71,8 +71,8 @@
    "bytes": 189118
   },
   {
-   "url": "/assets/js/app-part-10.js?v=83d5fa7b",
-   "bytes": 652076
+   "url": "/assets/js/app-part-10.js?v=3194b82a",
+   "bytes": 651596
   },
   {
    "url": "/assets/js/app-part-11.js?v=12cd9758",
@@ -83,8 +83,8 @@
    "bytes": 236999
   },
   {
-   "url": "/assets/js/app-part-13.js?v=652c462e",
-   "bytes": 718150
+   "url": "/assets/js/app-part-13.js?v=64cc2bc0",
+   "bytes": 711845
   },
   {
    "url": "/assets/js/app-part-14.js?v=de8312c5",
@@ -203,8 +203,8 @@
    "bytes": 11679
   },
   {
-   "url": "/assets/js/shell-extras.js?v=857b5c8f",
-   "bytes": 13771
+   "url": "/assets/js/shell-extras.js?v=757581da",
+   "bytes": 13853
   },
   {
    "url": "/assets/js/support.js?v=27a4d283",

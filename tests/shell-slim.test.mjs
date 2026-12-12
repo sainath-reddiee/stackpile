@@ -10,7 +10,7 @@ ok(size("index.html") < 160000, "index.html slim: " + size("index.html"));
 ok(!index.includes("data:application/javascript;base64"), "no data-URI scripts in shell");
 ok(!index.includes("cdn.jsdelivr.net"), "no sync CDN tags in shell");
 ok(!index.includes("/assets/js/docs/"), "docs chunks not boot-loaded");
-for (const id of ["headCats", "quickGrid", "studioGrid", "commonTasks", "mostUsed", "pileDeck", "homeTagChips"]) {
+for (const id of ["headCats", "quickGrid", "studioGrid", "commonTasks", "mostUsed", "pileDeck"]) {
   ok(index.includes('id="' + id + '"'), "slot present: " + id);
 }
 ok(index.includes('id="homeFaq"'), "home FAQ stays baked (schema source)");

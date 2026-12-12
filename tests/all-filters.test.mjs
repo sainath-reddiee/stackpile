@@ -2,11 +2,9 @@ import {readFileSync} from 'fs'; import assert from 'assert';
 const p10=readFileSync('assets/js/app-part-10.js','utf8'),p13=readFileSync('assets/js/app-part-13.js','utf8'),idx=readFileSync('index.html','utf8');
 // za URL round-trip parse
 assert.ok(p10.includes('"new","az","za"'),'za parseable');
-// home category filter present + inline + URL
-assert.ok(idx.includes('id="homeCat"'),'homeCat select');
-assert.ok(p13.includes('HOMEF.cat'),'home cat state');
-assert.ok(p10.includes('all.cat=state.cat'),'cat in URL');
-assert.ok(p13.includes('Clear all filters'),'clear labels');
+// home filter removed; category/search filters remain
+assert.ok(!idx.includes('id="homeCat"'),'no homeCat select');
+assert.ok(!p13.includes('HOMEF'),'no home filter state');
 // search flat sort + clear resets sort/query
 assert.ok(p10.includes('var flat=sortToolsBy'),'search flat sorted');
 assert.ok(p10.includes('SEARCHF.sort="rec";toolQuery=""'),'search clear resets');

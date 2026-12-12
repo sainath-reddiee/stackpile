@@ -1322,8 +1322,7 @@
       .fbar-meta .fclear{border:var(--border);background:var(--yellow-soft);color:var(--ink);border-radius:999px;padding:4px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;min-height:2rem}
       .fbar-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
       .fbar-title{font-weight:800;font-size:1.02rem}
-      .home-fbar{margin:26px 0 4px}
-      .home-fbar select,.search-fbar select{border:var(--border);border-radius:12px;padding:9px 12px;font:inherit;background:var(--panel);color:var(--ink);font-weight:700}
+.search-fbar select{border:var(--border);border-radius:12px;padding:9px 12px;font:inherit;background:var(--panel);color:var(--ink);font-weight:700}
       .search-fbar{padding:10px 12px;border-bottom:var(--border)}
       .search-fbar .fchips{margin-top:8px}
       .tool-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
