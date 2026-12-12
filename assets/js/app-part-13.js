@@ -166,6 +166,11 @@ function openSnapshot(s){
   if(typeof syncNav==="function")syncNav();
 }
 function goBack(){
+  /* One history: in-app Back = browser Back (swipe-back) whenever this
+     session has an in-app entry to return to, so the two never diverge
+     or double-step. The NAVHIST stack below is only the fallback for a
+     first entry with no parent beneath it. */
+  if(typeof window.__spHistBack==="function"&&window.__spHistBack())return;
   var s=NAVHIST.pop();
   if(!s){goHome();if(typeof syncNav==="function")syncNav();return;}
   openSnapshot(s);
@@ -269,7 +274,7 @@ function openLibrary(which){
 function closeLibrary(){document.body.classList.remove("library","lib-recent","lib-fav");}
 function clearViews(){document.body.classList.remove("wb","dirv","catv","blogv","pagev","catsv","discv");}
 function openWorkbench(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("wb");var _wt=document.querySelector("#wbHead .sec-title");if(_wt)_wt.textContent="Tool";window.scrollTo({top:0,behavior:"smooth"});}
-function openSearch(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();var _wt=document.querySelector("#wbHead .sec-title");if(_wt)_wt.textContent="Search";if(ROUTEQ){SEARCHF.tags=ROUTEQ.tags||[];if(ROUTEQ.sort)SEARCHF.sort=ROUTEQ.sort;ROUTEQ=null;renderToolList();}document.body.classList.add("wb");window.scrollTo({top:0,behavior:"smooth"});setTimeout(function(){var s=$("topSearch");if(s){s.focus();try{s.setSelectionRange(s.value.length,s.value.length);}catch(e){}}},70);if(typeof syncNav==="function")syncNav();}
+function openSearch(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();var _wt=document.querySelector("#wbHead .sec-title");if(_wt)_wt.textContent="Search";if(ROUTEQ){SEARCHF.tags=ROUTEQ.tags||[];if(ROUTEQ.sort)SEARCHF.sort=ROUTEQ.sort;if(typeof ROUTEQ.q==="string"){toolQuery=ROUTEQ.q;dirState.q=ROUTEQ.q;var _ts=$("topSearch");if(_ts)_ts.value=ROUTEQ.q;}ROUTEQ=null;renderToolList();}document.body.classList.add("wb");window.scrollTo({top:0,behavior:"smooth"});/* Restoring via Back/swipe must not pop the mobile keyboard. */if(!NAVRESTORING)setTimeout(function(){var s=$("topSearch");if(s){s.focus();try{s.setSelectionRange(s.value.length,s.value.length);}catch(e){}}},70);if(typeof syncNav==="function")syncNav();}
 function openDirectory(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("dirv");window.scrollTo({top:0,behavior:"smooth"});}
 var pageFrom="home";
 function openBlog(){pushNav();exitFocus();closeSettings();closeLibrary();clearViews();document.body.classList.add("blogv");renderBlog();window.scrollTo({top:0,behavior:"smooth"});}
@@ -1162,7 +1167,20 @@ $("topSearch").addEventListener("input",function(){
      filtering the directory you are standing in, and while a tool is
      open, where the list updates behind the tool. */
   var cl=document.body.classList;
-  if(v&&!cl.contains("wb")&&!cl.contains("focus")&&!cl.contains("dirv")){closeSettings();closeLibrary();clearViews();cl.add("wb");}
+  if(v&&!cl.contains("wb")&&!cl.contains("focus")&&!cl.contains("dirv")){
+    /* Entering Search by typing is a real navigation: snapshot the view
+       left behind and commit /search?q=... as a history entry, so
+       swipe-back returns to that view instead of leaving the site. */
+    pushNav();closeSettings();closeLibrary();clearViews();cl.add("wb");
+    var _wt2=document.querySelector("#wbHead .sec-title");if(_wt2)_wt2.textContent="Search";
+    if(typeof syncNav==="function")syncNav();
+  }else if(cl.contains("wb")){
+    /* Further keystrokes only refine the query: update the current
+       /search entry in place (debounced — replaceState is rate-limited
+       on iOS Safari), never one history entry per character. */
+    clearTimeout(window.__spSearchRouteT);
+    window.__spSearchRouteT=setTimeout(function(){if(typeof syncRoute==="function")syncRoute();},400);
+  }
 });
 /* ================= FLOATING COMMAND PALETTE (Ctrl+K) ================= */
 (function(){

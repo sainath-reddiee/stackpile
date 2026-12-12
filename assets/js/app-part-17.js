@@ -2095,6 +2095,71 @@ function initWebcam(){
   if(recStop)recStop.addEventListener("click",function(){if(d.rec&&d.rec.state!=="inactive")d.rec.stop();});
 }
 var ROUTE_SYNCING=false;
+/* ---- Browser history (swipe-back / Back button) ----
+   Every meaningful view change commits a real history entry, so the
+   edge-swipe / browser Back returns to the previous in-app view
+   (search results, category, …) instead of leaving the site, and
+   Forward returns again. Before this, syncRoute only ever called
+   replaceState: the whole session was a single history entry and
+   swipe-back exited to the browser start page.
+   Rules: path change = pushState; query-only change (search text,
+   sort, tags) = replaceState on the current entry; restoring via
+   popstate / in-app Back = replaceState (canonicalise only), never a
+   new entry, so re-renders cannot duplicate entries. A deep link
+   (first entry, non-home) gets its parent inserted beneath it, so
+   Back lands on the category/blog/home instead of exiting. */
+var SP_HIST={idx:0,route:null,seeded:false};
+var SP_POPPING=false,SP_POP_SCROLL=0;
+try{if(history.state&&history.state.sp)SP_HIST.idx=history.state.idx||0;}catch(e){}
+try{if("scrollRestoration" in history)history.scrollRestoration="manual";}catch(e){}
+function spRoutePath(r){return String(r||"/").split("?")[0];}
+function spHistState(route,scroll){return {sp:1,idx:SP_HIST.idx,route:route,scroll:scroll||0};}
+window.__spHistBack=function(){
+  if(SP_HIST.idx>0){try{history.back();return true;}catch(e){}}
+  return false;
+};
+function spParentRoute(r){
+  var parts=spRoutePath(r).split("/").filter(function(x){return x.length;});
+  if(parts[0]==="tool"&&parts[1]){
+    var t=(typeof toolById==="function")?toolById(parts[1]):null;
+    if(t&&t.cat&&typeof catSlug==="function")return "/"+catSlug(t.cat);
+    return "/categories";
+  }
+  if(parts[0]==="blog"&&parts[1])return "/blog";
+  return "/";
+}
+function spSeedDeepLink(){
+  if(SP_HIST.seeded||SP_POPPING||location.protocol==="file:")return;
+  SP_HIST.seeded=true;
+  var r=currentRoute();
+  if(SP_HIST.idx!==0||spRoutePath(r)==="/"){
+    /* Home start (or reload mid-session): commit this entry as the
+       baseline the first navigation pushes on top of. */
+    if(SP_HIST.route===null){
+      SP_HIST.route=r;
+      try{history.replaceState(spHistState(r,history.state&&history.state.sp?history.state.scroll||0:0),"",r);}catch(e){}
+    }
+    return;
+  }
+  var parent=spParentRoute(r);
+  try{
+    history.replaceState({sp:1,idx:0,route:parent,scroll:0},"",parent);
+    SP_HIST.idx=1;
+    history.pushState(spHistState(r,0),"",r);
+    SP_HIST.route=r;
+  }catch(e){}
+}
+/* Keep the current entry's scroll position fresh (throttled) so Back
+   and Forward restore where the user actually was. */
+var SP_SCROLL_T=0;
+window.addEventListener("scroll",function(){
+  if(!SP_HIST.route||SP_POPPING)return;
+  var now=Date.now();if(now-SP_SCROLL_T<400)return;SP_SCROLL_T=now;
+  try{
+    var st=history.state;
+    if(st&&st.sp)history.replaceState(spHistState(SP_HIST.route,window.scrollY||0),"",SP_HIST.route);
+  }catch(e){}
+},{passive:true});
 function syncRoute(){
   /* file:// has no server to resolve /tool/<id>. Keep the local file URL. */
   if(location.protocol==="file:")return;
@@ -2112,15 +2177,35 @@ function syncRoute(){
   }
   var r=currentRoute();
   var hashLeft=location.hash&&location.hash.indexOf("#/")===0&&location.hash!=="#/";
-  if(locKey()===r&&!hashLeft)return;
+  if(locKey()===r&&!hashLeft&&SP_HIST.route===r)return;
   ROUTE_SYNCING=true;
-  try{history.replaceState({sp:1},"",r);}catch(e){}
+  try{
+    if(SP_POPPING||NAVRESTORING||spRoutePath(r)===spRoutePath(locKey())||
+       (SP_HIST.route===null&&ROUTE_FINAL_DONE&&!SP_HIST.seeded)){
+      /* Boot canonicalisation (incl. unknown-route landing), popstate
+         restore, or in-app-Back restore: current entry only. Note a
+         home start never runs the final boot pass, so this must not
+         key off ROUTE_FINAL_DONE alone or no entry would ever push. */
+      history.replaceState(spHistState(r,SP_POPPING?SP_POP_SCROLL:(history.state&&history.state.sp?history.state.scroll||0:0)),"",r);
+    }else if(SP_HIST.route===null||spRoutePath(r)!==spRoutePath(SP_HIST.route)){
+      /* Real navigation: save where this entry was left, then push. */
+      var leftRoute=SP_HIST.route===null?locKey():SP_HIST.route;
+      history.replaceState(spHistState(leftRoute,window.scrollY||0),"",leftRoute);
+      SP_HIST.idx++;
+      history.pushState(spHistState(r,0),"",r);
+    }else{
+      /* Query-only refinement (search text / sort / tags). */
+      history.replaceState(spHistState(r,history.state&&history.state.sp?history.state.scroll||0:0),"",r);
+    }
+  }catch(e){}
+  SP_HIST.route=r;
   ROUTE_SYNCING=false;
 }
 var ROUTE_FINAL_DONE=false;
 /* Safety net: if a late script fails to load, still open the held route once everything has loaded. */
 window.addEventListener("load",function(){
   if(!ROUTE_FINAL_DONE&&typeof routeNeedsApply==="function"&&routeNeedsApply())applyRoute(true);
+  spSeedDeepLink();
 });
 function applyRoute(finalPass){
   if(finalPass)ROUTE_FINAL_DONE=true;
@@ -2167,10 +2252,20 @@ function applyRoute(finalPass){
     else goHome();
   }finally{NAVRESTORING=false;}
   if(!holdUrl&&typeof syncNav==="function")syncNav();
+  if(finalPass&&!holdUrl)spSeedDeepLink();
 }
-window.addEventListener("popstate",function(){
+window.addEventListener("popstate",function(e){
   if(ROUTE_SYNCING)return;
-  applyRoute(true);
+  var st=e&&e.state;
+  if(st&&st.sp)SP_HIST.idx=st.idx||0;
+  SP_POP_SCROLL=(st&&st.sp&&st.scroll)||0;
+  SP_POPPING=true;
+  try{applyRoute(true);}finally{SP_POPPING=false;}
+  /* The legacy in-app stack no longer mirrors position after a
+     browser Back/Forward; in-app Back delegates to history anyway. */
+  if(typeof NAVHIST!=="undefined")NAVHIST.length=0;
+  var y=SP_POP_SCROLL;
+  setTimeout(function(){try{window.scrollTo({top:y,left:0,behavior:"instant"});}catch(err){window.scrollTo(0,y);}},90);
 });
 window.addEventListener("hashchange",function(){
   if(ROUTE_SYNCING)return;
