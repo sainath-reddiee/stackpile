@@ -280,6 +280,36 @@ function glyphPadSetup(){
   if(typeof WIDGET!=="undefined"&&WIDGET.stops)WIDGET.stops.push(function(){window.removeEventListener("mouseup",end);});
   drawPad();
 }
+/* Glyph JSON export/import: validate before replacing, so a bad file
+   never wipes captured letters. Format: {app,version,glyphs:{a:[[ [x,y],... ]]}} */
+function glyphExportJson(){
+  return JSON.stringify({app:"stackpile-handwriting-glyphs",version:1,glyphs:glyphs},null,1);
+}
+function glyphImportValidate(text){
+  var data;
+  try{data=JSON.parse(text);}catch(e){throw new Error("That file is not valid JSON.");}
+  var g=(data&&data.glyphs&&typeof data.glyphs==="object")?data.glyphs:data;
+  if(!g||typeof g!=="object"||Array.isArray(g))throw new Error("No glyphs object found in that file.");
+  var out={},count=0;
+  Object.keys(g).forEach(function(ch){
+    if(GLYPH_CHARS.indexOf(ch)<0)return;
+    var strokes=g[ch];
+    if(!Array.isArray(strokes)||!strokes.length||strokes.length>40)
+      throw new Error("Glyph \""+ch+"\" has an invalid stroke list.");
+    var cleanStrokes=strokes.map(function(st){
+      if(!Array.isArray(st)||!st.length||st.length>2000)
+        throw new Error("Glyph \""+ch+"\" has an invalid stroke.");
+      return st.map(function(pt){
+        if(!Array.isArray(pt)||pt.length<2||!isFinite(pt[0])||!isFinite(pt[1]))
+          throw new Error("Glyph \""+ch+"\" has an invalid point.");
+        return [Math.max(-1,Math.min(2,pt[0])),Math.max(-1,Math.min(2,pt[1]))];
+      });
+    });
+    out[ch]=cleanStrokes;count++;
+  });
+  if(!count)throw new Error("That file contains no usable glyphs (a-z, A-Z, 0-9, punctuation).");
+  return out;
+}
 function persistGlyphs(){
   var save=el("hw2GlyphSave");
   try{
@@ -318,7 +348,8 @@ function init(){
     +'<option value="reflow" selected>Reflow — fresh handwritten pages</option>'
     +'<option value="keep">Keep original design — words where they sat</option></select></div></div>':"")
   +'<label class="f" for="hw2Text">'+(MODE==="pdf"?"Extracted text (editable)":"Your text")+'</label>'
-  +'<textarea id="hw2Text" placeholder="Dear diary, today the monsoon finally arrived…"></textarea></div>'
+  +'<textarea id="hw2Text" placeholder="Dear diary, today the monsoon finally arrived…"></textarea>'
+  +'<label class="f" for="hw2TxtFile">…or upload a .txt file</label><input type="file" id="hw2TxtFile" accept=".txt,text/plain"></div>'
   +'<div class="hw2-card"><h3>Style, ink and paper</h3><div class="hw2-grid">'
   +'<div><label class="f" for="hw2Style">Handwriting style</label><select id="hw2Style">'
   +STYLES.map(function(s){return '<option value="'+s.id+'">'+esc(s.label)+"</option>";}).join("")+"</select></div>"
@@ -346,7 +377,11 @@ function init(){
   +'<label class="hw2-check"><input type="checkbox" id="hw2GlyphUse" checked> Use my captured letters</label>'
   +'<label class="hw2-check"><input type="checkbox" id="hw2GlyphSave"> Save my letters on this device</label></div>'
   +'<div class="w-row"><button type="button" class="act2" id="hw2GlyphClear">Clear this character</button>'
-  +'<button type="button" class="act2" id="hw2GlyphForget">Delete saved letters</button></div></div>'
+  +'<button type="button" class="act2" id="hw2GlyphForget">Delete saved letters</button></div>'
+  +'<div class="w-row"><button type="button" class="act2" id="hw2GlyphExport">Export my letters (JSON)</button>'
+  +'<label class="act2" for="hw2GlyphImport" style="cursor:pointer;display:inline-flex;align-items:center;padding:0 14px;min-height:44px">Import letters (JSON)</label>'
+  +'<input type="file" id="hw2GlyphImport" accept=".json,application/json" hidden></div>'
+  +'<p class="hw2-note">Export saves your captured letters as a JSON file you can back up or move to another device; import validates the file first and only replaces your letters if it is sound.</p></div>'
   +'<div class="hw2-card"><h3>Preview and export</h3>'
   +'<div class="w-row"><button type="button" class="act" id="hw2Pdf" disabled>Download PDF</button>'
   +'<button type="button" class="act2" id="hw2Png" disabled>Download PNG page(s)</button></div>'
@@ -383,6 +418,30 @@ function init(){
     try{localStorage.removeItem("spGlyphs");}catch(e){}
     if(window.__hw2DrawPad)window.__hw2DrawPad();syncBtns();refresh();
     say("Saved letters deleted from this device.");};
+  el("hw2GlyphExport").onclick=function(){
+    if(!Object.keys(glyphs).length){say("No captured letters to export yet — draw a character first.");return;}
+    if(typeof dlBlob==="function")dlBlob(new Blob([glyphExportJson()],{type:"application/json"}),"stackpile-handwriting-glyphs.json");
+    say("Exported "+Object.keys(glyphs).length+" captured letter(s) as JSON.");
+  };
+  el("hw2GlyphImport").addEventListener("change",async function(){
+    var f=this.files&&this.files[0];this.value="";if(!f)return;
+    try{
+      var imported=glyphImportValidate(await f.text());
+      glyphs=imported;
+      if(window.__hw2DrawPad)window.__hw2DrawPad();
+      syncBtns();refresh();persistGlyphs();
+      say("Imported "+Object.keys(imported).length+" captured letter(s) from "+f.name+".");
+    }catch(err){say("That glyph file could not be imported ("+(err&&err.message||err)+") — your current letters are unchanged.");}
+  });
+  el("hw2TxtFile").addEventListener("change",async function(){
+    var f=this.files&&this.files[0];this.value="";if(!f)return;
+    try{
+      var text=await f.text();
+      if(text.length>200000)text=text.slice(0,200000);
+      el("hw2Text").value=text;refresh();
+      say("Loaded "+f.name+" ("+text.length+" characters) — edit it above if you like, then export.");
+    }catch(err){say("That text file could not be read — paste the text instead.");}
+  });
   glyphPadSetup();refresh();
   if(typeof WIDGET!=="undefined"&&WIDGET.stops)WIDGET.stops.push(function(){dead=true;lastPages=[];pdfPages=null;});
 }
@@ -390,7 +449,7 @@ if(typeof SELF_CONTAINED_WIDGETS!=="undefined")SELF_CONTAINED_WIDGETS["pdf-handw
 window.__widgetInit=window.__widgetInit||{};
 window.__widgetInit["pdf-handwriting"]=init;
 window.__handwritingMakerTest={wrapText:wrapText,GLYPH_CHARS:GLYPH_CHARS,STYLES:STYLES,hwNeedsShaping:hwNeedsShaping,hwRuns:hwRuns,
-  glyphs:function(){return glyphs;},setGlyph:function(c,s){glyphs[c]=s;}};
+  glyphs:function(){return glyphs;},setGlyph:function(c,s){glyphs[c]=s;},glyphExportJson:glyphExportJson,glyphImportValidate:glyphImportValidate};
 __lazyFill("pdf-handwriting",{id:"pdf-handwriting",cat:"PDF",name:"PDF to Handwriting",desc:DESC,
  widget:"pdf-handwriting",noInput:true,
  extras:'<div id="hw2Root"><p class="msg" aria-live="polite">Loading handwriting tool…</p></div>',
