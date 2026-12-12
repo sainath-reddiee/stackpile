@@ -19,7 +19,7 @@ import {
 } from "./core.js";
 import {
   approveBooking, cleanupExpired, createPendingBooking, deactivateBooking,
-  findConflicts, getActiveSponsors, getBooking, getBookingByPaymentId,
+  findConflicts, getActiveSponsors, getBooking, getBookingByPaymentId, getInventory, inventoryFor,
   isConstraintError, listBookings, markPaid, nowIso, recentBookingsByIp,
   setCheckoutSession, transitionAndRelease, updateBooking,
 } from "./db.js";
@@ -35,9 +35,11 @@ export async function publicSponsors(env) {
   const config = checkoutConfig(env);
   const today = todayUTC();
   let active = [];
+  let inventoryRows = [];
   if (env.SPONSORS_DB && typeof env.SPONSORS_DB.prepare === "function") {
     try {
       await cleanupExpired(env.SPONSORS_DB);
+      inventoryRows = await getInventory(env.SPONSORS_DB, today).catch(() => []);
       const rows = await getActiveSponsors(env.SPONSORS_DB, today);
       // Public shape only — no contact name/email/note/payment ids, ever.
       active = rows.map((r) => ({
@@ -53,11 +55,22 @@ export async function publicSponsors(env) {
       active = []; // DB hiccup must not break the public slots listing.
     }
   }
+  const slots = publicSlots(true).map((slot) => ({
+    ...slot,
+    inventory: inventoryFor(slot.id, inventoryRows, today),
+  }));
+  const totals = slots.reduce((t, s) => ({
+    capacity: t.capacity + s.inventory.capacity,
+    taken: t.taken + s.inventory.taken,
+    pending: t.pending + s.inventory.pending,
+    available: t.available + s.inventory.available,
+  }), { capacity: 0, taken: 0, pending: 0, available: 0 });
   return json(
     {
       ok: true,
       checkoutEnabled: config.enabled,
-      slots: publicSlots(true),
+      slots,
+      inventory: totals,
       active,
       serverDate: today,
     },
@@ -92,10 +105,12 @@ export async function availability(env, params) {
   } catch (err) {
     return json({ ok: false, error: "db_error", detail: String((err && err.message) || err).slice(0, 300) }, 500);
   }
+  const invRows = await getInventory(env.SPONSORS_DB, todayUTC()).catch(() => []);
+  const inventory = inventoryFor(v.slotId, invRows, todayUTC());
   if (conflicts.length > 0) {
-    return json({ ...base, available: false, reason: "dates_unavailable" });
+    return json({ ...base, available: false, reason: "dates_unavailable", inventory });
   }
-  return json({ ...base, available: true });
+  return json({ ...base, available: true, inventory });
 }
 
 // -------------------------------------------------------------- bookings ---

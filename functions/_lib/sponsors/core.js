@@ -1,7 +1,7 @@
 /**
  * Sponsor slots — pure logic (no DB, no network, no env mutation).
  *
- * Exactly 4 exclusive slots, 30/90-day durations, owner-approved final USD prices
+ * 4 placements with capped multi-sponsor capacity, 30/90-day durations, owner-approved final USD prices
  * (published publicly 12 Dec 2026; checkout still gated separately).
  * Prices are config here (single source of truth); the matching Dodo product
  * IDs come from env vars (see productEnvName / README.md). Checkout stays
@@ -21,24 +21,28 @@ export const MAX_START_DAYS_AHEAD = 365;
 export const SLOTS = [
   {
     id: "home-strip",
+    capacity: 2,
     label: "Home strip",
     placement: "Homepage strip",
     prices: { 30: 79, 90: 199 },
   },
   {
     id: "home-tile",
+    capacity: 4,
     label: "Home tile",
     placement: "Homepage tile",
     prices: { 30: 49, 90: 119 },
   },
   {
     id: "tool-strip",
+    capacity: 2,
     label: "Tool strip",
     placement: "Tool pages strip",
     prices: { 30: 99, 90: 249 },
   },
   {
     id: "guide-category",
+    capacity: 2,
     label: "Guide category",
     placement: "Guide category pages",
     prices: { 30: 59, 90: 149 },
@@ -98,9 +102,15 @@ export function productEnvName(slotId, durationDays) {
  * a separate gate (checkoutConfig) and stays off until compliance
  * approval + live keys.
  */
+export function capacityFor(slotId) {
+  const slot = slotById(slotId);
+  return slot ? slot.capacity : 0;
+}
+export const TOTAL_CAPACITY = SLOTS.reduce((n, s) => n + s.capacity, 0);
+
 export function publicSlots(includePrices = true) {
   return SLOTS.map((s) => {
-    const slot = { id: s.id, label: s.label, placement: s.placement };
+    const slot = { id: s.id, label: s.label, placement: s.placement, capacity: s.capacity };
     if (includePrices) {
       slot.prices = { 30: s.prices[30], 90: s.prices[90] };
       slot.currency = CURRENCY;

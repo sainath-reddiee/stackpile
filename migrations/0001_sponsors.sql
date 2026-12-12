@@ -4,7 +4,7 @@
 -- Cloudflare Pages project — see functions/_lib/sponsors/README.md):
 --   npx wrangler d1 execute <db-name> --remote --file=migrations/0001_sponsors.sql
 --
--- Exclusivity is enforced by reservation_days PRIMARY KEY (slot_id, day):
+-- Exclusivity is enforced by reservation_days PRIMARY KEY (slot_id, day, booking_id):
 -- one booking per slot per calendar day. Booking creation inserts the
 -- booking row + every reserved day in ONE D1 batch (atomic transaction), so
 -- a concurrent double-booking fails the whole batch and rolls back.
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS reservation_days (
                 ('home-strip','home-tile','tool-strip','guide-category')),
   day         TEXT NOT NULL,  -- YYYY-MM-DD (UTC)
   booking_id  TEXT NOT NULL REFERENCES bookings (id),
-  PRIMARY KEY (slot_id, day)
+  PRIMARY KEY (slot_id, day, booking_id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_reservation_days_booking

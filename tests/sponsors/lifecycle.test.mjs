@@ -259,19 +259,22 @@ describe("checkout gating at the handler", { skip: skipReason }, () => {
 });
 
 describe("double-booking prevention", { skip: skipReason }, () => {
-  test("overlapping booking for the same slot is refused atomically", async () => {
+  test("overlapping bookings fill capacity then refuse atomically", async () => {
     const { db, env } = await setup();
     await withFakeDodo(async () => {
-      const first = await createViaHandler(env, { startDate: isoToday(14) });
-      assert.equal(first.status, 200, JSON.stringify(first.body));
-      const overlap = await createViaHandler(env, {
+      // home-strip capacity is 2: two overlapping sponsors fit, third refused.
+      assert.equal((await createViaHandler(env, { startDate: isoToday(14) })).status, 200);
+      assert.equal((await createViaHandler(env, {
         startDate: isoToday(20), email: "other@acme.example.com",
+      })).status, 200);
+      const overlap = await createViaHandler(env, {
+        startDate: isoToday(20), email: "third@acme.example.com",
       });
       assert.equal(overlap.status, 409,
-        `overlap accepted: ${JSON.stringify(overlap.body)}`);
-      assert.equal(db._query("SELECT COUNT(*) AS n FROM bookings")[0].n, 1,
+        `over-capacity accepted: ${JSON.stringify(overlap.body)}`);
+      assert.equal(db._query("SELECT COUNT(*) AS n FROM bookings")[0].n, 2,
         "refused booking left a row behind (batch not atomic)");
-      assert.equal(db._query("SELECT COUNT(*) AS n FROM reservation_days")[0].n, 30);
+      assert.equal(db._query("SELECT COUNT(*) AS n FROM reservation_days")[0].n, 60);
     });
   });
 
@@ -295,6 +298,7 @@ describe("double-booking prevention", { skip: skipReason }, () => {
     if (!handlers.availability) return t.skip("no availability handler");
     const { db, env } = await setup();
     await seedPending(db, { startDate: isoToday(14) });
+    await seedPending(db, { id: "bk_second", startDate: isoToday(14), email: "two@acme.example.com" });
     const query = async (startDate) => {
       const res = await handlers.availability({
         request: new Request(
