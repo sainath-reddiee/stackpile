@@ -1,0 +1,11 @@
+import {readFileSync} from 'node:fs';import assert from 'node:assert';
+const js=readFileSync(new URL('../assets/js/shell-extras.js',import.meta.url),'utf8');
+const css=readFileSync(new URL('../assets/css/recent-files.css',import.meta.url),'utf8');
+assert(js.includes('bd-handle')&&js.includes('bd-scroll')&&js.includes('bd-desc')&&js.includes('bd-card-top'),'sheet structure');
+assert(js.indexOf('bd-links')>js.indexOf('bdList'),'more links after list in scroll');
+assert(js.includes('backdrop.addEventListener("click",close)'),'backdrop dismiss');
+assert(js.includes('pointerdown')&&js.includes('dy>80'),'drag dismiss');
+assert(css.includes('height:88dvh')&&css.includes('translateY(103%)'),'bottom sheet mobile');
+assert(css.includes('-webkit-line-clamp:2'),'2-line desc');
+assert(css.includes('position:sticky'),'sticky header');
+console.log('categories-sheet ok');
