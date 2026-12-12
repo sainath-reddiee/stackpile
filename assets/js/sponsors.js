@@ -59,8 +59,8 @@ SLOT_DEFS.forEach(function(d){state.prices[d.id]={30:d.price30,90:d.price90};});
 var returnParams=null;
 try{
   var qs=new URLSearchParams(window.location.search);
-  if(qs.has("booking")||qs.has("bookingId")||qs.has("payment")||qs.has("status")){
-    returnParams={booking:qs.get("booking")||qs.get("bookingId")||"",payment:qs.get("payment")||"",status:qs.get("status")||""};
+  if(qs.has("booking")||qs.has("bookingId")||qs.has("payment")||qs.has("payment_id")||qs.has("status")||qs.has("cancelled")){
+    returnParams={booking:qs.get("booking")||qs.get("bookingId")||"",payment:qs.get("payment")||qs.get("payment_id")||"",status:(qs.get("status")||"").toLowerCase(),cancelled:qs.has("cancelled")};
   }
 }catch(e){}
 
@@ -580,9 +580,17 @@ function mountBooking(root){
   if(returnParams){
     var banner=el("div","sp-return");
     banner.setAttribute("role","status");
-    banner.appendChild(el("b",null,"Thanks — your booking is pending owner approval."));
-    banner.appendChild(el("span",null," Returning from checkout does not switch the placement on. I check every booking by hand, set the slot up manually, and email you once it is running — or refund you if it cannot run."));
+    var failed=returnParams.cancelled||/fail|cancel|declin/.test(returnParams.status);
+    if(failed){
+      banner.appendChild(el("b",null,"Payment not completed — no charge was taken."));
+      banner.appendChild(el("span",null," Your slot was not booked. You can try again below, or email "+CONTACT_EMAIL+" and I will help."));
+    }else{
+      banner.appendChild(el("b",null,"Payment received — your booking is pending approval."));
+      banner.appendChild(el("span",null," Thanks! Returning from checkout does not switch the placement on yet. I check every booking by hand, set the slot up manually, and email you once it is running — or refund you in full if it cannot run."));
+    }
+    if(returnParams.booking)banner.appendChild(el("span",null," Booking reference: "+returnParams.booking.slice(0,8)+"."));
     root.appendChild(banner);
+    try{banner.scrollIntoView({block:"start"});}catch(e){}
   }
 
   var form=el("form","sp-book-form");
