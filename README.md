@@ -185,3 +185,19 @@ Browser storage used: `stackpile_my_codebook_v1` and `stackpile_denial_map_v1` (
 ## Sponsors (`assets/js/sponsors.js`)
 
 Four exclusive sponsor slots (home strip, home tile, tool strip, guide/category card), 30/90-day fixed terms, booked via `/page/sponsors`. Sponsor state is client-rendered from `GET /api/sponsors` (Pages Functions + D1 date inventory; see `functions/_lib/sponsors/README.md` and `migrations/0001_sponsors.sql`); checkout via Dodo Payments hosted sessions stays DISABLED until compliance approval, account/KYC, product IDs, keys and the D1 binding are configured via env/secrets — until then the page falls back to email (hello@stackpile.dev). Paid bookings require owner approval before going live. Cards carry a visible "Sponsored" label, links use `rel="sponsored nofollow noopener"` with `?ref=stackpile`, no tracking, no ad script, no ranking influence.
+
+## B5 audio + AI depth (12 Dec 2026)
+
+`assets/js/b5-audio-ai.js` (pure helpers, tested) + `assets/js/b5-bridges.js`
+(browser bridges, lazy-loaded by the tools that need them; nothing downloads
+on load). Whisper transcribes full-length audio in 28s chunks with model and
+language pickers, timestamps and PDF/TXT/SRT export. Kokoro chunks long text
+and downloads WAV, or MP3 where the browser has a built-in MP3 encoder.
+New tool `pdf-to-audio` reads a PDF aloud with an OCR pre-step for scans.
+Workflow Builder has OCR, AI translate, AI summarise and custom AI steps
+(on-device models download only on Run; BYOK keys session-only by default,
+never in workflow JSON). Chat with PDF (BYOK) accepts 10 documents.
+Summariser loads PDF/TXT/MD/image files with OCR pre-step and chunked
+long-document summarising. Compare does word + visual diff with a report;
+Repair diagnoses damage first and batches. Scan adds Board/Photo filters
+and duplicate/replace page. Tests: `node tests/audio-ai-b5.test.mjs`.
