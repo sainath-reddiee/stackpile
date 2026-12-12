@@ -510,7 +510,7 @@ const SLOT_IDS = new Set([
   "catFeatured", "catPopular", "catAll", "catTagChips", "catFilterMeta",
   "discPicks", "discThemes", "discGuides", "dirGrid", "headCats", "focusName",
   "focusCat", "quickGrid", "studioGrid", "commonTasks", "pileDeck", "mostUsed",
-  "catChips", "homeTagChips", "homeFilterMeta", "fileOpts",
+  "catChips",   "fileOpts",
 ]);
 const BODY_CLASSES = new Set([
   "wb", "focus", "pagev", "blogv", "catv", "catsv", "discv", "dirv",
