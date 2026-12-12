@@ -732,6 +732,7 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 - [File Type Detector (magic bytes)](https://stackpile.dev/tool/file-type) — Identify a file by its actual header bytes — not its name or extension. Catches renamed files (a “photo.jpg” that is really a PDF) instantly.
 - [Folder Overview & Size Analyzer](https://stackpile.dev/tool/folder-analyzer) — Drop in a folder's worth of files and see the shape of it: counts and total size by type, the largest files, and what share of the space each kind eats — the clean-up map before you archive, share or…
 - [Hex Viewer](https://stackpile.dev/tool/hex-view) — The first 4 KB of a file as a classic hex dump — offset, hex bytes and printable characters — for inspecting headers and formats.
+- [P2P Share](https://stackpile.dev/tool/p2p-share) — Send files directly browser-to-browser over an encrypted WebRTC connection — no upload, no account, no file-size cap from a server. Create a room and share the 6-character code, link or QR; approve e…
 - [PowerPoint (PPTX) → Text](https://stackpile.dev/tool/pptx-text) — Extract every slide's text from a .pptx locally — a .pptx is a zip of XML, so this reads the slide files with JSZip and pulls the text runs out in slide order, speaker notes included. Download the te…
 - [Text File Splitter (by size)](https://stackpile.dev/tool/text-splitter) — Split long text into numbered chunks of at most N characters, breaking at spaces — for pasting into tools with input limits, chunking documents for an LLM, or splitting a giant SQL script.
 - [Word (DOCX) → Text](https://stackpile.dev/tool/docx-text) — Extract the plain text from a .docx locally — a .docx is a zip of XML, so this parses word/document.xml with JSZip. Formatting, tables and images are not preserved; the words are.
@@ -865,7 +866,7 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 - [Text Shadow Generator](https://stackpile.dev/tool/text-shadow-gen) — A text-shadow with your offsets — plus the classic layered presets (retro, neon, long shadow) computed from one colour.
 - [Type Scale Generator](https://stackpile.dev/tool/type-scale) — A modular type scale from a base size and ratio — h1 down to small, in px and rem, ready to paste as CSS variables.
 - [Viewport Unit Calculator](https://stackpile.dev/tool/viewport-units) — Convert a pixel size into vw, vh, vmin and vmax for a given screen — responsive-design arithmetic.
-- [Whiteboard](https://stackpile.dev/tool/whiteboard) — A solo whiteboard in your browser: pen, highlighter, eraser, rectangle, ellipse, line and arrow shapes, text, sticky notes and image insert, with colour and stroke controls and undo/redo. Open a PDF…
+- [Whiteboard](https://stackpile.dev/tool/whiteboard) — A whiteboard in your browser, solo or live with others: pen, highlighter, eraser, rectangle, ellipse, line and arrow shapes, text, sticky notes and image insert, with colour and stroke controls and u…
 
 ## Business & Finance
 
@@ -1128,6 +1129,8 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 
 ## Blog
 
+- [P2P Share: send files browser-to-browser, no upload](https://stackpile.dev/blog/p2p-share-browser-to-browser) — Create a room, share the code, link or QR, approve joiners, and send files directly between browsers \u2014 compressed or password-encrypted if you like. No server copy, no relay,…
+- [Whiteboard rooms: draw together live, peer to peer](https://stackpile.dev/blog/whiteboard-collaboration-rooms) — Presence, live cursors, chat and a laser pointer over an encrypted browser-to-browser connection. Host approval, PDF backgrounds, 8 people, and a manual mode with no server.
 - [GST Filing Prep: annexure schedules, purchase register and batch OCR](https://stackpile.dev/blog/gst-filing-annexure-purchase-register-batch-ocr) — Batch-OCR up to 20 invoice images into flagged draft rows, group outward supplies into cross-footed annexure schedules, and keep a purchase register with ITC marks you decide. Pre…
 - [POS billing with camera barcode scanning and ESC/POS thermal printing](https://stackpile.dev/blog/pos-barcode-scan-escpos-printer) — Scan products into the bill with the camera (manual, image and hardware-scanner fallbacks), then print ESC/POS receipts to a .bin file, WebUSB or Web Serial thermal printer.
 - [Transcribe a full recording to a PDF transcript with Whisper, on your device](https://stackpile.dev/blog/audio-to-transcript-pdf-whisper) — Long audio no longer stops at 30 seconds: chunked Whisper transcription with model and language pickers, timestamps, and transcript downloads as PDF, TXT or SRT, all on-device.
