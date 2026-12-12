@@ -316,7 +316,8 @@ function toolsWithTags(list,tags){
 function sortToolsBy(list,sort){
   var arr=list.slice();
   if(sort==="az")arr.sort(function(a,b){return tName(a).localeCompare(tName(b));});
-  else if(sort==="pop")arr.sort(function(a,b){var ia=MOST_USED.indexOf(a.id),ib=MOST_USED.indexOf(b.id);return (ia<0?999:ia)-(ib<0?999:ib);});
+  else if(sort==="za")arr.sort(function(a,b){return tName(b).localeCompare(tName(a));});
+  else if(sort==="pop")arr.sort(function(a,b){var ia=MOST_USED.indexOf(a.id),ib=MOST_USED.indexOf(b.id);return ((ia<0?999:ia)-(ib<0?999:ib))||tName(a).localeCompare(tName(b));});
   else if(sort==="new")arr.sort(function(a,b){return TOOLS.indexOf(b)-TOOLS.indexOf(a);});
   else if(sort==="recent")arr.sort(function(a,b){var ia=recentIds.indexOf(a.id),ib=recentIds.indexOf(b.id);return (ia<0?999:ia)-(ib<0?999:ib);});
   return arr;

@@ -1114,10 +1114,11 @@ function renderHomeTagBar(){
 
   var res=$("homeTagResults");
   if(!res){res=document.createElement("div");res.id="homeTagResults";res.setAttribute("aria-live","polite");var bar=$("homeTagBar");if(bar)bar.appendChild(res);}
-  if(HOMEF.tags.length){
+  if(HOMEF.tags.length||HOMEF.sort!=="rec"){
     var matched=sortToolsBy(toolsWithTags(TOOLS,HOMEF.tags),HOMEF.sort);
-    res.innerHTML='<div class="fmeta" style="margin:10px 0 6px"><span><b>'+matched.length+' tools</b> tagged '+esc(HOMEF.tags.map(tagLabel).join(" + "))+'</span><button type="button" class="fclear" id="homeTagClear2">Clear tags</button></div>'+(matched.length?'<div style="display:flex;flex-wrap:wrap;gap:7px">'+matched.slice(0,60).map(function(t){return '<a class="deck-tool" style="text-decoration:none" href="/tool/'+t.id+'" data-open-tool="'+t.id+'"><span>'+esc(tName(t))+'</span></a>';}).join("")+'</div>'+(matched.length>60?'<p style="margin:8px 0 0">Showing first 60 \u2014 full filtered list below.</p>':""):'<p>No tools match all those tags together.</p>');
-    var c2=$("homeTagClear2");if(c2)c2.addEventListener("click",function(){HOMEF.tags=[];renderPileDeck();if(typeof syncRoute==="function")syncRoute();});
+    var sortLabel={az:"A\u2013Z",za:"Z\u2013A",pop:"Most used",new:"Newest",recent:"Recently used"}[HOMEF.sort]||"";
+    res.innerHTML='<div class="fmeta" style="margin:10px 0 6px"><span><b>'+matched.length+' tools</b>'+(HOMEF.tags.length?' tagged '+esc(HOMEF.tags.map(tagLabel).join(" + ")):'')+(sortLabel?' \u00b7 sorted '+sortLabel:'')+'</span><button type="button" class="fclear" id="homeTagClear2">Clear '+(HOMEF.tags.length?'tags':'sort')+'</button></div>'+(matched.length?'<div style="display:flex;flex-wrap:wrap;gap:7px">'+matched.slice(0,60).map(function(t){return '<a class="deck-tool" style="text-decoration:none" href="/tool/'+t.id+'" data-open-tool="'+t.id+'"><span>'+esc(tName(t))+'</span></a>';}).join("")+'</div>'+(matched.length>60?'<p style="margin:8px 0 0">Showing first 60 \u2014 full filtered list below.</p>':""):'<p>No tools match all those tags together.</p>');
+    var c2=$("homeTagClear2");if(c2)c2.addEventListener("click",function(){HOMEF.tags=[];HOMEF.sort="rec";renderPileDeck();if(typeof syncRoute==="function")syncRoute();});
     Array.prototype.forEach.call(res.querySelectorAll("[data-open-tool]"),function(a){a.addEventListener("click",function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();gotoTool(a.getAttribute("data-open-tool"));});});
   }else{res.innerHTML="";}
 }
