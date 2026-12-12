@@ -9,6 +9,11 @@ import { dateRange } from "./core.js";
 let schemaReady=false;
 export async function ensureSchema(db){
  if(schemaReady) return;
+ const cols = await db.prepare("PRAGMA table_info(bookings)").all().catch(()=>({results:[]}));
+ const names=(cols.results||[]).map(r=>r.name);
+ if(names.length && !names.includes("slot_id")){
+   await db.batch([db.prepare("DROP TABLE IF EXISTS reservation_days"),db.prepare("DROP TABLE IF EXISTS webhook_events"),db.prepare("DROP TABLE IF EXISTS bookings")]);
+ }
  await db.batch([
   db.prepare(`CREATE TABLE IF NOT EXISTS bookings (
   id                        TEXT PRIMARY KEY,
