@@ -6523,6 +6523,24 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/pdf-to-word-headings-tables-images</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pdf-to-excel-merged-cells-ocr</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/ocr-fallback-searchable-pdf</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/merge-pdf-pages-in-order</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
