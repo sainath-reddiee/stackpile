@@ -85,8 +85,13 @@ export async function availability(env, params) {
   if (!env.SPONSORS_DB || typeof env.SPONSORS_DB.prepare !== "function") {
     return json({ ...base, available: false, reason: "checkout_disabled" });
   }
-  await cleanupExpired(env.SPONSORS_DB);
-  const conflicts = await findConflicts(env.SPONSORS_DB, v.slotId, v.startDate, v.endDate);
+  let conflicts;
+  try {
+    await cleanupExpired(env.SPONSORS_DB);
+    conflicts = await findConflicts(env.SPONSORS_DB, v.slotId, v.startDate, v.endDate);
+  } catch (err) {
+    return json({ ok: false, error: "db_error", detail: String((err && err.message) || err).slice(0, 300) }, 500);
+  }
   if (conflicts.length > 0) {
     return json({ ...base, available: false, reason: "dates_unavailable" });
   }
