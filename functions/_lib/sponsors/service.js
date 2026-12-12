@@ -197,14 +197,15 @@ export async function processDodoEvent(env, payload) {
       await updateBooking(db, booking.id, { failure_reason: "webhook_product_mismatch" });
       return "mismatch:product";
     }
-    if (
-      event.amount !== null &&
-      event.amount !== booking.price_cents && event.amount !== booking.price_cents / 100
-    ) {
+    /* Adaptive currency: Dodo may convert USD price and add tax (INR+GST);
+       matching product + booking metadata is authoritative then. */
+    const productVerified = expectedProduct && event.productIds.includes(expectedProduct);
+    if (!productVerified && event.amount !== null &&
+      event.amount !== booking.price_cents && event.amount !== booking.price_cents / 100) {
       await updateBooking(db, booking.id, { failure_reason: "webhook_amount_mismatch" });
       return "mismatch:amount";
     }
-    if (event.currency && event.currency.toUpperCase() !== booking.currency) {
+    if (!productVerified && event.currency && event.currency.toUpperCase() !== booking.currency) {
       await updateBooking(db, booking.id, { failure_reason: "webhook_currency_mismatch" });
       return "mismatch:currency";
     }

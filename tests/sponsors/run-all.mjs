@@ -11,3 +11,4 @@ import "./dates.test.mjs";
 import "./webhook.test.mjs";
 import "./lifecycle.test.mjs";
 import "./frontend-static.test.mjs";
+import "./edge-matrix.test.mjs";
