@@ -20,6 +20,11 @@
   Cache-Control: public, max-age=0, must-revalidate
   Service-Worker-Allowed: /
 
+/.well-known/ard.json
+  Content-Type: application/ard+json
+  Cache-Control: public, max-age=3600
+  Access-Control-Allow-Origin: *
+
 /manifest.webmanifest
   Content-Type: application/manifest+json
   Cache-Control: public, max-age=3600

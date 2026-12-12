@@ -286,3 +286,9 @@ body.bd-open{overflow:hidden}
   .bd-handle{display:block;width:44px;height:5px;border-radius:999px;background:var(--line);margin:4px auto 6px;touch-action:none;cursor:grab}
   .bd input[type=search]{font-size:16px}
 }
+
+/* Desktop CLS reserves (audit 2026-12-13) */
+html{scrollbar-gutter:stable}
+.sp-home-section{min-height:104px}
+.sp-home-section[hidden]{display:block;visibility:hidden}
+img{max-width:100%;height:auto}

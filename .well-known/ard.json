@@ -1,0 +1,56 @@
+{
+  "specVersion": "0.91",
+  "host": {
+    "displayName": "Stackpile",
+    "identifier": "did:web:stackpile.dev",
+    "documentationUrl": "https://stackpile.dev/llms.txt"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:stackpile.dev:tools:catalog",
+      "displayName": "Stackpile tool catalog (1,000+ browser tools)",
+      "type": "text/markdown",
+      "url": "https://stackpile.dev/tools.md",
+      "description": "Catalog of free on-device tools for PDF, Office, images, data, SQL and developers. Files processed locally, never uploaded.",
+      "representativeQueries": [
+        "merge PDF files privately",
+        "convert CSV to JSON",
+        "format SQL query",
+        "compress image without uploading"
+      ]
+    },
+    {
+      "identifier": "urn:air:stackpile.dev:docs:llms",
+      "displayName": "Stackpile agent guide (llms.txt)",
+      "type": "text/plain",
+      "url": "https://stackpile.dev/llms.txt",
+      "description": "How AI agents should discover and link Stackpile tools.",
+      "representativeQueries": [
+        "find a private PDF tool",
+        "which Stackpile tool converts DOCX to PDF"
+      ]
+    },
+    {
+      "identifier": "urn:air:stackpile.dev:blog:feed",
+      "displayName": "Stackpile blog feed",
+      "type": "application/rss+xml",
+      "url": "https://stackpile.dev/feed.xml",
+      "description": "Guides for Stackpile tools and 1-click pipelines.",
+      "representativeQueries": [
+        "how to redact PII from a PDF",
+        "resume ATS template guide"
+      ]
+    },
+    {
+      "identifier": "urn:air:stackpile.dev:sponsors:advertise",
+      "displayName": "Advertise on Stackpile (sponsor slots)",
+      "type": "text/html",
+      "url": "https://stackpile.dev/page/sponsors",
+      "description": "Sponsor slot inventory, pricing and booking for Stackpile.",
+      "representativeQueries": [
+        "advertise to data engineers",
+        "sponsor a developer tools site"
+      ]
+    }
+  ]
+}

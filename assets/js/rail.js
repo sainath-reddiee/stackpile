@@ -10,7 +10,7 @@
   function $(id){return document.getElementById(id);}
 
   var tip=document.createElement("div");
-  tip.className="rail-tip";tip.setAttribute("role","tooltip");
+  tip.className="rail-tip";tip.setAttribute("role","tooltip");tip.setAttribute("aria-label","Sidebar tooltip");tip.setAttribute("aria-hidden","true");
   body.appendChild(tip);
 
   /* ---- expand / collapse ---- */
@@ -49,12 +49,12 @@
     if(body.classList.contains("rail-open")){hideTip();return;}
     var t=tipText(b);if(!t){hideTip();return;}
     var r=b.getBoundingClientRect();
-    tip.textContent=t;
+    tip.textContent=t;tip.setAttribute("aria-label",t);tip.setAttribute("aria-hidden","false");
     tip.style.left=(r.right+10)+"px";
     tip.style.top=(r.top+r.height/2)+"px";
     tip.classList.add("on");
   }
-  function hideTip(){tip.classList.remove("on");}
+  function hideTip(){tip.classList.remove("on");tip.setAttribute("aria-hidden","true");}
   function target(e){return e.target&&e.target.closest?e.target.closest(".ri,.hnav,.rail-logo"):null;}
   rail.addEventListener("mouseover",function(e){var b=target(e);if(b&&rail.contains(b))showTip(b);else hideTip();});
   rail.addEventListener("mouseleave",hideTip);
