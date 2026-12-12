@@ -1105,7 +1105,8 @@ function renderHomeTagBar(){
   var meta=$("homeFilterMeta");
   if(meta){
     var n=toolsWithTags(TOOLS,HOMEF.tags).length;
-    meta.innerHTML=(HOMEF.tags.length||HOMEF.sort!=="rec")?("<span>"+n+" of "+TOOLS.length+" tools match</span>"+'<button type="button" class="fclear" id="homeClearFilters">Clear all filters</button>'):"";
+    meta.innerHTML=(HOMEF.tags.length||HOMEF.sort!=="rec")?("<span>"+n+" of "+TOOLS.length+" tools match</span>"+(n&&HOMEF.tags.length?'<button type="button" class="fclear" id="homeSeeMatches">See matching tools ↓</button>':"")+'<button type="button" class="fclear" id="homeClearFilters">Clear all filters</button>'):"";
+    var sb=$("homeSeeMatches");if(sb)sb.addEventListener("click",function(){var d=$("pileDeck");if(d)d.scrollIntoView({behavior:"instant",block:"start"});});
     var cb=$("homeClearFilters");
     if(cb)cb.addEventListener("click",function(){HOMEF.tags=[];HOMEF.sort="rec";renderPileDeck();if(typeof renderMostUsed==="function")renderMostUsed();if(typeof syncRoute==="function")syncRoute();});
   }
@@ -1130,6 +1131,7 @@ function renderPileDeck(){
     h+='</div></div></div></div>';
     return h;
   }).join("");
+  if(filtering&&!wrap.innerHTML)wrap.innerHTML='<div class="empty" role="status">No tools match all of those tags together. Remove a tag above, or clear all filters.</div>';
   Array.prototype.forEach.call(wrap.querySelectorAll("[data-deck-toggle]"),function(b){
     b.addEventListener("click",function(){
       var cat=b.getAttribute("data-deck-toggle");
