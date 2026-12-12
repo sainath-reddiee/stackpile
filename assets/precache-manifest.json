@@ -1,6 +1,6 @@
 {
- "build": "0ca8f16f575f",
- "totalBytes": 20246780,
+ "build": "2484ff918a07",
+ "totalBytes": 20252765,
  "entries": [
   {
    "url": "/index.html",
@@ -47,8 +47,8 @@
    "bytes": 5995
   },
   {
-   "url": "/assets/js/app-part-10.js?v=4a6cb339",
-   "bytes": 3507041
+   "url": "/assets/js/app-part-10.js?v=400ea557",
+   "bytes": 3507146
   },
   {
    "url": "/assets/js/app-part-11.js?v=e8f001c4",
@@ -59,8 +59,8 @@
    "bytes": 1679417
   },
   {
-   "url": "/assets/js/app-part-13.js?v=ad78e21b",
-   "bytes": 692541
+   "url": "/assets/js/app-part-13.js?v=9e729d59",
+   "bytes": 693833
   },
   {
    "url": "/assets/js/app-part-14.js?v=de8312c5",
@@ -75,8 +75,8 @@
    "bytes": 3708
   },
   {
-   "url": "/assets/js/app-part-17.js?v=de09e576",
-   "bytes": 236134
+   "url": "/assets/js/app-part-17.js?v=4b512527",
+   "bytes": 240722
   },
   {
    "url": "/assets/js/app-02.js?v=70b1a18f",
