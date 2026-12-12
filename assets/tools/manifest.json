@@ -3861,7 +3861,7 @@
  },
  "pdf-to-zip": {
   "cat": "PDF",
-  "name": "PDF → ZIP (One PDF per Page)",
+  "name": "PDF to ZIP (Page Images or Page PDFs)",
   "file": "pdf/pdf-to-zip.js"
  },
  "pdf-posterize": {
@@ -4503,5 +4503,10 @@
   "cat": "PDF",
   "name": "PDF to Handwriting",
   "file": "pdf/pdf-handwriting.js"
+ },
+ "pdf-extract-pages": {
+  "cat": "PDF",
+  "name": "Extract PDF Pages",
+  "file": "pdf/pdf-extract-pages.js"
  }
 }
