@@ -2347,6 +2347,145 @@ var SPB1={
  }
 };
 /*SPB1-PURE-END*/
+/* ===== Batch B2 studio finishing: pure helpers (tested by
+   tests/pdf-b2.test.mjs by slicing between the SPB2-PURE markers) ===== */
+/*SPB2-PURE-START*/
+var SPB2={
+ initials:function(name){
+   var parts=String(name||"").trim().split(/\s+/).filter(Boolean);
+   if(!parts.length)return "";
+   return parts.map(function(p){return p.replace(/^[^A-Za-z]+/,"").charAt(0).toUpperCase();}).filter(Boolean).join(".")+".";
+ },
+ /* Annotation bounding box in page fractions. Text/image/sticky/note
+    carry an estimated height so hit-testing and resize work uniformly. */
+ annBox:function(a){
+   if(!a)return null;
+   if(a.type==="draw"&&a.pts&&a.pts.length){
+     var xs=a.pts.map(function(p){return p[0];}),ys=a.pts.map(function(p){return p[1];});
+     return {x:Math.min.apply(null,xs),y:Math.min.apply(null,ys),x2:Math.max.apply(null,xs),y2:Math.max.apply(null,ys)};
+   }
+   if(a.type==="text"||a.type==="note"){
+     var w=Math.max(0.04,(a.text||"").length*(a.size||0.03)*0.55),h=(a.size||0.03)*1.25;
+     if(a.type==="note"){w=Math.max(w,0.16);h=Math.max(h,0.055);}
+     return {x:a.x,y:a.y,x2:a.x+w,y2:a.y+h};
+   }
+   if(a.type==="image"){
+     var iw=a.iw||0.28,ih=a.ih||iw*0.42;
+     return {x:a.x,y:a.y,x2:a.x+iw,y2:a.y+ih};
+   }
+   return {x:Math.min(a.x,a.x2),y:Math.min(a.y,a.y2),x2:Math.max(a.x,a.x2),y2:Math.max(a.y,a.y2)};
+ },
+ /* Topmost annotation whose box contains the point (pad in fractions). */
+ hitAnn:function(list,px,py,pad){
+   pad=pad||0.008;
+   for(var i=(list||[]).length-1;i>=0;i--){
+     var b=SPB2.annBox(list[i]);
+     if(b&&px>=b.x-pad&&px<=b.x2+pad&&py>=b.y-pad&&py<=b.y2+pad)return i;
+   }
+   return -1;
+ },
+ /* Move an annotation by fractions, clamped so its box stays on-page. */
+ moveAnn:function(a,dx,dy){
+   var b=SPB2.annBox(a);if(!b)return a;
+   dx=Math.max(-b.x,Math.min(1-b.x2,dx));dy=Math.max(-b.y,Math.min(1-b.y2,dy));
+   if(a.pts)a.pts=a.pts.map(function(p){return [p[0]+dx,p[1]+dy];});
+   if(a.x!==undefined){a.x+=dx;a.y+=dy;}
+   if(a.x2!==undefined){a.x2+=dx;a.y2+=dy;}
+   return a;
+ },
+ /* Resize from the bottom-right handle to a new corner (fractions).
+    Shapes scale their box; text/note scale font size; image scales
+    width keeping aspect via stored ih; draw scales its points. */
+ resizeAnn:function(a,nx,ny){
+   var b=SPB2.annBox(a);if(!b)return a;
+   nx=Math.max(b.x+0.015,Math.min(1,nx));ny=Math.max(b.y+0.012,Math.min(1,ny));
+   var sx=(nx-b.x)/Math.max(0.001,b.x2-b.x),sy=(ny-b.y)/Math.max(0.001,b.y2-b.y);
+   if(a.type==="draw"&&a.pts){
+     a.pts=a.pts.map(function(p){return [b.x+(p[0]-b.x)*sx,b.y+(p[1]-b.y)*sy];});
+   }else if(a.type==="text"||a.type==="note"){
+     a.size=Math.max(0.008,Math.min(0.14,(a.size||0.03)*sy));
+   }else if(a.type==="image"){
+     a.iw=Math.max(0.03,Math.min(1-b.x,nx-b.x));a.ih=a.iw*((b.y2-b.y)/Math.max(0.001,b.x2-b.x));
+   }else{
+     a.x=b.x;a.y=b.y;a.x2=nx;a.y2=ny;
+   }
+   return a;
+ },
+ /* Undo/redo stacks per page: pushHistory records a snapshot of the
+    page annotation list BEFORE a mutation; undo/redo swap snapshots. */
+ snapshot:function(list){
+   return JSON.parse(JSON.stringify((list||[]).map(function(a){
+     var c=Object.assign({},a);delete c.img;return c;
+   })));
+ },
+ /* Multi-term redaction terms: comma / semicolon / newline separated,
+    trimmed, de-duplicated case-insensitively, order kept. */
+ parseRedactTerms:function(raw){
+   var seen={},out=[];
+   String(raw||"").split(/[,\n;]+/).forEach(function(t){
+     t=t.trim();var k=t.toLowerCase();
+     if(t&&!seen[k]){seen[k]=1;out.push(t);}
+   });
+   return out;
+ },
+ /* Which terms hit a text run (case-insensitive substring). */
+ termHits:function(str,terms){
+   var low=String(str||"").toLowerCase();
+   return (terms||[]).filter(function(t){return low.indexOf(t.toLowerCase())>=0;});
+ },
+ /* Invert scope: all / odd / even / typed range via a page parser. */
+ invertPages:function(scope,rangeText,total,parsePages){
+   if(scope==="odd"||scope==="even"){
+     var out=[];for(var i=1;i<=total;i++)if((i%2===1)===(scope==="odd"))out.push(i);
+     return {pages:out};
+   }
+   if(scope==="range"){
+     if(!String(rangeText||"").trim())return {error:"Type the pages to invert, like 2,4-5, or choose All pages."};
+     var p=parsePages(rangeText,total);
+     if(p.error)return {error:p.error};
+     return {pages:p.pages};
+   }
+   var all=[];for(var j=1;j<=total;j++)all.push(j);
+   return {pages:all};
+ },
+ /* Sign scope pages: single typed page, every page, or typed list. */
+ signPages:function(scope,pageText,total,parsePages){
+   if(scope==="all"){var a=[];for(var i=1;i<=total;i++)a.push(i);return {pages:a};}
+   if(scope==="list"){
+     if(!String(pageText||"").trim())return {error:"Type the pages to sign, like 1,3-4, or choose Last page."};
+     var p=parsePages(pageText,total);
+     if(p.error)return {error:p.error};
+     return {pages:p.pages};
+   }
+   var t=String(pageText||"").trim();
+   if(!t)return {pages:[total]};
+   var n=parseInt(t,10);
+   if(!(n>=1&&n<=total))return {error:"Page "+t+" isn't in this PDF - it has "+total+" page(s) (leave the page box blank for the last page)."};
+   return {pages:[n]};
+ },
+ /* Saved-signature storage shape: only typed text/style or a drawn
+    PNG data URL the user explicitly chose to remember. */
+ savedSigValid:function(v){
+   if(!v||typeof v!=="object")return false;
+   if(v.kind==="typed")return typeof v.text==="string"&&v.text.trim().length>0;
+   if(v.kind==="drawn")return typeof v.dataUrl==="string"&&v.dataUrl.indexOf("data:image/png")===0;
+   return false;
+ },
+ /* Form field navigation: next/prev index wrapping, -1 when empty. */
+ fieldNav:function(current,count,dir){
+   if(!count)return -1;
+   if(current<0||current>=count)return dir<0?count-1:0;
+   return (current+dir+count)%count;
+ },
+ /* Redaction box colour: named choices only, black default. A light
+    colour still removes the text (page is rasterised); it only
+    changes what the box looks like. */
+ redactColour:function(name){
+   var map={black:"#000000",white:"#ffffff",grey:"#6b6b6b",red:"#c22e4d",blue:"#1d2a6b"};
+   return map[name]||"#000000";
+ }
+};
+/*SPB2-PURE-END*/
 function fqRender(){
   var box=$("fileResult");if(!box||!window.__FQ)return;
   var q=__FQ;
