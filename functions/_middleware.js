@@ -69,7 +69,7 @@ const STATIC_FILES = new Set([
 ]);
 
 // Directory prefixes that are never page navigations.
-const STATIC_PREFIXES = ["/assets/", "/functions/", "/.well-known/", "/api/"]; // /api/ = sponsor Pages Functions, never 404/rewrite
+const STATIC_PREFIXES = ["/assets/", "/functions/", "/.well-known/", "/api/", "/admin/"]; // /api/ = sponsor Pages Functions; /admin/ = owner console (static, noindex): never 404/rewrite
 const STATIC_DIRS = new Set(["/assets", "/functions", "/.well-known"]);
 
 function hasRoute(path) {
