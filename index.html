@@ -402,7 +402,7 @@
                 <a class="act2" href="/tool/ai-settings" data-goto-tool="ai-settings" style="text-decoration:none;display:inline-flex;align-items:center">Manage AI keys</a>
               </div>
               <div class="set-row">
-                <div><b data-i18n="langLabel">Language</b><span data-i18n="langNote">Headings, buttons and categories switch to the language you pick, and your choice is remembered in this browser. Tool names and descriptions stay in English for now, and results a tool produces stay as they are. For translating text itself, use the language tools:</span></div>
+                <div><b data-i18n="langLabel">Language</b><span data-i18n="langNote">Headings, buttons and categories switch to the language you pick, and your choice is remembered in this browser. Tools, guides and articles translate on your device where your browser supports it; results a tool produces stay as they are. For translating text itself, use the language tools:</span></div>
                 <div class="lang-block">
                   <label class="f" for="langSel"><span data-i18n="langLabel">Language</span></label>
                   <select id="langSel" aria-label="Interface language">
@@ -647,7 +647,8 @@
     </div>
     <input type="search" id="langSearch" data-i18n-ph="langSearchPh" placeholder="Search languages…" autocomplete="off">
     <div class="lang-grid" id="langGrid"></div>
-    <p class="lang-note" data-i18n="langModalNote">Headings, buttons and categories switch to the language you pick, and your choice is remembered in this browser. Tool names and descriptions stay in English for now. Tool results stay as they are.</p>
+    <p class="lang-note" data-i18n="langModalNote">Headings, tools, guides and articles translate on your device where your browser supports it, and your choice is remembered here. Inputs and tool results stay exactly as typed.</p>
+    <p class="lang-note" id="langStatus" role="status" hidden></p>
   </div>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
@@ -671,7 +672,7 @@ window.QRCode={toString:function(text,opts,cb){
   }catch(e){cb(e);}
 }};
 </script>
-<script>window.__SPV="20261212-1341";</script>
+<script>window.__SPV="20261212-1349";</script>
 <script src="/assets/js/cdn-lazy.js?v=202b7436"></script>
 <script src="/assets/js/tool-lazy.js?v=b571708d"></script>
 <script src="/assets/js/boot-registry.js?v=551da876"></script>
@@ -708,6 +709,7 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script src="/assets/js/app-part-17.js?v=2d130e24"></script>
 <script src="/assets/js/app-02.js?v=4caeeee8"></script>
 <script src="/assets/js/lang-extra.js?v=e06e2e85"></script>
+<script src="/assets/js/page-translate.js?v=7e14f1ca"></script>
 <script src="/assets/js/studios-pro.js?v=2afc2e21"></script>
 <script src="/assets/js/pdf-extras.js?v=294f44dd"></script>
 <script src="/assets/js/office-formula.js?v=053247bf"></script>

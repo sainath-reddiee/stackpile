@@ -1,10 +1,10 @@
 {
- "build": "17fdd340d302",
- "totalBytes": 4827281,
+ "build": "becfd9f607c7",
+ "totalBytes": 4848545,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 103691
+   "bytes": 103829
   },
   {
    "url": "/manifest.webmanifest",
@@ -101,6 +101,10 @@
   {
    "url": "/assets/js/lang-extra.js?v=e06e2e85",
    "bytes": 23218
+  },
+  {
+   "url": "/assets/js/page-translate.js?v=7e14f1ca",
+   "bytes": 21126
   },
   {
    "url": "/assets/js/studios-pro.js?v=2afc2e21",
