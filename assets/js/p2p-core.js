@@ -570,7 +570,14 @@
          declined/oversized file is never buffered at the other end.
          Registered BEFORE file-start so a fast refusal cannot race it. */
       var acceptGate = hooks.registerAccept ? new Promise(function (resolve, reject) {
+        /* Fallback: a peer on an older cached build never sends
+           file-accept; after 15s proceed anyway (their receiver
+           buffers, as before) rather than hang the transfer. A slow
+           human accept on a new build can also pass this point —
+           the size cap and decline-clear still protect that side. */
+        var gateTimer = setTimeout(function () { resolve(); }, 15000);
         hooks.registerAccept(id, function (ok, why) {
+          clearTimeout(gateTimer);
           if (hooks.unregisterAccept) hooks.unregisterAccept(id);
           if (ok) resolve(); else reject(new Error(why || "Receiver declined the file."));
         });

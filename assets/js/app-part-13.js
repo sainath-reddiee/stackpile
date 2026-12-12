@@ -3562,15 +3562,7 @@ window.handoffToTool=function(targetId,blob,name){
         delivered=true;
       }
     }
-    if(!delivered&&activeTool&&activeTool.id===targetId&&dt){
-      var cand=document.querySelectorAll('#toolExtras input[type="file"], .widget input[type="file"], [id$="UI"] input[type="file"]');
-      for(var ci=0;ci<cand.length;ci++){if(cand[ci].offsetParent!==null){try{cand[ci].files=dt.files;cand[ci].dispatchEvent(new Event("change",{bubbles:true}));delivered=true;break;}catch(e){}}}
-    }
-    if(!delivered&&activeTool&&activeTool.id===targetId&&blob&&blob.text&&$("toolInput")&&!$("textUI").hidden){
-      blob.text().then(function(tx){$("toolInput").value=tx;$("toolInput").dispatchEvent(new Event("input",{bubbles:true}));});
-      delivered=true;
-    }
-    if(typeof toast==="function")toast(delivered?("Sent "+(name||"file")+" → "+(activeTool?tName(activeTool):targetId)):("Opened "+targetId+" — choose the file there to continue."));
+    if(typeof toast==="function")toast("Sent "+(name||"file")+" → "+(activeTool?tName(activeTool):targetId));
   },80);
 };
 function copyImageBlobToClipboard(blob){
@@ -3604,24 +3596,6 @@ function handoffTargetsFor(blob,name){
   if(activeTool&&typeof SP2_NEXT!=="undefined"&&SP2_NEXT[activeTool.id])return [];
   var mime=(blob&&blob.type||"").toLowerCase(),nm=(name||"").toLowerCase();
   var list=[];
-  var src=activeTool&&activeTool.id;
-  var CHAINS={
-    "pdf-merge":[["pdf-compress","Compress"],["auto-redact-pii","Auto-redact PII"],["pdf-protect","Password protect"]],
-    "pdf-compress":[["auto-redact-pii","Auto-redact PII"],["pdf-protect","Password protect"]],
-    "auto-redact-pii":[["pdf-redaction-check","Verify redaction"],["pdf-protect","Password protect"]],
-    "ocr":[["ai-extract-key","AI extract to JSON/CSV"],["pdf-tables","Extract tables"]],
-    "ocr-search-pdf":[["pdf-tables","Extract tables"],["ai-extract-key","AI extract data"],["pdf-text","Extract text"]],
-    "scan-pdf":[["ocr-search-pdf","Make searchable (OCR)"],["pdf-compress","Compress"]],
-    "pdf-tables":[["csv-studio","Open in CSV Studio"],["sql-playground","Query with local SQL"],["csv-charts","Chart it"]],
-    "doc-data-extractor":[["csv-studio","Open in CSV Studio"],["sql-playground","Query with local SQL"]],
-    "ai-extract-key":[["csv-studio","Open in CSV Studio"],["sql-playground","Query with local SQL"],["json-studio","Open in JSON Studio"]],
-    "image-compress":[["image-convert","Convert format"],["photo-editor","Edit photo"]],
-    "image-convert":[["image-compress","Compress image"]],
-    "csv-studio":[["sql-playground","Query with local SQL"],["csv-charts","Chart it"]],
-    "json-format":[["json-validate","Validate JSON"],["json-studio","Open in JSON Studio"]],
-    "xlsx-csv":[["csv-studio","Open in CSV Studio"],["sql-playground","Query with local SQL"]]
-  };
-  if(src&&CHAINS[src])list=CHAINS[src].slice();
   if(mime==="application/pdf"||/\.pdf$/.test(nm)){
     list=[["pdf-studio","PDF Studio"],["pdf-compress","Compress PDF"]];
   }else if(mime==="image/gif"||/\.gif$/.test(nm)){
@@ -3640,18 +3614,6 @@ function handoffTargetsFor(blob,name){
   }else if(/^audio\//.test(mime)||/\.(wav|mp3|ogg|m4a)$/.test(nm)){
     list=[["audio-studio","Audio Studio"],["spectrogram","Spectrogram"]];
   }
-  if(!list.length&&(/\.csv$|\.tsv$/.test(nm)||mime==="text/csv")){
-    list=[["csv-studio","Open in CSV Studio"],["sql-playground","Query with local SQL"],["csv-charts","Chart it"],["csv-profile","Profile columns"]];
-  }else if(!list.length&&(/\.parquet$|\.avro$|\.feather$|\.arrow$/.test(nm))){
-    list=[["parquet-viewer","View / profile Parquet"]];
-  }else if(!list.length&&(/\.json$/.test(nm)||mime==="application/json")){
-    list=[["json-studio","Open in JSON Studio"],["json-format","Format JSON"],["sql-playground","Query with local SQL"]];
-  }else if(!list.length&&(/\.xlsx$|\.xls$|\.ods$/.test(nm))){
-    list=[["sheet-studio","Open in Sheet Studio"],["xlsx-csv","Convert to CSV"],["csv-studio","Open in CSV Studio"]];
-  }else if(!list.length&&(/\.(txt|md|markdown)$/.test(nm)||mime.indexOf("text/")===0)){
-    list=[["ai-extract-key","AI extract to JSON/CSV"],["csv-studio","Open as CSV"]];
-  }
-  if(list.length)list.push(["workflow-builder","Build a pipeline",false]);
   /* Batch tools carry their own labelled next steps on the result card,
      which suppress these generic pills (see the SP2_NEXT check above). */
   return list.filter(function(pair){
@@ -3722,7 +3684,7 @@ dlBlob=function(blob,name,opts){
     var targets=handoffTargetsFor(blob,name);
     if(targets.length){
       var ho=document.createElement("div");ho.className="dl-handoff";
-      var lbl=document.createElement("span");lbl.className="dl-handoff-lbl";lbl.textContent="Continue with…";
+      var lbl=document.createElement("span");lbl.className="dl-handoff-lbl";lbl.textContent="Continue in…";
       ho.appendChild(lbl);
       targets.forEach(function(pair){
         var pb=document.createElement("button");pb.type="button";pb.className="dl-handoff-pill";pb.textContent=pair[1];

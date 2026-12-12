@@ -4715,8 +4715,8 @@ function sp2CtaState(fileCount){
 /* One result pattern: summary card above the download bar, with
    Process another file and labelled next-tool handoffs. */
 var SP2_NEXT={
-  "pdf-merge":[["pdf-compress","Compress"],["auto-redact-pii","Auto-redact PII"],["pdf-protect","Password protect"]],
-  "pdf-compress":[["auto-redact-pii","Auto-redact PII"],["pdf-protect","Password protect"],["pdf-merge","Merge with another PDF"]],
+  "pdf-merge":[["pdf-compress","Compress this PDF"],["pdf-protect","Protect it with a password"],["pdf-split","Split it back apart"]],
+  "pdf-compress":[["pdf-protect","Protect it with a password"],["pdf-merge","Merge it with another PDF"]],
   "pdf-split":[["pdf-merge","Merge PDFs"],["pdf-compress","Compress a part"]],
   "pdf-rotate":[["pdf-merge","Merge it with another PDF"],["pdf-compress","Compress this PDF"]],
   "pdf-delete":[["pdf-merge","Merge it with another PDF"],["pdf-compress","Compress this PDF"]],
@@ -4734,7 +4734,7 @@ var SP2_NEXT={
   "pdf-word":[["pdf-to-docx","Need paragraphs + page breaks instead?"],["pdf-text","Extract plain text instead"]],
   "pdf-to-docx":[["pdf-word","Need plain reading-order text instead?"],["pdf-text","Extract plain text instead"]],
   "pdf-text":[["pdf-word","Convert to Word instead"],["pdf-tables","Extract tables as CSV"]],
-  "pdf-tables":[["csv-studio","Open in CSV Studio"],["sql-playground","Query with local SQL"],["csv-charts","Chart it"]],
+  "pdf-tables":[["pdf-text","Extract all text instead"],["pdf-word","Convert to Word"]],
   "pdf-jpg":[["jpg-pdf","Turn images back into a PDF"],["pdf-compress","Compress the PDF instead"]],
   "pdf-to-bmp":[["pdf-jpg","Smaller images (JPG/PNG) instead"]],
   "pdf-pptx":[["pdf-jpg","Page images instead"],["pdf-text","Extract plain text"]],
@@ -4742,7 +4742,7 @@ var SP2_NEXT={
   "pdf-anyimg":[["pdf-compress","Compress this PDF"],["pdf-merge","Merge it with another PDF"]],
   "docx-pdf":[["pdf-compress","Compress this PDF"],["pdf-merge","Merge it with another PDF"]],
   "pdf-epub":[["pdf-compress","Compress this PDF"],["pdf-text","Extract its text"]],
-  "ocr-search-pdf":[["pdf-tables","Extract tables"],["ai-extract-key","AI extract data"],["pdf-text","Extract text"]],
+  "ocr-search-pdf":[["pdf-text","Extract the text now"],["pdf-word","Convert to Word now"]],
   "pdf-protect":[["pdf-unlock","Unlock this copy"],["pdf-viewer","Open it in the viewer"]],
   "pdf-unlock":[["pdf-protect","Protect it with a new password"],["pdf-compress","Compress this PDF"]],
   "pdf-changepw":[["pdf-unlock","Unlock this copy"],["pdf-viewer","Open it in the viewer"]],
