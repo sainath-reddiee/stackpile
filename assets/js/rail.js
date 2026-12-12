@@ -9,9 +9,14 @@
   var body=document.body,KEY="stackpile_rail_v1";
   function $(id){return document.getElementById(id);}
 
-  var tip=document.createElement("div");
-  tip.className="rail-tip";tip.setAttribute("role","tooltip");tip.setAttribute("aria-label","Sidebar tooltip");tip.setAttribute("aria-hidden","true");
-  body.appendChild(tip);
+  /* Static .rail-tip ships in index.html with its accessible name, so the
+     accessibility tree is correct before JS runs; reuse it, never duplicate. */
+  var tip=body.querySelector(".rail-tip");
+  if(!tip){
+    tip=document.createElement("div");
+    tip.className="rail-tip";tip.setAttribute("role","tooltip");tip.setAttribute("aria-label","Sidebar tooltip");tip.setAttribute("aria-hidden","true");
+    body.appendChild(tip);
+  }
 
   /* ---- expand / collapse ---- */
   var toggle=$("railToggle");
