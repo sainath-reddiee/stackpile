@@ -1547,6 +1547,7 @@ function selectTool(id){
   var ttEl=$("toolTags");
   if(ttEl)ttEl.innerHTML=toolTags(activeTool).map(function(g){return "<span>"+esc(tagLabel(g))+"</span>";}).join("");
   $("toolExtras").innerHTML=activeTool.extras||"";
+  if(activeTool.id==="snowflake-cost"&&typeof sfSyncUI==="function")sfSyncUI();
   /* Build the calculator guide FIRST among the render steps: it depends
      only on activeTool, and building it here means a hiccup in the sample
      auto-run, a widget init or the how-to can never leave #calcGuide
@@ -1642,9 +1643,9 @@ $("runBtn").addEventListener("click",function(e){
   try{
     var runTool=activeTool;
     var res=activeTool.run($("toolInput").value);
-    if(res&&typeof res.then==="function"){setMsg(tStr("runningL"),true);res.then(function(r){if(activeTool!==runTool)return;$("toolOutput").value=r;setMsg(tStr("doneMsg"),true);refreshHowTo();done();}).catch(function(e){if(activeTool!==runTool)return;setMsg(friendlyErr(e),false);done();});}
+    if(res&&typeof res.then==="function"){setMsg(tStr("runningL"),true);res.then(function(r){if(activeTool!==runTool)return;$("toolOutput").value=r;setMsg(tStr("doneMsg"),true);refreshHowTo();done();}).catch(function(e){if(activeTool!==runTool)return;$("toolOutput").value="";setMsg(friendlyErr(e),false);done();});}
     else{$("toolOutput").value=res;setMsg(tStr("doneMsg"),true);refreshHowTo();done();}
-  }catch(e){if(activeTool&&activeTool.id==="print-size")$("toolOutput").value="";setMsg(friendlyErr(e),false);done();}
+  }catch(e){$("toolOutput").value="";setMsg(friendlyErr(e),false);done();}
 });
 $("sampleBtn").addEventListener("click",function(){
   if(!activeTool)return;
@@ -1659,6 +1660,7 @@ $("toolInput").addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&
     if(liveTimer)clearTimeout(liveTimer);
     if(!activeTool||typeof activeTool.run!=="function")return;
     if(activeTool.engineDl||activeTool.asyncRun||activeTool.cat==="AI Tools")return;
+    if($("toolInput").value.length>200000){setMsg("Large input ("+Math.round($("toolInput").value.length/1024)+" KB) — live-run paused so typing stays responsive. Press Run when ready.",true);return;}
     if(AUTORUN_SKIP[activeTool.id])return;
     if(isSelfContainedWidget(activeTool.widget))return;
     var runTool=activeTool;
@@ -1667,13 +1669,13 @@ $("toolInput").addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&
       try{
         var res=activeTool.run($("toolInput").value);
         if(res&&typeof res.then==="function"){
-          res.then(function(r){if(activeTool===runTool){$("toolOutput").value=r;setMsg(tStr("doneMsg"),true);}}).catch(function(e){if(activeTool===runTool)setMsg(friendlyErr(e),false);});
+          res.then(function(r){if(activeTool===runTool){$("toolOutput").value=r;setMsg(tStr("doneMsg"),true);}}).catch(function(e){if(activeTool===runTool){$("toolOutput").value="";setMsg(friendlyErr(e),false);}});
         }else{
           $("toolOutput").value=res;
           setMsg(tStr("doneMsg"),true);
         }
       }catch(e){
-        if(activeTool&&activeTool.id==="print-size")$("toolOutput").value="";
+        $("toolOutput").value="";
         setMsg(friendlyErr(e),false);
       }
     },180);
@@ -1715,7 +1717,18 @@ $("dlBtn").addEventListener("click",function(){
   var staged=document.querySelector("#dlLinks a.dl-link");
   if(staged){staged.click();setMsg("Downloading "+staged.getAttribute("download")+"…",true);return;}
   var v=$("toolOutput").value; if(!v){setMsg(tStr("nothingDl"),false);return;}
-  dlBlob(new Blob([v],{type:"text/plain"}),(activeTool?activeTool.id:"output")+"-output.txt");
+  var ext="txt",mime="text/plain";
+  var id=activeTool?activeTool.id:"output",trimmed=v.trim();
+  if(/^(json-|yaml-json|avro-|kafka-config|debezium-gen|odcs|data-contract|dbt-schema|dbt-tests|precommit|soda-gen|docker-stack|compose|k8s|gha-ci)/.test(id)||trimmed.charAt(0)==="{"||trimmed.charAt(0)==="["){
+    if(/yaml|dbt-schema|dbt-tests|precommit|soda|contract|docker|compose|k8s|gha/.test(id)){ext="yml";mime="text/yaml";}
+    else if(trimmed.charAt(0)==="{"||trimmed.charAt(0)==="["){ext="json";mime="application/json";}
+  }
+  if(/airflow|pyspark|api-pipeline|streaming|ge-generator|cron-airflow|python/.test(id)){ext="py";mime="text/x-python";}
+  else if(/dbt-model|incremental|copy-into|merge|rbac|scd2|star-schema|surrogate|iceberg|sql-|csv-sql|json-sql|dq-sql|schema-converter|json-ddl|ddl/.test(id)){ext="sql";mime="text/x-sql";}
+  else if(/csv|json-csv/.test(id)&&trimmed.indexOf("\n")>0&&trimmed.split("\n")[0].indexOf(",")>0){ext="csv";mime="text/csv";}
+  else if(/xml/.test(id)){ext="xml";mime="application/xml";}
+  else if(/terraform/.test(id)){ext="tf";mime="text/plain";}
+  dlBlob(new Blob([v],{type:mime}),id+"-output."+ext);
   setMsg("Your file is ready — tap the Download button below to save it.",true);
 });
 $("imgQuality").addEventListener("input",function(){$("qVal").textContent=$("imgQuality").value;});
@@ -6529,6 +6542,7 @@ function sqlFormat(sql,opts){
   var maxW=opts.maxWidth||0;
   var rng=opts._rng||Math.random;
   var tz=sqlTokenize(sql,dialect);
+  if(tz.err)throw new Error(tz.err.msg+" at line "+tz.err.line+", column "+tz.err.col+" — fix the SQL before formatting; formatting it as-is would hide the break.");
   var toks=tz.toks.filter(function(t){return opts.preserveComments||t.t!=="com";});
   if(opts.standardize)toks=sqlStandardize(toks);
   if(opts.kwSubs)toks=sqlSubstitute(toks,opts.kwSubs);
@@ -7467,11 +7481,11 @@ function jsonRecordsToSql(raw, opts){
   if(!Array.isArray(data)||!data.length)throw new Error("Expected a JSON object or a non-empty array of objects.");
   var dialect=opts.dialect||"postgres";
   var types={
-    postgres:{int:"BIGINT",float:"DOUBLE PRECISION",bool:"BOOLEAN",text:"TEXT",date:"DATE",datetime:"TIMESTAMP"},
+    postgres:{int:"BIGINT",float:"DOUBLE PRECISION",bool:"BOOLEAN",text:"TEXT",date:"DATE",datetime:"TIMESTAMP",array:"TEXT[]"},
     mysql:{int:"BIGINT",float:"DOUBLE",bool:"TINYINT(1)",text:"TEXT",date:"DATE",datetime:"DATETIME"},
     sqlite:{int:"INTEGER",float:"REAL",bool:"INTEGER",text:"TEXT",date:"TEXT",datetime:"TEXT"},
     sqlserver:{int:"BIGINT",float:"FLOAT",bool:"BIT",text:"NVARCHAR(MAX)",date:"DATE",datetime:"DATETIME2"},
-    snowflake:{int:"NUMBER(38,0)",float:"FLOAT",bool:"BOOLEAN",text:"VARCHAR",date:"DATE",datetime:"TIMESTAMP_NTZ"}
+    snowflake:{int:"NUMBER(38,0)",float:"FLOAT",bool:"BOOLEAN",text:"VARCHAR",date:"DATE",datetime:"TIMESTAMP_NTZ",array:"ARRAY"}
   }[dialect];
   if(!types)throw new Error("Unknown SQL dialect.");
   function flatInto(obj,prefix,out){
@@ -7479,7 +7493,8 @@ function jsonRecordsToSql(raw, opts){
       var key=prefix?prefix+"_"+k:k, v=obj[k];
       if(Array.isArray(v)){
         var prim=v.every(function(x){return x==null||typeof x==="string"||typeof x==="number"||typeof x==="boolean";});
-        out[key]=prim?v.map(function(x){return x==null?"":String(x);}).join(", "):JSON.stringify(v);
+        if(prim&&(opts.dialect==="snowflake"||opts.dialect==="postgres"))out[key]=v.slice();
+        else out[key]=prim?v.map(function(x){return x==null?"":String(x);}).join(", "):JSON.stringify(v);
       }else if(opts.flatten!==false&&v&&typeof v==="object"){
         flatInto(v,key,out);
       }else if(v&&typeof v==="object"){
@@ -7507,6 +7522,7 @@ function jsonRecordsToSql(raw, opts){
   if(!order.length)throw new Error("Those objects have no fields to turn into columns.");
   function kindOf(v){
     if(v==null)return null;
+    if(Array.isArray(v))return "array";
     if(typeof v==="boolean")return "bool";
     if(typeof v==="number")return isFinite(v)?(Math.floor(v)===v?"int":"float"):"text";
     if(typeof v==="string"){
@@ -7535,6 +7551,11 @@ function jsonRecordsToSql(raw, opts){
   }
   function lit(v){
     if(v==null)return "NULL";
+    if(Array.isArray(v)){
+      if(dialect==="snowflake")return "ARRAY_CONSTRUCT("+v.map(function(x){return lit(x);}).join(", ")+")";
+      if(dialect==="postgres")return "ARRAY["+v.map(function(x){return lit(x);}).join(", ")+"]::TEXT[]";
+      return lit(v.join(", "));
+    }
     if(typeof v==="boolean"){
       if(dialect==="mysql"||dialect==="sqlite"||dialect==="sqlserver")return v?"1":"0";
       return v?"TRUE":"FALSE";
@@ -7551,13 +7572,14 @@ function jsonRecordsToSql(raw, opts){
   var qCols=order.map(function(raw){return quoteIdent(keyMap[raw]);});
   if(opts.create===false&&opts.insert===false)throw new Error("Turn on CREATE TABLE, INSERT, or both.");
   var lines=[];
-  lines.push("-- "+dialect+" · "+records.length+" row(s) · nested objects flattened with _ · primitive arrays joined · object arrays stored as JSON text");
+  lines.push("-- "+dialect+" · "+records.length+" row(s) · nested objects flattened with _ · "+(dialect==="snowflake"||dialect==="postgres"?"primitive arrays kept as array columns":"primitive arrays joined as text")+" · object arrays stored as JSON text");
+  if(typeof bigIntWarn==="function"&&typeof raw==="string"){var bw2=bigIntWarn(raw);if(bw2)lines.push("-- "+bw2);}
   if(opts.drop){
     lines.push(dialect==="sqlserver"?"IF OBJECT_ID(N'"+tableName+"', N'U') IS NOT NULL DROP TABLE "+qTable+";":"DROP TABLE IF EXISTS "+qTable+";");
   }
   if(opts.create!==false){
     var defs=order.map(function(raw){return "  "+quoteIdent(keyMap[raw])+" "+types[kinds[raw]];});
-    var create=dialect==="snowflake"?"CREATE OR REPLACE TABLE ":"CREATE TABLE ";
+    var create="CREATE TABLE ";
     lines.push(create+qTable+" (\n"+defs.join(",\n")+"\n);");
   }
   if(opts.insert!==false){
