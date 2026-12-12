@@ -1,8 +1,8 @@
 /* Stackpile tool: resume-builder (Business & Finance). Loaded on demand by assets/js/tool-lazy.js.
-   A résumé studio in this tab: five layout templates, sections you can add,
+   A résumé studio in this tab: fifteen layout templates (ten ATS-labelled), sections you can add,
    remove, reorder and show/hide, entries with bullet editors, design controls
    (colour, font, size, spacing, margins, dividers), a review panel (ATS basics,
-   bullet lint, completeness score, optional job-description keyword coverage),
+   bullet lint, completeness score, weighted JD match (must/nice, evidenced vs weak), 1-click pipelines, cover letter, optional BYOK AI),
    a live A4 preview, and PDF / DOCX / LaTeX / JSON / HTML / text / print export
    with JSON, TXT, DOCX and PDF import (PDF text is extracted on this
    device with the bundled pdf.js; scanned PDFs need OCR first). Defaults
@@ -13,11 +13,21 @@
 (function(){
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 var TEMPLATES={
-  classic:{name:"Classic — single column, serif headings",sidebar:false,band:false,dense:false},
-  modern:{name:"Modern — colour sidebar",sidebar:true,band:false,dense:false},
-  compact:{name:"Compact — dense, fits more on one page",sidebar:false,band:false,dense:true},
-  minimal:{name:"Minimal — whitespace and thin rules",sidebar:false,band:false,dense:false},
-  bold:{name:"Bold — colour band header",sidebar:false,band:true,dense:false}};
+  classic:{name:"Classic — single column, serif headings",sidebar:false,band:false,dense:false,ats:"A",best:"Any role, portals",font:"Georgia, serif",colour:"#0e7a5f",align:"center"},
+  modern:{name:"Modern — colour sidebar (visual; export linear)",sidebar:true,band:false,dense:false,ats:"B",best:"Human-first sharing",font:"Arial, Helvetica, sans-serif",colour:"#1f4e79",align:"left"},
+  compact:{name:"Compact — dense, fits more on one page",sidebar:false,band:false,dense:true,ats:"A",best:"Long experience, 1 page",font:"Arial, Helvetica, sans-serif",colour:"#26261f",align:"left"},
+  minimal:{name:"Minimal — whitespace and thin rules",sidebar:false,band:false,dense:false,ats:"A",best:"Clean, senior",font:"Arial, Helvetica, sans-serif",colour:"#26261f",align:"left"},
+  bold:{name:"Bold — colour band header (visual; export linear)",sidebar:false,band:true,dense:false,ats:"B",best:"Marketing, sales",font:"Arial, Helvetica, sans-serif",colour:"#7a1f2b",align:"left"},
+  "ledger-plain":{name:"Ledger Plain — ATS A, no colour",sidebar:false,band:false,dense:false,ats:"A",best:"Govt / enterprise portals",font:"Arial, Helvetica, sans-serif",colour:"#1a1d21",align:"left"},
+  northline:{name:"Northline Classic — ATS A, navy serif",sidebar:false,band:false,dense:false,ats:"A",best:"Finance, ops, consulting",font:"Georgia, serif",colour:"#1f4e79",align:"center"},
+  "atlas-rule":{name:"Atlas Rule — ATS A, teal engineering",sidebar:false,band:false,dense:false,ats:"A",best:"Engineering, data, product",font:"Arial, Helvetica, sans-serif",colour:"#0f766e",align:"left"},
+  "meridian-serif":{name:"Meridian Serif — ATS A, executive serif",sidebar:false,band:false,dense:false,ats:"A",best:"Law, academia, executive",font:"Georgia, serif",colour:"#5b3a29",align:"center"},
+  "signal-sans":{name:"Signal Sans — ATS B, indigo tech",sidebar:false,band:true,dense:false,ats:"B",best:"Tech, startups",font:"Arial, Helvetica, sans-serif",colour:"#4f46e5",align:"left"},
+  "harbour-band":{name:"Harbour Band — ATS B, sky header",sidebar:false,band:true,dense:false,ats:"B",best:"Marketing, customer roles",font:"Verdana, sans-serif",colour:"#0369a1",align:"left"},
+  "column-notes":{name:"Column Notes — ATS A, skills-heavy",sidebar:false,band:false,dense:true,ats:"A",best:"Experienced, skills-heavy",font:"Arial, Helvetica, sans-serif",colour:"#374151",align:"left"},
+  "fern-modern":{name:"Fern Modern — ATS A, green calm",sidebar:false,band:false,dense:false,ats:"A",best:"Healthcare, education, non-profit",font:"Verdana, sans-serif",colour:"#166534",align:"left"},
+  "mono-grid":{name:"Mono Grid — ATS A, developer mono",sidebar:false,band:false,dense:true,ats:"A",best:"Developers, DevOps, data engineering",font:"'Courier New', monospace",colour:"#111827",align:"left"},
+  "executive-slate":{name:"Executive Slate — ATS B, leadership",sidebar:false,band:true,dense:false,ats:"B",best:"Leadership, 12+ years",font:"Georgia, serif",colour:"#1e293b",align:"left"}};
 var SECTION_TYPES={
   summary:{name:"Summary",kind:"text"},
   experience:{name:"Experience",kind:"entries"},
@@ -96,6 +106,123 @@ function sectionHasContent(s){
   return s.entries.some(function(e){return (e.heading+e.sub+e.bullets).trim();});
 }
 var WEAK=["responsible for","worked on","helped","assisted","involved in","duties included","tasked with"];
+
+/* ---- Resume suite: local JD matching, ATS rubric, tailoring,
+   cover letter, bullet rewrites. Local by default; BYOK optional.
+   Honesty: coverage vs this JD, never a guaranteed ATS score;
+   missing skills are never inserted without user confirmation. */
+var SKILL_TAXONOMY=[
+["Snowflake"],["dbt","data build tool"],["SQL"],["Python"],["Airflow","apache airflow"],["Spark","apache spark","pyspark"],["Kafka","apache kafka"],["AWS","amazon web services"],["Azure"],["GCP","google cloud"],["S3"],["Glue","aws glue"],["Athena"],["Redshift"],["BigQuery"],["Databricks"],["Iceberg","apache iceberg"],["Delta Lake"],["Data Modelling","data modeling","dimensional modelling","dimensional modeling"],["ETL"],["ELT"],["Data Quality","dq"],["Soda","sodacl"],["CI/CD","ci cd","continuous integration"],["Docker"],["Kubernetes","k8s"],["Terraform"],["Git"],["JavaScript","js"],["TypeScript","ts"],["React"],["Node.js","nodejs","node"],["Java"],["Scala"],["Go","golang"],["Rust"],["C++"],["C#"],[".NET","dotnet"],["HTML"],["CSS"],["REST","rest api","restful"],["GraphQL"],["PostgreSQL","postgres"],["MySQL"],["MongoDB"],["Redis"],["Elasticsearch"],["Tableau"],["Power BI","powerbi"],["Excel"],["Looker"],["dbt Cloud"],["Fivetran"],["Informatica"],["Talend"],["Oracle"],["PL/SQL","pl sql"],["Unix"],["Linux"],["Bash"],["Machine Learning","ml"],["Deep Learning"],["NLP","natural language processing"],["LLM","large language model"],["GenAI","generative ai"],["Prompt Engineering"],["Statistics"],["A/B Testing","ab testing"],["Product Management"],["Agile"],["Scrum"],["Jira"],["Stakeholder Management"],["Communication"],["Leadership"],["Project Management"],["Salesforce"],["SAP"],["Accounting"],["GST"],["Tally"],["Figma"],["UI Design"],["UX Design"],["SEO","search engine optimization"],["Content Writing"],["Digital Marketing"],["Customer Support"],["Recruitment"],["Payroll"],["Nursing"],["Medical Coding"],["ICD-10","icd10"],["CPT"],["HIPAA"],["Quality Assurance","qa"],["Selenium"],["Cybersecurity"],["Networking"],["Windows"],["Active Directory"],["ServiceNow"],["Workday"],["HubSpot"],["Google Analytics"],["Meta Ads"],["Shopify"],["WordPress"],["PHP"],["Laravel"],["Django"],["Flask"],["FastAPI"],["Spring Boot"],["Angular"],["Vue","vuejs"],["Next.js","nextjs"],["Tailwind"],["Mongo"],["Cassandra"],["Hadoop"],["Hive"],["Presto","trino"],["dbt Core"],["Snowpark"],["Cortex","snowflake cortex"],["Streamlit"],["Pandas"],["NumPy"],["scikit-learn","sklearn"],["TensorFlow"],["PyTorch"],["Data Analysis"],["Data Engineering"],["Data Science"],["Business Analysis"],["Financial Modelling","financial modeling"],["Risk Management"],["Compliance"],["Supply Chain"],["Logistics"],["Procurement"],["Operations"],["Six Sigma"],["Lean"],["AutoCAD"],["SolidWorks"],["MATLAB"],["Embedded C"],["PLC"],["SCADA"],["Pharmacovigilance"],["Clinical Research"],["Teaching"],["Curriculum"],["Counselling","counseling"]];
+function normText(t){return " "+String(t||"").toLowerCase().replace(/modelling/g,"modeling").replace(/counselling/g,"counseling").replace(/node\.js/g,"nodejs").replace(/next\.js/g,"nextjs").replace(/[^a-z0-9+#]+/g," ").replace(/\s+/g," ").trim()+" ";}
+function skillPresent(norm,aliases){return aliases.some(function(a){return norm.indexOf(" "+normText(a).trim()+" ")>=0;});}
+function jdTier(line,current){
+  var l=line.toLowerCase();
+  if(/nice to have|preferred|bonus|plus|desirable|good to have/.test(l))return "nice";
+  if(/requirements|must have|required|essential|qualifications/.test(l)&&line.length<90)return "must";
+  if(/\bmust\b|\brequired\b|at least/.test(l))return "must";
+  return current;
+}
+function extractJdSkills(jd){
+  var tier="neutral",found={},order=[];
+  String(jd||"").split(/\n|;/).forEach(function(line){
+    tier=jdTier(line,tier);
+    if(/no .* experience (is )?needed|not required/i.test(line))return;
+    var norm=normText(line);
+    SKILL_TAXONOMY.forEach(function(entry){
+      var label=entry[0];
+      if(skillPresent(norm,entry)){
+        var t=tier;
+        if(!found[label]){found[label]={label:label,tier:t,mentions:0};order.push(label);}
+        found[label].mentions++;
+        var rank={must:3,neutral:2,nice:1};
+        if(rank[t]>rank[found[label].tier])found[label].tier=t;
+      }
+    });
+  });
+  return order.map(function(k){var f=found[k];
+    f.weight={must:3,neutral:1.5,nice:1}[f.tier]*(1+0.25*Math.min(f.mentions-1,3));return f;});
+}
+function resumeSectionsText(r){
+  var exp="",skills="",all="";
+  if(typeof r==="string"){all=r;exp=r;skills=r;}
+  else visibleSections(r).filter(sectionHasContent).forEach(function(s){
+    var txt=SECTION_TYPES[s.type].kind==="entries"?s.entries.map(function(e){return [e.heading,e.sub,e.bullets].join(" ");}).join(" "):(s.text||s.items||"");
+    all+=" "+txt;
+    if(s.type==="experience"||s.type==="projects")exp+=" "+txt;
+    if(s.type==="skills"||s.type==="summary")skills+=" "+txt;
+  });
+  return {all:normText(all),exp:normText(exp),skills:normText(skills)};
+}
+function jdMatch(jd,r){
+  var wanted=extractJdSkills(jd),txt=resumeSectionsText(r);
+  var matched=[],weak=[],missing=[],num=0,den=0,mustNum=0,mustDen=0;
+  wanted.forEach(function(w){
+    var entry=SKILL_TAXONOMY.filter(function(e){return e[0]===w.label;})[0]||[w.label];
+    var strength=skillPresent(txt.exp,entry)?1:(skillPresent(txt.skills,entry)||skillPresent(txt.all,entry)?0.5:0);
+    var item={label:w.label,tier:w.tier,mentions:w.mentions,strength:strength};
+    if(strength===1)matched.push(item);else if(strength===0.5)weak.push(item);else missing.push(item);
+    num+=w.weight*strength;den+=w.weight;
+    if(w.tier==="must"){mustNum+=w.weight*strength;mustDen+=w.weight;}
+  });
+  var rank={must:0,neutral:1,nice:2};
+  missing.sort(function(a,b){return rank[a.tier]-rank[b.tier];});
+  weak.sort(function(a,b){return rank[a.tier]-rank[b.tier];});
+  return {score:den?Math.round(num/den*100):0,mustScore:mustDen?Math.round(mustNum/mustDen*100):null,
+    total:wanted.length,hit:matched.length+weak.length,matched:matched,weak:weak,missing:missing,
+    missingLabels:missing.map(function(x){return x.label;})};
+}
+function bulletRewrite(b){
+  var out=String(b||"").trim(),notes=[];
+  var weak=/^(responsible for|worked on|helped( with)?|assisted( with)?|involved in|duties included|tasked with)\s+/i;
+  if(weak.test(out)){out=out.replace(weak,"");out=out.charAt(0).toUpperCase()+out.slice(1);notes.push("Removed weak opener — lead with the action and result.");}
+  if(!/\d/.test(out)){out+=" [add: scale / % / time saved — only if true]";notes.push("No number yet — add a measure only if honestly true.");}
+  if(out.length>240)notes.push("Very long bullet — split or trim.");
+  return {text:out,notes:notes};
+}
+function tailorResume(r,jd){
+  var m=jdMatch(jd,r),clone=JSON.parse(JSON.stringify(r)),changes=[];
+  var wanted={};m.matched.concat(m.weak).forEach(function(x){wanted[x.label.toLowerCase()]=1;});
+  clone.sections.forEach(function(s){
+    if(s.type==="skills"&&s.items){
+      var items=s.items.split(",").map(function(x){return x.trim();}).filter(Boolean);
+      var sorted=items.slice().sort(function(a,b){return (wanted[b.toLowerCase()]?1:0)-(wanted[a.toLowerCase()]?1:0);});
+      if(sorted.join(",")!==items.join(",")){s.items=sorted.join(", ");changes.push("Skills reordered: JD-matched skills first.");}
+    }
+    (s.entries||[]).forEach(function(e){
+      var bs=bulletsOf(e);if(bs.length<2)return;
+      var scored=bs.map(function(b,i){var n=normText(b),hit=0;
+        m.matched.concat(m.weak).forEach(function(x){if(n.indexOf(" "+normText(x.label).trim()+" ")>=0)hit++;});
+        return {b:b,i:i,hit:hit};});
+      var sorted=scored.slice().sort(function(a,b){return b.hit-a.hit||a.i-b.i;}).map(function(x){return x.b;});
+      if(sorted.join("\n")!==bs.join("\n")){e.bullets=sorted.join("\n");changes.push("Bullets reordered in "+(e.heading||s.title)+": JD-relevant first.");}
+    });
+  });
+  if(m.missing.length)changes.push("Missing JD skills NOT added: "+m.missingLabels.join(", ")+" — add only if true, with evidence.");
+  return {resume:clone,match:m,changes:changes};
+}
+function coverLetterFrom(r,jd,company,role){
+  var m=jd?jdMatch(jd,r):null,b=r.basics;
+  var bullets=[];
+  visibleSections(r).forEach(function(s){(s.entries||[]).forEach(function(e){bulletsOf(e).forEach(function(x){bullets.push(x);});});});
+  var ranked=bullets.slice().sort(function(a,b2){
+    function hits(x){if(!m)return /\d/.test(x)?1:0;var n=normText(x),h=0;
+      m.matched.concat(m.weak).forEach(function(s){if(n.indexOf(" "+normText(s.label).trim()+" ")>=0)h++;});return h+(/\d/.test(x)?0.5:0);}
+    return hits(b2)-hits(a);}).slice(0,3);
+  var skills=m?m.matched.concat(m.weak).slice(0,5).map(function(x){return x.label;}).join(", "):"";
+  return [b.name||"Your Name",new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}),"",
+    "Dear Hiring Manager,","",
+    "I am applying for the "+(role||b.title||"role")+(company?" role at "+company:"")+"."+(skills?" My experience most relevant to this posting includes "+skills+".":"")+" The work I am proudest of is specific:","",
+    ranked.map(function(x){return "• "+x;}).join("\n"),"",
+    "I would welcome the chance to talk about how that experience maps to what your team is building. Thank you for your time and consideration.","","Sincerely,",b.name||"Your Name"].join("\n");
+}
+function atsCategories(r,jd){
+  var rev=review(r,jd),t=TEMPLATES[r.design.template]||{};
+  var parse=t.ats==="B"?20:25;
+  return [{label:"Parseability & formatting",score:parse,max:25},
+    {label:"Completeness",score:Math.round(rev.score*0.4),max:40},
+    {label:"Impact (quantified bullets)",score:rev.bullets?Math.round(rev.quantified/rev.bullets*15):0,max:15},
+    {label:"Keyword coverage vs JD",score:rev.keywords?Math.round(rev.keywords.score*0.2):0,max:20}];
+}
 function review(r,jdText){
   var issues=[],score=0,max=0;
   function check(ok,points,label,fix){max+=points;if(ok)score+=points;else issues.push({label:label,fix:fix});}
@@ -131,16 +258,7 @@ function review(r,jdText){
     {ok:!!b.email.trim()&&!!b.phone.trim(),label:"Contact details in the body, not only in a header/footer"},
     {ok:true,label:"No tables or text boxes in the exported text"}];
   var keywords=null;
-  if(jdText&&jdText.trim()){
-    var stop={the:1,and:1,for:1,with:1,you:1,our:1,will:1,are:1,this:1,that:1,have:1,from:1,your:1,who:1,can:1,all:1,work:1,team:1,role:1,job:1,experience:1,years:1,strong:1,good:1,using:1,use:1,etc:1};
-    var words={};
-    jdText.toLowerCase().replace(/[^a-z0-9+#. ]/g," ").split(/\s+/).forEach(function(w){
-      if(w.length>=3&&!stop[w])words[w]=(words[w]||0)+1;});
-    var top=Object.keys(words).sort(function(a,b2){return words[b2]-words[a];}).slice(0,25);
-    var hay=(JSON.stringify(r)).toLowerCase();
-    var hit=top.filter(function(w){return hay.indexOf(w)>=0;});
-    keywords={total:top.length,hit:hit.length,missing:top.filter(function(w){return hay.indexOf(w)<0;})};
-  }
+  if(jdText&&jdText.trim())keywords=jdMatch(jdText,r);
   return {score:max?Math.round(score/max*100):0,issues:issues,lint:lint,ats:ats,keywords:keywords,
     bullets:allBullets.length,quantified:quantified};
 }
@@ -204,7 +322,7 @@ function resumeHTML(r){
     return "<div style='"+base+"'>"+header+"<div style='padding:10px "+d.margin+"px "+d.margin+"px'>"
       +secs.map(function(s){return sectionHTML(r,s,d);}).join("")+"</div></div>";
   }
-  var align=d.template==="minimal"?"left":"center";
+  var align=(TEMPLATES[d.template]&&TEMPLATES[d.template].align)||"center";
   var head2="<div style='text-align:"+align+"'>"
     +"<div style='font-size:"+(d.template==="minimal"?26:28)+"px;font-weight:700;color:"+(d.template==="minimal"?"#1c1c1c":d.colour)+"'>"+esc(b.name||"Your Name")+"</div>"
     +(b.title?"<div style='font-size:"+(d.size+2)+"px;margin:2px 0'>"+esc(b.title)+"</div>":"")
@@ -875,7 +993,7 @@ function docxXmlToText(xml){
     .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"')
     .replace(/&apos;/g,"'").replace(/&amp;/g,"&");
 }
-if(typeof window!=="undefined"){window.__BIZ5=window.__BIZ5||{};window.__BIZ5.resume={TEMPLATES:TEMPLATES,SECTION_TYPES:SECTION_TYPES,review:review,resumeText:resumeText,resumeHTML:resumeHTML,resumeLatex:resumeLatex,demoResume:demoResume,blankResume:blankResume,safePdfText:safePdfText,latexEscape:latexEscape,validateResume:validateResume,parseResumeText:parseResumeText,parseResumeLines:parseResumeLines,reconstructPdfLines:reconstructPdfLines,classifyPdfError:classifyPdfError,pdfNoTextError:pdfNoTextError,importReportHTML:importReportHTML,docxXmlToText:docxXmlToText};}
+if(typeof window!=="undefined"){window.__BIZ5=window.__BIZ5||{};window.__BIZ5.resume={TEMPLATES:TEMPLATES,SECTION_TYPES:SECTION_TYPES,review:review,resumeText:resumeText,resumeHTML:resumeHTML,resumeLatex:resumeLatex,demoResume:demoResume,blankResume:blankResume,safePdfText:safePdfText,latexEscape:latexEscape,validateResume:validateResume,parseResumeText:parseResumeText,parseResumeLines:parseResumeLines,reconstructPdfLines:reconstructPdfLines,classifyPdfError:classifyPdfError,pdfNoTextError:pdfNoTextError,importReportHTML:importReportHTML,docxXmlToText:docxXmlToText,jdMatch:jdMatch,extractJdSkills:extractJdSkills,tailorResume:tailorResume,coverLetterFrom:coverLetterFrom,bulletRewrite:bulletRewrite,atsCategories:atsCategories,SKILL_TAXONOMY:SKILL_TAXONOMY};}
 var LS_KEY="stackpile_biz5_resume_v1";
 var S={r:demoResume(),remember:false,jd:"",tab:"edit",importReport:null};
 function loadSaved(){try{var raw=localStorage.getItem(LS_KEY);return raw?JSON.parse(raw):null;}catch(e){return null;}}
@@ -909,7 +1027,7 @@ function buildUI(root){
   +'<div class="rb-actions"><button type="button" class="act2" id="rbDemo">Reload fictional example</button>'
   +'<button type="button" class="act2" id="rbBlank">Start blank</button></div>'
   +'<div class="rb-tabs" role="tablist" aria-label="Résumé studio">'
-  +[["edit","Content"],["design","Design"],["review","Review"]].map(function(t){
+  +[["edit","Content"],["design","Design"],["review","Review"],["match","Match & Pipelines"]].map(function(t){
       return '<button type="button" class="rb-tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+t[1]+"</button>";}).join("")
   +'</div>'
   +'<section data-panel="edit"><div class="rb-card"><h3 style="margin:4px 0">Your details</h3><div class="rb-grid">'
@@ -932,6 +1050,7 @@ function buildUI(root){
   +[["line","Coloured line"],["thin","Thin grey line"],["none","No line"]].map(function(o){
       return '<option value="'+o[0]+'"'+(d.divider===o[0]?" selected":"")+">"+o[1]+"</option>";}).join("")
   +'</select></div></div>'
+  +'<p class="rb-msg" id="rbTplInfo"></p>'
   +'<label class="f">Accent colour</label><div class="rb-swatches">'
   +["#0e7a5f","#1f4e79","#7a1f2b","#5b3a8e","#8a5a1e","#26261f","#b3261e","#0f766e"].map(function(c){
       return '<button type="button" class="rb-swatch" data-colour="'+c+'" style="background:'+c+'" aria-label="Accent colour '+c+'"></button>';}).join("")
@@ -947,7 +1066,24 @@ function buildUI(root){
   +'<label class="f" for="rbJd">Paste the job description — coverage is checked on this device only</label>'
   +'<textarea id="rbJd" rows="5" placeholder="Paste the job description here…">'+esc(S.jd)+'</textarea>'
   +'<div id="rbKeywords"></div></div></section>'
-  +'<div class="rb-card"><h3 style="margin:4px 0">Live A4 preview</h3><div class="rb-prevwrap" id="rbPreview"></div></div>'
+  +'<section data-panel="match" hidden><div class="rb-card"><h3 style="margin:4px 0">Résumé vs job description</h3>'
+  +'<p class="rb-msg">Local matching by default — nothing leaves this device. Optional AI uses your own key from Settings and is disclosed before anything is sent. Missing skills are never added for you.</p>'
+  +'<label class="f" for="rbJd2">Job description</label><textarea id="rbJd2" rows="6" placeholder="Paste the job description…">'+esc(S.jd)+'</textarea>'
+  +'<div class="rb-grid"><div><label class="f" for="rbCompany">Company</label><input type="text" id="rbCompany" placeholder="Company name"></div>'
+  +'<div><label class="f" for="rbRole">Role</label><input type="text" id="rbRole" placeholder="Role title"></div></div>'
+  +'<div class="rb-actions"><button type="button" class="act" id="rbPipeline">▶ 1-click pipeline: ATS → JD match → tailor → cover letter</button>'
+  +'<button type="button" class="act2" id="rbMatchOnly">JD match only</button>'
+  +'<button type="button" class="act2" id="rbTailor">Tailor résumé (reorder only)</button>'
+  +'<button type="button" class="act2" id="rbCover">Generate cover letter</button>'
+  +'<button type="button" class="act2" id="rbAi">Optional AI deeper analysis (your key)</button></div>'
+  +'<div id="rbMatchOut" aria-live="polite"></div>'
+  +'<label class="f" for="rbCoverOut">Cover letter (edit before sending)</label><textarea id="rbCoverOut" rows="10"></textarea>'
+  +'<div class="rb-actions"><button type="button" class="act2" id="rbCoverDl">Download cover letter</button></div></div>'
+  +'<div class="rb-card"><h3 style="margin:4px 0">Profile text → résumé</h3>'
+  +'<label class="f" for="rbProfile">Paste LinkedIn / profile text — parsed on this device, review every field</label>'
+  +'<textarea id="rbProfile" rows="5" placeholder="Paste profile text…"></textarea>'
+  +'<div class="rb-actions"><button type="button" class="act2" id="rbProfileGo">Build résumé from profile text</button></div></div></section>'
++'<div class="rb-card"><h3 style="margin:4px 0">Live A4 preview</h3><div class="rb-prevwrap" id="rbPreview"></div></div>'
   +'<div class="rb-actions">'
   +'<button type="button" class="act" id="rbPdf">Download PDF</button>'
   +'<button type="button" class="act2" id="rbDocx">Download DOCX</button>'
@@ -998,6 +1134,14 @@ function renderSections(root){
       +'<button type="button" class="act2" data-sdel="'+si+'">Remove section</button></div></div>';
   }).join("");
 }
+function matchHTML(m){
+  function list(arr){return arr.length?arr.map(function(x){return esc(x.label)+" ("+x.tier+")";}).join(", "):"(none)";}
+  return "<p class='rb-msg'>Keyword coverage vs this JD: <strong>"+m.score+"%</strong>"
+    +(m.mustScore!=null?" · must-have coverage <strong>"+m.mustScore+"%</strong>":"")
+    +" · "+m.hit+" of "+m.total+" recognised JD skills found. This is coverage, not a guaranteed ATS score.</p>"
+    +"<p class='rb-msg'><strong>Evidenced:</strong> "+list(m.matched)+"<br><strong>Weak (skills list only — add evidence):</strong> "+list(m.weak)
+    +"<br><strong>Missing — only add if true:</strong> "+list(m.missing)+"</p>";
+}
 function renderAll(root){
   var prev=root.querySelector("#rbPreview");if(prev)prev.innerHTML=resumeHTML(S.r);
   var rev=review(S.r,S.jd),rv=root.querySelector("#rbReview");
@@ -1011,10 +1155,9 @@ function renderAll(root){
         return "<li>"+(a.ok?"✅ ":"⚠️ ")+esc(a.label)+"</li>";}).join("")+"</ul>"
     +"<p class='rb-msg'>A guide, not a guarantee — no tool can promise how a particular employer's system will score a résumé.</p>";
   var kw=root.querySelector("#rbKeywords");
-  if(kw)kw.innerHTML=rev.keywords
-    ?"<p class='rb-msg'>Keyword coverage: <strong>"+rev.keywords.hit+" of "+rev.keywords.total+"</strong> frequent job-description terms appear in your résumé."
-      +(rev.keywords.missing.length?"<br>Missing terms to consider (only where honestly true): "+esc(rev.keywords.missing.join(", ")):"")+"</p>"
-    :"<p class='rb-msg'>Paste a job description to see which of its frequent terms your résumé already covers.</p>";
+  if(kw)kw.innerHTML=rev.keywords?matchHTML(rev.keywords):"<p class='rb-msg'>Paste a job description for weighted keyword coverage (must-have vs nice-to-have, evidenced vs skills-list-only).</p>";
+  var ti=root.querySelector("#rbTplInfo"),tpl=TEMPLATES[S.r.design.template]||{};
+  if(ti)ti.innerHTML="<strong>ATS "+esc(tpl.ats||"A")+"</strong> · Best for: "+esc(tpl.best||"general")+". ATS A = single-column parse-safe. ATS B = visual header/sidebar; PDF/DOCX/text exports stay linear. No tables, icons-as-information, or skill bars in any template.";
   var clear=root.querySelector("#rbClearSaved");
   if(clear){clear.disabled=!S.remember;clear.title=!S.remember?"Autosave is off, so there is no saved résumé to clear.":"";}
 }
@@ -1147,9 +1290,9 @@ function wire(root){
       else s[f]=el.value;
       save();renderAll(root);return;
     }
-    if(el.id==="rbJd"){S.jd=el.value;renderAll(root);return;}
+    if(el.id==="rbJd"||el.id==="rbJd2"){S.jd=el.value;var o=root.querySelector(el.id==="rbJd"?"#rbJd2":"#rbJd");if(o)o.value=S.jd;renderAll(root);return;}
     var d=S.r.design;
-    if(el.id==="rbTemplate")d.template=el.value;
+    if(el.id==="rbTemplate"){d.template=el.value;var tp=TEMPLATES[d.template];if(tp){if(tp.font)d.font=tp.font;if(tp.colour)d.colour=tp.colour;var fs=root.querySelector("#rbFont");if(fs)fs.value=d.font;var ci2=root.querySelector("#rbColour");if(ci2)ci2.value=d.colour;}}
     else if(el.id==="rbFont")d.font=el.value;
     else if(el.id==="rbDivider")d.divider=el.value;
     else if(el.id==="rbColour")d.colour=el.value;
@@ -1258,6 +1401,55 @@ function wire(root){
     dlBlob(new Blob([JSON.stringify({tool:"resume-builder",version:1,r:S.r},null,2)],{type:"application/json"}),fileName("json"));
     msg(root,"JSON export ready — import it here any time to restore this résumé.","rb-ok");
   });
+
+  function matchOut(html){var o=root.querySelector("#rbMatchOut");if(o)o.innerHTML=html;}
+  function needJd(){if(!S.jd.trim()){matchOut("<p class='rb-err'>Paste a job description first.</p>");return false;}return true;}
+  on("rbMatchOnly",function(){if(needJd())matchOut(matchHTML(jdMatch(S.jd,S.r)));});
+  on("rbTailor",function(){if(!needJd())return;var t=tailorResume(S.r,S.jd);S.r=t.resume;buildUI(root);
+    var o=root.querySelector("#rbMatchOut");if(o)o.innerHTML=matchHTML(t.match)+"<p class='rb-ok'>Tailored by reordering only:</p><ul>"+t.changes.map(function(c){return "<li>"+esc(c)+"</li>";}).join("")+"</ul>";});
+  on("rbCover",function(){var co=(root.querySelector("#rbCompany")||{}).value||"",ro=(root.querySelector("#rbRole")||{}).value||"";
+    root.querySelector("#rbCoverOut").value=coverLetterFrom(S.r,S.jd,co,ro);});
+  on("rbCoverDl",function(){var v=root.querySelector("#rbCoverOut").value;
+    if(!v.trim()){msg(root,"Generate a cover letter first.","rb-err");return;}
+    dlBlob(new Blob([v],{type:"text/plain"}),"cover-letter.txt");});
+  on("rbPipeline",function(){
+    if(!needJd())return;
+    var rev=review(S.r,S.jd),cats=atsCategories(S.r,S.jd),t=tailorResume(S.r,S.jd);
+    S.r=t.resume;var co=(root.querySelector("#rbCompany")||{}).value||"",ro=(root.querySelector("#rbRole")||{}).value||"";
+    var cover=coverLetterFrom(S.r,S.jd,co,ro);
+    buildUI(root);
+    root.querySelectorAll("[data-tab]").forEach(function(x){x.setAttribute("aria-selected",String(x.getAttribute("data-tab")==="match"));});
+    root.querySelectorAll("[data-panel]").forEach(function(p){p.hidden=p.getAttribute("data-panel")!=="match";});
+    var o=root.querySelector("#rbMatchOut");
+    if(o)o.innerHTML="<p class='rb-ok'><strong>Pipeline done:</strong> 1 ATS check → 2 JD match → 3 tailored (reorder only) → 4 cover letter below → 5 export PDF/DOCX/TXT.</p>"
+      +"<p class='rb-msg'>ATS rubric: "+cats.map(function(c){return esc(c.label)+" "+c.score+"/"+c.max;}).join(" · ")+"</p>"
+      +matchHTML(t.match)+"<ul>"+t.changes.map(function(c){return "<li>"+esc(c)+"</li>";}).join("")+"</ul>"
+      +"<p class='rb-msg'>Bullet rewrite check: "+rev.lint.length+" lint item(s) in Review. Missing skills were not invented.</p>";
+    root.querySelector("#rbCoverOut").value=cover;save();renderAll(root);});
+  on("rbProfileGo",function(){var v=root.querySelector("#rbProfile").value;
+    if(!v.trim()){msg(root,"Paste profile text first.","rb-err");return;}
+    try{S.r=parseResumeText(v);buildUI(root);msg(root,"Résumé built from profile text — structure was guessed, review every field. Undetected fields stay blank.","rb-ok");}
+    catch(e){msg(root,e.message,"rb-err");}});
+  on("rbAi",async function(){
+    if(!needJd())return;
+    matchOut("<p class='rb-msg'>Optional AI: your résumé + JD text will go from this browser directly to the provider whose key you saved in Settings. Stackpile never sees it. Local matching above needs no key.</p><p class='rb-msg'>Loading AI tools…</p>");
+    try{
+      await new Promise(function(res,rej){var sc=document.createElement("script");
+        sc.src="assets/js/ai-byok-ui.js"+(window.__SPV?"?v="+encodeURIComponent(window.__SPV):"");
+        sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});
+      var UI=window.AiByokUI;await UI.loadCore();
+      var out=document.createElement("div");root.querySelector("#rbMatchOut").appendChild(out);
+      var bar=document.createElement("div");root.querySelector("#rbMatchOut").appendChild(bar);
+      var barApi=UI.mountProviderBar(bar,{allowModelOverride:true});
+      var btn=document.createElement("button");btn.type="button";btn.className="act";btn.textContent="Run AI analysis with my key";
+      btn.style.minHeight="44px";root.querySelector("#rbMatchOut").appendChild(btn);
+      btn.onclick=function(){
+        UI.runChat({selection:barApi&&barApi.getSelection?barApi.getSelection():null,outputEl:out,
+          system:"You analyse resume vs job description. Never invent skills, metrics, employers or dates. Suggest bullet rewrites only from facts in the resume, with [add: ...] placeholders for missing measures. Flag missing JD skills as questions, never insert them.",
+          messages:[{role:"user",content:"JOB DESCRIPTION:\n"+S.jd.slice(0,12000)+"\n\nRESUME:\n"+resumeText(S.r).slice(0,12000)+"\n\nGive: match summary, missing/weak skills, section gaps, bullet rewrite suggestions (facts only)."}]});
+      };
+    }catch(e){matchOut("<p class='rb-err'>AI tools could not load — local JD matching still works without a key.</p>");}
+  });
   on("rbClearSaved",function(){
     try{localStorage.removeItem(LS_KEY);}catch(e){}
     S.remember=false; /* cleared means cleared: autosave off, no re-save */
@@ -1274,7 +1466,7 @@ function init(){
 }
 if(typeof window!=="undefined"){window.__widgetInit=window.__widgetInit||{};window.__widgetInit.resumestudio=init;}
 __lazyFill("resume-builder",{id:"resume-builder",cat:"Business & Finance",name:"Résumé Builder (Layout Studio)",
- desc:"Build a résumé in a layout studio: five templates (classic, modern sidebar, compact, minimal, bold band), sections you can add, remove, reorder and show or hide, design controls for colour, font, size, spacing, margins and dividers, a review panel with completeness score, ATS basics, bullet lint and optional job-description keyword coverage, a live A4 preview, accent-colour swatches plus a custom colour, and PDF, DOCX, LaTeX, JSON, HTML, plain-text and print export with JSON, TXT, DOCX and PDF import. PDF import extracts the text layer on this device (two-column layouts are read left column first, then right), shows a partial-parse report of sections detected, sections not detected and unassigned lines, and needs OCR first for scanned PDFs; structure is guessed, so review after import. Starter content is fictional; autosave is off unless you turn it on, and nothing is uploaded.",
+ desc:"Build a résumé in a layout studio: fifteen templates (ten ATS-labelled originals plus classic/modern/compact/minimal/bold), sections you can add, remove, reorder and show or hide, design controls for colour, font, size, spacing, margins and dividers, a review panel with completeness score, ATS basics, bullet lint and weighted JD match (must/nice, evidenced vs weak), 1-click pipelines, cover letter, optional BYOK AI, a live A4 preview, accent-colour swatches plus a custom colour, and PDF, DOCX, LaTeX, JSON, HTML, plain-text and print export with JSON, TXT, DOCX and PDF import. PDF import extracts the text layer on this device (two-column layouts are read left column first, then right), shows a partial-parse report of sections detected, sections not detected and unassigned lines, and needs OCR first for scanned PDFs; structure is guessed, so review after import. Starter content is fictional; autosave is off unless you turn it on, and nothing is uploaded.",
  sample:"",noInput:true,widget:"resumestudio",
  extras:'<div id="rbRoot"><p class="msg">Loading the résumé studio…</p></div>',
  run:function(){var rev=review(S.r,S.jd);
