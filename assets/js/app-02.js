@@ -3563,7 +3563,7 @@ function initColorPicker(){
 
 /* ================= SQL FORMATTER: query explainer ================= */
 function sqlExplainText(sql){
-  var s=(sql||"").trim();
+  var s=(sql||"").trim().replace(/'(?:[^']|'')*'/g,"'…'").replace(/--.*$/gm," ").replace(/\/\*[\s\S]*?\*\//g," ");
   if(!s)return "Paste a query in the Input box, then press Explain.";
   var out=["What this query does, clause by clause:",""];
   var cte=/^\s*with\s+/i.test(s);
@@ -4437,52 +4437,78 @@ TOOLS.push(
 __lt("data-engineering/sql-lineage",{id:"sql-lineage",cat:"Data Engineering",name:"Lineage Diagrammer (SQL & dbt)",desc:"Paste the SQL of a small pipeline — CREATE TABLE AS, INSERT INTO … SELECT, views, dbt ref() and source() calls included — and get the lineage a catalog would draw: the table graph, column-level lineage (which source column feeds which target column), the safe execution order, a what-if impact analysis for any table, and a PII trace showing where sensitive columns flow. Parsed statically in this tab: no dbt run, no warehouse, no manifest file needed."},["noInput","widget","extras"])
 );
 function p1ParseLineage(sql){
-  var stmts=p1SplitTop(sql.replace(/--.*$/gm," "),";").map(function(x){return x.trim();}).filter(Boolean);
-  var tables={}; /* name -> {up:{}, cols:{tcol:[{table,col}]}, cte:bool} */
-  function node(nm){if(!tables[nm])tables[nm]={up:{},cols:{}};return tables[nm];}
+  /* Strip block comments first; line comments are stripped after string
+     literals are masked below, so '--' inside a literal cannot eat SQL. */
+  var noBlock=String(sql||"").replace(/\/\*[\s\S]*?\*\//g," ");
+  var stmts=p1SplitTop(noBlock,";").map(function(x){return x.trim();}).filter(Boolean);
+  var tables={}; /* canonicalName -> {up:{}, cols:{tcol:[{table,col}]}, star:bool} */
+  var canon={}; /* lower -> first-seen display name (case duplicates merge) */
+  function canonName(nm){
+    var clean=p1CleanName(nm);if(!clean)return clean;
+    var key=clean.toLowerCase();
+    if(!canon[key])canon[key]=clean;
+    return canon[key];
+  }
+  function node(nm){nm=canonName(nm);if(!tables[nm])tables[nm]={up:{},cols:{},star:false};return tables[nm];}
   stmts.forEach(function(st){
+    /* dbt config/jinja first (ref/source names live in string literals) */
+    var plain=st.replace(/\{\{\s*config\([\s\S]*?\)\s*\}\}/gi," ")
+      .replace(/\{\{\s*ref\(\s*'([^']+)'\s*(?:,[^)]*)?\)\s*\}\}/gi,"$1")
+      .replace(/\{\{\s*source\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)\s*\}\}/gi,"$1.$2")
+      .replace(/\{\{[\s\S]*?\}\}/g," ")
+      .replace(/\{%[\s\S]*?%\}/g," ");
+    /* Mask string literals so 'a; from fake_table' invents no table,
+       then strip line comments. */
+    plain=plain.replace(/'(?:[^']|'')*'/g,"''").replace(/--.*$/gm," ");
     var target=null,insertCols=null;
-    var m=/create\s+(?:or\s+replace\s+)?(?:temp\s+|temporary\s+)?(?:table|view)\s+([\w."]+)\s+as/i.exec(st);
-    if(m)target=p1CleanName(m[1]);
-    if(!target){m=/insert\s+into\s+([\w."]+)\s*(?:\(([^)]*)\))?/i.exec(st);if(m){target=p1CleanName(m[1]);if(m[2])insertCols=m[2].split(",").map(function(x){return p1CleanName(x.trim());});}}
-    if(!target){m=/merge\s+into\s+([\w."]+)/i.exec(st);if(m)target=p1CleanName(m[1]);}
-    if(!target&&/\bselect\b/i.test(st))target="(this model)"; /* bare dbt model SQL: config/ref/source + SELECT, no CREATE */
+    var m=/create\s+(?:or\s+replace\s+)?(?:temp\s+|temporary\s+)?(?:table|view)\s+([\w."]+)\s+as/i.exec(plain);
+    if(m)target=canonName(m[1]);
+    if(!target){m=/insert\s+into\s+([\w."]+)\s*(?:\(([^)]*)\))?/i.exec(plain);if(m){target=canonName(m[1]);if(m[2])insertCols=m[2].split(",").map(function(x){return p1CleanName(x.trim());});}}
+    if(!target){m=/merge\s+into\s+([\w."]+)/i.exec(plain);if(m)target=canonName(m[1]);}
+    if(!target&&/\bselect\b/i.test(plain))target="(this model)"; /* bare dbt model SQL */
     if(!target)return;
     var tn=node(target);
-    /* CTE names are local, not tables */
     var ctes={};var cm;var cre=/(\w+)\s+as\s*\(/gi;
-    while((cm=cre.exec(st))!==null)ctes[cm[1].toLowerCase()]=1;
-    /* dbt refs/sources anywhere in the statement */
+    while((cm=cre.exec(plain))!==null)ctes[cm[1].toLowerCase()]=1;
     var aliasToTable={};
     var upstreams={};
     function regUp(name,alias){
-      var nm=p1CleanName(name);
+      var nm=canonName(name);
       if(!nm||ctes[nm.toLowerCase()]||nm.toLowerCase()===target.toLowerCase())return;
       upstreams[nm]=1;tn.up[nm]=1;node(nm);
       if(alias)aliasToTable[alias.toLowerCase()]=nm;
       aliasToTable[nm.toLowerCase()]=nm;
     }
-    var rm;var rre=/\{\{\s*ref\(\s*'([^']+)'\s*\)\s*\}\}/gi;
-    while((rm=rre.exec(st))!==null)regUp(rm[1],null);
-    var sre=/\{\{\s*source\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)\s*\}\}/gi;
-    while((rm=sre.exec(st))!==null)regUp(rm[1]+"."+rm[2],null);
-    var plain=st.replace(/\{\{\s*config\([\s\S]*?\)\s*\}\}/gi," ")
-      .replace(/\{\{\s*ref\(\s*'([^']+)'\s*\)\s*\}\}/gi,"$1")
-      .replace(/\{\{\s*source\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)\s*\}\}/gi,"$1.$2")
-      .replace(/\{\{[\s\S]*?\}\}/g," ");
-    var fre=/(?:from|join)\s+([\w."]+)(?:\s+(?:as\s+)?(\w+))?/gi,fm;
+    var fre=/(?:from|join)\s+([\w."]+)(?:\s+(?:as\s+)?(?!(?:on|where|group|order|left|right|inner|outer|full|cross|join|union|having|limit|qualify|window)\b)(\w+))?/gi,fm;
     while((fm=fre.exec(plain))!==null){
       var nm=fm[1];
       if(/^(select|values|unnest|lateral)$/i.test(nm))continue;
-      regUp(nm,fm[2]&&!/^(on|where|group|order|left|right|inner|outer|full|cross|join)$/i.test(fm[2])?fm[2]:null);
+      regUp(nm,fm[2]&&!/^(on|where|group|order|left|right|inner|outer|full|cross|join|union)$/i.test(fm[2])?fm[2]:null);
     }
-    /* column lineage from the outermost SELECT list */
-    var selM=/\bselect\b([\s\S]*?)\bfrom\b/i.exec(plain);
-    if(selM){
+    /* Column lineage from every SELECT list (CTEs included), merging:
+       an explicit upstream attribution beats a later '?' from a CTE hop,
+       and SELECT * is recorded as star instead of fake columns. */
+    var selRe=/\bselect\b([\s\S]*?)\bfrom\b/gi,selM,selIx=0,selList=[];
+    while((selM=selRe.exec(plain))!==null)selList.push(selM);
+    selList.forEach(function(selM,selPos){
+      selIx=selPos+1;
+      /* Upstreams scoped to this SELECT's segment (CTE body vs outer
+         query), so a bare column in a single-upstream CTE is attributed
+         even when the outer query joins several tables. */
+      var seg=plain.slice(selM.index,selPos+1<selList.length?selList[selPos+1].index:plain.length);
+      var localAlias={},localUps=[],lfre=/(?:from|join)\s+([\w."]+)(?:\s+(?:as\s+)?(?!(?:on|where|group|order|left|right|inner|outer|full|cross|join|union|having|limit|qualify|window)\b)(\w+))?/gi,lfm;
+      while((lfm=lfre.exec(seg))!==null){
+        var lnm=canonName(lfm[1]);
+        if(/^(select|values|unnest|lateral)$/i.test(lnm))continue;
+        if(lfm[2])localAlias[lfm[2].toLowerCase()]=lnm;
+        localAlias[lnm.toLowerCase()]=lnm;
+        if(!ctes[lnm.toLowerCase()]&&localUps.indexOf(lnm)<0)localUps.push(lnm);
+      }
       var items=p1SplitTop(selM[1],",");
       items.forEach(function(item,ix){
         var it=item.trim();if(!it||/^distinct$/i.test(it))return;
-        it=it.replace(/^distinct\s+/i,"");
+        it=it.replace(/^distinct\s+/i,"").replace(/^all\s+/i,"");
+        if(it==="*"||/^[\w"]+\.\*$/.test(it)){tn.star=true;return;}
         var targetCol=null;
         var asM=/\bas\s+([\w"]+)\s*$/i.exec(it);
         if(asM)targetCol=p1CleanName(asM[1]);
@@ -4494,46 +4520,72 @@ function p1ParseLineage(sql){
             if(tail&&/\./.test(tail[1]))targetCol=p1CleanName(tail[2]);
           }
         }
-        if(insertCols&&insertCols[ix])targetCol=insertCols[ix];
+        if(selIx===1&&insertCols&&insertCols[ix])targetCol=insertCols[ix];
         if(!targetCol)targetCol="(expression "+(ix+1)+")";
         var srcs=[];
         var qre=/([\w"]+)\.([\w"]+)/g,qm;
-        while((qm=qre.exec(it))!==null){
-          var al=qm[1].toLowerCase(),srcT=aliasToTable[al]||null;
-          srcs.push({table:srcT,col:p1CleanName(qm[2])});
+        var exprPart=asM?it.slice(0,asM.index):it;
+        while((qm=qre.exec(exprPart))!==null){
+          var al=qm[1].toLowerCase(),srcT=localAlias[al]||aliasToTable[al]||null,srcC=p1CleanName(qm[2]);
+          if(srcT&&ctes[String(srcT).toLowerCase()]){
+            var hop=(tn.cols[srcC]||[]).filter(function(x){return x.table;})[0];
+            if(hop){srcT=hop.table;srcC=hop.col;}else srcT=null;
+          }
+          srcs.push({table:srcT,col:srcC});
         }
         if(!srcs.length){
-          var single=Object.keys(upstreams);
           var bareCol=/^([\w"]+)$/.exec(it.replace(/\bas\s+[\w"]+$/i,"").trim());
-          if(bareCol&&single.length===1)srcs.push({table:single[0],col:p1CleanName(bareCol[1])});
-          else if(bareCol&&single.length>1)srcs.push({table:null,col:p1CleanName(bareCol[1])});
+          if(bareCol){
+            var bc=p1CleanName(bareCol[1]);
+            var known=(tn.cols[bc]||[]).filter(function(x){return x.table;})[0];
+            if(localUps.length===1)srcs.push({table:localUps[0],col:bc});
+            else if(known)srcs.push({table:known.table,col:known.col});
+            else if(localUps.length>1)srcs.push({table:null,col:bc});
+          }
+          else if(localUps.length===1){
+            /* Expression over one upstream, e.g. sum(total) as
+               lifetime_value: attribute the first column identifier
+               that is not a function name or keyword. */
+            var idre=/([A-Za-z_]\w*)(\s*\()?/g,idm;
+            while((idm=idre.exec(exprPart))!==null){
+              if(idm[2])continue;
+              if(/^(case|when|then|else|end|and|or|not|null|true|false|distinct|as|cast|interval)$/i.test(idm[1]))continue;
+              srcs.push({table:localUps[0],col:p1CleanName(idm[1])});break;
+            }
+          }
         }
-        if(srcs.length)tn.cols[targetCol]=srcs;
+        if(srcs.length){
+          var prev=tn.cols[targetCol];
+          var prevKnown=prev&&prev.some(function(x){return x.table;});
+          var newKnown=srcs.some(function(x){return x.table;});
+          if(!prev||(newKnown&&!prevKnown))tn.cols[targetCol]=srcs;
+        }
       });
-    }
+    });
   });
   return tables;
 }
 function p1LineageOrder(tables){
-  var names=Object.keys(tables);
-  var done=[],remaining=names.slice(),guard=0;
-  while(remaining.length&&guard++<500){
-    var progressed=false;
-    for(var i=0;i<remaining.length;i++){
-      var n=remaining[i],ok=true;
-      Object.keys(tables[n].up).forEach(function(u){if(tables[u]&&done.indexOf(u)<0)ok=false;});
-      if(ok){done.push(n);remaining.splice(i,1);i--;progressed=true;}
-    }
-    if(!progressed){done=done.concat(remaining);break;}
+  var names=Object.keys(tables),indeg={},down={};
+  names.forEach(function(n){indeg[n]=0;down[n]=[];});
+  names.forEach(function(n){Object.keys(tables[n].up).forEach(function(u){if(tables[u]){indeg[n]++;down[u].push(n);}});});
+  var queue=names.filter(function(n){return indeg[n]===0;}),order=[],seen={};
+  for(var qi=0;qi<queue.length;qi++){
+    var n=queue[qi];order.push(n);seen[n]=1;
+    down[n].forEach(function(t){if(--indeg[t]===0)queue.push(t);});
   }
-  return done;
+  names.forEach(function(n){if(!seen[n])order.push(n);}); /* cycle leftovers last */
+  return order;
 }
 function p1Downstream(tables,start){
+  var down={};
+  Object.keys(tables).forEach(function(t){
+    Object.keys(tables[t].up).forEach(function(u){(down[u]=down[u]||[]).push(t);});
+  });
   var seen={},queue=[start],out=[];
-  while(queue.length){
-    var n=queue.shift();
-    Object.keys(tables).forEach(function(t){
-      if(tables[t].up[n]&&!seen[t]){seen[t]=1;out.push(t);queue.push(t);}
+  for(var qi=0;qi<queue.length;qi++){
+    (down[queue[qi]]||[]).forEach(function(t){
+      if(!seen[t]){seen[t]=1;out.push(t);queue.push(t);}
     });
   }
   return out;
@@ -5720,7 +5772,25 @@ var FC_SAMPLE="QUERY_ID,USER_NAME,ROLE_NAME,WAREHOUSE_NAME,START_TIME,EXECUTION_
 +"01b2c3d4-0012,RAVI,ANALYST,BI_WH,2026-12-02 09:02:37,910,134217728,640,SELECT\n"
 +"01b2c3d4-0013,ASHA,DATA_ENGINEER,ETL_WH,2026-12-02 15:30:10,15400,536870912,2100000,UPDATE\n"
 +"01b2c3d4-0014,PRIYA,ANALYST,BI_WH,2026-12-02 16:44:51,780,67108864,120,SELECT";
-function fcFindCol(head,aliases){var low=head.map(function(h){return String(h).trim().toLowerCase();});for(var i=0;i<aliases.length;i++){var ix=low.indexOf(aliases[i]);if(ix>=0)return ix;}for(var j=0;j<low.length;j++){for(var k=0;k<aliases.length;k++){if(low[j].indexOf(aliases[k])>=0)return j;}}return -1;}
+function fcFindCol(head,aliases){var low=head.map(function(h){return String(h).trim().toLowerCase();});for(var i=0;i<aliases.length;i++){var ix=low.indexOf(aliases[i]);if(ix>=0)return ix;}for(var j=0;j<low.length;j++){for(var k=0;k<aliases.length;k++){if(aliases[k].length>=5&&low[j].indexOf(aliases[k])>=0)return j;}}return -1;}
+function fcDay(v){
+  if(v===null||v===undefined||v==="")return "(no date)";
+  var t=String(v).trim();
+  if(/^\d{13}$/.test(t)||/^\d{10}$/.test(t)){var ms=t.length===10?+t*1000:+t;var d0=new Date(ms);return isNaN(d0)?"(no date)":d0.toISOString().slice(0,10);}
+  var iso=t.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?\s*(Z|[+-]\d{2}:?\d{2})?)?/);
+  if(iso){
+    if(iso[7]){var d1=new Date(t.replace(" ","T"));if(!isNaN(d1))return d1.toISOString().slice(0,10);}
+    return iso[1]+"-"+iso[2]+"-"+iso[3];
+  }
+  var slash=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(slash){
+    var a=+slash[1],b=+slash[2],dd,mm;
+    if(a>12){dd=a;mm=b;}else if(b>12){mm=a;dd=b;}else{dd=a;mm=b;} /* ambiguous: DD/MM/YYYY */
+    return slash[3]+"-"+String(mm).padStart(2,"0")+"-"+String(dd).padStart(2,"0");
+  }
+  var d2=new Date(t);
+  return isNaN(d2)?t.slice(0,10):d2.toISOString().slice(0,10);
+}
 function fcNum(v){if(v===null||v===undefined||v==="")return 0;var n=parseFloat(String(v).replace(/[$,]/g,""));return isNaN(n)?0:n;}
 function fcMoney(x){return "$"+x.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function fcBytes(b){if(!b)return "0 B";var u=["B","KB","MB","GB","TB","PB"],i=0;while(b>=1024&&i<u.length-1){b/=1024;i++;}return b.toFixed(b>=100?0:b>=10?1:2)+" "+u[i];}
@@ -5733,12 +5803,13 @@ function initFileCost(){
       var j;try{j=JSON.parse(text);}catch(e){throw new Error("That looks like JSON but does not parse: "+e.message);}
       var arr=Array.isArray(j)?j:(j.rows||j.data||j.results||null);
       if(!arr||!arr.length||typeof arr[0]!=="object")throw new Error("JSON exports need an array of row objects (or an object with a rows array).");
+      for(var ri=0;ri<arr.length;ri++){if(!arr[ri]||typeof arr[ri]!=="object"||Array.isArray(arr[ri]))throw new Error("JSON row "+(ri+1)+" is "+(arr[ri]===null?"null":"not an object")+" — every row must be an object of column values.");}
       var head=Object.keys(arr[0]);arr.forEach(function(r){Object.keys(r).forEach(function(k){if(head.indexOf(k)<0)head.push(k);});});
       return {head:head,rows:arr.map(function(r){return head.map(function(h){return r[h];});})};
     }
-    var rows=parseCSV(text);
-    if(rows.length<2)throw new Error("CSV exports need a header row plus at least one data row.");
-    return {head:rows[0],rows:rows.slice(1).filter(function(r){return r.join("").trim()!=="";})};
+    var info=parseCSVInfo(text),rows=info.rows;
+    if(rows.length<2)throw new Error("CSV/TSV exports need a header row plus at least one data row.");
+    return {head:rows[0],rows:rows.slice(1).filter(function(r){return r.join("").trim()!=="";}),warnings:info.warnings};
   }
   function analyse(){
     var parsed;try{parsed=readRows($("fcIn").value);}catch(e){msg(e.message,false);return;}
@@ -5765,8 +5836,14 @@ function initFileCost(){
     var cQtext=fcFindCol(head,["query_text","statement_text","query","sql"]);
     var cQtype=fcFindCol(head,["query_type","statement_type","job_type"]);
     var kind=($("fcKind")&&$("fcKind").value)||"auto";
-    if(kind==="auto"){kind=cCredits>=0?"metering":(cBytes>=0&&cExec<0?"bigquery":"query");}
-    var price=parseFloat(($("fcPrice")&&$("fcPrice").value)||"3")||0;
+    var cBytesBilled=fcFindCol(head,["total_bytes_billed","bytes_billed"]);
+    if(kind==="auto"){kind=cCredits>=0?"metering":(cBytesBilled>=0?"bigquery":(cBytes>=0&&cExec<0?"bigquery":"query"));}
+    if(kind==="metering"&&cCredits<0){msg("Export type is set to WAREHOUSE_METERING_HISTORY but no credits column (CREDITS_USED / CREDITS_USED_COMPUTE) was found — check the export, or switch Export type to Auto-detect.",false);return;}
+    if(kind==="bigquery"&&cBytes<0){msg("Export type is set to BigQuery but no bytes-billed/scanned column was found — check the export, or switch Export type to Auto-detect.",false);return;}
+    var price=parseFloat(($("fcPrice")&&$("fcPrice").value)||"3");
+    if(isNaN(price)||price<0){msg("Price must be zero or above — a negative price would invent negative costs.",false);return;}
+    var bqDefaultRate=false;
+    if(kind==="bigquery"&&price===3){price=6.25;bqDefaultRate=true;}
     var sizeRate=parseFloat(($("fcSize")&&$("fcSize").value)||"4")||4;
     var totalExecMs=0,totalBytes=0,totalCredits=0,totalCost=0;
     var byWh={},byUser={},byDay={},queries=[];
@@ -5774,15 +5851,15 @@ function initFileCost(){
     /* ---- metering credits: CREDITS_USED already includes cloud services.
        Billed cloud = cloud above 10% of that warehouse-day's compute. ---- */
     var meterCredits=null,cloudAllowance=0;
-    if(kind==="metering"||cCredits>=0){
+    if(kind==="metering"||(kind==="generic"&&cCredits>=0)||(kind!=="query"&&kind!=="bigquery"&&cCredits>=0)){
       var mGroups={};
       meterCredits=rows.map(function(r){
-        var total=cCreditsTotal>=0?fcNum(r[cCreditsTotal]):null;
-        var cloud=cCsCredits>=0?fcNum(r[cCsCredits]):0;
-        var compute=cCompute>=0?fcNum(r[cCompute]):(total!==null?Math.max(0,total-cloud):0);
+        var total=cCreditsTotal>=0?Math.max(0,fcNum(r[cCreditsTotal])):null;
+        var cloud=cCsCredits>=0?Math.max(0,fcNum(r[cCsCredits])):0;
+        var compute=cCompute>=0?Math.max(0,fcNum(r[cCompute])):(total!==null?Math.max(0,total-cloud):0);
         var base=total!==null?total:compute+cloud;
         var wh=cWh>=0?String(r[cWh]||"(none)"):"(all)";
-        var day=cTime>=0?String(r[cTime]||"").slice(0,10):"(no date)";
+        var day=cTime>=0?fcDay(r[cTime]):"(no date)";
         var gk=wh+"|"+day;
         if(!mGroups[gk])mGroups[gk]={compute:0,cloud:0};
         mGroups[gk].compute+=compute;mGroups[gk].cloud+=cloud;
@@ -5851,8 +5928,8 @@ function initFileCost(){
     rows.forEach(function(r,ri){
       var wh=cWh>=0?String(r[cWh]||"(none)"):"(all)";
       var user=cUser>=0?String(r[cUser]||"(unknown)"):"(unknown)";
-      var ex=cExec>=0?fcNum(r[cExec]):0;
-      var by=cBytes>=0?fcNum(r[cBytes]):0;
+      var ex=cExec>=0?Math.max(0,fcNum(r[cExec])):0;
+      var by=cBytes>=0?Math.max(0,fcNum(r[cBytes])):0;
       var cr=cCredits>=0?fcNum(r[cCredits]):0;
       var cs=cCsCredits>=0?fcNum(r[cCsCredits]):0;
       var cost=0,credits=0;
@@ -5862,7 +5939,7 @@ function initFileCost(){
       totalExecMs+=ex;totalBytes+=by;totalCredits+=credits;totalCost+=cost;
       var extra={exec:ex,bytes:by,credits:credits};
       bump(byWh,wh,cost,extra);bump(byUser,user,cost,extra);
-      var day=cTime>=0?String(r[cTime]||"").slice(0,10):"(no date)";if(day)bump(byDay,day,cost,extra);
+      var day=cTime>=0?fcDay(r[cTime]):"(no date)";if(day)bump(byDay,day,cost,extra);
       queries.push({id:cQid>=0?String(r[cQid]):"",user:user,wh:wh,exec:ex,bytes:by,cost:cost,credits:credits,type:cQtype>=0?String(r[cQtype]||""):"",text:cQtext>=0?String(r[cQtext]||"").slice(0,110):"",rowsOut:cRowsOut>=0?fcNum(r[cRowsOut]):0});
     });
     d.agg={byWh:byWh,byUser:byUser,byDay:byDay,totalCost:totalCost,kind:kind};
@@ -5871,13 +5948,19 @@ function initFileCost(){
       var arr=sorted(map);if(!arr.length)return "";
       var max=arr[0][1].cost||1;
       var h='<label class="f">'+esc(title)+'</label><table style="border-collapse:collapse;font-size:.84rem;min-width:100%"><thead><tr><th style="border:1.5px solid var(--ink);padding:5px 8px;text-align:left">Name</th><th style="border:1.5px solid var(--ink);padding:5px 8px;text-align:left">Share of cost</th><th style="border:1.5px solid var(--ink);padding:5px 8px;text-align:right">Cost</th><th style="border:1.5px solid var(--ink);padding:5px 8px;text-align:right">Rows</th></tr></thead><tbody>';
-      arr.slice(0,15).forEach(function(kv){
+      var shown=arr.slice(0,15),rest=arr.slice(15);
+      shown.forEach(function(kv){
         var pct=totalCost>0?(kv[1].cost/totalCost*100):0;
         h+='<tr><td style="border:1.5px solid var(--ink);padding:5px 8px"><b>'+esc(kv[0])+'</b></td><td style="border:1.5px solid var(--ink);padding:5px 8px;min-width:130px"><div style="background:var(--teal,#0e7a5f);height:10px;border-radius:5px;width:'+Math.max(2,kv[1].cost/max*100)+'"></div>'+pct.toFixed(1)+'%</td><td style="border:1.5px solid var(--ink);padding:5px 8px;text-align:right">'+fcMoney(kv[1].cost)+'</td><td style="border:1.5px solid var(--ink);padding:5px 8px;text-align:right">'+kv[1].n.toLocaleString()+'</td></tr>';
       });
+      if(rest.length){
+        var oc=rest.reduce(function(a,kv){return a+kv[1].cost;},0),on=rest.reduce(function(a,kv){return a+kv[1].n;},0);
+        var opct=totalCost>0?(oc/totalCost*100):0;
+        h+='<tr><td style="border:1.5px solid var(--ink);padding:5px 8px"><b>Other ('+rest.length+' more)</b></td><td style="border:1.5px solid var(--ink);padding:5px 8px;min-width:130px"><div style="background:var(--teal,#0e7a5f);height:10px;border-radius:5px;width:'+Math.max(2,oc/max*100)+'%"></div>'+opct.toFixed(1)+'%</td><td style="border:1.5px solid var(--ink);padding:5px 8px;text-align:right">'+fcMoney(oc)+'</td><td style="border:1.5px solid var(--ink);padding:5px 8px;text-align:right">'+on.toLocaleString()+'</td></tr>';
+      }
       return h+'</tbody></table>';
     }
-    var exact=(kind==="metering");
+    var exact=(kind==="metering"||(kind==="generic"&&!!meterCredits));
     var sum=$("fcSummary");sum.hidden=false;
     sum.innerHTML='<b>'+(exact?"Cost (exact — credits in the export)":"Estimated cost ("+(kind==="bigquery"?"bytes billed":"time-share attribution")+')')+': '+fcMoney(totalCost)+'</b>'
       +'<br>Rows analysed: '+rows.length.toLocaleString()+(cCredits>=0||kind!=="bigquery"?' · Credits: '+totalCredits.toFixed(2):'')
@@ -5888,11 +5971,15 @@ function initFileCost(){
     var out=[];
     out.push("WAREHOUSE COST ANALYSIS — from a file export ("+kind+")");
     out.push(exact?"Money basis (exact): credits in the export × "+fcMoney(price)+" per credit. CREDITS_USED already includes cloud-services credits, so they are not added again"+(cloudAllowance>0?"; Snowflake's daily 10% cloud-services allowance removed "+cloudAllowance.toFixed(2)+" unbilled credits":"")+".":"Money basis: ESTIMATE. "+(kind==="bigquery"?"Bytes billed × "+fcMoney(price)+" per TB.":(unionFallback?"No usable start times were found, so each query is charged its execution-time share of summed busy time":"Each warehouse is charged for its wall-clock busy intervals (the union of query start→end, so overlapping queries share the hour rather than each paying for it), split between concurrent queries by execution-time share")+", priced at "+(usedSizeCol?"each row's WAREHOUSE_SIZE":"the picked "+sizeRate+" credits/hr")+" × "+fcMoney(price)+"/credit. Idle/auto-suspend time between queries is not in QUERY_HISTORY, so this attributes the busy bill — it does not re-measure it."));
+    if(bqDefaultRate)out.push("Rate note: BigQuery priced at the $6.25/TB on-demand list default (the price box still held the $3.00 Snowflake-credit default) — set the price box to your contracted $/TB to override.");
+    (parsed.warnings||[]).forEach(function(w){out.push("⚠ "+w);});
     out.push("Total: "+fcMoney(totalCost)+" across "+rows.length+" rows · runtime "+(totalExecMs/3600000).toFixed(2)+" h · scanned "+fcBytes(totalBytes));
     out.push("","BY WAREHOUSE");
     sorted(byWh).forEach(function(kv){out.push("  "+kv[0]+": "+fcMoney(kv[1].cost)+" ("+(totalCost?kv[1].cost/totalCost*100:0).toFixed(1)+"%) · "+kv[1].n+" rows · "+(kv[1].exec/60000).toFixed(1)+" min busy");});
     out.push("","BY USER");
-    sorted(byUser).slice(0,15).forEach(function(kv){out.push("  "+kv[0]+": "+fcMoney(kv[1].cost)+" · "+kv[1].n+" queries");});
+    var userArr=sorted(byUser);
+    userArr.slice(0,15).forEach(function(kv){out.push("  "+kv[0]+": "+fcMoney(kv[1].cost)+" · "+kv[1].n+" queries");});
+    if(userArr.length>15){var restU=userArr.slice(15);out.push("  Other ("+restU.length+" more users): "+fcMoney(restU.reduce(function(a,kv){return a+kv[1].cost;},0))+" · "+restU.reduce(function(a,kv){return a+kv[1].n;},0)+" queries — shown so BY USER reconciles to the total.");}
     out.push("","BY DAY");
     Object.keys(byDay).sort().forEach(function(k){out.push("  "+k+": "+fcMoney(byDay[k].cost)+" · "+byDay[k].n+" rows");});
     var topQ=queries.slice().sort(function(a,b){return b.cost-a.cost;}).slice(0,10);
@@ -5933,14 +6020,14 @@ function initFileCost(){
 
 /* ---------- 2) dbt manifest-driven lineage ---------- */
 TOOLS.push(
-__lt("data-engineering/dbt-manifest-lineage",{id:"dbt-manifest-lineage",cat:"Data Engineering",name:"dbt Manifest Lineage (from manifest.json)",desc:"Drop a dbt manifest.json — the file dbt writes to target/manifest.json on every run — and get the lineage a live catalog would draw, without connecting to one: the drawn model graph (download as SVG), the safe build order, per-model upstream and downstream, test coverage per model, orphan and most-relied-on models, an impact analysis for any model, and the columns each model declares. Parsed entirely in this tab from the manifest you provide; no dbt run, no warehouse, no catalog."},["noInput","hideTextUI","widget","extras"])
+__lt("data-engineering/dbt-manifest-lineage",{id:"dbt-manifest-lineage",cat:"Data Engineering",name:"dbt Manifest Lineage (from manifest.json)",desc:"Drop a dbt manifest.json — the file dbt writes to target/manifest.json on every run — and get the lineage a live catalog would draw, without connecting to one: the drawn model graph (download as SVG), the safe build order, per-model upstream and downstream, test coverage per model, orphan and most-relied-on models, an impact analysis for any model, and column lineage read from each model's compiled_code (output column ← upstream table.column; SELECT * and missing compiled_code are stated, not faked). Parsed entirely in this tab from the manifest you provide; no dbt run, no warehouse, no catalog."},["noInput","hideTextUI","widget","extras"])
 );
 var MF_SAMPLE_OBJ={metadata:{dbt_version:"1.9.0",adapter_type:"snowflake",project_name:"analytics"},
  nodes:{
-  "model.analytics.stg_orders":{resource_type:"model",name:"stg_orders",package_name:"analytics",depends_on:{nodes:["source.analytics.raw.orders"]},columns:{order_id:{name:"order_id"},customer_id:{name:"customer_id"},total:{name:"total"}}},
-  "model.analytics.stg_customers":{resource_type:"model",name:"stg_customers",package_name:"analytics",depends_on:{nodes:["source.analytics.raw.customers"]},columns:{customer_id:{name:"customer_id"},email:{name:"email"},region:{name:"region"}}},
-  "model.analytics.fct_orders":{resource_type:"model",name:"fct_orders",package_name:"analytics",depends_on:{nodes:["model.analytics.stg_orders","model.analytics.stg_customers"]},columns:{order_id:{name:"order_id"},customer_id:{name:"customer_id"},total:{name:"total"},customer_email:{name:"customer_email"}}},
-  "model.analytics.mart_customer_value":{resource_type:"model",name:"mart_customer_value",package_name:"analytics",depends_on:{nodes:["model.analytics.fct_orders"]},columns:{customer_id:{name:"customer_id"},lifetime_value:{name:"lifetime_value"}}},
+  "model.analytics.stg_orders":{resource_type:"model",name:"stg_orders",package_name:"analytics",depends_on:{nodes:["source.analytics.raw.orders"]},columns:{order_id:{name:"order_id"},customer_id:{name:"customer_id"},total:{name:"total"}},compiled_code:"select order_id, customer_id, total from analytics.raw.orders"},
+  "model.analytics.stg_customers":{resource_type:"model",name:"stg_customers",package_name:"analytics",depends_on:{nodes:["source.analytics.raw.customers"]},columns:{customer_id:{name:"customer_id"},email:{name:"email"},region:{name:"region"}},compiled_code:"select customer_id, email, region from analytics.raw.customers"},
+  "model.analytics.fct_orders":{resource_type:"model",name:"fct_orders",package_name:"analytics",depends_on:{nodes:["model.analytics.stg_orders","model.analytics.stg_customers"]},columns:{order_id:{name:"order_id"},customer_id:{name:"customer_id"},total:{name:"total"},customer_email:{name:"customer_email"}},compiled_code:"select o.order_id, o.customer_id, o.total, c.email as customer_email from analytics.stg_orders o join analytics.stg_customers c on c.customer_id = o.customer_id"},
+  "model.analytics.mart_customer_value":{resource_type:"model",name:"mart_customer_value",package_name:"analytics",depends_on:{nodes:["model.analytics.fct_orders"]},columns:{customer_id:{name:"customer_id"},lifetime_value:{name:"lifetime_value"}},compiled_code:"select customer_id, sum(total) as lifetime_value from analytics.fct_orders group by customer_id"},
   "model.analytics.stg_legacy_feed":{resource_type:"model",name:"stg_legacy_feed",package_name:"analytics",depends_on:{nodes:["source.analytics.raw.legacy_feed"]},columns:{id:{name:"id"}}},
   "test.analytics.not_null_stg_orders_order_id.abc":{resource_type:"test",name:"not_null_stg_orders_order_id",depends_on:{nodes:["model.analytics.stg_orders"]}},
   "test.analytics.unique_fct_orders_order_id.def":{resource_type:"test",name:"unique_fct_orders_order_id",depends_on:{nodes:["model.analytics.fct_orders"]}},
@@ -5969,15 +6056,15 @@ function initDbtManifest(){
     function reg(uid,obj){
       var s=mfShort(uid);uidToShort[uid]=s;
       if(nodes[s]&&nodes[s].uid!==uid){mfCollisions[s]=mfCollisions[s]||[nodes[s].uid];if(mfCollisions[s].indexOf(uid)<0)mfCollisions[s].push(uid);}
-      if(!nodes[s])nodes[s]={uid:uid,type:(obj&&obj.resource_type)||"?",deps:[],tests:0,columns:(obj&&obj.columns)?Object.keys(obj.columns):[],pkg:(obj&&obj.package_name)||""};
+      if(!nodes[s])nodes[s]={uid:uid,type:(obj&&obj.resource_type)||"?",deps:[],tests:0,columns:(obj&&obj.columns)?Object.keys(obj.columns):[],pkg:(obj&&obj.package_name)||"",compiled:(obj&&(obj.compiled_code||obj.compiled_sql))||"",relation:(obj&&obj.relation_name)||"",objName:(obj&&obj.name)||"",sourceName:(obj&&obj.source_name)||""};
       return nodes[s];
     }
     Object.keys(man.sources||{}).forEach(function(uid){reg(uid,man.sources[uid]);});
     Object.keys(man.nodes||{}).forEach(function(uid){reg(uid,man.nodes[uid]);});
     var testAttach={};
     Object.keys(man.nodes||{}).forEach(function(uid){
-      var o=man.nodes[uid];if(o.resource_type!=="test")return;
-      (o.depends_on&&o.depends_on.nodes||[]).forEach(function(dep){if(nodes[mfShort(dep)]&&man.nodes[dep]&&man.nodes[dep].resource_type!=="test")testAttach[mfShort(dep)]=(testAttach[mfShort(dep)]||0)+1;});
+      var o=man.nodes[uid];if(o.resource_type!=="test"&&o.resource_type!=="unit_test")return;
+      (o.depends_on&&o.depends_on.nodes||[]).forEach(function(dep){if(nodes[mfShort(dep)]&&man.nodes[dep]&&man.nodes[dep].resource_type!=="test"&&man.nodes[dep].resource_type!=="unit_test")testAttach[mfShort(dep)]=(testAttach[mfShort(dep)]||0)+1;});
     });
     Object.keys(nodes).forEach(function(s){
       var o=(man.nodes&&man.nodes[nodes[s].uid])||(man.sources&&man.sources[nodes[s].uid])||{};
@@ -5989,7 +6076,7 @@ function initDbtManifest(){
         if(nodes[ds]&&nodes[s].deps.indexOf(ds)<0)nodes[s].deps.push(ds);
       });
     });
-    var graphNodes=Object.keys(nodes).filter(function(s){return nodes[s].type!=="test";});
+    var graphNodes=Object.keys(nodes).filter(function(s){return nodes[s].type!=="test"&&nodes[s].type!=="unit_test";});
     d.graph={nodes:nodes,list:graphNodes};
     /* depth = longest path from a root */
     var depth={};graphNodes.forEach(function(s){depth[s]=0;});
@@ -6013,15 +6100,59 @@ function initDbtManifest(){
     graphNodes.forEach(function(s){nodes[s].deps.forEach(function(dep){if(down[dep])down[dep].push(s);});});
     function downstream(start){var seen={},q=[start],out=[];while(q.length){var n=q.shift();(down[n]||[]).forEach(function(t){if(!seen[t]){seen[t]=1;out.push(t);q.push(t);}});}return out;}
     d.downstream=downstream;
+    d.exposuresFor=function(start,downList){
+      var affected={};affected[start]=1;(downList||[]).forEach(function(x){affected[x]=1;});
+      var names=[];
+      Object.keys(man.exposures||{}).forEach(function(k){
+        var deps=(man.exposures[k].depends_on&&man.exposures[k].depends_on.nodes)||[];
+        if(deps.some(function(u){return affected[mfShort(u)];}))names.push(man.exposures[k].name||k);
+      });
+      return names;
+    };
     var orphans=models.filter(function(s){return nodes[s].deps.length===0;});
     var leaves=models.filter(function(s){return !(down[s]||[]).length&&!(man.exposures&&Object.keys(man.exposures).some(function(k){return (man.exposures[k].depends_on&&man.exposures[k].depends_on.nodes||[]).some(function(u){return mfShort(u)===s;});}));});
     var fanout=graphNodes.slice().sort(function(a,b){return downstream(b).length-downstream(a).length;}).slice(0,5);
     var out=[];
     out.push("DBT MANIFEST LINEAGE — "+(man.metadata&&man.metadata.project_name?man.metadata.project_name:"project")+(man.metadata&&man.metadata.dbt_version?" · dbt "+man.metadata.dbt_version:"")+(man.metadata&&man.metadata.adapter_type?" · "+man.metadata.adapter_type:""));
-    out.push(graphNodes.length+" nodes in the graph ("+models.length+" models, "+graphNodes.filter(function(x){return nodes[x].type==="source";}).length+" sources) · test coverage: "+tested.length+" of "+models.length+" models have at least one test ("+(models.length?Math.round(tested.length/models.length*100):0)+"%).");
+    var typeCounts={};graphNodes.forEach(function(x){typeCounts[nodes[x].type]=(typeCounts[nodes[x].type]||0)+1;});
+    var typeSummary=Object.keys(typeCounts).sort().map(function(t){return typeCounts[t]+" "+t+(typeCounts[t]>1?"s":"");}).join(", ");
+    out.push(graphNodes.length+" nodes in the graph ("+typeSummary+") · test coverage: "+tested.length+" of "+models.length+" models have at least one test ("+(models.length?Math.round(tested.length/models.length*100):0)+"%).");
     out.push("",mfCycle?"BUILD ORDER (⚠ contains a cycle — NOT a safe run sequence)":"BUILD ORDER (safe dbt run sequence)","  "+order.join(" → "));
     out.push("","PER-MODEL LINEAGE");
     order.forEach(function(n){out.push("  "+n+" ["+nodes[n].type+"] ← "+(nodes[n].deps.length?nodes[n].deps.join(", "):"(root)")+(nodes[n].columns.length?" · columns: "+nodes[n].columns.join(", "):"")+(nodes[n].type==="model"?" · tests: "+nodes[n].tests:""));});
+    out.push("","COLUMN LINEAGE (output column \u2190 upstream table.column, from compiled_code)");
+    var noCompiled=[],starModels=[];
+    order.forEach(function(n){
+      if(nodes[n].type!=="model")return;
+      var code=nodes[n].compiled;
+      if(!code||!String(code).trim()){noCompiled.push(n);return;}
+      var parsed=null;
+      try{parsed=p1ParseLineage(String(code));}catch(e){parsed=null;}
+      var entry=parsed&&(parsed["(this model)"]||parsed[n]||null);
+      if(!entry&&parsed){var pk=Object.keys(parsed).filter(function(k){return Object.keys(parsed[k].cols).length;});if(pk.length)entry=parsed[pk[0]];}
+      if(entry&&entry.star&&!Object.keys(entry.cols).length){starModels.push(n);return;}
+      if(!entry||!Object.keys(entry.cols).length){
+        out.push("  "+n+": compiled_code present, but no column mapping could be read from it (expression/CTE shape this static pass cannot attribute) — not faked.");
+        return;
+      }
+      out.push("  "+n+":");
+      Object.keys(entry.cols).forEach(function(c){
+        var srcText=entry.cols[c].map(function(sc){
+          if(!sc.table)return "?."+sc.col+" (unqualified — more than one upstream, attribution unknown)";
+          var depMatch=nodes[n].deps.filter(function(dep){
+            return dep.toLowerCase()===sc.table.toLowerCase()
+              ||dep.split(".").pop().toLowerCase()===sc.table.toLowerCase()
+              ||(nodes[dep]&&nodes[dep].objName&&nodes[dep].objName.toLowerCase()===sc.table.toLowerCase())
+              ||(nodes[dep]&&nodes[dep].relation&&nodes[dep].relation.replace(/["`\[\]]/g,"").split(".").pop().toLowerCase()===sc.table.toLowerCase());
+          })[0];
+          return (depMatch||sc.table)+"."+sc.col+(depMatch?"":" (not a manifest dependency of "+n+" — check for a hard-coded table)");
+        }).join(", ");
+        out.push("    "+c+"  \u2190  "+srcText);
+      });
+      if(entry.star)out.push("    + SELECT * in the compiled SQL: star-expanded columns are not listed (that needs catalog.json) — only the explicit columns above are mapped.");
+    });
+    if(starModels.length)out.push("  SELECT * models (columns cannot be expanded without catalog.json, so no column mapping is claimed): "+starModels.join(", ")+". Declared columns are in PER-MODEL LINEAGE above.");
+    if(noCompiled.length)out.push("  No compiled_code in the manifest for: "+noCompiled.slice(0,20).join(", ")+(noCompiled.length>20?" and "+(noCompiled.length-20)+" more":"")+" — run dbt compile (a parse-only manifest has no compiled SQL), then column lineage can be read. Nothing is guessed for these.");
     out.push("","MOST RELIED-ON (largest downstream blast radius)");
     fanout.forEach(function(n){out.push("  "+n+": "+downstream(n).length+" downstream node(s)");});
     out.push("","FINDINGS");
@@ -6034,7 +6165,7 @@ function initDbtManifest(){
     if(leaves.length)out.push("  • Leaf models nothing consumes (and no exposure claims): "+leaves.join(", ")+" — candidates for retirement, or the exposure/BI dependency lives outside dbt.");
     if(man.exposures&&Object.keys(man.exposures).length){out.push("  • Exposures: "+Object.keys(man.exposures).map(function(k){return man.exposures[k].name||k;}).join(", ")+".");}
     if(!orphans.length&&!untested.length&&!mfCycle&&!mfWarnings.length&&!Object.keys(mfCollisions).length)out.push("  • No orphans and every model carries a test. The graph is as healthy as a manifest can show.");
-    out.push("","Static limits: the manifest is what dbt compiled at its last run — a stale manifest draws a stale graph. Column lineage here is the columns each model declares in the manifest, not column-to-column mapping (that needs SQL parsing — the Lineage Diagrammer does it from SQL text).");
+    out.push("","Static limits: the manifest is what dbt compiled at its last run — a stale manifest draws a stale graph. Column lineage is a static read of compiled_code: explicit select-list columns are mapped to upstream table.column and joined to the manifest dependencies; SELECT * cannot be expanded without catalog.json, unqualified columns with several upstreams stay unattributed, and models without compiled_code are listed rather than guessed.");
     $("mfOut").value=out.join("\n");
     msg("Parsed "+graphNodes.length+" nodes from the manifest — graph drawn above.",true);
   }
@@ -6050,7 +6181,8 @@ function initDbtManifest(){
   $("mfImpactBtn").addEventListener("click",function(){
     if(!d.graph){build();if(!d.graph)return;}
     var start=$("mfImpact").value;var down=d.downstream(start);
-    var rep=["IMPACT: "+start+" changes or breaks","Downstream (direct + transitive): "+(down.length?down.join(", "):"nothing — it is a leaf in this manifest."),"Blast radius: "+down.length+" of "+d.graph.list.length+" nodes."].join("\n");
+    var expDown=d.exposuresFor?d.exposuresFor(start,down):[];
+    var rep=["IMPACT: "+start+" changes or breaks","Downstream (direct + transitive): "+(down.length?down.join(", "):"nothing in the model graph."),expDown.length?"Exposures fed by it (directly or through downstream models): "+expDown.join(", ")+".":"No exposure in this manifest claims it or its downstream models.","Blast radius: "+down.length+" of "+d.graph.list.length+" nodes"+(expDown.length?" plus "+expDown.length+" exposure(s)":"")+"."].join("\n");
     $("mfOut").value=rep+"\n\n———\n"+$("mfOut").value;
   });
   $("mfFile").addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;f.text().then(function(t){$("mfIn").value=t;build();}).catch(function(e){msg("Could not read that file: "+e.message,false);});});
@@ -6115,18 +6247,29 @@ function initExplainViz(){
     if(!raw){msg("Paste EXPLAIN JSON first, or load the sample.",false);return;}
     var plan;try{plan=exNormalize(raw);}catch(e){msg(e.message,false);return;}
     var root=plan.root,total=exCost(root);
-    var flat=[];
-    function walk(node,depth){
-      var cost=exCost(node);
-      var rows=exNum(node["Plan Rows"]);if(rows===null)rows=exNum(node.rows);if(rows===null)rows=exNum(node.estimatedRows);
-      var arows=exNum(node["Actual Rows"]);
-      flat.push({node:node,depth:depth,cost:cost,rows:rows,arows:arows,share:(total&&cost!==null)?cost/total*100:null});
-      exKids(node).forEach(function(c){walk(c,depth+1);});
-    }
-    walk(root,0);
+    var flat=[],depthCapped=false;
+    (function walkIter(){
+      var stack=[{node:root,depth:0}];
+      while(stack.length){
+        var cur=stack.pop(),node=cur.node,depth=cur.depth;
+        if(depth>200){depthCapped=true;continue;}
+        var cost=exCost(node);
+        var rows=exNum(node["Plan Rows"]);if(rows===null)rows=exNum(node.rows);if(rows===null)rows=exNum(node.estimatedRows);
+        var loops=exNum(node["Actual Loops"]);if(loops===null||loops<1)loops=1;
+        var arowsRaw=exNum(node["Actual Rows"]);
+        var arows=arowsRaw===null?null:arowsRaw*loops;
+        var childCost=0,hasChildCost=false;
+        exKids(node).forEach(function(c){var cc=exCost(c);if(cc!==null){childCost+=cc;hasChildCost=true;}});
+        var selfCost=cost===null?null:(hasChildCost?Math.max(0,cost-childCost):cost);
+        flat.push({node:node,depth:depth,cost:cost,selfCost:selfCost,rows:rows,arows:arows,arowsRaw:arowsRaw,loops:loops,share:(total&&cost!==null)?cost/total*100:null,selfShare:(total&&selfCost!==null)?selfCost/total*100:null});
+        var kids=exKids(node);
+        for(var ki=kids.length-1;ki>=0;ki--)stack.push({node:kids[ki],depth:depth+1});
+      }
+    })();
     /* tree html */
     function heat(share){if(share===null)return "var(--ink-2,#7d6c57)";if(share>=40)return "#b3261e";if(share>=20)return "#c25e00";if(share>=10)return "#8a6d00";return "var(--teal,#0e7a5f)";}
     function treeHtml(node,depth){
+      if(depth>60)return '<div style="margin:4px 0 4px '+(depth*22)+'px;padding:4px 8px">… deeper operators omitted from the drawn tree (listed by cost below)</div>';
       var cost=exCost(node);var share=(total&&cost!==null)?cost/total*100:null;
       var rows=exNum(node["Plan Rows"]);if(rows===null)rows=exNum(node.estimatedRows);var arows=exNum(node["Actual Rows"]);
       var h='<div style="margin:4px 0 4px '+(depth*22)+'px;border-left:3px solid '+heat(share)+';padding:4px 8px;background:var(--paper,#fffdf7);border-radius:0 8px 8px 0">'
@@ -6149,7 +6292,7 @@ function initExplainViz(){
     var hot=[];
     flat.forEach(function(f){
       var n=f.node,t=exLabel(n);
-      if(f.depth>0&&f.share!==null&&f.share>=25)hot.push("• "+t+" takes "+f.share.toFixed(1)+"% of the plan's total cost ("+(f.cost!==null?f.cost.toLocaleString():"?")+"). Start optimisation here — everything else is rounding.");
+      if(f.selfShare!==null&&f.selfShare>=25)hot.push("• "+t+" itself (excluding its children) takes "+f.selfShare.toFixed(1)+"% of the plan's total cost (self cost "+(f.selfCost!==null?f.selfCost.toLocaleString():"?")+" of "+(f.cost!==null?f.cost.toLocaleString():"?")+" including children). Start optimisation here — ancestors only look expensive because they contain it.");
       if(/seq scan/i.test(t)&&f.rows!==null&&f.rows>=100000)hot.push("• Sequential scan reading ~"+f.rows.toLocaleString()+" rows"+(n.Filter?" with a filter that discards "+(n["Rows Removed by Filter"]?Number(n["Rows Removed by Filter"]).toLocaleString()+" of them":""):"")+" — an index on the filtered/joined columns is the usual fix.");
       if(n["Sort Method"]&&/external/i.test(String(n["Sort Method"])))hot.push("• Sort spilled to disk ("+esc(String(n["Sort Method"]))+(n["Sort Space Used"]?", "+Number(n["Sort Space Used"]).toLocaleString()+" kB":"")+"). Raising work_mem for this query, or an index that returns rows pre-sorted, removes the spill.");
       if(f.rows!==null&&f.arows!==null&&f.rows>0&&f.arows>0){var ratio=Math.max(f.rows/f.arows,f.arows/f.rows);if(ratio>=10)hot.push("• Row estimate for "+t+" is off by ~"+Math.round(ratio)+"× (planned "+f.rows.toLocaleString()+", actual "+f.arows.toLocaleString()+"). Bad estimates pick bad joins — ANALYZE the table and check for correlated columns.");}
@@ -6161,9 +6304,10 @@ function initExplainViz(){
     out.push("EXPLAIN PLAN — "+(plan.engine==="postgres"?"PostgreSQL":plan.engine==="snowflake"?"Snowflake (EXPLAIN USING JSON; cost share is by bytes assigned)":"generic JSON tree")+(total!==null?" · total cost "+total.toLocaleString():"")+(plan.execution!==undefined?" · execution "+plan.execution+" ms":"")+(plan.planning!==undefined?" · planning "+plan.planning+" ms":""));
     out.push(flat.length+" operator nodes.");
     out.push("","COST HOTSPOTS");
-    out=out.concat(hot.length?hot:["• No hotspot tripped the thresholds (no node ≥25% of cost, no big seq scan, no spill, no 10× misestimate). The plan's shape is healthy on the numbers pasted."]);
+    out=out.concat(hot.length?hot:["• No hotspot tripped the thresholds (no node's own cost ≥25% of total, no big seq scan, no spill, no 10× misestimate). The plan's shape is healthy on the numbers pasted."]);
+    if(depthCapped)out.push("• Plan nested deeper than 200 levels — the deepest operators were not walked; the tree above is truncated rather than crashing the tab.");
     out.push("","OPERATORS BY COST (most expensive first)");
-    byCost.forEach(function(f){out.push("  "+"  ".repeat(f.depth)+exLabel(f.node)+" — cost "+(f.cost!==null?f.cost.toLocaleString():"?")+(f.share!==null?" ("+f.share.toFixed(1)+"%)":"")+(f.rows!==null?" · est rows "+f.rows.toLocaleString():"")+(f.arows!==null?" · actual "+f.arows.toLocaleString():"")+(f.node.partitionsTotal!==undefined?" · partitions "+(f.node.partitionsAssigned!==undefined?f.node.partitionsAssigned:"?")+"/"+f.node.partitionsTotal:"")+(f.node.bytesAssigned!==undefined?" · bytes "+Number(f.node.bytesAssigned).toLocaleString():""));});
+    byCost.forEach(function(f){out.push("  "+"  ".repeat(f.depth)+exLabel(f.node)+" — cost "+(f.cost!==null?f.cost.toLocaleString():"?")+(f.share!==null?" ("+f.share.toFixed(1)+"%)":"")+(f.rows!==null?" · est rows "+f.rows.toLocaleString():"") +(f.arows!==null?" · actual "+f.arows.toLocaleString()+(f.loops>1?" ("+f.arowsRaw.toLocaleString()+" × "+f.loops+" loops)":""):"")+(f.node.partitionsTotal!==undefined?" · partitions "+(f.node.partitionsAssigned!==undefined?f.node.partitionsAssigned:"?")+"/"+f.node.partitionsTotal:"")+(f.node.bytesAssigned!==undefined?" · bytes "+Number(f.node.bytesAssigned).toLocaleString():""));});
     out.push("","Read honestly: costs are the planner's own estimates in its own units (Postgres cost is not money and not milliseconds). Shares of total cost are comparable inside this one plan; they are not comparable across queries. Nothing was executed to produce this view.");
     $("exOut").value=out.join("\n");
     msg("Plan drawn — "+flat.length+" operators"+(hot.length?", "+hot.length+" hotspot(s) flagged.":", no hotspots flagged."),true);
