@@ -90,9 +90,9 @@ TOOL_DOCS["gst-calc"]={
   ["Which rate should I pick from the menu?","Pick the rate that applies to your goods or service on the day you invoice, not the 18% the tool starts on. Rates and slabs change, so confirm the current rate on the official GST portal or rate schedule before you bill or file."],
   ["My price already includes GST. Which numbers do I use?","Use the second block, headed INCLUDES GST. It works backwards: 29,500 at 18% divides by 1.18 to give a base of 25,000, leaving 4,500 of GST inside the total, shown as two halves of 2,250 each."],
   ["Does anything I type leave my browser?","No. The amount and rate are calculated on this page and nothing is stored, so closing the tab clears them. That also means there is no saved history to reopen later, so copy the result before you leave."],
-  ["GST Calculator or VAT Calculator, which one do I need?","Use this tool for Indian GST at one of its four built-in rates when you also want the CGST and SGST halves. Use the VAT calculator for any other rate, or when you only need one direction, net to gross or gross to net."]],
+  ["GST Calculator or VAT Calculator, which one do I need?","Use this tool for Indian GST at one of its four built-in rates when you also want the CGST and SGST halves. Use the VAT calculator for any other rate, or when you only need one direction, net to gross or gross to net. The head decision is explained in [[blog:cgst-sgst-vs-igst|CGST plus SGST vs IGST]]."]],
  related:["gst-invoice","vat-calc","invoice-gen","gst-filing"],
- compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
+ compare:[["Stackpile vs Calculator.net","vs-calculator-net"],["CGST plus SGST vs IGST","cgst-sgst-vs-igst"]]
 };
 
 TOOL_DOCS["margin-calc"]={
@@ -203,9 +203,9 @@ TOOL_DOCS["gst-invoice"]={
   ["Does the tool check my GSTIN or decide the rate?","It checks GSTIN format, state code and the mod-36 check character for both parties, and it fills state and PAN from a valid GSTIN. It does not decide your rate: pick the slab for your goods or service and confirm it on the official GST portal before issuing."],
   ["Is my invoice data uploaded or saved?","Nothing is uploaded. Saving is off by default; only if you turn on Remember on this device are your profile, templates, history and next invoice number kept in this browser, where Settings Clear data and the tool clear button can remove them."],
   ["What does reverse charge change on the invoice?","The tax is still calculated and shown in the tax summary, with a reverse charge note, but it is not added to the total payable because the recipient pays it directly. Confirm that reverse charge applies to your supply before using it."],
-  ["GST Invoice, Invoice Generator or GST Filing Prep?","Use GST Invoice for a formal Indian tax invoice with GSTIN checks and the correct tax head. Use Invoice Generator for quotes, receipts and purchase orders in other currencies. Use GST Filing Prep to summarise many invoices before filing."]],
+  ["GST Invoice, Invoice Generator or GST Filing Prep?","Use GST Invoice for a formal Indian tax invoice with GSTIN checks and the correct tax head. Use Invoice Generator for quotes, receipts and purchase orders in other currencies. Use GST Filing Prep to summarise many invoices before filing. Before you send it, run the [[blog:gst-invoice-checklist|GST invoice checklist]]."]],
  related:["gst-calc","gst-filing","invoice-gen","proforma-invoice","upi-qr"]
-};
+,compare:[["GST invoice checklist","gst-invoice-checklist"],["CGST plus SGST vs IGST","cgst-sgst-vs-igst"]]};
 
 TOOL_DOCS["invoice-gen"]={
  lead:"A live document studio for invoices, receipts, quotes and purchase orders. The paper preview updates as you type, and you export a PDF or print.",

@@ -1211,7 +1211,7 @@ function locKey(){
 }
 function currentRoute(){
   var cl=document.body.classList,q=typeof routeQuery==="function"?routeQuery():"";
-  if(cl.contains("focus")&&activeTool)return "/tool/"+activeTool.id;
+  if(cl.contains("focus")&&activeTool)return "/tool/"+activeTool.id+q;
   if(cl.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat)return "/"+catSlug(CATVIEW.cat)+q;
   if(cl.contains("blogv"))return "/blog";
   if(cl.contains("pagev")&&typeof CURPAGE!=="undefined"&&CURPAGE){
@@ -2225,7 +2225,16 @@ function applyRoute(finalPass){
          app-02.js and studios-pro.js, which load after this file. Opening the tool
          on an early pass threw a ReferenceError, so tool routes wait for the final pass. */
       if(!finalPass)holdUrl=true;
-      else if(typeof toolById==="function"&&toolById(parts[1]))gotoTool(parts[1]);
+      else if(typeof toolById==="function"&&toolById(parts[1])){
+        gotoTool(parts[1]);
+        /* URL tool-state / mode preselect (B9). shell-b9.js applies it
+           to the opened tool's controls; on the boot pass it may not
+           be loaded yet, so it also self-applies from the URL on load. */
+        if(ROUTEQ&&ROUTEQ.toolState&&Object.keys(ROUTEQ.toolState).length){
+          if(typeof spSetToolState==="function")spSetToolState(parts[1],ROUTEQ.toolState);
+          if(typeof window!=="undefined"&&window.spApplyToolState)window.spApplyToolState(parts[1],ROUTEQ.toolState);
+        }else if(typeof spSetToolState==="function")spSetToolState(parts[1],{});
+      }
       else if(finalPass){
         goHome();
         /* Unknown tool link: land on Home with the search palette open on the slug. */

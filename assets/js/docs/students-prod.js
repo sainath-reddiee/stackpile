@@ -1,6 +1,6 @@
 "use strict";
 /* Curated tool docs: Students, Productivity. Same shape as docs/business-design.js.
-   No recipes field: scripts/validate-docs.js rejects it. */
+   Recipes are shape-checked by scripts/validate-docs.js (B9). */
 var TOOL_DOCS=window.TOOL_DOCS||{};
 
 /* ---------- Students ---------- */

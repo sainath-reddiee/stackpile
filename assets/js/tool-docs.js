@@ -59,7 +59,7 @@
   function guideHtml(t,d,basics){
     var h='<p class="td-lead">'+esc(d.lead)+'</p>';
     if(d.steps)h+='<h5>How to use it</h5><ol class="td-steps">'+d.steps.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ol>";
-    if(d.compare&&d.compare.length)h+='<div class="td-box"><h5>How it compares</h5><p>'+d.compare.map(function(c){return '<a class="lnk" href="/blog/'+esc(c[1])+'" data-article="'+esc(c[1])+'">'+esc(c[0])+'</a>';}).join(" · ")+'</p></div>';
+    if(d.compare&&d.compare.length)h+='<div class="td-box"><h5>How it compares</h5><p>'+d.compare.map(function(c){var p=(typeof window.comparePair==="function")?window.comparePair(c):(typeof c==="string"?[c,c]:c);return '<a class="lnk" href="/blog/'+esc(p[1])+'" data-article="'+esc(p[1])+'">'+esc(p[0])+'</a>';}).join(" · ")+'</p></div>';
     if(d.tips)h+='<div class="td-two"><div class="td-box td-tip"><h5>Good habits</h5>'+list(d.tips,"td-list")+"</div>"+(d.traps?'<div class="td-box td-trap"><h5>Watch out for</h5>'+list(d.traps,"td-list")+"</div>":"")+"</div>";
     else if(d.traps)h+='<div class="td-box td-trap"><h5>Watch out for</h5>'+list(d.traps,"td-list")+"</div>";
     if(basics)h+='<details class="td-basics"><summary>Basics for this kind of tool</summary>'+(typeof fixBasics==="function"?fixBasics(t,basics):basics)+"</details>";
@@ -86,7 +86,7 @@
   }
 
   function faqHtml(d){
-    return d.faq.map(function(q){return '<details class="faq"><summary>'+esc(q[0])+"</summary><p>"+esc(q[1])+"</p></details>";}).join("");
+    return d.faq.map(function(q){var a=(typeof window!=="undefined"&&window.faqRichText)?window.faqRichText(q[1]):esc(q[1]);return '<details class="faq"><summary>'+esc(q[0])+"</summary><p>"+a+"</p></details>";}).join("");
   }
 
   function applyRecipe(t,r){

@@ -88,7 +88,7 @@ function catColor(c){return CATCOLORS[c]||"#e7e2d2";}
 function catGlyph(c){return CATGLYPHS[c]||initials(c);}
 function initials(n){var w=String(n).replace(/^(Apache|The)\s+/,"").split(/\s+/);return (w.length>1?(w[0][0]+w[1][0]):w[0].slice(0,2)).toUpperCase();}
 function toolById(id){var f=null;TOOLS.forEach(function(t){if(t.id===id)f=t;});return f;}
-function gotoTool(id){if(!NAVRESTORING&&!(document.body.classList.contains("focus")&&activeTool&&activeTool.id===id))pushNav();selectTool(id);enterFocus();if(typeof syncRoute==="function")syncRoute();}
+function gotoTool(id){if(typeof spSetToolState==="function"&&typeof SP_TOOLQ!=="undefined"&&SP_TOOLQ.tool!==id)spSetToolState(id,{});if(!NAVRESTORING&&!(document.body.classList.contains("focus")&&activeTool&&activeTool.id===id))pushNav();selectTool(id);enterFocus();if(typeof syncRoute==="function")syncRoute();}
 function toolCats(){var seen=[],counts={};TOOLS.forEach(function(t){if(!counts[t.cat]){counts[t.cat]=0;seen.push(t.cat);}counts[t.cat]++;});var ordered=CATORDER.filter(function(c){return counts[c];});seen.forEach(function(c){if(ordered.indexOf(c)<0)ordered.push(c);});return ordered.map(function(c){return [c,counts[c]];});}
 var favorites=[];
 try{
@@ -616,6 +616,25 @@ function artCheckHtml(t,type,seed){
       "How you would verify any "+t.cat+" result before relying on it:"],seed,5))+"</p><ul>"
     +items.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>";
 }
+/* FAQ answer links (B9): allowlist syntax [[tool:id|label]],
+   [[blog:slug|label]], [[page:key|label]] parsed AFTER escaping, so
+   no author-supplied href/attributes/external URL can reach the page
+   and literal example markup in an answer stays literal. Label is
+   optional (defaults to the id). faqPlainText is the schema form:
+   the same text with the syntax stripped to its label, so JSON-LD
+   equals the visible answer. Validator rejects unknown targets. */
+function faqRichText(answer){
+  return esc(answer).replace(/\[\[(tool|blog|page):([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g,function(m,kind,id,label){
+    var text=label||id;
+    if(kind==="tool")return '<a href="/tool/'+id+'" data-open-tool="'+id+'">'+text+"</a>";
+    if(kind==="blog")return '<a href="/blog/'+id+'" data-article="'+id+'">'+text+"</a>";
+    return '<a href="/page/'+id+'" data-nav-page="'+id+'">'+text+"</a>";
+  });
+}
+function faqPlainText(answer){
+  return String(answer==null?"":answer).replace(/\[\[(?:tool|blog|page):[a-z0-9-]+(?:\|([^\]]+))?\]\]/g,function(m,label){return label||m.slice(2,-2).split(":")[1];});
+}
+if(typeof window!=="undefined"){window.faqRichText=faqRichText;window.faqPlainText=faqPlainText;}
 function artFaqHtml(t,d,cat,type,seed){
   var pairs=(d&&d.faq)?d.faq.slice():[];
   var privacyQ=artIsByok(t)?artPick([
@@ -631,7 +650,7 @@ function artFaqHtml(t,d,cat,type,seed){
   var h="<h2>"+esc(artPick(["Questions people ask","Common questions","Worth knowing"],seed,7))+"</h2>";
   pairs.forEach(function(qa){
     if(!qa||!qa[0])return;
-    h+="<h3>"+esc(qa[0])+"</h3><p>"+esc(artSentence(qa[1]||""))+"</p>";
+    h+="<h3>"+esc(qa[0])+"</h3><p>"+faqRichText(artSentence(qa[1]||""))+"</p>";
   });
   return h;
 }
@@ -656,9 +675,20 @@ function artPrivacyHtml(t,cat,type,seed){
     h+='<div class="art-warn"><p><strong>Reference only.</strong> Code data is bundled from official CMS/CDC sources and version-stamped on every result. Verify against the current official code set and your payer rules before submitting a claim, and never enter patient data.</p></div>';
   return h;
 }
+/* Compare entries are [label, slug] pairs; 62 older entries are bare
+   slug strings, which rendered as href "/blog/s" label "v" before B9.
+   Normalise both forms everywhere compare links are built. */
+function comparePair(c){
+  if(typeof c==="string"){
+    var a=(typeof articleBySlug==="function")?articleBySlug(c):null;
+    return [a&&a.title?a.title:c,c];
+  }
+  return c;
+}
+window.comparePair=comparePair;
 function artCompareHtml(d,selfSlug){
   if(!d||!d.compare||!d.compare.length)return "";
-  var links=d.compare.filter(function(c){return c&&c[1]&&c[1]!==selfSlug;})
+  var links=d.compare.map(comparePair).filter(function(c){return c&&c[1]&&c[1]!==selfSlug;})
     .map(function(c){return '<a href="/blog/'+esc(c[1])+'" data-article="'+esc(c[1])+'">'+esc(c[0])+"</a>";});
   if(!links.length)return "";
   return '<div class="art-callout"><p><strong>How it compares.</strong> If you are weighing Stackpile against the tools you already use, read '+links.join(" and ")+" — verified facts, honest verdicts, including where the other tool wins.</p></div>";
@@ -753,7 +783,7 @@ function artRelatedBoxHtml(a){
     if(x.id!==a.slug)items.push({href:"/blog/"+x.id,attr:'data-article="'+esc(x.id)+'"',name:x.name+": how to use it",desc:x.desc||""});
   });
   var d=t?artDocs(t):null;
-  if(d&&d.compare)d.compare.forEach(function(c){
+  if(d&&d.compare)d.compare.map(comparePair).forEach(function(c){
     if(c&&c[1]&&c[1]!==a.slug)items.push({href:"/blog/"+c[1],attr:'data-article="'+esc(c[1])+'"',name:c[0],desc:"Verified facts and an honest verdict, including where the other tool wins."});
   });
   if(!items.length)items.push({href:"/blog",attr:'data-nav-page="blog"',name:"Browse all guides",desc:"How-to guides for every Stackpile tool."});
@@ -1002,12 +1032,13 @@ function updateSiteMeta(){
   var url=SITE_ORIGIN+"/";
   if(document.body.classList.contains("focus")&&activeTool){
     title=(typeof tName==="function"?tName(activeTool):activeTool.name)+" — Stackpile";
+    if(title.length>60)title=typeof tName==="function"?tName(activeTool):activeTool.name;
     desc=artTrunc(activeTool.desc||"",155);
     url=SITE_ORIGIN+"/tool/"+activeTool.id;
   }else if(document.body.classList.contains("pagev")&&typeof CURPAGE!=="undefined"&&CURPAGE&&CURPAGE.article){
     var ar=articleBySlug(CURPAGE.article);
-    if(ar){title=ar.title+" — Stackpile Blog";desc=artTrunc(ar.excerpt||"",155);url=SITE_ORIGIN+"/blog/"+ar.slug;}
-  }else if(document.body.classList.contains("blogv")){title="Tool guides — Stackpile Blog";desc="How-to guides for every Stackpile tool.";url=SITE_ORIGIN+"/blog";}
+    if(ar){title=(ar.auto?ar.title.replace(/: how to use it$/,": guide"):ar.title)+" — Stackpile";desc=artTrunc(ar.excerpt||"",155);url=SITE_ORIGIN+"/blog/"+ar.slug;}
+  }else if(document.body.classList.contains("blogv")){title="Tool guides — Stackpile";desc="How-to guides for every Stackpile tool.";url=SITE_ORIGIN+"/blog";}
   else if(document.body.classList.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat){title=CATVIEW.cat+" tools — Stackpile";desc=artTrunc((typeof CATPURPOSE!=="undefined"&&CATPURPOSE[CATVIEW.cat])||("Browse "+CATVIEW.cat+" tools on Stackpile."),155);url=SITE_ORIGIN+"/"+catSlug(CATVIEW.cat);}
   else if(document.body.classList.contains("pagev")&&typeof CURPAGE!=="undefined"&&CURPAGE&&CURPAGE.key){url=SITE_ORIGIN+"/page/"+CURPAGE.key;if(typeof PAGES!=="undefined"&&PAGES[CURPAGE.key]){title=PAGES[CURPAGE.key].title+" | Stackpile";if(PAGES[CURPAGE.key].desc)desc=PAGES[CURPAGE.key].desc;}}
   if(typeof currentRoute==="function"){

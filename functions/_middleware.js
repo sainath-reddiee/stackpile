@@ -202,7 +202,24 @@ function catSlug(c) {
   return String(c).toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
 
-function jsonLd(path, m) {
+/* Per-tool / intent-article FAQPage (B9): pairs arrive in the prerender
+   chunk entry's "f" field, sourced by the generator from authored
+   TOOL_DOCS faq (tool routes, faq>=5) or the article's faq field —
+   never scraped from rendered HTML, so templated basics questions can
+   never contaminate schema. Fail-open: no chunk, no FAQ schema. */
+function faqPageNode(faq) {
+  return {
+    "@type": "FAQPage",
+    mainEntity: faq.map(function (qa) {
+      return {
+        "@type": "Question",
+        name: qa[0],
+        acceptedAnswer: { "@type": "Answer", text: qa[1] },
+      };
+    }),
+  };
+}
+function jsonLd(path, m, faq) {
   const url = ORIGIN + path;
   const graph = [];
   if (m.k === "home") {
@@ -253,6 +270,7 @@ function jsonLd(path, m) {
         { "@type": "ListItem", position: 3, name: m.n, item: url },
       ],
     });
+    if (faq && faq.length) graph.push(faqPageNode(faq));
     return graph;
   }
   if (m.k === "article") {
@@ -261,7 +279,7 @@ function jsonLd(path, m) {
       headline: m.n,
       description: m.d,
       datePublished: m.dt,
-      dateModified: m.dt,
+      dateModified: m.dm || m.dt,
       author: { "@type": "Person", name: "Sainath", url: "https://dataengineerhub.blog" },
       publisher: { "@type": "Organization", name: "Stackpile", url: ORIGIN + "/" },
       mainEntityOfPage: url,
@@ -274,6 +292,7 @@ function jsonLd(path, m) {
         { "@type": "ListItem", position: 3, name: m.n, item: url },
       ],
     });
+    if (faq && faq.length) graph.push(faqPageNode(faq));
     return graph;
   }
   if (m.k === "category") {
@@ -303,7 +322,7 @@ function jsonLd(path, m) {
   return graph;
 }
 
-function rewrite(html, path, m) {
+function rewrite(html, path, m, faq) {
   const url = ORIGIN + path;
   let out = html;
   out = repOnce(out, /<title>[^<]*<\/title>/, "<title>" + escText(m.t) + "</title>");
@@ -340,12 +359,13 @@ function rewrite(html, path, m) {
     out = repOnce(
       out,
       /(<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>)/,
-      '$1\n    <meta property="article:published_time" content="' + escAttr(m.dt) + '" />'
+      '$1\n    <meta property="article:published_time" content="' + escAttr(m.dt) + '" />' +
+        (m.dm ? '\n    <meta property="article:modified_time" content="' + escAttr(m.dm) + '" />' : "")
     );
   }
   const ld = '<script type="application/ld+json">' + safeJson({
     "@context": "https://schema.org",
-    "@graph": jsonLd(path, m),
+    "@graph": jsonLd(path, m, faq),
   }) + "</script>";
   out = repOnce(out, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, ld);
   if (m.x) {
@@ -383,14 +403,14 @@ const HEAD_MARKERS = [
   'name="twitter:',
   "application/ld+json",
 ];
-function rewritePage(html, path, m) {
+function rewritePage(html, path, m, faq) {
   const headEnd = html.indexOf("</head>");
-  if (headEnd < 0) return rewrite(html, path, m);
+  if (headEnd < 0) return rewrite(html, path, m, faq);
   const head = html.slice(0, headEnd + 7);
   for (const marker of HEAD_MARKERS) {
-    if (head.indexOf(marker) < 0) return rewrite(html, path, m);
+    if (head.indexOf(marker) < 0) return rewrite(html, path, m, faq);
   }
-  return rewrite(head, path, m) + html.slice(headEnd + 7);
+  return rewrite(head, path, m, faq) + html.slice(headEnd + 7);
 }
 
 
@@ -587,6 +607,23 @@ function validEntry(entry) {
     slot[2] = clean;
     byId.set(id, slot);
   }
+  // Optional FAQ pairs ("f"): authored questions only, length-capped,
+  // counted toward the body cap. Any violation drops the whole entry
+  // (fail-open to meta-only), never emits partial/wrong schema.
+  let faq = null;
+  if (entry.f !== undefined) {
+    if (!Array.isArray(entry.f) || entry.f.length < 1 || entry.f.length > 12) return null;
+    faq = [];
+    for (const pair of entry.f) {
+      if (!Array.isArray(pair) || pair.length !== 2) return null;
+      const [q, a] = pair;
+      if (typeof q !== "string" || typeof a !== "string") return null;
+      if (!q.trim() || !a.trim() || q.length > 300 || a.length > 2000) return null;
+      total += q.length + a.length;
+      if (total > PRERENDER_MAX_BODY) return null;
+      faq.push([q, a]);
+    }
+  }
   // headCats constant wins over any entry copy; counts as a slot edit.
   const hc = byId.get("headCats");
   if (hc) {
@@ -596,7 +633,7 @@ function validEntry(entry) {
     byId.set("headCats", ["headCats", PRERENDER_META.headCats, null]);
   }
   if (total > PRERENDER_MAX_BODY || byId.size > PRERENDER_MAX_SLOTS) return null;
-  return { bodyClass: cls, slots: [...byId.values()] };
+  return { bodyClass: cls, slots: [...byId.values()], faq };
 }
 
 // Splice slots + body class into the shell. All-or-nothing: any slot
@@ -844,24 +881,28 @@ export async function onRequest(context) {
     // res body is consumed from here on: never return res itself again
     // (Workers throws "Body is unusable" -> 1101). Every path below
     // builds a fresh Response from html/out, including fail-open.
-    let out = rewritePage(html, path, m);
-    let injected = false;
+    // Chunk first (fetch already overlapped next()): the entry's FAQ
+    // pairs belong in the head JSON-LD that rewritePage emits.
+    let entry = null;
     if (chunkPromise && !m.x) {
-      // Inner try: injection failure must return the meta-rewritten
-      // page, never fall through to the outer catch (res body is
-      // already consumed there).
       try {
         const chunk = await chunkPromise;
-        const entry = chunk && validEntry(chunk.routes[path]);
-        if (entry) {
-          const withBody = injectBody(out, entry);
-          if (withBody) {
-            out = withBody;
-            injected = true;
-          }
+        entry = chunk && validEntry(chunk.routes[path]);
+      } catch (e) {
+        entry = null; /* fail open to meta-only */
+      }
+    }
+    let out = rewritePage(html, path, m, entry && entry.faq);
+    let injected = false;
+    if (entry) {
+      try {
+        const withBody = injectBody(out, entry);
+        if (withBody) {
+          out = withBody;
+          injected = true;
         }
       } catch (e) {
-        /* keep meta-only output */
+        /* keep meta + FAQ schema output */
       }
     }
     const headers = new Headers(res.headers);
