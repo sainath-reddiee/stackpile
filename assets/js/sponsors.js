@@ -464,7 +464,7 @@ function refreshBooking(){
   }else if(bk.unavailable){
     bk.checkoutNote.textContent="That slot is not free for the dates picked. Choose a later start date, or email "+CONTACT_EMAIL+".";
   }else{
-    bk.checkoutNote.textContent="Payment is taken on Dodo's hosted checkout. Your placement is then set up manually after owner approval — it does not go live automatically.";
+    bk.checkoutNote.textContent="Prices are in USD, plus any tax Dodo adds at checkout (for example GST in India; tax varies by country). Payment is taken on Dodo Payments' hosted checkout — Dodo is the Merchant of Record and issues the invoice/receipt. Your placement is then approved and set up manually, usually within 2 business days — it does not go live automatically. If it cannot run, you get a full refund.";
   }
   if(bk.f.start.input&&!bk.f.start.input.min)bk.f.start.input.min=todayStr();
   updatePreview();
@@ -586,7 +586,7 @@ function mountBooking(root){
       banner.appendChild(el("span",null," Your slot was not booked. You can try again below, or email "+CONTACT_EMAIL+" and I will help."));
     }else{
       banner.appendChild(el("b",null,"Payment received — your booking is pending approval."));
-      banner.appendChild(el("span",null," Thanks! Returning from checkout does not switch the placement on yet. I check every booking by hand, set the slot up manually, and email you once it is running — or refund you in full if it cannot run."));
+      banner.appendChild(el("span",null," Thanks! Returning from checkout does not switch the placement on yet. I check every booking by hand, usually within 2 business days, set the slot up manually, and email you once it is running — or refund you in full if it cannot run."));
     }
     if(returnParams.booking)banner.appendChild(el("span",null," Booking reference: "+returnParams.booking.slice(0,8)+"."));
     root.appendChild(banner);
@@ -634,7 +634,7 @@ function mountBooking(root){
     bk.durLabels[days]=t;
   });
   durFs.appendChild(durRow);
-  bk.f.start=field("Start date","spBkStart","date",{required:""},"Fixed term, no silent renewal — the slot simply ends when the term does.");
+  bk.f.start=field("Start date","spBkStart","date",{required:""},"Fixed term, no auto-renewal — the slot simply ends when the term does. Booking holds your dates for 45 minutes while you pay.");
   bk.f.start.input.min=todayStr();
   bk.f.start.input.value=todayStr();
   durFs.appendChild(bk.f.start.wrap);
@@ -709,6 +709,23 @@ function mountBooking(root){
   });
   form.addEventListener("change",function(){refreshBooking();});
   root.appendChild(form);
+  var faq=el("div","sp-faq");
+  faq.appendChild(el("h3",null,"Sponsor questions"));
+  [
+    ["What does the price include?","Slot prices are in USD for 30 or 90 days, plus any tax added at checkout. Dodo Payments may convert to your local currency and add tax such as GST in India; the exact total is shown before you pay."],
+    ["Who charges me and sends the invoice?","Dodo Payments is the Merchant of Record: it takes payment on its hosted checkout and issues the invoice/receipt. Stackpile never sees your card details."],
+    ["When does my placement go live?","Every booking is approved and set up manually, usually within 2 business days of payment. It never goes live automatically. If your start date passes during approval, the term shifts or you are refunded — email "+CONTACT_EMAIL+"."],
+    ["What if my booking is rejected?","You get a full refund to the original payment method. Placements must be truthful and lawful, with no misleading claims, adult, gambling, crypto-scam or malware content; the owner may reject or remove a placement that breaks these rules."],
+    ["Does it renew or can I cancel?","No auto-renewal: the slot ends when the term does, and rebooking is a fresh booking. To cancel or change dates, brand, link or logo, email "+CONTACT_EMAIL+" — changes are manual and depend on availability."],
+    ["How is the placement labelled?","Every placement carries a visible Sponsored label, uses a plain outbound link, and never influences tool rankings or recommendations. No click tracking is added by Stackpile."],
+    ["Checkout not working?","Use Book by email instead, or write to "+CONTACT_EMAIL+" with the slot and dates. Slots are confirmed first-come by reply."]
+  ].forEach(function(qa){
+    var d=el("details","sp-faq-item");
+    d.appendChild(el("summary",null,qa[0]));
+    d.appendChild(el("p",null,qa[1]));
+    faq.appendChild(d);
+  });
+  root.appendChild(faq);
   root.appendChild(buildAdmin());
   refreshBooking();
   if(state.apiOk)scheduleAvailability();
