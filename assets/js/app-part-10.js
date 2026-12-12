@@ -2466,6 +2466,57 @@ var SPB2={
    var low=String(str||"").toLowerCase();
    return (terms||[]).filter(function(t){return low.indexOf(t.toLowerCase())>=0;});
  },
+ /* Term occurrences across a page's text items, line by line. A term
+    split across items (SEC + RET, kerning/ligature splits) is found by
+    searching the joined line, and each hit carries proportional
+    segment boxes for the overlapped part of each item only, so a term
+    inside a long line no longer blacks out the whole line. Items:
+    {str,transform,width,height} as PDF.js gives them. Returns
+    [{term,segments:[{x,y,w,h}]}] in PDF points (y = baseline). */
+ redactLineHits:function(items,terms){
+   var clean=(terms||[]).map(function(t){return String(t||"").trim();}).filter(Boolean);
+   if(!clean.length)return [];
+   var lines=[];
+   (items||[]).forEach(function(it){
+     if(!it||!it.str||!it.transform)return;
+     var y=it.transform[5],line=null;
+     for(var i=0;i<lines.length;i++)if(Math.abs(lines[i].y-y)<=2){line=lines[i];break;}
+     if(!line){line={y:y,items:[]};lines.push(line);}
+     line.items.push(it);
+   });
+   var hits=[],seen={};
+   lines.forEach(function(line){
+     line.items.sort(function(a,b){return a.transform[4]-b.transform[4];});
+     [""," "].forEach(function(joiner){
+       var text="",segs=[];
+       line.items.forEach(function(it,idx){
+         if(idx&&joiner){segs.push(null);text+=joiner;}
+         segs.push({start:text.length,end:text.length+it.str.length,item:it});
+         text+=it.str;
+       });
+       var low=text.toLowerCase();
+       clean.forEach(function(term){
+         var needle=term.toLowerCase(),at=0;
+         while(true){
+           var pos=low.indexOf(needle,at);if(pos<0)break;
+           at=pos+Math.max(1,needle.length);
+           var end=pos+needle.length,segments=[],key=term.toLowerCase()+"|";
+           segs.forEach(function(sg){
+             if(!sg||sg.end<=pos||sg.start>=end)return;
+             var it=sg.item,len=Math.max(1,it.str.length),tr=it.transform;
+             var a=Math.max(pos,sg.start)-sg.start,b=Math.min(end,sg.end)-sg.start;
+             var wItem=(it.width||0)*Math.abs(tr[0]);if(!wItem)wItem=len*5;
+             var hItem=(it.height||0)*Math.abs(tr[3]);if(!hItem)hItem=Math.abs(tr[3])*1.2||10;
+             var seg={x:tr[4]+(a/len)*wItem,y:tr[5],w:Math.max(1,((b-a)/len)*wItem),h:hItem};
+             segments.push(seg);key+=seg.x.toFixed(1)+","+seg.y.toFixed(1)+","+seg.w.toFixed(1)+";";
+           });
+           if(segments.length&&!seen[key]){seen[key]=1;hits.push({term:term,segments:segments});}
+         }
+       });
+     });
+   });
+   return hits;
+ },
  /* Invert scope: all / odd / even / typed range via a page parser. */
  invertPages:function(scope,rangeText,total,parsePages){
    if(scope==="odd"||scope==="even"){
@@ -2872,8 +2923,8 @@ function sp2NoteText(){
   if(id==="pdf-nup")return "First page shown. Pick pages per sheet, paper and reading order below.";
   if(id==="pdf-flatten")return "First page of the first PDF shown. Pick a flatten mode below — each mode says what it keeps and what it gives up.";
   if(id==="pdf-split-bookmark")return "First page shown. The PDF is cut at the bookmark level you choose below; pages before the first bookmark follow your choice too.";
-  if(id==="pdf-word")return "First page shown. This converter keeps the editable text in reading order — layout, tables and columns are not kept.";
-  if(id==="pdf-to-docx")return "First page shown. This converter keeps paragraphs and page breaks — layout, tables and columns are not kept.";
+  if(id==="pdf-word")return "First page shown. Headings, tables (merged cells kept), lists and images are rebuilt from the page — a clean re-layout, so exact fonts and columns can differ.";
+  if(id==="pdf-to-docx")return "First page shown. Headings, tables, lists and images are rebuilt, with a page break per PDF page — exact fonts and columns can differ.";
   if(id==="pdf-text")return "First page shown. The readable text layer is extracted — scanned pages with no text layer will be flagged, not silently skipped.";
   if(id==="pdf-jpg")return "First page shown. Choose format, DPI and JPEG quality below — the size estimate updates before you convert.";
   if(id==="pdf-to-bmp")return "First page shown. BMP files are uncompressed and large — check the size estimate below before you convert.";
@@ -2944,7 +2995,7 @@ function spB1ApplyZoom(){
 function spB1SyncPickText(){
   var marked=Object.keys(SP2.del).map(Number).sort(function(a,b){return a-b;});
   var inp=$("fpPages");
-  if(inp&&(SP2.toolId==="pdf-delete"||SP2.toolId==="pdf-extract-pages")){
+  if(inp&&(SP2.toolId==="pdf-delete"||SP2.toolId==="pdf-extract-pages"||SP2.toolId==="pdf-split")){
     SP2._syncing=true;inp.value=spCompactPages(marked);SP2._syncing=false;
   }
   SP2.textErr=null;
@@ -3133,7 +3184,7 @@ function sp2RenderShell(){
     if(SP2_GRID[SP2.toolId]){
       html+=spB1GridToolbarHTML();
       html+='<div class="sp-grid" id="spGrid"></div>';
-      if(SP2.pages>SP2_CAP)html+='<p class="sp-prev-note">Showing the first '+SP2_CAP+' of '+SP2.pages+' pages — the options below still cover every page.</p>';
+      if(SP2.pages>SP2_CAP)html+='<p class="sp-prev-note">Showing the first '+SP2_CAP+' of '+SP2.pages+' pages — the options below still cover every page'+(SP2.toolId==="pdf-split"?' (in Pick mode, type page numbers like 80, 90-92 in the Pages box to pick pages past the grid)':"")+'.</p>';
       html+='<div class="sp-prev-foot" id="spFoot" role="status" aria-live="polite"></div>';
     }else if(SP2.toolId==="pdf-compress"){
       html+='<div id="spB1Comp"><div class="sp-b1-comp-head" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0"></div><div class="sp-b1-comp-body"><p class="sp-prev-note">Building side-by-side preview…</p></div></div>';
@@ -3184,7 +3235,7 @@ function sp2BuildGrid(){
           if(smode!=="pick"&&smode!=="range")return;
           if(SP2.del[pageNum])delete SP2.del[pageNum];else SP2.del[pageNum]=1;
           var inp=$("fpPages");
-          if(inp&&smode==="range"){SP2._syncing=true;inp.value=spCompactPages(Object.keys(SP2.del).map(Number).sort(function(a,b){return a-b;}));SP2._syncing=false;}
+          if(inp&&(smode==="range"||smode==="pick")){SP2._syncing=true;inp.value=spCompactPages(Object.keys(SP2.del).map(Number).sort(function(a,b){return a-b;}));SP2._syncing=false;}
           sp2RenderGridState();sp2RenderSplit();spSyncCtas();return;
         }
         sp2ToggleDelete(pageNum);
@@ -3343,7 +3394,12 @@ function sp2SplitPlan(){
   function part(pages){parts.push({pages:pages,name:base+"-pages-"+spCompactPages(pages)+".pdf"});}
   if(smode==="pick"){
     var picked=Object.keys(SP2.del||{}).map(Number).sort(function(a,b){return a-b;});
-    if(!picked.length)return {error:"Tap the pages you want, or use Select odd / even / blank above — Pick mode makes a file from exactly those pages."};
+    if(spec){
+      var parsedPick=spParsePages(spec,total);
+      if(parsedPick.error)return {error:parsedPick.error};
+      picked=parsedPick.pages.slice().sort(function(a,b){return a-b;});
+    }
+    if(!picked.length)return {error:"Tap the pages you want, type them in the Pages box (like 80, 90-92), or use Select odd / even / blank above — Pick mode makes a file from exactly those pages."};
     var pickOut=(($("fpPickOut")&&$("fpPickOut").value)||"one");
     if(pickOut==="each")picked.forEach(function(pg){part([pg]);});
     else part(picked);
@@ -3427,18 +3483,97 @@ function sp2SplitPlan(){
   }
   return {mode:smode,parts:parts,cta:"Split into "+parts.length+(parts.length===1?" file":" files")};
 }
+/* Live match preview for Split by-text / by-bookmark: counts and page
+   lists from the actual file, so a wrong term or level shows before
+   the run. Page texts / outline are cached per chosen file; preview
+   reads at most 300 pages and says so. */
+function sp2VariantPreview(smode){
+  if(!SP2||!SP2.file||(smode!=="bytext"&&smode!=="bybookmark"))return;
+  var mine=SP2,token=(mine._varToken=(mine._varToken||0)+1);
+  clearTimeout(mine._varTimer);
+  mine._varTimer=setTimeout(async function(){
+    var host=$("spVariantPrev");
+    if(SP2!==mine||mine._varToken!==token||!host)return;
+    if(typeof pdfjsLib==="undefined"){host.innerHTML='<p class="sp-prev-note">Match preview unavailable — PDF.js did not load. The run will still search.</p>';return;}
+    try{
+      ensurePdfJsWorker();
+      if(!mine._varDoc){
+        var ab=await mine.file.arrayBuffer();
+        mine._varDoc=await pdfjsLib.getDocument({data:ab.slice(0)}).promise;
+      }
+      var pdf=mine._varDoc,cap=Math.min(pdf.numPages,300),capNote=pdf.numPages>300?" (preview reads the first 300 of "+pdf.numPages+" pages; the run covers all)":"";
+      var html="";
+      if(smode==="bytext"){
+        var terms=SPB1.parseTerms(($("fpSplitText")&&$("fpSplitText").value)||"");
+        if(!terms.length){host.innerHTML="";return;}
+        if(!mine._varTexts){
+          mine._varTexts=[];
+          for(var p=1;p<=cap;p++){
+            var pg=await pdf.getPage(p),tc=await pg.getTextContent();
+            mine._varTexts.push(tc.items.map(function(it){return it.str;}).join(" "));
+          }
+        }
+        var matched=SPB1.matchPages(mine._varTexts,terms,{
+          regex:!!($("fpSplitTextRegex")&&$("fpSplitTextRegex").checked),
+          caseSensitive:!!($("fpSplitTextCase")&&$("fpSplitTextCase").checked)});
+        if(matched.error)html='<p class="sp-prev-note"><strong>Preview:</strong> '+esc(matched.error)+'</p>';
+        else if(!matched.hits.length)html='<p class="sp-prev-note"><strong>Preview: no page matches</strong> '+terms.map(function(x){return "“"+esc(x)+"”";}).join(" or ")+capNote+'. Check the spelling before running.</p>';
+        else{
+          var tmode=(($("fpSplitTextMode")&&$("fpSplitTextMode").value)||"extract");
+          var partsN=tmode==="atmatch"?SPB1.textSections(matched.hits,pdf.numPages,(($("fpSplitTextPre")&&$("fpSplitTextPre").value)||"keep")).length:1;
+          html='<p class="sp-prev-note"><strong>Preview: '+matched.hits.length+' matching page(s)</strong> — page '+matched.hits.slice(0,40).join(", ")+(matched.hits.length>40?", …":"")+capNote
+            +(tmode==="atmatch"?'. Split at each match makes '+partsN+' file(s).':'. Extract keeps those pages.')+'</p>';
+        }
+      }else{
+        var outline=null;try{outline=await pdf.getOutline();}catch(eO){}
+        if(!outline||!outline.length){
+          html='<p class="sp-prev-note"><strong>Preview: this PDF has no bookmarks</strong> (no document outline), so split-by-bookmarks cannot run on it. Split by text search or page ranges instead.</p>';
+        }else{
+          async function resolve(items){
+            var out=[];
+            for(var i=0;i<(items||[]).length;i++){
+              var it=items[i],dest=it.dest,pIdx=-1;
+              try{
+                if(typeof dest==="string")dest=await pdf.getDestination(dest);
+                if(Array.isArray(dest)&&dest[0])pIdx=await pdf.getPageIndex(dest[0]);
+              }catch(eD){}
+              out.push({title:String(it.title||"Section").trim()||"Section",page:pIdx,children:await resolve(it.items)});
+            }
+            return out;
+          }
+          var lvl=(($("fpSplitLevel")&&$("fpSplitLevel").value)||"1");
+          var marks=SPB1.flattenOutline(await resolve(outline),lvl==="all"?99:parseInt(lvl,10)||1);
+          var specs=SPB1.bookmarkParts(marks,pdf.numPages,(($("fpSplitPreBookmark")&&$("fpSplitPreBookmark").value)||"keep"));
+          if(!specs.length)html='<p class="sp-prev-note"><strong>Preview: no bookmark at this level lands on a page.</strong> Try a deeper level.</p>';
+          else html='<p class="sp-prev-note"><strong>Preview: '+specs.length+' section(s)</strong> — '
+            +specs.slice(0,12).map(function(s){return esc(s.title)+" (pages "+spCompactPages(s.pages)+")";}).join(" · ")
+            +(specs.length>12?" · …and "+(specs.length-12)+" more":"")+'</p>';
+        }
+      }
+      if(SP2===mine&&mine._varToken===token){var host2=$("spVariantPrev");if(host2)host2.innerHTML=html;}
+    }catch(e){
+      if(SP2===mine&&mine._varToken===token){var host3=$("spVariantPrev");if(host3)host3.innerHTML='<p class="sp-prev-note">Match preview failed ('+esc(e.message||String(e))+') — the run will report the same problem plainly.</p>';}
+    }
+  },350);
+}
 function sp2RenderSplit(){
   if(!SP2||SP2.toolId!=="pdf-split"||!SP2.pages)return;
   var smode=(($("fpSplitMode")&&$("fpSplitMode").value)||"range");
   var inp=$("fpPages"),lbl=document.querySelector('label[for="fpPages"]');
   if(inp){
-    var needsInput=(smode==="range"||smode==="chunks"||smode==="custom"||smode==="equal");
+    var needsInput=(smode==="range"||smode==="chunks"||smode==="custom"||smode==="equal"||smode==="pick");
     inp.disabled=!needsInput;
-    if(lbl)lbl.textContent=smode==="chunks"?"Pages in each part":smode==="equal"?"Number of equal parts":smode==="custom"?"Ranges — one file each (e.g. 1-3,5,8-10)":smode==="pick"?"Pages — tap them above (Pick mode)":(smode==="range"?"Pages to extract — type, or tap pages above (e.g. 1-3,5)":"Pages — not needed for this mode, use the variant options below");
-    if(smode==="range"&&inp.value.trim()){
+    if(lbl)lbl.textContent=smode==="chunks"?"Pages in each part":smode==="equal"?"Number of equal parts":smode==="custom"?"Ranges — one file each (e.g. 1-3,5,8-10)":smode==="pick"?"Pages to pick — tap above or type (e.g. 80, 90-92)":(smode==="range"?"Pages to extract — type, or tap pages above (e.g. 1-3,5)":"Pages — not needed for this mode, use the variant options below");
+    if(SP2._splitMode!==smode){
+      if(smode==="pick"){SP2._syncing=true;inp.value=spCompactPages(Object.keys(SP2.del||{}).map(Number).sort(function(a,b){return a-b;}));SP2._syncing=false;}
+      SP2._splitMode=smode;
+    }
+    if((smode==="range"||smode==="pick")&&inp.value.trim()){
       var parsedR=spParsePages(inp.value.trim(),SP2.pages);
       if(!parsedR.error){SP2.del={};parsedR.pages.forEach(function(pg){SP2.del[pg]=1;});}
     }
+    if(smode==="pick"&&!inp.value.trim()&&SP2._pickTyped){SP2.del={};}
+    SP2._pickTyped=(smode==="pick");
     if((smode==="chunks"||smode==="equal")&&!/^\d+$/.test(inp.value.trim())){SP2._syncing=true;inp.value=smode==="equal"?"3":"2";SP2._syncing=false;}
     if(smode==="custom"&&/^\d+$/.test(inp.value.trim())&&SP2._wasNum){SP2._syncing=true;inp.value="1-3,4-6";SP2._syncing=false;}
     if(smode==="range"&&/^\d+$/.test(inp.value.trim())&&SP2._wasNum){SP2._syncing=true;inp.value="1-3";SP2._syncing=false;}
@@ -3464,7 +3599,7 @@ function sp2RenderSplit(){
   if(foot){
     if(!plan)foot.textContent="";
     else if(plan.error)foot.innerHTML='<span class="sp-err">'+esc(plan.error)+'</span>';
-    else if(plan.variant)foot.innerHTML='<span class="sp-out-head">'+esc(plan.note)+'</span>';
+    else if(plan.variant){foot.innerHTML='<span class="sp-out-head">'+esc(plan.note)+'</span><div id="spVariantPrev"><p class="sp-prev-note">Checking this PDF for matches…</p></div>';sp2VariantPreview(smode);}
     else{
       var shown=plan.parts.slice(0,12).map(function(p){
         return '<li><strong>'+esc(p.name)+'</strong> — '+spPageWord(p.pages.length)+' ('+esc(spCompactPages(p.pages))+')</li>';
@@ -3888,7 +4023,7 @@ function spImgEstimate(){
   var qual=(($("fpQuality")&&$("fpQuality").value)||"screen");
   var dpiIn=parseFloat(($("fpDpi")&&$("fpDpi").value)||"");
   var scale=dpiIn>0?Math.max(36,Math.min(600,dpiIn))/72:(qual==="print"?(isBmp?2:2.5):(isBmp?1:1.5));
-  var jqIn=parseFloat(($("fpJpegQ")&&$("fpJpegQ").value)||"");
+  var jqRaw=parseFloat(($("fpJpegQ")&&$("fpJpegQ").value)||"");var jqIn=jqRaw>0?Math.max(10,Math.min(100,jqRaw)):jqRaw;
   var rangeTxt=(($("fpRange")&&$("fpRange").value)||"").trim();
   var count=SP2.pages;
   if(rangeTxt){var parsed=spParsePages(rangeTxt,SP2.pages);count=parsed.error?0:parsed.pages.length;}
@@ -6089,6 +6224,9 @@ function sp4PwState(){
     if(!confirm)return {valid:false,hint:"Type the password again to confirm it"};
     if(user!==confirm)return {valid:false,hint:"The two passwords don't match yet"};
     if(owner&&owner.length<4)return {valid:false,hint:"The owner password is too short — use at least 4 characters, or leave it blank"};
+    if(owner&&!owner2)return {valid:false,hint:"Type the owner password again to confirm it"};
+    if(owner&&owner!==owner2)return {valid:false,hint:"The two owner passwords don't match yet"};
+    if(!owner&&owner2)return {valid:false,hint:"The owner confirm box is filled but the owner password is blank — fill both, or clear both"};
     return {valid:true,hint:""};
   }
   if(id==="pdf-restrict"){
