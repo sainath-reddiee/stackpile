@@ -97,12 +97,9 @@ M.cmIndex=cmIndex;
 var HANDLERS={};
 var BANNER='<div class="mrb-warn" role="note"><b>Do not paste patient identifiers.</b> Names, MRNs, dates of birth, addresses and similar details do not belong here. Everything runs in this tab only; nothing is uploaded and nothing is saved.</div>';
 function register(spec){
-  var existing=(typeof toolById==="function")?toolById(spec.id):null;
-  if(existing&&!existing.__bundle)return;
-  var entry={id:spec.id,cat:CAT,name:spec.name,desc:spec.desc,widget:spec.widget,noInput:true,sample:"",
-    extras:'<div class="mrb-root" id="'+spec.widget+'Root" data-mrb="1"></div>'};
-  if(existing){Object.keys(entry).forEach(function(k){existing[k]=entry[k];});delete existing.__bundle;}
-  else TOOLS.push(entry);
+  if(typeof toolById==="function"&&toolById(spec.id))return;
+  TOOLS.push({id:spec.id,cat:CAT,name:spec.name,desc:spec.desc,widget:spec.widget,noInput:true,sample:"",
+    extras:'<div class="mrb-root" id="'+spec.widget+'Root" data-mrb="1"></div>'});
   if(typeof SELF_CONTAINED_WIDGETS!=="undefined")SELF_CONTAINED_WIDGETS[spec.widget]=1;
   HANDLERS[spec.widget]=spec.mount;
 }
@@ -1394,5 +1391,3 @@ register({id:"med-cc-mcc-lookup",widget:"medccmcc",name:"CC/MCC and HCC Lookup (
   desc:"Drop the CMS CC/MCC list (and optionally PDX exclusion collections) or an HCC mapping file, map its columns, then paste an encounter's diagnosis codes to see each code's CC or MCC status, PDX exclusions, HCC and weight, with counts, the highest severity and a plain explanation of why. Nothing is bundled and nothing is stored: files and codes stay in this tab (an optional remember-mapping box saves only the mapping).",
   mount:mountCC});
 })(typeof window!=="undefined"?window:globalThis);
-
-//# sourceMappingURL=med-ri-b.js.map

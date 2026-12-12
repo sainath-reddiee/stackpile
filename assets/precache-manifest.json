@@ -1,10 +1,10 @@
 {
- "build": "4f13d7af3529",
- "totalBytes": 3420207,
+ "build": "28da03bbfe56",
+ "totalBytes": 4186378,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 363696
+   "bytes": 362465
   },
   {
    "url": "/manifest.webmanifest",
@@ -39,48 +39,52 @@
    "bytes": 996
   },
   {
-   "url": "/assets/css/shell.css?v=e60487eb",
-   "bytes": 129982
+   "url": "/assets/css/shell.css?v=c2a5a6d2",
+   "bytes": 161159
   },
   {
-   "url": "/assets/css/tool-docs.css?v=81dfb721",
-   "bytes": 11999
+   "url": "/assets/css/tool-docs.css?v=221e9060",
+   "bytes": 13711
   },
   {
-   "url": "/assets/css/recent-files.css?v=70113d77",
-   "bytes": 21392
+   "url": "/assets/css/recent-files.css?v=7e647131",
+   "bytes": 23319
   },
   {
-   "url": "/assets/css/rail.css?v=b3e50e7e",
-   "bytes": 19466
+   "url": "/assets/css/rail.css?v=96378daf",
+   "bytes": 21109
   },
   {
-   "url": "/assets/js/vendor-lazy.js?v=1e54ca14",
-   "bytes": 2337
+   "url": "/assets/js/vendor-lazy.js?v=1e6da241",
+   "bytes": 2063
   },
   {
    "url": "/assets/js/cdn-lazy.js?v=7fea60b2",
    "bytes": 3776
   },
   {
-   "url": "/assets/js/tool-lazy.js?v=697cd5e3",
-   "bytes": 5922
+   "url": "/assets/js/tool-lazy.js?v=b571708d",
+   "bytes": 5995
   },
   {
-   "url": "/assets/js/boot-registry.js?v=3b97eddb",
-   "bytes": 189731
+   "url": "/assets/js/boot-registry.js?v=aee844bd",
+   "bytes": 189688
   },
   {
-   "url": "/assets/js/app-part-10.js?v=60528eb9",
-   "bytes": 676560
+   "url": "/assets/js/app-part-10.js?v=59b4b72c",
+   "bytes": 675942
   },
   {
    "url": "/assets/js/app-part-11.js?v=12cd9758",
    "bytes": 95084
   },
   {
-   "url": "/assets/js/app-part-13.js?v=28bf8a50",
-   "bytes": 729466
+   "url": "/assets/js/app-part-12.js?v=de0ca2a3",
+   "bytes": 248956
+  },
+  {
+   "url": "/assets/js/app-part-13.js?v=d616173b",
+   "bytes": 729287
   },
   {
    "url": "/assets/js/app-part-14.js?v=de8312c5",
@@ -95,28 +99,52 @@
    "bytes": 3708
   },
   {
-   "url": "/assets/js/app-part-17.js?v=d630323c",
-   "bytes": 241871
+   "url": "/assets/js/app-part-17.js?v=2d130e24",
+   "bytes": 241830
   },
   {
-   "url": "/assets/js/app-02.js?v=a9a09904",
-   "bytes": 565969
+   "url": "/assets/js/app-02.js?v=63ac1163",
+   "bytes": 565933
   },
   {
    "url": "/assets/js/lang-extra.js?v=2970807a",
    "bytes": 68385
   },
   {
-   "url": "/assets/js/bundle-stubs.js?v=69d3cb59",
-   "bytes": 23519
+   "url": "/assets/js/bergamot.js?v=ca692530",
+   "bytes": 20547
+  },
+  {
+   "url": "/assets/js/page-translate.js?v=e0da673c",
+   "bytes": 23675
+  },
+  {
+   "url": "/assets/js/studios-pro.js?v=999f3433",
+   "bytes": 134536
+  },
+  {
+   "url": "/assets/js/pdf-extras.js?v=294f44dd",
+   "bytes": 89845
+  },
+  {
+   "url": "/assets/js/convert-extras.js?v=63ecd264",
+   "bytes": 201382
+  },
+  {
+   "url": "/assets/js/bundle-stubs.js?v=56cd9a72",
+   "bytes": 23249
   },
   {
    "url": "/assets/js/sponsors.js?v=cb89cd38",
    "bytes": 51892
   },
   {
-   "url": "/assets/js/docs-lazy.js?v=bb262f6a",
-   "bytes": 3070
+   "url": "/assets/js/docs-lazy.js?v=91174568",
+   "bytes": 2078
+  },
+  {
+   "url": "/assets/js/tool-docs.js?v=11a0f4ad",
+   "bytes": 14302
   },
   {
    "url": "/assets/js/search-engine.js?v=463c24ab",
@@ -147,8 +175,8 @@
    "bytes": 24530
   },
   {
-   "url": "/assets/js/preset-pipelines.js?v=96ea5277",
-   "bytes": 56979
+   "url": "/assets/js/preset-pipelines.js?v=4df9e2fe",
+   "bytes": 57059
   },
   {
    "url": "/assets/js/pwa.js?v=623ff003",

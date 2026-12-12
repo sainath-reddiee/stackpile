@@ -1,8 +1,8 @@
 "use strict";
 /* Lazy vendor libraries: pdf-lib, PDF.js, JSZip, qrcode-generator.
    These were base64 data-URI scripts inside index.html (~1.28 MB of every
-   navigation). Now each global is a getter that async-loads its vendored
-   file on first access (script element, no sync XHR), so the
+   navigation). Now each global is a getter that sync-loads its vendored
+   file on first access (same XHR+eval pattern as tool-lazy.js), so the
    hundreds of existing call sites and typeof guards work unchanged and
    visitors who never open a PDF/zip/QR tool download none of it.
    Loaded files are runtime-cached by the service worker (stamped ?v=). */
@@ -13,35 +13,34 @@
     JSZip: "/assets/vendor/jszip.min.js",
     qrcode: "/assets/vendor/qrcode-generator.js"
   };
-  function loadAsync(name){
-    var url = location.origin + LIBS[name] + (window.__SPV ? "?v=" + window.__SPV : "");
-    var sc=document.createElement("script");sc.src=url;sc.async=true;
-    sc.onload=function(){var d=Object.getOwnPropertyDescriptor(window,name);
-      var val=d&&"value" in d?d.value:undefined;
-      Object.defineProperty(window,name,{value:val,writable:true,configurable:true,enumerable:true});
-      window.dispatchEvent(new CustomEvent("sp:lazy-loaded",{detail:{kind:"vendor",id:name}}));};
-    sc.onerror=function(){delete window["__spLoading_"+name];
-      if(window.console)console.error("Stackpile: library could not load ("+name+")");};
-    document.head.appendChild(sc);
-  }
-  window.__ensureVendor=function(name){
-    var d=Object.getOwnPropertyDescriptor(window,name);
-    if(d&&"value" in d&&d.value)return Promise.resolve(d.value);
-    if(!window["__spLoading_"+name]){window["__spLoading_"+name]=1;loadAsync(name);}
-    return new Promise(function(res){var h=function(e){if(e.detail&&e.detail.id===name){window.removeEventListener("sp:lazy-loaded",h);res(window[name]);}};
-      window.addEventListener("sp:lazy-loaded",h);});
-  };
   Object.keys(LIBS).forEach(function (name) {
-    var value;
+    var loaded = false, value;
     Object.defineProperty(window, name, {
-      configurable: true, enumerable: true,
+      configurable: true,
+      enumerable: true,
       get: function () {
-        if (value !== undefined) return value;
-        window.__ensureVendor(name);
-        return undefined;
+        if (loaded) return value;
+        loaded = true;
+        var url = location.origin + LIBS[name] + (window.__SPV ? "?v=" + window.__SPV : "");
+        try {
+          var x = new XMLHttpRequest();
+          x.open("GET", url, false);
+          x.send(null);
+          if (!((x.status >= 200 && x.status < 300) || (x.status === 0 && x.responseText))) throw new Error("HTTP " + x.status);
+          (0, eval)(x.responseText + "\n//# sourceURL=" + url);
+        } catch (e) {
+          loaded = false;
+          if (window.console) console.error("Stackpile: library could not load (" + name + "): " + e.message);
+          return undefined;
+        }
+        /* The vendored UMD script assigns the real global through the
+           setter below, or declares it; read it back without recursing. */
+        var d = Object.getOwnPropertyDescriptor(window, name);
+        value = d && "value" in d ? d.value : value;
+        Object.defineProperty(window, name, { value: value, writable: true, configurable: true, enumerable: true });
+        return value;
       },
-      set: function (v) { value = v;
-        Object.defineProperty(window,name,{value:v,writable:true,configurable:true,enumerable:true}); }
+      set: function (v) { value = v; loaded = true; }
     });
   });
 })();

@@ -1667,5 +1667,3 @@ function boot(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
 else boot();
 })();
-
-//# sourceMappingURL=studios-pro.js.map

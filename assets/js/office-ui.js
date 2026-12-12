@@ -113,12 +113,9 @@ document.addEventListener("click",function(){document.querySelectorAll(".of-menu
 var HANDLERS={};
 UI.register=function(spec){
   /* spec: {id, name, desc, widget, mount(rootEl, tool), cat, sample} */
-  var existing=(typeof toolById==="function")?toolById(spec.id):null;
-  if(existing&&!existing.__bundle)return;
-  var entry={id:spec.id,cat:spec.cat||"Office",name:spec.name,desc:spec.desc,widget:spec.widget,noInput:true,sample:"",
-    extras:'<div class="of-root" id="'+spec.widget+'Root" data-office="1"></div>',officePreset:spec.preset||null};
-  if(existing){Object.keys(entry).forEach(function(k){existing[k]=entry[k];});delete existing.__bundle;}
-  else TOOLS.push(entry);
+  if(typeof toolById==="function"&&toolById(spec.id))return;
+  TOOLS.push({id:spec.id,cat:spec.cat||"Office",name:spec.name,desc:spec.desc,widget:spec.widget,noInput:true,sample:"",
+    extras:'<div class="of-root" id="'+spec.widget+'Root" data-office="1"></div>',officePreset:spec.preset||null});
   if(typeof SELF_CONTAINED_WIDGETS!=="undefined")SELF_CONTAINED_WIDGETS[spec.widget]=1;
   HANDLERS[spec.widget]=spec.mount;
 };

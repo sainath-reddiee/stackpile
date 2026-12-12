@@ -3,9 +3,9 @@
    small stub for it (id, cat, name, desc) so search, lists and counts work at
    once. The first time anything reads another field (run, extras, sample,
    special, widget ...) the stub fetches its file and fills itself in, in
-   place, so object identity and TOOLS order never change. Loading is async (script element, no sync XHR): first read starts the
-   load and returns undefined; sp:lazy-loaded fires when ready and the
-   open tool re-renders, preserving any carried file. */
+   place, so object identity and TOOLS order never change. Loading is
+   synchronous on purpose: callers need no changes.
+   Needs http(s) hosting (same-origin XMLHttpRequest). */
 (function(){
 "use strict";
 var BASE=(function(){
@@ -20,6 +20,18 @@ var SPV=(function(){try{return window.__SPV||"";}catch(e){return "";}})();
 function lazyUrl(path){return BASE+path+".js"+(SPV?"?v="+SPV:"");}
 var LAZY=Object.create(null),PENDING=Object.create(null);
 
+function fetchSync(url){
+  var x=new XMLHttpRequest();
+  x.open("GET",url,false);
+  x.send(null);
+  if(!((x.status>=200&&x.status<300)||(x.status===0&&x.responseText)))throw new Error("HTTP "+x.status+" for "+url);
+  return x.responseText;
+}
+function execute(code,url){
+  /* Indirect eval runs the file in the global scope, synchronously, in every
+     engine (a script element injected during page load is not always run at once). */
+  (0,eval)(code+"\n//# sourceURL="+url);
+}
 function apply(e,full){
   var t=e.stub,k;
   for(k in full){
@@ -34,7 +46,7 @@ function apply(e,full){
     var d=Object.getOwnPropertyDescriptor(t,key);
     if(d&&d.get&&!(key in full))delete t[key];
   });
-  e.loaded=true;e.stub.__lazyPending=false;
+  e.loaded=true;
 }
 
 /* Tell the person plainly when a tool file cannot be fetched, instead of leaving a tool with no Run button. */
@@ -52,16 +64,13 @@ function lazyFail(id,err){
 }
 function ensure(e){
   if(e.loaded||e.loading)return;
-  e.loading=true;e.stub.__lazyPending=true;
+  e.loading=true;
   var url=lazyUrl(e.path);
-  var sc=document.createElement("script");sc.src=url;sc.async=true;
-  sc.onload=function(){e.loading=false;
-    if(!e.loaded){if(window.console)console.error("Stackpile: tool file for "+e.id+" did not register.");lazyFail(e.id,new Error("did not register"));}
-    window.dispatchEvent(new CustomEvent("sp:lazy-loaded",{detail:{kind:"tool",id:e.id}}));};
-  sc.onerror=function(){e.loading=false;e.stub.__lazyPending=false;lazyFail(e.id,new Error("load failed"));};
-  document.head.appendChild(sc);
+  try{execute(fetchSync(url),url);}
+  catch(err){if(window.console)console.error("Stackpile: could not load tool "+e.id+": "+err.message);lazyFail(e.id,err);}
+  finally{e.loading=false;}
+  if(!e.loaded&&window.console)console.error("Stackpile: tool file for "+e.id+" did not register.");
 }
-window.__ensureTool=function(id){var e=LAZY[id];if(e)ensure(e);};
 /* Called from the page: a stub standing in for a tool object. */
 window.__lt=function(path,meta,keys){
   var e=LAZY[meta.id]={id:meta.id,path:path,stub:meta,keys:keys,loaded:false,loading:false};
