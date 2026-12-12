@@ -1,6 +1,6 @@
 {
- "build": "ef269941817f",
- "totalBytes": 4866236,
+ "build": "e2b743ca4d63",
+ "totalBytes": 4868371,
  "entries": [
   {
    "url": "/index.html",
@@ -31,8 +31,8 @@
    "bytes": 996
   },
   {
-   "url": "/assets/css/shell.css?v=0a7f920a",
-   "bytes": 154147
+   "url": "/assets/css/shell.css?v=216f4bee",
+   "bytes": 155978
   },
   {
    "url": "/assets/css/tool-docs.css?v=221e9060",
@@ -111,8 +111,8 @@
    "bytes": 23675
   },
   {
-   "url": "/assets/js/studios-pro.js?v=2afc2e21",
-   "bytes": 134285
+   "url": "/assets/js/studios-pro.js?v=999f3433",
+   "bytes": 134536
   },
   {
    "url": "/assets/js/pdf-extras.js?v=294f44dd",
@@ -131,8 +131,8 @@
    "bytes": 19518
   },
   {
-   "url": "/assets/js/office-ui.js?v=93869904",
-   "bytes": 15079
+   "url": "/assets/js/office-ui.js?v=25634247",
+   "bytes": 15132
   },
   {
    "url": "/assets/js/office-sheet.js?v=fb568242",

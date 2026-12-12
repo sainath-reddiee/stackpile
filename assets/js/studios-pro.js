@@ -120,6 +120,7 @@ function injectCss(){
     ".sp-paper{background:#fff;color:#1d150c;width:100%;max-width:640px;margin:0 auto;min-height:480px;padding:34px 36px;box-shadow:0 10px 34px rgba(38,25,14,.18);position:relative;font-family:'Inter',system-ui,sans-serif}",
     ".sp-paper.thermal{max-width:320px;padding:16px 14px;font-family:'IBM Plex Mono',monospace;font-size:.82rem}",
     ".sp-paper table{width:100%;border-collapse:collapse;font-size:.86rem}",
+    "@media(max-width:560px){.sp-paper-wrap{padding:8px}.sp-paper{padding:20px 16px;min-height:0}.sp-paper table{font-size:.8rem}.sp-stamp{font-size:1rem;right:14px;top:56px}#dblStage svg{width:100%;height:100%;display:block}}",
     ".sp-paper th{text-align:left;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:#7d6c57;border-bottom:1.5px solid #e7d9bf;padding:4px}",
     ".sp-paper td{padding:5px 4px;border-bottom:1px solid #f1e6d2;vertical-align:top}",
     ".sp-paper .num{text-align:right;font-variant-numeric:tabular-nums}",
@@ -1051,7 +1052,7 @@ function docRender(){
       +'<div style="text-align:right"><span style="color:#7d6c57;font-size:.78rem">BILL TO</span><br><b>'+escH(s.to)+'</b><br><span style="color:#7d6c57;font-size:.85rem">'+escH(s.toSub)+"</span></div></div>"
       +'<div style="display:flex;gap:18px;font-size:.85rem;margin-bottom:12px"><div><span style="color:#7d6c57">Date</span><br><b>'+escH(s.date)+'</b></div><div><span style="color:#7d6c57">'+escH(m[2])+'</span><br><b>'+escH(s.due)+"</b></div></div>"
       +'<table><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Disc</th><th class="num">Amount</th></tr></thead><tbody>'+rows+"</tbody></table>"
-      +'<div style="width:260px;margin-left:auto;margin-top:10px">'+totals+"</div>"
+      +'<div style="width:min(260px,100%);margin-left:auto;margin-top:10px">'+totals+"</div>"
       +'<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:18px"><div>'+qrBlock+'</div><div style="text-align:right"><div style="min-height:48px">'+sig+'</div><div style="border-top:1.5px solid #1d150c;font-size:.78rem;color:#7d6c57">Authorised signature</div></div></div>'
       +'<div style="margin-top:14px;font-size:.82rem;color:#7d6c57">'+escH(s.note)+"</div>";
   }
@@ -1349,7 +1350,7 @@ var DESIGN={
     +'<div><label class="f" for="dblFill2">Gradient end</label><input type="color" id="dblFill2" value="#f2517c"></div></div>'
     +'<label class="sp-check"><input type="checkbox" id="dblGrad" checked> Gradient fill</label>'
     +'<div class="sp-bar">'+btn("act2","dblRand","Randomise")+btn("act","dblCopy","Copy SVG")+btn("act2","dblSvg","Download SVG")+btn("act2","dblPng","Download PNG")+"</div></div>"
-    +'<div class="sp-card" style="min-height:300px;display:flex;align-items:center;justify-content:center"><div id="dblStage" style="width:300px;height:300px"></div></div></div></div>',
+    +'<div class="sp-card" style="min-height:300px;display:flex;align-items:center;justify-content:center"><div id="dblStage" style="width:min(300px,100%);aspect-ratio:1"></div></div></div></div>',
   init:function(){
     function rnd(seed){var s=seed%2147483647;if(s<=0)s+=2147483646;return function(){s=s*16807%2147483647;return (s-1)/2147483646;};}
     function blobPath(){var pts=+$("dblPts").value,con=(+$("dblCon").value)/100,rand=rnd(+$("dblSeed").value||1),cx=150,cy=150,R=112;

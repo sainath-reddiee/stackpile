@@ -1785,3 +1785,34 @@
   .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:560px){.dz-btns{flex:1 1 100%}.dz-btns>*{flex:1 1 auto}}
+
+/* Layout audit ALL tools 12 Dec: root guards for every tool/studio/page.
+   Usable panel width at 390px is ~330px; nothing may exceed it silently
+   (html,body overflow-x:clip would hide the excess). */
+.panel img,.panel video,.page-body img,.art-body img{max-width:100%;height:auto}
+.panel canvas:not(.sp-overlay):not(.sp5-overlay),.panel svg,.panel iframe{max-width:100%;height:auto}
+.panel pre,.howto pre{max-width:100%;overflow-x:auto}
+.panel input,.panel select,.panel textarea,.panel button{max-width:100%;box-sizing:border-box}
+.panel select{text-overflow:ellipsis}
+.panel :is(.st-bar,.sp-bar,.of-bar,.actions,.row) :is(input,select,textarea){min-width:0}
+.row>div{min-width:0}
+.dchip{min-width:0;max-width:100%}
+.dchip .dmeta{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sec-head .sec-title,.sec-head .all{white-space:normal;min-width:0}
+.tbl-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+@media (max-width:640px){
+  /* Wide result tables scroll inside the panel instead of clipping.
+     Docs cheat tables (.td-table) and article tables already stack. */
+  .panel table:not(.td-table):not(.cg-table){display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+  .panel td,.panel th{overflow-wrap:anywhere}
+  .actions>.act,.actions>.act2,.actions>button{flex:1 1 140px;min-width:0}
+  .row>div{flex:1 1 min(150px,100%)}
+  :is(h1,h2).hero .hl{white-space:normal}
+  .dz,.sp-drop,.of-drop{overflow-wrap:anywhere}
+}
+@media (max-width:640px){
+  /* A4 paper previews (GST invoice, resume) fit the phone instead of
+     forcing a 680px sideways scroll; print/PDF paths use their own size. */
+  .gi-prevwrap>div,.rb-prevwrap>div{width:100%!important;min-width:0!important;padding:20px 16px!important;box-sizing:border-box}
+  .gi-prevwrap,.rb-prevwrap{padding:8px!important}
+}
