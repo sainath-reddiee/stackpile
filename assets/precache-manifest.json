@@ -1,6 +1,6 @@
 {
- "build": "1a7e58eafd20",
- "totalBytes": 5202008,
+ "build": "1b6bde01e630",
+ "totalBytes": 5209503,
  "entries": [
   {
    "url": "/index.html",
@@ -39,8 +39,8 @@
    "bytes": 996
   },
   {
-   "url": "/assets/css/shell.css?v=6a426234",
-   "bytes": 157510
+   "url": "/assets/css/shell.css?v=cd81e6d7",
+   "bytes": 160335
   },
   {
    "url": "/assets/css/tool-docs.css?v=221e9060",
@@ -179,8 +179,8 @@
    "bytes": 109394
   },
   {
-   "url": "/assets/js/sponsors.js?v=e821c515",
-   "bytes": 47222
+   "url": "/assets/js/sponsors.js?v=cb89cd38",
+   "bytes": 51892
   },
   {
    "url": "/assets/js/docs-lazy-map.js?v=4c5a503d",

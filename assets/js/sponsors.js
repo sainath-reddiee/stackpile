@@ -471,10 +471,20 @@ function updatePreview(){
 }
 function refreshBooking(){
   if(!bk||!document.body.contains(bk.root))return;
+  if(bk.invHead){
+    var t=state.totals;
+    bk.invHead.textContent=t?("Sponsor slots: "+t.taken+" of "+t.capacity+" taken · "+t.available+" left"+(t.pending?" · "+t.pending+" pending":"")):"Sponsor slots: 10 placements · availability confirmed by email";
+  }
+  if(bk.toggleBtns){var cd=bkValues().durationDays;[30,90].forEach(function(days){bk.toggleBtns[days].className="sp-toggle-btn"+(days===cd?" is-on":"");bk.toggleBtns[days].setAttribute("aria-pressed",days===cd?"true":"false");});}
   /* Slot cards: price + whether the slot is running right now. */
   SLOT_DEFS.forEach(function(d){
     var card=bk.slotCards[d.id];if(!card)return;
-    card.price.textContent=pricesVisible()?money(state.prices[d.id][30])+" / 30 days · "+money(state.prices[d.id][90])+" / 90 days":"30 or 90 days · pricing by email enquiry";
+    var dur=bkValues().durationDays;
+    card.price.textContent=money(state.prices[d.id][dur]);
+    if(card.perDay)card.perDay.textContent=perDay(state.prices[d.id][dur],dur)+" · "+dur+" days"+(dur===90&&savePct(d)?" · save "+savePct(d)+"%":"");
+    if(card.left){card.left.textContent=slotsLeftText(d);card.left.className="sp-left-pill "+((state.inventory[d.id]&&state.inventory[d.id].soldOut)?"is-out":"is-open");}
+    if(card.dots){while(card.dots.firstChild)card.dots.removeChild(card.dots.firstChild);var inv2=state.inventory[d.id];var cap=inv2?inv2.capacity:d.capacity;var taken=inv2?inv2.taken:0;for(var di=0;di<cap;di++)card.dots.appendChild(el("i","sp-dot"+(di<taken?" is-taken":" is-free")));}
+    if(card.cal&&card.cal.parentNode){var nc=calendarStrip(d);card.cal.parentNode.replaceChild(nc,card.cal);card.cal=nc;}
     var inv=state.inventory[d.id];
     if(state.apiOk&&inv){
       card.status.textContent=inventoryText(d.id)+(inv.soldOut?" Pick a start date after that, or email "+CONTACT_EMAIL+" for the waitlist.":"");
@@ -609,6 +619,40 @@ function submitBooking(e){
   });
 }
 
+
+/* ---- Advertise redesign helpers ---- */
+function perDay(price,days){return "$"+(price/days).toFixed(2)+"/day";}
+function savePct(d){var a=state.prices[d.id][30]*3,b=state.prices[d.id][90];return a>b?Math.round((1-b/a)*100):0;}
+function placementMock(d){
+  var mock=el("span","sp-mock sp-mock-"+d.id);mock.setAttribute("aria-hidden","true");
+  var bar=el("span","sp-mock-bar");bar.appendChild(el("i"));bar.appendChild(el("i"));bar.appendChild(el("i"));mock.appendChild(bar);
+  if(d.id==="home-tile"){var g=el("span","sp-mock-grid");for(var i=0;i<4;i++)g.appendChild(el("span","sp-mock-cell"+(i===1?" is-ad":"")));mock.appendChild(g);}
+  else if(d.id==="guide-category"){var r=el("span","sp-mock-rows");r.appendChild(el("span","sp-mock-line"));r.appendChild(el("span","sp-mock-line is-ad"));r.appendChild(el("span","sp-mock-line"));mock.appendChild(r);}
+  else{var r2=el("span","sp-mock-rows");r2.appendChild(el("span","sp-mock-line"));r2.appendChild(el("span","sp-mock-strip is-ad"));r2.appendChild(el("span","sp-mock-line"));mock.appendChild(r2);}
+  mock.appendChild(el("span","sp-mock-cap",d.id==="home-tile"?"Home · Sponsored row":d.id==="tool-strip"?"Every tool page":d.id==="guide-category"?"Guides & categories":"Home · after Quick tools"));
+  return mock;
+}
+function calendarStrip(d){
+  var wrap=el("span","sp-cal");wrap.setAttribute("aria-label","Availability for the next 14 days");
+  var inv=state.inventory[d.id];
+  var base=new Date(todayStr()+"T00:00:00Z");
+  for(var i=0;i<14;i++){
+    var dt=new Date(base.getTime()+i*86400000);
+    var iso=dt.toISOString().slice(0,10);
+    var full=!!(inv&&inv.soldOut&&inv.nextAvailableDate&&iso<inv.nextAvailableDate);
+    var cell=el("span","sp-cal-day"+(full?" is-full":" is-open"),String(dt.getUTCDate()));
+    cell.title=prettyDate(iso)+(full?" — full":" — open");
+    wrap.appendChild(cell);
+  }
+  return wrap;
+}
+function slotsLeftText(d){
+  var inv=state.inventory[d.id];
+  if(!state.apiOk||!inv)return d.capacity+" slot"+(d.capacity>1?"s":"")+" · check by email";
+  if(inv.soldOut)return "Sold out"+(inv.nextAvailableDate?" · next "+prettyDate(inv.nextAvailableDate):"");
+  return inv.available+" of "+inv.capacity+" left";
+}
+
 function mountBooking(root){
   while(root.firstChild)root.removeChild(root.firstChild);
   bk={root:root,form:null,f:{},slotCards:{},durLabels:{},busy:false,unavailable:false};
@@ -629,12 +673,25 @@ function mountBooking(root){
     try{banner.scrollIntoView({block:"start"});}catch(e){}
   }
 
+  var invHead=el("div","sp-inv-head");invHead.setAttribute("aria-live","polite");
+  bk.invHead=invHead;root.appendChild(invHead);
   var form=el("form","sp-book-form");
   form.setAttribute("novalidate","");
   bk.form=form;
 
   var slotFs=el("fieldset","sp-fieldset");
   slotFs.appendChild(el("legend","sp-label","1 · Pick a slot"));
+  var toggle=el("div","sp-dur-toggle");toggle.setAttribute("role","group");toggle.setAttribute("aria-label","Term length");
+  bk.toggleBtns={};
+  [30,90].forEach(function(days){
+    var b=el("button","sp-toggle-btn"+(days===30?" is-on":""),days+" days"+(days===90?" · save up to 16%":""));b.type="button";b.dataset.days=String(days);
+    b.addEventListener("click",function(){
+      var r=bk.form.querySelector('input[name="spBkDur"][value="'+days+'"]');if(r)r.checked=true;
+      bk.unavailable=false;scheduleAvailability();refreshBooking();
+    });
+    toggle.appendChild(b);bk.toggleBtns[days]=b;
+  });
+  slotFs.appendChild(toggle);
   var grid=el("div","sp-slotpick-grid");
   SLOT_DEFS.forEach(function(d,i){
     var lab=el("label","sp-slotpick");
@@ -643,14 +700,24 @@ function mountBooking(root){
     if(i===0)radio.checked=true;
     lab.appendChild(radio);
     var txt=el("span","sp-slotpick-txt");
-    txt.appendChild(el("b",null,d.title));
+    txt.appendChild(placementMock(d));
+    var head=el("span","sp-card-head");
+    head.appendChild(el("b",null,d.title));
+    var left=el("span","sp-left-pill is-open",slotsLeftText(d));
+    head.appendChild(left);txt.appendChild(head);
     txt.appendChild(el("span","sp-slotpick-where",d.where));
+    var priceRow=el("span","sp-price-row");
     var price=el("span","sp-slotpick-price");
+    var per=el("span","sp-perday");
+    priceRow.appendChild(price);priceRow.appendChild(per);txt.appendChild(priceRow);
+    var dots=el("span","sp-dots");txt.appendChild(dots);
+    var cal=calendarStrip(d);txt.appendChild(cal);
+    txt.appendChild(el("span","sp-cal-cap","Next 14 days · green = open"));
     var status=el("span","sp-slot-status");
-    txt.appendChild(price);txt.appendChild(status);
+    txt.appendChild(status);
     lab.appendChild(txt);
     grid.appendChild(lab);
-    bk.slotCards[d.id]={price:price,status:status};
+    bk.slotCards[d.id]={price:price,status:status,left:left,perDay:per,dots:dots,cal:cal};
   });
   slotFs.appendChild(grid);
   form.appendChild(slotFs);
