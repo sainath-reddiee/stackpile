@@ -59,8 +59,7 @@ model files on first use). The hub itself is static files.
   curated docs still get a generated Related strip.
 - `assets/js/docs/<category>.js` — the curated content, one entry per tool id in
   `window.TOOL_DOCS` (lead, steps, tips, traps, cheat tables, one-click recipes,
-  FAQ, related ids). 53 tools are documented so far: `developer.js` (12),
-  `data-text.js` (13), `security-utilities.js` (14) and `business-design.js` (15).
+  FAQ, related ids). 1,056 tools are documented (B11 audit, 12 Dec 2026).
   To document a tool, add a key. Rates, slabs and prices in the finance
   entries should be re-checked against official sources each year.
 
@@ -156,11 +155,11 @@ The mobile dock is Home, Categories, Search (raised), Recent, Favorites. Blog is
 
 ## Tools are one file each
 
-872 of the 926 tools live in `assets/tools/<category>/<id>.js` (list in `assets/tools/manifest.json`). The page keeps a small stub for each (id, category, name, description), so search, lists, counts and Home render immediately. The first time anything reads another field of a tool (`run`, `extras`, `sample` ...) `assets/js/tool-lazy.js` fetches that tool's file and fills the stub in place. Tool order and object identity do not change, and no caller needed editing.
+904 of the 1,056 tools live in `assets/tools/<category>/<id>.js` (list in `assets/tools/manifest.json`). The page keeps a small stub for each (id, category, name, description), so search, lists, counts and Home render immediately. The first time anything reads another field of a tool (`run`, `extras`, `sample` ...) `assets/js/tool-lazy.js` fetches that tool's file and fills the stub in place. Tool order and object identity do not change, and no caller needed editing.
 
 - Edit a tool: open its file under `assets/tools/`. Do not edit the stub left in `index.html` or `assets/js/app-*.js`; only its id, category, name and description are read from there.
 - Change a tool's name or description: change both the stub in the source script and the object in its tool file.
-- The other 90 tools are built by loops or are spliced in at runtime (Agent Skills and presets, the studios in `studios-pro.js`), so they stay in code.
+- The other 152 tools are built by loops or are spliced in at runtime (Agent Skills and presets, the studios in `studios-pro.js`), so they stay in code.
 - `node scripts/split-tools.js --dry` reports what would be split. It needs `npm i acorn` (dev only). Re-running it after a split does nothing.
 - Hosting must be http(s): tool files are fetched with a same-origin request, so opening `index.html` straight from disk will not load tools.
 - Pull requests that touch one tool now touch one small file.
@@ -194,7 +193,7 @@ Known limits, also shown in the tool docs: spreadsheet colours and fonts are not
 
 ## Guides and cheatsheets
 
-`assets/js/docs/*.js` now cover every tool (963). `scripts/validate-docs.js <file>` checks the shape of a docs file (lead, 2 to 6 steps, tips or traps, a cheat table, FAQ, existing related ids, no en or em dashes). The converter entries in `docs/office.js` are generated from the converter table.
+`assets/js/docs/*.js` now cover every tool (1,056). `scripts/validate-docs.js <file>` checks the shape of a docs file (lead, 2 to 6 steps, tips or traps, a cheat table, FAQ, existing related ids, no en or em dashes). The converter entries in `docs/office.js` are generated from the converter table.
 
 ## Search demo
 
@@ -306,8 +305,8 @@ presentation plus `localStorage` on the device; no network, no tracking.
   entry's `f` field, sourced from the authored docs — never scraped from
   rendered HTML, so templated basics questions cannot contaminate
   schema. The middleware validates `f` (count and length caps, counted
-  toward the body cap) and fails open to no FAQ schema. 987 routes,
-  4,973 pairs; max chunk 543,872 of the 655,360-byte cap (asserted in
+  toward the body cap) and fails open to no FAQ schema. 981 routes,
+  4,943 pairs; max chunk 543,884 of the 655,360-byte cap (asserted in
   `scripts/generate-prerender.js`).
 - **FAQ links**: authored answers may contain `[[tool:id|label]]`,
   `[[blog:slug|label]]` or `[[page:id|label]]`. Rendering escapes first,
@@ -324,7 +323,7 @@ presentation plus `localStorage` on the device; no network, no tracking.
   every docs file in index order with a duplicate detector. Errors fail
   the run; warnings (FAQ depth under 5, missing cheat table, dash
   style, long lead) are reported only. Current state: 1,056 entries,
-  0 errors, 102 warnings.
+  0 errors, 116 warnings.
 - **Shadowed docs disposition (owner decision pending)**: 18 ids were
   audited with duplicate `TOOL_DOCS` assignments; `pos-bill` and
   `gst-filing` were already single when B9 re-checked. The remaining 16
