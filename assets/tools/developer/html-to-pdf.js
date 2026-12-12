@@ -8,6 +8,8 @@ __lazyFill("html-to-pdf",{id:"html-to-pdf",cat:"Developer",name:"HTML to PDF",
  +'<div class="row"><div><label class="f" for="cvHtmlFile">Load an .html file</label><input type="file" id="cvHtmlFile" accept=".html,.htm,text/html"></div>'
  +'<div><label class="f" for="cvHtmlTheme2">Theme</label><select id="cvHtmlTheme2"><option value="clean" selected>Clean</option><option value="cream">Cream</option><option value="ocean">Ocean</option><option value="mono">Typewriter</option><option value="dark">Dark page</option></select></div>'
  +'<div><label class="f" for="cvHtmlPaper">Paper</label><select id="cvHtmlPaper"><option value="a4" selected>A4</option><option value="letter">US Letter</option><option value="a5">A5</option></select></div>'
+ +'<div><label class="f" for="cvHtmlMargin">Margins</label><select id="cvHtmlMargin"><option value="34">Narrow</option><option value="56" selected>Normal</option><option value="80">Wide</option></select></div>'
+ +'<div><label class="f" for="cvHtmlOrient">Orientation</label><select id="cvHtmlOrient"><option value="portrait" selected>Portrait</option><option value="landscape">Landscape</option></select></div>'
  +'<div><label class="f">Options</label><label style="display:block;padding:4px 0"><input type="checkbox" id="cvHtmlNums" checked> Page numbers</label></div></div>'
  +'<div><label class="f">Live preview</label><iframe id="cvHtmlPreview" sandbox="" title="HTML preview" style="width:100%;height:260px;border:1px solid var(--border,#e3d5bd);border-radius:8px;background:#fff"></iframe></div>'
  +'<script>(function(){var f=document.getElementById("cvHtmlFile");if(f&&!f.__cv){f.__cv=1;f.addEventListener("change",function(){var file=f.files[0];if(!file)return;file.text().then(function(t){var ta=document.getElementById("toolInput");if(ta){ta.value=t;ta.dispatchEvent(new Event("input"));}});});}'
@@ -17,6 +19,7 @@ __lazyFill("html-to-pdf",{id:"html-to-pdf",cat:"Developer",name:"HTML to PDF",
    if(typeof CVX==="undefined"||!CVX.htmlSnippetToPdf)throw new Error("The PDF engine didn't load — reload the page.");
    var g=function(id,d){var e=document.getElementById(id);return e?e.value:d;};
    return CVX.htmlSnippetToPdf(inp,{theme:g("cvHtmlTheme2","clean"),paper:g("cvHtmlPaper","a4"),
+     margin:parseInt(g("cvHtmlMargin","56"),10),landscape:g("cvHtmlOrient","portrait")==="landscape",
      pageNumbers:!!(document.getElementById("cvHtmlNums")||{}).checked}).then(function(out){
      var name=(out.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"html-document")+".pdf";
      dlBlob(new Blob([out.bytes],{type:"application/pdf"}),name);
