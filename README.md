@@ -201,3 +201,30 @@ Summariser loads PDF/TXT/MD/image files with OCR pre-step and chunked
 long-document summarising. Compare does word + visual diff with a report;
 Repair diagnoses damage first and batches. Scan adds Board/Photo filters
 and duplicate/replace page. Tests: `node tests/audio-ai-b5.test.mjs`.
+
+## P2P Share + whiteboard collaboration (B7)
+
+`assets/js/p2p-core.js` (shared core), `assets/tools/files/p2p-share.js`, and
+the collaboration layer in `assets/tools/design/whiteboard.js` implement
+browser-to-browser file transfer and live whiteboard rooms over encrypted
+WebRTC data channels: presence, cursors, chat, laser pointer, host approval,
+per-receiver revocable invite links, pre-send compress/encrypt, and a manual
+offer/answer code exchange that contacts no server at all.
+
+Room signalling is a Pages Function + D1 polling service
+(`functions/api/signal/[[path]].js`, `functions/_lib/signal/`, schema in
+`migrations/0002_signal.sql`), following the sponsors pattern. It stores only
+introductions: room codes, hashed tokens, display names, join status and
+SDP/ICE payloads in transit. No file, board or chat content is ever stored
+server-side. Rooms expire after 15 minutes idle; join attempts are rate
+limited and a room locks after 10 failed link-key attempts. Connections are
+STUN-only — there is no TURN relay, and failure is reported honestly.
+
+**Owner setup (one time):** create a D1 database in Cloudflare and bind it as
+`SIGNAL_DB` in the Pages project (Settings → Functions → D1 database
+bindings), then redeploy. Tables are created lazily
+(`CREATE TABLE IF NOT EXISTS`), so no migration run is required. Until the
+binding exists, `GET /api/signal/health` reports `configured:false`, room
+creation returns 503, and both tools fall back to manual code exchange —
+signalling is never faked. The sponsors checkout stays disabled and
+untouched; signalling uses its own binding, not `SPONSORS_DB`.
