@@ -1098,7 +1098,7 @@ function wireDeckLinks(wrap){
 function renderHomeTagBar(){
   var chipsEl=$("homeTagChips");if(!chipsEl)return;
   chipsEl.innerHTML=tagChipsHTML(TOOLS,HOMEF.tags);
-  wireTagChips(chipsEl,HOMEF.tags,function(){renderPileDeck();if(typeof renderMostUsed==="function")renderMostUsed();});
+  wireTagChips(chipsEl,HOMEF.tags,function(){renderPileDeck();if(typeof renderMostUsed==="function")renderMostUsed();if(HOMEF.tags.length){var d=$("pileDeck");if(d)setTimeout(function(){d.scrollIntoView({behavior:"instant",block:"start"});},30);}});
   var s=$("homeSort");
   if(s&&!s.getAttribute("data-wired")){s.setAttribute("data-wired","1");s.addEventListener("change",function(){HOMEF.sort=s.value;renderPileDeck();if(typeof syncRoute==="function")syncRoute();});}
   if(s)s.value=HOMEF.sort;
