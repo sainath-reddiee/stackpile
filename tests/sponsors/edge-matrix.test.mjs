@@ -91,6 +91,33 @@ describe("edge matrix", { skip }, () => {
     assert.equal(row(db, b.id).status, "paid_pending_approval");
   });
 
+  test("INR+GST without product id: settlement net equals price -> paid", async () => {
+    const { db, env } = await setup();
+    const b = bookingFixture({ slotId: "home-tile", price: 49, priceCents: 4900 });
+    await dbMod.createPendingBooking(db, b);
+    const e = { ...env };
+    for (const k of Object.keys(e)) if (k.startsWith("DODO_PRODUCT_")) delete e[k];
+    const r = await webhook(e, { type: "payment.succeeded", data: {
+      payment_id: "pay_gst_1", status: "succeeded", total_amount: 555285, currency: "INR",
+      settlement_amount: 5782, settlement_tax: 882, settlement_currency: "USD",
+      metadata: { booking_id: b.id } } }, "msg_gst_1");
+    assert.equal(r.status, 200);
+    assert.equal(row(db, b.id).status, "paid_pending_approval");
+  });
+
+  test("settlement net below price -> not paid", async () => {
+    const { db, env } = await setup();
+    const b = bookingFixture({ slotId: "home-tile", price: 49, priceCents: 4900 });
+    await dbMod.createPendingBooking(db, b);
+    const e = { ...env };
+    for (const k of Object.keys(e)) if (k.startsWith("DODO_PRODUCT_")) delete e[k];
+    await webhook(e, { type: "payment.succeeded", data: {
+      payment_id: "pay_gst_2", status: "succeeded", total_amount: 555285, currency: "INR",
+      settlement_amount: 4000, settlement_tax: 100, settlement_currency: "USD",
+      metadata: { booking_id: b.id } } }, "msg_gst_2");
+    assert.notEqual(row(db, b.id).status, "paid_pending_approval");
+  });
+
   test("currency mismatch without product id -> not paid", async () => {
     const { db, env } = await setup();
     const b = bookingFixture({ slotId: "home-tile", price: 49, priceCents: 4900 });

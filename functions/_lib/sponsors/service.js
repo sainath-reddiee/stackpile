@@ -215,12 +215,20 @@ export async function processDodoEvent(env, payload) {
     /* Adaptive currency: Dodo may convert USD price and add tax (INR+GST);
        matching product + booking metadata is authoritative then. */
     const productVerified = expectedProduct && event.productIds.includes(expectedProduct);
-    if (!productVerified && event.amount !== null &&
+    // Settlement check: tax-exclusive settled amount in the booking currency
+    // equals the booked price (works for INR/GST etc. without product ids).
+    const settlementVerified =
+      event.settlementAmount !== null &&
+      !!event.settlementCurrency &&
+      event.settlementCurrency.toUpperCase() === booking.currency &&
+      event.settlementAmount - event.settlementTax === booking.price_cents;
+    const verified = productVerified || settlementVerified;
+    if (!verified && event.amount !== null &&
       event.amount !== booking.price_cents && event.amount !== booking.price_cents / 100) {
       await updateBooking(db, booking.id, { failure_reason: "webhook_amount_mismatch" });
       return "mismatch:amount";
     }
-    if (!productVerified && event.currency && event.currency.toUpperCase() !== booking.currency) {
+    if (!verified && event.currency && event.currency.toUpperCase() !== booking.currency) {
       await updateBooking(db, booking.id, { failure_reason: "webhook_currency_mismatch" });
       return "mismatch:currency";
     }
