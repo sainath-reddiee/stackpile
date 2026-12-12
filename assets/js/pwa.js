@@ -41,6 +41,18 @@
     return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   }
+  /* Which install path this browser actually offers. Apple does not
+     allow websites to show an install prompt on iOS/iPadOS (no
+     beforeinstallprompt in Safari or Chrome there), so iOS must get
+     Share-sheet steps as the primary action, never a dead button. */
+  function platform() {
+    var ua = navigator.userAgent || "";
+    if (standalone()) return "installed";
+    if (isIOS()) return /crios|fxios|edgios/i.test(ua) ? "ios-other" : "ios-safari";
+    if (/android/i.test(ua)) return "android";
+    if (/firefox/i.test(ua)) return "firefox";
+    return "desktop";
+  }
 
   /* theme-color follows the manual Cream/Dark toggle (the manifest
      itself can only carry the cream default). */
@@ -203,6 +215,65 @@
     }).catch(function () {});
   }
 
+  /* ---------------- Install guide page (/page/install) ----------------
+     The guide body ships a neutral placeholder; this fills it with the
+     one correct primary action for the visitor's browser. Re-runs when
+     beforeinstallprompt arrives or the SPA renders the page. */
+  function guideCard(html) {
+    return '<div style="border:2px solid var(--line,#241a10);border-radius:14px;' +
+      'background:var(--panel,#fffdf7);padding:14px 16px;margin:14px 0">' + html + "</div>";
+  }
+  function enhanceInstallGuide() {
+    var host = document.getElementById("installGuideAction");
+    if (!host) return;
+    var p = platform();
+    var html;
+    if (p === "installed") {
+      html = guideCard("<p style=\"margin:0\"><b>Already installed ✓</b> " +
+        "You are using Stackpile as an app on this device — nothing more to do.</p>");
+    } else if (deferredPrompt) {
+      html = guideCard('<p style="margin:0 0 10px"><b>Install on this device</b> — ' +
+        'one tap, no app store.</p><button type="button" class="act" id="installGuideBtn">' +
+        "Install Stackpile</button>");
+    } else if (p === "ios-safari" || p === "ios-other") {
+      html = guideCard(
+        "<p style=\"margin:0 0 8px\"><b>Install on this iPhone/iPad</b></p>" +
+        "<p style=\"margin:0 0 8px\">There is no Install button to tap here: " +
+        "Apple does not allow websites to show an install prompt on iPhone or iPad. " +
+        "Installing is done from the browser's Share menu instead:</p>" +
+        "<ol style=\"margin:0;padding-left:22px\">" +
+        "<li>Tap <b>Share</b> — the square with an arrow pointing up" +
+        (p === "ios-other" ? " (in Chrome, the ⋯ menu → Share)" : " at the bottom of Safari") + ".</li>" +
+        "<li>Scroll down and tap <b>Add to Home Screen</b> (square with a <b>+</b>).</li>" +
+        "<li>Tap <b>Add</b>. The Stackpile icon appears on your home screen " +
+        "and opens full-screen, without browser bars.</li></ol>");
+    } else if (p === "android") {
+      html = guideCard(
+        "<p style=\"margin:0 0 8px\"><b>Install on this Android phone</b></p>" +
+        "<p style=\"margin:0\">Tap the <b>⋮ three-dot menu</b> (top right of Chrome), " +
+        "then <b>Install app</b> (on some phones: <b>Add to Home screen</b>), then " +
+        "<b>Install</b>. If an Install prompt appears on this page, you can use that instead.</p>");
+    } else if (p === "firefox") {
+      html = guideCard(
+        "<p style=\"margin:0 0 8px\"><b>Install from Firefox</b></p>" +
+        "<p style=\"margin:0\">Firefox does not offer an install prompt for Stackpile. " +
+        "On Android: <b>⋮ menu → Add to Home screen</b>. On desktop, bookmark " +
+        "<b>stackpile.dev</b> — tools still run on your device and work offline after a first visit in Chrome/Edge.</p>");
+    } else {
+      html = guideCard(
+        "<p style=\"margin:0 0 8px\"><b>Install on this computer</b></p>" +
+        "<p style=\"margin:0\">In Chrome or Edge, click the <b>install icon</b> at the " +
+        "right end of the address bar (a monitor with a down arrow), or open the " +
+        "<b>⋮ / … menu → Save and share / Apps → Install Stackpile</b>, then " +
+        "<b>Install</b>. If an Install prompt appears on this page, you can use that instead.</p>");
+    }
+    if (host.getAttribute("data-sp-install-state") === p + ":" + (!!deferredPrompt)) return;
+    host.setAttribute("data-sp-install-state", p + ":" + (!!deferredPrompt));
+    host.innerHTML = html;
+    var btn = document.getElementById("installGuideBtn");
+    if (btn) btn.addEventListener("click", promptInstall);
+  }
+
   /* ---------------- Settings row ---------------- */
   function statusText() {
     if (!supported()) return "This browser does not support offline app storage, so Stackpile needs a connection to load. Tools still run on your device once loaded.";
@@ -216,6 +287,7 @@
     if (sub) sub.textContent = statusText();
     var installBtn = document.getElementById("setInstallApp");
     if (installBtn) installBtn.hidden = !deferredPrompt || standalone();
+    enhanceInstallGuide();
   }
   function wireSettings() {
     var installBtn = document.getElementById("setInstallApp");
@@ -242,11 +314,20 @@
     promptInstall: promptInstall,
     canInstall: function () { return !!deferredPrompt; },
     standalone: standalone,
+    platform: platform,
+    enhanceInstallGuide: enhanceInstallGuide,
     registration: function () { return registration; },
   };
 
   function boot() {
     wireSettings();
+    /* The install guide renders through the SPA, possibly after boot:
+       watch for its placeholder and fill in the right action. */
+    try {
+      new MutationObserver(function () { enhanceInstallGuide(); })
+        .observe(document.body, { childList: true, subtree: true });
+    } catch (e) { /* guide keeps its static steps */ }
+    enhanceInstallGuide();
     if ("requestIdleCallback" in window) requestIdleCallback(register, { timeout: 4000 });
     else setTimeout(register, 1200);
   }
