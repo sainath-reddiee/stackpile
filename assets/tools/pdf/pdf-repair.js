@@ -15,7 +15,7 @@
    return !!window.StackpileB5Bridge;
   }catch(e){return false;}
  }
- var DESC="Diagnose and repair damaged PDFs on this device, one or a batch at a time: each file gets a plain-language diagnosis first (missing header, truncated download, broken cross-reference, password protection), then salvage copies every recoverable page into a fresh, clean PDF. Download repaired files individually or as one ZIP, with a diagnosis report. Severe corruption and password-protected files are called out honestly — repair never removes a password. Nothing is uploaded.";
+ var DESC="Diagnose and repair damaged PDFs on this device, one or a batch at a time: each file gets a plain-language diagnosis first (missing header, truncated download, broken cross-reference, password protection), then salvage copies the pages into a fresh, clean PDF when the file can still be opened (a file cut off mid-object may recover no pages at all — the outcome says which happened). Download repaired files individually or as one ZIP, with a diagnosis report. Severe corruption and password-protected files are called out honestly — repair never removes a password. Nothing is uploaded.";
  var state={files:[],results:[],busy:false};
  function el(id){return document.getElementById(id);}
  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -70,6 +70,9 @@
   var fatal=findings.some(function(f){return f.level==="error"&&/No %PDF- header|too small/.test(f.msg);});
   if(fatal)return {name:file.name,findings:findings,bytes:null,
    outcome:"Not repaired — this does not look like a recoverable PDF. Re-download or re-export the original if you can."};
+  if(findings.some(function(f){return /\/Encrypt/.test(f.msg);}))
+   return {name:file.name,findings:findings,bytes:null,
+    outcome:"Not repaired — this PDF is password-protected or restricted, and repair never removes a password or restrictions. Unlock it first with its password (Unlock PDF), then repair the unlocked copy if it is still damaged."};
   if(typeof PDFLib==="undefined")throw new Error("The PDF library did not load — reload the page and try again.");
   try{
    var src=await PDFLib.PDFDocument.load(file.bytes.slice(0),{ignoreEncryption:true,updateMetadata:false});

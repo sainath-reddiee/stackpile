@@ -14,6 +14,29 @@ function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"
 function fmtB(n){return (typeof fmtBytes==="function")?fmtBytes(n):Math.max(1,Math.round(n/1024))+" KB";}
 function base(name){return String(name||"file").replace(/\.[^.]*$/,"")||"file";}
 function hexRgb(h){var m=/^#?([0-9a-f]{6})$/i.exec(String(h||""));if(!m)return[0.15,0.1,0.05];var n=parseInt(m[1],16);return[((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255];}
+/* Stamp text for the standard PDF fonts: keep WinAnsi characters
+   (é, —, ·, •), transliterate ₹/arrows/ticks, and name anything that
+   had to be dropped instead of letting pdf-lib throw raw. */
+function stampText(s){
+ var t=String(s==null?"":s)
+  .replace(/[\u00A0\u202F\u2009]/g," ")
+  .replace(/₹/g,"Rs.").replace(/→/g,"->").replace(/←/g,"<-")
+  .replace(/[✓✔]/g,"[v]").replace(/[✗✘]/g,"[x]");
+ var dropped={};
+ t=t.split("").map(function(ch){
+  var c=ch.charCodeAt(0);
+  if(c>=0x20&&c<=0x7E)return ch;
+  if(c>=0xA0&&c<=0xFF&&c!==0xAD)return ch;
+  if("\u20AC\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u017D\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u017E\u0178".indexOf(ch)>=0)return ch;
+  var decomp=ch.normalize?ch.normalize("NFD").replace(/[\u0300-\u036F]/g,""):"";
+  if(decomp&&/^[\x20-\x7E]+$/.test(decomp))return decomp;
+  dropped[ch]=1;return "";
+ }).join("");
+ var bad=Object.keys(dropped);
+ if(bad.length&&!t.trim())
+  throw new Error("that stamp text ("+bad.join(" ")+") cannot be drawn with the standard PDF fonts — use Latin letters, or add the text as an image watermark instead");
+ return t;
+}
 function parseRange(spec,count){
   spec=String(spec||"").trim();if(!spec||/^all$/i.test(spec))return null;
   var out=[],seen={};
@@ -92,9 +115,21 @@ async function byokChat(prompt){
   if(!res||!String(res.text||"").trim())throw new Error("the provider returned an empty answer — try again or pick another model");
   return String(res.text).trim();
 }
+function chunkFallback(text,max){
+ var out=[],t=String(text||"");
+ while(t.length>max){var cut=t.lastIndexOf(". ",max);if(cut<max*0.4)cut=t.lastIndexOf(" ",max);if(cut<1)cut=max;
+  out.push(t.slice(0,cut+1).trim());t=t.slice(cut+1).trim();}
+ if(t)out.push(t);
+ return out.length?out:[""];
+}
+function requireB5(){
+ loadB5();
+ if(!window.StackpileB5||typeof window.StackpileB5.aiStepPrompt!=="function")
+  throw new Error("the AI module could not load — check your connection and reload the page, then run the workflow again");
+}
 async function onDeviceTranslate(text,pair){
   if(typeof aiSeq2Seq!=="function")throw new Error("the on-device AI engine did not load — reload and try again");
-  var chunks=window.StackpileB5?window.StackpileB5.chunkTextPlan(text,3500):[text.slice(0,3500)];
+  var chunks=window.StackpileB5?window.StackpileB5.chunkTextPlan(text,3500):chunkFallback(text,3500);
   var m=await aiSeq2Seq("Xenova/opus-mt-"+pair,"wfStatus");
   var outs=[];
   for(var i=0;i<chunks.length;i++){
@@ -119,7 +154,7 @@ async function onDeviceSummarise(text,styleKey){
     var gen=await aiS2SDecode(m,enc,{startId:2,eosIds:[2],maxNew:st.maxNew,forcedFirst:0,minNew:st.minNew});
     return m.tok.decode(gen,true).trim();
   }
-  var chunks=window.StackpileB5?window.StackpileB5.chunkTextPlan(text,5000):[text.slice(0,6000)];
+  var chunks=window.StackpileB5?window.StackpileB5.chunkTextPlan(text,5000):chunkFallback(text,5000);
   var parts=[];
   for(var i=0;i<chunks.length;i++)parts.push(await one(chunks[i]));
   var joined=parts.filter(Boolean).join(" ");
@@ -167,7 +202,7 @@ var STEPS={
      var d=await PDFLib.PDFDocument.create(),pages=await d.copyPages(src,idx);
      pages.forEach(function(p){d.addPage(p);});return pdfOut(await savePdf(d),c.name,"-reversed");}},
  "pdf-resize":{label:"Resize pages (scale)",group:"PDF pages",inn:"pdf",out:"pdf",
-   opts:[{k:"scale",label:"Scale % (50–200)",kind:"number",def:100,min:10,max:400}],
+   opts:[{k:"scale",label:"Scale % (10–400)",kind:"number",def:100,min:10,max:400}],
    run:async function(c,o){var s=Math.min(400,Math.max(10,+o.scale||100))/100,src=await loadPdf(c.bytes),d=await PDFLib.PDFDocument.create();
      for(var i=0;i<src.getPageCount();i++){var sp=src.getPage(i),sz=sp.getSize(),emb=await d.embedPage(sp);
        var pg=d.addPage([sz.width*s,sz.height*s]);pg.drawPage(emb,{x:0,y:0,xScale:s,yScale:s});}
@@ -176,7 +211,7 @@ var STEPS={
    opts:[{k:"text",label:"Watermark text",kind:"text",def:"DRAFT"},{k:"opacity",label:"Opacity %",kind:"number",def:18,min:3,max:90},
      {k:"color",label:"Colour",kind:"color",def:"#b45309"}].concat(SCOPE_OPTS),
    run:async function(c,o){var d=await loadPdf(c.bytes),font=await d.embedFont(PDFLib.StandardFonts.HelveticaBold);
-     var idx=scopePages(o.scope,o.range,d.getPageCount()),rgb=hexRgb(o.color),txt=String(o.text||"").trim()||"DRAFT";
+     var idx=scopePages(o.scope,o.range,d.getPageCount()),rgb=hexRgb(o.color),txt=stampText(String(o.text||"").trim()||"DRAFT");
      idx.forEach(function(i){var p=d.getPage(i),sz=p.getSize(),size=Math.max(18,Math.min(90,sz.width*0.11));
        var w=font.widthOfTextAtSize(txt,size);
        p.drawText(txt,{x:(sz.width-w*Math.SQRT1_2)/2,y:(sz.height-w*Math.SQRT1_2)/2,size:size,font:font,
@@ -187,7 +222,7 @@ var STEPS={
      {k:"template",label:"Format",kind:"select",def:"n",options:[["n","3"],["of","3 of 12"],["page","Page 3"]]},
      {k:"start",label:"Start at",kind:"number",def:1,min:0,max:9999},{k:"skipFirst",label:"Skip first page (cover)",kind:"check",def:false}],
    run:async function(c,o){var d=await loadPdf(c.bytes),font=await d.embedFont(PDFLib.StandardFonts.Helvetica),total=d.getPageCount();
-     for(var i=0;i<total;i++){if(o.skipFirst&&i===0)continue;var p=d.getPage(i),sz=p.getSize(),n=(+o.start||1)+i-(o.skipFirst?1:0);
+     for(var i=0;i<total;i++){if(o.skipFirst&&i===0)continue;var p=d.getPage(i),sz=p.getSize(),n=((o.start===""||o.start==null||isNaN(+o.start))?1:Math.max(0,Math.min(9999,+o.start)))+i-(o.skipFirst?1:0);
        var txt=o.template==="of"?n+" of "+total:o.template==="page"?"Page "+n:String(n),w=font.widthOfTextAtSize(txt,10);
        var x=o.pos.indexOf("left")>=0?36:o.pos.indexOf("right")>=0?sz.width-36-w:(sz.width-w)/2;
        var y=o.pos.indexOf("top")===0?sz.height-30:24;
@@ -198,7 +233,7 @@ var STEPS={
      {k:"align",label:"Alignment",kind:"select",def:"center",options:[["left","Left"],["center","Centre"],["right","Right"]]}],
    run:async function(c,o){var d=await loadPdf(c.bytes),font=await d.embedFont(PDFLib.StandardFonts.Helvetica);
      function fill(t){return String(t||"").replace(/\{date\}/g,new Date().toLocaleDateString("en-IN")).replace(/\{file\}/g,base(c.name));}
-     var head=fill(o.header),foot=fill(o.footer);
+     var head=stampText(fill(o.header)),foot=stampText(fill(o.footer));
      if(!head.trim()&&!foot.trim())throw new Error("type a header, a footer, or both — both are empty");
      for(var i=0;i<d.getPageCount();i++){var p=d.getPage(i),sz=p.getSize();
        [[head,sz.height-28],[foot,20]].forEach(function(pair){if(!pair[0].trim())return;
@@ -284,7 +319,7 @@ var STEPS={
      {k:"target",label:"BYOK target language",kind:"text",def:"Hindi"}],
    hint:"On-device: OPUS-MT, about 100 MB per language pair, downloads only when you press Run; text never leaves this device. BYOK: text goes from your browser directly to your provider with your key.",
    run:async function(c,o){
-     loadB5();
+     requireB5();
      var text=textOf(c);
      if(!text.trim())throw new Error("no text to translate — put an extract-text or OCR step before this one");
      var out=o.engine==="byok"
@@ -296,7 +331,7 @@ var STEPS={
      {k:"style",label:"Style",kind:"select",def:"standard",options:[["quick","Quick"],["standard","Standard"],["detailed","Detailed"]]}],
    hint:"On-device: DistilBART, about 271 MB, downloads only when you press Run; long text is chunked and combined. BYOK: text goes from your browser directly to your provider with your key.",
    run:async function(c,o){
-     loadB5();
+     requireB5();
      var text=textOf(c);
      if(text.trim().length<200)throw new Error("summarising needs a few paragraphs of text — check the step before this one");
      var styleLabel={quick:"two or three sentences",standard:"a clear paragraph",detailed:"a detailed multi-paragraph summary"}[o.style]||"a clear paragraph";
@@ -309,7 +344,7 @@ var STEPS={
    opts:[{k:"instruction",label:"Instruction",kind:"text",def:"Rewrite the following text clearly, keeping every fact and number."}],
    hint:"BYOK only: your instruction plus the text go from your browser directly to your chosen provider with your key (AI panel below). The key is never saved into the workflow JSON.",
    run:async function(c,o){
-     loadB5();
+     requireB5();
      var text=textOf(c);
      if(!text.trim())throw new Error("no text for the AI step — put an extract-text or OCR step before this one");
      var out=await byokChat(window.StackpileB5.aiStepPrompt("custom",text,{instruction:o.instruction}));
@@ -652,7 +687,7 @@ if(typeof SELF_CONTAINED_WIDGETS!=="undefined")SELF_CONTAINED_WIDGETS["workflow-
 window.__widgetInit=window.__widgetInit||{};
 window.__widgetInit["workflow-builder"]=init;
 window.__workflowTest={STEPS:STEPS,PRESETS:PRESETS,validate:validate,serialize:serialize,
-  parseWorkflow:parseWorkflow,normaliseSteps:normaliseSteps,runBatch:runBatch,runChain:runChain,kindOfFile:kindOfFile};
+  parseWorkflow:parseWorkflow,normaliseSteps:normaliseSteps,runBatch:runBatch,runChain:runChain,kindOfFile:kindOfFile,stampText:stampText,chunkFallback:chunkFallback};
 __lazyFill("workflow-builder",{id:"workflow-builder",cat:"Productivity",name:"Workflow Builder",desc:DESC,
  widget:"workflow-builder",noInput:true,
  extras:'<div id="workflowRoot"><p class="msg" aria-live="polite">Loading workflow builder…</p></div>',
