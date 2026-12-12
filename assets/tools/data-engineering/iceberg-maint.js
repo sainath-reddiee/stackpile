@@ -7,7 +7,9 @@ __lazyFill("iceberg-maint",{id:"iceberg-maint",cat:"Data Engineering",name:"Iceb
    var eng=($("imEngine")&&$("imEngine").value)||"iceberg-spark";
    var p=inp.split("|").map(function(x){return x.trim();});
    if(p.length<3)throw new Error("Use: catalog.db.table | keep snapshots / retention (days) | target file size (MB) | optional ZORDER columns");
-   var parts=p[0].split("."),catName=parts[0],tbl=parts.slice(1).join("."),mb=parseInt(p[2],10)||200,days=parseInt(p[1],10)||7,zorder=(p[3]||"").split(",").map(function(x){return x.trim();}).filter(Boolean);
+   var parts=p[0].split("."),catName=parts[0],tbl=parts.slice(1).join("."),mb=parseInt(p[2],10),days=parseInt(p[1],10),zorder=(p[3]||"").split(",").map(function(x){return x.trim();}).filter(Boolean);
+   if(!(days>0))throw new Error("Retention days must be a positive number.");
+   if(!(mb>0))throw new Error("Target file size (MB) must be a positive number.");
    var cutoff=new Date(Date.now()-days*86400000).toISOString().slice(0,10);
    var out=[];
    if(eng==="delta"){
@@ -51,7 +53,7 @@ __lazyFill("iceberg-maint",{id:"iceberg-maint",cat:"Data Engineering",name:"Iceb
      out.push("CALL "+catName+".system.rewrite_manifests(table => '"+tbl+"');");
      out.push("");
      out.push("-- 4) Remove orphan files — run last, and only files older than the expiry window");
-     out.push("CALL "+catName+".system.remove_orphan_files(table => '"+tbl+"');");
+     out.push("CALL "+catName+".system.remove_orphan_files(table => '"+tbl+"', older_than => TIMESTAMP '"+cutoff+" 00:00:00');");
      out.push("");
      out.push("-- Watch two numbers per table, week over week: snapshot count and file count.");
      out.push("-- Both should stay roughly flat; growth in either is tomorrow's slow query.");

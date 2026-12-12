@@ -12,9 +12,9 @@ __lazyFill("sql-in",{id:"sql-in",cat:"SQL & Databases",name:"SQL IN-List Builder
    if(!raw.length)throw new Error("Paste at least one value — one per line, or comma-separated.");
    var seen={},vals=[],dups=0;
    raw.forEach(function(v){if(seen[v]){dups++;return;}seen[v]=1;vals.push(v);});
-   var isNum=function(v){return /^-?\d+(\.\d+)?$/.test(v);};
+   var isNum=function(v){return /^-?(0|[1-9]\d*)(\.\d+)?$/.test(v);};
    var fmt=vals.map(function(v){
-     if(mode==="number"){if(!isNum(v))throw new Error("\""+v+"\" is not a number — switch Value type to Auto or Strings.");return v;}
+     if(mode==="number"){if(!/^-?\d+(\.\d+)?$/.test(v))throw new Error("\""+v+"\" is not a number — switch Value type to Auto or Strings.");return v;}
      if(mode==="auto"&&isNum(v))return v;
      return "'"+v.replace(/'/g,"''")+"'";
    });

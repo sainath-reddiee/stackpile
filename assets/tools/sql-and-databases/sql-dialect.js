@@ -92,6 +92,8 @@ __lazyFill("sql-dialect",{id:"sql-dialect",cat:"SQL & Databases",name:"SQL Diale
    }
 
    return function(inp){
+     if(!inp||!inp.trim())throw new Error("Paste SQL to convert first.");
+     if(!/\b(select|insert|update|delete|merge|create|with|copy|grant)\b/i.test(inp))throw new Error("That does not look like SQL (no SELECT / INSERT / UPDATE / DELETE / MERGE / CREATE / WITH) — nothing to convert.");
      var dir=($("sdDir")&&$("sdDir").value)||"sf-bq";
      var M=mask(inp),s=M.s,store=M.store,notes=[],checks=[];
      function note(label,n){if(n)notes.push(label+(n>1?" ×"+n:""));}

@@ -5,28 +5,36 @@ __lazyFill("dbt-tests",{id:"dbt-tests",cat:"Data Engineering",name:"dbt Tests Ge
  extras:'<label class="f" for="dtModel">Model name</label><input type="text" id="dtModel" value="orders">',
  run:function(inp){
    var model=(($("dtModel")&&$("dtModel").value.trim())||"orders");
-   var singular=model.replace(/s$/,"")+"_id";
+   if(!/^[A-Za-z_][\w]*$/.test(model))throw new Error("Model name '"+model+"' is not a plain identifier.");
+   var singular=/s$/i.test(model)&&!/ss$/i.test(model)&&!/us$/i.test(model)?model.replace(/s$/i,"")+"_id":model+"_id";
    var cols=[];
-   inp.split("\n").forEach(function(l){var p=l.split(":").map(function(x){return x.trim();});if(p[0])cols.push(p[0]);});
+   inp.split("\n").forEach(function(l){
+     var t=l.trim();if(!t||t.indexOf("#")===0||t.indexOf("--")===0)return;
+     t.split(",").forEach(function(part){
+       var name=part.split(":")[0].trim();
+       if(name&&cols.indexOf(name)<0)cols.push(name);
+     });
+   });
+   cols.forEach(function(c){if(!/^[A-Za-z_][\w]*$/.test(c))throw new Error("Column '"+c+"' is not a plain identifier — one 'name: type' per line.");});
    if(!cols.length)throw new Error("Add at least one column, one per line: name: type");
    var out=["version: 2","","models:","  - name: "+model,"    description: \"TODO — describe "+model+" in one line\"","    columns:"];
    cols.forEach(function(col){
      out.push("      - name: "+col);
      out.push("        description: \"\"");
      var tests=[];
-     if(col==="id"||col===singular)tests=["unique","not_null"];
-     else if(/_id$/.test(col))tests=["not_null"];
-     else if(/email/.test(col))tests=["not_null"];
-     else if(/(status|state|type|category)$/.test(col))tests=["not_null","accepted_values"];
-     else if(/(created_at|updated_at|_date$|^date$)/.test(col))tests=["not_null"];
-     else if(/(total|amount|price|cost|revenue|balance)$/.test(col))tests=["not_null"];
+     if(/^id$/i.test(col)||col.toLowerCase()===singular.toLowerCase())tests=["unique","not_null"];
+     else if(/_id$/i.test(col))tests=["not_null"];
+     else if(/email/i.test(col))tests=["not_null"];
+     else if(/(status|state|type|category)$/i.test(col))tests=["not_null","accepted_values"];
+     else if(/(created_at|updated_at|_date$|^date$)/i.test(col))tests=["not_null"];
+     else if(/(total|amount|price|cost|revenue|balance)$/i.test(col))tests=["not_null"];
      if(tests.length){
-       out.push("        tests:");
+       out.push("        data_tests:");
        tests.forEach(function(t){
-         if(t==="accepted_values"){out.push("          - accepted_values:","              values: ['TODO_value_1', 'TODO_value_2']");}
+         if(t==="accepted_values"){out.push("          - accepted_values:","              arguments:","                values: ['TODO_value_1', 'TODO_value_2']");}
          else out.push("          - "+t);
        });
-       if(/_id$/.test(col)&&col!=="id"&&col!==singular)out.push("          # TODO: add a relationships test to the parent model for "+col);
+       if(/_id$/i.test(col)&&!/^id$/i.test(col)&&col.toLowerCase()!==singular.toLowerCase())out.push("          # TODO: add a relationships test to the parent model for "+col);
      }
    });
    out.push("","# Starter tests only. accepted_values lists are placeholders, unique is only asserted on the primary key, and freshness/recency checks belong in a separate source/model config.");

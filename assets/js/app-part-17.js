@@ -358,8 +358,8 @@ SPX.yamlScalar=function(v){
   if(v===""||v==="~"||v==="null")return null;
   if(v==="true"||v==="True")return true;
   if(v==="false"||v==="False")return false;
-  if(/^-?\d+$/.test(v))return parseInt(v,10);
-  if(/^-?\d*\.\d+$/.test(v))return parseFloat(v);
+  if(/^-?(0|[1-9]\d*)$/.test(v))return parseInt(v,10);
+  if(/^-?\d*\.\d+$/.test(v)&&!/^-?0\d/.test(v))return parseFloat(v);
   if(v.length>=2&&((v.charAt(0)==='"'&&v.charAt(v.length-1)==='"')||(v.charAt(0)==="'"&&v.charAt(v.length-1)==="'"))){
     var inner=v.slice(1,-1);
     return v.charAt(0)==='"'?inner.replace(/\\n/g,"\n").replace(/\\t/g,"\t").replace(/\\"/g,'"').replace(/\\\\/g,"\\"):inner.replace(/''/g,"'");
@@ -426,7 +426,7 @@ SPX.parseYAML=function(text){
         pos.i++;
         if(val===""){
           var nxt=peek();
-          obj[key]=(nxt&&nxt.ind>indent)?parseBlock(nxt.ind):null;
+          obj[key]=(nxt&&(nxt.ind>indent||(nxt.ind===indent&&(nxt.txt.indexOf("- ")===0||nxt.txt==="-"))))?parseBlock(nxt.ind):null;
         }else if(val==="|"||val===">"||val==="|-"||val===">-"){
           var parts=[];
           while(pos.i<lines.length&&lines[pos.i].ind>indent){parts.push(lines[pos.i].txt);pos.i++;}

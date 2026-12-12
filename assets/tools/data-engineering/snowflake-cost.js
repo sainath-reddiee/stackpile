@@ -7,6 +7,7 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
  run:function(){
    if(typeof sfSyncUI==="function")sfSyncUI();
    function gv(id,def){var e=$(id);if(!e)return def;var v=parseFloat(e.value);return isNaN(v)?def:v;}
+   function clamp(id,def,lo,hi,label){var v=gv(id,def);var c=Math.min(hi,Math.max(lo,v));if(c!==v)notes.push(label+" was entered as "+v+" and clamped to "+c+" — the estimate uses "+c+".");return c;}
    function gs(id,def){var e=$(id);return e?String(e.value):def;}
    var region=SF_REGIONS[parseInt(gs("sfRegion","0"),10)||0]||SF_REGIONS[0];
    var edIdx=parseInt(gs("sfEdition","1"),10)||0;
@@ -15,11 +16,11 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
    var mode=gs("sfMode","tech");
    var L=[],notes=[];
    var whCredits=0,csCredits=0,slCredits=0;
-   var storageTB=Math.max(0,gv("sfStorageTB",0));
+   var storageTB=mode==="simple"?Math.max(0,gv("sfSDataTB",10)):Math.max(0,gv("sfStorageTB",0));
    var storageCost=storageTB*region.storage;
    var egCost=0,aiCost=0;
    if(mode==="simple"){
-     var dataTB=Math.max(0,gv("sfSDataTB",10)),qpd=Math.max(0,gv("sfSQueries",500)),qsec=Math.max(1,gv("sfSQuerySec",20)),days=Math.max(1,gv("sfSDays",22));
+     var dataTB=Math.max(0,gv("sfSDataTB",10)),qpd=Math.max(0,gv("sfSQueries",500)),qsec=Math.max(1,gv("sfSQuerySec",20)),days=clamp("sfSDays",22,1,31,"Workdays / month");
      var sizeIdx=(dataTB<=1&&qpd<=200)?1:(dataTB<=10?2:(dataTB<=50?3:(dataTB<=200?4:5)));
      if(qpd>2000&&sizeIdx<9)sizeIdx++;
      var mult=(region.cloud==="Azure")?1.25:1.35;
@@ -33,7 +34,7 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
      L.push("  Billed time: "+sfNum(hrsDay)+" hr/day x "+sfNum(days)+" days (60-second minimum per query, plus 25% idle time before auto-suspend)");
      L.push("Warehouse compute: "+sfNum(whCredits)+" credits x "+sfMoney(price)+" = "+sfMoney(whCredits*price));
      if(slCredits>0)L.push("Snowpipe loading: "+sfNum(pipeGB)+" GB x 0.0037 = "+sfNum(slCredits)+" credits = "+sfMoney(slCredits*price));
-     L.push("Cloud services: inside the free allowance on these numbers (billed only above 10% of daily warehouse credits).");
+     L.push("Cloud services: not estimated in Simple mode — they bill only above 10% of daily warehouse credits, and Simple mode does not ask for cloud-services usage. Switch to Technical mode to include them.");
    } else {
      var sizeIdx2=parseInt(gs("sfSize","2"),10)||0;
      var gen=gs("sfGen","gen2");
@@ -47,9 +48,9 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
      } else { rate2=base;genLabel="Gen1"; }
      var clusters=Math.max(1,gv("sfClusters",1));
      var always=gs("sfPattern","hours")==="always";
-     var daysT=Math.max(1,gv("sfDays",22));
+     var daysT=clamp("sfDays",22,1,31,"Days / month");
      var daysEff=always?(730/24):daysT;
-     var hrsMonth=always?730:Math.max(0,gv("sfHours",8))*daysT;
+     var hrsMonth=always?730:clamp("sfHours",8,0,24,"Hours running / day")*daysT;
      whCredits=rate2*clusters*hrsMonth;
      L.push("Warehouse: "+SF_SIZES[sizeIdx2]+" "+genLabel+" — "+sfNum(rate2)+" credits/hr x "+sfNum(clusters)+" cluster(s) x "+sfNum(hrsMonth)+" hr/month");
      L.push("Warehouse compute: "+sfNum(whCredits)+" credits x "+sfMoney(price)+" = "+sfMoney(whCredits*price));
@@ -64,8 +65,8 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
        csCredits=billedDaily*daysEff;
        L.push("Cloud services: "+sfNum(csDaily)+" credits/day of use, "+sfNum(billedDaily)+" billed after the free allowance (10% of daily warehouse credits) = "+sfNum(csCredits)+" credits = "+sfMoney(csCredits*price));
      }
-     var sl2x=(gv("sfSlCluster",0)+gv("sfSlMv",0)+gv("sfSlSearch",0)+gv("sfSlRepl",0))*2;
-     var slQ=gv("sfSlQas",0),slT=gv("sfSlTasks",0)*0.9,slF=gv("sfSlFlex",0)*0.5;
+     var sl2x=(Math.max(0,gv("sfSlCluster",0))+Math.max(0,gv("sfSlMv",0))+Math.max(0,gv("sfSlSearch",0))+Math.max(0,gv("sfSlRepl",0)))*2;
+     var slQ=Math.max(0,gv("sfSlQas",0)),slT=Math.max(0,gv("sfSlTasks",0))*0.9,slF=Math.max(0,gv("sfSlFlex",0))*0.5;
      var pipeGB2=Math.max(0,gv("sfPipeGB",0)),pipeC=pipeGB2*0.0037;
      slCredits=sl2x+slQ+slT+slF+pipeC;
      if(slCredits>0){

@@ -11,7 +11,8 @@ __lazyFill("ddl-json",{id:"ddl-json",cat:"SQL & Databases",name:"CREATE TABLE â†
    var props={},required=[];
    parts.forEach(function(p){
      var line=p.trim(); if(!line)return;
-     if(/^(primary|foreign|unique|check|constraint|key)\b/i.test(line))return;
+     if(/^(primary|foreign|check|constraint)\b/i.test(line))return;
+     if(/^(unique|key|index)\s*\(/i.test(line))return;
      var cm=line.match(/^["`\[]?([\w]+)["`\]]?\s+([A-Za-z]+(?:\s*\(\s*[\d,\s]+\))?)/);
      if(!cm)return;
      var col=cm[1],type=cm[2].toUpperCase(),js;
@@ -20,7 +21,8 @@ __lazyFill("ddl-json",{id:"ddl-json",cat:"SQL & Databases",name:"CREATE TABLE â†
      else if(/BOOL/.test(type))js={type:"boolean"};
      else if(/TIMESTAMP|DATETIME/.test(type))js={type:"string",format:"date-time"};
      else if(/DATE/.test(type))js={type:"string",format:"date"};
-     else if(/JSON|VARIANT|OBJECT|ARRAY/.test(type))js={type:"object"};
+     else if(/ARRAY/.test(type))js={type:"array"};
+     else if(/JSON|VARIANT|OBJECT/.test(type))js={type:"object"};
      else js={type:"string"};
      props[col]=js;
      if(/NOT\s+NULL/i.test(line)||/PRIMARY\s+KEY/i.test(line))required.push(col);

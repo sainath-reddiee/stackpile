@@ -27,6 +27,8 @@ __lazyFill("yaml-format",{id:"yaml-format",cat:"Data & Formats",name:"YAML Forma
      if(!mm)throw new Error("Line "+(li+1)+": not a key: value line — \""+txt.slice(0,60)+"\"");
      if(Array.isArray(top.box))throw new Error("Line "+(li+1)+": a map key appears inside a list — this formatter covers maps plus scalar lists only.");
      var key=mm[1].trim(),val=mm[2].trim();
+     if(/^[&*]/.test(val)||/\s[&*][A-Za-z0-9_-]+$/.test(val)||val==="|"||val===">"||/^[|>][+-]?\d*$/.test(val))
+       throw new Error("Line "+(li+1)+": anchors, aliases and block scalars (| >) are beyond this formatter's subset — refusing to rewrite them as plain strings. Use the YAML → JSON tool for a full parse, or expand the anchor by hand.");
      if(val===""){
        var nxt=null;for(var lj=li+1;lj<lines.length;lj++){if(lines[lj].trim()&&lines[lj].trim().indexOf("#")!==0){nxt=lines[lj].trim();break;}}
        var child=(nxt&&(nxt.indexOf("- ")===0||nxt==="-"))?[]:{};
@@ -50,5 +52,5 @@ __lazyFill("yaml-format",{id:"yaml-format",cat:"Data & Formats",name:"YAML Forma
      });
      return out;
    }
-   return emit(root,0,[]).join("\n")+"\n\n-- valid simple YAML: re-formatted with 2-space indentation. Subset covered: nested maps and scalar lists — anchors, multiline strings and lists of maps are beyond this formatter.";
+   return emit(root,0,[]).join("\n")+"\n\n# valid simple YAML: re-formatted with 2-space indentation. Subset covered: nested maps and scalar lists — anchors, multiline strings and lists of maps are beyond this formatter.";
  }});

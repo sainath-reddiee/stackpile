@@ -23,5 +23,26 @@ __lazyFill("xml-format",{id:"xml-format",cat:"Data & Formats",name:"XML Formatte
    render(0,toks.length,0);return out.join("\n");
  }
    if(!inp.trim())throw new Error("Paste some XML first.");
-   return fmt(inp.trim(),false);
+   var src=inp.trim();
+   var toks=src.match(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<[^>]+>|[^<]+/g)||[];
+   var stack=[],roots=0;
+   for(var i=0;i<toks.length;i++){
+     var t=toks[i];
+     if(t.charAt(0)!=="<"){if(!stack.length&&t.trim())throw new Error("Not well-formed XML: text outside the root element.");continue;}
+     if(/^<\?/.test(t)||/^<!--/.test(t)||/^<!\[CDATA\[/.test(t)||/^<!DOCTYPE/i.test(t))continue;
+     var m=t.match(/^<(\/)?\s*([^\s\/>]+)/);
+     if(!m)throw new Error("Not well-formed XML: cannot read tag "+t.slice(0,40));
+     if(m[1]){
+       var open=stack.pop();
+       if(open!==m[2])throw new Error("Not well-formed XML: </"+m[2]+"> closes "+(open?"<"+open+">":"nothing")+" — check for an unclosed or mismatched tag.");
+     }else if(/\/>$/.test(t)){
+       if(!stack.length)roots++;
+     }else{
+       if(!stack.length)roots++;
+       stack.push(m[2]);
+     }
+   }
+   if(stack.length)throw new Error("Not well-formed XML: <"+stack[stack.length-1]+"> is never closed.");
+   if(roots!==1)throw new Error("Not well-formed XML: expected exactly one root element, found "+roots+".");
+   return fmt(src,false);
  }});

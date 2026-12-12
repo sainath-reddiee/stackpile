@@ -1,10 +1,10 @@
 {
- "build": "6e14ffdd32e7",
- "totalBytes": 20472337,
+ "build": "a1b37f42f6d7",
+ "totalBytes": 20491581,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 1988532
+   "bytes": 1991005
   },
   {
    "url": "/manifest.webmanifest",
@@ -47,12 +47,12 @@
    "bytes": 5995
   },
   {
-   "url": "/assets/js/app-part-10.js?v=cc54286f",
-   "bytes": 3508427
+   "url": "/assets/js/app-part-10.js?v=7e5645b9",
+   "bytes": 3510502
   },
   {
-   "url": "/assets/js/app-part-11.js?v=e8f001c4",
-   "bytes": 2991190
+   "url": "/assets/js/app-part-11.js?v=40ff5a5e",
+   "bytes": 2993752
   },
   {
    "url": "/assets/js/app-part-12.js?v=2553c09a",
@@ -79,12 +79,12 @@
    "bytes": 3708
   },
   {
-   "url": "/assets/js/app-part-17.js?v=43a51321",
-   "bytes": 241736
+   "url": "/assets/js/app-part-17.js?v=2d130e24",
+   "bytes": 241830
   },
   {
-   "url": "/assets/js/app-02.js?v=70b1a18f",
-   "bytes": 3573917
+   "url": "/assets/js/app-02.js?v=1aa39d3a",
+   "bytes": 3598625
   },
   {
    "url": "/assets/js/lang-extra.js?v=e06e2e85",
@@ -159,24 +159,24 @@
    "bytes": 29589
   },
   {
-   "url": "/assets/js/docs/developer.js?v=e7882fb9",
-   "bytes": 57011
+   "url": "/assets/js/docs/developer.js?v=7cec5754",
+   "bytes": 54430
   },
   {
-   "url": "/assets/js/docs/data-text.js?v=28d4254f",
-   "bytes": 55178
+   "url": "/assets/js/docs/data-text.js?v=5e9e8559",
+   "bytes": 52862
   },
   {
    "url": "/assets/js/docs/more-1.js?v=03ffa728",
    "bytes": 615472
   },
   {
-   "url": "/assets/js/docs/more-2.js?v=8731ce98",
-   "bytes": 510004
+   "url": "/assets/js/docs/more-2.js?v=f68e34ff",
+   "bytes": 510081
   },
   {
-   "url": "/assets/js/docs/more-3.js?v=8d93b927",
-   "bytes": 470744
+   "url": "/assets/js/docs/more-3.js?v=e928a4b5",
+   "bytes": 462896
   },
   {
    "url": "/assets/js/docs/more-4.js?v=d5d79a9b",

@@ -6,6 +6,10 @@ __lazyFill("sql-explainer",{id:"sql-explainer",cat:"SQL & Databases",name:"SQL E
    var s=(inp||"").trim();
    if(!s)throw new Error("Paste a SQL query first.");
    var base=sqlExplainText(s);
+   /* Mask string literals (keeping a leading % so the LIKE check still
+      works) so 'select * from x' inside a string flags nothing. */
+   s=s.replace(/'(?:[^']|'')*'/g,function(m){return m.charAt(1)==="%"?"'%…'":"'…'";})
+      .replace(/--.*$/gm," ").replace(/\/\*[\s\S]*?\*\//g," ");
    var flags=[];
    if(/\bselect\s+\*/i.test(s))flags.push("SELECT * — pulls every column (cost, and a schema change upstream silently changes your result shape). Name the columns the query actually needs.");
    if(/\blike\s+'%/i.test(s))flags.push("LIKE '%…' with a leading wildcard — no index or clustering can prune that; the engine scans and tests every value. If this is a contains-search, it belongs in a search index, not a WHERE clause.");

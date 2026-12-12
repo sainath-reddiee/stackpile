@@ -5,8 +5,8 @@ __lazyFill("jsonl-convert",{id:"jsonl-convert",cat:"Data & Formats",name:"JSON L
  extras:'<label class="f" for="jlMode">Direction</label><select id="jlMode"><option value="toArray">JSON Lines → JSON array</option><option value="toLines">JSON array → JSON Lines</option></select>',
  run:function(inp){
   var mode=($("jlMode")&&$("jlMode").value)||"toArray";
-  if(mode==="toLines"){var data=JSON.parse(inp);var arr=Array.isArray(data)?data:[data];return arr.map(function(x){return JSON.stringify(x);}).join("\n")+"\n\n-- "+arr.length+" line(s).";}
+  if(mode==="toLines"){var data=JSON.parse(inp);var arr=Array.isArray(data)?data:[data];return arr.map(function(x){return JSON.stringify(x);}).join("\n");}
   var vals=[],lines=inp.split("\n");for(var i=0;i<lines.length;i++){var l=lines[i].trim();if(!l)continue;try{vals.push(JSON.parse(l));}catch(e){throw new Error("Line "+(i+1)+" is not valid JSON: "+e.message);}}
   if(!vals.length)throw new Error("No JSON Lines found — one JSON value per line.");
-  return JSON.stringify(vals,null,2)+"\n\n-- "+vals.length+" value(s) collected into an array.";
+  return JSON.stringify(vals,null,2);
  }});

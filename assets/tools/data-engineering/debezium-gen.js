@@ -36,6 +36,11 @@ __lazyFill("debezium-gen",{id:"debezium-gen",cat:"Data Engineering",name:"CDC / 
      c["transforms.outbox.table.field.event.payload"]="payload";
      c["transforms.outbox.route.by.field"]="aggregatetype";
    }
+   if(!outbox){
+     /* Pure JSON so it can be POSTed / saved as-is. Source-database and
+        registry notes live in this tool's guide below. */
+     return JSON.stringify(cfg,null,2);
+   }
    var out=["// "+server+"-connector.json — register with:  POST /connectors (Kafka Connect REST)","// Secrets are referenced, never inlined: keep db_user/db_password in the secrets file.","",JSON.stringify(cfg,null,2),""];
    out.push("// ---- Source database settings this connector assumes ----");
    if(src==="postgres")out.push("// · wal_level = logical (requires a restart) and a replication slot per connector.","// · The connecting role needs REPLICATION + SELECT on every included table.","// · REPLICA IDENTITY FULL on tables whose updates must carry the before-image.","// · Watch slot lag: an idle connector with no heartbeat lets WAL pile up on the source.");
@@ -44,19 +49,17 @@ __lazyFill("debezium-gen",{id:"debezium-gen",cat:"Data Engineering",name:"CDC / 
    out.push("","// ---- Schema registry compatibility ----");
    if(reg==="confluent")out.push("// Subjects default to BACKWARD compatibility: new fields need defaults, removed fields must","// have had defaults, and type promotions are limited (int → long is fine, string → int is not).","// Debezium's envelope (before/after/op/source) is stable; the row schemas are what evolve.","// Pin value.subject.name.strategy if several tables ever share one topic.");
    else out.push("// No registry: consumers must treat every field as optional and unknown fields as ignorable,","// or the first additive change breaks them. A registry is cheap insurance — add one before consumers multiply.");
-   if(outbox){
-     out.push("","-- ---- Outbox table (write events in the SAME transaction as the business change) ----");
-     out.push("CREATE TABLE outbox (");
-     out.push("  id "+(src==="mysql"?"CHAR(36)":"UUID")+" PRIMARY KEY,");
-     out.push("  aggregatetype VARCHAR(255) NOT NULL,");
-     out.push("  aggregateid VARCHAR(255) NOT NULL,");
-     out.push("  type VARCHAR(255) NOT NULL,");
-     out.push("  payload "+(src==="postgres"?"JSONB":"JSON")+",");
-     out.push("  timestamp "+(src==="sqlserver"?"DATETIME2":"TIMESTAMP")+" NOT NULL DEFAULT CURRENT_TIMESTAMP");
-     out.push(");");
-     out.push("-- Add the outbox table to table.include.list, and let the Event Router SMT above route it.");
-     out.push("-- Consumers must be idempotent: delivery is at-least-once, the event id is their dedupe key.");
-   }
+   out.push("","-- ---- Outbox table (write events in the SAME transaction as the business change) ----");
+   out.push("CREATE TABLE outbox (");
+   out.push("  id "+(src==="mysql"?"CHAR(36)":"UUID")+" PRIMARY KEY,");
+   out.push("  aggregatetype VARCHAR(255) NOT NULL,");
+   out.push("  aggregateid VARCHAR(255) NOT NULL,");
+   out.push("  type VARCHAR(255) NOT NULL,");
+   out.push("  payload "+(src==="postgres"?"JSONB":"JSON")+",");
+   out.push("  timestamp "+(src==="sqlserver"?"DATETIME2":"TIMESTAMP")+" NOT NULL DEFAULT CURRENT_TIMESTAMP");
+   out.push(");");
+   out.push("-- Add the outbox table to table.include.list, and let the Event Router SMT above route it.");
+   out.push("-- Consumers must be idempotent: delivery is at-least-once, the event id is their dedupe key.");
    out.push("","// Generation only — validate against a staging database before this touches production data.");
    return out.join("\n");
  }});
