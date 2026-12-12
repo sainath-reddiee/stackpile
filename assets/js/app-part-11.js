@@ -99,6 +99,69 @@ function runDocx(f){
     fileMsg("Done — text extracted locally. Formatting and images are not part of plain text.",true);
   }).catch(function(e){fileMsg(e.message||String(e),false);});
 }
+
+/* XLSX sheet XML -> CSV rows. Cell references (r="C5") place sparse cells in
+   their real column; booleans become TRUE/FALSE; date-formatted serials
+   (styles.xml number formats) become ISO dates instead of raw serials. */
+function xlsxSheetToCsv(sheet,shared,stylesXml){
+  var dateStyles={};
+  if(stylesXml){
+    var custom={};var nfRe=/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g,nfm;
+    while((nfm=nfRe.exec(stylesXml))!==null)custom[nfm[1]]=nfm[2];
+    var builtinDate={14:1,15:1,16:1,17:1,18:1,19:1,20:1,21:1,22:1,27:1,28:1,29:1,30:1,31:1,32:1,33:1,34:1,35:1,36:1,45:1,46:1,47:1,50:1,57:1};
+    function isDateFmt(code){
+      var c=String(code||"").replace(/"[^"]*"/g,"").replace(/\[[^\]]*\]/g,"").toLowerCase();
+      return /[ymdh]/.test(c)&&/[mdy]/.test(c)||/(^|[^a-z])s([^a-z]|$)/.test(c)&&/[hm]/.test(c);
+    }
+    var xfsM=/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(stylesXml);
+    if(xfsM){
+      var xfRe=/<xf\b([^>]*?)(?:\/>|>[\s\S]*?<\/xf>)/g,xfm,idx=0;
+      while((xfm=xfRe.exec(xfsM[1]))!==null){
+        var idM=/numFmtId="(\d+)"/.exec(xfm[1]);var id=idM?idM[1]:"0";
+        if(builtinDate[id]||(custom[id]&&isDateFmt(custom[id])))dateStyles[idx]=1;
+        idx++;
+      }
+    }
+  }
+  function colIndex(ref){
+    var m=/^([A-Z]+)\d+$/i.exec(ref||"");if(!m)return -1;
+    var n=0;for(var i=0;i<m[1].length;i++)n=n*26+(m[1].toUpperCase().charCodeAt(i)-64);
+    return n-1;
+  }
+  function serialToIso(v){
+    var n=parseFloat(v);if(isNaN(n))return v;
+    var ms=Math.round((n-25569)*86400000); /* Excel epoch 1899-12-30 */
+    var d=new Date(ms);
+    if(isNaN(d.getTime()))return v;
+    return (n%1===0)?d.toISOString().slice(0,10):d.toISOString().replace(/\.000Z$/,"Z");
+  }
+  var rowsOut=[],maxCol=0,rowM;var rowRe=/<row\b[^>]*(?:\/>|>([\s\S]*?)<\/row>)/g;
+  while((rowM=rowRe.exec(sheet))!==null){
+    var cells=[],nextCol=0,cM;var cRe=/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+    while((cM=cRe.exec(rowM[1]||""))!==null){
+      var attrs=cM[1],inner=cM[2]||"";
+      var refM=/\br="([A-Z]+\d+)"/i.exec(attrs);
+      var ci=refM?colIndex(refM[1]):nextCol;
+      if(ci<0)ci=nextCol;
+      nextCol=ci+1;
+      var ctypeM=attrs.match(/\st="(\w+)"/),ctype=ctypeM?ctypeM[1]:"";
+      var styleM=attrs.match(/\ss="(\d+)"/),styleIx=styleM?+styleM[1]:-1;
+      var vm=inner.match(/<v>([\s\S]*?)<\/v>/),val="";
+      if(ctype==="s"&&vm)val=shared[parseInt(vm[1],10)]||"";
+      else if(ctype==="inlineStr"){var itp=[],itm;var itRe=/<t[^>]*>([\s\S]*?)<\/t>/g;while((itm=itRe.exec(inner))!==null)itp.push(xmlText(itm[1]));val=itp.join("");}
+      else if(ctype==="b"&&vm)val=(vm[1].trim()==="1"||/^true$/i.test(vm[1].trim()))?"TRUE":"FALSE";
+      else if(vm){val=xmlText(vm[1]);if(dateStyles[styleIx]&&/^-?\d+(\.\d+)?$/.test(val.trim()))val=serialToIso(val.trim());}
+      cells[ci]=val;
+      if(ci+1>maxCol)maxCol=ci+1;
+    }
+    rowsOut.push(cells);
+  }
+  return rowsOut.map(function(cells){
+    var out=[];for(var i=0;i<maxCol;i++)out.push(csvEscape(cells[i]===undefined?"":cells[i]));
+    return out.join(",");
+  });
+}
+
 function runXlsx(f){
   if(typeof JSZip==="undefined"){fileMsg("The ZIP library didn't load — check your connection and reload the page.",false);return;}
   fileMsg(tStr("dzWorking"),true);
@@ -109,24 +172,14 @@ function runXlsx(f){
     var sheetFile=zip.file("xl/worksheets/sheet1.xml");
     if(!sheetFile){var names=Object.keys(zip.files).filter(function(n){return /^xl\/worksheets\/sheet\d+\.xml$/.test(n);});if(!names.length)throw new Error("No worksheet found inside this .xlsx.");sheetFile=zip.file(names.sort()[0]);}
     var sheet=await sheetFile.async("string");
-    var rowsOut=[],rowM;var rowRe=/<row[^>]*>([\s\S]*?)<\/row>/g;
-    while((rowM=rowRe.exec(sheet))!==null){
-      var cells=[],cM;var cRe=/<c\b([^>]*)>([\s\S]*?)<\/c>/g;
-      while((cM=cRe.exec(rowM[1]))!==null){
-        var ctypeM=cM[1].match(/\st="(\w+)"/),ctype=ctypeM?ctypeM[1]:"";
-        var inner=cM[2],vm=inner.match(/<v>([\s\S]*?)<\/v>/),val="";
-        if(ctype==="s"&&vm)val=shared[parseInt(vm[1],10)]||"";
-        else if(ctype==="inlineStr"){var itp=[],itm;var itRe=/<t[^>]*>([\s\S]*?)<\/t>/g;while((itm=itRe.exec(inner))!==null)itp.push(xmlText(itm[1]));val=itp.join("");}
-        else if(vm)val=xmlText(vm[1]);
-        cells.push(val);
-      }
-      rowsOut.push(cells.map(csvEscape).join(","));
-    }
+    var stylesFile=zip.file("xl/styles.xml");
+    var stylesXml=stylesFile?await stylesFile.async("string"):"";
+    var rowsOut=xlsxSheetToCsv(sheet,shared,stylesXml);
     if(!rowsOut.length)throw new Error("The first worksheet appears to be empty.");
     var csv=rowsOut.join("\n");
     $("fileResult").innerHTML='<label class="f">First worksheet as CSV ('+rowsOut.length+' rows)</label><textarea class="out" readonly style="min-height:260px">'+esc(csv)+'</textarea><div class="actions"><button type="button" class="act2" id="xlsxDl">Download CSV</button></div>';
     var db=$("xlsxDl"); if(db)db.addEventListener("click",function(){dlBlob(new Blob([csv],{type:"text/csv"}),"sheet.csv");});
-    fileMsg("Done — values extracted locally (formulas are shown as their cached values, formatting is dropped).",true);
+    fileMsg("Done — values extracted locally (formulas are shown as their cached values; date cells become ISO dates, booleans TRUE/FALSE, empty cells keep their column).",true);
   }).catch(function(e){fileMsg(e.message||String(e),false);});
 }
 function runPdfSig(f){
