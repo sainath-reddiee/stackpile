@@ -7,11 +7,20 @@
    all — not covered, removed. Pages with nothing ticked are copied unchanged
    (annotations stripped), so their text stays selectable. The honest cost:
    on a rebuilt page ALL text is gone (nothing selectable/searchable) and the
-   file usually gets bigger. Pattern matching only: names, addresses and
-   context-only personal data are NOT found. Nothing is uploaded or stored. */
+   file usually gets bigger. Structured formats are pattern-matched;
+   names and addresses are found by context heuristics (honorifics,
+   Name:/Address: labels, S/o-D/o, PIN-code blocks, street keywords)
+   with a confidence score per find — low-confidence finds start
+   unticked so nothing heuristic is redacted silently. Scanned pages
+   (no text layer) can be OCR'd on-device (Tesseract word boxes) and
+   the same detection runs over the recognised words. The output is
+   scrubbed: metadata/XMP reset, annotations, form fields, embedded
+   attachments and open actions are stripped from the source BEFORE
+   pages are copied, so orphaned objects cannot leak into the copy.
+   Nothing is uploaded or stored. */
 "use strict";
 __lazyFill("auto-redact-pii",{id:"auto-redact-pii",cat:"PDF",name:"Auto-Redact Personal Data (PII)",
- desc:"Scan a PDF for personal data — emails, phone numbers, Aadhaar (Verhoeff-checked), PAN, Luhn-checked cards, IFSC, UPI ids, IBANs (mod-97 checked), US SSNs, dates of birth, passport-like numbers, IP addresses, links carrying tokens and your own custom pattern — review every find with a privacy score plus metadata and hidden-content sections, then redact the ticked ones for real: pages with redactions are rebuilt as pictures with black boxes burned in, so the text is removed from the file, not just covered (those pages lose all selectable text; untouched pages are copied as-is). Patterns miss names, addresses and context-only details, so always review the result yourself. Scanned PDFs have no text layer to scan — run OCR first. Everything runs in this tab; nothing is uploaded.",
+ desc:"Scan a PDF for personal data — emails, phone numbers, Aadhaar (Verhoeff-checked), PAN, GSTIN (checksum-checked), Luhn-checked cards, IFSC, UPI ids, IBANs (mod-97 checked), US SSNs, dates of birth, passport-like numbers, IP addresses, links carrying tokens, your own custom pattern, plus names and postal addresses found by context heuristics (Mr/Shri/Smt, Name: and Address: labels, S/o-D/o, PIN-code blocks) with a confidence score on every find — review them all, then redact the ticked ones for real: pages with redactions are rebuilt as pictures with black boxes burned in, so the text is removed from the file, not just covered (those pages lose all selectable text; untouched pages are copied as-is). Scanned pages with no text layer can be OCR'd right here on the device and scanned the same way. The copy is scrubbed too: metadata and XMP reset, annotations, form fields, attachments and open actions stripped. Heuristics can miss or over-flag names and addresses, so always review the result yourself. Everything runs in this tab; nothing is uploaded.",
  noInput:true,widget:"autoredactpii",
  extras:
   '<style>'
@@ -40,8 +49,8 @@ __lazyFill("auto-redact-pii",{id:"auto-redact-pii",cat:"PDF",name:"Auto-Redact P
  +'<input type="file" id="wPiiFile" accept="application/pdf,.pdf" hidden>'
  +'<span id="wPiiFileName" style="min-width:0;word-break:break-all"></span>'
  +'</div>'
- +'<p class="msg" id="wPiiMsg" role="status" aria-live="polite">Choose a PDF and it will be scanned here for emails, phone numbers, Aadhaar, PAN, cards, IFSC, UPI ids, IBANs, US SSNs, dates of birth, passport-like numbers, IP addresses and token-carrying links. Add a custom pattern below if you have one, or paste text instead of a PDF.</p>'
- +'<div id="wPiiNoText" class="pii-warn" hidden><strong>This PDF has no readable text layer</strong> — it is probably a scan or photos of pages, so there is nothing for pattern matching to read. Run it through <a href="/tool/ocr-search-pdf" data-goto-tool="ocr-search-pdf">OCR → Searchable PDF</a> first, then bring the OCR copy back here. Nothing was changed.</div>'
+ +'<p class="msg" id="wPiiMsg" role="status" aria-live="polite">Choose a PDF and it will be scanned here for emails, phone numbers, Aadhaar, PAN, GSTIN, cards, IFSC, UPI ids, IBANs, US SSNs, dates of birth, passport-like numbers, IP addresses, token-carrying links, and names and postal addresses (context heuristics with a confidence score). Add a custom pattern below if you have one, or paste text instead of a PDF.</p>'
+ +'<div id="wPiiNoText" class="pii-warn" hidden><strong>Scanned page(s) with no readable text layer.</strong> <span id="wPiiNoTextDetail"></span> OCR can read the page pictures on this device (Tesseract; the engine downloads once, then is cached) and the same personal-data scan runs over the recognised words, with boxes placed from the word positions. OCR misreads digits sometimes, so review every find. <button type="button" class="act2" id="wPiiOcrGo" style="min-height:44px">OCR scanned page(s) &amp; scan them</button> <span id="wPiiOcrMsg" role="status" aria-live="polite"></span></div>'
  +'<div class="pii-row"><label for="wPiiCustom" style="font-weight:600">Custom pattern (optional)</label>'
  +'<input type="text" id="wPiiCustom" placeholder="e.g. EMP-\\d{5} for employee IDs" style="flex:1;min-width:180px" autocomplete="off" spellcheck="false"></div>'
  +'<div class="pii-group"><h4>Or redact pasted text</h4>'
@@ -69,9 +78,9 @@ __lazyFill("auto-redact-pii",{id:"auto-redact-pii",cat:"PDF",name:"Auto-Redact P
  +'<span id="wPiiDl"></span>'
  +'</div>'
  +'</div>'
- +'<div class="pii-note"><strong>What this cannot see:</strong> pattern matching finds things that <em>look like</em> the listed formats. It does not find names, postal addresses, account numbers with no known format, or anything said in words (“call me on the usual number”). A date is only flagged when labelled as a date of birth. Document metadata is scanned and named in its own section, with a privacy score and a hidden-content section (attachments, scripts, layers, annotations, form fields, XMP); images are not scanned. Always read the redacted copy yourself before sharing it. Pages with redactions are rebuilt as pictures, so all text on those pages stops being selectable; untouched pages are copied unchanged.</div>'
+ +'<div class="pii-note"><strong>Names &amp; addresses are heuristic:</strong> they are found from context — honorifics (Mr/Shri/Smt), Name:/Address: labels, S/o-D/o, PIN-code blocks, street keywords — and every find shows its confidence and why it fired. Finds under 85% confidence start <em>unticked</em>: tick them only if they really are personal data. A name with no context around it (“…met Ramesh yesterday…”) will still be missed, as will account numbers with no known format and anything said in words. A date is only flagged when labelled as a date of birth. Scanned pages are OCR’d only when you press the OCR button; OCR can misread digits, so a checksum format (Aadhaar/card/GSTIN) that OCR garbles will not be flagged. The redacted copy is scrubbed: metadata and XMP reset, annotations, form fields, embedded attachments and open actions stripped. Always read the redacted copy yourself before sharing it. Pages with redactions are rebuilt as pictures, so all text on those pages stops being selectable; untouched pages are copied unchanged.</div>'
  +'</div>',
- run:function(){return "Use the panel above: choose a PDF, review the personal data found (untick anything that should stay), check the page preview, then press “Redact ticked items & download”. Pages with redactions are rebuilt as pictures with the boxes burned in, so the redacted text is removed from the file, not covered. Pattern matching misses names and addresses — always review the copy yourself. Nothing is uploaded.";}});
+ run:function(){return "Use the panel above: choose a PDF, review the personal data found (every find shows a confidence score; low-confidence name/address finds start unticked), OCR any scanned pages if offered, check the page preview, then press “Redact ticked items & download”. Pages with redactions are rebuilt as pictures with the boxes burned in, so the redacted text is removed from the file, not covered, and metadata, annotations, form fields and attachments are stripped from the copy. Name/address detection is heuristic — always review the copy yourself. Nothing is uploaded.";}});
 
 /* ================= detection engine (pure, testable) ================= */
 (function(){
@@ -88,12 +97,14 @@ var TYPES={
  dob:{label:"Dates of birth (labelled)"},
  passport:{label:"Passport-like numbers"},
  ip:{label:"IP addresses"},
+ name:{label:"Names (context heuristic)"},
+ address:{label:"Postal addresses (context heuristic)"},
  urltoken:{label:"Links carrying tokens"},
  iban:{label:"IBANs (mod-97 checked)"},
  ssn:{label:"US Social Security numbers"},
  custom:{label:"Custom pattern"}
 };
-var ORDER=["gstin","aadhaar","pan","card","iban","ssn","ifsc","passport","email","upi","urltoken","phone","dob","ip","custom"];
+var ORDER=["gstin","aadhaar","pan","card","iban","ssn","ifsc","passport","email","upi","urltoken","phone","dob","ip","address","name","custom"];
 
 /* Verhoeff checksum (Aadhaar's check digit). Standard d/p tables. */
 var VD=[[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],
@@ -137,7 +148,10 @@ function gstinOk(v){
    Overlaps are resolved afterwards: earlier in ORDER wins, then longer. */
 function findAll(text,customRe){
  var out=[];
- function add(type,start,end){if(end>start)out.push({type:type,start:start,end:end,value:text.slice(start,end)});}
+ function add(type,start,end,conf,reason){
+  if(end>start)out.push({type:type,start:start,end:end,value:text.slice(start,end),
+   confidence:(typeof conf==="number"?conf:0.95),reason:reason||""});
+ }
  function scan(re,fn){var m;re.lastIndex=0;while((m=re.exec(text))!==null){fn(m);if(m[0].length===0)re.lastIndex++;}}
 
  /* Links carrying a token/secret (plain links are left alone). */
@@ -158,18 +172,18 @@ function findAll(text,customRe){
  /* Card: 13-19 digits in groups, Luhn must pass, not all the same digit. */
  scan(/(?<!\d)(?:\d[ .\-]?){12,18}\d(?!\d)/g,function(m){
   var d=digitsOf(m[0]);
-  if(d.length>=13&&d.length<=19&&!/^(\d)\1+$/.test(d)&&luhn(d))add("card",m.index,m.index+m[0].length);
+  if(d.length>=13&&d.length<=19&&!/^(\d)\1+$/.test(d)&&luhn(d))add("card",m.index,m.index+m[0].length,0.99,"Luhn checksum passed");
  });
  /* Aadhaar: 12 digits (4-4-4 or plain), first digit 2-9, Verhoeff must pass.
     A random 12-digit number that fails the checksum is NOT flagged. */
  scan(/(?<!\d)[2-9]\d{3}[ .\-]?\d{4}[ .\-]?\d{4}(?!\d)/g,function(m){
   var d=digitsOf(m[0]);
-  if(d.length===12&&verhoeff(d))add("aadhaar",m.index,m.index+m[0].length);
+  if(d.length===12&&verhoeff(d))add("aadhaar",m.index,m.index+m[0].length,0.99,"Verhoeff checksum passed");
  });
  /* GSTIN: state + PAN + entity + Z + check char; checksum must pass,
     so a mistyped or invented GSTIN-shaped string is not flagged. */
  scan(/(?<![A-Za-z0-9])\d{2}[A-Za-z]{5}\d{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z](?![A-Za-z0-9])/g,function(m){
-  if(gstinOk(m[0]))add("gstin",m.index,m.index+m[0].length);
+  if(gstinOk(m[0]))add("gstin",m.index,m.index+m[0].length,0.99,"GSTIN checksum passed");
  });
  /* PAN: ABCDE1234F, 4th letter is the holder type. Case-insensitive:
     lowercase PANs in typed text are the same identifier. */
@@ -220,16 +234,17 @@ function findAll(text,customRe){
 
  /* IBAN: country + check digits + BBAN, mod-97 must pass. */
  scan(/(?<![A-Z0-9])[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,3})?(?![A-Z0-9])/g,function(m){
-  if(ibanOk(m[0]))add("iban",m.index,m.index+m[0].length);
+  if(ibanOk(m[0]))add("iban",m.index,m.index+m[0].length,0.99,"mod-97 checksum passed");
  });
  /* US SSN: area/group/serial ranges must be plausible. */
  scan(/(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)/g,function(m){
-  if(ssnOk(m[0]))add("ssn",m.index,m.index+m[0].length);
+  if(ssnOk(m[0]))add("ssn",m.index,m.index+m[0].length,0.97,"SSN ranges plausible");
  });
  /* Caller's own pattern (validated by the UI before it gets here). */
  if(customRe)scan(new RegExp(customRe.source,"g"),function(m){
-  add("custom",m.index,m.index+m[0].length);
+  add("custom",m.index,m.index+m[0].length,0.9,"your custom pattern");
  });
+ findNamesAddresses(text,add);
 
  /* Resolve overlaps: priority order first, then longest, then earliest. */
  out.sort(function(a,b){
@@ -246,11 +261,233 @@ function findAll(text,customRe){
  kept.sort(function(a,b){return a.start-b.start;});
  return kept;
 }
+
+/* ---- names & addresses: context heuristics with confidence ----
+   There is no format to checksum here, so every find carries a
+   confidence and the reason it fired, and the review list starts
+   low-confidence finds unticked. Anchors are the contexts Indian
+   documents actually use: honorifics (Mr/Mrs/Shri/Smt/Kumari),
+   labelled fields (Name:, Father's Name:, Address:), relations
+   (S/o, D/o, W/o), signature lines, PIN-code blocks and street
+   keywords (Road/Nagar/Colony/Layout/Sector...). A stoplist of
+   role/place/form words stops captures like "Mr Manager" or
+   "Name: Date of Birth" from becoming finds. */
+var NAME_STOP={};
+("manager director officer bank branch india indian limited ltd private company department ministry government office road street nagar colony layout sector block phase date birth number account address signature total amount rupees page invoice receipt certificate form application details information sir madam team support service services centre center hospital school college university district state city pin code phone email mobile gender age occupation nationality religion caste category status marital father mother guardian nominee name holder customer applicant employee student patient doctor professor chairman president secretary minister collector inspector constable superintendent engineer advocate justice judge principal teacher clerk cashier executive assistant senior junior general regional zonal head chief additional deputy please thank thanks regards faithfully sincerely yours dear respected hello welcome congratulations note warning error success failed pending approved rejected active inactive open closed new old first second third last next previous current sub grand net gross the and of for to in on at by with from as is are was were be been not available none nil unknown same above below following enclosed attached copy original duplicate")
+ .split(" ").forEach(function(w){NAME_STOP[w]=1;});
+function nameWordsOk(words,allowLower){
+ if(!words.length||words.length>4)return false;
+ var real=0;
+ for(var i=0;i<words.length;i++){
+  var w=words[i],lw=w.toLowerCase().replace(/\.$/,"");
+  if(NAME_STOP[lw])return false;
+  if(/^[A-Z]\.?$/.test(w)){continue;} /* initial */
+  if(/^[A-Z][a-z]+(?:['-][A-Za-z]+)?$/.test(w)||/^[A-Z]{2,}$/.test(w)){real++;continue;}
+  if(allowLower&&/^[a-z]{2,}$/.test(w)){real++;continue;}
+  return false;
+ }
+ return real>=1&&(words.length>=2||words[0].replace(/\.$/,"").length>=3);
+}
+/* Trim a raw capture to its leading name-like words; returns
+   {value,length} or null. Stopwords end the capture. */
+function trimNameCapture(raw,allowLower){
+ var words=String(raw||"").replace(/\s+/g," ").trim().split(" ").filter(Boolean);
+ var kept=[];
+ for(var i=0;i<words.length&&kept.length<4;i++){
+  var w=words[i].replace(/[,;:]+$/,"");
+  if(!w)break;
+  if(NAME_STOP[w.toLowerCase().replace(/\.$/,"")])break;
+  if(!(/^[A-Z]\.?$/.test(w)||/^[A-Z][a-z]+(?:['-][A-Za-z]+)?$/.test(w)||/^[A-Z]{2,}$/.test(w)||(allowLower&&/^[a-z]{2,}$/.test(w))))break;
+  kept.push(w);
+ }
+ if(!nameWordsOk(kept,allowLower))return null;
+ var pos=0,consumed=0;
+ kept.forEach(function(w){var at=String(raw).indexOf(w,pos);if(at>=0){consumed=at+w.length;pos=consumed;}});
+ return {value:kept.join(" "),words:kept.length,length:consumed||kept.join(" ").length};
+}
+function findNamesAddresses(text,add){
+ function scan(re,fn){var m;re.lastIndex=0;while((m=re.exec(text))!==null){fn(m);if(m[0].length===0)re.lastIndex++;}}
+ var NAMECAP="((?:[A-Z]\\. ?){0,2}[A-Z][a-z]+(?: (?:[A-Z][a-z]+|[A-Z]{2,}|[A-Z]\\.)){0,3}|[A-Z]{3,}(?: [A-Z]{2,}){0,3})";
+ function emitName(m,capStart,raw,conf,reason,allowLower){
+  var t=trimNameCapture(raw,allowLower);
+  if(!t)return;
+  add("name",capStart,capStart+t.value.length,conf,reason);
+ }
+ /* Labelled name fields — strongest anchor; typed lowercase allowed. */
+ scan(/\b(?:full name|name of (?:the )?(?:applicant|customer|account holder|holder|nominee|beneficiary|employee|student|patient|father|mother|guardian)|applicant(?:'s)? name|customer name|account holder(?:'s)?(?: name)?|father(?:'s)? name|mother(?:'s)? name|guardian(?:'s)? name|nominee(?:'s)? name|beneficiary name|payee name|employee name|name)\s*[:\-=]\s*([^\n,;|]{2,60})/gi,function(m){
+  var raw=m[1],start=m.index+m[0].length-raw.length;
+  var t=trimNameCapture(raw,true);
+  if(t)add("name",start,start+t.length,t.words>=2?0.92:0.85,"labelled name field");
+ });
+ /* Honorific + name. */
+ scan(new RegExp("\\b(?:Mr|Mrs|Ms|Miss|Dr|Shri|Smt|Kumari|Sri|Shree|Master)\\.?[ \\t]+"+NAMECAP,"g"),function(m){
+  var raw=m[1],start=m.index+m[0].length-raw.length;
+  var t=trimNameCapture(raw,false);
+  if(t)add("name",start,start+t.length,t.words>=2?0.88:0.82,"honorific + name");
+ });
+ /* Relation anchors: S/o, D/o, W/o, C/o, son/daughter/wife of. */
+ scan(new RegExp("\\b(?:S/o|D/o|W/o|C/o|son of|daughter of|wife of|husband of)[ \\t]*:?[ \\t]*"+NAMECAP,"gi"),function(m){
+  var raw=m[1],start=m.index+m[0].length-raw.length;
+  var t=trimNameCapture(raw,false);
+  if(t)add("name",start,start+t.length,0.9,"relation (S/o, D/o, W/o)");
+ });
+ /* Signature lines. */
+ scan(new RegExp("\\b(?:signature|signed by|signatory)[ \\t]*[:\\-]?[ \\t]*"+NAMECAP,"gi"),function(m){
+  var raw=m[1],start=m.index+m[0].length-raw.length;
+  var t=trimNameCapture(raw,false);
+  if(t)add("name",start,start+t.length,0.85,"signature line");
+ });
+ scan(new RegExp("\\b(?:yours (?:faithfully|sincerely|truly)|with regards|kind regards)[ \\t]*,?[ \\t]*\\n?[ \\t]*"+NAMECAP,"gi"),function(m){
+  var raw=m[1],start=m.index+m[0].length-raw.length;
+  var t=trimNameCapture(raw,false);
+  if(t)add("name",start,start+t.length,0.8,"sign-off name");
+ });
+ /* Salutation / declaration — weaker, starts unticked. */
+ scan(new RegExp("\\bDear[ \\t]+"+NAMECAP,"g"),function(m){
+  var raw=m[1],start=m.index+m[0].length-raw.length;
+  var t=trimNameCapture(raw,false);
+  if(t&&t.words>=2)add("name",start,start+t.length,0.78,"salutation (Dear …)");
+ });
+ scan(new RegExp("\\bI,[ \\t]*"+NAMECAP+",","g"),function(m){
+  var raw=m[1],start=m.index+m[0].length-raw.length-1;
+  var t=trimNameCapture(raw,false);
+  if(t&&t.words>=2)add("name",start,start+t.length,0.8,"declaration (I, …,)");
+ });
+
+ /* ---- addresses ---- */
+ var ADDR_KW=/\b(?:street|road|nagar|colony|layout|extension|enclave|apartment|apartments|residency|towers|sector|phase|marg|chowk|bazaar|village|taluk|mandal|district|flat|plot|house|door)\b/i;
+ /* Labelled address field: the rest of the line. */
+ scan(/\b(?:permanent address|residential address|correspondence address|present address|postal address|address)\s*[:\-=]\s*([^\n]{8,140})/gi,function(m){
+  var raw=m[1].replace(/\s+$/,""),start=m.index+m[0].length-m[1].length;
+  var cut=raw.search(/\s+(?:Name|Phone|Mobile|Email|DOB|Date of Birth|Aadhaar|PAN)\s*:/i);
+  if(cut>7)raw=raw.slice(0,cut).replace(/[,\s]+$/,"");
+  if(/^(same|not|none|n\/?a|unknown)\b/i.test(raw))return;
+  if(!/[A-Za-z]/.test(raw))return;
+  add("address",start,start+raw.length,0.92,"labelled address field");
+ });
+ /* PIN-code block: words + comma/keyword ending in a 6-digit PIN.
+    A bare 6-digit number (OTP, order id) has neither and is skipped. */
+ scan(/([^\n]{6,110}?)[ ,]+([1-9]\d{5})(?!\d)/g,function(m){
+  var seg=m[1];
+  var colon=seg.lastIndexOf(": ");
+  var segStart=m.index;
+  if(colon>=0){segStart+=colon+2;seg=seg.slice(colon+2);}
+  var words=seg.trim().split(/\s+/).filter(Boolean);
+  if(words.length<2)return;
+  var hasKw=ADDR_KW.test(seg),hasComma=seg.indexOf(",")>=0;
+  if(!hasKw&&!hasComma)return;
+  if(/\b(?:otp|order|invoice|amount|total|rs\.?|inr|ref|id|no\.?)\b/i.test(seg)&&!hasKw)return;
+  var lead=seg.length-seg.replace(/^\s+/,"").length;
+  add("address",segStart+lead,m.index+m[0].length,hasKw?0.86:0.78,
+      hasKw?"address keywords + PIN code":"place + PIN code");
+ });
+ /* House/flat/plot/door number line. */
+ scan(/\b(?:flat|plot|house|door|h\.?\s?no|d\.?\s?no)(?:\s*(?:no\.?|number))?\s*[:\-]?\s*[A-Za-z0-9][^\n]{3,100}/gi,function(m){
+  var raw=m[0].replace(/\s+$/,"");
+  if(!/\d/.test(raw))return;
+  add("address",m.index,m.index+raw.length,0.84,"house/flat/plot number");
+ });
+ /* Street-type keyword with a house number or place words before it.
+    Keyword alone ("MG Road" in prose) is low confidence, unticked. */
+ scan(/(?:\b\d[\w\/-]*\s*,\s*)?(?:[A-Z][\w'.]*\s+){0,3}(?:Street|Road|Nagar|Colony|Layout|Extension|Enclave|Apartments?|Residency|Towers|Marg|Chowk)\b(?:\s*,\s*[A-Z][\w'.]*(?:\s+[A-Z][\w'.]*){0,2})?/g,function(m){
+  var raw=m[0].replace(/\s+$/,"");
+  if(raw.split(/\s+/).length<2)return;
+  var hasNum=/\d/.test(raw);
+  add("address",m.index,m.index+raw.length,hasNum?0.86:0.74,
+      hasNum?"house number + street keyword":"street keyword (check it is an address)");
+ });
+}
+
+/* ---- OCR word boxes -> detection items (pure) ----
+   words: Tesseract shape [{text,bbox:{x0,y0,x1,y1},confidence}]
+   in image pixels; scale = pixels per PDF point. Words are grouped
+   into lines by vertical overlap, joined with spaces, and the same
+   findAll runs over each line, so a spaced Aadhaar or "Mr …" name
+   recognised word-by-word still matches. Match boxes are the union
+   of the covered word boxes, padded — the safe direction. */
+function ocrWordsToItems(words,scale){
+ var ws=(words||[]).filter(function(w){return w&&String(w.text||"").trim()&&w.bbox;})
+  .map(function(w){return {text:String(w.text).trim(),bbox:w.bbox,
+    confidence:(typeof w.confidence==="number"?w.confidence:0)};});
+ ws.sort(function(a,b){return (a.bbox.y0-b.bbox.y0)||(a.bbox.x0-b.bbox.x0);});
+ var lines=[];
+ ws.forEach(function(w){
+  var cy=(w.bbox.y0+w.bbox.y1)/2,h=Math.max(1,w.bbox.y1-w.bbox.y0),placed=false;
+  for(var i=0;i<lines.length;i++){
+   var L=lines[i];
+   if(Math.abs(cy-L.cy)<=Math.max(h,L.h)*0.55){L.words.push(w);
+    L.cy=(L.cy*(L.words.length-1)+cy)/L.words.length;L.h=Math.max(L.h,h);placed=true;break;}
+  }
+  if(!placed)lines.push({cy:cy,h:h,words:[w]});
+ });
+ var items=[];
+ lines.forEach(function(L){
+  L.words.sort(function(a,b){return a.bbox.x0-b.bbox.x0;});
+  var text="",segs=[];
+  L.words.forEach(function(w,idx){
+   if(idx>0){segs.push({start:text.length,end:text.length+1,word:null});text+=" ";}
+   segs.push({start:text.length,end:text.length+w.text.length,word:w});
+   text+=w.text;
+  });
+  findAll(text,null).forEach(function(m){
+   var boxes=[],minConf=100;
+   segs.forEach(function(sg){
+    if(!sg.word||sg.end<=m.start||sg.start>=m.end)return;
+    var b=sg.word.bbox,pad=2;
+    boxes.push({x:b.x0/scale-pad,yTop:b.y0/scale-pad,
+      w:(b.x1-b.x0)/scale+pad*2,h:(b.y1-b.y0)/scale+pad*2});
+    if(sg.word.confidence<minConf)minConf=sg.word.confidence;
+   });
+   if(boxes.length)items.push({type:m.type,value:m.value,confidence:m.confidence,
+     reason:m.reason,boxes:boxes,ocrConfidence:minConf,lineText:text});
+  });
+ });
+ return items;
+}
+
+/* ---- metadata / annotation / attachment / form scrub (pure-ish) ----
+   Strips the SOURCE document before its pages are copied into the
+   fresh output document. Order matters: deleting Annots from an
+   already-copied page leaves the annotation objects orphaned in
+   the output bytes (pdf-lib does not garbage-collect), so their
+   contents stay readable — scrubbing the source first means those
+   objects are never copied at all. Returns what was present. */
+function scrubDocument(PDFLib,doc){
+ var counts={annotations:0,attachments:false,form:false,xmp:false,
+             openAction:false,scripts:false,layers:false};
+ var cat=doc.catalog;
+ function has(name){try{return !!cat.get(PDFLib.PDFName.of(name));}catch(e){return false;}}
+ counts.xmp=has("Metadata");
+ counts.form=has("AcroForm");
+ counts.openAction=has("OpenAction")||has("AA");
+ counts.layers=has("OCProperties");
+ try{
+  var names=cat.get(PDFLib.PDFName.of("Names"));
+  var namesDict=names&&doc.context.lookup(names);
+  counts.attachments=!!(namesDict&&namesDict.get&&namesDict.get(PDFLib.PDFName.of("EmbeddedFiles")));
+ }catch(eNames){counts.attachments=has("Names");}
+ ["Metadata","AcroForm","Names","OpenAction","AA","PieceInfo","Perms",
+  "Legal","OCProperties"].forEach(function(k){
+  try{cat.delete(PDFLib.PDFName.of(k));}catch(e){}
+ });
+ doc.getPages().forEach(function(pg){
+  try{
+   var ann=pg.node.get(PDFLib.PDFName.of("Annots"));
+   var annArr=ann&&doc.context.lookup(ann);
+   if(annArr&&typeof annArr.size==="function")counts.annotations+=annArr.size();
+  }catch(eAnn){}
+  ["Annots","AA","PieceInfo","Metadata"].forEach(function(k){
+   try{pg.node.delete(PDFLib.PDFName.of(k));}catch(e2){}
+  });
+ });
+ return counts;
+}
+
 /* Privacy score 0-100 (100 = nothing found): weighted by severity,
    so one Aadhaar/card hurts more than one IP address. A guide for
    triage, not a guarantee — patterns miss names and addresses. */
 var SEVERITY={aadhaar:25,card:25,ssn:25,pan:20,gstin:12,iban:20,passport:20,ifsc:12,
- email:8,upi:8,phone:8,dob:8,urltoken:10,ip:3,custom:10};
+ email:8,upi:8,phone:8,dob:8,urltoken:10,ip:3,name:10,address:12,custom:10};
 function privacyScore(items,metaHitCount,hiddenCount){
  var score=100,seen={};
  (items||[]).forEach(function(it){
@@ -277,7 +514,7 @@ function hiddenMarkers(text){
  checks.forEach(function(c){if(c[0].test(text))out.push(c[1]);});
  return out;
 }
-window.__autoRedactPii={findAll:findAll,verhoeff:verhoeff,luhn:luhn,ibanOk:ibanOk,ssnOk:ssnOk,gstinOk:gstinOk,TYPES:TYPES,ORDER:ORDER,privacyScore:privacyScore,hiddenMarkers:hiddenMarkers};
+window.__autoRedactPii={findAll:findAll,verhoeff:verhoeff,luhn:luhn,ibanOk:ibanOk,ssnOk:ssnOk,gstinOk:gstinOk,TYPES:TYPES,ORDER:ORDER,privacyScore:privacyScore,hiddenMarkers:hiddenMarkers,ocrWordsToItems:ocrWordsToItems,scrubDocument:scrubDocument,trimNameCapture:trimNameCapture};
 })();
 
 /* ================= widget UI ================= */
@@ -289,7 +526,7 @@ var escH=(typeof esc==="function")?esc:function(s){return String(s).replace(/&/g
 var fmtB=(typeof fmtBytes==="function")?fmtBytes:function(n){return Math.round(n/1024)+" KB";};
 var DET=window.__autoRedactPii;
 var MAX_PAGES=100;
-var d={file:null,bytes:null,pdf:null,pages:[],items:[],prevPage:1,busy:false,dead:false,seq:0};
+var d={file:null,bytes:null,pdf:null,pages:[],items:[],prevPage:1,busy:false,dead:false,seq:0,scannedPages:[],ocrBusy:false};
 if(typeof WIDGET!=="undefined"){WIDGET.data.autoredactpii=d;}
 var msg=$id("wPiiMsg");
 function say(t){if(msg)msg.textContent=t;}
@@ -360,7 +597,7 @@ function customPattern(){
 function customNote(cp){return cp&&cp.error?" ⚠ "+cp.error:"";}
 async function scan(file){
  var seq=++d.seq;
- d.file=file;d.items=[];d.pages=[];d.pdf=null;
+ d.file=file;d.items=[];d.pages=[];d.pdf=null;d.scannedPages=[];
  $id("wPiiReview").hidden=true;$id("wPiiNoText").hidden=true;$id("wPiiDl").innerHTML="";
  $id("wPiiFileName").textContent=file.name+" ("+fmtB(file.size)+")";
  if(typeof pdfjsLib==="undefined"||typeof PDFLib==="undefined"){
@@ -405,38 +642,100 @@ async function scan(file){
   var vp=page.getViewport({scale:1});
   var tc=await page.getTextContent();
   var lines=pageLines(tc);
-  lines.forEach(function(l){totalChars+=l.text.replace(/\s/g,"").length;});
+  var pageChars=0;
+  lines.forEach(function(l){pageChars+=l.text.replace(/\s/g,"").length;});
+  totalChars+=pageChars;
+  if(pageChars<10)d.scannedPages.push(p);
   d.pages.push({num:p,w:vp.width,h:vp.height});
   lines.forEach(function(line){
    DET.findAll(line.text,cp.re).forEach(function(m){
     d.items.push({id:d.items.length,type:m.type,value:m.value,page:p,
-                  boxes:matchBoxes(line,m,vp.height),checked:true});
+                  boxes:matchBoxes(line,m,vp.height),
+                  confidence:m.confidence,reason:m.reason,source:"text",
+                  checked:(m.confidence==null||m.confidence>=0.85)});
    });
   });
   say("Scanning page "+p+" of "+pdf.numPages+"…");
  }
- if(totalChars<10){
-  $id("wPiiNoText").hidden=false;
-  say("No readable text layer found in "+file.name+" — see the note below. Nothing was changed."+metaNote+customNote(cp));
+ updateOcrOffer();
+ if(totalChars<10&&!d.items.length){
+  say("No readable text layer found in "+file.name+" — it looks like a scan. Use the OCR button below to read the page pictures on this device and scan them; nothing was changed yet."+metaNote+customNote(cp));
   return;
  }
  if(!d.items.length){
   renderSections();$id("wPiiReview").hidden=false;
-  say("Scan complete: no personal-data patterns found in the text of "+pdf.numPages+" page(s). That is not a guarantee the document is clean — names, addresses, anything in words, annotations and images are not detected. Read it yourself before sharing."+metaNote+customNote(cp));
+  say("Scan complete: no personal-data patterns found in the text of "+pdf.numPages+" page(s). That is not a guarantee the document is clean — a name with no context around it, anything said in words, and text inside images are not detected."+(d.scannedPages.length?" "+d.scannedPages.length+" scanned page(s) were not read — OCR them below.":"")+" Read it yourself before sharing."+metaNote+customNote(cp));
   return;
  }
  d.prevPage=d.items[0].page;
  renderSections();renderGroups();renderPreview();
  $id("wPiiReview").hidden=false;
- say("Found "+d.items.length+" item(s) in "+pdf.numPages+" page(s). Everything is ticked — untick anything that should stay, check the preview, then redact. Remember: names and addresses are not detected."+metaNote+customNote(cp));
+ var lowConf=d.items.filter(function(i){return !i.checked;}).length;
+ say("Found "+d.items.length+" item(s) in "+pdf.numPages+" page(s). High-confidence finds are ticked"+(lowConf?"; "+lowConf+" low-confidence find(s) start unticked — tick any that really are personal data":"")+" — untick anything that should stay, check the preview, then redact."+(d.scannedPages.length?" "+d.scannedPages.length+" scanned page(s) have no text layer and were not read yet — OCR them below.":"")+metaNote+customNote(cp));
 }
 
+function updateOcrOffer(){
+ var box=$id("wPiiNoText");
+ if(!box)return;
+ if(d.scannedPages.length){
+  box.hidden=false;
+  $id("wPiiNoTextDetail").textContent="Page(s) "+d.scannedPages.join(", ")+" carry no text layer (scan or photo), so pattern matching cannot read them.";
+  $id("wPiiOcrGo").textContent="OCR "+d.scannedPages.length+" scanned page(s) & scan them";
+ }else box.hidden=true;
+}
+async function ocrScannedPages(){
+ if(d.ocrBusy||!d.pdf||!d.scannedPages.length)return;
+ d.ocrBusy=true;
+ var btn=$id("wPiiOcrGo"),omsg=$id("wPiiOcrMsg");
+ btn.disabled=true;
+ try{
+  if(typeof Tesseract==="undefined"&&typeof window.__cdnLoad==="function"){
+   omsg.textContent="Downloading the OCR engine (once, then cached)…";
+   await window.__cdnLoad("tesseract");
+  }
+  if(typeof Tesseract==="undefined"||!Tesseract.recognize)
+   throw new Error("the OCR engine did not load — check your connection and press the button again");
+  var pages=d.scannedPages.slice(0,20),found=0;
+  for(var i=0;i<pages.length;i++){
+   if(d.dead)return;
+   var p=pages[i];
+   omsg.textContent="OCR page "+p+" ("+(i+1)+" of "+pages.length+") on this device — allow 10–60 seconds per page…";
+   var page=await d.pdf.getPage(p);
+   var scale=2.5,vp=page.getViewport({scale:scale});
+   var cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+   var ctx=cv.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);
+   await page.render({canvasContext:ctx,viewport:vp}).promise;
+   var res=await Tesseract.recognize(cv,"eng");
+   cv.width=cv.height=1;
+   var words=((res&&res.data&&res.data.words)||[]);
+   DET.ocrWordsToItems(words,scale).forEach(function(it){
+    d.items.push({id:d.items.length,type:it.type,value:it.value,page:p,
+      boxes:it.boxes,confidence:it.confidence,reason:it.reason,source:"ocr",
+      ocrConfidence:it.ocrConfidence,
+      checked:it.confidence>=0.85&&it.ocrConfidence>=50});
+    found++;
+   });
+  }
+  d.scannedPages=d.scannedPages.slice(pages.length);
+  updateOcrOffer();
+  omsg.textContent="";
+  if(d.items.length){
+   d.prevPage=d.items[0].page;
+   renderSections();renderGroups();renderPreview();
+   $id("wPiiReview").hidden=false;
+  }
+  say(found?("OCR found "+found+" personal-data item(s) on the scanned page(s) — they are in the review list marked “scanned page · OCR”, with boxes from the recognised word positions. OCR misreads digits, so check each value against the preview before redacting.")
+           :"OCR read the scanned page(s) and found no personal-data patterns in the recognised words. OCR can misread digits and names, so eyeball the pages yourself before sharing.");
+ }catch(e){
+  omsg.textContent="OCR could not run: "+(e&&e.message?e.message:String(e))+". Nothing was changed.";
+ }finally{d.ocrBusy=false;btn.disabled=false;}
+}
 function renderSections(){
  var host=$id("wPiiSections");if(!host)return;
  var score=DET.privacyScore(d.items,(d.metaHits||[]).length,(d.hidden||[]).length);
  var band=score>=90?"Low exposure":score>=65?"Some exposure":score>=35?"High exposure":"Very high exposure";
  var html='<div class="pii-group"><h4>Privacy score: '+score+'/100 — '+band+'</h4>'
-  +'<p class="msg" style="margin:4px 0">Weighted by how sensitive each find is (Aadhaar/card/SSN hurt most). A triage guide, not a guarantee — names and addresses are not detected.</p></div>';
+  +'<p class="msg" style="margin:4px 0">Weighted by how sensitive each find is (Aadhaar/card/SSN hurt most). A triage guide, not a guarantee — name/address finds are heuristic and a name with no context around it is missed.</p></div>';
  html+='<div class="pii-group"><h4>Document metadata</h4>'
   +((d.metaHits&&d.metaHits.length)
     ?'<p class="msg" style="margin:4px 0">⚠ Personal data in metadata: '+escH(d.metaHits.join("; "))
@@ -446,7 +745,7 @@ function renderSections(){
  html+='<div class="pii-group"><h4>Hidden content</h4>'
   +((d.hidden&&d.hidden.length)
     ?'<p class="msg" style="margin:4px 0">Found in the file structure: '+escH(d.hidden.join(", "))
-      +'. Annotations are stripped from copied pages and rebuilt pages carry none; attachments/scripts/layers may survive on untouched pages — use Sanitize PDF to strip them.</p>'
+      +'. The redacted copy strips all of these: annotations, form fields, embedded attachments, XMP, open actions and layers are removed from the source before pages are copied, so they cannot leak into the copy.</p>'
     :'<p class="msg" style="margin:4px 0">No attachments, scripts, layers, annotations, form fields or XMP stream found in a raw scan (compressed object streams can hide these, so this is not proof of absence).</p>')
   +'</div>';
  host.innerHTML=html;
@@ -473,6 +772,11 @@ function renderGroups(){
    cb.setAttribute("aria-label","Redact "+DET.TYPES[it.type].label+" item "+it.value+" on page "+it.page);
    cb.addEventListener("change",function(){it.checked=cb.checked;updateSel();renderHighlights();});
    var val=document.createElement("span");val.className="pii-val";val.textContent=it.value;
+   var meta=document.createElement("span");meta.className="pii-page";
+   meta.textContent=(it.confidence!=null?Math.round(it.confidence*100)+"% confidence":"")
+     +(it.reason?" · "+it.reason:"")
+     +(it.source==="ocr"?" · scanned page · OCR"+(it.ocrConfidence!=null?" "+Math.round(it.ocrConfidence)+"%":""):"");
+   val.appendChild(document.createElement("br"));val.appendChild(meta);
    var pg=document.createElement("span");pg.className="pii-page";pg.textContent="page "+it.page;
    row.appendChild(cb);row.appendChild(val);row.appendChild(pg);g.appendChild(row);
   });
@@ -524,8 +828,12 @@ async function redact(){
  try{
   var scale=200/72;
   var srcDoc=await PDFLib.PDFDocument.load(d.bytes.slice(),{ignoreEncryption:true});
+  /* Scrub BEFORE copying pages: deleting Annots from an already-copied
+     page leaves annotation/form objects orphaned in the output bytes. */
+  var scrubbed=DET.scrubDocument(PDFLib,srcDoc);
   var out=await PDFLib.PDFDocument.create();
-  out.setTitle("Redacted copy");out.setProducer("Stackpile");out.setCreator("Stackpile");
+  out.setTitle("Redacted copy");out.setAuthor("");out.setSubject("");
+  out.setKeywords([]);out.setProducer("Stackpile");out.setCreator("Stackpile");
   var byPage={};
   chosen.forEach(function(i){(byPage[i.page]=byPage[i.page]||[]).push(i);});
   for(var p=1;p<=d.pdf.numPages;p++){
@@ -547,10 +855,10 @@ async function redact(){
     np.drawImage(img,{x:0,y:0,width:meta.w,height:meta.h});
    }else{
     var copied=await out.copyPages(srcDoc,[p-1]);
-    try{copied[0].node.delete(PDFLib.PDFName.of("Annots"));}catch(e){}
     out.addPage(copied[0]);
    }
   }
+  out.getPages().forEach(function(pg){try{pg.node.delete(PDFLib.PDFName.of("Annots"));}catch(e){}});
   var outBytes=await out.save();
   /* Byte check, as in pdf-secure-redact: the ticked strings (and their
      digits-only form) must not appear anywhere in the output bytes. */
@@ -587,8 +895,15 @@ async function redact(){
   var rebuilt=Object.keys(byPage).length;
   if(leaked.length||reLeaked.length)
    say("Warning: "+Math.max(leaked.length,reLeaked.length)+" ticked item(s) still appear in the copy ("+(leaked.concat(reLeaked)).join(", ")+") — do not share it. They may also occur on a page you left untouched; tick every occurrence and try again.");
-  else
-   say("Done — "+chosen.length+" item(s) redacted across "+rebuilt+" rebuilt page(s); "+(d.pdf.numPages-rebuilt)+" page(s) copied unchanged. Verified here: none of the ticked text appears in the copy's bytes, and re-extracting its text layer finds none of it either. Rebuilt pages are pictures, so nothing on them is selectable. Read the copy yourself before sharing — names and addresses were never detected. Tap Download to save "+name+" ("+fmtB(blob.size)+").");
+  else{
+   var scrubBits=["metadata/XMP reset"];
+   if(scrubbed.annotations)scrubBits.push(scrubbed.annotations+" annotation(s) stripped");
+   if(scrubbed.form)scrubBits.push("form fields stripped");
+   if(scrubbed.attachments)scrubBits.push("embedded attachments stripped");
+   if(scrubbed.openAction)scrubBits.push("open actions stripped");
+   if(scrubbed.layers)scrubBits.push("layers stripped");
+   say("Done — "+chosen.length+" item(s) redacted across "+rebuilt+" rebuilt page(s); "+(d.pdf.numPages-rebuilt)+" page(s) copied unchanged. Scrubbed from the copy: "+scrubBits.join(", ")+". Verified here: none of the ticked text appears in the copy's bytes, and re-extracting its text layer finds none of it either. Rebuilt pages are pictures, so nothing on them is selectable. Read the copy yourself before sharing — name/address detection is heuristic and low-confidence finds you left unticked are still visible. Tap Download to save "+name+" ("+fmtB(blob.size)+").");
+  }
  }catch(e){
   say("Could not build the redacted copy: "+(e&&e.message?e.message:String(e))+" Nothing was uploaded; your original is unchanged.");
  }finally{d.busy=false;updateSel();}
@@ -600,14 +915,15 @@ $id("wPiiTextGo").addEventListener("click",function(){
  if(!text.trim()){msgEl.textContent="Paste some text first — then press Find personal data in text.";return;}
  var cpT=customPattern();
  var hits=DET.findAll(text,cpT.re);
- if(!hits.length){msgEl.textContent="No personal-data patterns found in that text. Names and addresses are not detected — read it yourself before sharing."+customNote(cpT);return;}
+ if(!hits.length){msgEl.textContent="No personal-data patterns found in that text. Name/address detection is heuristic — a name with no context around it is missed, so read it yourself before sharing."+customNote(cpT);return;}
  var counts={};hits.forEach(function(h){counts[h.type]=(counts[h.type]||0)+1;});
  msgEl.textContent=hits.length+" hit(s): "+Object.keys(counts).map(function(k){return counts[k]+" \u00d7 "+DET.TYPES[k].label;}).join(" \u00b7 ")+". Untick false alarms, then apply."+customNote(cpT);
  hits.forEach(function(h,i){
   var row=document.createElement("label");row.className="pii-item";
-  var cb=document.createElement("input");cb.type="checkbox";cb.checked=true;cb.className="wPiiTextHit";cb.setAttribute("data-i",i);
+  var cb=document.createElement("input");cb.type="checkbox";cb.checked=(h.confidence==null||h.confidence>=0.85);cb.className="wPiiTextHit";cb.setAttribute("data-i",i);
   var val=document.createElement("span");val.className="pii-val";
-  val.textContent=DET.TYPES[h.type].label+": "+(h.value.length>4?h.value.slice(0,2)+"\u2022\u2022\u2022\u2022"+h.value.slice(-2):"\u2022\u2022\u2022\u2022");
+  val.textContent=DET.TYPES[h.type].label+": "+(h.value.length>4?h.value.slice(0,2)+"\u2022\u2022\u2022\u2022"+h.value.slice(-2):"\u2022\u2022\u2022\u2022")
+   +(h.confidence!=null?" · "+Math.round(h.confidence*100)+"% confidence":"")+(h.reason?" · "+h.reason:"");
   row.appendChild(cb);row.appendChild(val);host.appendChild(row);
  });
  var btn=document.createElement("button");btn.type="button";btn.className="act";btn.textContent="Apply redaction to ticked hits";
@@ -640,6 +956,7 @@ $id("wPiiNone").addEventListener("click",function(){d.items.forEach(function(i){
 $id("wPiiPrevPage").addEventListener("click",function(){if(d.prevPage>1){d.prevPage--;renderPreview();}});
 $id("wPiiNextPage").addEventListener("click",function(){if(d.pdf&&d.prevPage<d.pdf.numPages){d.prevPage++;renderPreview();}});
 $id("wPiiGo").addEventListener("click",redact);
+$id("wPiiOcrGo").addEventListener("click",function(){ocrScannedPages();});
 if(typeof WIDGET!=="undefined")WIDGET.stops.push(function(){
  d.dead=true;d.seq++;
  if(d.pdf&&d.pdf.destroy)try{d.pdf.destroy();}catch(e){}

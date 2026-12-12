@@ -44,6 +44,8 @@ var SP4_PII_TYPES=[
 {type:"aadhaar",label:"Aadhaar (Verhoeff-checked)",re:/\b[2-9]\d{3}[ .-]?\d{4}[ .-]?\d{4}\b/g,check:function(v){return sp4Verhoeff(v.replace(/\D/g,""));}},
 {type:"gstin",label:"GSTIN (checksum-checked)",re:/\b\d{2}[A-Za-z]{5}\d{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]\b/g,check:sp4GstinOk},
 {type:"pan",label:"PAN (Indian tax ID)",re:/\b[A-Za-z]{3}[PCHFATBLJGpchfatbljg][A-Za-z]\d{4}[A-Za-z]\b/g},
+{type:"ifsc",label:"IFSC code",re:/(?<![A-Z0-9])[A-Z]{4}0[A-Z0-9]{6}(?![A-Z0-9])/g},
+{type:"upi",label:"UPI id",re:/(?<![A-Za-z0-9._%+\-])[A-Za-z0-9._\-]{2,}@[A-Za-z][A-Za-z0-9]{1,30}(?![A-Za-z0-9.\-])/g},
 {type:"ssn",label:"US SSN",re:/\b\d{3}-\d{2}-\d{4}\b/g,check:sp4SsnOk},
 {type:"phone",label:"Phone number",re:/(?:\+?\d{1,3}[ -]?)?(?:\(\d{3,5}\)[ -]?)?\d{5}[ -]?\d{5}\b|\+\d{1,3}[ -]?\d{4,5}[ -]?\d{4,6}\b/g,
 check:function(v){var d=v.replace(/\D/g,"");return d.length>=10&&d.length<=15;}}
@@ -72,7 +74,60 @@ var kept=[],lastEnd=-1;
 hits.forEach(function(h){if(h.start>=lastEnd){kept.push(h);lastEnd=h.end;}});
 return kept;
 }
-if(typeof window!=="undefined")window.SP_PII={detect:sp4DetectPii,luhn:sp4Luhn,verhoeff:sp4Verhoeff,iban:sp4IbanOk,ssn:sp4SsnOk,gstin:sp4GstinOk,types:SP4_PII_TYPES};
+/* Names/addresses have no checksum; the checker only counts the
+   high-confidence context anchors Auto-Redact uses (labelled fields,
+   honorifics, S/o-D/o, labelled address, keyword+PIN) so remaining
+   prose does not fail a properly redacted copy, while a name or
+   address left readable does. */
+var SP4_NAME_STOP={};
+("manager director officer bank branch india limited ltd private company department ministry government office road street nagar colony date birth number account address signature total amount page invoice certificate form details sir madam team support service hospital school university district state city phone email mobile gender age father mother guardian nominee name holder customer applicant employee student patient doctor professor chairman president secretary minister collector inspector engineer advocate justice judge principal teacher clerk executive assistant senior junior general head chief please thank thanks regards faithfully sincerely yours dear respected the and of for to in on at by with from not available none nil unknown same above")
+.split(" ").forEach(function(w){SP4_NAME_STOP[w]=1;});
+function sp4TrimName(raw){
+var words=String(raw||"").replace(/\s+/g," ").trim().split(" ").filter(Boolean),kept=[];
+for(var i=0;i<words.length&&kept.length<4;i++){
+var w=words[i].replace(/[,;:]+$/,"");
+if(!w||SP4_NAME_STOP[w.toLowerCase().replace(/\.$/,"")])break;
+if(!(/^[A-Z]\.?$/.test(w)||/^[A-Z][a-z]+(?:['-][A-Za-z]+)?$/.test(w)||/^[A-Z]{2,}$/.test(w)||/^[a-z]{2,}$/.test(w)))break;
+kept.push(w);
+}
+var real=kept.filter(function(w){return !/^[A-Z]\.?$/.test(w);}).length;
+if(!real||(kept.length<2&&kept[0].replace(/\.$/,"").length<3))return null;
+return kept.join(" ");
+}
+function sp4DetectContext(text){
+var hits=[],NAMECAP="((?:[A-Z]\\. ?){0,2}[A-Z][a-z]+(?: (?:[A-Z][a-z]+|[A-Z]{2,}|[A-Z]\\.)){0,3}|[A-Z]{3,}(?: [A-Z]{2,}){0,3})";
+function scan(re,fn){var m;re.lastIndex=0;while((m=re.exec(text))!==null){fn(m);if(m[0].length===0)re.lastIndex++;}}
+function nameHit(m,raw,label){
+var t=sp4TrimName(raw);if(!t)return;
+var start=m.index+m[0].length-raw.length;
+hits.push({type:"name",label:label,value:t,start:start,end:start+t.length});
+}
+scan(/\b(?:full name|name of (?:the )?(?:applicant|customer|account holder|holder|nominee|beneficiary|employee|student|patient|father|mother|guardian)|applicant(?:'s)? name|customer name|account holder(?:'s)?(?: name)?|father(?:'s)? name|mother(?:'s)? name|guardian(?:'s)? name|nominee(?:'s)? name|beneficiary name|payee name|name)\s*[:\-=]\s*([^\n,;|]{2,60})/gi,
+function(m){nameHit(m,m[1],"Name (labelled field)");});
+scan(new RegExp("\\b(?:Mr|Mrs|Ms|Miss|Dr|Shri|Smt|Kumari|Sri|Shree)\\.?[ \\t]+"+NAMECAP,"g"),
+function(m){nameHit(m,m[1],"Name (honorific)");});
+scan(new RegExp("\\b(?:S/o|D/o|W/o|C/o|son of|daughter of|wife of|husband of)[ \\t]*:?[ \\t]*"+NAMECAP,"gi"),
+function(m){nameHit(m,m[1],"Name (relation)");});
+scan(/\b(?:permanent address|residential address|correspondence address|present address|postal address|address)\s*[:\-=]\s*([^\n]{8,140})/gi,function(m){
+var raw=m[1].replace(/\s+$/,"");
+if(/^(same|not|none|n\/?a|unknown)\b/i.test(raw)||!/[A-Za-z]/.test(raw))return;
+var start=m.index+m[0].length-m[1].length;
+hits.push({type:"address",label:"Postal address (labelled field)",value:raw,start:start,end:start+raw.length});
+});
+scan(/([^\n]{6,110}?)[ ,]+([1-9]\d{5})(?!\d)/g,function(m){
+var seg=m[1],colon=seg.lastIndexOf(": "),segStart=m.index;
+if(colon>=0){segStart+=colon+2;seg=seg.slice(colon+2);}
+if(seg.trim().split(/\s+/).filter(Boolean).length<2)return;
+if(!/\b(?:street|road|nagar|colony|layout|extension|enclave|apartment|apartments|residency|towers|sector|phase|marg|chowk|village|taluk|mandal|district|flat|plot|house|door)\b/i.test(seg))return;
+var lead=seg.length-seg.replace(/^\s+/,"").length;
+hits.push({type:"address",label:"Postal address (keywords + PIN)",value:text.slice(segStart+lead,m.index+m[0].length),start:segStart+lead,end:m.index+m[0].length});
+});
+hits.sort(function(a,b){return a.start-b.start||(b.end-b.start)-(a.end-a.start);});
+var kept=[],lastEnd=-1;
+hits.forEach(function(h){if(h.start>=lastEnd){kept.push(h);lastEnd=h.end;}});
+return kept;
+}
+if(typeof window!=="undefined")window.SP_PII={detect:sp4DetectPii,detectContext:sp4DetectContext,luhn:sp4Luhn,verhoeff:sp4Verhoeff,iban:sp4IbanOk,ssn:sp4SsnOk,gstin:sp4GstinOk,types:SP4_PII_TYPES};
 /* ---- shared PDF inspection helpers ---- */
 function sp4ItemBox(it,pageH){
 var tr=it.transform||[1,0,0,1,0,0];
@@ -232,17 +287,21 @@ function sp4RedactionVerdict(s){
 var fail=s.under>0||s.piiHits>0||s.attachments>0||s.scripts;
 if(fail)return "FAIL";
 if(s.boxes===0&&s.textChars>=10)return "INCONCLUSIVE";
+/* Scanned/image-only pages: PII can sit in the pixels where no text
+   scan can see it. With no boxes there is nothing to call redacted. */
+if(s.boxes===0&&s.imageOnlyPages>0)return "INCONCLUSIVE";
 return "PASS";
 }
 async function sp4RedactionCheck(ctx){
 var pdf=ctx.pdf,file=ctx.files[0],findings=[],perPage=[];
-var OPS=pdfjsLib.OPS,totalBoxes=0,totalUnder=0,totalTextChars=0,remainingText=[],annotText=[];
+var OPS=pdfjsLib.OPS,totalBoxes=0,totalUnder=0,totalTextChars=0,remainingText=[],annotText=[],imageOnlyPages=0;
 for(var p=1;p<=pdf.numPages;p++){
 var d=await sp4PageData(pdf,p),boxes=[];
 d.anns.forEach(function(a){
 if((a.subtype==="Square"||a.subtype==="Redact"||a.subtype==="FreeText")&&a.rect)
 boxes.push({x:a.rect[0],yTop:d.vp.height-a.rect[3],w:a.rect[2]-a.rect[0],h:a.rect[3]-a.rect[1],src:a.subtype+" annotation"});
 });
+var pageImages=0;
 try{
 var opl=await d.page.getOperatorList(),fillSet=false,fillAlpha=1,pathRects=[],alphaStack=[];
 var ctm=[1,0,0,1,0,0],ctmStack=[];
@@ -265,6 +324,7 @@ else if(ops[oi]===OPS.curveTo2||ops[oi]===OPS.curveTo3){pts.push(xform(coords[ci
 }
 if(pts.length){var xs=pts.map(function(q){return q[0];}),ys=pts.map(function(q){return q[1];});var bx=Math.min.apply(null,xs),by=Math.min.apply(null,ys);pathRects.push({x:bx,y:by,w:Math.max.apply(null,xs)-bx,h:Math.max.apply(null,ys)-by});}
 }
+else if(fn===OPS.paintImageXObject||fn===OPS.paintInlineImageXObject||fn===OPS.paintImageMaskXObject)pageImages++;
 else if(fn===OPS.fill||fn===OPS.eoFill||fn===OPS.fillStroke||fn===OPS.eoFillStroke){
 /* Any opaque filled rect can be a redaction box (black, white or
    coloured) — except a near-full-page rect, which is a page
@@ -294,6 +354,7 @@ if(v&&String(v).trim())annotText.push(String(v));
 });
 });
 totalBoxes+=boxes.length;totalUnder+=under.length;totalTextChars+=chars;
+if(chars<10&&pageImages>0)imageOnlyPages++;
 perPage.push({page:p,boxes:boxes.length,under:under,chars:chars,anns:d.anns.length});
 if(under.length)findings.push({sev:"critical",title:"Page "+p+": extractable text under redaction box(es)",
 detail:under.length+" text run(s) can still be copied out from under a box, e.g. “"+under[0].text+"”. This redaction is visual only.",
@@ -314,12 +375,26 @@ detail:"Script or automatic-action markers remain in the file structure.",fix:"S
 /* PII still readable anywhere — page text, metadata, annotations —
    means the copy is not safe to share as redacted, boxes or not. */
 var metaText=metaFields.map(function(k){return String(info[k]);}).join("\n");
+var xmpText="",hasXmp=false;
+try{
+if(meta&&meta.metadata){hasXmp=true;
+var all=meta.metadata.getAll?meta.metadata.getAll():{};
+xmpText=Object.keys(all||{}).map(function(k){return String(all[k]);}).join("\n");}
+}catch(eXmp){}
 var piiSources=[["remaining page text",remainingText.join(" ")],
-["metadata",metaText],["annotations",annotText.join("\n")]];
+["metadata",metaText],["XMP metadata",xmpText],["annotations",annotText.join("\n")]];
 var piiHits=[];
 piiSources.forEach(function(src){
-sp4DetectPii(src[1]).forEach(function(h){piiHits.push({source:src[0],label:h.label,value:h.value});});
+var structured=sp4DetectPii(src[1]);
+structured.forEach(function(h){piiHits.push({source:src[0],label:h.label,value:h.value});});
+sp4DetectContext(src[1]).forEach(function(h){
+var clash=structured.some(function(k){return h.start<k.end&&k.start<h.end;});
+if(!clash)piiHits.push({source:src[0],label:h.label,value:h.value});
 });
+});
+if(hasXmp)findings.push({sev:"medium",title:"XMP metadata stream remains",
+detail:"An XMP packet travels with the file and can carry author, tool and history details"+(xmpText?" (its values were PII-scanned above)":"")+".",
+fix:"Sanitize PDF or Auto-Redact PII strips XMP from the copy."});
 if(piiHits.length){
 var bySrc={};
 piiHits.forEach(function(h){bySrc[h.source]=(bySrc[h.source]||0)+1;});
@@ -334,7 +409,10 @@ if(annTotal)findings.push({sev:"low",title:"Annotations remain ("+annTotal+")",
 detail:"Comments/highlights/links/form widgets can carry text the boxes do not cover.",fix:"Remove PDF Annotations or Sanitize PDF."});
 var verdict=sp4RedactionVerdict({under:totalUnder,piiHits:piiHits.length,
 attachments:attNames.length,scripts:!!(raw.js||raw.openAction),
-boxes:totalBoxes,textChars:totalTextChars});
+boxes:totalBoxes,textChars:totalTextChars,imageOnlyPages:imageOnlyPages});
+if(imageOnlyPages)findings.push({sev:"medium",title:"Scanned / image-only page(s): "+imageOnlyPages,
+detail:"These pages carry no text layer, so personal data inside the page picture cannot be seen by a text scan"+(totalBoxes?" — boxes were detected, but pixel-level removal is beyond any checker":" and no redaction boxes were detected on them")+".",
+fix:"Run Auto-Redact PII and use its OCR scan on the scanned pages, then check that copy; eyeball the pages too."});
 var inconclusive=verdict==="INCONCLUSIVE";
 if(inconclusive)findings.push({sev:"medium",title:"No redaction boxes detected, but a text layer remains",
 detail:totalTextChars.toLocaleString()+" extractable characters and no black box or redaction annotation was found, so there is nothing here this checker can call redacted. If boxes were drawn as images or paths it cannot recognise, it cannot prove removal either.",
@@ -349,9 +427,10 @@ spPageWord(pdf.numPages)+" · "+totalBoxes+" box(es) detected · "+totalUnder+" 
 '<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:.88rem;min-width:320px"><tr><th style="text-align:left;padding:4px 8px">Page</th><th style="text-align:left;padding:4px 8px">Boxes</th><th style="text-align:left;padding:4px 8px">Text under boxes</th><th style="text-align:left;padding:4px 8px">Extractable chars</th></tr>'+
 perPage.map(function(x){return "<tr><td style=\"padding:4px 8px\">"+x.page+"</td><td style=\"padding:4px 8px\">"+x.boxes+"</td><td style=\"padding:4px 8px\">"+(x.under.length?"⛔ "+x.under.length:"0")+"</td><td style=\"padding:4px 8px\">"+x.chars.toLocaleString()+"</td></tr>";}).join("")+"</table></div>"+
 sp4FindingsHtml(findings)+
-'<p style="font-size:.85rem;opacity:.85">Honest limits: this checker proves extractable text under detected boxes, leftover metadata, attachments and scripts. It cannot prove pixel-level removal — text burned into a page image, boxes drawn in ways it does not recognise, and content in compressed object streams are beyond it. Always eyeball the final pages too.</p>';
+'<p style="font-size:.85rem;opacity:.85">Honest limits: this checker proves extractable text under detected boxes, leftover metadata/XMP, attachments and scripts, and scans the remaining text, metadata, XMP and annotations for personal data including labelled/honorific names and PIN-code addresses. It cannot prove pixel-level removal — text burned into a scanned page image (use Auto-Redact PII\u2019s OCR scan for those), boxes drawn in ways it does not recognise, and content in compressed object streams are beyond it. Always eyeball the final pages too.</p>';
 var passLeftovers=[];
 if(metaFields.length)passLeftovers.push("metadata ("+metaFields.join(", ")+")");
+if(hasXmp)passLeftovers.push("an XMP metadata stream");
 if(annTotal)passLeftovers.push(annTotal+" annotation(s)");
 spResultShow({warn:verdict!=="PASS"||passLeftovers.length>0,title:"Redaction check — "+verdict+(verdict==="PASS"&&passLeftovers.length?" (with warnings)":""),
 lines:[verdict==="PASS"?(passLeftovers.length
@@ -1281,6 +1360,7 @@ async function runPdfTool(mode,files){
       var boxColourS=SPB2.redactColour(($("fpRedactColour")&&$("fpRedactColour").value)||"black");
       var perTermS={};termsS.forEach(function(t){perTermS[t]=0;});
       var scaleS=200/72,ndS=await PDFLib.PDFDocument.create(),totalHits=0;
+      ndS.setTitle("Redacted copy");ndS.setAuthor("");ndS.setSubject("");ndS.setKeywords([]);ndS.setCreator("Stackpile");ndS.setProducer("Stackpile");
       for(var sp2=1;sp2<=pdf.numPages;sp2++){
         var spage2=await pdf.getPage(sp2);
         var svp1=spage2.getViewport({scale:1});
@@ -2994,15 +3074,27 @@ async function runPdfTool(mode,files){
     fileMsg("Done — "+typedF.length+" field(s) listed below. No file was made yet.",true); return;
   }
   if(mode==="sanitize"){
+    /* Scrub the SOURCE before copying: deleting Annots from an
+       already-copied page leaves annotation objects orphaned in the
+       output bytes (pdf-lib does not garbage-collect), so comment and
+       form-value text stayed readable in "sanitized" copies. */
+    var annS=0;
+    doc.getPages().forEach(function(p){
+      try{
+        var ann=p.node.get(PDFLib.PDFName.of("Annots"));
+        var annArr=ann&&doc.context.lookup(ann);
+        if(annArr&&typeof annArr.size==="function")annS+=annArr.size();
+      }catch(eAnn){}
+      ["Annots","AA","PieceInfo","Metadata"].forEach(function(k){
+        try{p.node.delete(PDFLib.PDFName.of(k));}catch(eDel){}
+      });
+    });
+    ["Metadata","AcroForm","Names","OpenAction","AA","PieceInfo","Perms","Legal","OCProperties"].forEach(function(k){
+      try{doc.catalog.delete(PDFLib.PDFName.of(k));}catch(eCat){}
+    });
     var ndS=await PDFLib.PDFDocument.create();
     var cpsS=await ndS.copyPages(doc,doc.getPageIndices());
-    var annS=0;
-    cpsS.forEach(function(p){
-      var ann=p.node.get(PDFLib.PDFName.of("Annots"));
-      if(ann&&typeof ann.size==="function")annS+=ann.size();
-      p.node.delete(PDFLib.PDFName.of("Annots"));
-      ndS.addPage(p);
-    });
+    cpsS.forEach(function(p){ndS.addPage(p);});
     ndS.setTitle(""); ndS.setAuthor(""); ndS.setSubject(""); ndS.setKeywords([]); ndS.setCreator(""); ndS.setProducer("");
     var sanName=spOutName(files[0],"sanitized");
     var sanBlob=await saveDoc(ndS,sanName);

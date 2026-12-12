@@ -1780,10 +1780,11 @@ TOOL_DOCS["thumbnail-outline"]={
  faq:[["Is my photo uploaded?","No. Background removal and outlining run in this tab; only the model downloads, once, when you ask."],["What if the model cannot download?","The tool says so and points you at AI Background Removal for the plain cut-out; it never fakes an outline around the whole picture."]],
  related:["ai-bgremove","img-border","image-resize"]};
 TOOL_DOCS["auto-redact-pii"]={
- "lead": "Scan a PDF text layer for personal-data patterns, review every find, then redact the ticked items for real. Redacted pages are rebuilt as pictures with boxes burned in; untouched pages keep selectable text.",
+ "lead": "Scan a PDF for personal data — structured formats with checksum guards, plus names and postal addresses from context heuristics with a confidence score on every find — review them, then redact the ticked items for real. Scanned pages can be OCR’d on the device and scanned the same way. Redacted pages are rebuilt as pictures with boxes burned in; untouched pages keep selectable text, and metadata, annotations, form fields and attachments are stripped from the copy.",
  "steps": [
   "Choose a PDF. It is scanned on this device.",
-  "Review the finds grouped by type and untick anything that should stay.",
+  "Review the finds grouped by type, each with its confidence and why it fired. Low-confidence name/address finds start unticked; tick any that really are personal data and untick anything that should stay.",
+  "If scanned pages are offered, press the OCR button to read them on this device and scan the recognised words.",
   "Check the page preview: pink highlights will be blacked out, dashed outlines stay.",
   "Press Redact ticked items and download.",
   "Read the copy yourself before sharing. A pattern scan is a helper, not a guarantee."
@@ -1792,12 +1793,13 @@ TOOL_DOCS["auto-redact-pii"]={
   "Worked example: a fictional invoice PDF containing an email, a phone number, a card number and a date labelled as date of birth. The scan groups all four, the preview shows exactly where each sits, and unticking the invoice date keeps it visible because it was never a find. After redaction the invoice page is a picture with boxes burned in, while the terms page, untouched, still has selectable text.",
   "Aadhaar finds pass the Verhoeff checksum and card finds pass Luhn, so random digit strings are not flagged.",
   "Untouched pages keep selectable text. Only pages with redactions become pictures.",
-  "For named text that patterns cannot know, such as a person name, follow up with Secure PDF Redaction or PDF Studio boxes."
+  "Names are found from context — honorifics (Mr/Shri/Smt), Name: labels, S/o-D/o, signature lines — and addresses from Address: labels, PIN-code blocks and street keywords. A bare name with no context around it is still missed; for that, follow up with Secure PDF Redaction or PDF Studio boxes.",
+  "The copy is scrubbed: metadata and XMP reset, annotations, form fields, embedded attachments, open actions and layers stripped from the source before pages are copied, so orphaned objects cannot leak into the output bytes."
  ],
  "traps": [
-  "Symptom: a name or address was not flagged. Cause: pattern matching cannot see names, postal addresses, unformatted account numbers or anything said in words. Fix: redact those by name or by drawn box, and treat a clean scan as no guarantee.",
+  "Symptom: a name or address was not flagged, or a harmless phrase was. Cause: name/address detection is context heuristics with a confidence score, not a checksum — a bare name with no honorific or label is missed, and a street keyword in prose can over-flag (those finds start unticked). Fix: check the confidence and reason on each find, tick/untick accordingly, redact misses by name or drawn box, and treat a clean scan as no guarantee.",
   "Symptom: a passport-like number is flagged but is another ID. Cause: shapes overlap between ID types. Fix: use the review checkboxes; that step exists for exactly this.",
-  "Symptom: nothing is found in a scanned PDF. Cause: scans have no text layer to scan. Fix: run OCR to Searchable PDF first, then scan the OCR copy, or draw boxes in PDF Studio.",
+  "Symptom: nothing is found in a scanned PDF. Cause: scans have no text layer, and OCR is only run when you press the OCR button; OCR can also misread digits so a garbled Aadhaar/card fails its checksum and is not flagged. Fix: press OCR scanned page(s), review each recognised value against the preview, and eyeball the pages yourself.",
   "Symptom: the tool warns a value still appears in the copy. Cause: the same value also sits on a page left untouched, or an occurrence was unticked. Fix: tick every occurrence and rerun.",
   "Limits: redacted pages lose their whole text layer. That is the honest cost of removal rather than covering."
  ],

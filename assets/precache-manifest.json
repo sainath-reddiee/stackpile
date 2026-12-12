@@ -1,6 +1,6 @@
 {
- "build": "afbec0216430",
- "totalBytes": 5301927,
+ "build": "7bc3d28f9f58",
+ "totalBytes": 5312758,
  "entries": [
   {
    "url": "/index.html",
@@ -59,32 +59,32 @@
    "bytes": 2063
   },
   {
-   "url": "/assets/js/cdn-lazy.js?v=2bbfad10",
-   "bytes": 3760
+   "url": "/assets/js/cdn-lazy.js?v=7fea60b2",
+   "bytes": 3776
   },
   {
    "url": "/assets/js/tool-lazy.js?v=b571708d",
    "bytes": 5995
   },
   {
-   "url": "/assets/js/boot-registry.js?v=3414714b",
-   "bytes": 189306
+   "url": "/assets/js/boot-registry.js?v=d11ae454",
+   "bytes": 189643
   },
   {
-   "url": "/assets/js/app-part-10.js?v=59c00fa4",
-   "bytes": 675875
+   "url": "/assets/js/app-part-10.js?v=59b4b72c",
+   "bytes": 675942
   },
   {
    "url": "/assets/js/app-part-11.js?v=12cd9758",
    "bytes": 95084
   },
   {
-   "url": "/assets/js/app-part-12.js?v=9d861623",
-   "bytes": 241785
+   "url": "/assets/js/app-part-12.js?v=de0ca2a3",
+   "bytes": 248956
   },
   {
-   "url": "/assets/js/app-part-13.js?v=baf73ae7",
-   "bytes": 711897
+   "url": "/assets/js/app-part-13.js?v=48b25a15",
+   "bytes": 715137
   },
   {
    "url": "/assets/js/app-part-14.js?v=de8312c5",

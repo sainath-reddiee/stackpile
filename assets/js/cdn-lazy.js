@@ -41,7 +41,7 @@
     });
   }
   function maybeTesseract(id) {
-    if (/ocr|scan|handwriting|gst-filing|workflow/.test(id || ""))
+    if (/ocr|scan|handwriting|gst-filing|workflow|auto-redact-pii/.test(id || ""))
       window.__cdnLoad("tesseract").catch(function () {});
   }
   function routeToolId() {
