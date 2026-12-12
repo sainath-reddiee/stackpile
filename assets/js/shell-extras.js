@@ -74,11 +74,11 @@ function build(){
     +'<ul id="bdList" class="bd-list"></ul>'
     +'<nav class="bd-links" aria-label="More">'
     +'<a class="bd-link" href="/blog" data-nav-page="blog" data-bd-link>Blog</a>'
-    +'<a class="bd-link bd-link-hi" href="/page/install" data-nav-page="install" data-bd-link>Install Stackpile</a>'
     +'<a class="bd-link" href="/page/about" data-nav-page="about" data-bd-link>About</a>'
     +'<a class="bd-link" href="/page/privacy" data-nav-page="privacy" data-bd-link>Privacy</a>'
-    +'<a class="bd-link bd-link-hi" href="/page/sponsors" data-nav-page="sponsors" data-bd-link>Sponsor a slot</a>'
-    +'<a class="bd-link bd-link-hi" href="/page/coffee" data-nav-page="coffee" data-bd-link>Support Stackpile</a>'
+    +'<a class="bd-link" href="/page/install" data-nav-page="install" data-bd-link>Install Stackpile</a>'
+    +'<a class="bd-link" href="/page/sponsors" data-nav-page="sponsors" data-bd-link>Sponsor a slot</a>'
+    +'<a class="bd-link" href="/page/coffee" data-nav-page="coffee" data-bd-link>Support Stackpile</a>'
     +'</nav>';
   document.body.appendChild(backdrop);document.body.appendChild(drawer);
   backdrop.addEventListener("click",close);

@@ -41,14 +41,11 @@
 .bd-none{padding:10px;color:var(--ink-2)}
 /* Drawer footer links: chips with real tap targets (were unstyled inline
    anchors, mashed together as one run of text on phones). */
-.bd-links{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1.5px solid var(--line)}
-.bd-link{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel-2);color:var(--ink);font-size:.9rem;font-weight:700;line-height:1.2;text-align:center;text-decoration:none}
+.bd-links{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px;border-top:1.5px solid var(--line)}
+.bd-link{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:48px;min-height:48px;padding:8px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel-2);color:var(--ink);font-family:inherit;font-size:.9rem;font-weight:700;line-height:1.2;text-align:center;text-decoration:none;white-space:nowrap}
 .bd-link:hover{background:var(--yellow-soft);text-decoration:none}
 .bd-link:focus-visible{outline:2.5px solid var(--teal);outline-offset:2px}
-.bd-link-hi{background:var(--yellow-soft);border-color:var(--ink-2);font-weight:800}
-.bd-link-hi:hover{background:var(--panel-2)}
-html[data-theme="dark"] .bd-link{background:var(--panel-2);color:var(--ink)}
-html[data-theme="dark"] .bd-link-hi{background:var(--yellow-soft)}
+html[data-theme="dark"] .bd-link{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:48px;min-height:48px;padding:8px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel-2);color:var(--ink);font-family:inherit;font-size:.9rem;font-weight:700;line-height:1.2;text-align:center;text-decoration:none;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.bd,.bd-backdrop{transition:none}}
 .cmd-chip i{font-style:normal;color:var(--ink-2);margin-left:4px;font-weight:700}
 
