@@ -9,6 +9,24 @@
 (function () {
   window.TOOL_DOCS = window.TOOL_DOCS || {};
   var loaded = Object.create(null);
+  /* docs-lazy-map.js (~456KB mini-index) loads on first use, not at boot:
+     search, article index and guide lookup read DOCS_MINI/DOCS_CHUNK
+     through these getters, which sync-load the map once. */
+  var mapLoaded=false;
+  function loadMap(){
+    if(mapLoaded)return;mapLoaded=true;
+    var url=location.origin+"/assets/js/docs-lazy-map.js"+(window.__SPV?"?v="+window.__SPV:"");
+    try{var x=new XMLHttpRequest();x.open("GET",url,false);x.send(null);
+      if(!((x.status>=200&&x.status<300)||(x.status===0&&x.responseText)))throw new Error("HTTP "+x.status);
+      (0,eval)(x.responseText+"\n//# sourceURL="+url);
+    }catch(e){mapLoaded=false;if(window.console)console.error("Stackpile: docs map could not load: "+e.message);}
+  }
+  ["DOCS_MINI","DOCS_CHUNK"].forEach(function(k){
+    if(window[k])return;
+    Object.defineProperty(window,k,{configurable:true,enumerable:true,
+      get:function(){loadMap();return window[k];},
+      set:function(v){Object.defineProperty(window,k,{value:v,writable:true,configurable:true,enumerable:true});}});
+  });
   function loadChunk(name, force) {
     if (loaded[name] && !force) return;
     loaded[name] = true;

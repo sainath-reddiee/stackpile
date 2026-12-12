@@ -97,9 +97,12 @@ M.cmIndex=cmIndex;
 var HANDLERS={};
 var BANNER='<div class="mrb-warn" role="note"><b>Do not paste patient identifiers.</b> Names, MRNs, dates of birth, addresses and similar details do not belong here. Everything runs in this tab only; nothing is uploaded and nothing is saved.</div>';
 function register(spec){
-  if(typeof toolById==="function"&&toolById(spec.id))return;
-  TOOLS.push({id:spec.id,cat:CAT,name:spec.name,desc:spec.desc,widget:spec.widget,noInput:true,sample:"",
-    extras:'<div class="mrb-root" id="'+spec.widget+'Root" data-mrb="1"></div>'});
+  var existing=(typeof toolById==="function")?toolById(spec.id):null;
+  if(existing&&!existing.__bundle)return;
+  var entry={id:spec.id,cat:CAT,name:spec.name,desc:spec.desc,widget:spec.widget,noInput:true,sample:"",
+    extras:'<div class="mrb-root" id="'+spec.widget+'Root" data-mrb="1"></div>'};
+  if(existing){Object.keys(entry).forEach(function(k){existing[k]=entry[k];});delete existing.__bundle;}
+  else TOOLS.push(entry);
   if(typeof SELF_CONTAINED_WIDGETS!=="undefined")SELF_CONTAINED_WIDGETS[spec.widget]=1;
   HANDLERS[spec.widget]=spec.mount;
 }
