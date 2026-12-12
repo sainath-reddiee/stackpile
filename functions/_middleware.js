@@ -509,7 +509,7 @@ const SLOT_IDS = new Set([
   "toolExtras", "calcGuide", "howTo", "catTitle", "catSub", "catEditorial",
   "catFeatured", "catPopular", "catAll", "catTagChips", "catFilterMeta",
   "discPicks", "discThemes", "discGuides", "dirGrid", "headCats", "focusName",
-  "focusCat", "quickGrid", "studioGrid", "commonTasks", "pileDeck", "mostUsed",
+  "focusCat", "quickGrid", "studioGrid", "pileDeck", "mostUsed",
   "catChips",   "fileOpts",
 ]);
 const BODY_CLASSES = new Set([
@@ -723,7 +723,7 @@ function locateSlot(html, headEnd, id) {
   const closeTag = "</" + m[1] + ">";
   // Balanced close-tag match: several shell slots ship pre-filled with
   // baked home/rail HTML for first paint (#headCats, #quickGrid,
-  // #studioGrid, #commonTasks, #pileDeck, #mostUsed, #homeTagChips),
+  // #studioGrid, #pileDeck, #mostUsed, #homeTagChips),
   // and that markup nests same-name elements (divs inside #pileDeck).
   // The slot's real close is where same-tag depth returns to zero;
   // other tags, void elements, self-closing tags and comments do not
