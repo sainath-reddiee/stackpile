@@ -1688,12 +1688,98 @@ TOOL_DOCS["ai-code-key"]={
  related:["ai-code","ai-settings","ai-sheet-key"]};
 
 TOOL_DOCS["handwriting-pdf"]={
- lead:"Turn photos or scans of handwriting into a clean typed PDF: OCR reads each page on this device, you check and fix the recognised text, then it is typeset with a title and date. Photos and text are never uploaded.",
- steps:["Add a photo or scan of each handwritten page, or a PDF whose pages hold the writing.","Pick the writing language — the engine cannot reliably auto-detect it — and press Read handwriting. First use downloads the OCR engine and language data once.","Check every page's recognised text against the original and fix mistakes in the editable boxes.","Add a title and date, pick a font size and A4 or Letter, then build the typed PDF or download the .txt."],
- tips:["Straight-on, well-lit photos with dark ink on plain paper read best.","Neat separated letters read far better than fast joined cursive.","Names and numbers are misread most — check those twice."],
- traps:["Handwriting OCR is imperfect; the PDF is typeset from exactly what the checked boxes say, errors included if you miss them.","For scripts such as Hindi, Tamil or Telugu the PDF pages are drawn as images so the letters show correctly, so that PDF text is not selectable — the .txt keeps the real characters.","A PDF input reads its first 10 pages; split longer PDFs to read the rest in batches."],
- faq:[["Are my photos uploaded?","No. Reading and typesetting run in this tab; only the OCR engine and language data download, once, on first use."],["What if nothing is recognised?","Check the language matches the writing and retake a sharper photo, or type the text into the boxes yourself and still make the PDF."]],
- related:["scan-pdf","ocr","ocr-search-pdf","pdf-compress","pdf-protect"]};
+ "lead": "Turn photos or scans of handwriting into a clean typed PDF. OCR reads each page on this device in the language you pick, you fix the recognised text, then it is typeset with a title and date.",
+ "steps": [
+  "Add a photo or scan of each handwritten page, or a PDF whose pages hold the writing.",
+  "Pick the writing language. The engine cannot reliably auto-detect it, and the wrong language reads as gibberish.",
+  "Press Read handwriting. First use downloads the OCR engine and language data once.",
+  "Check every page recognised text against the original and fix mistakes in the editable boxes, names and numbers twice.",
+  "Add a title and date, pick a font size and A4 or Letter.",
+  "Build the typed PDF, or download the plain text file with the real characters."
+ ],
+ "tips": [
+  "Worked example: a fictional notebook page of meeting notes photographed straight-on in daylight, dark ink on plain paper. Separated letters and clear line spacing read well enough that only names and figures need correction. The same page photographed at an angle under warm light, in fast joined cursive, needs heavy fixing. The difference is the photo and the hand, not a setting.",
+  "Straight-on, well-lit photos with dark ink on plain paper read best. Fill the frame with the page.",
+  "Neat separated letters read far better than fast joined cursive. Print-style handwriting is the easy case.",
+  "Keep the original photo until you have proofread the PDF. The editable boxes are the only place errors can be caught."
+ ],
+ "traps": [
+  "Symptom: recognised text is confident but wrong. Cause: handwriting OCR guesses letter shapes, and names and numbers have no dictionary to rescue them. Fix: proofread against the photo, especially names, dates and amounts.",
+  "Symptom: almost nothing is recognised. Cause: wrong language selected, faint pencil, glare, or a steep photo angle. Fix: match the language to the writing and retake a sharper, straighter photo.",
+  "Symptom: a long PDF only reads the first pages. Cause: PDF input reads its first 10 pages. Fix: split longer PDFs and read the rest in batches.",
+  "Symptom: Hindi, Tamil or Telugu PDF text is not selectable. Cause: those pages are drawn as images so the script shows correctly. Fix: use the text download, which keeps the real characters.",
+  "Limits: this is general OCR, not a handwriting specialist. Cursive, mixed scripts on one page and heavy abbreviations will need manual correction."
+ ],
+ "cheat": [
+  {
+   "t": "Input",
+   "c": [
+    "Input",
+    "Notes"
+   ],
+   "r": [
+    [
+     "Photo or scan per page",
+     "Best control over quality"
+    ],
+    [
+     "PDF of handwritten pages",
+     "First 10 pages read"
+    ],
+    [
+     "Typed correction boxes",
+     "Final text is exactly what they say"
+    ]
+   ]
+  },
+  {
+   "t": "Output",
+   "c": [
+    "Output",
+    "Use"
+   ],
+   "r": [
+    [
+     "Typed PDF, A4 or Letter",
+     "Sharing and printing"
+    ],
+    [
+     "Plain text file",
+     "Editing and searching"
+    ]
+   ]
+  }
+ ],
+ "faq": [
+  [
+   "Are my photos uploaded?",
+   "No. Reading and typesetting run in this tab. Only the OCR engine and language data download, once, on first use."
+  ],
+  [
+   "Which languages can it read?",
+   "The language picker lists the supported writing languages. Pick the one that matches the page; auto-detection is not reliable enough to offer."
+  ],
+  [
+   "What if nothing is recognised?",
+   "Check the language matches the writing and retake a sharper photo, or type the text into the boxes yourself and still make the PDF."
+  ],
+  [
+   "Can I edit before the PDF is made?",
+   "Yes. Every page has an editable text box, and the PDF is typeset from exactly what those boxes say, errors included if you miss them."
+  ],
+  [
+   "Is the typed PDF searchable?",
+   "Yes for Latin-script output. For scripts drawn as images so letters render correctly, use the text download for searchable characters."
+  ]
+ ],
+ "related": [
+  "scan-pdf",
+  "ocr",
+  "ocr-search-pdf",
+  "pdf-compress",
+  "pdf-protect"
+ ]
+};
 TOOL_DOCS["thumbnail-outline"]={
  lead:"Remove an image background on this device and draw a bold coloured outline around the subject, thumbnail-style, with an optional text label. Export PNG at original size or 1280×720.",
  steps:["Add an image. Nothing downloads yet.","Press the button to download the 4.6 MB background-removal model (once) and remove the background — or use an already-transparent PNG with no download.","Set outline thickness and colour, pick a transparent or solid background, and add an optional label; the preview updates live.","Export PNG at original size or at 1280×720 thumbnail size."],
@@ -1702,9 +1788,97 @@ TOOL_DOCS["thumbnail-outline"]={
  faq:[["Is my photo uploaded?","No. Background removal and outlining run in this tab; only the model downloads, once, when you ask."],["What if the model cannot download?","The tool says so and points you at AI Background Removal for the plain cut-out; it never fakes an outline around the whole picture."]],
  related:["ai-bgremove","img-border","image-resize"]};
 TOOL_DOCS["auto-redact-pii"]={
- lead:"Scan a PDF's text layer for personal-data patterns, review every find with checkboxes and a highlighted page preview, then redact the ticked items for real. Pages with redactions are rebuilt as 200 DPI pictures with black boxes burned in, so the text is removed from the file rather than covered; untouched pages are copied unchanged. Everything runs in this tab and nothing is uploaded.",
- steps:["Choose a PDF — it is scanned on this device.","Review the finds grouped by type; untick anything that should stay.","Check the page preview: pink highlights will be blacked out, dashed outlines stay.","Press Redact ticked items & download, then read the copy yourself before sharing."],
- tips:["Aadhaar finds pass the Verhoeff checksum and card finds pass Luhn, so random digit strings are not flagged.","Untouched pages keep selectable text — only pages with redactions become pictures."],
- traps:["Pattern matching cannot see names, postal addresses, unformatted account numbers or anything said in words — a clean scan is not a guarantee.","A date is only flagged when labelled as a date of birth; passport-like numbers can be other ID numbers, so use the review step.","Scanned PDFs have no text layer to scan — run OCR → Searchable PDF first, then scan the OCR copy.","If the same value also appears on a page you left untouched, the tool warns that it still appears in the copy — tick every occurrence."],
- faq:[["Is the redacted text really gone?","Yes. Pages with redactions are rebuilt as pictures with the boxes burned in, and the tool checks the output bytes for the ticked text before offering the download. The cost is that nothing on those pages stays selectable or searchable."],["Does my PDF get uploaded?","No. The scan, preview and redaction all run in this tab."]],
- related:["pdf-secure-redact","pdf-redact","pdf-sanitize","ocr-search-pdf"]};
+ "lead": "Scan a PDF text layer for personal-data patterns, review every find, then redact the ticked items for real. Redacted pages are rebuilt as pictures with boxes burned in; untouched pages keep selectable text.",
+ "steps": [
+  "Choose a PDF. It is scanned on this device.",
+  "Review the finds grouped by type and untick anything that should stay.",
+  "Check the page preview: pink highlights will be blacked out, dashed outlines stay.",
+  "Press Redact ticked items and download.",
+  "Read the copy yourself before sharing. A pattern scan is a helper, not a guarantee."
+ ],
+ "tips": [
+  "Worked example: a fictional invoice PDF containing an email, a phone number, a card number and a date labelled as date of birth. The scan groups all four, the preview shows exactly where each sits, and unticking the invoice date keeps it visible because it was never a find. After redaction the invoice page is a picture with boxes burned in, while the terms page, untouched, still has selectable text.",
+  "Aadhaar finds pass the Verhoeff checksum and card finds pass Luhn, so random digit strings are not flagged.",
+  "Untouched pages keep selectable text. Only pages with redactions become pictures.",
+  "For named text that patterns cannot know, such as a person name, follow up with Secure PDF Redaction or PDF Studio boxes."
+ ],
+ "traps": [
+  "Symptom: a name or address was not flagged. Cause: pattern matching cannot see names, postal addresses, unformatted account numbers or anything said in words. Fix: redact those by name or by drawn box, and treat a clean scan as no guarantee.",
+  "Symptom: a passport-like number is flagged but is another ID. Cause: shapes overlap between ID types. Fix: use the review checkboxes; that step exists for exactly this.",
+  "Symptom: nothing is found in a scanned PDF. Cause: scans have no text layer to scan. Fix: run OCR to Searchable PDF first, then scan the OCR copy, or draw boxes in PDF Studio.",
+  "Symptom: the tool warns a value still appears in the copy. Cause: the same value also sits on a page left untouched, or an occurrence was unticked. Fix: tick every occurrence and rerun.",
+  "Limits: redacted pages lose their whole text layer. That is the honest cost of removal rather than covering."
+ ],
+ "cheat": [
+  {
+   "t": "What patterns catch",
+   "c": [
+    "Find",
+    "Guard"
+   ],
+   "r": [
+    [
+     "Card numbers",
+     "Luhn checksum"
+    ],
+    [
+     "Aadhaar numbers",
+     "Verhoeff checksum"
+    ],
+    [
+     "Email and phone shapes",
+     "Format match"
+    ],
+    [
+     "Date of birth",
+     "Only when labelled as one"
+    ]
+   ]
+  },
+  {
+   "t": "After redaction",
+   "c": [
+    "Page",
+    "Result"
+   ],
+   "r": [
+    [
+     "Page with redactions",
+     "200 DPI picture, boxes burned in"
+    ],
+    [
+     "Untouched page",
+     "Copied unchanged, text selectable"
+    ]
+   ]
+  }
+ ],
+ "faq": [
+  [
+   "Is the redacted text really gone?",
+   "Yes. Pages with redactions are rebuilt as pictures with the boxes burned in, and the tool checks the output bytes for the ticked text before offering the download. The cost is that nothing on those pages stays selectable or searchable."
+  ],
+  [
+   "Does my PDF get uploaded?",
+   "No. The scan, preview and redaction all run in this tab."
+  ],
+  [
+   "Why was a random number not flagged?",
+   "Checksum guards reject digit strings that merely look right. Card finds must pass Luhn and Aadhaar finds must pass Verhoeff."
+  ],
+  [
+   "Can it redact names?",
+   "Not by pattern. Use Secure PDF Redaction with the name as a term, or draw boxes in PDF Studio, then verify the copy."
+  ],
+  [
+   "What about scanned PDFs?",
+   "There is no text layer to scan. OCR first, then scan the searchable copy, or redact by drawn boxes."
+  ]
+ ],
+ "related": [
+  "pdf-secure-redact",
+  "pdf-redact",
+  "pdf-sanitize",
+  "ocr-search-pdf"
+ ]
+};

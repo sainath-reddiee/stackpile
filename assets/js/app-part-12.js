@@ -1137,8 +1137,10 @@ async function runPdfTool(mode,files){
       fileMsg("Done — "+redactName+" is ready: tap the Download button below. Read the warning first — the text is covered, not removed.",true); return;
     }
     if(mode==="secureredact"){
-      var termS=(($("fpText")&&$("fpText").value)||"").trim();
-      if(!termS)throw new Error("Enter the text to permanently redact first.");
+      var termsS=SPB2.parseRedactTerms(($("fpText")&&$("fpText").value)||"");
+      if(!termsS.length)throw new Error("Enter the text to permanently redact first - several terms can be separated with commas.");
+      var boxColourS=SPB2.redactColour(($("fpRedactColour")&&$("fpRedactColour").value)||"black");
+      var perTermS={};termsS.forEach(function(t){perTermS[t]=0;});
       var scaleS=200/72,ndS=await PDFLib.PDFDocument.create(),totalHits=0;
       for(var sp2=1;sp2<=pdf.numPages;sp2++){
         var spage2=await pdf.getPage(sp2);
@@ -1146,7 +1148,9 @@ async function runPdfTool(mode,files){
         var stc2=await spage2.getTextContent();
         var boxes=[];
         stc2.items.forEach(function(it){
-          if(it.str&&it.str.toLowerCase().indexOf(termS.toLowerCase())>=0){
+          var matchedS=it.str?SPB2.termHits(it.str,termsS):[];
+          if(matchedS.length){
+            matchedS.forEach(function(t){perTermS[t]++;});
             var tr2=it.transform;
             var wS=(it.width||0)*Math.abs(tr2[0]); if(!wS)wS=it.str.length*5;
             var hS=(it.height||0)*Math.abs(tr2[3]); if(!hS)hS=Math.abs(tr2[3])*1.2||10;
@@ -1159,27 +1163,32 @@ async function runPdfTool(mode,files){
         var sctx2=scv.getContext("2d");
         sctx2.fillStyle="#ffffff"; sctx2.fillRect(0,0,scv.width,scv.height);
         await spage2.render({canvasContext:sctx2,viewport:svp2}).promise;
-        sctx2.fillStyle="#000000";
+        sctx2.fillStyle=boxColourS;
         boxes.forEach(function(b){sctx2.fillRect(b.x*scaleS,b.yTop*scaleS,b.w*scaleS,b.h*scaleS);});
         var sjpeg=await new Promise(function(res){scv.toBlob(res,"image/jpeg",0.92);});
         var simg=await ndS.embedJpg(await sjpeg.arrayBuffer());
         var spg=ndS.addPage([svp1.width,svp1.height]);
         spg.drawImage(simg,{x:0,y:0,width:svp1.width,height:svp1.height});
       }
-      if(!totalHits)throw new Error("“"+termS+"” was not found in the text layer — nothing was redacted and the pages were NOT rebuilt. Check the spelling; scanned-image PDFs have no text layer to search.");
+      if(!totalHits)throw new Error("None of "+termsS.map(function(t){return "“"+t+"”";}).join(", ")+" was found in the text layer - nothing was redacted and the pages were NOT rebuilt. Check the spelling; scanned-image PDFs have no text layer to search - draw boxes by hand in PDF Studio instead.");
       var secureName=spOutName(files[0],"securely-redacted");
       var secureBlob=await saveDoc(ndS,secureName);
       var secureBytes=new Uint8Array(await secureBlob.arrayBuffer());
-      var termStillThere=false;
+      var stillThereS=[];
       try{
         var hay="";for(var hb=0;hb<secureBytes.length;hb+=65536)hay+=String.fromCharCode.apply(null,secureBytes.subarray(hb,Math.min(secureBytes.length,hb+65536)));
-        termStillThere=hay.toLowerCase().indexOf(termS.toLowerCase())>=0;
+        var hayLow=hay.toLowerCase();
+        stillThereS=termsS.filter(function(t){return hayLow.indexOf(t.toLowerCase())>=0;});
       }catch(eHay){}
+      var termStillThere=stillThereS.length>0;
+      var missingS=termsS.filter(function(t){return !perTermS[t];});
+      var detailS=termsS.map(function(t){return "“"+esc(t)+"”: "+perTermS[t];}).join(", ");
       $("fileResult").innerHTML="";
-      spResultShow({warn:termStillThere,title:"Redacted for real — "+secureName+" is ready",
-        lines:[totalHits+" occurrence(s) of “"+esc(termS)+"” removed · "+spPageWord(pdf.numPages)+" rebuilt as 200 DPI pictures · "+fmtBytes(files[0].size)+" → "+fmtBytes(secureBlob.size)+".",
-               termStillThere?"Checked the file bytes: the text still appears somewhere in the copy — do not share it; try again or use a different tool.":
-               "Checked here: “"+esc(termS)+"” does not appear anywhere in the copy's bytes — it was removed, not covered. The honest cost: ALL text is gone from the copy (nothing selectable or searchable), because every page is now a picture."],
+      spResultShow({warn:termStillThere||missingS.length>0,title:"Redacted for real — "+secureName+" is ready",
+        lines:[totalHits+" box(es) burned in ("+detailS+") · "+spPageWord(pdf.numPages)+" rebuilt as 200 DPI pictures · "+fmtBytes(files[0].size)+" → "+fmtBytes(secureBlob.size)+".",
+               termStillThere?"Checked the file bytes: "+stillThereS.map(function(t){return "“"+esc(t)+"”";}).join(", ")+" still appears somewhere in the copy - do not share it; try again or use a different tool.":
+               "Checked here: none of the named terms appears anywhere in the copy's bytes - removed, not covered. The honest cost: ALL text is gone from the copy (nothing selectable or searchable), because every page is now a picture."]
+               .concat(missingS.length?["Not found in the text layer, so nothing was boxed for: "+missingS.map(function(t){return "“"+esc(t)+"”";}).join(", ")+". If that text is inside a scanned image, draw boxes by hand in PDF Studio."]:[]),
         carryBlob:secureBlob,carryName:secureName});
       fileMsg("Done — "+secureName+" is ready: tap the Download button below (image-only, 200 DPI).",true); return;
     }
@@ -1255,30 +1264,97 @@ async function runPdfTool(mode,files){
       spResultShow({warn:!!warnW,title:"Extracted text from "+files[0].name,lines:txtLines});
       fileMsg("Done — text extracted locally. "+txtName+" is ready on the Download bar below.",true); return;
     }
-    if(mode==="invert"||mode==="rasterize"){
-      var ndR=await PDFLib.PDFDocument.create();
+    if(mode==="invert"){
+      var scopeI=(($("fpScope")&&$("fpScope").value)||"all");
+      var pickedI=SPB2.invertPages(scopeI,(($("fpRange")&&$("fpRange").value)||""),pdf.numPages,spParsePages);
+      if(pickedI.error)throw new Error(pickedI.error);
+      var invertSetI={};pickedI.pages.forEach(function(n){invertSetI[n]=1;});
+      var dpiI=Math.max(72,Math.min(300,parseInt(($("fpDpi")&&$("fpDpi").value)||"150",10)||150));
+      var preserveI=!!($("fpPreserveImages")&&$("fpPreserveImages").checked);
+      var ndI=await PDFLib.PDFDocument.create();
+      var srcDocI=null,preservedI=0,preserveMissI=0;
+      if(pickedI.pages.length<pdf.numPages)srcDocI=await loadPdfForEdit(files[0]);
       for(var rp=1;rp<=pdf.numPages;rp++){
+        if(!invertSetI[rp]){
+          var copiedI=await ndI.copyPages(srcDocI,[rp-1]);ndI.addPage(copiedI[0]);
+          continue;
+        }
         var rpage=await pdf.getPage(rp);
         var rvp1=rpage.getViewport({scale:1});
-        var rvp2=rpage.getViewport({scale:2});
-        var rcv=document.createElement("canvas"); rcv.width=rvp2.width; rcv.height=rvp2.height;
+        var rvp2=rpage.getViewport({scale:dpiI/72});
+        var rcv=document.createElement("canvas"); rcv.width=Math.round(rvp2.width); rcv.height=Math.round(rvp2.height);
         var rctx=rcv.getContext("2d");
-        if(mode==="invert"){rctx.fillStyle="#000000";}else{rctx.fillStyle="#ffffff";}
-        rctx.fillRect(0,0,rcv.width,rcv.height);
+        rctx.fillStyle="#000000";rctx.fillRect(0,0,rcv.width,rcv.height);
         await rpage.render({canvasContext:rctx,viewport:rvp2}).promise;
-        if(mode==="invert"){
-          var rid=rctx.getImageData(0,0,rcv.width,rcv.height),rdd=rid.data;
-          for(var ri2=0;ri2<rdd.length;ri2+=4){rdd[ri2]=255-rdd[ri2];rdd[ri2+1]=255-rdd[ri2+1];rdd[ri2+2]=255-rdd[ri2+2];}
-          rctx.putImageData(rid,0,0);
+        var origCv=null;
+        if(preserveI){
+          origCv=document.createElement("canvas");origCv.width=rcv.width;origCv.height=rcv.height;
+          origCv.getContext("2d").drawImage(rcv,0,0);
+        }
+        var rid=rctx.getImageData(0,0,rcv.width,rcv.height),rdd=rid.data;
+        for(var ri2=0;ri2<rdd.length;ri2+=4){rdd[ri2]=255-rdd[ri2];rdd[ri2+1]=255-rdd[ri2+1];rdd[ri2+2]=255-rdd[ri2+2];}
+        rctx.putImageData(rid,0,0);
+        if(preserveI&&origCv){
+          /* Restore photo regions from the pre-inversion render. Image
+             placement comes from the operator list CTM at each paint. */
+          try{
+            var ops=await rpage.getOperatorList();
+            var OPS=pdfjsLib.OPS,ctm=[1,0,0,1,0,0],stackI=[],rectsI=[];
+            function mulI(m,n){return [m[0]*n[0]+m[1]*n[2],m[0]*n[1]+m[1]*n[3],m[2]*n[0]+m[3]*n[2],m[2]*n[1]+m[3]*n[3],m[4]*n[0]+m[5]*n[2]+n[4],m[4]*n[1]+m[5]*n[3]+n[5]];}
+            for(var oi=0;oi<ops.fnArray.length;oi++){
+              var fn=ops.fnArray[oi],args=ops.argsArray[oi];
+              if(fn===OPS.save)stackI.push(ctm.slice());
+              else if(fn===OPS.restore)ctm=stackI.pop()||[1,0,0,1,0,0];
+              else if(fn===OPS.transform)ctm=mulI(args,ctm);
+              else if(fn===OPS.paintImageXObject||fn===OPS.paintInlineImageXObject||fn===OPS.paintImageMaskXObject){
+                var corners=[[0,0],[1,0],[0,1],[1,1]].map(function(pt){
+                  return [ctm[0]*pt[0]+ctm[2]*pt[1]+ctm[4],ctm[1]*pt[0]+ctm[3]*pt[1]+ctm[5]];
+                });
+                var xsI=corners.map(function(c){return c[0];}),ysI=corners.map(function(c){return c[1];});
+                rectsI.push({x:Math.min.apply(null,xsI),y:Math.min.apply(null,ysI),x2:Math.max.apply(null,xsI),y2:Math.max.apply(null,ysI)});
+              }
+            }
+            var scI=dpiI/72;
+            rectsI.forEach(function(rc){
+              var dx=rc.x*scI,dy=rcv.height-rc.y2*scI,dw=(rc.x2-rc.x)*scI,dh=(rc.y2-rc.y)*scI;
+              if(dw>2&&dh>2){rctx.drawImage(origCv,dx,dy,dw,dh,dx,dy,dw,dh);preservedI++;}
+            });
+            if(!rectsI.length)preserveMissI++;
+          }catch(ePres){preserveMissI++;}
         }
         var rjpeg=await new Promise(function(res){rcv.toBlob(res,"image/jpeg",0.92);});
-        var rimg=await ndR.embedJpg(await rjpeg.arrayBuffer());
-        var rpg=ndR.addPage([rvp1.width,rvp1.height]);
+        var rimg=await ndI.embedJpg(await rjpeg.arrayBuffer());
+        var rpg=ndI.addPage([rvp1.width,rvp1.height]);
         rpg.drawImage(rimg,{x:0,y:0,width:rvp1.width,height:rvp1.height});
       }
-      await saveDoc(ndR,mode==="invert"?"inverted.pdf":"rasterized.pdf");
-      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">'+(mode==="invert"?"Every page was rendered, colour-inverted and rebuilt as inverted.pdf.":"Every page was rendered at 2× and rebuilt as rasterized.pdf — the document now looks identical but is made of pictures.")+' As stated on the tool: pages are images in the copy, so text is no longer selectable or searchable there.</p>';
-      fileMsg("Done — "+(mode==="invert"?"inverted.pdf":"rasterized.pdf")+" is ready — tap the Download button below to save it.",true); return;
+      var invName=spOutName(files[0],"inverted");
+      var invBlob=await saveDoc(ndI,invName);
+      var keptI=pdf.numPages-pickedI.pages.length;
+      var invLines=[spPageWord(pickedI.pages.length)+" inverted at "+dpiI+" DPI ("+esc(spCompactPages(pickedI.pages))+")"+(keptI?" · "+spPageWord(keptI)+" copied untouched, text still selectable there":"")+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(invBlob.size)+". Inverted pages are pictures in the copy, so their text is no longer selectable or searchable."];
+      if(preserveI)invLines.push(preservedI?preservedI+" photo region(s) kept in their original colours.":"No photo regions were found to preserve, so every colour on the inverted pages was flipped.");
+      if(preserveI&&preserveMissI&&preservedI)invLines.push("On "+preserveMissI+" inverted page(s) no separate photo region could be identified, so those pages were inverted whole.");
+      $ ("fileResult").innerHTML="";
+      spResultShow({title:"Inverted — "+invName+" is ready",lines:invLines,carryBlob:invBlob,carryName:invName});
+      fileMsg("Done — "+invName+" is ready — tap the Download button below to save it.",true); return;
+    }
+    if(mode==="rasterize"){
+      var ndR=await PDFLib.PDFDocument.create();
+      for(var rp2=1;rp2<=pdf.numPages;rp2++){
+        var rpage2=await pdf.getPage(rp2);
+        var rvp12=rpage2.getViewport({scale:1});
+        var rvp22=rpage2.getViewport({scale:2});
+        var rcv2=document.createElement("canvas"); rcv2.width=rvp22.width; rcv2.height=rvp22.height;
+        var rctx2=rcv2.getContext("2d");
+        rctx2.fillStyle="#ffffff";rctx2.fillRect(0,0,rcv2.width,rcv2.height);
+        await rpage2.render({canvasContext:rctx2,viewport:rvp22}).promise;
+        var rjpeg2=await new Promise(function(res){rcv2.toBlob(res,"image/jpeg",0.92);});
+        var rimg2=await ndR.embedJpg(await rjpeg2.arrayBuffer());
+        var rpg2=ndR.addPage([rvp12.width,rvp12.height]);
+        rpg2.drawImage(rimg2,{x:0,y:0,width:rvp12.width,height:rvp12.height});
+      }
+      await saveDoc(ndR,"rasterized.pdf");
+      $("fileResult").innerHTML='<p class="mono" style="font-size:.9rem">Every page was rendered at 2x and rebuilt as rasterized.pdf - the document now looks identical but is made of pictures. As stated on the tool: pages are images in the copy, so text is no longer selectable or searchable there.</p>';
+      fileMsg("Done — rasterized.pdf is ready — tap the Download button below to save it.",true); return;
     }
     if(mode==="bmp"){
       var bmpRange=(($("fpRange")&&$("fpRange").value)||"").trim(),bmpPages=null;
@@ -2083,31 +2159,55 @@ async function runPdfTool(mode,files){
     return;
   }
   if(mode==="sign"){
-    var txt=pdfSafeText((($("fpText")&&$("fpText").value)||"").trim()); if(!txt)throw new Error(mode==="watermark"?"Type the watermark text first.":"Type your name first — that is what will be signed.");
-    var font=await doc.embedFont(mode==="sign"?PDFLib.StandardFonts.TimesRomanItalic:PDFLib.StandardFonts.HelveticaBold);
+    var useSavedS=!!($("fpUseSaved")&&$("fpUseSaved").checked);
+    var savedS=null;
+    try{savedS=JSON.parse(localStorage.getItem("stackpile_saved_typed_sig_v1")||"null");}catch(eSaved){}
+    var txtRaw=(($("fpText")&&$("fpText").value)||"").trim();
+    if(!txtRaw&&useSavedS&&SPB2.savedSigValid(savedS)&&savedS.kind==="typed")txtRaw=savedS.text;
+    var txt=pdfSafeText(txtRaw);
+    if(!txt)throw new Error(useSavedS?"No remembered signature on this device yet - type your name, tick Remember, and run once to save it.":"Type your name first - that is what will be signed.");
+    var styleS=(($("fpStyle")&&$("fpStyle").value)||(savedS&&savedS.style)||"script");
+    var fontNameS={script:PDFLib.StandardFonts.TimesRomanItalic,serif:PDFLib.StandardFonts.TimesRoman,sans:PDFLib.StandardFonts.HelveticaBold,mono:PDFLib.StandardFonts.Courier}[styleS]||PDFLib.StandardFonts.TimesRomanItalic;
+    var font=await doc.embedFont(fontNameS);
+    var inkS=stColor("fpColor","#1a1a59");
     var pages=doc.getPages();
-
-      var pageTxtS=(($("fpPage")&&$("fpPage").value)||"").trim();
-      var signPage=pageTxtS?parseInt(pageTxtS,10):pages.length;
-      if(!(signPage>=1&&signPage<=pages.length))throw new Error("Page "+pageTxtS+" isn't in this PDF — it has "+spPageWord(pages.length)+" (leave the page box blank for the last page).");
-      var targetS=pages[signPage-1],sz=targetS.getSize();
-      var sizeS=Math.max(10,Math.min(36,parseFloat(($("fpSize")&&$("fpSize").value)||"20")||20));
-      var twS=font.widthOfTextAtSize(txt,sizeS);
-      var placeS=(window.SP5&&SP5.toolId==="pdf-sign")?SP5:null;
+    var scopeS=(($("fpSignScope")&&$("fpSignScope").value)||"last");
+    var pickedS=SPB2.signPages(scopeS==="last"?"single":scopeS,(($("fpPage")&&$("fpPage").value)||""),pages.length,spParsePages);
+    if(pickedS.error)throw new Error(pickedS.error);
+    var sizeS=Math.max(10,Math.min(36,parseFloat(($("fpSize")&&$("fpSize").value)||"20")||20));
+    var twS=font.widthOfTextAtSize(txt,sizeS);
+    var placeS=(window.SP5&&SP5.toolId==="pdf-sign")?SP5:null;
+    var dateOnS=!$ ("fpDate")||$("fpDate").checked;
+    pickedS.pages.forEach(function(pn){
+      var targetS=pages[pn-1],sz=targetS.getSize();
       var xS=placeS?placeS.x*sz.width:sz.width-220;
       var yS=placeS?(1-placeS.y)*sz.height:52;
       xS=Math.max(18,Math.min(Math.max(18,sz.width-twS-18),xS));
       yS=Math.max(30,Math.min(sz.height-sizeS-12,yS));
-      targetS.drawText(txt,{x:xS,y:yS,size:sizeS,font:font,color:PDFLib.rgb(0.1,0.1,0.35)});
-      var dateOnS=!$("fpDate")||$("fpDate").checked;
+      targetS.drawText(txt,{x:xS,y:yS,size:sizeS,font:font,color:inkS});
       if(dateOnS)targetS.drawText(pdfSafeText("Signed electronically - "+new Date().toLocaleDateString()),{x:xS,y:Math.max(14,yS-sizeS*0.85),size:9,font:font,color:PDFLib.rgb(0.35,0.35,0.35)});
-      var signName=spOutName(files[0],"signed");
-      var signBlob=await saveDoc(doc,signName);
-      $("fileResult").innerHTML="";
-      spResultShow({title:"Signed page "+signPage+" — "+signName+" is ready",
-        lines:["\u201c"+esc(txt)+"\u201d signed on page "+signPage+" of "+pages.length+(dateOnS?" with the date line under it":" (no date line)")+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(signBlob.size)+". This is a typed signature for internal approvals, not a certificate-based e-signature."],
-        carryBlob:signBlob,carryName:signName});
-      fileMsg("Done — "+signName+" is ready: tap the Download button below to save it.",true);
+    });
+    var initialsS="";
+    if($("fpInitials")&&$("fpInitials").checked){
+      initialsS=SPB2.initials(txtRaw);
+      if(initialsS){
+        var iwS=font.widthOfTextAtSize(initialsS,13);
+        pages.forEach(function(pgS){
+          var szI=pgS.getSize();
+          pgS.drawText(initialsS,{x:Math.max(18,szI.width-iwS-24),y:24,size:13,font:font,color:inkS});
+        });
+      }
+    }
+    if($("fpRemember")&&$("fpRemember").checked){
+      try{localStorage.setItem("stackpile_saved_typed_sig_v1",JSON.stringify({kind:"typed",text:txtRaw,style:styleS}));}catch(eRem){}
+    }
+    var signName=spOutName(files[0],"signed");
+    var signBlob=await saveDoc(doc,signName);
+    $("fileResult").innerHTML="";
+    spResultShow({title:"Signed "+spPageWord(pickedS.pages.length)+" — "+signName+" is ready",
+      lines:["“"+esc(txt)+"” signed on page(s) "+esc(spCompactPages(pickedS.pages))+" of "+pages.length+(dateOnS?" with the date line under it":" (no date line)")+(initialsS?" · initials "+esc(initialsS)+" at the bottom-right of every page":"")+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(signBlob.size)+". This is a typed signature for internal approvals, not a certificate-based e-signature."],
+      carryBlob:signBlob,carryName:signName});
+    fileMsg("Done — "+signName+" is ready: tap the Download button below to save it.",true);
     return;
   }
   if(mode==="pagenum"){
@@ -2706,6 +2806,8 @@ async function runPdfTool(mode,files){
         fileMsg("Nothing was filled — see the card above. No new file was made.",true); return;
       }
       try{formF.updateFieldAppearances(await doc.embedFont(PDFLib.StandardFonts.Helvetica));}catch(e){}
+      var flattenF=!$ ("fpFlatten")||$("fpFlatten").checked;
+      if(flattenF){try{formF.flatten();}catch(eFlat){flattenF=false;}}
       var ffName=spOutName(files[0],"filled");
       var ffBlob=await saveDoc(doc,ffName);
       $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc("Filled "+filledN+" field(s)."+(problemsF?"\nNot filled: "+problemsF+" — see the card above.":"")+"\n\nFields in this form:\n"+listF.join("\n"))+"</pre>";
@@ -2714,6 +2816,7 @@ async function runPdfTool(mode,files){
       if(badValueF.length)ffLines.push("Could not use: "+badValueF.map(esc).join("; ")+". This fill is partial.");
       if(unreadableF.length)ffLines.push("Lines without = were ignored: "+unreadableF.map(esc).join(", ")+".");
       if(!problemsF)ffLines.push("Every line you typed matched a field. Open the copy to check it before sending.");
+      ffLines.push(flattenF?"Flattened on export: the filled values are fixed text now and the fields can no longer be edited.":"Not flattened: the fields stay fillable in the copy, so values can still be changed.");
       spResultShow({warn:!!problemsF,title:(problemsF?"Partially filled":"Filled")+" — "+ffName+" is ready",lines:ffLines,carryBlob:ffBlob,carryName:ffName});
       fileMsg("Done — "+ffName+" is ready: tap the Download button below to save it."+(problemsF?" Note: the fill is partial — see the card above.":""),true); return;
     }

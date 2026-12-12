@@ -1982,21 +1982,197 @@ TOOL_DOCS["workflow-builder"]={
  ["Where do saved workflows live?","Only in this browser's local storage, and only after you press Save. Export JSON to move one between devices."]],
  related:["pdf-merge","pdf-compress","batch-image","recipe-chainer"]};
 TOOL_DOCS["text-handwriting"]={
- lead:"Type text and watch it written out by hand on paper, page by page. Four styles, ink colours, five paper types, and slant, messiness, size and spacing sliders — plus your own captured letters replacing the font.",
- steps:["Type or paste your text.","Pick a style, ink and paper; tune the sliders.","Optionally draw your own letters on the capture pad.","Download the PDF or PNG pages."],
- tips:["A little messiness (30–50%) reads far more human than zero.","Captured letters only replace characters you drew; the style covers the rest, so draw the common letters first.","Tick Save my letters only if you want glyphs kept on this device between visits."],
- traps:["Styles use handwriting fonts already on your device, so they differ between phone and computer. The preview is exactly what exports.","Exported PDF pages are images of handwriting — the text is not selectable."],
- cheat:[{t:"Paper",c:["Paper","Best for"],r:[["Ruled / margin ruled","Letters, homework, journal pages"],["Grid / dotted","Notes, bullet-journal style"],["Plain","Cards and free-form pages"]]}],
- faq:[["Is my text uploaded?","No. Rendering happens on this device; nothing leaves the browser."]],
- related:["pdf-handwriting","handwriting-pdf","pdf-stamp"]};
+ "lead": "Type or paste text and watch it written out by hand on paper, page by page, on this device. Four styles, ink colours, five paper types, slant and messiness sliders, plus your own captured letters.",
+ "steps": [
+  "Type or paste your text. Line breaks and blank lines shape the pages.",
+  "Pick a style, ink colour and paper type.",
+  "Tune slant, messiness, size and spacing while watching the live paginated preview.",
+  "Optionally draw your own letters on the capture pad, starting with the most common ones.",
+  "Tick Save my letters only if you want captured glyphs kept on this device between visits.",
+  "Download the PDF for printing, or PNG pages for slides and messages."
+ ],
+ "tips": [
+  "Worked example: a fictional six-line birthday note on margin-ruled paper, ink dark blue, messiness near the middle of the slider. At zero messiness every repeated letter is identical and the page reads as a font. A moderate setting varies the letters enough to pass as a quick handwritten card, while the preview still lets you check every word is legible.",
+  "Captured letters only replace characters you drew; the style covers the rest, so draw common letters, digits and punctuation first.",
+  "Ruled and margin-ruled paper suit letters and homework. Grid and dotted suit notes. Plain suits cards.",
+  "Short lines paginate more predictably than one long paragraph when you want a specific page break."
+ ],
+ "traps": [
+  "Symptom: the same text looks different on a phone and a computer. Cause: styles use handwriting fonts already on each device. Fix: export from the device whose preview you like; the preview is exactly what exports.",
+  "Symptom: a captured letter looks out of place. Cause: only that character changed, so its size and slant differ from neighbours. Fix: redraw it closer to the style size, or capture the whole alphabet for consistency.",
+  "Symptom: text runs to more pages than expected. Cause: size and spacing multiply line height. Fix: reduce size first, then spacing, and watch the page count in the preview.",
+  "Symptom: saved letters reappear on a shared device. Cause: Save my letters stores glyphs in this browser. Fix: untick it, and clear site data in Settings on shared machines.",
+  "Limits: exported PDF pages are images of handwriting, so the text is not selectable. Keep your typed source if you may need to edit it."
+ ],
+ "cheat": [
+  {
+   "t": "Paper",
+   "c": [
+    "Paper",
+    "Best for"
+   ],
+   "r": [
+    [
+     "Ruled / margin ruled",
+     "Letters, homework, journal pages"
+    ],
+    [
+     "Grid / dotted",
+     "Notes, bullet-journal style"
+    ],
+    [
+     "Plain",
+     "Cards and free-form pages"
+    ]
+   ]
+  },
+  {
+   "t": "Sliders",
+   "c": [
+    "Control",
+    "Effect"
+   ],
+   "r": [
+    [
+     "Slant",
+     "Leans letters left or right"
+    ],
+    [
+     "Messiness",
+     "Varies letter shapes and baseline"
+    ],
+    [
+     "Size and spacing",
+     "Page count and readability"
+    ]
+   ]
+  }
+ ],
+ "faq": [
+  [
+   "Is my text uploaded?",
+   "No. Rendering happens on this device and nothing leaves the browser."
+  ],
+  [
+   "Do I have to draw every letter?",
+   "No. Drawn glyphs replace only those characters and the chosen style covers everything else, including fallback for punctuation you skipped."
+  ],
+  [
+   "Are saved letters private?",
+   "They are stored in this browser only when you tick Save my letters, and Clear data in Settings removes them. Nothing is uploaded."
+  ],
+  [
+   "Can I print the result?",
+   "Yes. Download the PDF and print it; ruled and margin-ruled paper line up like a notebook page."
+  ],
+  [
+   "Why is exported text not selectable?",
+   "Pages are rendered as handwriting images. That is what makes the preview and the export identical."
+  ]
+ ],
+ "related": [
+  "pdf-handwriting",
+  "handwriting-pdf",
+  "pdf-stamp",
+  "pdf-text"
+ ]
+};
 TOOL_DOCS["pdf-handwriting"]={
- lead:"Rewrite a PDF's text by hand. Reflow lays the extracted text out as fresh handwritten pages you can edit first; keep-design writes each piece of text back where it sat on the original page.",
- steps:["Add a PDF — its text layer is read on this device.","Choose reflow or keep-design layout.","Pick style, ink and paper; tune slant and messiness.","Download the PDF or PNG pages."],
- tips:["Keep-design suits forms and worksheets where position matters.","Reflow suits essays and notes; fix extraction slips in the editable box first."],
- traps:["Scanned PDFs have no text layer and cannot be rewritten until OCR has read them — the tool says so instead of guessing.","Keep-design places text at original positions but cannot reproduce images, tables or rules from the original."],
- cheat:[{t:"Layout",c:["Mode","Result"],r:[["Reflow","Fresh handwritten pages from editable text"],["Keep design","Words handwritten where they sat on each page"]]}],
- faq:[["Does the PDF leave my device?","No. The text layer is read locally and the handwriting is drawn locally."]],
- related:["text-handwriting","handwriting-pdf","ocr"]};
+ "lead": "Rewrite a PDF text layer by hand on your device. Reflow makes fresh handwritten pages from editable text; keep-design handwrites words where they sat. Styles, ink, paper, slant and messiness controls included.",
+ "steps": [
+  "Add a PDF. Its text layer is read on this device, nothing is uploaded.",
+  "Choose Reflow for fresh pages, or Keep design to handwrite words where they sat.",
+  "Read the extracted text and fix slips in the editable box before rendering.",
+  "Pick a style, ink and paper, then tune slant, messiness, size and spacing while watching the live preview.",
+  "Optionally draw your own letters on the capture pad so common characters use your hand.",
+  "Download the PDF, or PNG pages for slides and messages."
+ ],
+ "tips": [
+  "Worked example: a two-page fictional worksheet with a title, three questions and blank answer lines. Keep-design keeps each question beside its answer space, so the handwritten copy still works as a worksheet. The same file in Reflow becomes continuous handwritten notes and the answer gaps disappear, which is better for revision notes and worse for printing to fill in.",
+  "Keep-design suits forms, worksheets and labelled diagrams where position carries meaning.",
+  "Reflow suits essays, letters and notes, and it is the mode where editing the extracted text first pays off most.",
+  "A little messiness reads more human than none. Start near the middle of the slider and back off if words stop being legible.",
+  "Draw the most common letters first on the capture pad. Characters you did not draw fall back to the chosen style."
+ ],
+ "traps": [
+  "Symptom: the tool says there is no text to rewrite. Cause: the PDF is a scan, so pages are pictures with no text layer. Fix: run Handwriting to PDF or OCR first, then rewrite the recognised text.",
+  "Symptom: keep-design output is missing pictures, tables and rules. Cause: only text positions are carried over, not the original artwork. Fix: use Reflow for a clean handwritten version, or keep the original beside it for figures.",
+  "Symptom: words overlap in keep-design. Cause: the handwriting size is larger than the space the typed text occupied. Fix: reduce size, or switch that document to Reflow.",
+  "Symptom: the style looks different on another device. Cause: styles use handwriting fonts already on the device. Fix: judge by the preview on the device you export from; the preview is what exports.",
+  "Limits: exported pages are images of handwriting, so the copy text is not selectable or searchable. Keep the original PDF when you need to search or copy text."
+ ],
+ "cheat": [
+  {
+   "t": "Layout choice",
+   "c": [
+    "Mode",
+    "Result",
+    "Best for"
+   ],
+   "r": [
+    [
+     "Reflow",
+     "Fresh handwritten pages from editable text",
+     "Essays, letters, notes"
+    ],
+    [
+     "Keep design",
+     "Words handwritten where they sat",
+     "Worksheets, forms, labels"
+    ]
+   ]
+  },
+  {
+   "t": "Before you export",
+   "c": [
+    "Check",
+    "Why"
+   ],
+   "r": [
+    [
+     "Extracted text read through",
+     "Extraction slips get handwritten faithfully"
+    ],
+    [
+     "Preview at full size",
+     "Messiness can hide letter shapes"
+    ],
+    [
+     "Page count",
+     "Reflow repaginates, keep-design does not"
+    ]
+   ]
+  }
+ ],
+ "faq": [
+  [
+   "Does the PDF leave my device?",
+   "No. The text layer is read locally and the handwriting is drawn locally in this tab."
+  ],
+  [
+   "Why is there no text in my PDF?",
+   "Scanned PDFs hold pictures of pages, not characters. Run OCR or Handwriting to PDF first, check the recognised text, then rewrite that."
+  ],
+  [
+   "Can I fix words before they are handwritten?",
+   "Yes in Reflow: the extracted text is editable, and the pages are laid out from exactly what the box says."
+  ],
+  [
+   "Will images and tables survive keep-design?",
+   "No. Keep-design carries text and its position only. Pictures, table rules and shading from the original are not reproduced."
+  ],
+  [
+   "Is the exported text selectable?",
+   "No. Handwritten pages export as images inside the PDF, or as PNG pages. Keep the original for searching and copying."
+  ]
+ ],
+ "related": [
+  "text-handwriting",
+  "handwriting-pdf",
+  "ocr",
+  "pdf-text"
+ ]
+};
 TOOL_DOCS["whiteboard"]={
  lead:"A solo 1280x800 whiteboard with pen, highlighter, eraser, shapes, arrows, text, sticky notes and image insert, plus undo and redo. Annotate a PDF page by page, then export PNG or PDF; nothing is uploaded.",
  steps:["Pick a tool, a Colour and a Stroke from 1 to 16.","Draw freely, drag out shapes, or type wording first and click the board to place text or a sticky note.","Optionally insert an image, or open a PDF background and move between pages, keeping marks per page.","Export Download PNG (this page) or Download PDF (all pages), and tick the keep box if the board should survive a revisit."],
@@ -2008,10 +2184,102 @@ TOOL_DOCS["whiteboard"]={
  compare:[["Stackpile vs IT-Tools","vs-it-tools"]]
 };
 TOOL_DOCS["thumbnail-outline"]={
- lead:"Cut out a subject with on-device background removal, wrap it in a bold outline, and frame it as a thumbnail: transparent, solid or gradient background, a styled text label, subject-size control, and framed exports from 800×450 to 1920×1080 plus square and vertical sizes.",
- steps:["Add an image; remove its background with the model, or use existing transparency.","Set outline thickness and colour; pick a background.","Add a label and tune its size; set subject size in the frame.","Export original size or a framed size."],
- tips:["Gradient backgrounds make pale subjects pop without a photo backdrop.","Subject size around 85–92% leaves breathing room for the label."],
- traps:["Edges are only as clean as a 4.6 MB model can make them — hair and fur will fringe.","A transparent framed export stays transparent; pick solid or gradient if the platform needs a backdrop."],
- cheat:[{t:"Framed sizes",c:["Size","Use"],r:[["1280×720","Video thumbnail"],["1920×1080","Full HD frame"],["1080×1080","Square post"],["1080×1920","Vertical story"]]}],
- faq:[["Is my photo uploaded?","No. The model downloads once when you press the button; the cut-out runs on this device."]],
- related:["ai-bgremove","image-resize","meme-generator"]};
+ "lead": "Cut out a subject with on-device background removal, wrap it in a bold outline and frame it as a thumbnail, with background choices, a styled label and framed exports. Not the thumb-impression sheet tool.",
+ "steps": [
+  "Add an image. Remove its background with the on-device model, or use existing transparency from a PNG with no download.",
+  "Set outline thickness and colour and watch the live preview on the checkerboard or your background.",
+  "Pick a transparent, solid or gradient background.",
+  "Add a text label, then tune its size, colour and position.",
+  "Set subject size in the frame so the label has room.",
+  "Export at original size, or a framed size such as 1280x720."
+ ],
+ "tips": [
+  "Worked example: a fictional product photo on a cluttered desk. Background removal cuts the product out, a thick white outline separates it from a gradient backdrop, the label sits at the bottom, and subject size near 88 percent leaves breathing room. Exported at 1280x720 it drops straight into a video thumbnail slot without another resize.",
+  "Gradient backgrounds make pale subjects pop without a photo backdrop.",
+  "Subject size around 85 to 92 percent leaves room for the label without shrinking the subject into a corner.",
+  "A transparent export suits compositing over your own backdrop later; framed solid exports suit direct upload."
+ ],
+ "traps": [
+  "Symptom: hair and fur edges fringe. Cause: edges are only as clean as a 4.6 MB on-device model can make them. Fix: a thicker outline hides much of the fringe, and a plain original background cuts cleaner than a busy one.",
+  "Symptom: the framed export has no backdrop. Cause: transparent was chosen, and transparent stays transparent. Fix: pick solid or gradient if the platform needs a backdrop.",
+  "Symptom: the label covers the subject. Cause: subject size is too large for the frame, or label position overlaps. Fix: reduce subject size or move the label.",
+  "Symptom: this is not the thumb-impression tool. Cause: two tools have similar names. Fix: Thumbmark Maker makes printable impression sheets for forms; this tool makes outlined thumbnail cut-outs.",
+  "Limits: the model downloads once when you press the button, never just by opening the tool, and the cut-out itself runs on this device."
+ ],
+ "cheat": [
+  {
+   "t": "Framed sizes",
+   "c": [
+    "Size",
+    "Use"
+   ],
+   "r": [
+    [
+     "1280x720",
+     "Video thumbnail"
+    ],
+    [
+     "1920x1080",
+     "Full HD frame"
+    ],
+    [
+     "1080x1080",
+     "Square post"
+    ],
+    [
+     "1080x1920",
+     "Vertical story"
+    ]
+   ]
+  },
+  {
+   "t": "Background",
+   "c": [
+    "Choice",
+    "Result"
+   ],
+   "r": [
+    [
+     "Transparent",
+     "Composite later"
+    ],
+    [
+     "Solid",
+     "Direct upload"
+    ],
+    [
+     "Gradient",
+     "Pale subjects pop"
+    ]
+   ]
+  }
+ ],
+ "faq": [
+  [
+   "Is my photo uploaded?",
+   "No. The model downloads once when you press the button and the cut-out runs on this device."
+  ],
+  [
+   "Can I skip the model download?",
+   "Yes, if your image already has transparency, such as a cut-out PNG. Its alpha is used directly."
+  ],
+  [
+   "What sizes can I export?",
+   "Original size, plus framed sizes including 1280x720, 1920x1080, square and vertical. The export list in the tool is the exact set."
+  ],
+  [
+   "Can I style the text label?",
+   "Yes. Label text, size, colour and position are controls in the tool, previewed live."
+  ],
+  [
+   "Is this the Thumbmark tool?",
+   "No. Thumbmark Maker generates printable thumb-impression sheets. This tool outlines a cut-out subject for thumbnails. Both names stay as they are."
+  ]
+ ],
+ "related": [
+  "ai-bgremove",
+  "image-resize",
+  "meme-generator",
+  "thumbmark"
+ ]
+};

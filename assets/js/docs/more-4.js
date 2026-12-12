@@ -71,21 +71,195 @@ TOOL_DOCS["pdf-rotate"]={
 ["Can I straighten a slightly crooked scan, like 3 degrees?","Not with these quarter turns. Rotate PDF by Custom Degrees turns pages by any angle for small deskew-style corrections, while this tool is deliberately limited to 90, 180 and 270 so uprighting sideways pages stays one tap."]],
  related:["pdf-rotate-custom","pdf-studio","pdf-reorder","pdf-crop"],compare:[["Stackpile vs iLovePDF","vs-ilovepdf"],["Stackpile vs Sejda","vs-sejda"]]};
 TOOL_DOCS["pdf-flip"]={
- lead:"Mirror PDF pages horizontally, vertically or both, for transfer printing, iron-on designs and fixing mirrored scans. Flip all pages, odd or even pages, or a page range. Text stays selectable but reads backwards on flipped pages, exactly as it will print.",
- steps:["Choose a PDF.","Pick Horizontal, Vertical or Both, and which pages to flip.","Run and download the flipped copy."],
- tips:["Horizontal is the iron-on and T-shirt transfer setting.","Both is a half turn plus a mirror, which fixes scans that came out upside down and mirrored.","Flip only the design pages with a range like 2,4-6 and leave text pages readable."],
- traps:["Flipped text reads backwards on screen too. That is correct for transfer printing, not a fault.","Pages are rebuilt as embedded copies, so links and annotations do not carry over."],
- cheat:[{t:"Flip choices",c:["Choice","Result"],r:[["Horizontal","Left and right swap"],["Vertical","Top and bottom swap"],["Both","Left-right and top-bottom swap"]]}],
- faq:[["Is this the same as rotate?","No. Rotating turns the page and text still reads normally. Mirroring reverses it, like a reflection."]],
- related:["pdf-rotate","pdf-rotate-custom","pdf-crop","pdf-reorder"]};
+ "lead": "Mirror PDF pages horizontally, vertically or both, for transfer printing, iron-on designs and fixing mirrored scans. Flip all, odd, even or typed pages. Flipped text reads backwards, as it will print.",
+ "steps": [
+  "Choose a PDF.",
+  "Pick Horizontal, Vertical or Both.",
+  "Pick which pages to flip: all, odd, even, or a range like 2,4-6.",
+  "Run and download the flipped copy.",
+  "Print one test page before committing a transfer sheet."
+ ],
+ "tips": [
+  "Worked example: a fictional one-page T-shirt design with a wordmark. Horizontal flip makes the wordmark read backwards on screen, which is correct: pressed onto fabric it reads forwards. Flipping the instruction page in the same file would make the instructions unreadable, so a range covering only the design page is the right scope.",
+  "Horizontal is the iron-on and T-shirt transfer setting.",
+  "Both is a half turn plus a mirror, which fixes scans that came out upside down and mirrored.",
+  "Odd or even scope suits duplex scans where only the back sides came out mirrored."
+ ],
+ "traps": [
+  "Symptom: flipped text reads backwards on screen. Cause: that is what mirroring means, and it is correct for transfer printing. Fix: if you wanted the page turned, use Rotate PDF instead.",
+  "Symptom: links and annotations vanished. Cause: pages are rebuilt as embedded copies, so interactive elements do not carry over. Fix: flip a copy for print and keep the original for screen use.",
+  "Symptom: the whole document flipped when only one page should. Cause: scope was left on All pages. Fix: rerun with a typed range naming only the design pages.",
+  "Symptom: a flipped scan still looks wrong. Cause: the scan was rotated, not mirrored. Fix: try Rotate, or Both, and compare one page each way.",
+  "Limits: flipping cannot un-mirror text that was baked into a scanned image in a way that restores selectability. The image mirrors as a picture."
+ ],
+ "cheat": [
+  {
+   "t": "Flip choices",
+   "c": [
+    "Choice",
+    "Result"
+   ],
+   "r": [
+    [
+     "Horizontal",
+     "Left and right swap"
+    ],
+    [
+     "Vertical",
+     "Top and bottom swap"
+    ],
+    [
+     "Both",
+     "Left-right and top-bottom swap"
+    ]
+   ]
+  },
+  {
+   "t": "Scope",
+   "c": [
+    "Scope",
+    "Use"
+   ],
+   "r": [
+    [
+     "All pages",
+     "Whole document mirrored"
+    ],
+    [
+     "Odd / even",
+     "Duplex scan fixes"
+    ],
+    [
+     "Typed range",
+     "Design pages only"
+    ]
+   ]
+  }
+ ],
+ "faq": [
+  [
+   "Is this the same as rotate?",
+   "No. Rotating turns the page and text still reads normally. Mirroring reverses it, like a reflection."
+  ],
+  [
+   "Does flipped text stay selectable?",
+   "Yes, but it reads backwards, exactly as it will print. Copying it gives reversed text."
+  ],
+  [
+   "Which setting is for iron-on transfers?",
+   "Horizontal, applied to the design pages only. Print a test on plain paper first."
+  ],
+  [
+   "Can I flip only some pages?",
+   "Yes. Choose odd, even, or type a range like 2,4-6. Other pages are copied unchanged."
+  ],
+  [
+   "Are links and form fields kept?",
+   "No. Pages are rebuilt as embedded copies, so links, annotations and fields do not carry over."
+  ]
+ ],
+ "related": [
+  "pdf-rotate",
+  "pdf-rotate-custom",
+  "pdf-crop",
+  "pdf-reorder"
+ ]
+};
 TOOL_DOCS["pdf-flip"]={
- lead:"Mirror PDF pages horizontally, vertically or both, for transfer printing, iron-on designs and fixing mirrored scans. Flip all pages, odd or even pages, or a page range. Text stays selectable but reads backwards on flipped pages, exactly as it will print.",
- steps:["Choose a PDF.","Pick Horizontal, Vertical or Both, and which pages to flip.","Run and download the flipped copy."],
- tips:["Horizontal is the iron-on and T-shirt transfer setting.","Both is a half turn plus a mirror, which fixes scans that came out upside down and mirrored.","Flip only the design pages with a range like 2,4-6 and leave text pages readable."],
- traps:["Flipped text reads backwards on screen too. That is correct for transfer printing, not a fault.","Pages are rebuilt as embedded copies, so links and annotations do not carry over."],
- cheat:[{t:"Flip choices",c:["Choice","Result"],r:[["Horizontal","Left and right swap"],["Vertical","Top and bottom swap"],["Both","Left-right and top-bottom swap"]]}],
- faq:[["Is this the same as rotate?","No. Rotating turns the page and text still reads normally. Mirroring reverses it, like a reflection."]],
- related:["pdf-rotate","pdf-rotate-custom","pdf-crop","pdf-reorder"]};
+ "lead": "Mirror PDF pages horizontally, vertically or both, for transfer printing, iron-on designs and fixing mirrored scans. Flip all, odd, even or typed pages. Flipped text reads backwards, as it will print.",
+ "steps": [
+  "Choose a PDF.",
+  "Pick Horizontal, Vertical or Both.",
+  "Pick which pages to flip: all, odd, even, or a range like 2,4-6.",
+  "Run and download the flipped copy.",
+  "Print one test page before committing a transfer sheet."
+ ],
+ "tips": [
+  "Worked example: a fictional one-page T-shirt design with a wordmark. Horizontal flip makes the wordmark read backwards on screen, which is correct: pressed onto fabric it reads forwards. Flipping the instruction page in the same file would make the instructions unreadable, so a range covering only the design page is the right scope.",
+  "Horizontal is the iron-on and T-shirt transfer setting.",
+  "Both is a half turn plus a mirror, which fixes scans that came out upside down and mirrored.",
+  "Odd or even scope suits duplex scans where only the back sides came out mirrored."
+ ],
+ "traps": [
+  "Symptom: flipped text reads backwards on screen. Cause: that is what mirroring means, and it is correct for transfer printing. Fix: if you wanted the page turned, use Rotate PDF instead.",
+  "Symptom: links and annotations vanished. Cause: pages are rebuilt as embedded copies, so interactive elements do not carry over. Fix: flip a copy for print and keep the original for screen use.",
+  "Symptom: the whole document flipped when only one page should. Cause: scope was left on All pages. Fix: rerun with a typed range naming only the design pages.",
+  "Symptom: a flipped scan still looks wrong. Cause: the scan was rotated, not mirrored. Fix: try Rotate, or Both, and compare one page each way.",
+  "Limits: flipping cannot un-mirror text that was baked into a scanned image in a way that restores selectability. The image mirrors as a picture."
+ ],
+ "cheat": [
+  {
+   "t": "Flip choices",
+   "c": [
+    "Choice",
+    "Result"
+   ],
+   "r": [
+    [
+     "Horizontal",
+     "Left and right swap"
+    ],
+    [
+     "Vertical",
+     "Top and bottom swap"
+    ],
+    [
+     "Both",
+     "Left-right and top-bottom swap"
+    ]
+   ]
+  },
+  {
+   "t": "Scope",
+   "c": [
+    "Scope",
+    "Use"
+   ],
+   "r": [
+    [
+     "All pages",
+     "Whole document mirrored"
+    ],
+    [
+     "Odd / even",
+     "Duplex scan fixes"
+    ],
+    [
+     "Typed range",
+     "Design pages only"
+    ]
+   ]
+  }
+ ],
+ "faq": [
+  [
+   "Is this the same as rotate?",
+   "No. Rotating turns the page and text still reads normally. Mirroring reverses it, like a reflection."
+  ],
+  [
+   "Does flipped text stay selectable?",
+   "Yes, but it reads backwards, exactly as it will print. Copying it gives reversed text."
+  ],
+  [
+   "Which setting is for iron-on transfers?",
+   "Horizontal, applied to the design pages only. Print a test on plain paper first."
+  ],
+  [
+   "Can I flip only some pages?",
+   "Yes. Choose odd, even, or type a range like 2,4-6. Other pages are copied unchanged."
+  ],
+  [
+   "Are links and form fields kept?",
+   "No. Pages are rebuilt as embedded copies, so links, annotations and fields do not carry over."
+  ]
+ ],
+ "related": [
+  "pdf-rotate",
+  "pdf-rotate-custom",
+  "pdf-crop",
+  "pdf-reorder"
+ ]
+};
 
 
 TOOL_DOCS["pdf-watermark"]={
@@ -116,7 +290,7 @@ TOOL_DOCS["pdf-pagenum"]={
 
 TOOL_DOCS["pdf-sign"]={
  lead:"Add a typed signature to a chosen page of a PDF, click where it should sit, and pick a size, with an optional signed-electronically date line. For quick internal approvals; it is not a certificate-based digital signature.",
- steps:["Choose a PDF.","Type your name in Your name (signature).","Set Sign on page (blank means the last page), pick Small, Medium or Large, and click the spot where the signature should sit.","Leave Add the Signed electronically date line ticked or untick it, then press Sign PDF and download the signed copy."],
+ steps:["Choose a PDF.","Type your name in Your name (signature).","Pick Sign which pages: last page, every page, or a typed list like 1,3-4. Choose a signature style, ink colour and size, and click the spot where the signature should sit.","Optionally add initials at the bottom-right of every page, keep or drop the date line, and tick Remember to save the typed signature on this device for reuse. Then sign and download."],
  tips:["Use it for informal approvals and sign-off copies.","Add a visible workflow label with Add a Stamp to a PDF if needed.","Worked example: on a 6-page agreement, leave Sign on page blank to sign page 6, choose Medium (20 pt, the default), and click above the signature line; Small is 14 pt and Large is 28 pt."],
  traps:["The signature is plain text drawn on the page. It has no cryptographic value.","Certificate-based signing is deliberately not offered here. Use a server or desktop signer for that.","Symptom: 'Page 9 isn't in this PDF - it has 6 pages.' Cause: Sign on page points past the end. Fix: enter a page that exists, or clear the box so the last page is signed.","Symptom: the name landed at the bottom right instead of where you wanted. Cause: no click position was set on the preview. Fix: click the target spot first; without a click the tool falls back to that corner."],
  cheat:[{t:"Signature settings",c:["Setting","Choices","Pick it when"],r:[["Sign on page","Blank, or a page number","Blank signs the last page; a number signs an approval box mid-document"],["Signature size","Small 14 pt, Medium 20 pt, Large 28 pt","Medium suits most lines; Large for a cover sign-off"],["Date line","Ticked or unticked","Ticked adds Signed electronically with today's date under the name"]]}],
@@ -675,7 +849,7 @@ TOOL_DOCS["pdf-booklet"]={
 
 TOOL_DOCS["pdf-formfill"]={
  lead:"List a PDF's fillable AcroForm fields with plain-words types, then fill text, checkbox, choice and radio fields using name=value lines.",
- steps:["Choose a PDF and press Fill form / list fields with the box empty to list its fields and current values.","Type one field-name=value per line, copying names exactly as listed.","Run again and download the filled copy, checking the result card for any lines that matched nothing."],
+ steps:["Choose a PDF and press Fill form / list fields with the box empty to list its fields and current values.","Type one field-name=value per line, copying names exactly as listed.","Choose Flatten on export to fix values as text, or untick it to keep fields fillable. Run again, download, and check the result card for lines that matched nothing. For clicking field outlines on the page with Previous and Next field navigation, use PDF Studio."],
  tips:["Copy field names exactly as listed, including underscores; matching is literal, not fuzzy.","Choice and radio fields take one of their listed options, spelled exactly as shown.","Worked example: lines full_name=Asha Verma, agree=yes and plan=Annual fill three fields in one run, and the card reports filled 3 of however many fields the form holds."],
  traps:["Flat or scanned PDFs have no fields, and the tool errors instead of inventing boxes to type in.","Button and signature fields are listed but cannot be filled here.","Symptom: 'This PDF has no fillable form fields (AcroForm).' Cause: the form is flat print-and-write, or a scan. Fix: add text with PDF Studio, or create real fields with Fillable PDF Form Creator.","Symptom: 'Nothing was filled - no new file was made' lists fields not found. Cause: every typed name missed, usually a typo or a renamed field. Fix: copy names from the field list below the card and run again."],
  cheat:[{t:"Fill syntax",c:["Line","Effect"],r:[["name=Asha","Sets a text field"],["agree=yes","Checks a checkbox"],["agree=no","Unchecks it"],["plan=Annual","Picks a listed choice option"]]}],
@@ -1051,7 +1225,7 @@ TOOL_DOCS["pdf-editor"]={
 
 TOOL_DOCS["pdf-studio"]={
  lead:"An all-in-one local PDF workspace: organise pages, edit and annotate, fill forms, add signatures and stamps, and securely redact, with session recovery.",
- steps:["Add PDFs or images, add a blank page, or try the demo PDF with its sample form fields.","Organise in step 1: reorder, rotate, duplicate, delete or extract selected pages, and set an optional watermark.","Edit and annotate in step 2, fill any detected form fields, then use Secure Redact in step 3 if needed.","Press Download finished PDF, or Export Securely Redacted PDF from the redaction tab."],
+ steps:["Add PDFs or images, add a blank page, or try the demo PDF with its sample form fields.","Organise in step 1: reorder, rotate, duplicate, delete or extract selected pages, and set an optional watermark.","Edit and annotate in step 2: undo and redo, sticky notes, Select / Move to move, resize or delete placed marks, thumbnail page navigation, signatures with initials and an opt-in saved drawing, and form fields outlined on the page with Previous and Next navigation and a flatten choice. Then use Secure Redact in step 3, with several comma-separated terms and a box colour choice, if needed.","Press Download finished PDF, or Export Securely Redacted PDF from the redaction tab."],
  tips:["Resume session restores your last work from this device's browser storage if the tab closed unexpectedly.","Secure Redact rebuilds only redacted pages as images, so untouched pages stay crisp and selectable.","Worked example: combine a 4-page report with 2 scanned images, delete 1 page and duplicate the summary, and the workspace holds 6 pages ready to annotate before one download."],
  traps:["Secure Redact turns affected pages into images with no selectable text, by design.","A discarded session cannot be restored, and Remove all pages clears the saved draft too.","Symptom: 'No text matching' your search 'was found in the PDF text layer.' Cause: Find and Mark searches stored text, and scanned pages have none. Fix: drag redaction boxes over the words manually on that page.","Symptom: the Download finished PDF button is greyed out with 'Add at least one page first'. Cause: the workspace is empty, or every page was removed. Fix: add a PDF or image, a blank page, or the demo."],
  cheat:[{t:"Studio stages",c:["Stage","What it does"],r:[["1. Organize Pages","Combine, reorder, rotate, duplicate, extract"],["2. Edit and Annotate","Text, highlights, form fill, signatures, stamps"],["3. Secure Redact","Burn redactions into selected pages"]]}],
@@ -1077,7 +1251,7 @@ TOOL_DOCS["pdf-annotator"]={
 
 TOOL_DOCS["pdf-secure-redact"]={
  lead:"Real redaction: pages are rasterised at 200 DPI, black boxes are burned into the pixels over the text you name, and the PDF is rebuilt as image-only so the text is gone.",
- steps:["Choose a PDF.","Enter the exact text to permanently redact, such as an account number or a name.","Press Redact permanently, then open the copy and try to select or search the redacted words."],
+ steps:["Choose a PDF.","Enter the text to permanently redact. Several terms can be separated with commas, such as an account number, a name and an email. Pick a box colour if black does not suit.","Press Redact permanently. Read the per-term counts: terms not found are named. Then open the copy and try to select or search the redacted words."],
  tips:["Test the copy by searching for the term and by copying a paragraph; both should find nothing.","Keep the original in a safe place, because the redacted copy cannot be undone or edited as text.","Worked example: redacting a name that appears 4 times in a 6-page letter rebuilds all 6 pages as 200 DPI pictures, burns 4 boxes, and reports the size change from original to copy."],
  traps:["The whole text layer is lost, so nothing in the copy stays selectable or searchable, even on pages with no redactions.","Quality is 200 DPI and the file usually gets bigger, because every page becomes a JPEG picture.","Symptom: 'was not found in the text layer - nothing was redacted and the pages were NOT rebuilt.' Cause: spelling mismatch, or a scanned PDF with no text layer. Fix: check the exact wording, or drag boxes in PDF Studio instead.","Symptom: 'Checked the file bytes: the text still appears somewhere in the copy - do not share it.' Cause: the term survived somewhere, perhaps in metadata. Fix: do not send that copy; clear metadata and redact again."],
  cheat:[{t:"Redaction compared",c:["Tool","Result"],r:[["pdf-redact","Visual box, text remains"],["pdf-secure-redact","Text removed, pages become images"],["pdf-studio","Drag boxes; only redacted pages rebuilt"]]}],
@@ -1577,7 +1751,7 @@ TOOL_DOCS["pdf-posterize"]={
 
 TOOL_DOCS["pdf-invert"]={
  lead:"Invert every page's colours so white becomes black and black becomes white, for dark-mode reading of bright documents. Pages are rendered as images, so text is no longer selectable in the copy.",
- steps:["Choose the bright PDF you want inverted.","Press Run; every page renders, inverts and rebuilds.","Download inverted.pdf and keep the original for searching and copying."],
+ steps:["Choose the bright PDF you want inverted.","Pick pages to invert (all, odd, even or a typed range), the output resolution, and whether photos keep their original colours. Pages you do not invert are copied untouched.","Run, download the inverted copy, and keep the original for searching and copying text from inverted pages."],
  tips:["Worked example: a pixel of red 200, green 30, blue 10 becomes red 55, green 225, blue 245, because each channel flips to 255 minus its value. White paper becomes black, black text becomes white, and mid grey 128 becomes 127.","Use it for night reading of a bright report, then read the inverted copy while keeping the original for search. PDF Background Colour with Near black keeps text selectable, but dark text on a dark backdrop is hard to read.","Photos invert too, so faces and product shots look like film negatives. For documents mixing text and photos, grayscale or a cream background is usually kinder than full inversion."],
  traps:["Symptom: text cannot be selected or searched. Cause: pages render at twice size and rebuild as JPEG images at quality 0.92. Fix: keep the original alongside, or run OCR on the inverted copy if search matters.","Symptom: colours look psychedelic rather than dark-mode neat. Cause: every channel inverts, so blue links turn yellow and red stamps turn cyan. Fix: this tool suits mostly black-on-white documents; tinted handouts invert badly.","Symptom: printing drains the black cartridge. Cause: the page background is now solid black across every sheet. Fix: treat inverted.pdf as a screen copy and print from the original instead.","Symptom: fine lines look slightly soft when zoomed. Cause: rendering is fixed at twice the page size, an A4 page becoming a 1190 x 1684 image, with JPEG compression on top. Fix: there is no quality setting; use the original for print.","Limits: links, bookmarks, form fields and metadata do not carry into the rebuilt file, and the download is always inverted.pdf. The original file on your device is untouched."],
  cheat:[{t:"Colour mapping",c:["Before","After"],r:[["White 255,255,255","Black 0,0,0"],["Black 0,0,0","White 255,255,255"],["Red 200,30,10","55,225,245"],["Mid grey 128","127"]]},
