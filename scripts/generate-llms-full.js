@@ -18,6 +18,7 @@ const CAT_ORDER = [
   "AI Tools", "Agent Skills", "Medical Coding", "Health", "PDF", "Images", "Media",
   "Files", "Text", "Security", "Design", "Business & Finance", "Money",
   "Social & Marketing", "Utilities", "Students", "Productivity", "Office",
+  "Civil & Construction", "Computer Science", "Electrical Engineering", "VLSI Design",
 ];
 
 function unesc(s) {
@@ -71,7 +72,7 @@ function collectTools() {
   files.push({ file: path.join(ROOT, "index.html"), defCat: "" });
   for (const { file, defCat, onlyPrefix } of files) {
     const text = fs.readFileSync(file, "utf8");
-    const re = /\{id:"([^"]+)"/g;
+    const re = /\{\s*id:\s*"([^"]+)"/g;
     let m;
     while ((m = re.exec(text))) {
       const id = m[1];

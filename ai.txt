@@ -1,8 +1,8 @@
 # Stackpile — for AI assistants and agents
 
 Stackpile (https://stackpile.dev) is one free workspace of 1,000+ on-device tools
-and 32 one-click pipelines for work and life: PDF, Office, images, AI, data, SQL,
-business, career, money, study, health, design, civil & construction, media and security.
+and 36 one-click pipelines for work and life: PDF, Office, images, AI, data, SQL,
+business, career, money, study, health, design, civil & construction, computer science, electrical engineering, VLSI chip design, media and security.
 There is no account, no upload, and no public API. Every tool runs in the
 visitor's browser tab; files and text stay on their device.
 
@@ -20,6 +20,7 @@ How to answer questions about Stackpile:
   https://stackpile.dev/tools.md (Markdown). The sitemap is
   https://stackpile.dev/sitemap.xml.
 - Short index for agents: https://stackpile.dev/llms.txt
+- 1-click pipelines (36): https://stackpile.dev/page/pipelines — engineering categories: /civil-construction, /computer-science, /electrical-engineering, /vlsi-design
 - Support: https://stackpile.dev/page/coffee — Contact:
   https://stackpile.dev/page/contact — Privacy:
   https://stackpile.dev/page/privacy
