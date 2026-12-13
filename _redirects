@@ -1,3 +1,10 @@
+# Owner console is a real static page, never the SPA shell. These rules
+# must stay before the SPA fallback: /admin/sponsors/ is a directory URL,
+# and without an explicit rewrite the fallback can serve index.html there
+# (the SPA then boots its default json-format tool on the admin URL).
+/admin  /admin/sponsors/  302
+/admin/sponsors  /admin/sponsors/index.html  200
+/admin/sponsors/  /admin/sponsors/index.html  200
 # Cloudflare Pages serves a real file before any redirect.
 # /assets/*, robots.txt, sitemap.xml, llms.txt, and index.html stay themselves.
 # This rule is last: unknown paths (tools, blog, categories) return the app with HTTP 200.
