@@ -65,8 +65,57 @@ describe("admin session", () => {
     assert.equal(await verifySessionValue(env, "1.2"), false);
   });
 
-  test("logout clears the cookie", async () => {
-    const res = await logout({ request: post("/api/sponsors/admin/logout") });
+  test("logout clears the cookie, and needs Origin + X-Requested-With", async () => {
+    const res = await logout({ request: post("/api/sponsors/admin/logout", {}, { "x-requested-with": "stackpile-admin" }) });
     assert.match(res.headers.get("set-cookie"), /Max-Age=0/);
+    assert.match(res.headers.get("set-cookie"), /HttpOnly; Secure; SameSite=Strict/);
+    assert.equal((await logout({ request: post("/api/sponsors/admin/logout") })).status, 403);
+    const bare = new Request(O + "/api/sponsors/admin/logout", { method: "POST" });
+    assert.equal((await logout({ request: bare })).status, 403);
+  });
+
+  test("failed Bearer guesses are throttled like failed logins", async () => {
+    const rows = [];
+    const db = {
+      prepare(sql) {
+        return {
+          bind(...args) { this.args = args; return this; },
+          async run() {
+            if (sql.startsWith("INSERT")) rows.push({ ip: this.args[0], at: this.args[1] });
+            if (sql.startsWith("DELETE") && sql.includes("ip_hash =")) {
+              for (let i = rows.length - 1; i >= 0; i--) if (rows[i].ip === this.args[0]) rows.splice(i, 1);
+            }
+            return {};
+          },
+          async first() {
+            const since = this.args[this.args.length - 1];
+            const n = sql.includes("ip_hash =")
+              ? rows.filter((r) => r.ip === this.args[0] && r.at >= since).length
+              : rows.filter((r) => r.at >= since).length;
+            return { n };
+          },
+        };
+      },
+    };
+    const envDb = { ...env, SPONSORS_DB: db };
+    const guess = () => list({ request: new Request(O + "/api/sponsors/admin/bookings",
+      { headers: { authorization: "Bearer wrong", "cf-connecting-ip": "203.0.113.9" } }), env: envDb });
+    for (let i = 0; i < 5; i++) assert.equal((await guess()).status, 401);
+    assert.equal((await guess()).status, 429);
+    // Even the right token waits out the window from that IP.
+    const right = await list({ request: new Request(O + "/api/sponsors/admin/bookings",
+      { headers: { authorization: "Bearer " + env.SPONSORS_ADMIN_TOKEN, "cf-connecting-ip": "203.0.113.9" } }), env: envDb });
+    assert.equal(right.status, 429);
+  });
+
+  test("admin path stays out of sitemap/llms/ai/public sponsors script", async () => {
+    const { readFileSync } = await import("node:fs");
+    const root = new URL("../../", import.meta.url);
+    for (const f of ["sitemap.xml", "sitemap-pages.xml", "sitemap-tools.xml", "sitemap-blog.xml",
+                     "llms.txt", "llms-full.txt", "ai.txt", "tools.md", "feed.xml",
+                     "assets/js/sponsors.js"]) {
+      const text = readFileSync(new URL(f, root), "utf8");
+      assert.ok(!text.includes("/admin/sponsors"), f);
+    }
   });
 });

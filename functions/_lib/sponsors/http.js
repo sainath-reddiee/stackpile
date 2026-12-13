@@ -1,6 +1,9 @@
 /** Sponsor API HTTP helpers: JSON, body limits, origin, admin auth, IP hash. */
 import { timingSafeEqualBytes } from "./core.js";
-import { SESSION_COOKIE, readCookie, verifySessionValue } from "./session.js";
+import {
+  SESSION_COOKIE, clearLoginFailures, loginThrottled, readCookie,
+  recordLoginFailure, verifySessionValue,
+} from "./session.js";
 
 export function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -107,7 +110,19 @@ export async function requireAdmin(request, env) {
   const header = request.headers.get("authorization") || "";
   const match = /^Bearer\s+(.+)$/i.exec(header.trim());
   if (match) {
-    return (await tokenMatches(match[1], env)) ? null : json({ ok: false, error: "unauthorized" }, 401);
+    // Failed Bearer guesses share the login throttle (same D1 table), so
+    // the script path is not an unthrottled token-guessing oracle.
+    const db = env.SPONSORS_DB;
+    const ipHash = db ? await hashIp(clientIp(request), expected) : null;
+    if (db && (await loginThrottled(db, ipHash))) {
+      return json({ ok: false, error: "too_many_attempts" }, 429, { "retry-after": "900" });
+    }
+    if (await tokenMatches(match[1], env)) {
+      if (db) await clearLoginFailures(db, ipHash);
+      return null;
+    }
+    if (db) await recordLoginFailure(db, ipHash);
+    return json({ ok: false, error: "unauthorized" }, 401);
   }
   const cookie = readCookie(request, SESSION_COOKIE);
   if (cookie && (await verifySessionValue(env, cookie))) {
