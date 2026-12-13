@@ -1,6 +1,6 @@
 # Stackpile (LoveTools)
 
-Professional file and data tools that run privately in the browser. A client-side workspace of 1,142 tools in 27 categories, plus 44 one-click pipelines
+Professional file and data tools that run privately in the browser. A client-side workspace of 1,142 tools in 27 categories, plus 52 one-click pipelines
 (PDF, images, media, data engineering, SQL, developer, text, security,
 business, files, utilities and more) that all run in the browser. Nothing
 leaves the device.

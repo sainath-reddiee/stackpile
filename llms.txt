@@ -1,6 +1,6 @@
 # Stackpile
 
-> Stackpile is one free workspace of 1,000+ on-device tools and 44 one-click pipelines for work and life: PDF, Office, images, AI, data engineering, SQL, developer work, business, career, money, study, health, design, civil & construction, computer science, electrical engineering, VLSI chip design, IT & workplace, media and security. Files are processed on the user's device and never uploaded. There is no account. It is a Cloudflare Pages site: every tool runs in the browser. Public paths are `/tool/<id>`, `/blog/<slug>`, `/categories`, and `/<category-slug>`. An old `#/...` URL is rewritten once to that path.
+> Stackpile is one free workspace of 1,000+ on-device tools and 52 one-click pipelines for work and life: PDF, Office, images, AI, data engineering, SQL, developer work, business, career, money, study, health, design, civil & construction, computer science, electrical engineering, VLSI chip design, IT & workplace, media and security. Files are processed on the user's device and never uploaded. There is no account. It is a Cloudflare Pages site: every tool runs in the browser. Public paths are `/tool/<id>`, `/blog/<slug>`, `/categories`, and `/<category-slug>`. An old `#/...` URL is rewritten once to that path.
 
 Tools run client-side in the visitor's browser tab. There is no public API.
 
@@ -44,7 +44,7 @@ Tools run client-side in the visitor's browser tab. There is no public API.
 - [Electrical Engineering](https://stackpile.dev/electrical-engineering)
 - [VLSI Design](https://stackpile.dev/vlsi-design)
 - [IT & Workplace](https://stackpile.dev/it-workplace)
-- [1-Click Pipelines](https://stackpile.dev/page/pipelines): 44 whole-workflow chains in one tap
+- [1-Click Pipelines](https://stackpile.dev/page/pipelines): 52 whole-workflow chains in one tap
 
 ## Comparisons
 

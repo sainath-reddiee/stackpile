@@ -1357,5 +1357,13 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 - [Cloud Bill CSV to Cost Drivers and Savings Checks](https://stackpile.dev/blog/pipeline-it-cloud-bill-savings) — Cloud Bill CSV to Cost Drivers and
 - [Stage vs Prod Env Diff to Deploy Checklist](https://stackpile.dev/blog/pipeline-it-env-diff-deploy) — Stage vs Prod Env Diff to Deploy Ch
 - [Dependencies to SBOM and Licence Risk Report](https://stackpile.dev/blog/pipeline-it-deps-sbom-risk) — Dependencies to SBOM and Licence Ri
+- [Bank Statement to Spend Report: Categorise UPI and Card Spend On-Device](https://stackpile.dev/blog/pipeline-bank-statement-categorise-spend-report) — Bank Statement to Spend Report: Categorise UPI and Card Spen
+- [Clean an Email List: Validate, Flag Role Addresses, Dedupe](https://stackpile.dev/blog/pipeline-email-list-validate-dedupe-clean) — Clean an Email List: Validate, Flag Role Addresses, Dedupe
+- [Job Pack from a JD: Cover Letter, Outreach Email and Tracker](https://stackpile.dev/blog/pipeline-job-pack-cover-outreach-tracker) — Job Pack from a JD: Cover Letter, Outreach Email and Tracker
+- [NDA Draft Pack: Mutual NDA plus Signing Checklist from a Details File](https://stackpile.dev/blog/pipeline-nda-draft-signing-checklist) — NDA Draft Pack: Mutual NDA plus Signing Checklist from a Det
+- [QR Menu Poster: Price List to Printable Poster with QR Code](https://stackpile.dev/blog/pipeline-qr-menu-poster-price-sheet) — QR Menu Poster: Price List to Printable Poster with QR Code
+- [Sources to Assignment Pack: APA and MLA Citations plus Outline](https://stackpile.dev/blog/pipeline-sources-citations-outline-assignment) — Sources to Assignment Pack: APA and MLA Citations plus Outli
+- [One Photo, Every Social Size: Instagram, Story, X, LinkedIn, OG, YouTube](https://stackpile.dev/blog/pipeline-photo-social-sizes-pack) — One Photo, Every Social Size: Instagram, Story, X, LinkedIn,
+- [Screenshot Share Pack: Strip Metadata, Compress, Resize for Chat](https://stackpile.dev/blog/pipeline-screenshot-strip-compress-share) — Screenshot Share Pack: Strip Metadata, Compress, Resize for
 - Short guides for every tool live at https://stackpile.dev/blog/<tool-id>; the guide index is [the blog](https://stackpile.dev/blog)
 

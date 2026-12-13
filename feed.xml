@@ -628,6 +628,62 @@
     <description>Dependencies to SBOM and Licence Ri</description>
   </item>
   <item>
+    <title>Bank Statement to Spend Report: Categorise UPI and Card Spend On-Device</title>
+    <link>https://stackpile.dev/blog/pipeline-bank-statement-categorise-spend-report</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-bank-statement-categorise-spend-report</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Bank Statement to Spend Report: Categorise UPI and Card Spen</description>
+  </item>
+  <item>
+    <title>Clean an Email List: Validate, Flag Role Addresses, Dedupe</title>
+    <link>https://stackpile.dev/blog/pipeline-email-list-validate-dedupe-clean</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-email-list-validate-dedupe-clean</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Clean an Email List: Validate, Flag Role Addresses, Dedupe</description>
+  </item>
+  <item>
+    <title>Job Pack from a JD: Cover Letter, Outreach Email and Tracker</title>
+    <link>https://stackpile.dev/blog/pipeline-job-pack-cover-outreach-tracker</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-job-pack-cover-outreach-tracker</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Job Pack from a JD: Cover Letter, Outreach Email and Tracker</description>
+  </item>
+  <item>
+    <title>NDA Draft Pack: Mutual NDA plus Signing Checklist from a Details File</title>
+    <link>https://stackpile.dev/blog/pipeline-nda-draft-signing-checklist</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-nda-draft-signing-checklist</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>NDA Draft Pack: Mutual NDA plus Signing Checklist from a Det</description>
+  </item>
+  <item>
+    <title>QR Menu Poster: Price List to Printable Poster with QR Code</title>
+    <link>https://stackpile.dev/blog/pipeline-qr-menu-poster-price-sheet</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-qr-menu-poster-price-sheet</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>QR Menu Poster: Price List to Printable Poster with QR Code</description>
+  </item>
+  <item>
+    <title>Sources to Assignment Pack: APA and MLA Citations plus Outline</title>
+    <link>https://stackpile.dev/blog/pipeline-sources-citations-outline-assignment</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-sources-citations-outline-assignment</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Sources to Assignment Pack: APA and MLA Citations plus Outli</description>
+  </item>
+  <item>
+    <title>One Photo, Every Social Size: Instagram, Story, X, LinkedIn, OG, YouTube</title>
+    <link>https://stackpile.dev/blog/pipeline-photo-social-sizes-pack</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-photo-social-sizes-pack</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>One Photo, Every Social Size: Instagram, Story, X, LinkedIn,</description>
+  </item>
+  <item>
+    <title>Screenshot Share Pack: Strip Metadata, Compress, Resize for Chat</title>
+    <link>https://stackpile.dev/blog/pipeline-screenshot-strip-compress-share</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-screenshot-strip-compress-share</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Screenshot Share Pack: Strip Metadata, Compress, Resize for</description>
+  </item>
+  <item>
     <title>Stackpile offline: install the app, keep working without a connection</title>
     <link>https://stackpile.dev/blog/stackpile-offline-install-guide</link>
     <guid isPermaLink="true">https://stackpile.dev/blog/stackpile-offline-install-guide</guid>
@@ -647,61 +703,5 @@
     <guid isPermaLink="true">https://stackpile.dev/blog/whiteboard-collaboration-rooms</guid>
     <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
     <description>Presence, live cursors, chat and a laser pointer over an encrypted browser-to-browser connection. Host approval, PDF backgrounds, 8 people, and a manual…</description>
-  </item>
-  <item>
-    <title>GST Filing Prep: annexure schedules, purchase register and batch OCR</title>
-    <link>https://stackpile.dev/blog/gst-filing-annexure-purchase-register-batch-ocr</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/gst-filing-annexure-purchase-register-batch-ocr</guid>
-    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Batch-OCR up to 20 invoice images into flagged draft rows, group outward supplies into cross-footed annexure schedules, and keep a purchase register with…</description>
-  </item>
-  <item>
-    <title>POS billing with camera barcode scanning and ESC/POS thermal printing</title>
-    <link>https://stackpile.dev/blog/pos-barcode-scan-escpos-printer</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/pos-barcode-scan-escpos-printer</guid>
-    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Scan products into the bill with the camera (manual, image and hardware-scanner fallbacks), then print ESC/POS receipts to a .bin file, WebUSB or Web…</description>
-  </item>
-  <item>
-    <title>Transcribe a full recording to a PDF transcript with Whisper, on your device</title>
-    <link>https://stackpile.dev/blog/audio-to-transcript-pdf-whisper</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/audio-to-transcript-pdf-whisper</guid>
-    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Long audio no longer stops at 30 seconds: chunked Whisper transcription with model and language pickers, timestamps, and transcript downloads as PDF, TXT…</description>
-  </item>
-  <item>
-    <title>Turn a PDF into spoken audio (WAV or MP3) with Kokoro, on your device</title>
-    <link>https://stackpile.dev/blog/pdf-to-audio-kokoro-wav-mp3</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/pdf-to-audio-kokoro-wav-mp3</guid>
-    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Pick pages, preview and trim the text, then Kokoro neural speech reads the PDF aloud in chunks. Scanned PDFs use an on-device OCR pre-step. Download WAV…</description>
-  </item>
-  <item>
-    <title>Workflow Builder AI steps: OCR, translate and summarise in one recipe</title>
-    <link>https://stackpile.dev/blog/workflow-ai-steps-ocr-translate-summarise</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/workflow-ai-steps-ocr-translate-summarise</guid>
-    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Chain OCR into summarise, or extract text into translate, inside Workflow Builder. On-device models download only on Run, or use your own API key with…</description>
-  </item>
-  <item>
-    <title>Chat with up to 10 PDFs using your own API key</title>
-    <link>https://stackpile.dev/blog/chat-with-pdf-10-documents-byok</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/chat-with-pdf-10-documents-byok</guid>
-    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Load up to ten documents, inspect the extracted text before adding any key, then ask questions with page citations. Your key and documents go only to…</description>
-  </item>
-  <item>
-    <title>PDF to Word with headings, tables and images kept</title>
-    <link>https://stackpile.dev/blog/pdf-to-word-headings-tables-images</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/pdf-to-word-headings-tables-images</guid>
-    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Convert a PDF to an editable .docx where headings use real Heading styles, tables stay tables with merged cells kept, images are embedded, several files…</description>
-  </item>
-  <item>
-    <title>PDF to Excel: merged cells kept, typed values, OCR for scans</title>
-    <link>https://stackpile.dev/blog/pdf-to-excel-merged-cells-ocr</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/pdf-to-excel-merged-cells-ocr</guid>
-    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Extract PDF tables into a real .xlsx where merged header cells stay merged, numbers and dates calculate, sheets organise per table, page or combined, and…</description>
   </item>
 </channel></rss>

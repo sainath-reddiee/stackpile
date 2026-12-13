@@ -354,7 +354,7 @@
   /* Batch 1 (13 Dec 2026): 18 more pipelines from wave modules loaded
      before this file (preset-wave1/2/3.js). Home shows the top 6;
      /page/pipelines and Workflow Builder show all 24. */
-  ["StackpilePipelinesWave1","StackpilePipelinesWave2","StackpilePipelinesWave3","StackpilePipelinesDEWaveA","StackpilePipelinesCSEEE","StackpilePipelinesCivilWave1","StackpilePipelinesVLSI","StackpilePipelinesIT"].forEach(function (g) {
+  ["StackpilePipelinesWave1","StackpilePipelinesWave2","StackpilePipelinesWave3","StackpilePipelinesDEWaveA","StackpilePipelinesCSEEE","StackpilePipelinesCivilWave1","StackpilePipelinesVLSI","StackpilePipelinesIT","StackpilePipelinesSoon"].forEach(function (g) {
     var w = root[g];
     var list = w && (w.PRESETS || w.PRESETS_WAVE1); if (list) list.forEach(function (pr) {
       if (!PRESETS.some(function (x) { return x.id === pr.id; })) PRESETS.push(pr);
@@ -1002,7 +1002,7 @@
     }
     var chains = stepChains(eng || engines);
     if (!chains[id]) {
-      var waves = [root.StackpilePipelinesWave1, root.StackpilePipelinesWave2, root.StackpilePipelinesWave3, root.StackpilePipelinesDEWaveA, root.StackpilePipelinesCSEEE, root.StackpilePipelinesCivilWave1, root.StackpilePipelinesVLSI, root.StackpilePipelinesIT];
+      var waves = [root.StackpilePipelinesWave1, root.StackpilePipelinesWave2, root.StackpilePipelinesWave3, root.StackpilePipelinesDEWaveA, root.StackpilePipelinesCSEEE, root.StackpilePipelinesCivilWave1, root.StackpilePipelinesVLSI, root.StackpilePipelinesIT, root.StackpilePipelinesSoon];
       for (var wi = 0; wi < waves.length; wi++) {
         var w = waves[wi];
         var sc = w && (w.stepChains || w.stepChainsWave1);
@@ -1366,7 +1366,15 @@
     "dbt-manifest-impact":["Data","dbt","manifest.json","Impact docs ZIP","~20 sec"],
     "snowflake-cost-savings":["Data","$","ACCOUNT_USAGE CSV/JSON","Cost report PDF + MD","~30 sec"],
     "medallion-pack":["Data","MED","DDL / CSV header","Medallion pack ZIP","~20 sec"],
-    "airflow-dag-hardening":["Data","DAG","Airflow DAG .py","Hardening pack ZIP","~20 sec"]
+    "airflow-dag-hardening":["Data","DAG","Airflow DAG .py","Hardening pack ZIP","~20 sec"],
+    "bank-statement-spend":["Business","BANK","Statement CSV","Categorised CSV + spend summary","~10 sec"],
+    "email-list-clean":["Business","MAIL","Email list CSV/TXT","Clean + rejected CSV","~10 sec"],
+    "job-pack-jd":["Career","JOB","JD + profile TXT","Cover + outreach + tracker","~10 sec"],
+    "nda-pack":["Business","NDA","Details TXT/JSON","NDA draft + checklist","~10 sec"],
+    "qr-menu-poster":["Business","QR","Menu CSV/TXT","QR poster + price sheet","~10 sec"],
+    "citations-assignment":["Career","CITE","Sources TXT","Citations + outline pack","~10 sec"],
+    "social-sizes-pack":["Image","SOC","Photo","7 social sizes","~20 sec"],
+    "screenshot-share-pack":["Image","SHOT","Screenshot","Compressed share widths","~10 sec"]
   };
   var SPP_CATS = ["All","PDF","Image","Data","Business","Career","Dev","Media","Civil","VLSI","IT"];
   function sppMeta(p){ var m = SPP_META[p.id] || ["PDF","1-CLICK","File","Download","~1 min"];
