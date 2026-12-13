@@ -32,6 +32,7 @@
 
   /* ---------- styles ---------- */
   var css=[
+    "#navRecent .sp-badge,#navFav .sp-badge{position:static}",
     ".sp-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--yellow,#ffcf4d);color:var(--ink,#26190e);border:1.5px solid var(--ink,#26190e);font-size:.72rem;font-weight:900;line-height:1;vertical-align:middle}",
     ".sp-badge[hidden]{display:none!important}",
     ".mtab .sp-badge{position:absolute;top:2px;right:calc(50% - 26px);margin:0;min-width:18px;height:18px;font-size:.66rem}",

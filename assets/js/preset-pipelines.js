@@ -824,7 +824,7 @@
 
   /* ---------------- UI (browser only) ---------------- */
   var CSS = ""
-    + ".spp-strip{margin:18px 0 6px;padding:14px;border:2px solid var(--accent,#0e7a5f);border-radius:18px;background:linear-gradient(135deg,rgba(14,122,95,.10),rgba(217,164,65,.12))}.spp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}.spp-badge{background:var(--accent,#0e7a5f);color:#fff;font-size:.68rem;font-weight:900;letter-spacing:.08em;padding:3px 8px;border-radius:999px}.spp-sub{margin:0 0 10px;font-size:.85rem;color:var(--ink-2,#5b4a38)}.spp-card .spp-steps{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.spp-card .spp-steps i{font-style:normal;font-size:.68rem;font-weight:700;border:1px solid var(--line,#d8c9ae);border-radius:999px;padding:2px 7px;white-space:nowrap}.spp-guide{display:inline-block;margin-top:9px;font-size:.78rem;font-weight:800}"
+    + ".spp-strip{margin:18px 0 6px;padding:14px;border:2px solid var(--accent,#0e7a5f);border-radius:18px;background:linear-gradient(135deg,rgba(14,122,95,.10),rgba(217,164,65,.12))}.spp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}.spp-badge{background:var(--accent,#0e7a5f);color:#fff;font-size:.68rem;font-weight:900;letter-spacing:.08em;padding:3px 8px;border-radius:999px}.spp-sub{margin:0 0 10px;font-size:.85rem;color:var(--ink-2,#5b4a38)}.spp-card .spp-steps,.spp-saas-card .spp-steps{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.spp-card .spp-steps i,.spp-saas-card .spp-steps i{font-style:normal;font-size:.68rem;font-weight:700;border:1px solid var(--line,#d8c9ae);border-radius:999px;padding:2px 7px;white-space:nowrap}.spp-guide{display:inline-block;margin-top:9px;font-size:.78rem;font-weight:800}"
     + ".spp-head h2{font-size:1.05rem;margin:0}.spp-head span{font-size:.82rem;color:var(--ink-2,#5b4a38)}"
     + ".spp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding:2px}@media(max-width:640px){.spp-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px}.spp-cardwrap{flex:0 0 85%;scroll-snap-align:start}}.spp-count{font-weight:800;margin:0 0 10px}.spp-cards-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;overflow:visible}@media(max-width:640px){.spp-cards-all{display:grid;grid-template-columns:1fr;overflow:visible}.spp-cards-all .spp-cardwrap{flex:none;width:auto}}"
     + ".spp-cardwrap{display:flex;flex-direction:column;background:var(--panel,#fffaf0);border:var(--border,1.5px solid var(--line,#d8c9ae));border-radius:18px;padding:16px;box-shadow:var(--shadow,5px 5px 0 rgba(38,25,14,.13));min-width:0}"
@@ -1051,7 +1051,7 @@
       '<span class="spp-cat">' + esc(m.cat) + '</span><span class="spp-time">' + esc(m.time) + "</span></div>" +
       "<b>" + esc(p.short) + "</b><small>" + esc(p.desc) + "</small>" +
       '<div class="spp-io"><span>' + esc(m.input) + '</span><span aria-hidden="true">→</span><span>' + esc(m.output) + "</span></div>" +
-      '<span class="spp-steps">' + p.steps.map(function (x) { return "<i>" + esc(x) + "</i>"; }).join("") + "</span>" +
+      '<span class="spp-steps">' + p.steps.map(function (x) { return "<i>" + esc(x) + "</i>"; }).join('<span aria-hidden="true">→</span>') + "</span>" +
       '<div class="spp-card-foot"><button type="button" class="spp-run" data-spp-run="' + p.id + '">▶ Run pipeline</button>' +
       (p.blog ? '<a class="spp-guide" href="/blog/' + p.blog + '">Guide →</a>' : "") + "</div></article>";
   }
