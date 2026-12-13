@@ -1,11 +1,11 @@
 {
- "build": "f9ce292bbc6b",
- "totalBytes": 5325312,
+ "build": "cbb4d5b1e81f",
+ "totalBytes": 5325277,
  "entries": [
   {
    "url": "/index.html",
    "bytes": 378964,
-   "hash": "0adbbb979287cec2"
+   "hash": "f6b74fbd3e6582e5"
   },
   {
    "url": "/manifest.webmanifest",
@@ -183,9 +183,9 @@
    "hash": "56cd9a724b1a42b5"
   },
   {
-   "url": "/assets/js/sponsors.js?v=20e944df",
-   "bytes": 46644,
-   "hash": "20e944df3561d69b"
+   "url": "/assets/js/sponsors.js?v=376aee8b",
+   "bytes": 46609,
+   "hash": "376aee8bd631caf8"
   },
   {
    "url": "/assets/js/docs-lazy-map.js?v=7272db98",

@@ -29,7 +29,7 @@ window.STACKPILE_SPONSORS={
 "use strict";
 var HOUSE_KEY="stackpile_sp_house_dismissed_v1";
 /* Older versions kept an admin token in sessionStorage on this public
-   page; purge it. Admin sign-in lives only at /admin/sponsors/. */
+   page; purge it. Admin sign-in lives only on the admin console. */
 try{sessionStorage.removeItem("stackpile_sp_admin_token");}catch(e){}
 var CONTACT_EMAIL="hello@stackpile.dev";
 
@@ -831,10 +831,8 @@ function mountBooking(root){
     faq.appendChild(d);
   });
   root.appendChild(faq);
-  var adminLink=el("p","sp-admin-link");
-  var adminA=el("a",null,"Sponsor admin");adminA.href="/admin/sponsors/";
-  adminLink.appendChild(adminA);
-  root.appendChild(adminLink);
+  /* No public link to the admin console: the owner reaches it directly
+     at its endpoint, which stays out of sitemap/llms/public pages. */
   refreshBooking();
   if(state.apiOk)scheduleAvailability();
 }
