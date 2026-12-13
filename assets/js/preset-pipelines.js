@@ -354,7 +354,7 @@
   /* Batch 1 (13 Dec 2026): 18 more pipelines from wave modules loaded
      before this file (preset-wave1/2/3.js). Home shows the top 6;
      /page/pipelines and Workflow Builder show all 24. */
-  ["StackpilePipelinesWave1","StackpilePipelinesWave2","StackpilePipelinesWave3","StackpilePipelinesDEWaveA"].forEach(function (g) {
+  ["StackpilePipelinesWave1","StackpilePipelinesWave2","StackpilePipelinesWave3","StackpilePipelinesDEWaveA","StackpilePipelinesCivilWave1"].forEach(function (g) {
     var w = root[g];
     var list = w && (w.PRESETS || w.PRESETS_WAVE1); if (list) list.forEach(function (pr) {
       if (!PRESETS.some(function (x) { return x.id === pr.id; })) PRESETS.push(pr);
@@ -1002,7 +1002,7 @@
     }
     var chains = stepChains(eng || engines);
     if (!chains[id]) {
-      var waves = [root.StackpilePipelinesWave1, root.StackpilePipelinesWave2, root.StackpilePipelinesWave3, root.StackpilePipelinesDEWaveA];
+      var waves = [root.StackpilePipelinesWave1, root.StackpilePipelinesWave2, root.StackpilePipelinesWave3, root.StackpilePipelinesDEWaveA, root.StackpilePipelinesCivilWave1];
       for (var wi = 0; wi < waves.length; wi++) {
         var w = waves[wi];
         var sc = w && (w.stepChains || w.stepChainsWave1);
@@ -1361,9 +1361,10 @@
     "dbt-manifest-impact":["Data","dbt","manifest.json","Impact docs ZIP","~20 sec"],
     "snowflake-cost-savings":["Data","$","ACCOUNT_USAGE CSV/JSON","Cost report PDF + MD","~30 sec"],
     "medallion-pack":["Data","MED","DDL / CSV header","Medallion pack ZIP","~20 sec"],
-    "airflow-dag-hardening":["Data","DAG","Airflow DAG .py","Hardening pack ZIP","~20 sec"]
+    "airflow-dag-hardening":["Data","DAG","Airflow DAG .py","Hardening pack ZIP","~20 sec"],
+    "civil-boq-estimate":["Civil","BOQ","Dims CSV / Excel","BOQ pack ZIP (CSV+XLSX+MD)","~20 sec"]
   };
-  var SPP_CATS = ["All","PDF","Image","Data","Business","Career","Dev","Media"];
+  var SPP_CATS = ["All","PDF","Image","Data","Business","Career","Dev","Media","Civil"];
   function sppMeta(p){ var m = SPP_META[p.id] || ["PDF","1-CLICK","File","Download","~1 min"];
     return {cat:m[0], icon:m[1], input:m[2], output:m[3], time:m[4]}; }
   function cardHtml(p) {
