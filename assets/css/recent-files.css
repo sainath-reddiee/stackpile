@@ -295,3 +295,5 @@ img{max-width:100%;height:auto}
 
 /* Mobile CLS reserve: sponsor header + 2-col tiles */
 @media (max-width:700px){.sp-home-section{min-height:152px}}
+
+.hero-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.hero-pills a{font:600 .72rem/1 'IBM Plex Mono',ui-monospace,monospace;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:6px 10px;text-decoration:none;background:var(--panel)}.hero-pills a:hover{color:var(--ink);border-color:var(--ink-2)}
