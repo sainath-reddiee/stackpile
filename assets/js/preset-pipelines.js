@@ -1578,9 +1578,49 @@
       });
     });
   }
+
+  /* Vertical suites: curated pipeline cards + starter templates.
+     Cards reuse cardHtml/bindCards so Run behaves exactly like
+     /page/pipelines. Templates are generated locally as downloads. */
+  var SUITE_PIPELINES = {
+    de: ["csv-snowflake-loadpack","sql-lineage-dbt-pack","dbt-manifest-impact","snowflake-cost-savings","medallion-pack","airflow-dag-hardening","csv-dq-parquet-sql","sql-dbt-tests","json-schema-mock-ddl"],
+    gst: ["gst-gstr1-summary","invoice-sql","receipts-expense","bank-statement-spend","merge-dedupe-report","excel-report","csv-report"],
+    it: ["it-har-redact-ticket","it-logs-incident-postmortem","it-env-diff-deploy","it-openapi-breaking-migration","it-deps-sbom-risk","it-diff-pr-release","it-cloud-bill-savings","it-meeting-actions-standup"]
+  };
+  var SUITE_TEMPLATES = {
+    "de-source-onboarding": ["source-onboarding-checklist.md","# Source onboarding checklist\n\n- [ ] Owner, SLA and refresh cadence named\n- [ ] Sample file profiled (rows, nulls, duplicates, types)\n- [ ] Primary key and freshness column agreed\n- [ ] SodaCL / dbt tests drafted and reviewed\n- [ ] Snowflake DDL, COPY and grants reviewed\n- [ ] dbt source + staging model committed\n- [ ] Lineage impact checked before merge\n- [ ] Cost: warehouse size and auto-suspend set\n"],
+    "de-dq-starter": ["dq-checks-starter.yml","# SodaCL starter - adapt thresholds to your table\nchecks for TABLE_NAME:\n  - row_count > 0\n  - missing_count(PRIMARY_KEY) = 0\n  - duplicate_count(PRIMARY_KEY) = 0\n  - freshness(UPDATED_AT) < 1d\n"],
+    "gst-invoice-register": ["gst-invoice-register.csv","invoice_no,date,customer,gstin,place_of_supply,taxable_value,rate,cgst,sgst,igst,total\nINV-001,2026-12-01,Example Customer,29ABCDE1234F1Z5,Karnataka,10000,18,900,900,0,11800\n"],
+    "gst-month-close": ["gst-month-close-checklist.md","# GST month-close checklist\n\n- [ ] Invoice register complete, no duplicate numbers\n- [ ] GSTINs validated, place of supply checked\n- [ ] B2B / B2C and rate-wise totals cross-footed\n- [ ] Credit/debit notes entered\n- [ ] Receipts and expenses captured\n- [ ] Bank statement categorised, large rows reviewed\n- [ ] Summary verified against books before portal filing\n"],
+    "it-incident-timeline": ["incident-timeline.md","# Incident timeline\n\n- Detected (IST):\n- Impact:\n- First evidence (HAR/log link, redacted):\n- Mitigation:\n- Resolved:\n- Owner:\n- Follow-up actions with dates:\n"],
+    "it-postmortem": ["blameless-postmortem.md","# Blameless postmortem\n\n## Summary\n## Impact\n## Timeline\n## Root cause (evidence-linked)\n## What went well / poorly\n## Actions: owner + due date\n## Prevention checks added (env/OpenAPI/SBOM)\n"]
+  };
+  function suitePipelines(key){ return (SUITE_PIPELINES[key]||[]).map(presetById).filter(Boolean); }
+  function mountSuites(){
+    if (typeof document === "undefined") return;
+    document.querySelectorAll("[data-suite-pipelines]").forEach(function(host){
+      if (host.getAttribute("data-suite-mounted")) return;
+      injectCss();
+      var list = suitePipelines(host.getAttribute("data-suite-pipelines"));
+      host.innerHTML = '<div class="spp-cards spp-cards-all">' + list.map(cardHtml).join("") + "</div>";
+      host.setAttribute("data-suite-mounted","1");
+      bindCards(host);
+    });
+    document.querySelectorAll("[data-suite-template]").forEach(function(b){
+      if (b.__suiteBound) return; b.__suiteBound = true;
+      b.addEventListener("click", function(){
+        var t = SUITE_TEMPLATES[b.getAttribute("data-suite-template")]; if (!t) return;
+        var blob = new Blob([t[1]], {type:"text/plain;charset=utf-8"});
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = t[0];
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      });
+    });
+  }
   function init() {
     if (typeof document === "undefined") return;
-    mountHome(); mountPage(); decorateDownloads(); mountWorkflow();
+    mountHome(); mountPage(); mountSuites(); decorateDownloads(); mountWorkflow();
     if (typeof root.registerHandoffHandler === "function") {
       root.registerHandoffHandler("workflow-builder", function (file) {
         pendingWorkflowFile = file;
@@ -1599,7 +1639,7 @@
       if (scheduled) return; scheduled = true;
       setTimeout(function () {
         scheduled = false;
-        mountHome(); mountPage(); decorateDownloads(); mountWorkflow();
+        mountHome(); mountPage(); mountSuites(); decorateDownloads(); mountWorkflow();
       }, 120);
     });
     observer.observe(document.body, { childList: true, subtree: true });
@@ -1617,6 +1657,6 @@
     invoiceLocalExtract: invoiceLocalExtract, aiReplyToRows: aiReplyToRows,
     chartData: chartData, findPii: findPii, luhnOk: luhnOk, wordsToLines: wordsToLines, scanTableRows: scanTableRows,
     runSteps: runSteps, runPreset: runPreset, stepChains: stepChains,
-    engines: engines, sppMeta: sppMeta, SPP_CATS: SPP_CATS, cardHtml: cardHtml, openPanel: typeof document !== "undefined" ? openPanel : null
+    engines: engines, sppMeta: sppMeta, SPP_CATS: SPP_CATS, cardHtml: cardHtml, SUITE_PIPELINES: SUITE_PIPELINES, SUITE_TEMPLATES: SUITE_TEMPLATES, suitePipelines: suitePipelines, openPanel: typeof document !== "undefined" ? openPanel : null
   };
 });
