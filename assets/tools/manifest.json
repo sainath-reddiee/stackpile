@@ -6,27 +6,27 @@
  },
  "json-csv": {
   "cat": "Data & Formats",
-  "name": "JSON → CSV",
+  "name": "JSON \u2192 CSV",
   "file": "data-and-formats/json-csv.js"
  },
  "csv-json": {
   "cat": "Data & Formats",
-  "name": "CSV → JSON",
+  "name": "CSV \u2192 JSON",
   "file": "data-and-formats/csv-json.js"
  },
  "csv-sql": {
   "cat": "Data & Formats",
-  "name": "CSV → SQL INSERT",
+  "name": "CSV \u2192 SQL INSERT",
   "file": "data-and-formats/csv-sql.js"
  },
  "json-sql": {
   "cat": "Data & Formats",
-  "name": "JSON → SQL",
+  "name": "JSON \u2192 SQL",
   "file": "data-and-formats/json-sql.js"
  },
  "json-yaml": {
   "cat": "Data & Formats",
-  "name": "JSON → YAML",
+  "name": "JSON \u2192 YAML",
   "file": "data-and-formats/json-yaml.js"
  },
  "xml-format": {
@@ -106,7 +106,7 @@
  },
  "text-pdf": {
   "cat": "PDF",
-  "name": "Text → PDF",
+  "name": "Text \u2192 PDF",
   "file": "pdf/text-pdf.js"
  },
  "password": {
@@ -341,7 +341,7 @@
  },
  "interval-timer": {
   "cat": "Productivity",
-  "name": "Interval Timer — HIIT & Tabata",
+  "name": "Interval Timer \u2014 HIIT & Tabata",
   "file": "productivity/interval-timer.js"
  },
  "mental-maths": {
@@ -436,7 +436,7 @@
  },
  "api-pipeline": {
   "cat": "Data Engineering",
-  "name": "API → Pipeline Generator (Python)",
+  "name": "API \u2192 Pipeline Generator (Python)",
   "file": "data-engineering/api-pipeline.js"
  },
  "pyspark-template": {
@@ -466,7 +466,7 @@
  },
  "terraform-gen": {
   "cat": "Data Engineering",
-  "name": "Terraform — Snowflake Generator",
+  "name": "Terraform \u2014 Snowflake Generator",
   "file": "data-engineering/terraform-gen.js"
  },
  "cron-builder": {
@@ -476,7 +476,7 @@
  },
  "md-html": {
   "cat": "Text",
-  "name": "Markdown → HTML",
+  "name": "Markdown \u2192 HTML",
   "file": "text/md-html.js"
  },
  "sql-to-csv-head": {
@@ -511,17 +511,17 @@
  },
  "pdf-tiff": {
   "cat": "PDF",
-  "name": "PDF → TIFF Images",
+  "name": "PDF \u2192 TIFF Images",
   "file": "pdf/pdf-tiff.js"
  },
  "csv-pdf": {
   "cat": "PDF",
-  "name": "CSV → PDF (Styled Table)",
+  "name": "CSV \u2192 PDF (Styled Table)",
   "file": "pdf/csv-pdf.js"
  },
  "pdf-to-epub": {
   "cat": "PDF",
-  "name": "PDF → EPUB Ebook",
+  "name": "PDF \u2192 EPUB Ebook",
   "file": "pdf/pdf-to-epub.js"
  },
  "pdf-watermark": {
@@ -546,7 +546,7 @@
  },
  "pdf-jpg": {
   "cat": "PDF",
-  "name": "PDF to Image (JPG · PNG · WebP)",
+  "name": "PDF to Image (JPG \u00b7 PNG \u00b7 WebP)",
   "file": "pdf/pdf-jpg.js"
  },
  "jpg-pdf": {
@@ -581,7 +581,7 @@
  },
  "image-convert": {
   "cat": "Images",
-  "name": "Image Converter (PNG · JPG · WebP)",
+  "name": "Image Converter (PNG \u00b7 JPG \u00b7 WebP)",
   "file": "images/image-convert.js"
  },
  "file-info": {
@@ -596,17 +596,17 @@
  },
  "csv-md": {
   "cat": "Data & Formats",
-  "name": "CSV → Markdown Table",
+  "name": "CSV \u2192 Markdown Table",
   "file": "data-and-formats/csv-md.js"
  },
  "csv-html": {
   "cat": "Data & Formats",
-  "name": "CSV → HTML Table",
+  "name": "CSV \u2192 HTML Table",
   "file": "data-and-formats/csv-html.js"
  },
  "json-xml": {
   "cat": "Data & Formats",
-  "name": "JSON → XML",
+  "name": "JSON \u2192 XML",
   "file": "data-and-formats/json-xml.js"
  },
  "url-parse": {
@@ -646,7 +646,7 @@
  },
  "hex-text": {
   "cat": "Text",
-  "name": "Text ⇄ Hex",
+  "name": "Text \u21c4 Hex",
   "file": "text/hex-text.js"
  },
  "contrast": {
@@ -701,7 +701,7 @@
  },
  "pdf-metadata": {
   "cat": "PDF",
-  "name": "PDF Metadata — Edit or Clear",
+  "name": "PDF Metadata \u2014 Edit or Clear",
   "file": "pdf/pdf-metadata.js"
  },
  "image-resize": {
@@ -716,7 +716,7 @@
  },
  "image-rotate": {
   "cat": "Images",
-  "name": "Rotate Image 90°",
+  "name": "Rotate Image 90\u00b0",
   "file": "images/image-rotate.js"
  },
  "image-flip": {
@@ -746,12 +746,12 @@
  },
  "yaml-json": {
   "cat": "Data & Formats",
-  "name": "YAML → JSON",
+  "name": "YAML \u2192 JSON",
   "file": "data-and-formats/yaml-json.js"
  },
  "tsv-convert": {
   "cat": "Data & Formats",
-  "name": "TSV ⇄ CSV Converter",
+  "name": "TSV \u21c4 CSV Converter",
   "file": "data-and-formats/tsv-convert.js"
  },
  "csv-sort": {
@@ -791,7 +791,7 @@
  },
  "text-binary": {
   "cat": "Developer",
-  "name": "Text ⇄ Binary / Octal",
+  "name": "Text \u21c4 Binary / Octal",
   "file": "developer/text-binary.js"
  },
  "number-base": {
@@ -826,7 +826,7 @@
  },
  "curl-fetch": {
   "cat": "Developer",
-  "name": "cURL → fetch() Converter",
+  "name": "cURL \u2192 fetch() Converter",
   "file": "developer/curl-fetch.js"
  },
  "text-cleaner": {
@@ -1076,7 +1076,7 @@
  },
  "srt-vtt": {
   "cat": "Media",
-  "name": "Subtitle Converter (SRT ⇄ VTT)",
+  "name": "Subtitle Converter (SRT \u21c4 VTT)",
   "file": "media/srt-vtt.js"
  },
  "podcast-chapters": {
@@ -1111,22 +1111,22 @@
  },
  "html-md": {
   "cat": "Developer",
-  "name": "HTML → Markdown",
+  "name": "HTML \u2192 Markdown",
   "file": "developer/html-md.js"
  },
  "json-ts": {
   "cat": "Developer",
-  "name": "JSON → TypeScript Interface",
+  "name": "JSON \u2192 TypeScript Interface",
   "file": "developer/json-ts.js"
  },
  "json-python": {
   "cat": "Developer",
-  "name": "JSON → Python Dataclass",
+  "name": "JSON \u2192 Python Dataclass",
   "file": "developer/json-python.js"
  },
  "json-go": {
   "cat": "Developer",
-  "name": "JSON → Go Struct",
+  "name": "JSON \u2192 Go Struct",
   "file": "developer/json-go.js"
  },
  "base32": {
@@ -1226,7 +1226,7 @@
  },
  "avro-jsonschema": {
   "cat": "Data Engineering",
-  "name": "Avro ⇄ JSON Schema Converter",
+  "name": "Avro \u21c4 JSON Schema Converter",
   "file": "data-engineering/avro-jsonschema.js"
  },
  "cost-per-query": {
@@ -1236,27 +1236,27 @@
  },
  "json-types": {
   "cat": "Developer",
-  "name": "JSON → Types — All Languages",
+  "name": "JSON \u2192 Types \u2014 All Languages",
   "file": "developer/json-types.js"
  },
  "sql-to-orm": {
   "cat": "SQL & Databases",
-  "name": "SQL DDL → Prisma / Drizzle / TypeScript",
+  "name": "SQL DDL \u2192 Prisma / Drizzle / TypeScript",
   "file": "sql-and-databases/sql-to-orm.js"
  },
  "curl-to-code": {
   "cat": "Developer",
-  "name": "cURL → Code (11 Languages)",
+  "name": "cURL \u2192 Code (11 Languages)",
   "file": "developer/curl-to-code.js"
  },
  "cron-dialects": {
   "cat": "Developer",
-  "name": "Cron Translator (Quartz · AWS · Airflow · Kubernetes)",
+  "name": "Cron Translator (Quartz \u00b7 AWS \u00b7 Airflow \u00b7 Kubernetes)",
   "file": "developer/cron-dialects.js"
  },
  "env-example": {
   "cat": "Developer",
-  "name": ".env → .env.example Generator",
+  "name": ".env \u2192 .env.example Generator",
   "file": "developer/env-example.js"
  },
  "gha-ci": {
@@ -1266,7 +1266,7 @@
  },
  "dq-rule-gen": {
   "cat": "Data Engineering",
-  "name": "Data Quality Rule Generator (SodaCL · GX · dbt · SQL)",
+  "name": "Data Quality Rule Generator (SodaCL \u00b7 GX \u00b7 dbt \u00b7 SQL)",
   "file": "data-engineering/dq-rule-gen.js"
  },
  "odcs-contract": {
@@ -1281,7 +1281,7 @@
  },
  "schema-converter": {
   "cat": "Data Engineering",
-  "name": "Schema Converter (JSON → DDL, Avro, Glue, JSON Schema)",
+  "name": "Schema Converter (JSON \u2192 DDL, Avro, Glue, JSON Schema)",
   "file": "data-engineering/schema-converter.js"
  },
  "caesar": {
@@ -1316,32 +1316,32 @@
  },
  "ocr": {
   "cat": "Media",
-  "name": "OCR — Text from Image / PDF",
+  "name": "OCR \u2014 Text from Image / PDF",
   "file": "media/ocr.js"
  },
  "docx-text": {
   "cat": "Files",
-  "name": "Word (DOCX) → Text",
+  "name": "Word (DOCX) \u2192 Text",
   "file": "files/docx-text.js"
  },
  "xlsx-csv": {
   "cat": "Files",
-  "name": "Excel (XLSX) → CSV",
+  "name": "Excel (XLSX) \u2192 CSV",
   "file": "files/xlsx-csv.js"
  },
  "pdf-word": {
   "cat": "PDF",
-  "name": "PDF → Word (.docx)",
+  "name": "PDF \u2192 Word (.docx)",
   "file": "pdf/pdf-word.js"
  },
  "docx-pdf": {
   "cat": "PDF",
-  "name": "Word (DOCX) → PDF",
+  "name": "Word (DOCX) \u2192 PDF",
   "file": "pdf/docx-pdf.js"
  },
  "xlsx-pdf": {
   "cat": "PDF",
-  "name": "Excel → PDF",
+  "name": "Excel \u2192 PDF",
   "file": "pdf/xlsx-pdf.js"
  },
  "pdf-split-text": {
@@ -1421,12 +1421,12 @@
  },
  "pdf-html": {
   "cat": "PDF",
-  "name": "PDF → HTML",
+  "name": "PDF \u2192 HTML",
   "file": "pdf/pdf-html.js"
  },
  "pdf-markdown": {
   "cat": "PDF",
-  "name": "PDF → Markdown",
+  "name": "PDF \u2192 Markdown",
   "file": "pdf/pdf-markdown.js"
  },
  "pdf-interleave": {
@@ -1496,12 +1496,12 @@
  },
  "json-sql-insert": {
   "cat": "Data & Formats",
-  "name": "JSON → SQL INSERT",
+  "name": "JSON \u2192 SQL INSERT",
   "file": "data-and-formats/json-sql-insert.js"
  },
  "yaml-toml": {
   "cat": "Data & Formats",
-  "name": "YAML → TOML",
+  "name": "YAML \u2192 TOML",
   "file": "data-and-formats/yaml-toml.js"
  },
  "env-check": {
@@ -1521,7 +1521,7 @@
  },
  "ddl-json": {
   "cat": "SQL & Databases",
-  "name": "CREATE TABLE → JSON Schema",
+  "name": "CREATE TABLE \u2192 JSON Schema",
   "file": "sql-and-databases/ddl-json.js"
  },
  "commit-builder": {
@@ -1571,7 +1571,7 @@
  },
  "cron-airflow": {
   "cat": "Data Engineering",
-  "name": "Cron → Airflow Schedule",
+  "name": "Cron \u2192 Airflow Schedule",
   "file": "data-engineering/cron-airflow.js"
  },
  "scd2-merge": {
@@ -1586,7 +1586,7 @@
  },
  "json-ddl": {
   "cat": "Data Engineering",
-  "name": "JSON → SQL DDL Generator",
+  "name": "JSON \u2192 SQL DDL Generator",
   "file": "data-engineering/json-ddl.js"
  },
  "snowflake-rbac": {
@@ -1656,7 +1656,7 @@
  },
  "number-words": {
   "cat": "Utilities",
-  "name": "Number → Words (Indian & International)",
+  "name": "Number \u2192 Words (Indian & International)",
   "file": "utilities/number-words.js"
  },
  "fd-calc": {
@@ -1691,7 +1691,7 @@
  },
  "px-rem": {
   "cat": "Design",
-  "name": "px → rem Converter",
+  "name": "px \u2192 rem Converter",
   "file": "design/px-rem.js"
  },
  "grid-gen": {
@@ -1716,7 +1716,7 @@
  },
  "ai-qa": {
   "cat": "AI Tools",
-  "name": "Ask a Document — Extractive QA",
+  "name": "Ask a Document \u2014 Extractive QA",
   "file": "ai-tools/ai-qa.js"
  },
  "ai-detect": {
@@ -1731,17 +1731,17 @@
  },
  "ai-bgremove": {
   "cat": "AI Tools",
-  "name": "AI Background Removal (U²-Net-lite)",
+  "name": "AI Background Removal (U\u00b2-Net-lite)",
   "file": "ai-tools/ai-bgremove.js"
  },
  "ai-personseg": {
   "cat": "AI Tools",
-  "name": "AI Person Segmentation — Blur / Replace Background",
+  "name": "AI Person Segmentation \u2014 Blur / Replace Background",
   "file": "ai-tools/ai-personseg.js"
  },
  "ai-upscale": {
   "cat": "AI Tools",
-  "name": "AI Image Upscaling 4× (Real-ESRGAN)",
+  "name": "AI Image Upscaling 4\u00d7 (Real-ESRGAN)",
   "file": "ai-tools/ai-upscale.js"
  },
  "ai-caption": {
@@ -1751,7 +1751,7 @@
  },
  "ai-clip": {
   "cat": "AI Tools",
-  "name": "AI Image Classification — Your Own Labels (CLIP)",
+  "name": "AI Image Classification \u2014 Your Own Labels (CLIP)",
   "file": "ai-tools/ai-clip.js"
  },
  "ai-zeroshot": {
@@ -1781,7 +1781,7 @@
  },
  "ai-chatpdf": {
   "cat": "AI Tools",
-  "name": "Chat with PDF — Generative (Qwen2.5)",
+  "name": "Chat with PDF \u2014 Generative (Qwen2.5)",
   "file": "ai-tools/ai-chatpdf.js"
  },
  "ai-chat": {
@@ -1906,7 +1906,7 @@
  },
  "text-counters": {
   "cat": "Text",
-  "name": "Word & Text Counter — Full Count",
+  "name": "Word & Text Counter \u2014 Full Count",
   "file": "text/text-counters.js"
  },
  "md-links": {
@@ -2041,7 +2041,7 @@
  },
  "salary-convert": {
   "cat": "Business & Finance",
-  "name": "Hourly ↔ Annual Salary Converter",
+  "name": "Hourly \u2194 Annual Salary Converter",
   "file": "business-and-finance/salary-convert.js"
  },
  "freelance-rate": {
@@ -2071,7 +2071,7 @@
  },
  "ad-metrics": {
   "cat": "Business & Finance",
-  "name": "Ad Metrics Calculator (CTR · CPC · CPM · ROAS)",
+  "name": "Ad Metrics Calculator (CTR \u00b7 CPC \u00b7 CPM \u00b7 ROAS)",
   "file": "business-and-finance/ad-metrics.js"
  },
  "timesheet-invoice": {
@@ -2201,7 +2201,7 @@
  },
  "classical-ciphers": {
   "cat": "Security",
-  "name": "Classical Ciphers (Vigenère · Atbash · ROT47)",
+  "name": "Classical Ciphers (Vigen\u00e8re \u00b7 Atbash \u00b7 ROT47)",
   "file": "security/classical-ciphers.js"
  },
  "mongo-objectid": {
@@ -2236,12 +2236,12 @@
  },
  "ini-json": {
   "cat": "Data & Formats",
-  "name": "INI → JSON Converter",
+  "name": "INI \u2192 JSON Converter",
   "file": "data-and-formats/ini-json.js"
  },
  "xml-json": {
   "cat": "Data & Formats",
-  "name": "XML → JSON Converter",
+  "name": "XML \u2192 JSON Converter",
   "file": "data-and-formats/xml-json.js"
  },
  "dockerfile-gen": {
@@ -2316,7 +2316,7 @@
  },
  "whatsapp-fmt": {
   "cat": "Social & Marketing",
-  "name": "WhatsApp Formatter (Markdown → WhatsApp)",
+  "name": "WhatsApp Formatter (Markdown \u2192 WhatsApp)",
   "file": "social-and-marketing/whatsapp-fmt.js"
  },
  "yt-tags": {
@@ -2326,7 +2326,7 @@
  },
  "citation-gen": {
   "cat": "Text",
-  "name": "Citation Generator (APA · MLA · Chicago)",
+  "name": "Citation Generator (APA \u00b7 MLA \u00b7 Chicago)",
   "file": "text/citation-gen.js"
  },
  "email-signature": {
@@ -2476,17 +2476,17 @@
  },
  "curl-axios": {
   "cat": "Developer",
-  "name": "cURL → Axios Converter",
+  "name": "cURL \u2192 Axios Converter",
   "file": "developer/curl-axios.js"
  },
  "curl-python": {
   "cat": "Developer",
-  "name": "cURL → Python Requests Converter",
+  "name": "cURL \u2192 Python Requests Converter",
   "file": "developer/curl-python.js"
  },
  "curl-httpie": {
   "cat": "Developer",
-  "name": "cURL → HTTPie Converter",
+  "name": "cURL \u2192 HTTPie Converter",
   "file": "developer/curl-httpie.js"
  },
  "ecdsa-gen": {
@@ -2501,7 +2501,7 @@
  },
  "regex-library": {
   "cat": "Developer",
-  "name": "Regex Library — Common Patterns",
+  "name": "Regex Library \u2014 Common Patterns",
   "file": "developer/regex-library.js"
  },
  "csv-pivot": {
@@ -2516,7 +2516,7 @@
  },
  "csv-chart-config": {
   "cat": "Data & Formats",
-  "name": "CSV → Chart.js Config Generator",
+  "name": "CSV \u2192 Chart.js Config Generator",
   "file": "data-and-formats/csv-chart-config.js"
  },
  "batch-slug": {
@@ -2536,7 +2536,7 @@
  },
  "color-full": {
   "cat": "Design",
-  "name": "Colour Converter — Full (CMYK · OKLCH · HSL)",
+  "name": "Colour Converter \u2014 Full (CMYK \u00b7 OKLCH \u00b7 HSL)",
   "file": "design/color-full.js"
  },
  "colorblind-sim": {
@@ -2576,7 +2576,7 @@
  },
  "batch-renamer": {
   "cat": "Files",
-  "name": "Batch File Renamer — Rename Plan",
+  "name": "Batch File Renamer \u2014 Rename Plan",
   "file": "files/batch-renamer.js"
  },
  "srt-generator": {
@@ -2611,7 +2611,7 @@
  },
  "resume-keyword-check": {
   "cat": "Business & Finance",
-  "name": "Résumé Keyword Checker (JD match)",
+  "name": "R\u00e9sum\u00e9 Keyword Checker (JD match)",
   "file": "business-and-finance/resume-keyword-check.js"
  },
  "photo-editor": {
@@ -2661,7 +2661,7 @@
  },
  "resume-builder": {
   "cat": "Business & Finance",
-  "name": "Résumé Builder (Layout Studio)",
+  "name": "R\u00e9sum\u00e9 Builder (Layout Studio)",
   "file": "business-and-finance/resume-builder.js"
  },
  "pdf-editor": {
@@ -2741,7 +2741,7 @@
  },
  "json-to-env": {
   "cat": "Developer",
-  "name": "JSON → .env Converter",
+  "name": "JSON \u2192 .env Converter",
   "file": "developer/json-to-env.js"
  },
  "column-extract": {
@@ -2771,7 +2771,7 @@
  },
  "sql-format-lib": {
   "cat": "SQL & Databases",
-  "name": "SQL Formatter — sql-formatter Library (16 Dialects)",
+  "name": "SQL Formatter \u2014 sql-formatter Library (16 Dialects)",
   "file": "sql-and-databases/sql-format-lib.js"
  },
  "php-format": {
@@ -2821,7 +2821,7 @@
  },
  "streaming-gen": {
   "cat": "Data Engineering",
-  "name": "Streaming Skeleton Generator (Flink SQL · Spark Structured Streaming)",
+  "name": "Streaming Skeleton Generator (Flink SQL \u00b7 Spark Structured Streaming)",
   "file": "data-engineering/streaming-gen.js"
  },
  "airflow-validator": {
@@ -2881,7 +2881,7 @@
  },
  "js-playground-packages": {
   "cat": "Developer",
-  "name": "JavaScript Playground — Package Imports (esm.sh)",
+  "name": "JavaScript Playground \u2014 Package Imports (esm.sh)",
   "file": "developer/js-playground-packages.js"
  },
  "file-cost-analysis": {
@@ -2901,7 +2901,7 @@
  },
  "latex-busytex": {
   "cat": "Text",
-  "name": "LaTeX Compiler (BusyTeX — Real TeX Live, ~130 MB)",
+  "name": "LaTeX Compiler (BusyTeX \u2014 Real TeX Live, ~130 MB)",
   "file": "text/latex-busytex.js"
  },
  "transfer-time": {
@@ -2911,12 +2911,12 @@
  },
  "agent-personas": {
   "cat": "Agent Skills",
-  "name": "Agent Personas — Review Lenses",
+  "name": "Agent Personas \u2014 Review Lenses",
   "file": "agent-skills/agent-personas.js"
  },
  "agent-skills-lifecycle": {
   "cat": "Agent Skills",
-  "name": "Agent Skill Lifecycle — /spec to /ship",
+  "name": "Agent Skill Lifecycle \u2014 /spec to /ship",
   "file": "agent-skills/agent-skills-lifecycle.js"
  },
  "agent-skills-starter-packs": {
@@ -2931,7 +2931,7 @@
  },
  "agent-skills-templates": {
   "cat": "Agent Skills",
-  "name": "Agent Skill Templates — Contracts & Plans",
+  "name": "Agent Skill Templates \u2014 Contracts & Plans",
   "file": "agent-skills/agent-skills-templates.js"
  },
  "agent-skills-explorer": {
@@ -2976,12 +2976,12 @@
  },
  "med-cpt": {
   "cat": "Medical Coding",
-  "name": "CPT — Link-out & Your Licensed File",
+  "name": "CPT \u2014 Link-out & Your Licensed File",
   "file": "medical-coding/med-cpt.js"
  },
  "pptx-text": {
   "cat": "Files",
-  "name": "PowerPoint (PPTX) → Text",
+  "name": "PowerPoint (PPTX) \u2192 Text",
   "file": "files/pptx-text.js"
  },
  "scan-pdf": {
@@ -3026,17 +3026,17 @@
  },
  "csv-xml": {
   "cat": "Data & Formats",
-  "name": "CSV → XML",
+  "name": "CSV \u2192 XML",
   "file": "data-and-formats/csv-xml.js"
  },
  "md-csv": {
   "cat": "Data & Formats",
-  "name": "Markdown Table → CSV",
+  "name": "Markdown Table \u2192 CSV",
   "file": "data-and-formats/md-csv.js"
  },
  "json-rust": {
   "cat": "Developer",
-  "name": "JSON → Rust Structs",
+  "name": "JSON \u2192 Rust Structs",
   "file": "developer/json-rust.js"
  },
  "braille": {
@@ -3081,7 +3081,7 @@
  },
  "docker-run-compose": {
   "cat": "Developer",
-  "name": "Docker Run → Compose Converter",
+  "name": "Docker Run \u2192 Compose Converter",
   "file": "developer/docker-run-compose.js"
  },
  "og-preview": {
@@ -3146,7 +3146,7 @@
  },
  "svg-png": {
   "cat": "Images",
-  "name": "SVG → PNG Converter",
+  "name": "SVG \u2192 PNG Converter",
   "file": "images/svg-png.js"
  },
  "whiteboard": {
@@ -3196,22 +3196,22 @@
  },
  "sql-insert-convert": {
   "cat": "Data & Formats",
-  "name": "SQL INSERT → JSON / CSV",
+  "name": "SQL INSERT \u2192 JSON / CSV",
   "file": "data-and-formats/sql-insert-convert.js"
  },
  "jsonl-convert": {
   "cat": "Data & Formats",
-  "name": "JSON Lines ⇄ JSON Array",
+  "name": "JSON Lines \u21c4 JSON Array",
   "file": "data-and-formats/jsonl-convert.js"
  },
  "toml-json": {
   "cat": "Data & Formats",
-  "name": "TOML → JSON (Basic)",
+  "name": "TOML \u2192 JSON (Basic)",
   "file": "data-and-formats/toml-json.js"
  },
  "env-json": {
   "cat": "Developer",
-  "name": ".env → JSON",
+  "name": ".env \u2192 JSON",
   "file": "developer/env-json.js"
  },
  "cover-letter": {
@@ -3251,7 +3251,7 @@
  },
  "amps-kw": {
   "cat": "Utilities",
-  "name": "Amps ⇄ kW Calculator",
+  "name": "Amps \u21c4 kW Calculator",
   "file": "utilities/amps-kw.js"
  },
  "projectile": {
@@ -3271,7 +3271,7 @@
  },
  "cubic-bezier": {
   "cat": "Design",
-  "name": "CSS Cubic-Bézier Generator",
+  "name": "CSS Cubic-B\u00e9zier Generator",
   "file": "design/cubic-bezier.js"
  },
  "css-triangle": {
@@ -3306,7 +3306,7 @@
  },
  "base64-image": {
   "cat": "Images",
-  "name": "Base64 → Image",
+  "name": "Base64 \u2192 Image",
   "file": "images/base64-image.js"
  },
  "image-watermark": {
@@ -3321,7 +3321,7 @@
  },
  "pdf-json": {
   "cat": "PDF",
-  "name": "PDF → JSON",
+  "name": "PDF \u2192 JSON",
   "file": "pdf/pdf-json.js"
  },
  "pdf-split-size": {
@@ -3331,7 +3331,7 @@
  },
  "ocr-search-pdf": {
   "cat": "Media",
-  "name": "OCR → Searchable PDF",
+  "name": "OCR \u2192 Searchable PDF",
   "file": "media/ocr-search-pdf.js"
  },
  "pdf-form-creator": {
@@ -3381,7 +3381,7 @@
  },
  "pdf-to-xml": {
   "cat": "PDF",
-  "name": "PDF → XML",
+  "name": "PDF \u2192 XML",
   "file": "pdf/pdf-to-xml.js"
  },
  "xml-diff": {
@@ -3416,17 +3416,17 @@
  },
  "string-escape-multi": {
   "cat": "Developer",
-  "name": "String Escape / Unescape — JS · Java · C# · SQL · CSV · XML",
+  "name": "String Escape / Unescape \u2014 JS \u00b7 Java \u00b7 C# \u00b7 SQL \u00b7 CSV \u00b7 XML",
   "file": "developer/string-escape-multi.js"
  },
  "css-unit-convert": {
   "cat": "Developer",
-  "name": "CSS Unit Converter (px · rem · em · % · pt · in · cm · mm)",
+  "name": "CSS Unit Converter (px \u00b7 rem \u00b7 em \u00b7 % \u00b7 pt \u00b7 in \u00b7 cm \u00b7 mm)",
   "file": "developer/css-unit-convert.js"
  },
  "code-format-multi": {
   "cat": "Developer",
-  "name": "Code Formatter — Java · C · C++ · C# · PHP · TypeScript",
+  "name": "Code Formatter \u2014 Java \u00b7 C \u00b7 C++ \u00b7 C# \u00b7 PHP \u00b7 TypeScript",
   "file": "developer/code-format-multi.js"
  },
  "scss-format": {
@@ -3436,7 +3436,7 @@
  },
  "python-format-basic": {
   "cat": "Developer",
-  "name": "Python Formatter (Basic — Whitespace Only)",
+  "name": "Python Formatter (Basic \u2014 Whitespace Only)",
   "file": "developer/python-format-basic.js"
  },
  "sha3-hash": {
@@ -3446,7 +3446,7 @@
  },
  "legacy-hash": {
   "cat": "Developer",
-  "name": "Legacy Hashes — MD5 · MD4 · NTLM · CRC-16",
+  "name": "Legacy Hashes \u2014 MD5 \u00b7 MD4 \u00b7 NTLM \u00b7 CRC-16",
   "file": "developer/legacy-hash.js"
  },
  "wordpress-hash": {
@@ -3456,7 +3456,7 @@
  },
  "gzip-tool": {
   "cat": "Developer",
-  "name": "Gzip / Zlib — Compress & Decompress",
+  "name": "Gzip / Zlib \u2014 Compress & Decompress",
   "file": "developer/gzip-tool.js"
  },
  "punycode-conv": {
@@ -3486,12 +3486,12 @@
  },
  "less-compiler": {
   "cat": "Developer",
-  "name": "LESS → CSS Compiler",
+  "name": "LESS \u2192 CSS Compiler",
   "file": "developer/less-compiler.js"
  },
  "cheat-sheets": {
   "cat": "Developer",
-  "name": "Cheat Sheets — Vim · CSS · JavaScript · JSON · YAML",
+  "name": "Cheat Sheets \u2014 Vim \u00b7 CSS \u00b7 JavaScript \u00b7 JSON \u00b7 YAML",
   "file": "developer/cheat-sheets.js"
  },
  "html-gen": {
@@ -3501,22 +3501,22 @@
  },
  "html-table-data": {
   "cat": "Developer",
-  "name": "HTML Table → Data (CSV · JSON · TSV · Markdown)",
+  "name": "HTML Table \u2192 Data (CSV \u00b7 JSON \u00b7 TSV \u00b7 Markdown)",
   "file": "developer/html-table-data.js"
  },
  "html-pug-jsx": {
   "cat": "Developer",
-  "name": "HTML → Pug / JSX Converter",
+  "name": "HTML \u2192 Pug / JSX Converter",
   "file": "developer/html-pug-jsx.js"
  },
  "bbcode-convert": {
   "cat": "Developer",
-  "name": "BBCode ⇄ HTML Converter",
+  "name": "BBCode \u21c4 HTML Converter",
   "file": "developer/bbcode-convert.js"
  },
  "text-to-html": {
   "cat": "Developer",
-  "name": "Text → HTML",
+  "name": "Text \u2192 HTML",
   "file": "developer/text-to-html.js"
  },
  "html-symbols": {
@@ -3561,12 +3561,12 @@
  },
  "code-highlight": {
   "cat": "Developer",
-  "name": "Syntax Highlighter — Code to HTML",
+  "name": "Syntax Highlighter \u2014 Code to HTML",
   "file": "developer/code-highlight.js"
  },
  "base64-to-file": {
   "cat": "Developer",
-  "name": "Base64 → File",
+  "name": "Base64 \u2192 File",
   "file": "developer/base64-to-file.js"
  },
  "dns-lookup": {
@@ -3601,27 +3601,27 @@
  },
  "json-proto": {
   "cat": "Data & Formats",
-  "name": "JSON → Protobuf Schema",
+  "name": "JSON \u2192 Protobuf Schema",
   "file": "data-and-formats/json-proto.js"
  },
  "json-php": {
   "cat": "Data & Formats",
-  "name": "JSON → PHP Array",
+  "name": "JSON \u2192 PHP Array",
   "file": "data-and-formats/json-php.js"
  },
  "json-codegen": {
   "cat": "Data & Formats",
-  "name": "JSON → Code — Java · C# · Dart · Objective-C · JavaScript",
+  "name": "JSON \u2192 Code \u2014 Java \u00b7 C# \u00b7 Dart \u00b7 Objective-C \u00b7 JavaScript",
   "file": "data-and-formats/json-codegen.js"
  },
  "xml-codegen": {
   "cat": "Data & Formats",
-  "name": "XML → Code — 9 Languages",
+  "name": "XML \u2192 Code \u2014 9 Languages",
   "file": "data-and-formats/xml-codegen.js"
  },
  "yaml-codegen": {
   "cat": "Data & Formats",
-  "name": "YAML → Code — 9 Languages",
+  "name": "YAML \u2192 Code \u2014 9 Languages",
   "file": "data-and-formats/yaml-codegen.js"
  },
  "xml-xpath": {
@@ -3641,12 +3641,12 @@
  },
  "yaml-xml": {
   "cat": "Data & Formats",
-  "name": "YAML → XML",
+  "name": "YAML \u2192 XML",
   "file": "data-and-formats/yaml-xml.js"
  },
  "yaml-csv": {
   "cat": "Data & Formats",
-  "name": "YAML → CSV",
+  "name": "YAML \u2192 CSV",
   "file": "data-and-formats/yaml-csv.js"
  },
  "toml-validator": {
@@ -3656,7 +3656,7 @@
  },
  "csv-multiline": {
   "cat": "Data & Formats",
-  "name": "CSV → Multiline Records",
+  "name": "CSV \u2192 Multiline Records",
   "file": "data-and-formats/csv-multiline.js"
  },
  "csv-escape": {
@@ -3666,7 +3666,7 @@
  },
  "tsv-converter": {
   "cat": "Data & Formats",
-  "name": "TSV Converter — JSON · XML · HTML · CSV",
+  "name": "TSV Converter \u2014 JSON \u00b7 XML \u00b7 HTML \u00b7 CSV",
   "file": "data-and-formats/tsv-converter.js"
  },
  "random-xml": {
@@ -3676,7 +3676,7 @@
  },
  "rtf-text": {
   "cat": "Data & Formats",
-  "name": "RTF → Plain Text",
+  "name": "RTF \u2192 Plain Text",
   "file": "data-and-formats/rtf-text.js"
  },
  "color-ops": {
@@ -3706,7 +3706,7 @@
  },
  "lines-filter": {
   "cat": "Text",
-  "name": "Keep / Remove Lines Containing…",
+  "name": "Keep / Remove Lines Containing\u2026",
   "file": "text/lines-filter.js"
  },
  "word-sorter": {
@@ -3716,7 +3716,7 @@
  },
  "bytes-text": {
   "cat": "Text",
-  "name": "Bytes ⇄ Text (Decimal Bytes)",
+  "name": "Bytes \u21c4 Text (Decimal Bytes)",
   "file": "text/bytes-text.js"
  },
  "vertical-text": {
@@ -3736,12 +3736,12 @@
  },
  "random-values": {
   "cat": "Utilities",
-  "name": "Random Value Generator — Hex · IP · Date · Prime & More",
+  "name": "Random Value Generator \u2014 Hex \u00b7 IP \u00b7 Date \u00b7 Prime & More",
   "file": "utilities/random-values.js"
  },
  "random-generator": {
   "cat": "Utilities",
-  "name": "Random Generator — Usernames · Business · Teams · Fantasy & More",
+  "name": "Random Generator \u2014 Usernames \u00b7 Business \u00b7 Teams \u00b7 Fantasy & More",
   "file": "utilities/random-generator.js"
  },
  "chinese-zodiac": {
@@ -3751,7 +3751,7 @@
  },
  "ielts-clb": {
   "cat": "Utilities",
-  "name": "IELTS ⇄ CLB Converter",
+  "name": "IELTS \u21c4 CLB Converter",
   "file": "utilities/ielts-clb.js"
  },
  "multi-url-opener": {
@@ -3761,7 +3761,7 @@
  },
  "json-to-pdf": {
   "cat": "PDF",
-  "name": "JSON → PDF",
+  "name": "JSON \u2192 PDF",
   "file": "pdf/json-to-pdf.js"
  },
  "youtube-deferred": {
@@ -3771,7 +3771,7 @@
  },
  "pdf-exotic-deferred": {
   "cat": "PDF",
-  "name": "PSD · XPS · MOBI · DjVu → PDF",
+  "name": "PSD \u00b7 XPS \u00b7 MOBI \u00b7 DjVu \u2192 PDF",
   "file": "pdf/pdf-exotic-deferred.js"
  },
  "pdf-deskew-deferred": {
@@ -3781,7 +3781,7 @@
  },
  "file-base64": {
   "cat": "Files",
-  "name": "File → Base64 (Any File)",
+  "name": "File \u2192 Base64 (Any File)",
   "file": "files/file-base64.js"
  },
  "image-ascii": {
@@ -3811,32 +3811,32 @@
  },
  "image-to-bmp": {
   "cat": "Images",
-  "name": "Image → BMP",
+  "name": "Image \u2192 BMP",
   "file": "images/image-to-bmp.js"
  },
  "image-splitter": {
   "cat": "Images",
-  "name": "Image Splitter (Grid → ZIP)",
+  "name": "Image Splitter (Grid \u2192 ZIP)",
   "file": "images/image-splitter.js"
  },
  "pdf-anyimg": {
   "cat": "PDF",
-  "name": "Any Image → PDF (WebP · SVG · BMP · GIF)",
+  "name": "Any Image \u2192 PDF (WebP \u00b7 SVG \u00b7 BMP \u00b7 GIF)",
   "file": "pdf/pdf-anyimg.js"
  },
  "pdf-cbz": {
   "cat": "PDF",
-  "name": "CBZ Comic → PDF",
+  "name": "CBZ Comic \u2192 PDF",
   "file": "pdf/pdf-cbz.js"
  },
  "pdf-eml": {
   "cat": "PDF",
-  "name": "Email (.eml) → PDF",
+  "name": "Email (.eml) \u2192 PDF",
   "file": "pdf/pdf-eml.js"
  },
  "pdf-epub": {
   "cat": "PDF",
-  "name": "eBook (EPUB, MOBI, FB2) → PDF",
+  "name": "eBook (EPUB, MOBI, FB2) \u2192 PDF",
   "file": "pdf/pdf-epub.js"
  },
  "pdf-rotate-custom": {
@@ -3876,7 +3876,7 @@
  },
  "pdf-to-bmp": {
   "cat": "PDF",
-  "name": "PDF → BMP Images",
+  "name": "PDF \u2192 BMP Images",
   "file": "pdf/pdf-to-bmp.js"
  },
  "pdf-tables": {
@@ -3891,7 +3891,7 @@
  },
  "pdf-to-docx": {
   "cat": "PDF",
-  "name": "PDF → DOCX (Paragraphs Kept)",
+  "name": "PDF \u2192 DOCX (Paragraphs Kept)",
   "file": "pdf/pdf-to-docx.js"
  },
  "pdf-bgcolor": {
@@ -3911,7 +3911,7 @@
  },
  "pdf-bookmarks": {
   "cat": "PDF",
-  "name": "PDF Bookmarks — View & Edit",
+  "name": "PDF Bookmarks \u2014 View & Edit",
   "file": "pdf/pdf-bookmarks.js"
  },
  "qs-parse": {
@@ -4046,7 +4046,7 @@
  },
  "file-hash": {
   "cat": "Developer",
-  "name": "File Hash / Fingerprint (Generate · Verify · Compare)",
+  "name": "File Hash / Fingerprint (Generate \u00b7 Verify \u00b7 Compare)",
   "file": "developer/file-hash.js"
  },
  "sprite-sheet": {
@@ -4106,7 +4106,7 @@
  },
  "img-winframe": {
   "cat": "Images",
-  "name": "Window Frame Mockup (macOS · Windows)",
+  "name": "Window Frame Mockup (macOS \u00b7 Windows)",
   "file": "images/img-winframe.js"
  },
  "img-viewer": {
@@ -4141,7 +4141,7 @@
  },
  "gif-maker": {
   "cat": "Images",
-  "name": "GIF Maker (Images → GIF)",
+  "name": "GIF Maker (Images \u2192 GIF)",
   "file": "images/gif-maker.js"
  },
  "wallpaper-gen": {
@@ -4171,7 +4171,7 @@
  },
  "audio-channels": {
   "cat": "Media",
-  "name": "Stereo ↔ Mono Converter",
+  "name": "Stereo \u2194 Mono Converter",
   "file": "media/audio-channels.js"
  },
  "audio-towav": {
@@ -4261,7 +4261,7 @@
  },
  "pptx-pdf": {
   "cat": "PDF",
-  "name": "PowerPoint (PPTX) → PDF",
+  "name": "PowerPoint (PPTX) \u2192 PDF",
   "file": "pdf/pptx-pdf.js"
  },
  "csv-charts": {
@@ -4271,7 +4271,7 @@
  },
  "http-codegen": {
   "cat": "Developer",
-  "name": "HTTP Request Code Generator (fetch · Axios · HTTPie · cURL)",
+  "name": "HTTP Request Code Generator (fetch \u00b7 Axios \u00b7 HTTPie \u00b7 cURL)",
   "file": "developer/http-codegen.js"
  },
  "dup-words": {
@@ -4326,7 +4326,7 @@
  },
  "batch-rename-zip": {
   "cat": "Files",
-  "name": "Batch Rename (Real Files → ZIP)",
+  "name": "Batch Rename (Real Files \u2192 ZIP)",
   "file": "files/batch-rename-zip.js"
  },
  "resolution-calc": {
@@ -4356,7 +4356,7 @@
  },
  "noise-gen": {
   "cat": "Utilities",
-  "name": "Noise Generator (White · Pink · Brown)",
+  "name": "Noise Generator (White \u00b7 Pink \u00b7 Brown)",
   "file": "utilities/noise-gen.js"
  },
  "revenue-calc": {
@@ -4416,47 +4416,47 @@
  },
  "ai-settings": {
   "cat": "AI Tools",
-  "name": "AI Settings — Your API Keys",
+  "name": "AI Settings \u2014 Your API Keys",
   "file": "ai-tools/ai-settings.js"
  },
  "ai-chatpdf-key": {
   "cat": "AI Tools",
-  "name": "Chat with PDF — Your API Key",
+  "name": "Chat with PDF \u2014 Your API Key",
   "file": "ai-tools/ai-chatpdf-key.js"
  },
  "ai-summarize-key": {
   "cat": "AI Tools",
-  "name": "Summarise Long Document — Your API Key",
+  "name": "Summarise Long Document \u2014 Your API Key",
   "file": "ai-tools/ai-summarize-key.js"
  },
  "ai-translate-key": {
   "cat": "AI Tools",
-  "name": "Translate Long Text — Your API Key",
+  "name": "Translate Long Text \u2014 Your API Key",
   "file": "ai-tools/ai-translate-key.js"
  },
  "ai-rewrite-key": {
   "cat": "AI Tools",
-  "name": "Rewrite & Proofread — Your API Key",
+  "name": "Rewrite & Proofread \u2014 Your API Key",
   "file": "ai-tools/ai-rewrite-key.js"
  },
  "ai-extract-key": {
   "cat": "AI Tools",
-  "name": "Extract Data to JSON/CSV — Your API Key",
+  "name": "Extract Data to JSON/CSV \u2014 Your API Key",
   "file": "ai-tools/ai-extract-key.js"
  },
  "ai-vision-key": {
   "cat": "AI Tools",
-  "name": "Describe Image / Vision OCR — Your API Key",
+  "name": "Describe Image / Vision OCR \u2014 Your API Key",
   "file": "ai-tools/ai-vision-key.js"
  },
  "ai-sheet-key": {
   "cat": "AI Tools",
-  "name": "Ask Your Spreadsheet — Your API Key",
+  "name": "Ask Your Spreadsheet \u2014 Your API Key",
   "file": "ai-tools/ai-sheet-key.js"
  },
  "ai-code-key": {
   "cat": "AI Tools",
-  "name": "Code & SQL Help — Your API Key",
+  "name": "Code & SQL Help \u2014 Your API Key",
   "file": "ai-tools/ai-code-key.js"
  },
  "handwriting-pdf": {
@@ -4668,5 +4668,185 @@
   "cat": "VLSI Design",
   "name": "Standard-Cell Drive Strength & FO4 Delay",
   "file": "vlsi-design/standard-cell-drive-fo4.js"
+ },
+ "har-analyser": {
+  "cat": "IT & Workplace",
+  "name": "HAR Analyser + Redactor",
+  "file": "it-workplace/har-analyser.js"
+ },
+ "log-triage-studio": {
+  "cat": "IT & Workplace",
+  "name": "Log Triage Studio",
+  "file": "it-workplace/log-triage-studio.js"
+ },
+ "stack-trace-explainer": {
+  "cat": "IT & Workplace",
+  "name": "Stack Trace Explainer",
+  "file": "it-workplace/stack-trace-explainer.js"
+ },
+ "meeting-notes-actions": {
+  "cat": "IT & Workplace",
+  "name": "Meeting Notes to Actions",
+  "file": "it-workplace/meeting-notes-actions.js"
+ },
+ "pr-description-from-diff": {
+  "cat": "IT & Workplace",
+  "name": "PR Description from Diff",
+  "file": "it-workplace/pr-description-from-diff.js"
+ },
+ "incident-postmortem": {
+  "cat": "IT & Workplace",
+  "name": "Incident Timeline + Postmortem",
+  "file": "it-workplace/incident-postmortem.js"
+ },
+ "ticket-bug-builder": {
+  "cat": "IT & Workplace",
+  "name": "Ticket / Bug Report Builder",
+  "file": "it-workplace/ticket-bug-builder.js"
+ },
+ "standup-status-generator": {
+  "cat": "IT & Workplace",
+  "name": "Standup and Status Generator",
+  "file": "it-workplace/standup-status-generator.js"
+ },
+ "api-json-diff": {
+  "cat": "IT & Workplace",
+  "name": "API / JSON Response Diff",
+  "file": "it-workplace/api-json-diff.js"
+ },
+ "openapi-breaking-diff": {
+  "cat": "IT & Workplace",
+  "name": "OpenAPI Diff \\u2014 Breaking Changes",
+  "file": "it-workplace/openapi-breaking-diff.js"
+ },
+ "env-config-diff": {
+  "cat": "IT & Workplace",
+  "name": "Env / Config Diff + Mask",
+  "file": "it-workplace/env-config-diff.js"
+ },
+ "cloud-cost-bill-analyser": {
+  "cat": "IT & Workplace",
+  "name": "Cloud Cost Estimator + Bill Analyser",
+  "file": "it-workplace/cloud-cost-bill-analyser.js"
+ },
+ "security-headers-grader": {
+  "cat": "IT & Workplace",
+  "name": "Security Headers + CSP/CORS Builder & Grader",
+  "file": "it-workplace/security-headers-grader.js"
+ },
+ "certificate-pem-decoder": {
+  "cat": "IT & Workplace",
+  "name": "Certificate (PEM) Decoder & Expiry Checker",
+  "file": "it-workplace/certificate-pem-decoder.js"
+ },
+ "iam-least-privilege-analyser": {
+  "cat": "IT & Workplace",
+  "name": "IAM Policy Builder & Least-Privilege Analyser",
+  "file": "it-workplace/iam-least-privilege-analyser.js"
+ },
+ "webhook-inspector": {
+  "cat": "IT & Workplace",
+  "name": "Webhook Inspector + Signature & Replay Builder",
+  "file": "it-workplace/webhook-inspector.js"
+ },
+ "mock-api-builder": {
+  "cat": "IT & Workplace",
+  "name": "Mock API from OpenAPI / JSON",
+  "file": "it-workplace/mock-api-builder.js"
+ },
+ "dockerfile-compose-linter": {
+  "cat": "IT & Workplace",
+  "name": "Dockerfile + Compose Linter",
+  "file": "it-workplace/dockerfile-compose-linter.js"
+ },
+ "kubernetes-manifest-validator": {
+  "cat": "IT & Workplace",
+  "name": "Kubernetes Manifest Validator & Explainer",
+  "file": "it-workplace/kubernetes-manifest-validator.js"
+ },
+ "terraform-plan-summariser": {
+  "cat": "IT & Workplace",
+  "name": "Terraform Plan Summariser",
+  "file": "it-workplace/terraform-plan-summariser.js"
+ },
+ "ci-failure-analyser": {
+  "cat": "IT & Workplace",
+  "name": "CI Failure Log Analyser",
+  "file": "it-workplace/ci-failure-analyser.js"
+ },
+ "dependency-sbom-risk": {
+  "cat": "IT & Workplace",
+  "name": "Dependency & SBOM / Licence Risk",
+  "file": "it-workplace/dependency-sbom-risk.js"
+ },
+ "sla-uptime-calculator": {
+  "cat": "IT & Workplace",
+  "name": "SLA / Uptime / Error-Budget Calculator",
+  "file": "it-workplace/sla-uptime-calculator.js"
+ },
+ "oncall-handover-runbook": {
+  "cat": "IT & Workplace",
+  "name": "On-call Handover + Runbook Generator",
+  "file": "it-workplace/oncall-handover-runbook.js"
+ },
+ "sprint-capacity-estimation": {
+  "cat": "IT & Workplace",
+  "name": "Sprint Capacity & Estimation",
+  "file": "it-workplace/sprint-capacity-estimation.js"
+ },
+ "global-meeting-overlap-cost": {
+  "cat": "IT & Workplace",
+  "name": "Global Meeting Overlap & Cost",
+  "file": "it-workplace/global-meeting-overlap-cost.js"
+ },
+ "appraisal-self-review": {
+  "cat": "IT & Workplace",
+  "name": "Appraisal Self-Review Builder",
+  "file": "it-workplace/appraisal-self-review.js"
+ },
+ "offer-ctc-inhand-comparator": {
+  "cat": "IT & Workplace",
+  "name": "Offer / CTC In-Hand Comparator",
+  "file": "it-workplace/offer-ctc-inhand-comparator.js"
+ },
+ "interview-prep-from-jd": {
+  "cat": "IT & Workplace",
+  "name": "Interview Prep from JD",
+  "file": "it-workplace/interview-prep-from-jd.js"
+ },
+ "adr-rfc-generator": {
+  "cat": "IT & Workplace",
+  "name": "ADR / RFC Generator",
+  "file": "it-workplace/adr-rfc-generator.js"
+ },
+ "release-notes-studio": {
+  "cat": "IT & Workplace",
+  "name": "Release Notes Studio",
+  "file": "it-workplace/release-notes-studio.js"
+ },
+ "api-docs-from-curl-openapi": {
+  "cat": "IT & Workplace",
+  "name": "API Docs from cURL / OpenAPI",
+  "file": "it-workplace/api-docs-from-curl-openapi.js"
+ },
+ "email-slack-tone-templates": {
+  "cat": "IT & Workplace",
+  "name": "Email / Slack Tone Templates",
+  "file": "it-workplace/email-slack-tone-templates.js"
+ },
+ "focus-day-planner": {
+  "cat": "IT & Workplace",
+  "name": "Focus Day Planner",
+  "file": "it-workplace/focus-day-planner.js"
+ },
+ "regex-log-pattern-builder": {
+  "cat": "IT & Workplace",
+  "name": "Regex Log Pattern Builder",
+  "file": "it-workplace/regex-log-pattern-builder.js"
+ },
+ "slow-query-checklist": {
+  "cat": "IT & Workplace",
+  "name": "SQL / API Slow-Query Checklist",
+  "file": "it-workplace/slow-query-checklist.js"
  }
 }

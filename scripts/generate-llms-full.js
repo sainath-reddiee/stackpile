@@ -18,7 +18,7 @@ const CAT_ORDER = [
   "AI Tools", "Agent Skills", "Medical Coding", "Health", "PDF", "Images", "Media",
   "Files", "Text", "Security", "Design", "Business & Finance", "Money",
   "Social & Marketing", "Utilities", "Students", "Productivity", "Office",
-  "Civil & Construction", "Computer Science", "Electrical Engineering", "VLSI Design",
+  "Civil & Construction", "Computer Science", "Electrical Engineering", "VLSI Design", "IT & Workplace",
 ];
 
 function unesc(s) {

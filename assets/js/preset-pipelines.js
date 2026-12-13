@@ -354,7 +354,7 @@
   /* Batch 1 (13 Dec 2026): 18 more pipelines from wave modules loaded
      before this file (preset-wave1/2/3.js). Home shows the top 6;
      /page/pipelines and Workflow Builder show all 24. */
-  ["StackpilePipelinesWave1","StackpilePipelinesWave2","StackpilePipelinesWave3","StackpilePipelinesDEWaveA","StackpilePipelinesCSEEE","StackpilePipelinesCivilWave1","StackpilePipelinesVLSI"].forEach(function (g) {
+  ["StackpilePipelinesWave1","StackpilePipelinesWave2","StackpilePipelinesWave3","StackpilePipelinesDEWaveA","StackpilePipelinesCSEEE","StackpilePipelinesCivilWave1","StackpilePipelinesVLSI","StackpilePipelinesIT"].forEach(function (g) {
     var w = root[g];
     var list = w && (w.PRESETS || w.PRESETS_WAVE1); if (list) list.forEach(function (pr) {
       if (!PRESETS.some(function (x) { return x.id === pr.id; })) PRESETS.push(pr);
@@ -1002,7 +1002,7 @@
     }
     var chains = stepChains(eng || engines);
     if (!chains[id]) {
-      var waves = [root.StackpilePipelinesWave1, root.StackpilePipelinesWave2, root.StackpilePipelinesWave3, root.StackpilePipelinesDEWaveA, root.StackpilePipelinesCSEEE, root.StackpilePipelinesCivilWave1, root.StackpilePipelinesVLSI];
+      var waves = [root.StackpilePipelinesWave1, root.StackpilePipelinesWave2, root.StackpilePipelinesWave3, root.StackpilePipelinesDEWaveA, root.StackpilePipelinesCSEEE, root.StackpilePipelinesCivilWave1, root.StackpilePipelinesVLSI, root.StackpilePipelinesIT];
       for (var wi = 0; wi < waves.length; wi++) {
         var w = waves[wi];
         var sc = w && (w.stepChains || w.stepChainsWave1);
@@ -1330,7 +1330,7 @@
   }
 
   /* SaaS revamp metadata: category, monogram, input -> output, typical time. */
-  var SPP_META = {
+  var SPP_META = {"it-har-redact-ticket":["IT","HAR","HAR .har","Report + ticket","~10 sec"],"it-logs-incident-postmortem":["IT","LOGS","Log .txt","Postmortem pack","~10 sec"],"it-diff-pr-release":["IT","DIFF","Diff .patch","PR + release notes","~5 sec"],"it-meeting-actions-standup":["IT","MEET","Notes .txt","Actions pack","~5 sec"],"it-openapi-breaking-migration":["IT","API","2 OpenAPI JSON","Migration checklist","~5 sec"],"it-cloud-bill-savings":["IT","COST","Bill .csv","Savings report","~5 sec"],"it-env-diff-deploy":["IT","ENV","2 config files","Deploy checklist","~5 sec"],"it-deps-sbom-risk":["IT","SBOM","Deps file","SBOM + risk report","~5 sec"],
     "civil-boq-estimate":["Civil","BOQ","Dims CSV / Excel","BOQ pack ZIP (CSV+XLSX+MD)","~20 sec"],
     "vlsi-spec-rtl-pack":["VLSI","RTL","Spec .txt/.md","RTL + testbench pack","~10 sec"],
     "vlsi-timing-fix-pack":["VLSI","STA","Timing report .rpt","Fix pack (CSV+MD)","~10 sec"],
@@ -1368,7 +1368,7 @@
     "medallion-pack":["Data","MED","DDL / CSV header","Medallion pack ZIP","~20 sec"],
     "airflow-dag-hardening":["Data","DAG","Airflow DAG .py","Hardening pack ZIP","~20 sec"]
   };
-  var SPP_CATS = ["All","PDF","Image","Data","Business","Career","Dev","Media","Civil","VLSI"];
+  var SPP_CATS = ["All","PDF","Image","Data","Business","Career","Dev","Media","Civil","VLSI","IT"];
   function sppMeta(p){ var m = SPP_META[p.id] || ["PDF","1-CLICK","File","Download","~1 min"];
     return {cat:m[0], icon:m[1], input:m[2], output:m[3], time:m[4]}; }
   function cardHtml(p) {
