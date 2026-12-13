@@ -55,6 +55,7 @@
   }
   function csvCell(v) {
     var s = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; /* spreadsheet formula injection */
     return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function rowsToCsv(rows) {
@@ -157,6 +158,13 @@
         items.push(cells);
       }
     });
+    if (!fields.vendor) {
+      var firstLine = String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); })
+        .filter(Boolean)[0];
+      if (firstLine && /[A-Za-z]{3,}/.test(firstLine) &&
+          !/invoice|receipt|tax|gst|bill|cash|memo/i.test(firstLine) && firstLine.length <= 60)
+        fields.vendor = firstLine;
+    }
     var rows = [["field", "value"]];
     Object.keys(fields).forEach(function (k) { rows.push([k, fields[k]]); });
     if (items.length) {

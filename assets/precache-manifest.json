@@ -1,6 +1,6 @@
 {
- "build": "9b0037c3327c",
- "totalBytes": 4348296,
+ "build": "5c472a25b141",
+ "totalBytes": 4349321,
  "entries": [
   {
    "url": "/index.html",
@@ -179,16 +179,16 @@
    "bytes": 29637
   },
   {
-   "url": "/assets/js/preset-wave2.js?v=9bcca9ad",
-   "bytes": 42189
+   "url": "/assets/js/preset-wave2.js?v=7ae074bc",
+   "bytes": 42789
   },
   {
    "url": "/assets/js/preset-wave3.js?v=15205cc4",
    "bytes": 52189
   },
   {
-   "url": "/assets/js/preset-pipelines.js?v=4f93febf",
-   "bytes": 60867
+   "url": "/assets/js/preset-pipelines.js?v=79aa0a0d",
+   "bytes": 61292
   },
   {
    "url": "/assets/js/pwa.js?v=623ff003",
