@@ -216,12 +216,19 @@ window.StackpileShell={openBrowse:open,closeBrowse:close,themeMode:savedMode};
 })();
 
 /* Navigation anchor guard (W2-B click contract). Navigation elements are real
-   anchors with real hrefs; their existing SPA handlers (delegated or direct,
-   in app-part-10/13 and elsewhere) still do the navigation. This capture
-   listener only enforces the contract around them: a plain left click is
-   preventDefault-ed so the SPA handler runs without a full reload, while a
-   ctrl/cmd/shift/alt or middle click stops propagation so no SPA handler
-   fires in this tab and the browser opens the href in a new tab/window.
+   anchors with real hrefs. A ctrl/cmd/shift/alt or middle click stops
+   propagation so no SPA handler fires in this tab and the browser opens the
+   href in a new tab/window. A plain left click is preventDefault-ed so the
+   SPA handler runs without a full reload.
+   Direct-bound link types (data-reltool, data-mu-goto, data-goto, data-tool,
+   data-cat-open, data-cat-all, and the command-palette buttons) are navigated
+   HERE, delegated, in the capture phase: their per-node listeners do not
+   survive innerHTML copies — tool-docs.js copies #howTo's innerHTML (with the
+   "Also useful" data-reltool pills) into the docs panel, and the copied pills
+   were dead because this guard also killed their href fallback. Capture +
+   stopPropagation means the surviving direct handlers never double-fire.
+   Link types with their own delegated handlers (data-article, data-open-tool,
+   data-goto-tool, data-nav-*, data-mob, data-bd-cat) are left to them.
    Scoped to internal anchors carrying a navigation data attribute or a
    known nav id, so ordinary content/external links are untouched. */
 (function(){
@@ -232,14 +239,33 @@ var SEL="a[href^=\"/\"][data-goto],a[href^=\"/\"][data-cat-all],a[href^=\"/\"][d
   "a[href^=\"/\"][data-cat-open],a[href^=\"/\"][data-mu-goto],a[href^=\"/\"][data-reltool],"+
   "a[href^=\"/\"][data-bd-cat],a[href^=\"/\"][data-bd-all],"+
   "a#navHome,a#navAll,a#navBlog,a#navRecent,a#navFav,a#logoHome,a#discDirBtn,a#focusCat,a#focusAll";
+var TOOL_ATTRS=["data-reltool","data-mu-goto","data-goto","data-tool"];
+var CAT_ATTRS=["data-cat-open","data-cat-all"];
 function navAnchor(e){
   var t=e.target;
   return t&&t.closest?t.closest(SEL):null;
 }
+function attrOf(el,attrs){
+  for(var i=0;i<attrs.length;i++)if(el.hasAttribute(attrs[i]))return el.getAttribute(attrs[i]);
+  return null;
+}
 document.addEventListener("click",function(e){
-  if(!navAnchor(e))return;
-  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(e.button&&e.button>0)){e.stopPropagation();return;}
+  var t=e.target;
+  var cmd=t&&t.closest?t.closest("[data-cmd-tool],[data-cmd-cat]"):null;
+  var a=navAnchor(e);
+  if(!a&&!cmd)return;
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(e.button&&e.button>0)){if(a)e.stopPropagation();return;}
+  if(cmd){
+    e.preventDefault();e.stopPropagation();
+    if(typeof closeCmdPalette==="function")closeCmdPalette();
+    if(cmd.hasAttribute("data-cmd-tool")){if(typeof gotoTool==="function")gotoTool(cmd.getAttribute("data-cmd-tool"));}
+    else{if(typeof openCategory==="function")openCategory(cmd.getAttribute("data-cmd-cat"));if(typeof syncNav==="function")syncNav();}
+    return;
+  }
   e.preventDefault();
+  var tool=attrOf(a,TOOL_ATTRS),cat=tool==null?attrOf(a,CAT_ATTRS):null;
+  if(tool!=null){e.stopPropagation();if(typeof gotoTool==="function")gotoTool(tool);}
+  else if(cat!=null){e.stopPropagation();if(typeof openCategory==="function")openCategory(cat);}
 },true);
 document.addEventListener("auxclick",function(e){
   if(e.button===1&&navAnchor(e))e.stopPropagation();
