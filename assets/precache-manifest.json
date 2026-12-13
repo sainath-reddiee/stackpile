@@ -1,10 +1,10 @@
 {
- "build": "b3e70d570ef1",
- "totalBytes": 4659093,
+ "build": "f9550af51fa9",
+ "totalBytes": 4786296,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 362538
+   "bytes": 378518
   },
   {
    "url": "/manifest.webmanifest",
@@ -83,8 +83,8 @@
    "bytes": 248956
   },
   {
-   "url": "/assets/js/app-part-13.js?v=2ead2fe9",
-   "bytes": 798853
+   "url": "/assets/js/app-part-13.js?v=5f17aebe",
+   "bytes": 799007
   },
   {
    "url": "/assets/js/app-part-14.js?v=de8312c5",
@@ -105,6 +105,10 @@
   {
    "url": "/assets/js/app-part-19.js?v=179ace9e",
    "bytes": 88538
+  },
+  {
+   "url": "/assets/js/app-part-20.js?v=84afc884",
+   "bytes": 97019
   },
   {
    "url": "/assets/js/app-part-17.js?v=2d130e24",
@@ -179,8 +183,8 @@
    "bytes": 13352
   },
   {
-   "url": "/assets/js/shell-b9.js?v=c008e032",
-   "bytes": 24674
+   "url": "/assets/js/shell-b9.js?v=56c75295",
+   "bytes": 24691
   },
   {
    "url": "/assets/js/preset-wave1.js?v=4692c502",
@@ -211,8 +215,12 @@
    "bytes": 13928
   },
   {
-   "url": "/assets/js/preset-pipelines.js?v=622d421b",
-   "bytes": 94106
+   "url": "/assets/js/preset-it.js?v=19038937",
+   "bytes": 13337
+  },
+  {
+   "url": "/assets/js/preset-pipelines.js?v=03696a4e",
+   "bytes": 94802
   },
   {
    "url": "/assets/js/pwa.js?v=623ff003",
