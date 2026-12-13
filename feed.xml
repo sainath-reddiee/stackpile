@@ -12,6 +12,13 @@
     <description>One tap runs the whole chain: render pages, OCR on your device, read the tables, download CSV. No upload, no step-by-step tool hopping.</description>
   </item>
   <item>
+    <title>1-Click Pipeline: camera scan to searchable PDF with edge detection and OCR</title>
+    <link>https://stackpile.dev/blog/pipeline-camera-scan-ocr-searchable-pdf</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-camera-scan-ocr-searchable-pdf</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Photograph paper pages with your phone camera: edges are detected and straightened, the page is enhanced, OCR runs on your device, and you download a…</description>
+  </item>
+  <item>
     <title>1-Click Pipeline: merge, compress, redact and password-protect a PDF</title>
     <link>https://stackpile.dev/blog/pipeline-merge-compress-redact-protect-pdf</link>
     <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-merge-compress-redact-protect-pdf</guid>
@@ -696,12 +703,5 @@
     <guid isPermaLink="true">https://stackpile.dev/blog/dq-sql-gen</guid>
     <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
     <description>Not every warehouse has a DQ framework, but every warehouse can run SQL. The generator builds a check suite — not-null, uniqueness, non-negative amounts…</description>
-  </item>
-  <item>
-    <title>Kafka Consumer Lag Calculator: are your consumers keeping up?</title>
-    <link>https://stackpile.dev/blog/kafka-lag</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/kafka-lag</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Lag is the number that decides whether a streaming pipeline is healthy, and it is usually computed by eyeballing three offsets. Paste partition, current…</description>
   </item>
 </channel></rss>
