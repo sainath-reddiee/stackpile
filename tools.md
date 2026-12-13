@@ -1183,6 +1183,45 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 - [Verilog / SystemVerilog Lint](https://stackpile.dev/tool/verilog-lint) — Catch the classic RTL bugs before synthesis: blocking in clocked blocks, nonblocking in combinational logic, latch inference, incomplete sensitivity lists, multiple drivers, literal overflow, delays…
 - [Verilog Testbench Generator](https://stackpile.dev/tool/testbench-generator) — Generate a complete SystemVerilog testbench from a port list: clock, reset sequence, stimulus vectors, VCD dump, $monitor and a watchdog timeout — ready to paste into your simulator.
 
+## IT & Workplace
+
+- [ADR / RFC Generator](https://stackpile.dev/tool/adr-rfc-generator) — Turn a decision and its alternatives into a review-ready ADR or RFC in Markdown — context, drivers, options table, consequences, risks and a review checklist.
+- [API / JSON Response Diff](https://stackpile.dev/tool/api-json-diff) — Two API responses in, deep diff out: added, removed, changed and type-changed fields, a breaking-change verdict and contract-test assertions.
+- [API Docs from cURL / OpenAPI](https://stackpile.dev/tool/api-docs-from-curl-openapi) — Paste a cURL command or an OpenAPI JSON spec and get Markdown API documentation — endpoints, parameters, inferred body schema, and auth secrets masked automatically.
+- [Appraisal Self-Review Builder](https://stackpile.dev/tool/appraisal-self-review) — Career: turn raw achievements into impact bullets with metrics and scope, map evidence to competencies, and flag claims that need numbers before your manager reads them.
+- [Certificate (PEM) Decoder & Expiry Checker](https://stackpile.dev/tool/certificate-pem-decoder) — Decode a PEM certificate or chain on-device: subject, issuer, SANs, validity and days left, key type and size, extensions and SHA-256 fingerprint.
+- [CI Failure Log Analyser](https://stackpile.dev/tool/ci-failure-analyser) — Paste a GitHub Actions, GitLab CI or Jenkins log to find the failing step, first real error, likely cause category and fix checklist \u2014 secrets masked for ticket sharing.
+- [Cloud Cost Estimator + Bill Analyser](https://stackpile.dev/tool/cloud-cost-bill-analyser) — Estimate monthly cloud cost from your own dated, editable rates, and analyse a bill CSV for top cost drivers and likely savings. No invented live prices.
+- [Dependency & SBOM / Licence Risk](https://stackpile.dev/tool/dependency-sbom-risk) — Parse package.json, requirements.txt or pom.xml into a CycloneDX-style SBOM with pinning, copyleft and unknown-licence flags. No vulnerability database is consulted offline.
+- [Dockerfile + Compose Linter](https://stackpile.dev/tool/dockerfile-compose-linter) — Lint a Dockerfile and docker-compose file for root users, unpinned images, baked secrets, cache-hostile layer order and risky compose settings, with line numbers and fixes.
+- [Email / Slack Tone Templates](https://stackpile.dev/tool/email-slack-tone-templates) — Workplace messages that land: escalation, follow-up, delay, leave, pushback and more — in polite, firm, urgent or friendly tone, for email or Slack, three lengths each.
+- [Env / Config Diff + Mask](https://stackpile.dev/tool/env-config-diff) — Compare staging vs prod .env, YAML or JSON config: missing keys, drifted values, secrets masked by default, and a deploy checklist.
+- [Focus Day Planner](https://stackpile.dev/tool/focus-day-planner) — Tasks and fixed meetings in, a realistic time-blocked day out — deep work protected, breaks scheduled, overflow named honestly instead of crammed in.
+- [Global Meeting Overlap & Cost](https://stackpile.dev/tool/global-meeting-overlap-cost) — Working-hours overlap heatmap across time zones with DST handled, best meeting windows ranked, and what the meeting costs per session and per year.
+- [HAR Analyser + Redactor](https://stackpile.dev/tool/har-analyser) — Drop a browser HAR file: slowest APIs, errors, sizes and hosts, with cookies and tokens stripped so the redacted copy is safe to share with support.
+- [IAM Policy Builder & Least-Privilege Analyser](https://stackpile.dev/tool/iam-least-privilege-analyser) — Paste an AWS IAM policy for wildcard, sensitive-action and missing-condition findings with a tightened draft \u2014 or build a scoped policy from service, access level and resource.
+- [Incident Timeline + Postmortem](https://stackpile.dev/tool/incident-postmortem) — Timestamped incident notes in, sorted timeline with MTTR and a blameless postmortem with action items out \u2014 ready for Confluence or Notion.
+- [Interview Prep from JD](https://stackpile.dev/tool/interview-prep-from-jd) — Career: paste a job description to extract must-haves, likely questions per skill, a STAR story bank to prepare, honest gaps, and a day-by-day prep plan.
+- [Kubernetes Manifest Validator & Explainer](https://stackpile.dev/tool/kubernetes-manifest-validator) — Check Deployment, Service and Ingress manifests for missing resources and probes, root containers, selector mismatches and plain-text secrets \u2014 with a patched container snippet.
+- [Log Triage Studio](https://stackpile.dev/tool/log-triage-studio) — Paste any app, server, Airflow or Spark log: errors grouped and deduped, top exceptions, first/last seen, and a masked export safe for a ticket.
+- [Meeting Notes to Actions](https://stackpile.dev/tool/meeting-notes-actions) — Turn a transcript or rough notes into decisions, action items with owner and date, a follow-up email, a Slack summary and Jira-ready tickets \u2014 local rules, on-device.
+- [Mock API from OpenAPI / JSON](https://stackpile.dev/tool/mock-api-builder) — Turn an OpenAPI spec or a sample JSON payload into mock routes with example responses, an Express stub, and Postman / Insomnia exports.
+- [Offer / CTC In-Hand Comparator](https://stackpile.dev/tool/offer-ctc-inhand-comparator) — Career: compare two offers by guaranteed monthly in-hand first — fixed, variable at risk, benefits that never reach your bank, joining bonus and deductions, component by component.
+- [On-call Handover + Runbook Generator](https://stackpile.dev/tool/oncall-handover-runbook) — Turn shift notes into a structured on-call handover and per-alert runbooks with checks, fixes, escalation and stakeholder message templates.
+- [OpenAPI Diff \u2014 Breaking Changes](https://stackpile.dev/tool/openapi-breaking-diff) — OpenAPI v1 vs v2: removed endpoints, new required params, dropped response codes and schema changes, with a semver verdict and migration checklist.
+- [PR Description from Diff](https://stackpile.dev/tool/pr-description-from-diff) — Paste a git diff and get a pull-request description: summary, files by area, risk flags, a test checklist and a conventional-commit title.
+- [Regex Log Pattern Builder](https://stackpile.dev/tool/regex-log-pattern-builder) — Paste sample log lines and get a tested regex with named capture groups — timestamps, IPs, UUIDs, levels, key=value pairs and numbers recognised automatically.
+- [Release Notes Studio](https://stackpile.dev/tool/release-notes-studio) — Commits or change lines in, three versions out: user-facing release notes, internal changelog, and a Slack announcement — with semver bump and breaking-change callouts.
+- [Security Headers + CSP/CORS Builder & Grader](https://stackpile.dev/tool/security-headers-grader) — Paste response headers for a grade with fixes, and generate a hardened header set with CSP and CORS for your site and API origins.
+- [SLA / Uptime / Error-Budget Calculator](https://stackpile.dev/tool/sla-uptime-calculator) — Convert an SLA target into allowed downtime per window, track error-budget burn from actual downtime or failed requests, and combine component availabilities.
+- [Sprint Capacity & Estimation](https://stackpile.dev/tool/sprint-capacity-estimation) — Team capacity after leave and focus factor, velocity history, how many sprints a backlog really takes, and which stories fit this sprint.
+- [SQL / API Slow-Query Checklist](https://stackpile.dev/tool/slow-query-checklist) — Paste an EXPLAIN plan, query timings or API latency stats and get ranked, evidence-based fixes — full scans, bad estimates, sorts, N+1 patterns, payload and downstream calls.
+- [Stack Trace Explainer](https://stackpile.dev/tool/stack-trace-explainer) — Paste a Java, Python, JS, Go or .NET stack trace: root-cause line, your frames separated from library frames, likely cause and a search-ready summary.
+- [Standup and Status Generator](https://stackpile.dev/tool/standup-status-generator) — Yesterday, today and blockers \u2014 or a raw git/Jira paste \u2014 turned into a crisp standup, a weekly status and a manager update. Deduped and trimmed.
+- [Terraform Plan Summariser](https://stackpile.dev/tool/terraform-plan-summariser) — Summarise a terraform plan (text or show -json) by risk: destroys and replacements first, sensitive resources flagged, with a PR-ready review summary.
+- [Ticket / Bug Report Builder](https://stackpile.dev/tool/ticket-bug-builder) — Steps, expected, actual, environment and logs in \u2014 a Jira, GitHub or Azure DevOps-ready bug ticket with a severity helper out. Logs are masked.
+- [Webhook Inspector + Signature & Replay Builder](https://stackpile.dev/tool/webhook-inspector) — Inspect a webhook payload and headers, verify its HMAC signature on-device, extract event and idempotency details, and build a safe masked replay command.
+
 ## Other
 
 - [pdf-privacy-scan](https://stackpile.dev/tool/pdf-privacy-scan)
@@ -1282,5 +1321,49 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 - [CDC Synchronisers and MTBF: Why Two Flops, When Three](https://stackpile.dev/blog/cdc-synchroniser-mtbf-guide) — Metastability cannot be eliminated, only budgeted. The MTBF equation, what tau and T0 mean, and when a third flop earns its latency.
 - [1-Click Pipeline: module spec to RTL and testbench pack](https://stackpile.dev/blog/pipeline-vlsi-spec-rtl-pack) — Drop a port/clock/reset spec and download a SystemVerilog skeleton, self-checking testbench and checklist. Skeleton only, honestly labelled.
 - [1-Click Pipeline: timing report to ranked fix pack](https://stackpile.dev/blog/pipeline-vlsi-timing-fix-pack) — Paste STA slack lines and get violations ranked with per-path fixes. Exception candidates are flagged for designer confirmation, never asserted.
+- [API Response Diff: Spotting Breaking Changes in JSON](https://stackpile.dev/blog/api-json-diff-guide) — Two payloads can look identical in a hurry and still break a client: a
+- [Cloud Cost: Estimate From Your Rates, Analyse Your Real Bill](https://stackpile.dev/blog/cloud-cost-bill-analyser-guide) — Cloud pricing pages are not your prices: discounts, commitments, taxes
+- [Env Config Diff: Staging vs Prod Without Leaking Secrets](https://stackpile.dev/blog/env-config-diff-guide) — It works in staging fails in prod for a short list of reasons, and a m
+- [How to Analyse and Redact a HAR File Before Sending It to Support](https://stackpile.dev/blog/har-analyser-guide) — A HAR file is the browser Network tab frozen into JSON: every request,
+- [Incident Postmortems: Timeline, MTTR, Blameless Actions](https://stackpile.dev/blog/incident-postmortem-guide) — A postmortem has two jobs: an honest timeline so the next responder is
+- [Log Triage: From 10,000 Lines to the Five Failures That Matter](https://stackpile.dev/blog/log-triage-studio-guide) — Raw logs fail you twice: the same error repeats with different ids unt
+- [Meeting Notes to Actions: Decisions, Owners, Dates](https://stackpile.dev/blog/meeting-notes-actions-guide) — Meetings fail in the follow-up: decisions get re-argued because nobody
+- [OpenAPI Breaking Changes and the Semver Verdict](https://stackpile.dev/blog/openapi-breaking-diff-guide) — Not every spec change breaks clients, and not every breaking change lo
+- [PR Descriptions From the Diff: What Reviewers Actually Need](https://stackpile.dev/blog/pr-description-from-diff-guide) — Reviewers do not need a retelling of every line; the diff shows that.
+- [Reading a Stack Trace: Root Cause, Your Frames, Next Step](https://stackpile.dev/blog/stack-trace-explainer-guide) — A stack trace is a story told backwards. The exception at the top is w
+- [Standups and Status Updates Without the Rambling](https://stackpile.dev/blog/standup-status-generator-guide) — A standup is three answers: what finished, what is next, what is block
+- [Bug Reports That Get Fixed: Steps, Expected, Actual, Evidence](https://stackpile.dev/blog/ticket-bug-builder-guide) — Cannot reproduce is usually cannot understand. A ticket a stranger can
+- [Decode a PEM Certificate and Check Expiry Before Your Users Do](https://stackpile.dev/blog/certificate-pem-decoder-guide) — Expired certificates remain one of the most embarrassing production in
+- [CI Failure Triage: First Error Wins, Everything Else Is Cascade](https://stackpile.dev/blog/ci-failure-analyser-guide) — A failing CI log is mostly noise: stack traces from the test runner, n
+- [SBOM and Licence Risk from a Manifest \u2014 Honestly, Without Fake CVE Data](https://stackpile.dev/blog/dependency-sbom-risk-guide) — Every security questionnaire now asks for an SBOM, and every dependenc
+- [Dockerfile and Compose Linting: The Ten Findings in Almost Every Repo](https://stackpile.dev/blog/dockerfile-compose-linter-guide) — Container images accumulate risk quietly. The Dockerfile that worked i
+- [IAM Least Privilege: Hunt Wildcards Before an Auditor (or Attacker) Does](https://stackpile.dev/blog/iam-least-privilege-analyser-guide) — Broad IAM policies are rarely written maliciously. They are written at
+- [Kubernetes Manifest Review: Catch the 3 AM Pages in the YAML](https://stackpile.dev/blog/kubernetes-manifest-validator-guide) — Kubernetes will happily run a workload with no resource requests, no p
+- [Mock APIs from OpenAPI: Unblock the Frontend Before the Backend Exists](https://stackpile.dev/blog/mock-api-builder-guide) — Frontend and mobile teams lose days waiting for endpoints that exist o
+- [On-call Handover and Runbooks: Nothing Should Surprise the Next Shift at 3 AM](https://stackpile.dev/blog/oncall-handover-runbook-guide) — Bad handovers are an incident multiplier. The outgoing engineer knows
+- [Security Headers, CSP and CORS: Grade What You Ship, Then Generate the Fix](https://stackpile.dev/blog/security-headers-grader-guide) — Most sites do not fail security headers because the team disagrees wit
+- [SLA Maths and Error Budgets: What 99.9 Percent Actually Buys You](https://stackpile.dev/blog/sla-uptime-calculator-guide) — Percentages hide the operational truth. 99.9% sounds strict until you
+- [Reading a Terraform Plan by Risk: Destroys First, Always](https://stackpile.dev/blog/terraform-plan-summariser-guide) — A 400-line terraform plan hides its danger in plain sight. Reviewers s
+- [Webhook Debugging: Verify the Signature, Dedupe the Event, Replay Safely](https://stackpile.dev/blog/webhook-inspector-guide) — Webhook bugs have a special flavour: the provider says it sent the eve
+- [ADRs That Survive: Decisions With Alternatives and Costs](https://stackpile.dev/blog/adr-rfc-generator-guide) — A decision record with no rejected alternatives is a press release, an
+- [API Documentation from a cURL Command, Secrets Masked](https://stackpile.dev/blog/api-docs-from-curl-openapi-guide) — The fastest API doc starts from a request that already works. API Docs
+- [Writing a Self-Review Your Manager Can Defend in Calibration](https://stackpile.dev/blog/appraisal-self-review-guide) — Calibration rooms do not reward adjectives; they reward evidence with
+- [Workplace Messages That Land: Escalation Without Burning Bridges](https://stackpile.dev/blog/email-slack-tone-templates-guide) — Most workplace messages fail the same way: no concrete ask, no deadlin
+- [A Focus Day Plan That Admits What Does Not Fit](https://stackpile.dev/blog/focus-day-planner-guide) — To-do lists lie by omission: everything is listed, nothing is schedule
+- [Finding a Meeting Time Across Three Continents (and Pricing It)](https://stackpile.dev/blog/global-meeting-overlap-cost-guide) — Hyderabad, Berlin and New York cannot all meet inside working hours fo
+- [Interview Prep from the Job Description, Not from a Question Bank](https://stackpile.dev/blog/interview-prep-from-jd-guide) — Generic question banks prepare you for a generic interview. The JD in
+- [CTC Is Not Salary: Comparing Offers by Monthly In-Hand](https://stackpile.dev/blog/offer-ctc-inhand-comparator-guide) — Two offers: A quotes CTC 23,00,000, B quotes 21,00,000. A looks better
+- [From Sample Log Lines to a Tested Regex With Named Groups](https://stackpile.dev/blog/regex-log-pattern-builder-guide) — Hand-writing log regexes is slow and brittle: one missed escape and th
+- [Release Notes in Three Versions: Users, Team, and Slack](https://stackpile.dev/blog/release-notes-studio-guide) — One changelog cannot serve customers, engineers and a chat announcemen
+- [Diagnosing a Slow Query From Its EXPLAIN Plan, Evidence First](https://stackpile.dev/blog/slow-query-checklist-guide) — Slow-query advice is usually generic because the plan is never read. T
+- [Sprint Capacity and Estimation: Why Your Commitment Keeps Slipping](https://stackpile.dev/blog/sprint-capacity-estimation-guide) — Most sprint commitments fail before the sprint starts: capacity was co
+- [HAR to Vendor Ticket: Redact First, Then Rank the Slow APIs](https://stackpile.dev/blog/pipeline-it-har-redact-ticket) — HAR to Vendor Ticket: Redact First, Then Rank the Slow APIs
+- [Logs to Postmortem: Triage, Timeline, Blameless Actions](https://stackpile.dev/blog/pipeline-it-logs-incident-postmortem) — Logs to Postmortem: Triage, Timeline, Blameless Actions
+- [Git Diff to PR and Release Notes in One Tap](https://stackpile.dev/blog/pipeline-it-diff-pr-release) — Git Diff to PR and Release Notes in One Tap
+- [Meeting Notes to Actions, Standup and Follow-up](https://stackpile.dev/blog/pipeline-it-meeting-actions-standup) — Meeting Notes to Actions, Standup and Follow-up
+- [OpenAPI Breaking Diff to Migration Checklist](https://stackpile.dev/blog/pipeline-it-openapi-breaking-migration) — OpenAPI Breaking Diff to Migration Checklist
+- [Cloud Bill CSV to Cost Drivers and Savings Checks](https://stackpile.dev/blog/pipeline-it-cloud-bill-savings) — Cloud Bill CSV to Cost Drivers and Savings Checks
+- [Stage vs Prod Env Diff to Deploy Checklist](https://stackpile.dev/blog/pipeline-it-env-diff-deploy) — Stage vs Prod Env Diff to Deploy Checklist
+- [Dependencies to SBOM and Licence Risk Report](https://stackpile.dev/blog/pipeline-it-deps-sbom-risk) — Dependencies to SBOM and Licence Risk Report
 - Short guides for every tool live at https://stackpile.dev/blog/<tool-id>; the guide index is [the blog](https://stackpile.dev/blog)
 
