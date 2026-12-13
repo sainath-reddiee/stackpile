@@ -850,7 +850,24 @@
     + "border:1.5px solid var(--line,#d8c9ae);font:inherit;background:var(--bg,#fff);color:var(--ink,#26190e)}"
     + ".spp-x{position:absolute;top:8px;right:10px;border:0;background:none;font-size:1.05rem;cursor:pointer;color:inherit}"
     + ".spp-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;flex:1 1 100%}"
-    + ".spp-pills span{font-size:.8rem;font-weight:800}";
+    + ".spp-pills span{font-size:.8rem;font-weight:800}"
+    + ".spp-hero{padding:22px 18px;border:2px solid var(--ink,#26190e);border-radius:22px;background:linear-gradient(135deg,rgba(14,122,95,.14),rgba(217,164,65,.16) 55%,rgba(240,98,146,.12));box-shadow:6px 6px 0 rgba(38,25,14,.16);margin:0 0 16px}"
+    + ".spp-hero h2{font-size:clamp(1.5rem,4vw,2.3rem);line-height:1.05;margin:8px 0;letter-spacing:-.02em}.spp-hero p{max-width:640px;color:var(--ink-2,#5b4a38);margin:0 0 14px;line-height:1.5}"
+    + ".spp-stats{display:flex;flex-wrap:wrap;gap:8px}.spp-stats span{background:var(--panel,#fffaf0);border:1.5px solid var(--line,#d8c9ae);border-radius:999px;padding:6px 12px;font-size:.82rem;font-weight:800}"
+    + ".spp-toolbar{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}.spp-search{width:100%;box-sizing:border-box;padding:13px 16px;border:2px solid var(--ink,#26190e);border-radius:14px;font:inherit;background:var(--panel,#fffaf0);color:var(--ink,#26190e)}"
+    + ".spp-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px}.spp-chip{flex:0 0 auto;border:1.5px solid var(--line,#d8c9ae);background:var(--panel,#fffaf0);color:var(--ink,#26190e);border-radius:999px;padding:8px 14px;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer;min-height:40px}"
+    + ".spp-chip[aria-pressed=true]{background:var(--accent,#0e7a5f);border-color:var(--accent,#0e7a5f);color:#fff}.spp-sec{font-size:1.15rem;margin:20px 0 10px}"
+    + ".spp-card-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}.spp-icon{background:var(--accent,#0e7a5f);color:#fff;font-weight:900;font-size:.68rem;letter-spacing:.05em;border-radius:10px;padding:7px 8px;min-width:34px;text-align:center}"
+    + ".spp-cat{font-size:.72rem;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--accent,#0e7a5f)}.spp-time{margin-left:auto;font-size:.75rem;font-weight:800;color:var(--ink-2,#5b4a38)}"
+    + ".spp-io{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:.78rem;font-weight:800}.spp-io span{background:rgba(14,122,95,.10);border-radius:8px;padding:4px 8px}"
+    + ".spp-card-foot{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:14px}.spp-run{background:var(--accent,#0e7a5f);color:#fff;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:900;cursor:pointer;min-height:44px}.spp-run:hover{filter:brightness(1.08)}"
+    + ".spp-saas-card .spp-guide{margin-top:0}.spp-saas-card b{font-size:1.02rem;line-height:1.2}.spp-saas-card small{font-size:.86rem;line-height:1.45;color:var(--ink-2,#5b4a38)}"
+    + ".spp-cta{margin:22px 0;padding:20px;border:2px solid var(--ink,#26190e);border-radius:20px;background:var(--panel,#fffaf0);box-shadow:5px 5px 0 rgba(38,25,14,.14)}.spp-cta h3{margin:0 0 6px;font-size:1.2rem}.spp-cta p{color:var(--ink-2,#5b4a38);margin:0 0 12px;line-height:1.5}"
+    + ".spp-btn{display:inline-block;background:var(--accent,#0e7a5f);color:#fff!important;text-decoration:none;font-weight:900;border-radius:12px;padding:12px 18px;min-height:24px}"
+    + ".spp-faq details{border:1.5px solid var(--line,#d8c9ae);border-radius:14px;padding:12px 14px;margin:0 0 8px;background:var(--panel,#fffaf0)}.spp-faq summary{font-weight:900;cursor:pointer;min-height:24px}.spp-faq p{color:var(--ink-2,#5b4a38);line-height:1.5;margin:8px 0 0}"
+    + ".spp-empty{padding:22px;text-align:center;color:var(--ink-2,#5b4a38);font-weight:700}"
+    + "@media(max-width:640px){.spp-hero{padding:18px 14px}.spp-stats span{font-size:.78rem}.spp-card-foot{flex-wrap:wrap}}"
+;
   function injectCss() {
     if (document.getElementById("sppCss")) return;
     var st = document.createElement("style");
@@ -995,12 +1012,48 @@
     });
     input.click();
   }
+
+  /* SaaS revamp metadata: category, monogram, input -> output, typical time. */
+  var SPP_META = {
+    "scan-ocr-csv":["PDF","OCR","Scanned PDF","CSV","~1 min"],
+    "merge-protect":["PDF","PDF","PDFs","Protected PDF","~30 sec"],
+    "invoice-sql":["Business","INV","Invoice PDF","CSV + SQL","~30 sec"],
+    "image-pdf":["Image","IMG","Image","PDF","~10 sec"],
+    "resume-jd":["Career","CV","Résumé + JD","Tailored résumé + cover letter","~2 min"],
+    "csv-report":["Data","CSV","CSV","PDF report","~20 sec"],
+    "photos-pdf-album":["Image","ALB","Photos","PDF album","~1 min"],
+    "pdf-images-zip":["PDF","ZIP","PDF","Images ZIP","~1 min"],
+    "batch-images-zip":["Image","IMG","Images","Resized ZIP","~1 min"],
+    "sign-flatten-protect":["PDF","SIG","PDF","Signed protected PDF","~1 min"],
+    "split-bookmarks-zip":["PDF","SPL","Bookmarked PDF","Section PDFs ZIP","~30 sec"],
+    "passport-print-sheet":["Image","ID","Portrait photo","A4 print sheet","~20 sec"],
+    "product-bg-sizes-zip":["Business","SHOP","Product photo","Marketplace sizes ZIP","~30 sec"],
+    "logo-brand-kit-zip":["Business","LOGO","Logo","Brand kit ZIP","~30 sec"],
+    "excel-report":["Data","XLS","Excel / CSV","PDF report + CSV","~30 sec"],
+    "merge-dedupe-report":["Data","DED","Excel / CSV files","Merged deduped CSV","~30 sec"],
+    "receipts-expense":["Business","EXP","Receipts","Expense XLSX + CSV","~1 min"],
+    "gst-gstr1-summary":["Business","GST","GST invoices XLSX/CSV","GSTR-1 summary + checklist","~30 sec"],
+    "json-schema-mock-ddl":["Dev","JSON","JSON","Schema + mock + DDL ZIP","~20 sec"],
+    "csv-dq-parquet-sql":["Data","DQ","CSV","DQ report + typed data + SQL","~30 sec"],
+    "sql-dbt-tests":["Dev","dbt","SQL file","dbt model + tests ZIP","~20 sec"],
+    "notes-pdf-docx-slides":["Business","DOC","Notes (MD/TXT)","PDF + DOCX + slides","~30 sec"],
+    "lecture-flashcards-quiz":["Career","ANKI","Lecture notes","Flashcards + quiz","~30 sec"],
+    "audio-transcribe-srt":["Media","SRT","Audio","Transcript + SRT/VTT","~audio length"]
+  };
+  var SPP_CATS = ["All","PDF","Image","Data","Business","Career","Dev","Media"];
+  function sppMeta(p){ var m = SPP_META[p.id] || ["PDF","1-CLICK","File","Download","~1 min"];
+    return {cat:m[0], icon:m[1], input:m[2], output:m[3], time:m[4]}; }
   function cardHtml(p) {
-    return '<div class="spp-cardwrap"><button type="button" class="spp-card" data-spp-run="' + p.id + '"><b>' +
-      esc(p.short) + "</b><small>" + esc(p.desc) + '</small><span class="spp-steps">' +
-      p.steps.map(function (x) { return "<i>" + esc(x) + "</i>"; }).join("") +
-      '</span><span class="spp-go">▶ Run 1-click pipeline</span></button>' +
-      (p.blog ? '<a class="spp-guide" href="/blog/' + p.blog + '">Read the guide →</a>' : "") + "</div>";
+    var m = sppMeta(p);
+    return '<article class="spp-cardwrap spp-saas-card" data-spp-cat="' + esc(m.cat) + '" data-spp-search="' +
+      esc((p.short + " " + p.desc + " " + m.cat + " " + m.input + " " + m.output + " " + p.steps.join(" ")).toLowerCase()) + '">' +
+      '<div class="spp-card-top"><span class="spp-icon" aria-hidden="true">' + esc(m.icon) + '</span>' +
+      '<span class="spp-cat">' + esc(m.cat) + '</span><span class="spp-time">' + esc(m.time) + "</span></div>" +
+      "<b>" + esc(p.short) + "</b><small>" + esc(p.desc) + "</small>" +
+      '<div class="spp-io"><span>' + esc(m.input) + '</span><span aria-hidden="true">→</span><span>' + esc(m.output) + "</span></div>" +
+      '<span class="spp-steps">' + p.steps.map(function (x) { return "<i>" + esc(x) + "</i>"; }).join("") + "</span>" +
+      '<div class="spp-card-foot"><button type="button" class="spp-run" data-spp-run="' + p.id + '">▶ Run pipeline</button>' +
+      (p.blog ? '<a class="spp-guide" href="/blog/' + p.blog + '">Guide →</a>' : "") + "</div></article>";
   }
   function bindCards(scope) {
     scope.querySelectorAll("[data-spp-run]").forEach(function (b) {
@@ -1038,10 +1091,12 @@
   }
   function sppHomeHtml() {
     return '<div class="spp-head"><span class="spp-badge">1-CLICK</span><h2>1-Click Pipelines</h2></div>' +
-      '<p class="spp-sub">Whole chains in one tap — OCR to CSV, merge to protected PDF, résumé to cover letter. ' +
+      '<p class="spp-sub">Whole workflows in one tap — OCR to CSV, merge to protected PDF, résumé to cover letter. ' +
       'Files carry through every step and stay on this device (AI steps only with your own key, disclosed).</p>' +
+      '<div class="spp-stats" style="margin-bottom:12px"><span>' + PRESETS.length + ' pipelines</span><span>Free</span><span>On-device</span><span>No sign-up</span></div>' +
       '<div class="spp-cards">' + PRESETS.slice(0, 6).map(cardHtml).join("") + "</div>" +
-      '<p class="spp-sub" style="margin-top:10px"><a href="/page/pipelines">See all ' + PRESETS.length + ' pipelines →</a></p>';
+      '<p class="spp-sub" style="margin-top:12px"><a class="spp-btn" href="/page/pipelines">See all ' + PRESETS.length + ' pipelines →</a> ' +
+      '<a href="/tool/workflow-builder" data-goto-tool="workflow-builder">Build your own chain</a></p>';
   }
   /* Tool outputs: pills under each staged download that fits a pipeline. */
   function decorateDownloads() {
@@ -1119,9 +1174,71 @@
     var host = document.getElementById("sppPageCards");
     if (!host || host.getAttribute("data-spp-mounted")) return;
     injectCss();
-    host.innerHTML = '<div class="spp-cards spp-cards-all">' + PRESETS.map(cardHtml).join("") + "</div>";
+    host.innerHTML =
+      '<section class="spp-hero"><span class="spp-badge">1-CLICK PIPELINES</span>' +
+      "<h2>Whole workflows. One tap.</h2>" +
+      "<p>Pick a pipeline, choose your file, and every step runs itself with carry-over and progress — " +
+      "OCR to CSV, merge to protected PDF, invoice to SQL, résumé to cover letter. No tool-hopping, no uploads.</p>" +
+      '<div class="spp-stats"><span>' + PRESETS.length + ' pipelines</span><span>Free forever</span>' +
+      "<span>100% on-device</span><span>No sign-up</span><span>AI only with your key</span></div></section>" +
+      '<div class="spp-toolbar"><input class="spp-search" type="search" data-spp-search ' +
+      'placeholder="Search pipelines — try OCR, GST, résumé, ZIP…" aria-label="Search pipelines">' +
+      '<div class="spp-chips" role="group" aria-label="Filter by category">' +
+      SPP_CATS.map(function (c, i) {
+        return '<button type="button" class="spp-chip" data-spp-chip="' + c + '" aria-pressed="' + (i === 0) + '">' + c + "</button>";
+      }).join("") + "</div></div>" +
+      '<p class="spp-count" data-spp-count>' + PRESETS.length + " pipelines — tap one to run it</p>" +
+      '<h3 class="spp-sec" data-spp-featured-head>Featured</h3>' +
+      '<div class="spp-cards spp-cards-all" data-spp-featured>' + PRESETS.slice(0, 6).map(cardHtml).join("") + "</div>" +
+      '<h3 class="spp-sec">All pipelines</h3>' +
+      '<div class="spp-cards spp-cards-all" data-spp-all>' + PRESETS.map(cardHtml).join("") + "</div>" +
+      '<p class="spp-empty" data-spp-empty hidden>No pipeline matches — try another word or category.</p>' +
+      '<section class="spp-cta"><h3>Want your own chain?</h3>' +
+      "<p>Stack any Stackpile tools into your own reusable workflow — files carry from step to step, " +
+      'with progress and downloads at the end.</p><a class="spp-btn" href="/tool/workflow-builder" ' +
+      'data-goto-tool="workflow-builder">Open Workflow Builder →</a></section>' +
+      '<section class="spp-faq"><h3 class="spp-sec">Questions</h3>' +
+      "<details><summary>Are my files uploaded?</summary><p>No. Pipelines run in your browser on this device. " +
+      "AI steps run only with your own API key and are disclosed before anything is sent to your provider.</p></details>" +
+      "<details><summary>What does 1-click actually do?</summary><p>It chains the tools for you: your file carries " +
+      "through every step, you see progress per step, and downloads are staged at the end. Some pipelines pause " +
+      "once — for a password or signature — then continue.</p></details>" +
+      "<details><summary>Is it really free?</summary><p>Yes — every pipeline is free, with no sign-up and no watermark. " +
+      "Optional AI steps use your own provider key, so any provider cost is yours and visible.</p></details>" +
+      "<details><summary>Can I build my own pipeline?</summary><p>Yes — the Workflow Builder lets you stack tools " +
+      "into a custom chain and run it the same way.</p></details></section>";
     host.setAttribute("data-spp-mounted", "1");
     bindCards(host);
+    var search = host.querySelector("[data-spp-search]");
+    var chips = host.querySelectorAll("[data-spp-chip]");
+    var allGrid = host.querySelector("[data-spp-all]");
+    var featured = host.querySelector("[data-spp-featured]");
+    var featuredHead = host.querySelector("[data-spp-featured-head]");
+    var count = host.querySelector("[data-spp-count]");
+    var empty = host.querySelector("[data-spp-empty]");
+    var activeCat = "All";
+    function applyFilter() {
+      var q = (search.value || "").trim().toLowerCase(), shown = 0;
+      allGrid.querySelectorAll(".spp-saas-card").forEach(function (card) {
+        var ok = (activeCat === "All" || card.getAttribute("data-spp-cat") === activeCat) &&
+          (!q || card.getAttribute("data-spp-search").indexOf(q) !== -1);
+        card.style.display = ok ? "" : "none"; if (ok) shown++;
+      });
+      var browsing = activeCat === "All" && !q;
+      featured.style.display = browsing ? "" : "none";
+      featuredHead.style.display = browsing ? "" : "none";
+      empty.hidden = shown !== 0;
+      count.textContent = shown + (shown === 1 ? " pipeline" : " pipelines") +
+        (browsing ? " — tap one to run it" : " match — tap one to run it");
+    }
+    search.addEventListener("input", applyFilter);
+    chips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        activeCat = chip.getAttribute("data-spp-chip");
+        chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
+        applyFilter();
+      });
+    });
   }
   function init() {
     if (typeof document === "undefined") return;
@@ -1162,6 +1279,6 @@
     invoiceLocalExtract: invoiceLocalExtract, aiReplyToRows: aiReplyToRows,
     chartData: chartData, findPii: findPii, luhnOk: luhnOk,
     runSteps: runSteps, runPreset: runPreset, stepChains: stepChains,
-    engines: engines, openPanel: typeof document !== "undefined" ? openPanel : null
+    engines: engines, sppMeta: sppMeta, SPP_CATS: SPP_CATS, cardHtml: cardHtml, openPanel: typeof document !== "undefined" ? openPanel : null
   };
 });

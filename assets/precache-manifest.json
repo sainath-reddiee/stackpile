@@ -1,6 +1,6 @@
 {
- "build": "6d25963cde9e",
- "totalBytes": 4349525,
+ "build": "09ba8ac27ed0",
+ "totalBytes": 4361120,
  "entries": [
   {
    "url": "/index.html",
@@ -187,8 +187,8 @@
    "bytes": 52189
   },
   {
-   "url": "/assets/js/preset-pipelines.js?v=79aa0a0d",
-   "bytes": 61292
+   "url": "/assets/js/preset-pipelines.js?v=78fa9f2a",
+   "bytes": 72887
   },
   {
    "url": "/assets/js/pwa.js?v=623ff003",
