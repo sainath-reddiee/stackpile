@@ -8,6 +8,20 @@
          On http(s) pin the base to the site root so scripts, icons and i18n files load.
          file:// is left alone so a double-clicked index.html still finds the files beside it. */
       (function(){
+        /* Owner console bypass: if the SPA shell is ever served on an
+           /admin/* URL (stale service worker, fallback rewrite), hard-
+           navigate to the real static admin page before any tool code
+           boots. The sessionStorage flag prevents a redirect loop if
+           that page is somehow also served as the shell. */
+        if(/^\/admin(\/|$)/.test(location.pathname||"")){
+          try{
+            if(!sessionStorage.getItem("sp-admin-bypass")){
+              sessionStorage.setItem("sp-admin-bypass","1");
+              location.replace("/admin/sponsors/index.html");
+              return;
+            }
+          }catch(e){ location.replace("/admin/sponsors/index.html"); return; }
+        }
         if(location.protocol==="file:")return;
         var b=document.createElement("base");
         b.href=location.origin+"/";
@@ -672,7 +686,7 @@ window.QRCode={toString:function(text,opts,cb){
   }catch(e){cb(e);}
 }};
 </script>
-<script>window.__SPV="20261213-1626";</script>
+<script>window.__SPV="20261213-1639";</script>
 <script defer src="/assets/js/cdn-lazy.js?v=7fea60b2"></script>
 <script defer src="/assets/js/tool-lazy.js?v=b571708d"></script>
 <script defer src="/assets/js/boot-registry.js?v=e2113ec4"></script>
@@ -709,7 +723,7 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script defer src="/assets/js/app-part-18.js?v=2e54ec38"></script>
 <script defer src="/assets/js/app-part-19.js?v=179ace9e"></script>
 <script defer src="/assets/js/app-part-20.js?v=279e3f22"></script>
-<script defer src="/assets/js/app-part-17.js?v=cbfd73eb"></script>
+<script defer src="/assets/js/app-part-17.js?v=0a218b6c"></script>
 <script defer src="/assets/js/app-02.js?v=2c8fc2b5"></script>
 <script defer src="/assets/js/lang-extra.js?v=2970807a"></script>
 <script defer src="/assets/js/bergamot.js?v=ca692530"></script>
