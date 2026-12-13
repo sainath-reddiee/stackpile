@@ -72,7 +72,7 @@ model files on first use). The hub itself is static files.
   curated docs still get a generated Related strip.
 - `assets/js/docs/<category>.js` — the curated content, one entry per tool id in
   `window.TOOL_DOCS` (lead, steps, tips, traps, cheat tables, one-click recipes,
-  FAQ, related ids). 1,056 tools are documented (B11 audit, 12 Dec 2026).
+  FAQ, related ids). 1,071 tools are documented (B11 audit, 12 Dec 2026).
   To document a tool, add a key. Rates, slabs and prices in the finance
   entries should be re-checked against official sources each year.
 
@@ -191,7 +191,7 @@ fetch, then it is runtime-cached.
 
 ## Tools are one file each
 
-904 of the 1,056 tools live in `assets/tools/<category>/<id>.js` (list in `assets/tools/manifest.json`). The page keeps a small stub for each (id, category, name, description), so search, lists, counts and Home render immediately. The first time anything reads another field of a tool (`run`, `extras`, `sample` ...) `assets/js/tool-lazy.js` fetches that tool's file and fills the stub in place. Tool order and object identity do not change, and no caller needed editing.
+919 of the 1,071 tools live in `assets/tools/<category>/<id>.js` (list in `assets/tools/manifest.json`). The page keeps a small stub for each (id, category, name, description), so search, lists, counts and Home render immediately. The first time anything reads another field of a tool (`run`, `extras`, `sample` ...) `assets/js/tool-lazy.js` fetches that tool's file and fills the stub in place. Tool order and object identity do not change, and no caller needed editing.
 
 - Edit a tool: open its file under `assets/tools/`. Do not edit the stub left in `index.html` or `assets/js/app-*.js`; only its id, category, name and description are read from there.
 - Change a tool's name or description: change both the stub in the source script and the object in its tool file.
@@ -229,7 +229,7 @@ Known limits, also shown in the tool docs: spreadsheet colours and fonts are not
 
 ## Guides and cheatsheets
 
-`assets/js/docs/*.js` now cover every tool (1,056). `scripts/validate-docs.js <file>` checks the shape of a docs file (lead, 2 to 6 steps, tips or traps, a cheat table, FAQ, existing related ids, no en or em dashes). The converter entries in `docs/office.js` are generated from the converter table.
+`assets/js/docs/*.js` now cover every tool (1,071). `scripts/validate-docs.js <file>` checks the shape of a docs file (lead, 2 to 6 steps, tips or traps, a cheat table, FAQ, existing related ids, no en or em dashes). The converter entries in `docs/office.js` are generated from the converter table.
 
 ## Search demo
 
@@ -358,7 +358,7 @@ presentation plus `localStorage` on the device; no network, no tracking.
   rejected, compare and FAQ-link targets must exist, and `--all` loads
   every docs file in index order with a duplicate detector. Errors fail
   the run; warnings (FAQ depth under 5, missing cheat table, dash
-  style, long lead) are reported only. Current state: 1,056 entries,
+  style, long lead) are reported only. Current state: 1,071 entries,
   0 errors, 116 warnings.
 - **Shadowed docs disposition (owner decision pending)**: 18 ids were
   audited with duplicate `TOOL_DOCS` assignments; `pos-bill` and
@@ -376,7 +376,7 @@ presentation plus `localStorage` on the device; no network, no tracking.
   new duplicate is a validator error.
 - **Languages**: the interface chrome (headings, buttons, categories)
   switches across 22 languages; tool names and descriptions stay in
-  English, and the settings copy says so plainly. Translating 1,056
+  English, and the settings copy says so plainly. Translating 1,071
   tool names and descriptions into 21 more languages is deferred as an
   owner decision, not silently implied.
 - Also fixed: 62 legacy bare-slug `compare` entries rendered as

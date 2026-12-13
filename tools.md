@@ -1208,3 +1208,22 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 - [Which PDF split tool do you need?](https://stackpile.dev/blog/which-pdf-split-tool) — Split a PDF by pages, halves, chunks, file size, bookmarks or a search word: a plain router across Stackpile's split tools, with outputs and limits.
 - Short guides for every tool live at https://stackpile.dev/blog/<tool-id>; the guide index is [the blog](https://stackpile.dev/blog)
 
+## Civil & Construction
+
+Estimation and site maths for India: concrete, brick, plaster, tiles, paint, excavation, steel weight and cutting lengths, plot area and land units. Your rates only, IS references stated, preliminary estimates - not structural design.
+
+- [Concrete Quantity Calculator (Cement, Sand, Aggregate)](https://stackpile.dev/tool/civil-concrete-quantity) — Nominal-mix concrete quantity: cement bags, sand and aggregate for a slab, beam or footing volume, with wastage and your own rates. IS 456 nominal proportions; preliminary estimate only.
+- [Brick Masonry Calculator (Bricks, Cement, Sand)](https://stackpile.dev/tool/civil-brick-masonry) — Bricks, mortar cement and sand for a wall, with openings, mortar ratio, wastage and your own rates. Preliminary estimate only.
+- [Plaster Quantity Calculator (Cement & Sand)](https://stackpile.dev/tool/civil-plaster-quantity) — Cement bags and sand for wall/ceiling plaster by area, thickness and mortar ratio, with wastage and your own rates.
+- [Tiles & Flooring Calculator (Tiles and Boxes)](https://stackpile.dev/tool/civil-tiles-flooring) — Floor/wall tiles and boxes to order from room size, tile size, wastage and tiles per box, with your own box rate.
+- [Paint & Putty Quantity Calculator](https://stackpile.dev/tool/civil-paint-quantity) — Paint litres, primer and putty from wall area, coats and the coverage printed on your product, with your own rates.
+- [Excavation & Earthwork Calculator (Volume, Loose Soil, Truck Loads)](https://stackpile.dev/tool/civil-excavation) — Bank volume, loose volume after bulking and truck loads for a pit, trench or footing excavation.
+- [PCC Quantity Calculator (Plain Cement Concrete)](https://stackpile.dev/tool/civil-pcc-quantity) — Cement, sand and aggregate for PCC bedding/levelling concrete (M7.5/M10/M15 nominal mixes), with wastage and your rates.
+- [House Construction Cost Estimator (Your Rate per Sq Ft)](https://stackpile.dev/tool/civil-house-cost) — Budget estimate from built-up area and YOUR rate per sq ft, with contingency and GST you enter. No market rate is supplied or implied.
+- [Steel Rebar Weight Calculator (D2/162)](https://stackpile.dev/tool/civil-rebar-weight) — Weight per metre, per bar and total steel quantity from bar diameter, length and count, with your rate per kg.
+- [Bar Cutting Length Calculator (Hooks & Bend Deductions)](https://stackpile.dev/tool/civil-cutting-length) — Cutting length of a straight bar with end hooks and bend deductions, ready to check against your BBS.
+- [Stirrup Cutting Length Calculator (Rectangular Link)](https://stackpile.dev/tool/civil-stirrup-length) — Centreline cutting length and weight of a rectangular stirrup/link from beam size, cover and stirrup diameter.
+- [Lap & Development Length Calculator (IS 456)](https://stackpile.dev/tool/civil-lap-development) — Development length Ld and lap length from bar diameter, steel grade, concrete grade and lap condition, per IS 456 clause 26.2.
+- [Plot Area Calculator (Rectangle & Four Sides)](https://stackpile.dev/tool/civil-plot-area) — Plot area in sq ft, sq m, cents, gunthas and acres - rectangle, or an irregular four-sided plot split by a diagonal.
+- [Land Unit Converter (Sq Ft, Cent, Guntha, Acre)](https://stackpile.dev/tool/civil-land-unit-converter) — Convert land area between sq ft, sq m, sq yd, cent, guntha, acre and hectare. Bigha is excluded because it varies by state.
+- [Slope & Gradient Calculator (Rise, Run, Ratio, Degrees)](https://stackpile.dev/tool/civil-slope-gradient) — Gradient percent, 1-in-x ratio, angle and slope length from rise and run - for ramps, roads, drains and roofs.
