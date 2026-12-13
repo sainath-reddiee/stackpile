@@ -1185,7 +1185,7 @@ toolCats().forEach(function(c){SLUG2CAT[catSlug(c[0])]=c[0];});
    developer, ai-tools, agent-skills, medical-coding, health, pdf, images,
    media, files, text, security, design, business-finance, money,
    social-marketing, utilities, students, productivity, office. */
-var RESERVED_ROUTE={tool:1,blog:1,categories:1,discovery:1,directory:1,search:1,settings:1,library:1,recent:1,favorites:1,favourites:1,page:1,assets:1};
+var RESERVED_ROUTE={tool:1,blog:1,categories:1,discovery:1,directory:1,search:1,settings:1,library:1,recent:1,favorites:1,favourites:1,page:1,assets:1,admin:1,api:1};
 function readRouteRaw(){
   var hash=location.hash||"";
   if(hash.indexOf("#/")===0&&hash!=="#/")return hash.slice(2);
@@ -2219,7 +2219,12 @@ function applyRoute(finalPass){
   var holdUrl=false;
   NAVRESTORING=true;
   try{
-    if(!parts.length)goHome();
+    if(parts[0]==="admin"){
+      /* Never run the SPA/tool loader on the owner console URL: hard-
+         navigate to the static admin page (see _redirects + index guard). */
+      try{location.replace("/admin/sponsors/index.html");}catch(e){}
+    }
+    else if(!parts.length)goHome();
     else if(parts[0]==="tool"&&parts[1]){
       /* Widget init functions (initRegexLive, initPdfStudio, ...) are defined by
          app-02.js and studios-pro.js, which load after this file. Opening the tool
