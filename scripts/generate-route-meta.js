@@ -373,7 +373,7 @@ const put = (p, t, d, k, extra) => {
 
 /* home */
 put("/", "Stackpile: 1,000+ Free On-Device Tools & 1-Click Pipelines",
-  "One free workspace for work and life — PDF, Office, images, AI, data & SQL, business, career, money, study, health and design. 1,000+ tools and 25 one-click pipelines run on your device: no uploads, no account. Installable; works offline after first visit.",
+  "Every tool for work and life. One pile, on your device — 1,000+ free tools and 44 one-click pipelines for documents, images, AI, data, business, career, money, study and more. No uploads, no account.",
   "home", { n: "Stackpile" });
 
 /* tools */
