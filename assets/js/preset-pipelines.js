@@ -306,6 +306,15 @@
       blog: "pipeline-csv-clean-chart-pdf-report", desc: "Clean the CSV, chart the numbers, download a one-page PDF report.",
       steps: ["Read CSV", "Clean rows", "Chart numbers", "Build PDF report"] }
   ];
+  /* Batch 1 (13 Dec 2026): 18 more pipelines from wave modules loaded
+     before this file (preset-wave1/2/3.js). Home shows the top 6;
+     /page/pipelines and Workflow Builder show all 24. */
+  ["StackpilePipelinesWave1","StackpilePipelinesWave2","StackpilePipelinesWave3"].forEach(function (g) {
+    var w = root[g];
+    var list = w && (w.PRESETS || w.PRESETS_WAVE1); if (list) list.forEach(function (pr) {
+      if (!PRESETS.some(function (x) { return x.id === pr.id; })) PRESETS.push(pr);
+    });
+  });
   function presetById(id) {
     for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].id === id) return PRESETS[i];
     return null;
@@ -313,9 +322,14 @@
   function presetsForFile(name, type) {
     var nm = String(name || "").toLowerCase(), tp = String(type || "").toLowerCase();
     if (/\.pdf$/.test(nm) || tp === "application/pdf")
-      return ["scan-ocr-csv", "merge-protect", "invoice-sql"];
-    if (/^image\//.test(tp) || /\.(png|jpe?g|webp|gif|bmp|avif)$/.test(nm)) return ["image-pdf"];
-    if (/\.(csv|tsv)$/.test(nm) || tp === "text/csv") return ["csv-report"];
+      return ["scan-ocr-csv", "merge-protect", "invoice-sql", "pdf-images-zip", "sign-flatten-protect", "split-bookmarks-zip", "lecture-flashcards-quiz", "receipts-expense"];
+    if (/^image\//.test(tp) || /\.(png|jpe?g|webp|gif|bmp|avif)$/.test(nm)) return ["image-pdf", "photos-pdf-album", "batch-images-zip", "passport-print-sheet", "product-bg-sizes-zip", "logo-brand-kit-zip"];
+    if (/\.(csv|tsv)$/.test(nm) || tp === "text/csv") return ["csv-report", "csv-dq-parquet-sql", "merge-dedupe-report", "gst-gstr1-summary"];
+    if (/\.json$/.test(nm)) return ["json-schema-mock-ddl"];
+    if (/\.sql$/.test(nm)) return ["sql-dbt-tests"];
+    if (/\.(xlsx|xls)$/.test(nm)) return ["excel-report", "merge-dedupe-report", "gst-gstr1-summary"];
+    if (/\.(md|markdown|txt)$/.test(nm)) return ["notes-pdf-docx-slides", "lecture-flashcards-quiz"];
+    if (/^audio\//.test(tp) || /\.(mp3|wav|m4a|ogg|flac)$/.test(nm)) return ["audio-transcribe-srt"];
     return [];
   }
 
@@ -777,6 +791,18 @@
     var preset = presetById(id);
     if (!preset) throw new Error("unknown pipeline: " + id);
     var chains = stepChains(eng || engines);
+    if (!chains[id]) {
+      var waves = [root.StackpilePipelinesWave1, root.StackpilePipelinesWave2, root.StackpilePipelinesWave3];
+      for (var wi = 0; wi < waves.length; wi++) {
+        var w = waves[wi];
+        var sc = w && (w.stepChains || w.stepChainsWave1);
+        if (sc) {
+          var wc = sc(w.engines || w.enginesWave1);
+          if (wc[id]) { chains[id] = wc[id]; break; }
+        }
+      }
+    }
+    if (!chains[id]) throw new Error("this pipeline is not available on this page — reload and try again");
     return runSteps(preset, chains[id], { files: files || [] }, opts || {});
   }
 
@@ -852,7 +878,7 @@
         st === "done" ? "✓" : st === "error" ? "!" : st === "cancelled" ? "–" : String(i + 1);
       if (note) li.querySelector(".spp-note").textContent = note;
     }
-    async function start(password) {
+    async function start(password, signature) {
       actions.innerHTML = "";
       var cancelBtn = document.createElement("button");
       cancelBtn.type = "button"; cancelBtn.className = "act2"; cancelBtn.textContent = "Cancel";
@@ -863,7 +889,7 @@
       status.textContent = "Running on this device…";
       try {
         var result = await runPreset(preset.id, state.files, {
-          password: password,
+          password: password, signature: signature,
           cancelled: function () { return state.cancelledFlag; },
           onStep: setStep,
           onNote: function (n) { status.textContent = n; }
@@ -897,7 +923,14 @@
       actions.innerHTML = "";
       var names = state.files.map(function (f) { return f.name; }).join(", ");
       status.textContent = "Ready: " + names;
-      var pw = null;
+      var pw = null, sig = null;
+      if (preset.pause === "signature") {
+        sig = document.createElement("input");
+        sig.type = "text"; sig.placeholder = "Type your signature (name)";
+        sig.setAttribute("aria-label", "Typed signature");
+        sig.style.cssText = "flex:1 1 200px;padding:9px 11px;border-radius:10px;border:1.5px solid var(--line,#d8c9ae);font:inherit";
+        actions.appendChild(sig);
+      }
       if (preset.needsPassword) {
         pw = document.createElement("input");
         pw.type = "password"; pw.autocomplete = "new-password";
@@ -913,17 +946,18 @@
           status.textContent = "Set a password of at least 4 characters first — the last step locks the PDF with it.";
           pw.focus(); return;
         }
-        start(pw ? pw.value : "");
+        if (sig && !sig.value.trim()) { status.textContent = "Type your signature first — it is stamped on the last page, then flattened and locked."; sig.focus(); return; }
+        start(pw ? pw.value : "", sig ? { text: sig.value.trim(), position: "bottom-right", pages: "last" } : undefined);
       });
       actions.appendChild(run);
-      if (pw) pw.focus();
+      if (sig) sig.focus(); else if (pw) pw.focus();
       else start(""); /* one tap: file chosen = run */
     }
     if (state.files && state.files.length) readyToRun();
     else {
       var choose = document.createElement("button");
       choose.type = "button"; choose.className = "act";
-      choose.textContent = preset.multiple ? "Choose PDFs" : "Choose file";
+      choose.textContent = preset.multiple ? "Choose files" : "Choose file";
       choose.addEventListener("click", function () { pickFiles(preset, state, readyToRun); });
       actions.appendChild(choose);
       status.textContent = "Pick a file and the whole chain runs — no step-by-step tool hopping.";
@@ -989,7 +1023,8 @@
     return '<div class="spp-head"><span class="spp-badge">1-CLICK</span><h2>1-Click Pipelines</h2></div>' +
       '<p class="spp-sub">Whole chains in one tap — OCR to CSV, merge to protected PDF, résumé to cover letter. ' +
       'Files carry through every step and stay on this device (AI steps only with your own key, disclosed).</p>' +
-      '<div class="spp-cards">' + PRESETS.map(cardHtml).join("") + "</div>";
+      '<div class="spp-cards">' + PRESETS.slice(0, 6).map(cardHtml).join("") + "</div>" +
+      '<p class="spp-sub" style="margin-top:10px"><a href="/page/pipelines">See all ' + PRESETS.length + ' pipelines →</a></p>';
   }
   /* Tool outputs: pills under each staged download that fits a pipeline. */
   function decorateDownloads() {

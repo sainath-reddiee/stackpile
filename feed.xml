@@ -47,6 +47,132 @@
     <description>Trim, dedupe and repair headers, aggregate and chart the numbers, and download a one-page PDF report — one tap, on your device.</description>
   </item>
   <item>
+    <title>Photos to a PDF album in one tap</title>
+    <link>https://stackpile.dev/blog/pipeline-photos-pdf-album</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-photos-pdf-album</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Batch photos become one captioned A4 PDF album, resized on your device.</description>
+  </item>
+  <item>
+    <title>PDF pages to images, zipped, in one tap</title>
+    <link>https://stackpile.dev/blog/pipeline-pdf-pages-images-zip</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-pdf-pages-images-zip</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Every PDF page rendered to a JPEG at about 150 dpi and packed into one ZIP.</description>
+  </item>
+  <item>
+    <title>Batch-resize images and download one ZIP</title>
+    <link>https://stackpile.dev/blog/pipeline-batch-images-resize-zip</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-batch-images-resize-zip</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Resize up to 100 images to 1600 px, convert to JPEG, one ZIP download.</description>
+  </item>
+  <item>
+    <title>Sign, flatten and password-protect a PDF in one chain</title>
+    <link>https://stackpile.dev/blog/pipeline-sign-flatten-protect-pdf</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-sign-flatten-protect-pdf</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Typed signature, flattened form fields and a password — with the limits stated plainly.</description>
+  </item>
+  <item>
+    <title>Split a PDF by its bookmarks into a ZIP of sections</title>
+    <link>https://stackpile.dev/blog/pipeline-split-pdf-bookmarks-zip</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-split-pdf-bookmarks-zip</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>One named PDF per top-level bookmark, pages copied untouched.</description>
+  </item>
+  <item>
+    <title>Passport photo to an A4 print sheet</title>
+    <link>https://stackpile.dev/blog/pipeline-passport-photo-print-sheet</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-passport-photo-print-sheet</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Centre-crop to 35×45 mm and tile copies on A4 — print at 100%.</description>
+  </item>
+  <item>
+    <title>Product Photo to Marketplace Sizes in One Tap (Plain Background Removed, ZIP Out)</title>
+    <link>https://stackpile.dev/blog/pipeline-product-photo-bg-marketplace-sizes-zip</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-product-photo-bg-marketplace-sizes-zip</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Key out a plain or white product background on your device, fit Amazon, Shopify, eBay and Etsy sizes, and download one ZIP. Colour key, not AI — busy…</description>
+  </item>
+  <item>
+    <title>Logo to Favicon, OG Image and Brand Kit ZIP in One Tap</title>
+    <link>https://stackpile.dev/blog/pipeline-logo-favicon-og-brand-kit-zip</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-logo-favicon-og-brand-kit-zip</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>From one logo image: favicons, apple-touch and Android icons, a 1200x630 OG image, a web manifest and the HTML snippet, in one ZIP made on your device.</description>
+  </item>
+  <item>
+    <title>Excel to Clean Chart and PDF Report in One Tap</title>
+    <link>https://stackpile.dev/blog/pipeline-excel-clean-chart-pdf-report</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-excel-clean-chart-pdf-report</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Read the first sheet of an XLSX or CSV, clean empty and duplicate rows, chart and pivot the numbers, and download a PDF report plus the cleaned CSV — all…</description>
+  </item>
+  <item>
+    <title>Merge Excel and CSV Files, Dedupe, and Get a Summary in One Tap</title>
+    <link>https://stackpile.dev/blog/pipeline-merge-excel-csv-dedupe-summary</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-merge-excel-csv-dedupe-summary</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Merge several Excel/CSV exports with columns matched by header name, drop duplicate rows, and download the merged CSV with a per-file summary. Nothing…</description>
+  </item>
+  <item>
+    <title>Receipts to Expense Report XLSX in One Tap</title>
+    <link>https://stackpile.dev/blog/pipeline-receipts-expense-report-xlsx</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-receipts-expense-report-xlsx</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Drop receipt PDFs or photos, extract date, vendor and total from each on your device, see totals by vendor and month, and download an expense XLSX plus…</description>
+  </item>
+  <item>
+    <title>GST Invoices to GSTR-1 Summary and Filing Checklist in One Tap</title>
+    <link>https://stackpile.dev/blog/pipeline-gst-invoices-gstr1-summary-checklist</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-gst-invoices-gstr1-summary-checklist</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Summarise outward GST invoices from Excel/CSV into B2B, B2C and rate-wise totals, with duplicate invoice, GSTIN checksum and cross-foot flags, plus a…</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: JSON to schema, mock data and SQL DDL</title>
+    <link>https://stackpile.dev/blog/pipeline-json-schema-mock-data-ddl</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-json-schema-mock-data-ddl</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Drop in a JSON sample and get an inferred JSON Schema, deterministic mock rows, and Postgres plus Snowflake DDL in one ZIP — all on your device.</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: CSV data-quality profile, typed export and SQL</title>
+    <link>https://stackpile.dev/blog/pipeline-csv-dq-profile-parquet-sql</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-csv-dq-profile-parquet-sql</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Profile a CSV for nulls, duplicates and inferred types, export typed data with a DQ report and DDL — and an honest note on why it is NDJSON, not Parquet…</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: turn a SQL query into a dbt model with tests</title>
+    <link>https://stackpile.dev/blog/pipeline-sql-to-dbt-model-tests</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-sql-to-dbt-model-tests</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Wrap a SELECT as a dbt model with source() placeholders, a schema.yml with name-suggested tests, and singular tests — ZIP ready for your dbt project.</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: notes to PDF, Word document and slides</title>
+    <link>https://stackpile.dev/blog/pipeline-notes-pdf-docx-slides</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-notes-pdf-docx-slides</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Markdown or text notes become a PDF, a DOCX and a PPTX slide deck in one ZIP. Headings become sections and slides; everything runs on your device.</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: lecture notes to flashcards and a quiz</title>
+    <link>https://stackpile.dev/blog/pipeline-lecture-notes-flashcards-quiz</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-lecture-notes-flashcards-quiz</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Definitions are extracted from your notes into Anki-ready flashcards and a multiple-choice quiz with answer key. Extractive and local — nothing is…</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: audio to transcript and SRT subtitles</title>
+    <link>https://stackpile.dev/blog/pipeline-audio-transcribe-srt-subtitles</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-audio-transcribe-srt-subtitles</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Whisper transcribes on your device — model downloads only when you run it — and you get SRT, VTT and a plain transcript in one ZIP. Audio is never…</description>
+  </item>
+  <item>
     <title>Stackpile offline: install the app, keep working without a connection</title>
     <link>https://stackpile.dev/blog/stackpile-offline-install-guide</link>
     <guid isPermaLink="true">https://stackpile.dev/blog/stackpile-offline-install-guide</guid>
@@ -577,131 +703,5 @@
     <guid isPermaLink="true">https://stackpile.dev/blog/kafka-lag</guid>
     <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
     <description>Lag is the number that decides whether a streaming pipeline is healthy, and it is usually computed by eyeballing three offsets. Paste partition, current…</description>
-  </item>
-  <item>
-    <title>Table Partitioning Advisor: the review questions, answered</title>
-    <link>https://stackpile.dev/blog/partition-advisor</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/partition-advisor</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Before a warehouse table design is approved, a good reviewer asks the same questions: how big, how queried, how often filtered on what. The advisor asks…</description>
-  </item>
-  <item>
-    <title>Cron to Airflow Schedule: presets and the two traps</title>
-    <link>https://stackpile.dev/blog/cron-airflow</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/cron-airflow</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>A cron expression goes in; an Airflow schedule comes out — the preset if one exists, the expression if not. Simple, except for the two traps that bite…</description>
-  </item>
-  <item>
-    <title>SCD Type 2 MERGE Generator: dimension history without the hand-written merge</title>
-    <link>https://stackpile.dev/blog/scd2-merge</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/scd2-merge</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>A slowly changing dimension load is the same shape every time — hash the tracked columns, expire what changed, insert the new version — and hand-writing…</description>
-  </item>
-  <item>
-    <title>Star Schema Generator: dimensions and a fact, wired correctly</title>
-    <link>https://stackpile.dev/blog/star-schema</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/star-schema</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>The star schema is simple to describe and tedious to type: every dimension gets a surrogate key, the fact references all of them, and the grain gets…</description>
-  </item>
-  <item>
-    <title>JSON → SQL DDL Generator: from API payload to warehouse table</title>
-    <link>https://stackpile.dev/blog/json-ddl</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/json-ddl</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Every API ingestion starts with the same chore: look at one payload, guess the types, write the CREATE TABLE, discover the guess was wrong. The generator…</description>
-  </item>
-  <item>
-    <title>Snowflake RBAC Grants Generator: least privilege, generated</title>
-    <link>https://stackpile.dev/blog/snowflake-rbac</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/snowflake-rbac</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Snowflake access bugs are usually grant bugs: a role with everything because nobody wrote the boring least-privilege version. The generator emits the…</description>
-  </item>
-  <item>
-    <title>Kafka Topic Config Generator: the topic decisions, made up front</title>
-    <link>https://stackpile.dev/blog/kafka-topic</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/kafka-topic</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Partitions, retention and replication are cheap to choose at creation and painful to change later — partitions effectively never shrink, and retention…</description>
-  </item>
-  <item>
-    <title>Spark Executor Sizing Calculator: the 5-core recipe, computed</title>
-    <link>https://stackpile.dev/blog/spark-sizing</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/spark-sizing</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Spark sizing advice is folklore until it is arithmetic: leave one core and a gigabyte per node for the OS, give each executor 5 cores, divide what…</description>
-  </item>
-  <item>
-    <title>Backfill Planner: history loads as idempotent chunks</title>
-    <link>https://stackpile.dev/blog/backfill-planner</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/backfill-planner</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>A backfill run as one giant job fails at hour nine and restarts from zero; run as date chunks, it fails in one chunk and resumes. The planner turns a…</description>
-  </item>
-  <item>
-    <title>dbt CI Pipeline Generator: slim CI for pull requests</title>
-    <link>https://stackpile.dev/blog/dbt-ci</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/dbt-ci</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Full dbt builds in CI are slow and expensive, so teams skip them — and merge broken models. Slim CI builds only what a PR changed, plus its children…</description>
-  </item>
-  <item>
-    <title>Docker Compose Data Stack Generator: a local stack in one file</title>
-    <link>https://stackpile.dev/blog/docker-stack</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/docker-stack</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Trying a tool should not start with an afternoon of YAML. Pick the services — Kafka, Postgres, MinIO, Airflow, Spark, Jupyter — and the generator writes…</description>
-  </item>
-  <item>
-    <title>Iceberg Maintenance Generator: the weekly routine, as CALL statements</title>
-    <link>https://stackpile.dev/blog/iceberg-maint</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/iceberg-maint</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Iceberg tables do not maintain themselves: small files accumulate, snapshots pile up, manifests bloat, and the table gets slower every week while looking…</description>
-  </item>
-  <item>
-    <title>Fact Table Designer: grain first, measures classified</title>
-    <link>https://stackpile.dev/blog/fact-designer</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/fact-designer</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Most fact-table mistakes are made before any SQL: an undeclared grain, and measures nobody classified. A balance summed over time, a percentage stored…</description>
-  </item>
-  <item>
-    <title>Surrogate Key SQL Generator: hash keys that agree everywhere</title>
-    <link>https://stackpile.dev/blog/surrogate-key</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/surrogate-key</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Facts and dimensions agree on keys, or nothing joins. Deterministic hash keys — the same business key always hashing to the same surrogate — remove the…</description>
-  </item>
-  <item>
-    <title>Spark Partition &amp; Shuffle Planner: partitions are the work</title>
-    <link>https://stackpile.dev/blog/spark-partition</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/spark-partition</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Spark jobs fail at the extremes: thousands of tiny partitions drowning in task overhead, or a handful of giant ones with one straggler holding the stage…</description>
-  </item>
-  <item>
-    <title>Pre-commit Config Generator: the same checks, locally and in CI</title>
-    <link>https://stackpile.dev/blog/precommit-data</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/precommit-data</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Checks that only run in CI are feedback at the slowest possible speed; checks that only run locally are optional. Pre-commit hooks run both — the…</description>
-  </item>
-  <item>
-    <title>Loan EMI, explained: why tenure quietly decides what a loan costs</title>
-    <link>https://stackpile.dev/blog/emi</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/emi</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>An EMI is engineered to look small. The number that actually describes a loan is the total interest, and it is decided less by the rate than by the…</description>
-  </item>
-  <item>
-    <title>Income tax, old vs new regime: the Rs 12 lakh line that decides everything</title>
-    <link>https://stackpile.dev/blog/income-tax</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/income-tax</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Under the new regime a resident with taxable income up to Rs 12 lakh pays nil tax after the rebate, and a salary up to Rs 12.75 lakh is tax-free once the…</description>
   </item>
 </channel></rss>

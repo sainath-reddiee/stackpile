@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
+require("../assets/js/preset-wave1.js"); require("../assets/js/preset-wave2.js"); require("../assets/js/preset-wave3.js");
 const P = require("../assets/js/preset-pipelines.js");
 
 const fakeFile = (name, type = "application/pdf") => ({ name, type });
@@ -43,11 +44,13 @@ const progress = () => {
   return { events, onStep: (i, s, n) => events.push([i, s, n]) };
 };
 
-test("six presets, entry-point mapping", () => {
-  assert.equal(P.PRESETS.length, 6);
-  assert.deepEqual(P.presetsForFile("a.pdf", ""), ["scan-ocr-csv", "merge-protect", "invoice-sql"]);
-  assert.deepEqual(P.presetsForFile("a.png", ""), ["image-pdf"]);
-  assert.deepEqual(P.presetsForFile("a.csv", ""), ["csv-report"]);
+test("24 presets (6 + Batch1 18), entry-point mapping", () => {
+  assert.equal(P.PRESETS.length, 24);
+  assert.ok(P.presetsForFile("a.pdf", "").includes("pdf-images-zip")); assert.equal(P.presetsForFile("a.pdf", "").length, 8);
+  assert.ok(P.presetsForFile("a.png", "").includes("batch-images-zip"));
+  assert.deepEqual(P.presetsForFile("a.csv", "").slice(0,2), ["csv-report", "csv-dq-parquet-sql"]);
+  assert.deepEqual(P.presetsForFile("a.json", ""), ["json-schema-mock-ddl"]);
+  assert.deepEqual(P.presetsForFile("a.mp3", ""), ["audio-transcribe-srt"]);
   assert.deepEqual(P.presetsForFile("a.zip", ""), []);
 });
 
