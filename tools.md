@@ -1165,26 +1165,29 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 - [Star-Delta Starter Sizing (Contactor & Overload)](https://stackpile.dev/tool/star-delta) — Size a star-delta starter from motor kW: full-load line current, phase voltage and current in star versus delta, star-phase starting current, and approximate main/delta/star contactor ratings and ove…
 - [Transformer Calculator (Efficiency, Regulation, Losses)](https://stackpile.dev/tool/transformer-calculator) — Rate a single- or three-phase transformer from its nameplate and test figures: turns ratio, full-load primary/secondary currents, iron and copper losses, efficiency at your load fraction and power fa…
 
+## VLSI Design
+
+- [Async FIFO Depth Calculator](https://stackpile.dev/tool/async-fifo-depth) — Minimum async FIFO depth from write/read frequencies and burst length, with safety margin, synchroniser-latency allowance, power-of-two rounding, Gray pointer width and memory size.
+- [Cache Geometry, AMAT & AMBA/AXI Bandwidth](https://stackpile.dev/tool/cache-amba-bandwidth) — Cache sets/index/tag bits and true storage overhead, average memory access time from hit rate and miss penalty, and AXI peak vs effective bandwidth with burst overhead.
+- [CDC Synchroniser MTBF Calculator](https://stackpile.dev/tool/cdc-synchroniser-mtbf) — Mean time between metastability failures for a 1-4 flop synchroniser from tau, T0, clock/data rates and resolution time — plus the resolution time and stage count your target MTBF actually needs.
+- [Clock Skew & Jitter Budget](https://stackpile.dev/tool/clock-skew-jitter-budget) — Where does your clock period actually go? Budget clock-to-Q, logic, setup, skew, jitter and duty distortion as ps and % of period, with linear vs RSS uncertainty and the logic budget left over.
+- [CMOS Delay, Dynamic Power & Leakage](https://stackpile.dev/tool/cmos-delay-power) — Alpha x C x V^2 x f dynamic power, leakage, RC delay, energy per transition, the frequency where leakage overtakes dynamic power, and a voltage-scaling table (alpha-power law).
+- [DFT Scan Chain & Test Time Calculator](https://stackpile.dev/tool/dft-scan-chain) — Scan chain lengths, shift+capture cycles, total test time, test data volume and fault coverage — and what splitting into more chains buys you.
+- [Floorplan Area, Utilisation & Wirelength (HPWL)](https://stackpile.dev/tool/floorplan-area-wirelength) — Die/block area, utilisation, whitespace, core size needed at your target utilisation, half-perimeter wirelength per net, and routing demand vs track capacity — with overlap and out-of-die checks.
+- [FSM Encoding Comparison (Binary / Gray / One-Hot / Johnson)](https://stackpile.dev/tool/fsm-encoding-compare) — Flops, illegal states, decode gates and toggle activity for binary, Gray, one-hot and Johnson encodings of your state count — with a recommendation and the assumptions stated.
+- [Logic Synthesis: Truth Table to Minimised SOP & Gates](https://stackpile.dev/tool/logic-synthesis-minimiser) — Quine-McCluskey minimisation (2-5 variables, don't cares included): prime implicants, exact minimum SOP and POS, literal count saved, and a NAND-NAND gate/transistor estimate.
+- [Setup & Hold Checker (with Skew Window)](https://stackpile.dev/tool/setup-hold-checker) — Setup and hold slack from max/min (slow/fast corner) delays, minimum period, and the exact skew window that satisfies both — including how much delay to add to fix a hold violation.
+- [STA Timing Slack Path Analyser](https://stackpile.dev/tool/sta-timing-slack) — Static timing analysis for one register-to-register path: arrival vs required time, slack, critical stage, minimum period and maximum frequency — with skew and uncertainty handled explicitly.
+- [Standard-Cell Drive Strength & FO4 Delay](https://stackpile.dev/tool/standard-cell-drive-fo4) — Delay and slew vs drive strength and load, the cell's FO4 delay, maximum fanout for a target delay, and the drive strength your load actually needs.
+- [Transistor Sizing & Logical Effort](https://stackpile.dev/tool/transistor-sizing-logical-effort) — Logical-effort path delay (G, B, H, F, stage effort, delay in tau and FO4), optimal stage count, and NMOS/PMOS widths for series/parallel stacks at your mobility ratio.
+- [Verilog / SystemVerilog Lint](https://stackpile.dev/tool/verilog-lint) — Catch the classic RTL bugs before synthesis: blocking in clocked blocks, nonblocking in combinational logic, latch inference, incomplete sensitivity lists, multiple drivers, literal overflow, delays…
+- [Verilog Testbench Generator](https://stackpile.dev/tool/testbench-generator) — Generate a complete SystemVerilog testbench from a port list: clock, reset sequence, stimulus vectors, VCD dump, $monitor and a watchdog timeout — ready to paste into your simulator.
+
 ## Other
 
-- [async-fifo-depth](https://stackpile.dev/tool/async-fifo-depth)
-- [cache-amba-bandwidth](https://stackpile.dev/tool/cache-amba-bandwidth)
-- [cdc-synchroniser-mtbf](https://stackpile.dev/tool/cdc-synchroniser-mtbf)
-- [clock-skew-jitter-budget](https://stackpile.dev/tool/clock-skew-jitter-budget)
-- [cmos-delay-power](https://stackpile.dev/tool/cmos-delay-power)
-- [dft-scan-chain](https://stackpile.dev/tool/dft-scan-chain)
-- [floorplan-area-wirelength](https://stackpile.dev/tool/floorplan-area-wirelength)
-- [fsm-encoding-compare](https://stackpile.dev/tool/fsm-encoding-compare)
-- [logic-synthesis-minimiser](https://stackpile.dev/tool/logic-synthesis-minimiser)
 - [pdf-privacy-scan](https://stackpile.dev/tool/pdf-privacy-scan)
 - [pdf-redaction-check](https://stackpile.dev/tool/pdf-redaction-check)
 - [pdf-remove-restrictions](https://stackpile.dev/tool/pdf-remove-restrictions)
-- [setup-hold-checker](https://stackpile.dev/tool/setup-hold-checker)
-- [sta-timing-slack](https://stackpile.dev/tool/sta-timing-slack)
-- [standard-cell-drive-fo4](https://stackpile.dev/tool/standard-cell-drive-fo4)
-- [testbench-generator](https://stackpile.dev/tool/testbench-generator)
-- [transistor-sizing-logical-effort](https://stackpile.dev/tool/transistor-sizing-logical-effort)
-- [verilog-lint](https://stackpile.dev/tool/verilog-lint)
 
 ## Blog
 
