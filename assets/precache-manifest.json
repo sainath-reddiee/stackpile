@@ -1,16 +1,16 @@
 {
- "build": "86069861c7ea",
- "totalBytes": 5267245,
+ "build": "6794869d10b4",
+ "totalBytes": 5300802,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 378805,
-   "hash": "883a554eda35e45a"
+   "bytes": 378872,
+   "hash": "fbe4a13693ae35e4"
   },
   {
    "url": "/manifest.webmanifest",
    "bytes": 1283,
-   "hash": "9f15e69ef933576f"
+   "hash": "80e85ca57d861e63"
   },
   {
    "url": "/icon-192.png",
@@ -133,9 +133,9 @@
    "hash": "179ace9e322465dd"
   },
   {
-   "url": "/assets/js/app-part-20.js?v=92f74045",
-   "bytes": 96839,
-   "hash": "92f740451c1e567f"
+   "url": "/assets/js/app-part-20.js?v=279e3f22",
+   "bytes": 105741,
+   "hash": "279e3f22abe4e668"
   },
   {
    "url": "/assets/js/app-part-17.js?v=cbfd73eb",
@@ -278,9 +278,14 @@
    "hash": "190389372956904d"
   },
   {
-   "url": "/assets/js/preset-pipelines.js?v=03696a4e",
-   "bytes": 94802,
-   "hash": "03696a4e85ee1691"
+   "url": "/assets/js/preset-soon.js?v=247e3aa9",
+   "bytes": 23787,
+   "hash": "247e3aa94a95096c"
+  },
+  {
+   "url": "/assets/js/preset-pipelines.js?v=265b2a87",
+   "bytes": 95603,
+   "hash": "265b2a8730132950"
   },
   {
    "url": "/assets/js/pwa.js?v=623ff003",
