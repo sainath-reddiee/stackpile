@@ -125,7 +125,7 @@
     ["Files & documents",["PDF","Images","Office","Media","Files"]],
     ["Data & code",["Data & Formats","Data Engineering","SQL & Databases","Developer","AI Tools","Agent Skills"]],
     ["Work & money",["Business & Finance","Money","Productivity","Social & Marketing","Design"]],
-    ["Life & learning",["Utilities","Security","Health","Students","Medical Coding","Computer Science","Electrical Engineering"]]
+    ["Life & learning",["Utilities","Security","Health","Students","Medical Coding","Computer Science","Electrical Engineering","Civil & Construction","VLSI Design"]]
   ];
   var GROUP_KEY="stackpile_rail_groups_v1";
   function collapsedGroups(){

@@ -4593,5 +4593,80 @@
   "cat": "Civil & Construction",
   "name": "Slope & Gradient Calculator (Rise, Run, Ratio, Degrees)",
   "file": "civil-construction/civil-slope-gradient.js"
+ },
+ "sta-timing-slack": {
+  "cat": "VLSI Design",
+  "name": "STA Timing Slack Path Analyser",
+  "file": "vlsi-design/sta-timing-slack.js"
+ },
+ "setup-hold-checker": {
+  "cat": "VLSI Design",
+  "name": "Setup & Hold Checker (with Skew Window)",
+  "file": "vlsi-design/setup-hold-checker.js"
+ },
+ "clock-skew-jitter-budget": {
+  "cat": "VLSI Design",
+  "name": "Clock Skew & Jitter Budget",
+  "file": "vlsi-design/clock-skew-jitter-budget.js"
+ },
+ "cmos-delay-power": {
+  "cat": "VLSI Design",
+  "name": "CMOS Delay, Dynamic Power & Leakage",
+  "file": "vlsi-design/cmos-delay-power.js"
+ },
+ "transistor-sizing-logical-effort": {
+  "cat": "VLSI Design",
+  "name": "Transistor Sizing & Logical Effort",
+  "file": "vlsi-design/transistor-sizing-logical-effort.js"
+ },
+ "logic-synthesis-minimiser": {
+  "cat": "VLSI Design",
+  "name": "Logic Synthesis: Truth Table to Minimised SOP & Gates",
+  "file": "vlsi-design/logic-synthesis-minimiser.js"
+ },
+ "fsm-encoding-compare": {
+  "cat": "VLSI Design",
+  "name": "FSM Encoding Comparison (Binary / Gray / One-Hot / Johnson)",
+  "file": "vlsi-design/fsm-encoding-compare.js"
+ },
+ "verilog-lint": {
+  "cat": "VLSI Design",
+  "name": "Verilog / SystemVerilog Lint",
+  "file": "vlsi-design/verilog-lint.js"
+ },
+ "testbench-generator": {
+  "cat": "VLSI Design",
+  "name": "Verilog Testbench Generator",
+  "file": "vlsi-design/testbench-generator.js"
+ },
+ "async-fifo-depth": {
+  "cat": "VLSI Design",
+  "name": "Async FIFO Depth Calculator",
+  "file": "vlsi-design/async-fifo-depth.js"
+ },
+ "cdc-synchroniser-mtbf": {
+  "cat": "VLSI Design",
+  "name": "CDC Synchroniser MTBF Calculator",
+  "file": "vlsi-design/cdc-synchroniser-mtbf.js"
+ },
+ "cache-amba-bandwidth": {
+  "cat": "VLSI Design",
+  "name": "Cache Geometry, AMAT & AMBA/AXI Bandwidth",
+  "file": "vlsi-design/cache-amba-bandwidth.js"
+ },
+ "dft-scan-chain": {
+  "cat": "VLSI Design",
+  "name": "DFT Scan Chain & Test Time Calculator",
+  "file": "vlsi-design/dft-scan-chain.js"
+ },
+ "floorplan-area-wirelength": {
+  "cat": "VLSI Design",
+  "name": "Floorplan Area, Utilisation & Wirelength (HPWL)",
+  "file": "vlsi-design/floorplan-area-wirelength.js"
+ },
+ "standard-cell-drive-fo4": {
+  "cat": "VLSI Design",
+  "name": "Standard-Cell Drive Strength & FO4 Delay",
+  "file": "vlsi-design/standard-cell-drive-fo4.js"
  }
 }
