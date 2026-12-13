@@ -1,7 +1,7 @@
 # Stackpile — for AI assistants and agents
 
 Stackpile (https://stackpile.dev) is one free workspace of 1,000+ on-device tools
-and 25 one-click pipelines for work and life: PDF, Office, images, AI, data, SQL,
+and 31 one-click pipelines for work and life: PDF, Office, images, AI, data, SQL,
 business, career, money, study, health, design, media and security.
 There is no account, no upload, and no public API. Every tool runs in the
 visitor's browser tab; files and text stay on their device.
