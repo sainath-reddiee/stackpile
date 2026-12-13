@@ -32,3 +32,24 @@ test("pipelines page: 24 guide links + workflow link, cards mount+bind", () => {
   assert.ok(preset.includes("bindCards(host)"));
   assert.ok(preset.includes("MutationObserver")); // remounts when page injected
 });
+
+test("pipelines page shows ALL 24 as visible grid, not mobile swipe row", async () => {
+  const vm = await import("node:vm");
+  const ctx = { console, setTimeout, clearTimeout };
+  ctx.self = ctx; ctx.window = ctx; ctx.globalThis = ctx;
+  vm.createContext(ctx);
+  for (const f of ["preset-wave1.js", "preset-wave2.js", "preset-wave3.js", "preset-pipelines.js"])
+    vm.runInContext(fs.readFileSync(new URL("../assets/js/" + f, import.meta.url), "utf8"), ctx, { filename: f });
+  const api = ctx.StackpilePipelines || ctx.module?.exports;
+  assert.ok(api, "pipeline api exported");
+  assert.equal(api.PRESETS.length, 24);
+  assert.equal(new Set(api.PRESETS.map(p => p.id)).size, 24);
+  // Page mount: count label + all-cards grid class (no slice, no swipe)
+  assert.ok(preset.includes("spp-count"));
+  assert.ok(preset.includes('PRESETS.length + \' pipelines'));
+  assert.ok(preset.includes('class="spp-cards spp-cards-all"'));
+  assert.ok(!/mountPage[\s\S]{0,300}slice\(0, 6\)/.test(preset));
+  // CSS: page grid stays grid + visible on mobile; swipe only for home strip
+  assert.ok(preset.includes(".spp-cards-all{display:grid"));
+  assert.ok(preset.includes("@media(max-width:640px){.spp-cards-all{display:grid;grid-template-columns:1fr;overflow:visible}"));
+});

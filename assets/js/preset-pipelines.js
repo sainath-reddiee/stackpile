@@ -826,7 +826,7 @@
   var CSS = ""
     + ".spp-strip{margin:18px 0 6px;padding:14px;border:2px solid var(--accent,#0e7a5f);border-radius:18px;background:linear-gradient(135deg,rgba(14,122,95,.10),rgba(217,164,65,.12))}.spp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}.spp-badge{background:var(--accent,#0e7a5f);color:#fff;font-size:.68rem;font-weight:900;letter-spacing:.08em;padding:3px 8px;border-radius:999px}.spp-sub{margin:0 0 10px;font-size:.85rem;color:var(--ink-2,#5b4a38)}.spp-card .spp-steps{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.spp-card .spp-steps i{font-style:normal;font-size:.68rem;font-weight:700;border:1px solid var(--line,#d8c9ae);border-radius:999px;padding:2px 7px;white-space:nowrap}.spp-guide{display:inline-block;margin-top:9px;font-size:.78rem;font-weight:800}"
     + ".spp-head h2{font-size:1.05rem;margin:0}.spp-head span{font-size:.82rem;color:var(--ink-2,#5b4a38)}"
-    + ".spp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding:2px}@media(max-width:640px){.spp-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px}.spp-cardwrap{flex:0 0 85%;scroll-snap-align:start}}"
+    + ".spp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding:2px}@media(max-width:640px){.spp-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px}.spp-cardwrap{flex:0 0 85%;scroll-snap-align:start}}.spp-count{font-weight:800;margin:0 0 10px}.spp-cards-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;overflow:visible}@media(max-width:640px){.spp-cards-all{display:grid;grid-template-columns:1fr;overflow:visible}.spp-cards-all .spp-cardwrap{flex:none;width:auto}}"
     + ".spp-cardwrap{display:flex;flex-direction:column;background:var(--panel,#fffaf0);border:var(--border,1.5px solid var(--line,#d8c9ae));border-radius:18px;padding:16px;box-shadow:var(--shadow,5px 5px 0 rgba(38,25,14,.13));min-width:0}"
     + ".spp-card{display:block;width:100%;text-align:left;cursor:pointer;border:0;background:none;color:var(--ink,#26190e);padding:0;font:inherit}"
     + ".spp-cardwrap:hover{transform:translate(-1px,-1px)}.spp-card b{display:block;font-size:1rem;line-height:1.15;font-weight:800;letter-spacing:-.01em;margin-bottom:5px}"
@@ -1110,7 +1110,7 @@
     row.innerHTML = '<h3 style="margin:12px 0 6px">1-click pipelines</h3>' +
       '<p class="wf-note">Whole chains that run themselves with carry-over and progress — ' +
       "or keep building your own chain above.</p>" +
-      '<div class="spp-cards">' + PRESETS.map(cardHtml).join("") + "</div>";
+      '<div class="spp-cards spp-cards-all">' + PRESETS.map(cardHtml).join("") + "</div>";
     presetsHost.parentNode.insertBefore(row, presetsHost.nextSibling);
     bindCards(row);
   }
@@ -1119,7 +1119,7 @@
     var host = document.getElementById("sppPageCards");
     if (!host || host.getAttribute("data-spp-mounted")) return;
     injectCss();
-    host.innerHTML = '<div class="spp-cards">' + PRESETS.map(cardHtml).join("") + "</div>";
+    host.innerHTML = '<div class="spp-cards spp-cards-all">' + PRESETS.map(cardHtml).join("") + "</div>";
     host.setAttribute("data-spp-mounted", "1");
     bindCards(host);
   }
