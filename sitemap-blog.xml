@@ -463,8 +463,62 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/cpu-scheduling-guide</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/vlsm-subnet-planner-guide</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/kmap-solver-guide</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/cable-sizing-guide</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/home-load-estimator-guide</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/ac-phasor-power-guide</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-vlsm-subnet-plan</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-load-cable-breaker-sizing</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/aadhaar-pan</loc>
     <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/ac-phasor-power</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -895,6 +949,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/automata-simulator</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/avro-jsonschema</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
@@ -1117,6 +1177,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/cable-sizing</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/caesar</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
@@ -1179,6 +1245,12 @@
   <url>
     <loc>https://stackpile.dev/blog/chmod</loc>
     <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/circuit-solver</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -1273,6 +1345,18 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/compiler-first-follow</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/complexity-analyser</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/compose-gen</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
@@ -1341,6 +1425,12 @@
   <url>
     <loc>https://stackpile.dev/blog/cpp-format</loc>
     <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/cpu-scheduling</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -1627,6 +1717,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/dbms-normalisation</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/dbt-ci</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
@@ -1723,6 +1819,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/disk-scheduling</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/dns-lookup</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
@@ -1813,6 +1915,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/earthing-calculator</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/ecdsa-gen</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
@@ -1839,6 +1947,12 @@
   <url>
     <loc>https://stackpile.dev/blog/encrypt-text</loc>
     <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/energy-audit</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -2263,6 +2377,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/harmonics-thd</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/hash</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
@@ -2301,6 +2421,12 @@
   <url>
     <loc>https://stackpile.dev/blog/hmac-gen</loc>
     <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/home-load-estimator</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -3001,6 +3127,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/kmap-solver</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/kokoro-tts</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
@@ -3511,6 +3643,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/motor-calculator</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/multi-url-opener</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
@@ -3897,6 +4035,12 @@
   <url>
     <loc>https://stackpile.dev/blog/packing-slip</loc>
     <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/page-replacement</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -5809,6 +5953,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/sorting-visualiser</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/spark-partition</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
@@ -5967,6 +6117,12 @@
   <url>
     <loc>https://stackpile.dev/blog/ssy-calc</loc>
     <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/star-delta</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -6265,6 +6421,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/transformer-calculator</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/tsv-convert</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
@@ -6495,6 +6657,12 @@
   <url>
     <loc>https://stackpile.dev/blog/viewport-units</loc>
     <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/vlsm-subnet-planner</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -6759,102 +6927,6 @@
   <url>
     <loc>https://stackpile.dev/blog/zodiac</loc>
     <lastmod>2026-12-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-concrete-quantity</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-brick-masonry</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-plaster-quantity</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-tiles-flooring</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-paint-quantity</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-excavation</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-pcc-quantity</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-house-cost</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-rebar-weight</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-cutting-length</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-stirrup-length</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-lap-development</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-plot-area</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-land-unit-converter</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/civil-slope-gradient</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://stackpile.dev/blog/pipeline-civil-boq-quantity-cost-estimate</loc>
-    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

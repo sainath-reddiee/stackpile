@@ -1121,6 +1121,32 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 - [XLSX to TSV](https://stackpile.dev/tool/oc-xlsx-tsv) — Convert xlsx files to tsv in the browser.
 - [XLSX to XLS](https://stackpile.dev/tool/oc-xlsx-xls) — Convert xlsx files to xls in the browser.
 
+## Computer Science
+
+- [Algorithm Complexity Analyser](https://stackpile.dev/tool/complexity-analyser) — Growth-rate table from n=10 to 1,000,000, time estimates at your machine speed, and Master Theorem solving for divide-and-conquer recurrences.
+- [CPU Scheduling Simulator](https://stackpile.dev/tool/cpu-scheduling) — FCFS, SJF, SRTF, Round Robin and Priority scheduling with Gantt charts, waiting/turnaround tables and a side-by-side comparison.
+- [DBMS Normalisation Checker](https://stackpile.dev/tool/dbms-normalisation) — Attribute closure, candidate keys, prime attributes and 2NF/3NF/BCNF violation checks from your functional dependencies.
+- [DFA / NFA Simulator](https://stackpile.dev/tool/automata-simulator) — Simulate a DFA or NFA (with epsilon transitions) step by step, or build an NFA from a regular expression via Thompson construction and test strings against it.
+- [Disk Scheduling Simulator](https://stackpile.dev/tool/disk-scheduling) — FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK disk scheduling with seek sequences, total head movement and comparison.
+- [FIRST / FOLLOW & LL(1) Table](https://stackpile.dev/tool/compiler-first-follow) — Compute FIRST and FOLLOW sets for a context-free grammar, build the LL(1) parsing table and flag conflicts and left recursion.
+- [Karnaugh Map Solver](https://stackpile.dev/tool/kmap-solver) — 2-4 variable K-map with minterms and don't cares: prime implicants, grouping, and minimised SOP and POS expressions.
+- [Page Replacement Simulator](https://stackpile.dev/tool/page-replacement) — FIFO, LRU, Optimal and LFU page replacement with a step-by-step frame trace, page-fault counts and hit ratios.
+- [Sorting Algorithm Visualiser](https://stackpile.dev/tool/sorting-visualiser) — Bubble, selection, insertion, merge and quick sort with pass-by-pass traces, comparison/swap counts and a complexity table.
+- [VLSM Subnet Planner](https://stackpile.dev/tool/vlsm-subnet-planner) — Split a base network into variable-length subnets sized to each department's host count, with network/broadcast/usable ranges and waste per subnet.
+
+## Electrical Engineering
+
+- [3-Phase Induction Motor Calculator](https://stackpile.dev/tool/motor-calculator) — Work a three-phase induction motor from its rating plate: synchronous speed, slip, shaft torque, input power and estimated full-load line current, plus direct-on-line versus star-delta starting curre…
+- [AC Phasor, Power & PF Correction (R-L-C)](https://stackpile.dev/tool/ac-phasor-power) — Full single-phase AC analysis of an R-L-C load, series or parallel: XL, XC, impedance as a phasor (magnitude and angle), current, power factor with lag/lead, P/Q/S power triangle, series/parallel res…
+- [Cable Sizing & Breaker Calculator (with Voltage Drop)](https://stackpile.dev/tool/cable-sizing) — Size a copper or aluminium cable and its MCB/MCCB together, the way the rules require: load current from kW/pf/voltage, smallest standard size whose derated ampacity carries the load, voltage drop ov…
+- [Earthing / Grounding Resistance Calculator](https://stackpile.dev/tool/earthing-calculator) — Estimate earth-electrode resistance from soil resistivity and rod geometry (Dwight formula), for a single rod and for parallel rods with a utilisation factor, check it against your target resistance,…
+- [Energy Audit & Savings Calculator (LED / BLDC)](https://stackpile.dev/tool/energy-audit) — Audit appliances by hours of use: annual kWh, cost at your tariff and CO2 at your emission factor, then a replacement scenario (LED for tube lights, BLDC for induction fans, efficient AC and so on) w…
+- [Harmonics, THD, TDD & Neutral Loading](https://stackpile.dev/tool/harmonics-thd) — Turn a measured harmonic current spectrum into the numbers that matter: current THD, TDD against maximum demand current, true RMS current, distortion power factor and true PF, per-harmonic amps with…
+- [Home Load Estimator & Sanctioned Load (India)](https://stackpile.dev/tool/home-load-estimator) — Estimate a home's connected load and maximum demand from an appliance list, apply a diversity factor, suggest a sanctioned load to apply for, and estimate monthly units and bill at YOUR tariff. Built…
+- [Resistor Circuit Solver (Series / Parallel / Mixed)](https://stackpile.dev/tool/circuit-solver) — Solve a DC resistor network properly, not just Ohm's law for one resistor: series, parallel, or a mixed network (R1 in series with a parallel bank R2/R3/R4, then R5), with equivalent resistance, tota…
+- [Star-Delta Starter Sizing (Contactor & Overload)](https://stackpile.dev/tool/star-delta) — Size a star-delta starter from motor kW: full-load line current, phase voltage and current in star versus delta, star-phase starting current, and approximate main/delta/star contactor ratings and ove…
+- [Transformer Calculator (Efficiency, Regulation, Losses)](https://stackpile.dev/tool/transformer-calculator) — Rate a single- or three-phase transformer from its nameplate and test figures: turns ratio, full-load primary/secondary currents, iron and copper losses, efficiency at your load fraction and power fa…
+
 ## Other
 
 - [pdf-privacy-scan](https://stackpile.dev/tool/pdf-privacy-scan)
@@ -1206,24 +1232,13 @@ Every tool runs in the browser. No account, no upload. Home: https://stackpile.d
 - [Remove EXIF and location data from a photo](https://stackpile.dev/blog/remove-photo-location-data) — Check a JPEG for GPS coordinates with the EXIF Viewer, strip EXIF, XMP and thumbnails by re-encoding, then verify the clean copy before you share it.
 - [Scanned PDF to Word: OCR first, then convert](https://stackpile.dev/blog/scanned-pdf-to-word) — A scanned PDF has no text to convert, so Word tools return nothing. Run OCR first (22 languages, first 20 pages), then convert — with honest quality limits.
 - [Which PDF split tool do you need?](https://stackpile.dev/blog/which-pdf-split-tool) — Split a PDF by pages, halves, chunks, file size, bookmarks or a search word: a plain router across Stackpile's split tools, with outputs and limits.
+- [CPU Scheduling Algorithms Explained: FCFS, SJF, SRTF, Round Robin and Priority](https://stackpile.dev/blog/cpu-scheduling-guide) — Every operating system course asks the same question five ways: given a set of processes with arrival and burst times, who runs when \u2014 and what does that choice cost in waiti…
+- [VLSM Subnetting Explained: One Network, Right-Sized Subnets](https://stackpile.dev/blog/vlsm-subnet-planner-guide) — Fixed-length subnetting wastes addresses: give every department a /26 and the 5-host server segment throws away 57 addresses. Variable Length Subnet Masking (VLSM) sizes each subn…
+- [Karnaugh Maps Explained: From Minterms to the Simplest Expression](https://stackpile.dev/blog/kmap-solver-guide) — A Karnaugh map (K-map) turns Boolean minimisation into pattern-spotting: lay the truth table out so neighbouring cells differ in exactly one variable, then group the 1s into the l…
+- [Cable Sizing and Breaker Selection: The Three Checks (Worked Example)](https://stackpile.dev/blog/cable-sizing-guide) — Most cable mistakes are not arithmetic mistakes. They are missing-check mistakes: the cable carries the load, so it gets installed \u2014 and nobody checked that the breaker actua…
+- [How Much Sanctioned Load Does Your Home Need? (Worked Example)](https://stackpile.dev/blog/home-load-estimator-guide) — "How many kW should I apply for?" is answered badly two ways: adding up every nameplate watt (overstates, because everything never runs at once) or guessing from the neighbour&#x2…
+- [AC Phasors, Resonance and Power-Factor Correction (Worked Examples)](https://stackpile.dev/blog/ac-phasor-power-guide) — Resistance is only half of AC. Inductors and capacitors store and return energy, shifting current out of phase with voltage \u2014 which is why a load can draw large current while…
+- [1-Click Pipeline: IP block to VLSM subnet plan pack](https://stackpile.dev/blog/pipeline-vlsm-subnet-plan) — Drop a base CIDR plus name,hosts rows and download a largest-first VLSM allocation as CSV and report \u2014 masks, ranges, waste and free space.
+- [1-Click Pipeline: load list to cable and breaker sizing report](https://stackpile.dev/blog/pipeline-load-cable-breaker-sizing) — Drop an appliance load list and get demand load, design current, cable size, MCB rating and voltage-drop check as a report plus CSV.
 - Short guides for every tool live at https://stackpile.dev/blog/<tool-id>; the guide index is [the blog](https://stackpile.dev/blog)
 
-## Civil & Construction
-
-Estimation and site maths for India: concrete, brick, plaster, tiles, paint, excavation, steel weight and cutting lengths, plot area and land units. Your rates only, IS references stated, preliminary estimates - not structural design.
-
-- [Concrete Quantity Calculator (Cement, Sand, Aggregate)](https://stackpile.dev/tool/civil-concrete-quantity) — Nominal-mix concrete quantity: cement bags, sand and aggregate for a slab, beam or footing volume, with wastage and your own rates. IS 456 nominal proportions; preliminary estimate only.
-- [Brick Masonry Calculator (Bricks, Cement, Sand)](https://stackpile.dev/tool/civil-brick-masonry) — Bricks, mortar cement and sand for a wall, with openings, mortar ratio, wastage and your own rates. Preliminary estimate only.
-- [Plaster Quantity Calculator (Cement & Sand)](https://stackpile.dev/tool/civil-plaster-quantity) — Cement bags and sand for wall/ceiling plaster by area, thickness and mortar ratio, with wastage and your own rates.
-- [Tiles & Flooring Calculator (Tiles and Boxes)](https://stackpile.dev/tool/civil-tiles-flooring) — Floor/wall tiles and boxes to order from room size, tile size, wastage and tiles per box, with your own box rate.
-- [Paint & Putty Quantity Calculator](https://stackpile.dev/tool/civil-paint-quantity) — Paint litres, primer and putty from wall area, coats and the coverage printed on your product, with your own rates.
-- [Excavation & Earthwork Calculator (Volume, Loose Soil, Truck Loads)](https://stackpile.dev/tool/civil-excavation) — Bank volume, loose volume after bulking and truck loads for a pit, trench or footing excavation.
-- [PCC Quantity Calculator (Plain Cement Concrete)](https://stackpile.dev/tool/civil-pcc-quantity) — Cement, sand and aggregate for PCC bedding/levelling concrete (M7.5/M10/M15 nominal mixes), with wastage and your rates.
-- [House Construction Cost Estimator (Your Rate per Sq Ft)](https://stackpile.dev/tool/civil-house-cost) — Budget estimate from built-up area and YOUR rate per sq ft, with contingency and GST you enter. No market rate is supplied or implied.
-- [Steel Rebar Weight Calculator (D2/162)](https://stackpile.dev/tool/civil-rebar-weight) — Weight per metre, per bar and total steel quantity from bar diameter, length and count, with your rate per kg.
-- [Bar Cutting Length Calculator (Hooks & Bend Deductions)](https://stackpile.dev/tool/civil-cutting-length) — Cutting length of a straight bar with end hooks and bend deductions, ready to check against your BBS.
-- [Stirrup Cutting Length Calculator (Rectangular Link)](https://stackpile.dev/tool/civil-stirrup-length) — Centreline cutting length and weight of a rectangular stirrup/link from beam size, cover and stirrup diameter.
-- [Lap & Development Length Calculator (IS 456)](https://stackpile.dev/tool/civil-lap-development) — Development length Ld and lap length from bar diameter, steel grade, concrete grade and lap condition, per IS 456 clause 26.2.
-- [Plot Area Calculator (Rectangle & Four Sides)](https://stackpile.dev/tool/civil-plot-area) — Plot area in sq ft, sq m, cents, gunthas and acres - rectangle, or an irregular four-sided plot split by a diagonal.
-- [Land Unit Converter (Sq Ft, Cent, Guntha, Acre)](https://stackpile.dev/tool/civil-land-unit-converter) — Convert land area between sq ft, sq m, sq yd, cent, guntha, acre and hectare. Bigha is excluded because it varies by state.
-- [Slope & Gradient Calculator (Rise, Run, Ratio, Degrees)](https://stackpile.dev/tool/civil-slope-gradient) — Gradient percent, 1-in-x ratio, angle and slope length from rise and run - for ramps, roads, drains and roofs.

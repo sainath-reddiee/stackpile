@@ -58,6 +58,8 @@ const CAT_SLUGS = [
   "students",
   "productivity",
   "office",
+  "computer-science",
+  "electrical-engineering",
 ];
 
 /* Non-working placeholder tools: excluded here (tool + blog twin) and

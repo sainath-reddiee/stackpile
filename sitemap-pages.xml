@@ -44,7 +44,7 @@
   </url>
   <url>
     <loc>https://stackpile.dev/page/about</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -241,9 +241,15 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://stackpile.dev/civil-construction</loc>
+    <loc>https://stackpile.dev/computer-science</loc>
     <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/electrical-engineering</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

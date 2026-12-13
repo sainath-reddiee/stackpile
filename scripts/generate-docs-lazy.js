@@ -12,7 +12,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const ROOT = path.join(__dirname, "..");
-const ORDER = ["developer.js","data-text.js","more-1.js","more-2.js","more-3.js","more-4.js","more-5.js","more-6.js","more-7.js","office.js","med-ri-a.js","med-ri-b.js","med-ri-c.js","med-ri-d.js","security-utilities.js","business-design.js","money-1.js","money-2.js","health-1.js","students-prod.js","civil-1.js"];
+const ORDER = ["developer.js","data-text.js","more-1.js","more-2.js","more-3.js","more-4.js","more-5.js","more-6.js","more-7.js","office.js","med-ri-a.js","med-ri-b.js","med-ri-c.js","med-ri-d.js","security-utilities.js","business-design.js","money-1.js","money-2.js","health-1.js","students-prod.js","cse-ee.js"];
 const sandbox = { window: {}, console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
