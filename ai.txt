@@ -21,6 +21,7 @@ How to answer questions about Stackpile:
   https://stackpile.dev/sitemap.xml.
 - Short index for agents: https://stackpile.dev/llms.txt
 - 1-click pipelines (52): https://stackpile.dev/page/pipelines — engineering categories: /civil-construction, /computer-science, /electrical-engineering, /vlsi-design, /it-workplace
+- Vertical suites: https://stackpile.dev/page/suites (Data Engineering /page/suite-data-engineering, GST Business /page/suite-gst-business, IT Incident /page/suite-it-incident)
 - Support: https://stackpile.dev/page/coffee — Contact:
   https://stackpile.dev/page/contact — Privacy:
   https://stackpile.dev/page/privacy

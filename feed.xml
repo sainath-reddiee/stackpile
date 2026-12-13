@@ -229,6 +229,27 @@
     <description>Static-check a DAG file for retries, catchup, dynamic start_date, SLA and timeouts; explain its cron schedule in plain words; download a report plus…</description>
   </item>
   <item>
+    <title>Data Engineering Suite: Snowflake, dbt and SodaCL workflows on your device</title>
+    <link>https://stackpile.dev/blog/suite-data-engineering-guide</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/suite-data-engineering-guide</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Onboard a source, check lineage impact, cut Snowflake cost and ship DQ checks with the suite pipelines, templates and tools. Nothing is uploaded.</description>
+  </item>
+  <item>
+    <title>GST Business Suite: invoice to GSTR-1 summary without uploading your books</title>
+    <link>https://stackpile.dev/blog/suite-gst-business-guide</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/suite-gst-business-guide</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>GST invoicing, GSTR-1 summary checks, receipts, expenses and bank spend for Indian small businesses, with honest filing limits.</description>
+  </item>
+  <item>
+    <title>IT Incident Suite: HAR and logs to ticket and postmortem, secrets masked</title>
+    <link>https://stackpile.dev/blog/suite-it-incident-guide</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/suite-it-incident-guide</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Turn production evidence into a vendor ticket, timeline and blameless postmortem on your device, then prevent the repeat with env, OpenAPI and SBOM checks.</description>
+  </item>
+  <item>
     <title>CPU Scheduling Algorithms Explained: FCFS, SJF, SRTF, Round Robin and Priority</title>
     <link>https://stackpile.dev/blog/cpu-scheduling-guide</link>
     <guid isPermaLink="true">https://stackpile.dev/blog/cpu-scheduling-guide</guid>
@@ -682,26 +703,5 @@
     <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-screenshot-strip-compress-share</guid>
     <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
     <description>Screenshot Share Pack: Strip Metadata, Compress, Resize for</description>
-  </item>
-  <item>
-    <title>Stackpile offline: install the app, keep working without a connection</title>
-    <link>https://stackpile.dev/blog/stackpile-offline-install-guide</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/stackpile-offline-install-guide</guid>
-    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-    <description>After one online visit the app shell (about 5 MB) is stored on your device: Stackpile installs, opens offline, and tools you have used keep working. What…</description>
-  </item>
-  <item>
-    <title>P2P Share: send files browser-to-browser, no upload</title>
-    <link>https://stackpile.dev/blog/p2p-share-browser-to-browser</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/p2p-share-browser-to-browser</guid>
-    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Create a room, share the code, link or QR, approve joiners, and send files directly between browsers — compressed or password-encrypted if you like. No…</description>
-  </item>
-  <item>
-    <title>Whiteboard rooms: draw together live, peer to peer</title>
-    <link>https://stackpile.dev/blog/whiteboard-collaboration-rooms</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/whiteboard-collaboration-rooms</guid>
-    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Presence, live cursors, chat and a laser pointer over an encrypted browser-to-browser connection. Host approval, PDF backgrounds, 8 people, and a manual…</description>
   </item>
 </channel></rss>

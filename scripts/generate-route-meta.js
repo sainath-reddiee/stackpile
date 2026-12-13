@@ -310,7 +310,7 @@ function collectPages() {
   if (start < 0) return pages;
   const end = text.indexOf("\nfunction renderPage", start);
   const block = text.slice(start, end < 0 ? undefined : end);
-  const re = /([A-Za-z0-9_]+):\{title:"((?:[^"\\]|\\.)*)"/g;
+  const re = /"?([A-Za-z0-9_-]+)"?:\{title:"((?:[^"\\]|\\.)*)"/g;
   let m;
   while ((m = re.exec(block))) {
     const obj = extractObject(block, m.index + m[1].length + 1);
@@ -373,7 +373,7 @@ const put = (p, t, d, k, extra) => {
 
 /* home */
 put("/", "Stackpile: 1,000+ Free On-Device Tools & 1-Click Pipelines",
-  "Every tool for work and life. One pile, on your device — 1,000+ free tools and 44 one-click pipelines for documents, images, AI, data, business, career, money, study and more. No uploads, no account.",
+  "Every tool for work and life. One pile, on your device — 1,000+ free tools and 52 one-click pipelines for documents, images, AI, data, business, career, money, study and more. No uploads, no account.",
   "home", { n: "Stackpile" });
 
 /* tools */

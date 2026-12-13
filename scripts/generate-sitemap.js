@@ -33,6 +33,10 @@ const STATIC_PATHS = [
   "/page/sponsors",
   "/page/install",
   "/page/pipelines",
+  "/page/suites",
+  "/page/suite-data-engineering",
+  "/page/suite-gst-business",
+  "/page/suite-it-incident",
 ];
 
 const CAT_SLUGS = [

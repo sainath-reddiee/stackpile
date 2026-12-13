@@ -415,6 +415,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/suite-data-engineering-guide</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/suite-gst-business-guide</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/suite-it-incident-guide</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/cgst-sgst-vs-igst</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>

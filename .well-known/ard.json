@@ -11,7 +11,7 @@
       "displayName": "Stackpile tool catalog (1,000+ browser tools)",
       "type": "text/markdown",
       "url": "https://stackpile.dev/tools.md",
-      "description": "Catalog of 1,000+ free on-device tools across 26 categories: PDF, Office, images, AI, data engineering, SQL, developer, civil, computer science, electrical and VLSI design, plus 36 one-click pipelines. Files processed locally, never uploaded.",
+      "description": "Catalog of 1,000+ free on-device tools across 27 categories: PDF, Office, images, AI, data engineering, SQL, developer, civil, computer science, electrical and VLSI design, plus 52 one-click pipelines. Files processed locally, never uploaded.",
       "representativeQueries": [
         "merge PDF files privately",
         "convert CSV to JSON",
@@ -26,7 +26,7 @@
     },
     {
       "identifier": "urn:air:stackpile.dev:pipelines",
-      "displayName": "Stackpile 1-Click Pipelines (36)",
+      "displayName": "Stackpile 1-Click Pipelines (52)",
       "type": "text/html",
       "url": "https://stackpile.dev/page/pipelines",
       "description": "Whole workflows in one tap: scan OCR to CSV, merge-redact-protect PDF, CSV to Snowflake and dbt, civil BOQ, VLSM subnet plan, VLSI spec to RTL pack. On-device, no sign-up.",
@@ -34,6 +34,18 @@
         "one click OCR to CSV pipeline",
         "CSV to Snowflake dbt pipeline",
         "VLSI spec to RTL testbench"
+      ]
+    },
+    {
+      "identifier": "urn:air:stackpile.dev:suites",
+      "displayName": "Stackpile Vertical Suites",
+      "type": "text/html",
+      "url": "https://stackpile.dev/page/suites",
+      "description": "Curated suites: Data Engineering (Snowflake, dbt, SodaCL, Airflow), GST Business (Indian invoicing, GSTR-1 summary, expenses), IT Incident (HAR redaction, log triage, postmortems). Pipelines, tools, templates and guides, on-device.",
+      "representativeQueries": [
+        "data engineering tools suite",
+        "GST invoice GSTR-1 summary tools",
+        "HAR redactor incident postmortem tools"
       ]
     },
     {
