@@ -7,7 +7,7 @@ assert(pp.indexOf('getElementById("quickGrid")')>0);
 assert(pp.includes("spp-steps")&&pp.includes("/blog/"));
 // every preset has blog + article exists with internal links
 const blogs=[...pp.matchAll(/blog: "([^"]+)"/g)].map(m=>m[1]);
-assert.equal(blogs.length,6,blogs.join());
+assert.equal(blogs.length,7,blogs.join());
 for(const b of blogs){assert(ap.includes('slug:"'+b+'"'),b);
   const seg=ap.slice(ap.indexOf('slug:"'+b+'"'),ap.indexOf('slug:"'+b+'"')+6000);
   assert((seg.match(/href=\\?"\/(tool|blog)\//g)||[]).length>=4,b+" internal links");}

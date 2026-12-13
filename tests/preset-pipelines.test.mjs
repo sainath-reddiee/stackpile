@@ -44,8 +44,8 @@ const progress = () => {
   return { events, onStep: (i, s, n) => events.push([i, s, n]) };
 };
 
-test("24 presets (6 + Batch1 18), entry-point mapping", () => {
-  assert.equal(P.PRESETS.length, 24);
+test("25 presets (6 + Batch1 18), entry-point mapping", () => {
+  assert.equal(P.PRESETS.length, 25);
   assert.ok(P.presetsForFile("a.pdf", "").includes("pdf-images-zip")); assert.equal(P.presetsForFile("a.pdf", "").length, 8);
   assert.ok(P.presetsForFile("a.png", "").includes("batch-images-zip"));
   assert.deepEqual(P.presetsForFile("a.csv", "").slice(0,2), ["csv-report", "csv-dq-parquet-sql"]);

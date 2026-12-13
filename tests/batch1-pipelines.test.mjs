@@ -3,8 +3,8 @@ import { createRequire } from "node:module"; import fs from "node:fs";
 const require = createRequire(import.meta.url);
 require("../assets/js/preset-wave1.js"); require("../assets/js/preset-wave2.js"); require("../assets/js/preset-wave3.js");
 const P = require("../assets/js/preset-pipelines.js");
-test("Batch1: 24 presets, every preset has a chain + blog guide in app", () => {
-  assert.equal(P.PRESETS.length, 24);
+test("Batch1: 25 presets, every preset has a chain + blog guide in app", () => {
+  assert.equal(P.PRESETS.length, 25);
   const app = fs.readFileSync(new URL("../assets/js/app-part-13.js", import.meta.url), "utf8");
   const src = fs.readFileSync(new URL("../assets/js/preset-pipelines.js", import.meta.url), "utf8");
   for (const p of P.PRESETS) {

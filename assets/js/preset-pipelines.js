@@ -291,12 +291,45 @@
     return kept.sort(function (a, b) { return a.index - b.index; });
   }
 
+  /* OCR words -> reading lines (group by vertical overlap), and a table
+     verdict: only call it a table when most lines split into 2+ cells. */
+  function wordsToLines(words) {
+    var ws = (words || []).filter(function (w) { return w && String(w.text || "").trim() && w.bbox; })
+      .slice().sort(function (a, b) { return (a.bbox.y0 - b.bbox.y0) || (a.bbox.x0 - b.bbox.x0); });
+    var lines = [];
+    ws.forEach(function (w) {
+      var h = Math.max(1, w.bbox.y1 - w.bbox.y0), placed = null;
+      for (var i = lines.length - 1; i >= 0 && i >= lines.length - 3; i--) {
+        var L = lines[i];
+        if (Math.abs(L.y0 - w.bbox.y0) < Math.max(h, L.h) * 0.6) { placed = L; break; }
+      }
+      if (!placed) { placed = { y0: w.bbox.y0, h: h, words: [] }; lines.push(placed); }
+      placed.words.push(w);
+    });
+    return lines.map(function (L) {
+      return L.words.slice().sort(function (a, b) { return a.bbox.x0 - b.bbox.x0; })
+        .map(function (w) { return w.text; }).join("  ");
+    });
+  }
+  function scanTableRows(lines) {
+    var rows = linesToTable(lines);
+    if (rows.length < 2 || !rows[0] || rows[0].length < 2) return null;
+    var multi = rows.filter(function (r) {
+      return r.filter(function (c) { return String(c).trim() !== ""; }).length >= 2;
+    }).length;
+    return multi >= Math.ceil(rows.length * 0.6) ? rows : null;
+  }
+
   /* ---------------- preset definitions ---------------- */
   var PRESETS = [
     { id: "scan-ocr-csv", name: "Scanned PDF → CSV", short: "Scan → OCR → Tables → CSV",
       accept: "application/pdf", multiple: false,
       blog: "pipeline-scanned-pdf-ocr-tables-csv", desc: "OCR every page on this device, read the tables, download a CSV.",
       steps: ["Read PDF pages", "OCR (on-device)", "Extract tables", "Build CSV"] },
+    { id: "camera-scan-pdf", name: "Camera Scan → Searchable PDF", short: "Camera → Edges → Enhance → OCR → Searchable PDF",
+      accept: "image/*", multiple: true, capture: true,
+      blog: "pipeline-camera-scan-ocr-searchable-pdf", desc: "Take photos of pages (or upload them): edges are detected and straightened, the page is enhanced, OCR runs on this device, and you download a searchable PDF plus the text — and a CSV when a table is found.",
+      steps: ["Capture pages", "Detect edges & straighten", "Enhance page", "OCR (on-device)", "Build searchable PDF"] },
     { id: "merge-protect", name: "Merge → Protect PDF", short: "Merge → Compress → Redact → Protect",
       accept: "application/pdf", multiple: true, needsPassword: true,
       blog: "pipeline-merge-compress-redact-protect-pdf", desc: "Merge PDFs, compress, black out emails/phones/cards/PAN/Aadhaar, lock with a password.",
@@ -335,7 +368,7 @@
     var nm = String(name || "").toLowerCase(), tp = String(type || "").toLowerCase();
     if (/\.pdf$/.test(nm) || tp === "application/pdf")
       return ["scan-ocr-csv", "merge-protect", "invoice-sql", "pdf-images-zip", "sign-flatten-protect", "split-bookmarks-zip", "resume-jd", "receipts-expense"];
-    if (/^image\//.test(tp) || /\.(png|jpe?g|webp|gif|bmp|avif)$/.test(nm)) return ["image-pdf", "photos-pdf-album", "batch-images-zip", "passport-print-sheet", "product-bg-sizes-zip", "logo-brand-kit-zip"];
+    if (/^image\//.test(tp) || /\.(png|jpe?g|webp|gif|bmp|avif)$/.test(nm)) return ["camera-scan-pdf", "image-pdf", "photos-pdf-album", "batch-images-zip", "passport-print-sheet", "product-bg-sizes-zip", "logo-brand-kit-zip"];
     if (/\.(csv|tsv)$/.test(nm) || tp === "text/csv") return ["csv-report", "csv-dq-parquet-sql", "merge-dedupe-report", "gst-gstr1-summary"];
     if (/\.json$/.test(nm)) return ["json-schema-mock-ddl"];
     if (/\.sql$/.test(nm)) return ["sql-dbt-tests"];
@@ -634,6 +667,102 @@
       });
       text("Cleaned and charted on this device by Stackpile. Check the numbers before sharing.", 9);
       return doc.save({ useObjectStreams: true });
+    },
+    /* Camera scan: ScanEngine detect -> warp -> enhance on a pixel
+       buffer (pure, Node-testable), then OCR words, then a searchable
+       PDF with an invisible text layer over each page image. */
+    scanProcessImage: function (img, filterMode, scanEngine) {
+      var E = scanEngine || root.ScanEngine;
+      if (!E) throw new Error("the edge-detection engine did not load — reload and try again");
+      var det = E.detectQuad(img);
+      var corners = det.corners;
+      var wTop = Math.hypot(corners[1].x - corners[0].x, corners[1].y - corners[0].y);
+      var wBot = Math.hypot(corners[2].x - corners[3].x, corners[2].y - corners[3].y);
+      var hL = Math.hypot(corners[3].x - corners[0].x, corners[3].y - corners[0].y);
+      var hR = Math.hypot(corners[2].x - corners[1].x, corners[2].y - corners[1].y);
+      var outW = Math.max(50, Math.round(Math.max(wTop, wBot)));
+      var outH = Math.max(50, Math.round(Math.max(hL, hR)));
+      var cap = 2000, sc = Math.min(1, cap / Math.max(outW, outH));
+      var warped = E.warpPerspective(img, corners, Math.round(outW * sc), Math.round(outH * sc));
+      var enhanced = E.applyFilter(warped, filterMode || "clean");
+      return { img: enhanced, corners: corners, confidence: det.confidence,
+               flagged: !!det.flagged, reason: det.reason || "" };
+    },
+    loadScanEngine: function () {
+      if (root.ScanEngine) return Promise.resolve(root.ScanEngine);
+      if (typeof document === "undefined") return Promise.reject(new Error("edge detection unavailable"));
+      return new Promise(function (resolve, reject) {
+        var sc = document.createElement("script");
+        sc.src = "/assets/js/scan-engine.js" + (root.__SPV ? "?v=" + root.__SPV : "");
+        sc.onload = function () { root.ScanEngine ? resolve(root.ScanEngine) : reject(new Error("edge detection failed to load")); };
+        sc.onerror = function () { reject(new Error("edge detection failed to load — check your connection")); };
+        document.head.appendChild(sc);
+      });
+    },
+    scanPageImageObj: async function (page) {
+      var cv = page.canvas;
+      if (!cv && page.file) {
+        var url = URL.createObjectURL(page.file.blob || page.file);
+        try {
+          var img = await new Promise(function (res, rej) {
+            var im = new Image();
+            im.onload = function () { res(im); };
+            im.onerror = function () { rej(new Error("that photo could not be read")); };
+            im.src = url;
+          });
+          var cap = 2200, sc = Math.min(1, cap / Math.max(img.naturalWidth, img.naturalHeight));
+          cv = document.createElement("canvas");
+          cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        } finally { URL.revokeObjectURL(url); }
+      }
+      if (!cv) throw new Error("a captured page was lost — retake it");
+      var id = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height);
+      return { data: id.data, width: cv.width, height: cv.height };
+    },
+    ocrScanPage: async function (page, opts) {
+      var cv = document.createElement("canvas");
+      cv.width = page.img.width; cv.height = page.img.height;
+      var g = cv.getContext("2d");
+      var id = g.createImageData(cv.width, cv.height);
+      id.data.set(page.img.data.subarray ? page.img.data.subarray(0, cv.width * cv.height * 4) : page.img.data);
+      g.putImageData(id, 0, 0);
+      if (root.__cdnLoad) await root.__cdnLoad("tesseract");
+      if (!root.Tesseract) throw new Error("the OCR engine could not download — check your connection and try again");
+      var res = await root.Tesseract.recognize(cv, "eng");
+      var data = (res && res.data) || {};
+      var words = (data.words || []).map(function (w) {
+        return { text: w.text, bbox: w.bbox };
+      }).filter(function (w) { return w.text && w.bbox; });
+      var jpg = await canvasBlob(cv, "image/jpeg", 0.85);
+      return { words: words, text: data.text || "",
+               jpegBytes: new Uint8Array(await jpg.arrayBuffer()) };
+    },
+    /* pages: [{jpegBytes,width,height,words:[{text,bbox}],text}] */
+    buildSearchableScanPdf: async function (pages) {
+      var PDFLib = needPdfLib();
+      var doc = await PDFLib.PDFDocument.create();
+      var font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+      for (var i = 0; i < pages.length; i++) {
+        var pg = pages[i];
+        var img = await doc.embedJpg(pg.jpegBytes);
+        var pageW = 595.28, pageH = 841.89, margin = 24;
+        var fit = Math.min((pageW - margin * 2) / pg.width, (pageH - margin * 2) / pg.height);
+        var w = pg.width * fit, h = pg.height * fit;
+        var x0 = (pageW - w) / 2, y0 = (pageH - h) / 2;
+        var page = doc.addPage([pageW, pageH]);
+        page.drawImage(img, { x: x0, y: y0, width: w, height: h });
+        (pg.words || []).forEach(function (wd) {
+          var t = String(wd.text || "").replace(/[^\x20-\x7E]/g, "").trim();
+          if (!t || !wd.bbox) return;
+          var size = Math.max(4, (wd.bbox.y1 - wd.bbox.y0) * fit);
+          try {
+            page.drawText(t, { x: x0 + wd.bbox.x0 * fit,
+              y: y0 + h - wd.bbox.y1 * fit, size: size, font: font, opacity: 0 });
+          } catch (e) { /* unencodable word stays in the .txt */ }
+        });
+      }
+      return doc.save({ useObjectStreams: true });
     }
   };
   var byokPromise = null;
@@ -676,6 +805,69 @@
           return { kind: "csv", name: name, rows: cur.rows,
                    blob: blobOf(rowsToCsv(cur.rows), "text/csv;charset=utf-8"),
                    downloads: [{ name: name, blob: blobOf(rowsToCsv(cur.rows), "text/csv;charset=utf-8") }] };
+        }
+      ],
+      "camera-scan-pdf": [
+        async function (inp, opts) {
+          var pages = (opts && opts.scanPages) || [];
+          if (!pages.length && inp.files.length)
+            pages = inp.files.map(function (f) { return { file: f, name: f.name }; });
+          if (!pages.length) throw new Error("take a photo or upload page photos first");
+          if (pages.length > 20) throw new Error("20 pages max per run — split the document");
+          return { kind: "scan-pages", name: "scan", pages: pages,
+                   note: pages.length + " page(s) captured" };
+        },
+        async function (cur, opts) {
+          var E = await eng.loadScanEngine();
+          var out = [], flagged = 0;
+          for (var i = 0; i < cur.pages.length; i++) {
+            if (opts.cancelled && opts.cancelled()) throw cancelledError();
+            if (opts.onNote) opts.onNote("Straightening page " + (i + 1) + " of " + cur.pages.length + "…");
+            var imgObj = cur.pages[i].imgObj || await eng.scanPageImageObj(cur.pages[i]);
+            var r = eng.scanProcessImage(imgObj, (opts && opts.scanFilter) || "clean", E);
+            if (r.flagged) flagged++;
+            out.push({ img: r.img, confidence: r.confidence, flagged: r.flagged });
+          }
+          return { kind: "scan-pages", name: cur.name, pages: out,
+                   note: flagged ? flagged + " page(s) had uncertain edges — check the PDF and retake if skewed"
+                     : "edges found on every page" };
+        },
+        async function (cur) {
+          return { kind: "scan-pages", name: cur.name, pages: cur.pages,
+                   note: "enhanced look applied" };
+        },
+        async function (cur, opts) {
+          var out = [], allLines = [];
+          for (var i = 0; i < cur.pages.length; i++) {
+            if (opts.cancelled && opts.cancelled()) throw cancelledError();
+            if (opts.onNote) opts.onNote("OCR page " + (i + 1) + " of " + cur.pages.length + "…");
+            var r = await eng.ocrScanPage(cur.pages[i], opts);
+            var lines = wordsToLines(r.words);
+            if (!lines.length && r.text) lines = String(r.text).split(/\r?\n/).filter(Boolean);
+            allLines = allLines.concat(lines);
+            out.push({ jpegBytes: r.jpegBytes, width: cur.pages[i].img.width,
+                       height: cur.pages[i].img.height, words: r.words,
+                       text: lines.join("\n") });
+          }
+          return { kind: "scan-ocr", name: cur.name, pages: out, lines: allLines,
+                   note: allLines.length + " line(s) recognised" };
+        },
+        async function (cur) {
+          var bytes = await eng.buildSearchableScanPdf(cur.pages);
+          var stamp = new Date().toISOString().slice(0, 10);
+          var pdfName = "scan-" + stamp + "-searchable.pdf";
+          var pdfBlob = blobOf(bytes, "application/pdf");
+          var txt = cur.pages.map(function (p, i) {
+            return "--- Page " + (i + 1) + " ---\n" + (p.text || "");
+          }).join("\n\n") + "\n";
+          var downloads = [{ name: pdfName, blob: pdfBlob },
+            { name: "scan-" + stamp + ".txt", blob: blobOf(txt, "text/plain;charset=utf-8") }];
+          var rows = scanTableRows(cur.lines);
+          if (rows) downloads.push({ name: "scan-" + stamp + "-table.csv",
+            blob: blobOf(rowsToCsv(rows), "text/csv;charset=utf-8") });
+          return { kind: "pdf", bytes: bytes, name: pdfName, blob: pdfBlob,
+                   downloads: downloads,
+                   note: rows ? "table found — CSV included" : "no table structure found — PDF + text only" };
         }
       ],
       "merge-protect": [
@@ -866,6 +1058,11 @@
     + ".spp-btn{display:inline-block;background:var(--accent,#0e7a5f);color:#fff!important;text-decoration:none;font-weight:900;border-radius:12px;padding:12px 18px;min-height:24px}"
     + ".spp-faq details{border:1.5px solid var(--line,#d8c9ae);border-radius:14px;padding:12px 14px;margin:0 0 8px;background:var(--panel,#fffaf0)}.spp-faq summary{font-weight:900;cursor:pointer;min-height:24px}.spp-faq p{color:var(--ink-2,#5b4a38);line-height:1.5;margin:8px 0 0}"
     + ".spp-empty{padding:22px;text-align:center;color:var(--ink-2,#5b4a38);font-weight:700}"
+    + ".spp-cam{width:100%;border-radius:14px;border:2px solid var(--ink,#26190e);background:#000;aspect-ratio:4/3;object-fit:cover}"
+    + ".spp-pages{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.spp-page{width:104px;border:1.5px solid var(--line,#d8c9ae);border-radius:12px;padding:6px;background:var(--bg,#fff)}"
+    + ".spp-page img{width:100%;height:84px;object-fit:cover;border-radius:8px;display:block}.spp-page small{display:block;font-weight:800;margin:4px 0}"
+    + ".spp-page .spp-row{margin-top:4px;gap:4px}.spp-page button{flex:1;padding:7px 2px;font-size:.72rem;font-weight:800;border-radius:8px;border:1.5px solid var(--line,#d8c9ae);background:var(--panel,#fffaf0);cursor:pointer;min-height:36px}"
+    + ".spp-panel select{padding:9px 11px;border-radius:10px;border:1.5px solid var(--line,#d8c9ae);font:inherit;background:var(--bg,#fff);color:var(--ink,#26190e)}"
     + "@media(max-width:640px){.spp-hero{padding:18px 14px}.spp-stats span{font-size:.78rem}.spp-card-foot{flex-wrap:wrap}}"
 ;
   function injectCss() {
@@ -876,6 +1073,7 @@
   }
   var panel = null, runState = null;
   function closePanel() {
+    if (runState && runState.stopCam) { try { runState.stopCam(); } catch (e) {} }
     if (runState) runState.cancelledFlag = true;
     if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
     panel = null; runState = null;
@@ -924,6 +1122,7 @@
       try {
         var result = await runPreset(preset.id, state.files, {
           password: password, signature: signature,
+          scanPages: state.scanPages, scanFilter: state.scanFilter,
           cancelled: function () { return state.cancelledFlag; },
           onStep: setStep,
           onNote: function (n) { status.textContent = n; }
@@ -987,7 +1186,122 @@
       if (sig) sig.focus(); else if (pw) pw.focus();
       else start(""); /* one tap: file chosen = run */
     }
-    if (state.files && state.files.length) readyToRun();
+    if (preset.capture && !(state.files && state.files.length)) {
+      state.scanPages = state.scanPages || [];
+      state.scanFilter = state.scanFilter || "clean";
+      var camWrap = document.createElement("div");
+      camWrap.innerHTML =
+        '<video class="spp-cam" playsinline muted hidden aria-label="Camera preview"></video>' +
+        '<div class="spp-row"><button type="button" class="act" data-cam-open>📷 Open camera</button>' +
+        '<button type="button" class="act" data-cam-snap hidden>Take photo</button>' +
+        '<label class="act2" style="cursor:pointer;padding:10px 14px;border-radius:12px;font-weight:800">Upload photos' +
+        '<input type="file" accept="image/*" capture="environment" multiple hidden data-cam-upload></label>' +
+        '<select data-cam-filter aria-label="Page look">' +
+        '<option value="clean">Clean grey</option><option value="colour">Colour</option>' +
+        '<option value="bw">Black &amp; white</option><option value="original">Original</option></select></div>' +
+        '<div class="spp-pages" data-cam-pages></div>' +
+        '<div class="spp-row"><button type="button" class="act" data-cam-run disabled>▶ Run whole pipeline</button></div>' +
+        '<p>Frame one page per photo, flat and well lit. Edges are detected and straightened on this device; ' +
+        'retake or reorder pages before running. Camera denied? Upload photos instead — same chain.</p>';
+      actions.appendChild(camWrap);
+      var video = camWrap.querySelector("video");
+      var stream = null, retakeIdx = -1;
+      function stopCam() {
+        if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+        video.hidden = true;
+        camWrap.querySelector("[data-cam-snap]").hidden = true;
+        camWrap.querySelector("[data-cam-open]").hidden = false;
+      }
+      state.stopCam = stopCam;
+      function renderPages() {
+        var host = camWrap.querySelector("[data-cam-pages]");
+        host.innerHTML = state.scanPages.map(function (pg, i) {
+          return '<div class="spp-page"><img alt="Page ' + (i + 1) + ' preview" src="' + pg.thumb + '">' +
+            "<small>Page " + (i + 1) + "</small>" +
+            '<div class="spp-row"><button type="button" data-pg="retake" data-i="' + i + '">Retake</button>' +
+            '<button type="button" data-pg="del" data-i="' + i + '" aria-label="Delete page ' + (i + 1) + '">✕</button></div>' +
+            '<div class="spp-row"><button type="button" data-pg="up" data-i="' + i + '" aria-label="Move page up">↑</button>' +
+            '<button type="button" data-pg="down" data-i="' + i + '" aria-label="Move page down">↓</button></div></div>';
+        }).join("");
+        camWrap.querySelector("[data-cam-run]").disabled = !state.scanPages.length;
+        status.textContent = state.scanPages.length
+          ? state.scanPages.length + " page(s) ready — add more, retake, reorder, then run."
+          : "Take a photo of each page, or upload photos.";
+        host.querySelectorAll("[data-pg]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var i = +b.getAttribute("data-i"), act = b.getAttribute("data-pg");
+            if (act === "del") state.scanPages.splice(i, 1);
+            else if (act === "up" && i > 0) { var t = state.scanPages[i - 1]; state.scanPages[i - 1] = state.scanPages[i]; state.scanPages[i] = t; }
+            else if (act === "down" && i < state.scanPages.length - 1) { var t2 = state.scanPages[i + 1]; state.scanPages[i + 1] = state.scanPages[i]; state.scanPages[i] = t2; }
+            else if (act === "retake") {
+              retakeIdx = i;
+              status.textContent = "Retaking page " + (i + 1) + " — take a photo or upload one; it replaces this page.";
+              if (!stream) camWrap.querySelector("[data-cam-open]").click();
+              return;
+            }
+            renderPages();
+          });
+        });
+      }
+      function addCanvas(cv) {
+        var thumb = "";
+        try { thumb = cv.toDataURL("image/jpeg", 0.6); } catch (e) { /* preview only */ }
+        var page = { canvas: cv, thumb: thumb, name: "page-" + (state.scanPages.length + 1) + ".jpg" };
+        if (retakeIdx >= 0 && retakeIdx < state.scanPages.length) state.scanPages[retakeIdx] = page;
+        else state.scanPages.push(page);
+        retakeIdx = -1;
+        renderPages();
+      }
+      camWrap.querySelector("[data-cam-open]").addEventListener("click", function () {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          status.textContent = "This browser cannot open a camera here — upload photos instead, same chain.";
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+          .catch(function () { return navigator.mediaDevices.getUserMedia({ video: true }); })
+          .then(function (st) {
+            stream = st; video.srcObject = st; video.hidden = false; video.play();
+            camWrap.querySelector("[data-cam-open]").hidden = true;
+            camWrap.querySelector("[data-cam-snap]").hidden = false;
+            status.textContent = "Camera on — frame the page, then Take photo. One photo per page.";
+          })
+          .catch(function () {
+            status.textContent = "Camera permission was denied — allow it in the browser prompt, or upload photos instead.";
+          });
+      });
+      camWrap.querySelector("[data-cam-snap]").addEventListener("click", function () {
+        if (!stream || !video.videoWidth) { status.textContent = "The camera is not ready yet."; return; }
+        var cap = 2200, sc = Math.min(1, cap / Math.max(video.videoWidth, video.videoHeight));
+        var cv = document.createElement("canvas");
+        cv.width = Math.round(video.videoWidth * sc); cv.height = Math.round(video.videoHeight * sc);
+        cv.getContext("2d").drawImage(video, 0, 0, cv.width, cv.height);
+        addCanvas(cv);
+      });
+      camWrap.querySelector("[data-cam-upload]").addEventListener("change", function () {
+        var files = Array.prototype.slice.call(this.files || []);
+        this.value = "";
+        files.forEach(function (f) {
+          var url = URL.createObjectURL(f), img = new Image();
+          img.onload = function () {
+            var cap = 2200, sc = Math.min(1, cap / Math.max(img.naturalWidth, img.naturalHeight));
+            var cv = document.createElement("canvas");
+            cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
+            cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+            URL.revokeObjectURL(url); addCanvas(cv);
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); status.textContent = "One photo could not be read as an image."; };
+          img.src = url;
+        });
+      });
+      camWrap.querySelector("[data-cam-filter]").addEventListener("change", function () {
+        state.scanFilter = this.value;
+      });
+      camWrap.querySelector("[data-cam-run]").addEventListener("click", function () {
+        stopCam(); start("");
+      });
+      renderPages();
+    }
+    else if (state.files && state.files.length) readyToRun();
     else {
       var choose = document.createElement("button");
       choose.type = "button"; choose.className = "act";
@@ -1016,6 +1330,7 @@
   /* SaaS revamp metadata: category, monogram, input -> output, typical time. */
   var SPP_META = {
     "scan-ocr-csv":["PDF","OCR","Scanned PDF","CSV","~1 min"],
+    "camera-scan-pdf":["PDF","SCAN","Camera / photos","Searchable PDF + TXT (+CSV)","~1 min/page"],
     "merge-protect":["PDF","PDF","PDFs","Protected PDF","~30 sec"],
     "invoice-sql":["Business","INV","Invoice PDF","CSV + SQL","~30 sec"],
     "image-pdf":["Image","IMG","Image","PDF","~10 sec"],
@@ -1060,7 +1375,9 @@
       if (b.__sppBound) return; b.__sppBound = true;
       b.addEventListener("click", function () {
         var p = presetById(b.getAttribute("data-spp-run"));
-        if (p && p.goto) { location.href = p.goto; return; } if (p) { openPanel(p, null); pickFiles(p); }
+        if (p && p.goto) { location.href = p.goto; return; }
+        if (p && p.capture) { openPanel(p, null); return; }
+        if (p) { openPanel(p, null); pickFiles(p); }
       });
     });
   }
@@ -1277,7 +1594,7 @@
     parseCSV: parseCSV, rowsToCsv: rowsToCsv, cleanRows: cleanRows,
     rowsToSql: rowsToSql, linesToTable: linesToTable,
     invoiceLocalExtract: invoiceLocalExtract, aiReplyToRows: aiReplyToRows,
-    chartData: chartData, findPii: findPii, luhnOk: luhnOk,
+    chartData: chartData, findPii: findPii, luhnOk: luhnOk, wordsToLines: wordsToLines, scanTableRows: scanTableRows,
     runSteps: runSteps, runPreset: runPreset, stepChains: stepChains,
     engines: engines, sppMeta: sppMeta, SPP_CATS: SPP_CATS, cardHtml: cardHtml, openPanel: typeof document !== "undefined" ? openPanel : null
   };

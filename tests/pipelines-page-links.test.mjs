@@ -22,18 +22,18 @@ test("data-goto-tool is delegated, not load-time direct binding", () => {
   assert.equal(went, "workflow-builder");
 });
 
-test("pipelines page: 24 guide links + workflow link, cards mount+bind", () => {
+test("pipelines page: 25 guide links + workflow link, cards mount+bind", () => {
   const page = part13.slice(part13.indexOf("pipelines:{title:"));
   const guides = [...page.slice(0, page.indexOf("Want your own")).matchAll(/href="\/blog\/(pipeline-[^"]+)"/g)].map(x => x[1]);
-  assert.equal(guides.length, 24);
-  assert.equal(new Set(guides).size, 24);
+  assert.equal(guides.length, 25);
+  assert.equal(new Set(guides).size, 25);
   assert.ok(page.includes('<a href="/tool/workflow-builder" data-goto-tool="workflow-builder">Workflow Builder</a>'));
   assert.ok(preset.includes('document.getElementById("sppPageCards")'));
   assert.ok(preset.includes("bindCards(host)"));
   assert.ok(preset.includes("MutationObserver")); // remounts when page injected
 });
 
-test("pipelines page shows ALL 24 as visible grid, not mobile swipe row", async () => {
+test("pipelines page shows ALL 25 as visible grid, not mobile swipe row", async () => {
   const vm = await import("node:vm");
   const ctx = { console, setTimeout, clearTimeout };
   ctx.self = ctx; ctx.window = ctx; ctx.globalThis = ctx;
@@ -42,8 +42,8 @@ test("pipelines page shows ALL 24 as visible grid, not mobile swipe row", async 
     vm.runInContext(fs.readFileSync(new URL("../assets/js/" + f, import.meta.url), "utf8"), ctx, { filename: f });
   const api = ctx.StackpilePipelines || ctx.module?.exports;
   assert.ok(api, "pipeline api exported");
-  assert.equal(api.PRESETS.length, 24);
-  assert.equal(new Set(api.PRESETS.map(p => p.id)).size, 24);
+  assert.equal(api.PRESETS.length, 25);
+  assert.equal(new Set(api.PRESETS.map(p => p.id)).size, 25);
   // Page mount: count label + all-cards grid class (no slice, no swipe)
   assert.ok(preset.includes("spp-count"));
   assert.ok(preset.includes('PRESETS.length + \' pipelines'));

@@ -10,8 +10,8 @@ function load(){
     vm.runInContext(fs.readFileSync(new URL("../assets/js/"+f,import.meta.url),"utf8"),ctx);
   return ctx.StackpilePipelines;
 }
-test("saas: 24 presets all have category/icon/io/time meta",()=>{
-  const api=load(); assert.equal(api.PRESETS.length,24);
+test("saas: 25 presets all have category/icon/io/time meta",()=>{
+  const api=load(); assert.equal(api.PRESETS.length,25);
   for(const p of api.PRESETS){ const m=api.sppMeta(p);
     assert.ok(api.SPP_CATS.includes(m.cat),p.id+" cat "+m.cat);
     assert.ok(m.icon&&m.input&&m.output&&m.time,p.id+" meta");
