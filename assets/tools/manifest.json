@@ -4518,5 +4518,80 @@
   "cat": "Files",
   "name": "P2P Share",
   "file": "files/p2p-share.js"
+ },
+ "civil-concrete-quantity": {
+  "cat": "Civil & Construction",
+  "name": "Concrete Quantity Calculator (Cement, Sand, Aggregate)",
+  "file": "civil-construction/civil-concrete-quantity.js"
+ },
+ "civil-brick-masonry": {
+  "cat": "Civil & Construction",
+  "name": "Brick Masonry Calculator (Bricks, Cement, Sand)",
+  "file": "civil-construction/civil-brick-masonry.js"
+ },
+ "civil-plaster-quantity": {
+  "cat": "Civil & Construction",
+  "name": "Plaster Quantity Calculator (Cement & Sand)",
+  "file": "civil-construction/civil-plaster-quantity.js"
+ },
+ "civil-tiles-flooring": {
+  "cat": "Civil & Construction",
+  "name": "Tiles & Flooring Calculator (Tiles and Boxes)",
+  "file": "civil-construction/civil-tiles-flooring.js"
+ },
+ "civil-paint-quantity": {
+  "cat": "Civil & Construction",
+  "name": "Paint & Putty Quantity Calculator",
+  "file": "civil-construction/civil-paint-quantity.js"
+ },
+ "civil-excavation": {
+  "cat": "Civil & Construction",
+  "name": "Excavation & Earthwork Calculator (Volume, Loose Soil, Truck Loads)",
+  "file": "civil-construction/civil-excavation.js"
+ },
+ "civil-pcc-quantity": {
+  "cat": "Civil & Construction",
+  "name": "PCC Quantity Calculator (Plain Cement Concrete)",
+  "file": "civil-construction/civil-pcc-quantity.js"
+ },
+ "civil-house-cost": {
+  "cat": "Civil & Construction",
+  "name": "House Construction Cost Estimator (Your Rate per Sq Ft)",
+  "file": "civil-construction/civil-house-cost.js"
+ },
+ "civil-rebar-weight": {
+  "cat": "Civil & Construction",
+  "name": "Steel Rebar Weight Calculator (D2/162)",
+  "file": "civil-construction/civil-rebar-weight.js"
+ },
+ "civil-cutting-length": {
+  "cat": "Civil & Construction",
+  "name": "Bar Cutting Length Calculator (Hooks & Bend Deductions)",
+  "file": "civil-construction/civil-cutting-length.js"
+ },
+ "civil-stirrup-length": {
+  "cat": "Civil & Construction",
+  "name": "Stirrup Cutting Length Calculator (Rectangular Link)",
+  "file": "civil-construction/civil-stirrup-length.js"
+ },
+ "civil-lap-development": {
+  "cat": "Civil & Construction",
+  "name": "Lap & Development Length Calculator (IS 456)",
+  "file": "civil-construction/civil-lap-development.js"
+ },
+ "civil-plot-area": {
+  "cat": "Civil & Construction",
+  "name": "Plot Area Calculator (Rectangle & Four Sides)",
+  "file": "civil-construction/civil-plot-area.js"
+ },
+ "civil-land-unit-converter": {
+  "cat": "Civil & Construction",
+  "name": "Land Unit Converter (Sq Ft, Cent, Guntha, Acre)",
+  "file": "civil-construction/civil-land-unit-converter.js"
+ },
+ "civil-slope-gradient": {
+  "cat": "Civil & Construction",
+  "name": "Slope & Gradient Calculator (Rise, Run, Ratio, Degrees)",
+  "file": "civil-construction/civil-slope-gradient.js"
  }
 }

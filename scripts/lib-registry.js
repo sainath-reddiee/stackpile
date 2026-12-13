@@ -23,7 +23,7 @@ const JS_DIR = path.join(ROOT, "assets", "js");
    (assets/js/docs-lazy.js), so the historical boot order is pinned here;
    scripts/generate-docs-lazy.js carries the same list. Later chunks win
    for shadowed duplicate ids. */
-const DOCS_ORDER = ["developer.js","data-text.js","more-1.js","more-2.js","more-3.js","more-4.js","more-5.js","more-6.js","more-7.js","office.js","med-ri-a.js","med-ri-b.js","med-ri-c.js","med-ri-d.js","security-utilities.js","business-design.js","money-1.js","money-2.js","health-1.js","students-prod.js"];
+const DOCS_ORDER = ["developer.js","data-text.js","more-1.js","more-2.js","more-3.js","more-4.js","more-5.js","more-6.js","more-7.js","office.js","med-ri-a.js","med-ri-b.js","med-ri-c.js","med-ri-d.js","security-utilities.js","business-design.js","money-1.js","money-2.js","health-1.js","students-prod.js","civil-1.js"];
 function docsOrder() {
   return DOCS_ORDER.slice();
 }
