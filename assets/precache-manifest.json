@@ -1,10 +1,10 @@
 {
- "build": "dad5c5af2a94",
- "totalBytes": 4470265,
+ "build": "248c511fddee",
+ "totalBytes": 4510956,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 362335
+   "bytes": 367264
   },
   {
    "url": "/manifest.webmanifest",
@@ -67,8 +67,8 @@
    "bytes": 5995
   },
   {
-   "url": "/assets/js/boot-registry.js?v=aee844bd",
-   "bytes": 189688
+   "url": "/assets/js/boot-registry.js?v=e2113ec4",
+   "bytes": 194392
   },
   {
    "url": "/assets/js/app-part-10.js?v=589859ad",
@@ -83,8 +83,8 @@
    "bytes": 248956
   },
   {
-   "url": "/assets/js/app-part-13.js?v=f827f22f",
-   "bytes": 783633
+   "url": "/assets/js/app-part-13.js?v=2e29c529",
+   "bytes": 798190
   },
   {
    "url": "/assets/js/app-part-14.js?v=de8312c5",
@@ -191,8 +191,12 @@
    "bytes": 68154
   },
   {
-   "url": "/assets/js/preset-pipelines.js?v=a70831d9",
-   "bytes": 93424
+   "url": "/assets/js/preset-civil-wave1.js?v=78c0a404",
+   "bytes": 16327
+  },
+  {
+   "url": "/assets/js/preset-pipelines.js?v=29e55f50",
+   "bytes": 93598
   },
   {
    "url": "/assets/js/pwa.js?v=623ff003",
