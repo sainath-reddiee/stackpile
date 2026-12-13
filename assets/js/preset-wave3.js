@@ -191,8 +191,12 @@
     var props = item.properties || {};
     var req = {};
     (item.required || []).forEach(function (k) { req[k] = 1; });
+    var seenIdent = {};
     var cols = Object.keys(props).map(function (k) {
-      return "  " + sqlIdent(k) + " " + ddlType(props[k], dialect) + (req[k] ? " NOT NULL" : "");
+      var ident = sqlIdent(k);
+      if (seenIdent[ident]) { var n = 2; while (seenIdent[ident + "_" + n]) n++; ident = ident + "_" + n; }
+      seenIdent[ident] = 1;
+      return "  " + ident + " " + ddlType(props[k], dialect) + (req[k] ? " NOT NULL" : "");
     });
     if (!cols.length) cols = ["  payload " + ddlType({ type: "object" }, dialect)];
     return "-- " + (dialect === "snowflake" ? "Snowflake" : "PostgreSQL") +
@@ -219,13 +223,17 @@
       var key = r.join("\u0001");
       if (seenRow[key]) dupes++; else seenRow[key] = 1;
     });
+    var seenIdent = {};
     var columns = head.map(function (h, i) {
       var vals = data.map(function (r) { return r[i] == null ? "" : String(r[i]); });
       var nulls = vals.filter(function (v) { return v.trim() === ""; }).length;
       var distinct = {};
       vals.forEach(function (v) { if (v.trim() !== "") distinct[v] = 1; });
       var type = inferColumnType(vals);
-      var col = { name: h, ident: sqlIdent(h), type: type, nulls: nulls,
+      var ident = sqlIdent(h);
+      if (seenIdent[ident]) { var n = 2; while (seenIdent[ident + "_" + n]) n++; ident = ident + "_" + n; }
+      seenIdent[ident] = 1;
+      var col = { name: h, ident: ident, type: type, nulls: nulls,
         nullPct: data.length ? Math.round(1000 * nulls / data.length) / 10 : 0,
         distinct: Object.keys(distinct).length };
       if (type === "integer" || type === "number") {
@@ -295,7 +303,8 @@
     var fromM = /\bfrom\s+([A-Za-z0-9_."`]+)/i.exec(clean);
     var joins = [], jm, joinRe = /\bjoin\s+([A-Za-z0-9_."`]+)/gi;
     while ((jm = joinRe.exec(clean))) joins.push(jm[1].replace(/["`]/g, ""));
-    var selM = /\bselect\s+(?:distinct\s+)?([\s\S]*?)\bfrom\b/i.exec(clean);
+    var selM = null, selRe = /\bselect\s+(?:distinct\s+)?([\s\S]*?)\bfrom\b/gi, selHit;
+    while ((selHit = selRe.exec(clean))) selM = selHit; /* outer SELECT wins over CTE bodies */
     var cols = [];
     if (selM && !/^\s*\*\s*$/.test(selM[1])) {
       /* split top-level commas only */
@@ -411,7 +420,9 @@
     }
     var sections = notesSections(text);
     sections.forEach(function (s) {
-      if (s.title !== "Notes" && s.bullets.length) add(s.title, s.bullets[0]);
+      if (s.title !== "Notes" && s.bullets.length &&
+          !/^([^:—–-]{2,60}?)\s*(?::|—|–)\s+.{8,}$/.test(s.bullets[0]))
+        add(s.title, s.bullets[0]);
       s.bullets.forEach(function (ln) {
         var m = /^([^:—–-]{2,60}?)\s*(?::|—|–)\s+(.{8,})$/.exec(ln);
         if (m) { add(m[1], m[2]); return; }
@@ -429,8 +440,10 @@
   function makeQuiz(cards, seedText) {
     var rand = rng(hashSeed(seedText || "quiz"));
     return cards.map(function (c, i) {
+      var seenBack = {}; seenBack[c.back] = 1;
       var others = cards.filter(function (_, j) { return j !== i; })
-        .map(function (o) { return o.back; });
+        .map(function (o) { return o.back; })
+        .filter(function (b) { if (seenBack[b]) return false; seenBack[b] = 1; return true; });
       /* deterministic shuffle of distractors */
       for (var k = others.length - 1; k > 0; k--) {
         var j = Math.floor(rand() * (k + 1)), tmp = others[k]; others[k] = others[j]; others[j] = tmp;
@@ -592,7 +605,12 @@
     if (!make && root.JSZip) {
       make = async function (fs) {
         var zip = new root.JSZip();
-        fs.forEach(function (f) { zip.file(f.name, f.blob); });
+        for (var i = 0; i < fs.length; i++) {
+          var f = fs[i], data = f.text != null ? f.text : f.bytes;
+          if (data == null && f.blob && f.blob.arrayBuffer)
+            data = new Uint8Array(await f.blob.arrayBuffer());
+          zip.file(f.name, data == null ? "" : data);
+        }
         return zip.generateAsync({ type: "blob", compression: "DEFLATE" });
       };
     }
@@ -605,7 +623,7 @@
     return { blob: blob, downloads: [{ name: zipName, blob: blob }], note: "" };
   }
   function textFile(name, text, type) {
-    return { name: name, blob: blobOf(text, type || "text/plain;charset=utf-8") };
+    return { name: name, text: text, blob: blobOf(text, type || "text/plain;charset=utf-8") };
   }
 
   var engines = {
@@ -635,22 +653,28 @@
       line(title, 18, bold); y -= 6;
       sections.forEach(function (s) {
         line(s.title, 13, bold);
-        s.bullets.forEach(function (b) { line("• " + b, 11); });
+        s.bullets.forEach(function (b) { line("- " + b, 11); });
         y -= 6;
       });
       return doc.save({ useObjectStreams: true });
     },
     notesDocx: async function (sections, title) {
-      if (!root.OFFICE || typeof root.OFFICE.htmlToDocx !== "function") return null;
-      var out = await root.OFFICE.htmlToDocx(notesToHtml(sections, title), { title: title });
-      return out && out.blob ? out.blob : out; /* tolerate Blob or {blob} */
+      try {
+        if (typeof root.__ensureBundle === "function") root.__ensureBundle("office");
+        if (!root.OFFICE || typeof root.OFFICE.htmlToDocx !== "function") return null;
+        var out = await root.OFFICE.htmlToDocx(notesToHtml(sections, title), { title: title });
+        return out && out.blob ? out.blob : out; /* tolerate Blob or {blob} */
+      } catch (e) { return null; }
     },
     notesPptx: async function (sections, title) {
-      if (!root.OFFICE || typeof root.OFFICE.mdToSlides !== "function" ||
-          typeof root.OFFICE.writePptx !== "function") return null;
-      var model = root.OFFICE.mdToSlides(notesToMd(sections, title));
-      var out = await root.OFFICE.writePptx(model, title);
-      return out && out.blob ? out.blob : out;
+      try {
+        if (typeof root.__ensureBundle === "function") root.__ensureBundle("office");
+        if (!root.OFFICE || typeof root.OFFICE.mdToSlides !== "function" ||
+            typeof root.OFFICE.writePptx !== "function") return null;
+        var model = root.OFFICE.mdToSlides(notesToMd(sections, title));
+        var out = await root.OFFICE.writePptx(model, title);
+        return out && out.blob ? out.blob : out;
+      } catch (e) { return null; }
     },
     transcribe: async function (file, opts) {
       if (!root.StackpileB5Bridge || typeof root.StackpileB5Bridge.transcribeAudio !== "function") {
@@ -661,7 +685,7 @@
           var name = ["b5-audio-ai", "b5-bridges"][i];
           await new Promise(function (res, rej) {
             var sc = document.createElement("script");
-            sc.src = "assets/js/" + name + ".js" + (root.__SPV ? "?v=" + root.__SPV : "");
+            sc.src = "/assets/js/" + name + ".js" + (root.__SPV ? "?v=" + root.__SPV : "");
             sc.onload = res;
             sc.onerror = function () { rej(new Error("the Whisper engine could not download — check your connection and try again")); };
             document.head.appendChild(sc);
@@ -687,6 +711,8 @@
           var text = await fileText(inp.files[0]), data;
           try { data = JSON.parse(text); }
           catch (e) { throw new Error("that file is not valid JSON: " + e.message); }
+          if (!data || typeof data !== "object" || (Array.isArray(data) && !data.length))
+            throw new Error("that JSON is a single value or empty — this pipeline needs an object or an array of objects");
           return { kind: "json", name: inp.files[0].name, data: data };
         },
         async function (cur) {

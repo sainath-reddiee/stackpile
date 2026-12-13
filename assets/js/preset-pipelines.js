@@ -148,6 +148,10 @@
         if (m) fields[w[0]] = m[1].trim();
       });
       var cells = ln.split(/\t+|\s{2,}/).map(function (c) { return c.trim(); }).filter(Boolean);
+      if (cells.length < 2) {
+        var single = /^(.+?[A-Za-z].*?)\s+(-?[0-9,]+(?:\.[0-9]{1,2})?)$/.exec(ln.trim());
+        if (single && !/[:#]/.test(single[1])) cells = [single[1].trim(), single[2]];
+      }
       if (cells.length >= 2 && /^-?[0-9,]+(\.[0-9]{1,2})?$/.test(cells[cells.length - 1]) &&
           !/total|tax|gst|subtotal|balance/i.test(cells[0]) && /[A-Za-z]/.test(cells[0])) {
         items.push(cells);
@@ -322,14 +326,14 @@
   function presetsForFile(name, type) {
     var nm = String(name || "").toLowerCase(), tp = String(type || "").toLowerCase();
     if (/\.pdf$/.test(nm) || tp === "application/pdf")
-      return ["scan-ocr-csv", "merge-protect", "invoice-sql", "pdf-images-zip", "sign-flatten-protect", "split-bookmarks-zip", "lecture-flashcards-quiz", "receipts-expense"];
+      return ["scan-ocr-csv", "merge-protect", "invoice-sql", "pdf-images-zip", "sign-flatten-protect", "split-bookmarks-zip", "resume-jd", "receipts-expense"];
     if (/^image\//.test(tp) || /\.(png|jpe?g|webp|gif|bmp|avif)$/.test(nm)) return ["image-pdf", "photos-pdf-album", "batch-images-zip", "passport-print-sheet", "product-bg-sizes-zip", "logo-brand-kit-zip"];
     if (/\.(csv|tsv)$/.test(nm) || tp === "text/csv") return ["csv-report", "csv-dq-parquet-sql", "merge-dedupe-report", "gst-gstr1-summary"];
     if (/\.json$/.test(nm)) return ["json-schema-mock-ddl"];
     if (/\.sql$/.test(nm)) return ["sql-dbt-tests"];
     if (/\.(xlsx|xls)$/.test(nm)) return ["excel-report", "merge-dedupe-report", "gst-gstr1-summary"];
     if (/\.(md|markdown|txt)$/.test(nm)) return ["notes-pdf-docx-slides", "lecture-flashcards-quiz"];
-    if (/^audio\//.test(tp) || /\.(mp3|wav|m4a|ogg|flac)$/.test(nm)) return ["audio-transcribe-srt"];
+    if (/^audio\//.test(tp) || /\.(mp3|wav|m4a|ogg|webm|flac)$/.test(nm)) return ["audio-transcribe-srt"];
     return [];
   }
 
@@ -631,7 +635,7 @@
     if (byokPromise) return byokPromise;
     byokPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "assets/js/ai-byok.js" + (root.__SPV ? "?v=" + root.__SPV : "");
+      sc.src = "/assets/js/ai-byok.js" + (root.__SPV ? "?v=" + root.__SPV : "");
       sc.onload = function () { resolve(root.AiByok || null); };
       sc.onerror = function () { byokPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -790,6 +794,10 @@
   async function runPreset(id, files, opts, eng) {
     var preset = presetById(id);
     if (!preset) throw new Error("unknown pipeline: " + id);
+    if (preset.goto) {
+      if (root.location) root.location.href = preset.goto;
+      throw new Error("this pipeline opens in " + preset.goto + " — import your file there");
+    }
     var chains = stepChains(eng || engines);
     if (!chains[id]) {
       var waves = [root.StackpilePipelinesWave1, root.StackpilePipelinesWave2, root.StackpilePipelinesWave3];
@@ -848,6 +856,7 @@
     panel = null; runState = null;
   }
   function openPanel(preset, files) {
+    if (preset.goto) { location.href = preset.goto; return; }
     injectCss(); closePanel();
     panel = document.createElement("div");
     panel.className = "spp-panel"; panel.setAttribute("role", "dialog");
