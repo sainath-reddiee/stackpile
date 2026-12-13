@@ -5,6 +5,118 @@
   <description>Guides for Stackpile's free, private, browser-local tools for PDF, data, SQL and developers.</description>
   <language>en</language>
   <item>
+    <title>1-Click Pipeline: room dimensions to BOQ and cost estimate at your rates</title>
+    <link>https://stackpile.dev/blog/pipeline-civil-boq-quantity-cost-estimate</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-civil-boq-quantity-cost-estimate</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>One CSV of dimensions in, a BOQ pack out: quantities, amounts at your rates. Blank rates stay blank and flagged.</description>
+  </item>
+  <item>
+    <title>Concrete Quantity Calculator (Cement, Sand, Aggregate): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-concrete-quantity</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-concrete-quantity</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Nominal-mix concrete quantity: cement bags, sand and aggregate for a slab, beam or footing volume, with wastage and your own rates. IS 456 nominal proportions; preliminary estimate only.</description>
+  </item>
+  <item>
+    <title>Brick Masonry Calculator (Bricks, Cement, Sand): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-brick-masonry</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-brick-masonry</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Bricks, mortar cement and sand for a wall, with openings, mortar ratio, wastage and your own rates. Preliminary estimate only.</description>
+  </item>
+  <item>
+    <title>Plaster Quantity Calculator (Cement &amp; Sand): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-plaster-quantity</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-plaster-quantity</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Cement bags and sand for wall/ceiling plaster by area, thickness and mortar ratio, with wastage and your own rates.</description>
+  </item>
+  <item>
+    <title>Tiles &amp; Flooring Calculator (Tiles and Boxes): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-tiles-flooring</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-tiles-flooring</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Floor/wall tiles and boxes to order from room size, tile size, wastage and tiles per box, with your own box rate.</description>
+  </item>
+  <item>
+    <title>Paint &amp; Putty Quantity Calculator: formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-paint-quantity</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-paint-quantity</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Paint litres, primer and putty from wall area, coats and the coverage printed on your product, with your own rates.</description>
+  </item>
+  <item>
+    <title>Excavation &amp; Earthwork Calculator (Volume, Loose Soil, Truck Loads): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-excavation</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-excavation</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Bank volume, loose volume after bulking and truck loads for a pit, trench or footing excavation.</description>
+  </item>
+  <item>
+    <title>PCC Quantity Calculator (Plain Cement Concrete): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-pcc-quantity</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-pcc-quantity</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Cement, sand and aggregate for PCC bedding/levelling concrete (M7.5/M10/M15 nominal mixes), with wastage and your rates.</description>
+  </item>
+  <item>
+    <title>House Construction Cost Estimator (Your Rate per Sq Ft): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-house-cost</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-house-cost</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Budget estimate from built-up area and YOUR rate per sq ft, with contingency and GST you enter. No market rate is supplied or implied.</description>
+  </item>
+  <item>
+    <title>Steel Rebar Weight Calculator (D2/162): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-rebar-weight</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-rebar-weight</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Weight per metre, per bar and total steel quantity from bar diameter, length and count, with your rate per kg.</description>
+  </item>
+  <item>
+    <title>Bar Cutting Length Calculator (Hooks &amp; Bend Deductions): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-cutting-length</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-cutting-length</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Cutting length of a straight bar with end hooks and bend deductions, ready to check against your BBS.</description>
+  </item>
+  <item>
+    <title>Stirrup Cutting Length Calculator (Rectangular Link): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-stirrup-length</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-stirrup-length</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Centreline cutting length and weight of a rectangular stirrup/link from beam size, cover and stirrup diameter.</description>
+  </item>
+  <item>
+    <title>Lap &amp; Development Length Calculator (IS 456): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-lap-development</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-lap-development</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Development length Ld and lap length from bar diameter, steel grade, concrete grade and lap condition, per IS 456 clause 26.2.</description>
+  </item>
+  <item>
+    <title>Plot Area Calculator (Rectangle &amp; Four Sides): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-plot-area</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-plot-area</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Plot area in sq ft, sq m, cents, gunthas and acres - rectangle, or an irregular four-sided plot split by a diagonal.</description>
+  </item>
+  <item>
+    <title>Land Unit Converter (Sq Ft, Cent, Guntha, Acre): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-land-unit-converter</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-land-unit-converter</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Convert land area between sq ft, sq m, sq yd, cent, guntha, acre and hectare. Bigha is excluded because it varies by state.</description>
+  </item>
+  <item>
+    <title>Slope &amp; Gradient Calculator (Rise, Run, Ratio, Degrees): formula and worked example</title>
+    <link>https://stackpile.dev/blog/civil-slope-gradient</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/civil-slope-gradient</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Gradient percent, 1-in-x ratio, angle and slope length from rise and run - for ramps, roads, drains and roofs.</description>
+  </item>
+  <item>
     <title>1-Click Pipeline: scanned PDF to CSV with on-device OCR and table extraction</title>
     <link>https://stackpile.dev/blog/pipeline-scanned-pdf-ocr-tables-csv</link>
     <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-scanned-pdf-ocr-tables-csv</guid>
