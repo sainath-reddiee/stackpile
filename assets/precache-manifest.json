@@ -1,11 +1,11 @@
 {
- "build": "54cc45d09873",
- "totalBytes": 5267245,
+ "build": "9522ed869ab6",
+ "totalBytes": 5280898,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 378805,
-   "hash": "883a554eda35e45a"
+   "bytes": 378831,
+   "hash": "e14e0d55644a4032"
   },
   {
    "url": "/manifest.webmanifest",
@@ -48,9 +48,9 @@
    "hash": "74a02952f156029c"
   },
   {
-   "url": "/assets/css/shell.css?v=0fb3b490",
-   "bytes": 160970,
-   "hash": "0fb3b490084ae3de"
+   "url": "/assets/css/shell.css?v=fa6a32d7",
+   "bytes": 174625,
+   "hash": "fa6a32d7c6ff3ac3"
   },
   {
    "url": "/assets/css/tool-docs.css?v=221e9060",
@@ -143,9 +143,9 @@
    "hash": "cbfd73eb360953e5"
   },
   {
-   "url": "/assets/js/app-02.js?v=2c8fc2b5",
-   "bytes": 565940,
-   "hash": "2c8fc2b5c4b64e53"
+   "url": "/assets/js/app-02.js?v=c7de960b",
+   "bytes": 565912,
+   "hash": "c7de960b2fd3203c"
   },
   {
    "url": "/assets/js/lang-extra.js?v=2970807a",
