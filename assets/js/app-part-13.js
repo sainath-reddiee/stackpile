@@ -1493,8 +1493,12 @@ $("topSearch").addEventListener("input",function(){
     }
   });
 })();
-Array.prototype.forEach.call(document.querySelectorAll("[data-goto-tool]"),function(b){
-  b.addEventListener("click",function(){gotoTool(b.getAttribute("data-goto-tool"));});
+/* Delegated: page bodies (e.g. /page/pipelines "Want your own chain?")
+   are injected after load, so direct binding missed their links while
+   the shell-extras nav guard preventDefault-ed the native navigation. */
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-goto-tool]");
+  if(b)gotoTool(b.getAttribute("data-goto-tool"));
 });
 document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("[data-compress]");
