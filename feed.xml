@@ -5,118 +5,6 @@
   <description>Guides for Stackpile's free, private, browser-local tools for PDF, data, SQL and developers.</description>
   <language>en</language>
   <item>
-    <title>1-Click Pipeline: room dimensions to BOQ and cost estimate at your rates</title>
-    <link>https://stackpile.dev/blog/pipeline-civil-boq-quantity-cost-estimate</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-civil-boq-quantity-cost-estimate</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>One CSV of dimensions in, a BOQ pack out: quantities, amounts at your rates. Blank rates stay blank and flagged.</description>
-  </item>
-  <item>
-    <title>Concrete Quantity Calculator (Cement, Sand, Aggregate): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-concrete-quantity</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-concrete-quantity</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Nominal-mix concrete quantity: cement bags, sand and aggregate for a slab, beam or footing volume, with wastage and your own rates. IS 456 nominal proportions; preliminary estimate only.</description>
-  </item>
-  <item>
-    <title>Brick Masonry Calculator (Bricks, Cement, Sand): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-brick-masonry</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-brick-masonry</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Bricks, mortar cement and sand for a wall, with openings, mortar ratio, wastage and your own rates. Preliminary estimate only.</description>
-  </item>
-  <item>
-    <title>Plaster Quantity Calculator (Cement &amp; Sand): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-plaster-quantity</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-plaster-quantity</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Cement bags and sand for wall/ceiling plaster by area, thickness and mortar ratio, with wastage and your own rates.</description>
-  </item>
-  <item>
-    <title>Tiles &amp; Flooring Calculator (Tiles and Boxes): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-tiles-flooring</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-tiles-flooring</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Floor/wall tiles and boxes to order from room size, tile size, wastage and tiles per box, with your own box rate.</description>
-  </item>
-  <item>
-    <title>Paint &amp; Putty Quantity Calculator: formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-paint-quantity</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-paint-quantity</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Paint litres, primer and putty from wall area, coats and the coverage printed on your product, with your own rates.</description>
-  </item>
-  <item>
-    <title>Excavation &amp; Earthwork Calculator (Volume, Loose Soil, Truck Loads): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-excavation</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-excavation</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Bank volume, loose volume after bulking and truck loads for a pit, trench or footing excavation.</description>
-  </item>
-  <item>
-    <title>PCC Quantity Calculator (Plain Cement Concrete): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-pcc-quantity</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-pcc-quantity</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Cement, sand and aggregate for PCC bedding/levelling concrete (M7.5/M10/M15 nominal mixes), with wastage and your rates.</description>
-  </item>
-  <item>
-    <title>House Construction Cost Estimator (Your Rate per Sq Ft): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-house-cost</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-house-cost</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Budget estimate from built-up area and YOUR rate per sq ft, with contingency and GST you enter. No market rate is supplied or implied.</description>
-  </item>
-  <item>
-    <title>Steel Rebar Weight Calculator (D2/162): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-rebar-weight</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-rebar-weight</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Weight per metre, per bar and total steel quantity from bar diameter, length and count, with your rate per kg.</description>
-  </item>
-  <item>
-    <title>Bar Cutting Length Calculator (Hooks &amp; Bend Deductions): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-cutting-length</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-cutting-length</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Cutting length of a straight bar with end hooks and bend deductions, ready to check against your BBS.</description>
-  </item>
-  <item>
-    <title>Stirrup Cutting Length Calculator (Rectangular Link): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-stirrup-length</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-stirrup-length</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Centreline cutting length and weight of a rectangular stirrup/link from beam size, cover and stirrup diameter.</description>
-  </item>
-  <item>
-    <title>Lap &amp; Development Length Calculator (IS 456): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-lap-development</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-lap-development</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Development length Ld and lap length from bar diameter, steel grade, concrete grade and lap condition, per IS 456 clause 26.2.</description>
-  </item>
-  <item>
-    <title>Plot Area Calculator (Rectangle &amp; Four Sides): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-plot-area</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-plot-area</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Plot area in sq ft, sq m, cents, gunthas and acres - rectangle, or an irregular four-sided plot split by a diagonal.</description>
-  </item>
-  <item>
-    <title>Land Unit Converter (Sq Ft, Cent, Guntha, Acre): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-land-unit-converter</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-land-unit-converter</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Convert land area between sq ft, sq m, sq yd, cent, guntha, acre and hectare. Bigha is excluded because it varies by state.</description>
-  </item>
-  <item>
-    <title>Slope &amp; Gradient Calculator (Rise, Run, Ratio, Degrees): formula and worked example</title>
-    <link>https://stackpile.dev/blog/civil-slope-gradient</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/civil-slope-gradient</guid>
-    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Gradient percent, 1-in-x ratio, angle and slope length from rise and run - for ramps, roads, drains and roofs.</description>
-  </item>
-  <item>
     <title>1-Click Pipeline: scanned PDF to CSV with on-device OCR and table extraction</title>
     <link>https://stackpile.dev/blog/pipeline-scanned-pdf-ocr-tables-csv</link>
     <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-scanned-pdf-ocr-tables-csv</guid>
@@ -332,6 +220,62 @@
     <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-airflow-dag-validate-schedule-hardening</guid>
     <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
     <description>Static-check a DAG file for retries, catchup, dynamic start_date, SLA and timeouts; explain its cron schedule in plain words; download a report plus…</description>
+  </item>
+  <item>
+    <title>CPU Scheduling Algorithms Explained: FCFS, SJF, SRTF, Round Robin and Priority</title>
+    <link>https://stackpile.dev/blog/cpu-scheduling-guide</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/cpu-scheduling-guide</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Every operating system course asks the same question five ways: given a set of processes with arrival and burst times, who runs when — and what does that…</description>
+  </item>
+  <item>
+    <title>VLSM Subnetting Explained: One Network, Right-Sized Subnets</title>
+    <link>https://stackpile.dev/blog/vlsm-subnet-planner-guide</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/vlsm-subnet-planner-guide</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Fixed-length subnetting wastes addresses: give every department a /26 and the 5-host server segment throws away 57 addresses. Variable Length Subnet…</description>
+  </item>
+  <item>
+    <title>Karnaugh Maps Explained: From Minterms to the Simplest Expression</title>
+    <link>https://stackpile.dev/blog/kmap-solver-guide</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/kmap-solver-guide</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>A Karnaugh map (K-map) turns Boolean minimisation into pattern-spotting: lay the truth table out so neighbouring cells differ in exactly one variable…</description>
+  </item>
+  <item>
+    <title>Cable Sizing and Breaker Selection: The Three Checks (Worked Example)</title>
+    <link>https://stackpile.dev/blog/cable-sizing-guide</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/cable-sizing-guide</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Most cable mistakes are not arithmetic mistakes. They are missing-check mistakes: the cable carries the load, so it gets installed — and nobody checked…</description>
+  </item>
+  <item>
+    <title>How Much Sanctioned Load Does Your Home Need? (Worked Example)</title>
+    <link>https://stackpile.dev/blog/home-load-estimator-guide</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/home-load-estimator-guide</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>"How many kW should I apply for?" is answered badly two ways: adding up every nameplate watt (overstates, because everything never runs at once) or…</description>
+  </item>
+  <item>
+    <title>AC Phasors, Resonance and Power-Factor Correction (Worked Examples)</title>
+    <link>https://stackpile.dev/blog/ac-phasor-power-guide</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/ac-phasor-power-guide</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Resistance is only half of AC. Inductors and capacitors store and return energy, shifting current out of phase with voltage — which is why a load can…</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: IP block to VLSM subnet plan pack</title>
+    <link>https://stackpile.dev/blog/pipeline-vlsm-subnet-plan</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-vlsm-subnet-plan</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Drop a base CIDR plus name,hosts rows and download a largest-first VLSM allocation as CSV and report — masks, ranges, waste and free space.</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: load list to cable and breaker sizing report</title>
+    <link>https://stackpile.dev/blog/pipeline-load-cable-breaker-sizing</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-load-cable-breaker-sizing</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Drop an appliance load list and get demand load, design current, cable size, MCB rating and voltage-drop check as a report plus CSV.</description>
   </item>
   <item>
     <title>Stackpile offline: install the app, keep working without a connection</title>
@@ -759,61 +703,5 @@
     <guid isPermaLink="true">https://stackpile.dev/blog/avro-schema</guid>
     <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
     <description>Writing an Avro schema by hand for a nested JSON payload is slow and error-prone in exactly the fields you test least. Paste a JSON sample and get the…</description>
-  </item>
-  <item>
-    <title>dbt Lineage Generator: a graph and build order from a list</title>
-    <link>https://stackpile.dev/blog/dbt-lineage</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/dbt-lineage</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>You cannot fix a pipeline you cannot see. Paste model-and-upstream lines and get a readable lineage graph plus the order dbt would build in — the fastest…</description>
-  </item>
-  <item>
-    <title>Data Contract Generator: owner, SLA, schema and quality rules in YAML</title>
-    <link>https://stackpile.dev/blog/data-contract</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/data-contract</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>A data contract is an agreement written down: who owns this table, how fresh it promises to be, what its schema is, and which quality rules guard it. The…</description>
-  </item>
-  <item>
-    <title>Kafka Partition Calculator: sizing partitions with real numbers</title>
-    <link>https://stackpile.dev/blog/kafka-partitions</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/kafka-partitions</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Partition count is Kafka’s one-way door: easy to raise later at some cost, painful to get wrong in either direction today. The calculator estimates…</description>
-  </item>
-  <item>
-    <title>Snowflake Warehouse Sizer: a defensible starting size</title>
-    <link>https://stackpile.dev/blog/snowflake-sizer</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/snowflake-sizer</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Warehouse sizing advice usually arrives as folklore. The sizer gives a rough recommendation from data volume and concurrency — explicitly a starting…</description>
-  </item>
-  <item>
-    <title>Parquet &amp; Partition Designer: fewer small files, faster scans</title>
-    <link>https://stackpile.dev/blog/parquet-designer</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/parquet-designer</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>The small-files problem taxes every query a lakehouse table ever serves. The designer recommends partition columns and file-size targets from your table…</description>
-  </item>
-  <item>
-    <title>Great Expectations Snippets: expectations for a table in one paste</title>
-    <link>https://stackpile.dev/blog/ge-generator</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/ge-generator</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Great Expectations earns its keep when the first suite exists; writing it is the slow part. The generator emits the standard expectation set — row…</description>
-  </item>
-  <item>
-    <title>dbt Incremental Model Generator: unique_key and watermark done right</title>
-    <link>https://stackpile.dev/blog/incremental-gen</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/incremental-gen</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Full refreshes are how a model quietly becomes the most expensive line in the warehouse bill. The generator writes a proper incremental model —…</description>
-  </item>
-  <item>
-    <title>PII Column Classifier: first-pass sensitivity tags from column names</title>
-    <link>https://stackpile.dev/blog/pii-classifier</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/pii-classifier</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>You cannot mask what you have not found. The classifier reads column names — no data needed — and tags likely PII sensitivity, giving catalog and masking…</description>
   </item>
 </channel></rss>
