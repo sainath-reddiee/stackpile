@@ -5,6 +5,13 @@
   <description>Guides for Stackpile's free, private, browser-local tools for PDF, data, SQL and developers.</description>
   <language>en</language>
   <item>
+    <title>1-Click Pipeline: room dimensions to BOQ and cost estimate at your rates</title>
+    <link>https://stackpile.dev/blog/pipeline-civil-boq-quantity-cost-estimate</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-civil-boq-quantity-cost-estimate</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>One CSV of dimensions in, a BOQ pack out: quantities, amounts at your rates, Excel/CSV/Markdown estimate. Blank rates stay blank and flagged.</description>
+  </item>
+  <item>
     <title>1-Click Pipeline: scanned PDF to CSV with on-device OCR and table extraction</title>
     <link>https://stackpile.dev/blog/pipeline-scanned-pdf-ocr-tables-csv</link>
     <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-scanned-pdf-ocr-tables-csv</guid>
@@ -276,6 +283,41 @@
     <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-load-cable-breaker-sizing</guid>
     <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
     <description>Drop an appliance load list and get demand load, design current, cable size, MCB rating and voltage-drop check as a report plus CSV.</description>
+  </item>
+  <item>
+    <title>STA Timing Slack Explained: Setup, Hold and the Path Budget</title>
+    <link>https://stackpile.dev/blog/sta-timing-slack-guide</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/sta-timing-slack-guide</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Slack is the margin between when data arrives and when it must arrive. This guide works a complete path budget and shows which term to attack first.</description>
+  </item>
+  <item>
+    <title>Async FIFO Depth: Burst, Clock Ratio and the Synchroniser Allowance</title>
+    <link>https://stackpile.dev/blog/async-fifo-depth-guide</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/async-fifo-depth-guide</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>FIFO depth is not a guess: burst size, write/read rates and synchroniser latency set a minimum. Worked example inside.</description>
+  </item>
+  <item>
+    <title>CDC Synchronisers and MTBF: Why Two Flops, When Three</title>
+    <link>https://stackpile.dev/blog/cdc-synchroniser-mtbf-guide</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/cdc-synchroniser-mtbf-guide</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Metastability cannot be eliminated, only budgeted. The MTBF equation, what tau and T0 mean, and when a third flop earns its latency.</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: module spec to RTL and testbench pack</title>
+    <link>https://stackpile.dev/blog/pipeline-vlsi-spec-rtl-pack</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-vlsi-spec-rtl-pack</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Drop a port/clock/reset spec and download a SystemVerilog skeleton, self-checking testbench and checklist. Skeleton only, honestly labelled.</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: timing report to ranked fix pack</title>
+    <link>https://stackpile.dev/blog/pipeline-vlsi-timing-fix-pack</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-vlsi-timing-fix-pack</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Paste STA slack lines and get violations ranked with per-path fixes. Exception candidates are flagged for designer confirmation, never asserted.</description>
   </item>
   <item>
     <title>Stackpile offline: install the app, keep working without a connection</title>
@@ -661,47 +703,5 @@
     <guid isPermaLink="true">https://stackpile.dev/blog/iceberg-table</guid>
     <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
     <description>An Iceberg table’s partition spec is a decision you make once and query against for years. The generator produces a CREATE TABLE with a sensible…</description>
-  </item>
-  <item>
-    <title>Snowflake MERGE Generator: idempotent upserts, no duplicate loads</title>
-    <link>https://stackpile.dev/blog/snowflake-merge</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/snowflake-merge</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>The duplicate-load incident is a rite of passage: a job reruns, the append lands twice, and every dashboard doubles. A MERGE keyed on the business key…</description>
-  </item>
-  <item>
-    <title>Terraform for Snowflake: database, warehouse and role as code</title>
-    <link>https://stackpile.dev/blog/terraform-gen</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/terraform-gen</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Clicking a warehouse into existence takes a minute and documents nothing. The generator emits Terraform for the standard platform trio — database…</description>
-  </item>
-  <item>
-    <title>Schema Diff: see exactly what changed between two schemas</title>
-    <link>https://stackpile.dev/blog/schema-diff</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/schema-diff</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Two schema dumps and a deploy review — the diff between them is where breaking changes hide. Paste both schemas, one column per line, and get the added…</description>
-  </item>
-  <item>
-    <title>Snowflake vs BigQuery vs Databricks: pricing the same workload</title>
-    <link>https://stackpile.dev/blog/warehouse-compare</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/warehouse-compare</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Every platform comparison goes wrong the same way: each vendor priced on its own favourite workload shape. This tool prices the same workload on all…</description>
-  </item>
-  <item>
-    <title>Data Freshness SLA Calculator: is this table stale, and does it breach?</title>
-    <link>https://stackpile.dev/blog/freshness-sla</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/freshness-sla</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>A stakeholder asks whether the dashboard data is fresh, and the honest answer needs two numbers: when the table last landed, and the SLA it is measured…</description>
-  </item>
-  <item>
-    <title>Avro Schema Generator: infer a record schema from a JSON sample</title>
-    <link>https://stackpile.dev/blog/avro-schema</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/avro-schema</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Writing an Avro schema by hand for a nested JSON payload is slow and error-prone in exactly the fields you test least. Paste a JSON sample and get the…</description>
   </item>
 </channel></rss>

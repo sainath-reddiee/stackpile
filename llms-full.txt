@@ -1123,6 +1123,24 @@ Short index: https://stackpile.dev/llms.txt — Markdown catalog: https://stackp
 - XLSX to TSV (https://stackpile.dev/tool/oc-xlsx-tsv): Convert xlsx files to tsv in the browser.
 - XLSX to XLS (https://stackpile.dev/tool/oc-xlsx-xls): Convert xlsx files to xls in the browser.
 
+## Civil & Construction (15)
+
+- Bar Cutting Length Calculator (Hooks & Bend Deductions) (https://stackpile.dev/tool/civil-cutting-length): Cutting length of a straight bar with end hooks and bend deductions, ready to check against your BBS.
+- Brick Masonry Calculator (Bricks, Cement, Sand) (https://stackpile.dev/tool/civil-brick-masonry): Bricks, mortar cement and sand for a wall, with openings, mortar ratio, wastage and your own rates. Preliminary estimate only.
+- Concrete Quantity Calculator (Cement, Sand, Aggregate) (https://stackpile.dev/tool/civil-concrete-quantity): Nominal-mix concrete quantity: cement bags, sand and aggregate for a slab, beam or footing volume, with wastage and your own rates. IS 456 nominal proportions; preliminary estimate only.
+- Excavation & Earthwork Calculator (Volume, Loose Soil, Truck Loads) (https://stackpile.dev/tool/civil-excavation): Bank volume, loose volume after bulking and truck loads for a pit, trench or footing excavation.
+- House Construction Cost Estimator (Your Rate per Sq Ft) (https://stackpile.dev/tool/civil-house-cost): Budget estimate from built-up area and YOUR rate per sq ft, with contingency and GST you enter. No market rate is supplied or implied.
+- Land Unit Converter (Sq Ft, Cent, Guntha, Acre) (https://stackpile.dev/tool/civil-land-unit-converter): Convert land area between sq ft, sq m, sq yd, cent, guntha, acre and hectare. Bigha is excluded because it varies by state.
+- Lap & Development Length Calculator (IS 456) (https://stackpile.dev/tool/civil-lap-development): Development length Ld and lap length from bar diameter, steel grade, concrete grade and lap condition, per IS 456 clause 26.2.
+- Paint & Putty Quantity Calculator (https://stackpile.dev/tool/civil-paint-quantity): Paint litres, primer and putty from wall area, coats and the coverage printed on your product, with your own rates.
+- PCC Quantity Calculator (Plain Cement Concrete) (https://stackpile.dev/tool/civil-pcc-quantity): Cement, sand and aggregate for PCC bedding/levelling concrete (M7.5/M10/M15 nominal mixes), with wastage and your rates.
+- Plaster Quantity Calculator (Cement & Sand) (https://stackpile.dev/tool/civil-plaster-quantity): Cement bags and sand for wall/ceiling plaster by area, thickness and mortar ratio, with wastage and your own rates.
+- Plot Area Calculator (Rectangle & Four Sides) (https://stackpile.dev/tool/civil-plot-area): Plot area in sq ft, sq m, cents, gunthas and acres - rectangle, or an irregular four-sided plot split by a diagonal.
+- Slope & Gradient Calculator (Rise, Run, Ratio, Degrees) (https://stackpile.dev/tool/civil-slope-gradient): Gradient percent, 1-in-x ratio, angle and slope length from rise and run - for ramps, roads, drains and roofs.
+- Steel Rebar Weight Calculator (D2/162) (https://stackpile.dev/tool/civil-rebar-weight): Weight per metre, per bar and total steel quantity from bar diameter, length and count, with your rate per kg.
+- Stirrup Cutting Length Calculator (Rectangular Link) (https://stackpile.dev/tool/civil-stirrup-length): Centreline cutting length and weight of a rectangular stirrup/link from beam size, cover and stirrup diameter.
+- Tiles & Flooring Calculator (Tiles and Boxes) (https://stackpile.dev/tool/civil-tiles-flooring): Floor/wall tiles and boxes to order from room size, tile size, wastage and tiles per box, with your own box rate.
+
 ## Computer Science (10)
 
 - Algorithm Complexity Analyser (https://stackpile.dev/tool/complexity-analyser): Growth-rate table from n=10 to 1,000,000, time estimates at your machine speed, and Master Theorem solving for divide-and-conquer recurrences.
@@ -1149,14 +1167,30 @@ Short index: https://stackpile.dev/llms.txt — Markdown catalog: https://stackp
 - Star-Delta Starter Sizing (Contactor & Overload) (https://stackpile.dev/tool/star-delta): Size a star-delta starter from motor kW: full-load line current, phase voltage and current in star versus delta, star-phase starting current, and approximate main/delta/star contactor ratings and overload relay setting…
 - Transformer Calculator (Efficiency, Regulation, Losses) (https://stackpile.dev/tool/transformer-calculator): Rate a single- or three-phase transformer from its nameplate and test figures: turns ratio, full-load primary/secondary currents, iron and copper losses, efficiency at your load fraction and power factor (plus the load…
 
-## Other (3)
+## Other (18)
 
+- async-fifo-depth (https://stackpile.dev/tool/async-fifo-depth)
+- cache-amba-bandwidth (https://stackpile.dev/tool/cache-amba-bandwidth)
+- cdc-synchroniser-mtbf (https://stackpile.dev/tool/cdc-synchroniser-mtbf)
+- clock-skew-jitter-budget (https://stackpile.dev/tool/clock-skew-jitter-budget)
+- cmos-delay-power (https://stackpile.dev/tool/cmos-delay-power)
+- dft-scan-chain (https://stackpile.dev/tool/dft-scan-chain)
+- floorplan-area-wirelength (https://stackpile.dev/tool/floorplan-area-wirelength)
+- fsm-encoding-compare (https://stackpile.dev/tool/fsm-encoding-compare)
+- logic-synthesis-minimiser (https://stackpile.dev/tool/logic-synthesis-minimiser)
 - pdf-privacy-scan (https://stackpile.dev/tool/pdf-privacy-scan)
 - pdf-redaction-check (https://stackpile.dev/tool/pdf-redaction-check)
 - pdf-remove-restrictions (https://stackpile.dev/tool/pdf-remove-restrictions)
+- setup-hold-checker (https://stackpile.dev/tool/setup-hold-checker)
+- sta-timing-slack (https://stackpile.dev/tool/sta-timing-slack)
+- standard-cell-drive-fo4 (https://stackpile.dev/tool/standard-cell-drive-fo4)
+- testbench-generator (https://stackpile.dev/tool/testbench-generator)
+- transistor-sizing-logical-effort (https://stackpile.dev/tool/transistor-sizing-logical-effort)
+- verilog-lint (https://stackpile.dev/tool/verilog-lint)
 
 ## Blog
 
+- 1-Click Pipeline: room dimensions to BOQ and cost estimate at your rates (https://stackpile.dev/blog/pipeline-civil-boq-quantity-cost-estimate): One CSV of dimensions in, a BOQ pack out: quantities, amounts at your rates, Excel/CSV/Markdown estimate. Blank rates stay blank and flagged.
 - 1-Click Pipeline: scanned PDF to CSV with on-device OCR and table extraction (https://stackpile.dev/blog/pipeline-scanned-pdf-ocr-tables-csv): One tap runs the whole chain: render pages, OCR on your device, read the tables, download CSV. No upload, no step-by-step tool hopping.
 - 1-Click Pipeline: camera scan to searchable PDF with edge detection and OCR (https://stackpile.dev/blog/pipeline-camera-scan-ocr-searchable-pdf): Photograph paper pages with your phone camera: edges are detected and straightened, the page is enhanced, OCR runs on your device, and you download a searchable PDF plus text — and a CSV when a table…
 - 1-Click Pipeline: merge, compress, redact and password-protect a PDF (https://stackpile.dev/blog/pipeline-merge-compress-redact-protect-pdf): Combine PDFs, shrink them, black out emails, phones, cards, PAN and Aadhaar, then lock with AES-256 \u2014 one tap, all on your device.
@@ -1242,5 +1276,10 @@ Short index: https://stackpile.dev/llms.txt — Markdown catalog: https://stackp
 - AC Phasors, Resonance and Power-Factor Correction (Worked Examples) (https://stackpile.dev/blog/ac-phasor-power-guide): Resistance is only half of AC. Inductors and capacitors store and return energy, shifting current out of phase with voltage \u2014 which is why a load can draw large current while consuming modest wa…
 - 1-Click Pipeline: IP block to VLSM subnet plan pack (https://stackpile.dev/blog/pipeline-vlsm-subnet-plan): Drop a base CIDR plus name,hosts rows and download a largest-first VLSM allocation as CSV and report \u2014 masks, ranges, waste and free space.
 - 1-Click Pipeline: load list to cable and breaker sizing report (https://stackpile.dev/blog/pipeline-load-cable-breaker-sizing): Drop an appliance load list and get demand load, design current, cable size, MCB rating and voltage-drop check as a report plus CSV.
+- STA Timing Slack Explained: Setup, Hold and the Path Budget (https://stackpile.dev/blog/sta-timing-slack-guide): Slack is the margin between when data arrives and when it must arrive. This guide works a complete path budget and shows which term to attack first.
+- Async FIFO Depth: Burst, Clock Ratio and the Synchroniser Allowance (https://stackpile.dev/blog/async-fifo-depth-guide): FIFO depth is not a guess: burst size, write/read rates and synchroniser latency set a minimum. Worked example inside.
+- CDC Synchronisers and MTBF: Why Two Flops, When Three (https://stackpile.dev/blog/cdc-synchroniser-mtbf-guide): Metastability cannot be eliminated, only budgeted. The MTBF equation, what tau and T0 mean, and when a third flop earns its latency.
+- 1-Click Pipeline: module spec to RTL and testbench pack (https://stackpile.dev/blog/pipeline-vlsi-spec-rtl-pack): Drop a port/clock/reset spec and download a SystemVerilog skeleton, self-checking testbench and checklist. Skeleton only, honestly labelled.
+- 1-Click Pipeline: timing report to ranked fix pack (https://stackpile.dev/blog/pipeline-vlsi-timing-fix-pack): Paste STA slack lines and get violations ranked with per-path fixes. Exception candidates are flagged for designer confirmation, never asserted.
 - Short guides for every tool live at https://stackpile.dev/blog/<tool-id>; the guide index is https://stackpile.dev/blog
 
