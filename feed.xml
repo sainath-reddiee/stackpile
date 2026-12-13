@@ -180,6 +180,48 @@
     <description>Whisper transcribes on your device — model downloads only when you run it — and you get SRT, VTT and a plain transcript in one ZIP. Audio is never…</description>
   </item>
   <item>
+    <title>1-Click Pipeline: CSV or Excel to a Snowflake load pack with SodaCL checks and a dbt source</title>
+    <link>https://stackpile.dev/blog/pipeline-csv-snowflake-load-pack-sodacl-dbt</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-csv-snowflake-load-pack-sodacl-dbt</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Profile a CSV/Excel file, generate SodaCL checks from what the data actually looks like, clean it, and download Snowflake DDL + COPY INTO plus a dbt…</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: SQL to formatted lineage, dbt model, schema and tests</title>
+    <link>https://stackpile.dev/blog/pipeline-sql-format-lineage-dbt-model-tests</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-sql-format-lineage-dbt-model-tests</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Format a SELECT, map upstream tables and output columns, and download a dbt pack — model with source(), schema.yml with suggested tests, and a…</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: dbt manifest.json to lineage and a blast-radius impact report</title>
+    <link>https://stackpile.dev/blog/pipeline-dbt-manifest-lineage-impact-report</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-dbt-manifest-lineage-impact-report</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Drop target/manifest.json and get lineage, the models with the most downstream dependents, untested and orphan models, and a docs ZIP — no dbt install…</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: Snowflake ACCOUNT_USAGE export to a cost and savings report</title>
+    <link>https://stackpile.dev/blog/pipeline-snowflake-account-usage-cost-savings-report</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-snowflake-account-usage-cost-savings-report</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Drop a WAREHOUSE_METERING_HISTORY or QUERY_HISTORY export: exact credits by warehouse and day, idle/oversize/queue flags, and a PDF + Markdown report…</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: source DDL or CSV header to a bronze/silver/gold medallion pack</title>
+    <link>https://stackpile.dev/blog/pipeline-medallion-bronze-silver-gold-dbt-soda</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-medallion-bronze-silver-gold-dbt-soda</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>From a CREATE TABLE or a CSV header: bronze raw DDL, silver typed-and-deduped DDL, a gold starter aggregate, three dbt models and SodaCL checks in one ZIP.</description>
+  </item>
+  <item>
+    <title>1-Click Pipeline: Airflow DAG validation, schedule explanation and a hardening pack</title>
+    <link>https://stackpile.dev/blog/pipeline-airflow-dag-validate-schedule-hardening</link>
+    <guid isPermaLink="true">https://stackpile.dev/blog/pipeline-airflow-dag-validate-schedule-hardening</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Static-check a DAG file for retries, catchup, dynamic start_date, SLA and timeouts; explain its cron schedule in plain words; download a report plus…</description>
+  </item>
+  <item>
     <title>Stackpile offline: install the app, keep working without a connection</title>
     <link>https://stackpile.dev/blog/stackpile-offline-install-guide</link>
     <guid isPermaLink="true">https://stackpile.dev/blog/stackpile-offline-install-guide</guid>
@@ -661,47 +703,5 @@
     <guid isPermaLink="true">https://stackpile.dev/blog/pii-classifier</guid>
     <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
     <description>You cannot mask what you have not found. The classifier reads column names — no data needed — and tags likely PII sensitivity, giving catalog and masking…</description>
-  </item>
-  <item>
-    <title>Avro to JSON Schema Converter: where the two schema worlds meet</title>
-    <link>https://stackpile.dev/blog/avro-jsonschema</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/avro-jsonschema</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Kafka speaks Avro; APIs speak JSON Schema; the same event often has to exist in both. The converter maps an Avro record to JSON Schema and notes the…</description>
-  </item>
-  <item>
-    <title>Cost-per-Query Calculator: what one dashboard refresh really costs</title>
-    <link>https://stackpile.dev/blog/cost-per-query</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/cost-per-query</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Warehouse credits in, cost per query out: the number that turns the dashboard is slow complaint and the warehouse is expensive complaint into the same…</description>
-  </item>
-  <item>
-    <title>dbt Tests Generator: sensible starter tests from a column list</title>
-    <link>https://stackpile.dev/blog/dbt-tests</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/dbt-tests</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>The dbt Schema YAML generator covers docs and basic tests; this one goes further on tests alone — unique and not_null on the primary key, not_null on…</description>
-  </item>
-  <item>
-    <title>Snowflake COPY INTO Generator: loads that prove what landed</title>
-    <link>https://stackpile.dev/blog/copy-into</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/copy-into</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>A COPY INTO that loads without error and loads the wrong thing is worse than one that fails. The generator writes the statement with the right…</description>
-  </item>
-  <item>
-    <title>Mermaid ERD Generator: diagrams from table definitions</title>
-    <link>https://stackpile.dev/blog/mermaid-erd</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/mermaid-erd</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>An ER diagram that lives in a wiki rots; one generated from table definitions can be regenerated whenever the schema changes. Paste table definitions and…</description>
-  </item>
-  <item>
-    <title>Data Quality SQL Generator: a runnable check suite as one query</title>
-    <link>https://stackpile.dev/blog/dq-sql-gen</link>
-    <guid isPermaLink="true">https://stackpile.dev/blog/dq-sql-gen</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Not every warehouse has a DQ framework, but every warehouse can run SQL. The generator builds a check suite — not-null, uniqueness, non-negative amounts…</description>
   </item>
 </channel></rss>

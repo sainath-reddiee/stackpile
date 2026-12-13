@@ -151,6 +151,42 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/pipeline-csv-snowflake-load-pack-sodacl-dbt</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-sql-format-lineage-dbt-model-tests</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-dbt-manifest-lineage-impact-report</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-snowflake-account-usage-cost-savings-report</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-medallion-bronze-silver-gold-dbt-soda</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-airflow-dag-validate-schedule-hardening</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/stackpile-offline-install-guide</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>

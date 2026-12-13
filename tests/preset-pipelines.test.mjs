@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-require("../assets/js/preset-wave1.js"); require("../assets/js/preset-wave2.js"); require("../assets/js/preset-wave3.js");
+require("../assets/js/preset-wave1.js"); require("../assets/js/preset-wave2.js"); require("../assets/js/preset-wave3.js"); require("../assets/js/preset-de-wavea.js");
 const P = require("../assets/js/preset-pipelines.js");
 
 const fakeFile = (name, type = "application/pdf") => ({ name, type });
@@ -44,12 +44,14 @@ const progress = () => {
   return { events, onStep: (i, s, n) => events.push([i, s, n]) };
 };
 
-test("25 presets (6 + Batch1 18), entry-point mapping", () => {
-  assert.equal(P.PRESETS.length, 25);
+test("31 presets (6 + Batch1 18), entry-point mapping", () => {
+  assert.equal(P.PRESETS.length, 31);
   assert.ok(P.presetsForFile("a.pdf", "").includes("pdf-images-zip")); assert.equal(P.presetsForFile("a.pdf", "").length, 8);
   assert.ok(P.presetsForFile("a.png", "").includes("batch-images-zip"));
-  assert.deepEqual(P.presetsForFile("a.csv", "").slice(0,2), ["csv-report", "csv-dq-parquet-sql"]);
-  assert.deepEqual(P.presetsForFile("a.json", ""), ["json-schema-mock-ddl"]);
+  assert.deepEqual(P.presetsForFile("a.csv", "").slice(0,2), ["csv-snowflake-loadpack", "csv-report"]);
+  assert.deepEqual(P.presetsForFile("a.json", ""), ["json-schema-mock-ddl", "dbt-manifest-impact", "snowflake-cost-savings"]);
+  assert.deepEqual(P.presetsForFile("manifest.json", ""), ["dbt-manifest-impact", "json-schema-mock-ddl"]);
+  assert.deepEqual(P.presetsForFile("dag.py", ""), ["airflow-dag-hardening"]);
   assert.deepEqual(P.presetsForFile("a.mp3", ""), ["audio-transcribe-srt"]);
   assert.deepEqual(P.presetsForFile("a.zip", ""), []);
 });

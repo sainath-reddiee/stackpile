@@ -354,7 +354,7 @@
   /* Batch 1 (13 Dec 2026): 18 more pipelines from wave modules loaded
      before this file (preset-wave1/2/3.js). Home shows the top 6;
      /page/pipelines and Workflow Builder show all 24. */
-  ["StackpilePipelinesWave1","StackpilePipelinesWave2","StackpilePipelinesWave3"].forEach(function (g) {
+  ["StackpilePipelinesWave1","StackpilePipelinesWave2","StackpilePipelinesWave3","StackpilePipelinesDEWaveA"].forEach(function (g) {
     var w = root[g];
     var list = w && (w.PRESETS || w.PRESETS_WAVE1); if (list) list.forEach(function (pr) {
       if (!PRESETS.some(function (x) { return x.id === pr.id; })) PRESETS.push(pr);
@@ -369,10 +369,12 @@
     if (/\.pdf$/.test(nm) || tp === "application/pdf")
       return ["scan-ocr-csv", "merge-protect", "invoice-sql", "pdf-images-zip", "sign-flatten-protect", "split-bookmarks-zip", "resume-jd", "receipts-expense"];
     if (/^image\//.test(tp) || /\.(png|jpe?g|webp|gif|bmp|avif)$/.test(nm)) return ["camera-scan-pdf", "image-pdf", "photos-pdf-album", "batch-images-zip", "passport-print-sheet", "product-bg-sizes-zip", "logo-brand-kit-zip"];
-    if (/\.(csv|tsv)$/.test(nm) || tp === "text/csv") return ["csv-report", "csv-dq-parquet-sql", "merge-dedupe-report", "gst-gstr1-summary"];
-    if (/\.json$/.test(nm)) return ["json-schema-mock-ddl"];
-    if (/\.sql$/.test(nm)) return ["sql-dbt-tests"];
-    if (/\.(xlsx|xls)$/.test(nm)) return ["excel-report", "merge-dedupe-report", "gst-gstr1-summary"];
+    if (/\.(csv|tsv)$/.test(nm) || tp === "text/csv") return ["csv-snowflake-loadpack", "csv-report", "csv-dq-parquet-sql", "snowflake-cost-savings", "medallion-pack", "merge-dedupe-report", "gst-gstr1-summary"];
+    if (/manifest.*\.json$/.test(nm)) return ["dbt-manifest-impact", "json-schema-mock-ddl"];
+    if (/\.json$/.test(nm)) return ["json-schema-mock-ddl", "dbt-manifest-impact", "snowflake-cost-savings"];
+    if (/\.sql$/.test(nm)) return ["sql-lineage-dbt-pack", "sql-dbt-tests", "medallion-pack"];
+    if (/\.py$/.test(nm)) return ["airflow-dag-hardening"];
+    if (/\.(xlsx|xls)$/.test(nm)) return ["csv-snowflake-loadpack", "excel-report", "merge-dedupe-report", "gst-gstr1-summary"];
     if (/\.(md|markdown|txt)$/.test(nm)) return ["notes-pdf-docx-slides", "lecture-flashcards-quiz"];
     if (/^audio\//.test(tp) || /\.(mp3|wav|m4a|ogg|webm|flac)$/.test(nm)) return ["audio-transcribe-srt"];
     return [];
@@ -1000,7 +1002,7 @@
     }
     var chains = stepChains(eng || engines);
     if (!chains[id]) {
-      var waves = [root.StackpilePipelinesWave1, root.StackpilePipelinesWave2, root.StackpilePipelinesWave3];
+      var waves = [root.StackpilePipelinesWave1, root.StackpilePipelinesWave2, root.StackpilePipelinesWave3, root.StackpilePipelinesDEWaveA];
       for (var wi = 0; wi < waves.length; wi++) {
         var w = waves[wi];
         var sc = w && (w.stepChains || w.stepChainsWave1);
@@ -1353,7 +1355,13 @@
     "sql-dbt-tests":["Dev","dbt","SQL file","dbt model + tests ZIP","~20 sec"],
     "notes-pdf-docx-slides":["Business","DOC","Notes (MD/TXT)","PDF + DOCX + slides","~30 sec"],
     "lecture-flashcards-quiz":["Career","ANKI","Lecture notes","Flashcards + quiz","~30 sec"],
-    "audio-transcribe-srt":["Media","SRT","Audio","Transcript + SRT/VTT","~audio length"]
+    "audio-transcribe-srt":["Media","SRT","Audio","Transcript + SRT/VTT","~audio length"],
+    "csv-snowflake-loadpack":["Data","SF","CSV / Excel","Snowflake load pack ZIP","~30 sec"],
+    "sql-lineage-dbt-pack":["Data","dbt","SQL file","dbt pack ZIP","~20 sec"],
+    "dbt-manifest-impact":["Data","dbt","manifest.json","Impact docs ZIP","~20 sec"],
+    "snowflake-cost-savings":["Data","$","ACCOUNT_USAGE CSV/JSON","Cost report PDF + MD","~30 sec"],
+    "medallion-pack":["Data","MED","DDL / CSV header","Medallion pack ZIP","~20 sec"],
+    "airflow-dag-hardening":["Data","DAG","Airflow DAG .py","Hardening pack ZIP","~20 sec"]
   };
   var SPP_CATS = ["All","PDF","Image","Data","Business","Career","Dev","Media"];
   function sppMeta(p){ var m = SPP_META[p.id] || ["PDF","1-CLICK","File","Download","~1 min"];
