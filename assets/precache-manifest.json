@@ -1,6 +1,6 @@
 {
- "build": "41c06306598e",
- "totalBytes": 4657349,
+ "build": "b3e70d570ef1",
+ "totalBytes": 4659093,
  "entries": [
   {
    "url": "/index.html",
@@ -99,12 +99,12 @@
    "bytes": 3708
   },
   {
-   "url": "/assets/js/app-part-18.js?v=58685270",
-   "bytes": 33502
+   "url": "/assets/js/app-part-18.js?v=2e54ec38",
+   "bytes": 34700
   },
   {
-   "url": "/assets/js/app-part-19.js?v=9de0b624",
-   "bytes": 87992
+   "url": "/assets/js/app-part-19.js?v=179ace9e",
+   "bytes": 88538
   },
   {
    "url": "/assets/js/app-part-17.js?v=2d130e24",
