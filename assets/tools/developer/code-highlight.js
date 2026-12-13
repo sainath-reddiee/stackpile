@@ -6,7 +6,7 @@ __lazyFill("code-highlight",{id:"code-highlight",cat:"Developer",name:"Syntax Hi
  run:function(inp){
    if(!inp.trim())throw new Error("Paste some code first.");
    var lang=($("chLang")&&$("chLang").value)||"js";
-   function escH(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+   function escH(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
    function span(color,s){return '<span style="color:'+color+'">'+escH(s)+"</span>";}
    var out="",i=0,n=inp.length;
    if(lang==="html"){

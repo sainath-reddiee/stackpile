@@ -43,7 +43,8 @@ Tools run client-side in the visitor's browser tab. There is no public API.
 - [Computer Science](https://stackpile.dev/computer-science)
 - [Electrical Engineering](https://stackpile.dev/electrical-engineering)
 - [VLSI Design](https://stackpile.dev/vlsi-design)
-- [1-Click Pipelines](https://stackpile.dev/page/pipelines): 36 whole-workflow chains in one tap
+- [IT & Workplace](https://stackpile.dev/it-workplace)
+- [1-Click Pipelines](https://stackpile.dev/page/pipelines): 44 whole-workflow chains in one tap
 
 ## Comparisons
 

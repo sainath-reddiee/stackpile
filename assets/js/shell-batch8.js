@@ -11,7 +11,7 @@
 (function(){
 "use strict";
 function $(id){return document.getElementById(id);}
-function escH(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function escH(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 var SET_KEY="stackpile_settings_v1",LANG_KEY="stackpile_lang_v1";
 
 /* ---------------- styles ---------------- */

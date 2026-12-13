@@ -1,6 +1,6 @@
 # Stackpile (LoveTools)
 
-Professional file and data tools that run privately in the browser. A client-side workspace of 1,000+ tools
+Professional file and data tools that run privately in the browser. A client-side workspace of 1,142 tools in 27 categories, plus 44 one-click pipelines
 (PDF, images, media, data engineering, SQL, developer, text, security,
 business, files, utilities and more) that all run in the browser. Nothing
 leaves the device.
@@ -72,7 +72,7 @@ model files on first use). The hub itself is static files.
   curated docs still get a generated Related strip.
 - `assets/js/docs/<category>.js` — the curated content, one entry per tool id in
   `window.TOOL_DOCS` (lead, steps, tips, traps, cheat tables, one-click recipes,
-  FAQ, related ids). 1,071 tools are documented (B11 audit, 12 Dec 2026).
+  FAQ, related ids). 1,142 tools are documented (13 Dec 2026).
   To document a tool, add a key. Rates, slabs and prices in the finance
   entries should be re-checked against official sources each year.
 
@@ -191,11 +191,11 @@ fetch, then it is runtime-cached.
 
 ## Tools are one file each
 
-919 of the 1,071 tools live in `assets/tools/<category>/<id>.js` (list in `assets/tools/manifest.json`). The page keeps a small stub for each (id, category, name, description), so search, lists, counts and Home render immediately. The first time anything reads another field of a tool (`run`, `extras`, `sample` ...) `assets/js/tool-lazy.js` fetches that tool's file and fills the stub in place. Tool order and object identity do not change, and no caller needed editing.
+975 of the 1,142 tools live in `assets/tools/<category>/<id>.js` (list in `assets/tools/manifest.json`). The page keeps a small stub for each (id, category, name, description), so search, lists, counts and Home render immediately. The first time anything reads another field of a tool (`run`, `extras`, `sample` ...) `assets/js/tool-lazy.js` fetches that tool's file and fills the stub in place. Tool order and object identity do not change, and no caller needed editing.
 
 - Edit a tool: open its file under `assets/tools/`. Do not edit the stub left in `index.html` or `assets/js/app-*.js`; only its id, category, name and description are read from there.
 - Change a tool's name or description: change both the stub in the source script and the object in its tool file.
-- The other 152 tools are built by loops or are spliced in at runtime (Agent Skills and presets, the studios in `studios-pro.js`), so they stay in code.
+- The other 167 tools are built by loops or are spliced in at runtime (Agent Skills and presets, the studios in `studios-pro.js`, the 15 inline VLSI tools), so they stay in code. `assets/tools/manifest.json` lists 990 ids: the 975 split tool files plus the 15 VLSI ids.
 - `node scripts/split-tools.js --dry` reports what would be split. It needs `npm i acorn` (dev only). Re-running it after a split does nothing.
 - Hosting must be http(s): tool files are fetched with a same-origin request, so opening `index.html` straight from disk will not load tools.
 - Pull requests that touch one tool now touch one small file.
@@ -229,7 +229,7 @@ Known limits, also shown in the tool docs: spreadsheet colours and fonts are not
 
 ## Guides and cheatsheets
 
-`assets/js/docs/*.js` now cover every tool (1,071). `scripts/validate-docs.js <file>` checks the shape of a docs file (lead, 2 to 6 steps, tips or traps, a cheat table, FAQ, existing related ids, no en or em dashes). The converter entries in `docs/office.js` are generated from the converter table.
+`assets/js/docs/*.js` now cover every tool (1,142). `scripts/validate-docs.js <file>` checks the shape of a docs file (lead, 2 to 6 steps, tips or traps, a cheat table, FAQ, existing related ids, no en or em dashes). The converter entries in `docs/office.js` are generated from the converter table.
 
 ## Search demo
 
@@ -341,9 +341,13 @@ presentation plus `localStorage` on the device; no network, no tracking.
   entry's `f` field, sourced from the authored docs — never scraped from
   rendered HTML, so templated basics questions cannot contaminate
   schema. The middleware validates `f` (count and length caps, counted
-  toward the body cap) and fails open to no FAQ schema. 981 routes,
-  4,943 pairs; max chunk 543,884 of the 655,360-byte cap (asserted in
-  `scripts/generate-prerender.js`).
+  toward the body cap) and fails open to no FAQ schema. 1,006 routes,
+  5,075 pairs; max chunk 582,028 of the 655,360-byte cap (asserted in
+  `scripts/generate-prerender.js`). 13 Dec 2026: this had collapsed to
+  the 9 intent routes because `docs-lazy-map.js` was not loaded by
+  `index.html` (DOCS_CHUNK undefined, every docs lookup null); the map
+  is a boot script again and the generator now asserts DOCS_CHUNK and
+  FAQ-route counts so a collapse fails generation instead of shipping.
 - **FAQ links**: authored answers may contain `[[tool:id|label]]`,
   `[[blog:slug|label]]` or `[[page:id|label]]`. Rendering escapes first,
   then links only allowlisted kinds with `[a-z0-9-]` ids; schema text
@@ -358,8 +362,8 @@ presentation plus `localStorage` on the device; no network, no tracking.
   rejected, compare and FAQ-link targets must exist, and `--all` loads
   every docs file in index order with a duplicate detector. Errors fail
   the run; warnings (FAQ depth under 5, missing cheat table, dash
-  style, long lead) are reported only. Current state: 1,071 entries,
-  0 errors, 116 warnings.
+  style, long lead) are reported only. Current state: 1,142 entries,
+  0 errors, 228 warnings.
 - **Shadowed docs disposition (owner decision pending)**: 18 ids were
   audited with duplicate `TOOL_DOCS` assignments; `pos-bill` and
   `gst-filing` were already single when B9 re-checked. The remaining 16
@@ -376,7 +380,7 @@ presentation plus `localStorage` on the device; no network, no tracking.
   new duplicate is a validator error.
 - **Languages**: the interface chrome (headings, buttons, categories)
   switches across 22 languages; tool names and descriptions stay in
-  English, and the settings copy says so plainly. Translating 1,071
+  English, and the settings copy says so plainly. Translating 1,142
   tool names and descriptions into 21 more languages is deferred as an
   owner decision, not silently implied.
 - Also fixed: 62 legacy bare-slug `compare` entries rendered as

@@ -4848,5 +4848,105 @@
   "cat": "IT & Workplace",
   "name": "SQL / API Slow-Query Checklist",
   "file": "it-workplace/slow-query-checklist.js"
+ },
+ "automata-simulator": {
+  "cat": "Computer Science",
+  "name": "DFA / NFA Simulator",
+  "file": "computer-science/automata-simulator.js"
+ },
+ "compiler-first-follow": {
+  "cat": "Computer Science",
+  "name": "FIRST / FOLLOW & LL(1) Table",
+  "file": "computer-science/compiler-first-follow.js"
+ },
+ "complexity-analyser": {
+  "cat": "Computer Science",
+  "name": "Algorithm Complexity Analyser",
+  "file": "computer-science/complexity-analyser.js"
+ },
+ "cpu-scheduling": {
+  "cat": "Computer Science",
+  "name": "CPU Scheduling Simulator",
+  "file": "computer-science/cpu-scheduling.js"
+ },
+ "dbms-normalisation": {
+  "cat": "Computer Science",
+  "name": "DBMS Normalisation Checker",
+  "file": "computer-science/dbms-normalisation.js"
+ },
+ "disk-scheduling": {
+  "cat": "Computer Science",
+  "name": "Disk Scheduling Simulator",
+  "file": "computer-science/disk-scheduling.js"
+ },
+ "kmap-solver": {
+  "cat": "Computer Science",
+  "name": "Karnaugh Map Solver",
+  "file": "computer-science/kmap-solver.js"
+ },
+ "page-replacement": {
+  "cat": "Computer Science",
+  "name": "Page Replacement Simulator",
+  "file": "computer-science/page-replacement.js"
+ },
+ "sorting-visualiser": {
+  "cat": "Computer Science",
+  "name": "Sorting Algorithm Visualiser",
+  "file": "computer-science/sorting-visualiser.js"
+ },
+ "vlsm-subnet-planner": {
+  "cat": "Computer Science",
+  "name": "VLSM Subnet Planner",
+  "file": "computer-science/vlsm-subnet-planner.js"
+ },
+ "ac-phasor-power": {
+  "cat": "Electrical Engineering",
+  "name": "AC Phasor, Power & PF Correction (R-L-C)",
+  "file": "electrical-engineering/ac-phasor-power.js"
+ },
+ "cable-sizing": {
+  "cat": "Electrical Engineering",
+  "name": "Cable Sizing & Breaker Calculator (with Voltage Drop)",
+  "file": "electrical-engineering/cable-sizing.js"
+ },
+ "circuit-solver": {
+  "cat": "Electrical Engineering",
+  "name": "Resistor Circuit Solver (Series / Parallel / Mixed)",
+  "file": "electrical-engineering/circuit-solver.js"
+ },
+ "earthing-calculator": {
+  "cat": "Electrical Engineering",
+  "name": "Earthing / Grounding Resistance Calculator",
+  "file": "electrical-engineering/earthing-calculator.js"
+ },
+ "energy-audit": {
+  "cat": "Electrical Engineering",
+  "name": "Energy Audit & Savings Calculator (LED / BLDC)",
+  "file": "electrical-engineering/energy-audit.js"
+ },
+ "harmonics-thd": {
+  "cat": "Electrical Engineering",
+  "name": "Harmonics, THD, TDD & Neutral Loading",
+  "file": "electrical-engineering/harmonics-thd.js"
+ },
+ "home-load-estimator": {
+  "cat": "Electrical Engineering",
+  "name": "Home Load Estimator & Sanctioned Load (India)",
+  "file": "electrical-engineering/home-load-estimator.js"
+ },
+ "motor-calculator": {
+  "cat": "Electrical Engineering",
+  "name": "3-Phase Induction Motor Calculator",
+  "file": "electrical-engineering/motor-calculator.js"
+ },
+ "star-delta": {
+  "cat": "Electrical Engineering",
+  "name": "Star-Delta Starter Sizing (Contactor & Overload)",
+  "file": "electrical-engineering/star-delta.js"
+ },
+ "transformer-calculator": {
+  "cat": "Electrical Engineering",
+  "name": "Transformer Calculator (Efficiency, Regulation, Losses)",
+  "file": "electrical-engineering/transformer-calculator.js"
  }
 }

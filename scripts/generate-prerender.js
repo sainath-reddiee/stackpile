@@ -79,7 +79,7 @@ const crypto = require("crypto");
 
 const ROOT = path.join(__dirname, "..");
 const CHUNK_COUNT = 96;
-const MAX_ROUTE_BODY = 512 * 1024; // total slot HTML bytes per route
+const MAX_ROUTE_BODY = 576 * 1024; // total slot HTML bytes per route (must match PRERENDER_MAX_BODY in functions/_middleware.js; /blog is the largest route)
 const MAX_CHUNK = 640 * 1024; // chunk JSON bytes (chunk-home is ~533 KB)
 /* Routes too big to share a hash chunk get a fixed own chunk and are
    excluded from the hash chunks. / and /categories share chunk-home. */
@@ -330,6 +330,15 @@ const registry = JSON.parse(run(`JSON.stringify({
   curLang: CUR_LANG
 })`, "registry"));
 assert(registry.dupIds === 0, "duplicate tool ids in registry: " + registry.dupIds);
+/* Docs collapse guard (13 Dec 2026): docs-lazy-map.js dropped out of
+   index.html, so window.DOCS_CHUNK was undefined, __docsFor() returned
+   null for every tool, and prerender silently shipped no guide/cheat/
+   FAQ content and FAQPage schema on only the 9 intent articles
+   (expected ~990 routes). Fail loudly instead of regenerating that. */
+const docsChunkCount = run("Object.keys(window.DOCS_CHUNK||{}).length", "docsChunkCount");
+assert(docsChunkCount > 900,
+  "window.DOCS_CHUNK has " + docsChunkCount + " ids (expected >900): assets/js/docs-lazy-map.js " +
+  "is not loaded by index.html, so tool docs/FAQ would collapse in prerender");
 assert(registry.curLang === "en", 'CUR_LANG is "' + registry.curLang + '", expected "en" (prerender is English)');
 
 /* Article `mins` is an estimate until the lazy body is built, then
@@ -713,6 +722,9 @@ console.log("  totals: " + totalBytes + " bytes raw, " + totalGzip + " gzip (sum
   for (const rec of records.values()) if (rec.f) { faqRoutes++; faqPairs += rec.f.length; }
   console.log("  faq schema: " + faqRoutes + " routes, " + faqPairs + " authored pairs in chunk f fields; " +
     "max chunk " + chunkSizes[chunkSizes.length - 1] + " of " + MAX_CHUNK + " byte cap");
+  assert(faqRoutes > 900,
+    "faq schema collapsed to " + faqRoutes + " routes (expected >900 tool+intent routes with " +
+    "authored faq>=5): tool docs are not loading in the generator (see DOCS_CHUNK guard above)");
 }
 
 if (renderSkips.length) {

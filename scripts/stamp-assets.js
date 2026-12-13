@@ -1,6 +1,7 @@
 /**
- * Stamp local asset URLs in index.html with content hashes so browsers
- * never run a stale bundle after a deploy.
+ * Stamp local asset URLs in index.html (and the sponsors admin page)
+ * with content hashes so browsers never run a stale bundle after a
+ * deploy.
  *
  * The hub's boot scripts (assets/js/app-part-*.js, app-02.js, docs, ...)
  * are served with long edge/browser caching and have no hash in their
@@ -11,11 +12,19 @@
  * changed file a new URL (fresh download) while unchanged files keep
  * their cached copy.
  *
+ * The admin page (admin/sponsors/index.html) is stamped too: its HTML
+ * is no-store, but sponsors-admin.css/.js live under /assets/css|js/*
+ * which _headers serves as 1-year immutable. Unstamped, an admin fix
+ * could stay cached for a year. (_headers also detaches those two
+ * files to no-store as a second line of defence.)
+ *
  * Also writes a build stamp (window.__SPV) used by assets/js/tool-lazy.js
  * to bust lazily loaded tool files (assets/tools/*.js) after a deploy.
  *
  * Run before pushing: node scripts/stamp-assets.js
- * Idempotent and deterministic: same file contents produce the same stamp.
+ * Idempotent and deterministic apart from __SPV (a minute stamp):
+ * same file contents produce the same ?v= stamps and the same SW
+ * BUILD hash (the index hash below normalises __SPV out).
  */
 const fs = require("fs");
 const path = require("path");
@@ -23,36 +32,43 @@ const crypto = require("crypto");
 
 const ROOT = path.join(__dirname, "..");
 const INDEX = path.join(ROOT, "index.html");
+const ADMIN_INDEX = path.join(ROOT, "admin", "sponsors", "index.html");
 
-function hash8(file) {
-  return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex").slice(0, 8);
+function sha256(data) {
+  return crypto.createHash("sha256").update(data).digest("hex");
 }
-
-let html = fs.readFileSync(INDEX, "utf8");
-const changed = [];
+function hash8(file) {
+  return sha256(fs.readFileSync(file)).slice(0, 8);
+}
 
 /* Stamp src=/href=/content= attributes that point at local assets.
    Only attribute values are matched (not JS string literals), and only
    paths under assets/ — CDN, font and mailto URLs are left alone. */
-html = html.replace(
-  /((?:src|href|content)=")(?:https:\/\/stackpile\.dev)?\/?(assets\/[^"]*?)(\?v=[A-Za-z0-9]+)?(")/g,
-  function (all, pre, rel, oldV, post) {
-    const file = path.join(ROOT, rel);
-    let h;
-    try {
-      h = hash8(file);
-    } catch (e) {
-      return all;
+function stampRefs(html, changed) {
+  return html.replace(
+    /((?:src|href|content)=")(?:https:\/\/stackpile\.dev)?\/?(assets\/[^"]*?)(\?v=[A-Za-z0-9]+)?(")/g,
+    function (all, pre, rel, oldV, post) {
+      const file = path.join(ROOT, rel);
+      let h;
+      try {
+        h = hash8(file);
+      } catch (e) {
+        return all;
+      }
+      const orig = all;
+      let rebuilt;
+      if (orig.indexOf('="https://stackpile.dev') >= 0) rebuilt = pre + "https://stackpile.dev/" + rel + "?v=" + h + post;
+      else if (orig.indexOf('="/assets/') >= 0) rebuilt = pre + "/assets/" + rel.slice("assets/".length) + "?v=" + h + post;
+      else rebuilt = pre + rel + "?v=" + h + post;
+      if (rebuilt !== orig) changed.push(rel + " -> ?v=" + h);
+      return rebuilt;
     }
-    const orig = all;
-    let rebuilt;
-    if (orig.indexOf('="https://stackpile.dev') >= 0) rebuilt = pre + "https://stackpile.dev/" + rel + "?v=" + h + post;
-    else if (orig.indexOf('="/assets/') >= 0) rebuilt = pre + "/assets/" + rel.slice("assets/".length) + "?v=" + h + post;
-    else rebuilt = pre + rel + "?v=" + h + post;
-    if (rebuilt !== orig) changed.push(rel + " -> ?v=" + h);
-    return rebuilt;
-  }
-);
+  );
+}
+
+let html = fs.readFileSync(INDEX, "utf8");
+const changed = [];
+html = stampRefs(html, changed);
 
 /* Build stamp for lazy tool files (see assets/js/tool-lazy.js). */
 const stamp = (function () {
@@ -77,6 +93,24 @@ fs.writeFileSync(INDEX, html, "utf8");
 console.log("Stamped index.html:");
 changed.forEach(function (c) { console.log("  " + c); });
 
+/* Admin page: same ?v= stamping, no __SPV (it loads no lazy tools).
+   Required, not optional — a missing admin page means the tree moved
+   and the immutable-cache trap would silently come back. */
+(function stampAdmin() {
+  const adminChanged = [];
+  const adminHtml = stampRefs(fs.readFileSync(ADMIN_INDEX, "utf8"), adminChanged);
+  /* Fail loud if any local asset ref is still unstamped (e.g. a new
+     admin asset added under a path stampRefs does not cover). */
+  const unstamped = [...adminHtml.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)]
+    .map((m) => m[1]).filter((u) => u.indexOf("?v=") < 0);
+  if (unstamped.length)
+    throw new Error("admin page has unstamped asset refs: " + unstamped.join(", "));
+  fs.writeFileSync(ADMIN_INDEX, adminHtml, "utf8");
+  console.log("Stamped admin/sponsors/index.html:");
+  (adminChanged.length ? adminChanged : ["(already current)"])
+    .forEach(function (c) { console.log("  " + c); });
+})();
+
 /* ---- PWA precache manifest (B8) ----
  * The service worker precaches the shell only: /index.html, the manifest,
  * the install icons, and every ?v=-stamped boot asset index.html already
@@ -85,7 +119,15 @@ changed.forEach(function (c) { console.log("  " + c); });
  * hash derived from it are written into sw.js between the __SP_BUILD
  * markers, so any shell change changes sw.js bytes (browser update
  * detection) and the shell cache name (atomic swap, no mixed builds).
- * assets/precache-manifest.json is the human/test-readable record. */
+ * assets/precache-manifest.json is the human/test-readable record.
+ *
+ * BUILD hashes url + content hash for EVERY entry, not just the URL
+ * list. /index.html and /manifest.webmanifest carry no ?v=, so a
+ * URL-only hash missed index-only changes (inline markup/scripts) and
+ * manifest edits entirely: sw.js bytes stayed identical, browsers saw
+ * no update, and the old shell cache kept serving the stale index.
+ * The index hash normalises the __SPV minute stamp out, so re-running
+ * this script with no real change keeps the same BUILD. */
 (function precache() {
   const refs = [];
   const seen = new Set();
@@ -94,28 +136,35 @@ changed.forEach(function (c) { console.log("  " + c); });
   while ((m = re.exec(html))) {
     if (!seen.has(m[1])) { seen.add(m[1]); refs.push(m[1]); }
   }
-  function iconBytes(name) {
+  function iconData(name) {
     try {
       const src = fs.readFileSync(path.join(ROOT, "functions", name + ".png.js"), "utf8");
       const b64 = (src.match(/"([A-Za-z0-9+/=]{40,})"/g) || [])
         .map((s) => s.slice(1, -1)).join("");
-      return Buffer.from(b64, "base64").length;
-    } catch (e) { return 0; }
+      const buf = Buffer.from(b64, "base64");
+      return { bytes: buf.length, hash: sha256(buf).slice(0, 16) };
+    } catch (e) { return { bytes: 0, hash: sha256("").slice(0, 16) }; }
   }
+  function fileEntry(url, file) {
+    const buf = fs.readFileSync(file);
+    return { url: url, bytes: buf.length, hash: sha256(buf).slice(0, 16) };
+  }
+  const indexHash = sha256(
+    html.replace(/<script>window\.__SPV="[^"]*";<\/script>/, '<script>window.__SPV="";</script>')
+  ).slice(0, 16);
   const entries = [
-    { url: "/index.html", bytes: Buffer.byteLength(html, "utf8") },
-    { url: "/manifest.webmanifest", bytes: fs.statSync(path.join(ROOT, "manifest.webmanifest")).size },
-    { url: "/icon-192.png", bytes: iconBytes("icon-192") },
-    { url: "/icon-512.png", bytes: iconBytes("icon-512") },
-    { url: "/icon-maskable-512.png", bytes: iconBytes("icon-maskable-512") },
+    { url: "/index.html", bytes: Buffer.byteLength(html, "utf8"), hash: indexHash },
+    fileEntry("/manifest.webmanifest", path.join(ROOT, "manifest.webmanifest")),
+    Object.assign({ url: "/icon-192.png" }, iconData("icon-192")),
+    Object.assign({ url: "/icon-512.png" }, iconData("icon-512")),
+    Object.assign({ url: "/icon-maskable-512.png" }, iconData("icon-maskable-512")),
   ];
   for (const url of refs) {
     const rel = url.slice(1).split("?")[0];
-    entries.push({ url: url, bytes: fs.statSync(path.join(ROOT, rel)).size });
+    entries.push(fileEntry(url, path.join(ROOT, rel)));
   }
   const totalBytes = entries.reduce((s, e) => s + e.bytes, 0);
-  const build = crypto.createHash("sha256")
-    .update(entries.map((e) => e.url).join("\n")).digest("hex").slice(0, 12);
+  const build = sha256(entries.map((e) => e.url + " " + e.hash).join("\n")).slice(0, 12);
   const swPath = path.join(ROOT, "sw.js");
   let sw = fs.readFileSync(swPath, "utf8");
   const block =

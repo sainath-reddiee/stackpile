@@ -4,7 +4,7 @@ __lazyFill("text-to-html",{id:"text-to-html",cat:"Developer",name:"Text → HTML
  sample:"# Weekly notes\n\nAll pipelines **green** this week.\n\n- Warehouse spend down\n- Two new sources landed\n\nSee [the dashboard](https://example.com) for detail.",
  run:function(inp){
    if(!inp.trim())throw new Error("Paste some text first.");
-   function escT(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+   function escT(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
    function inline(s){
      return escT(s)
        .replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>")

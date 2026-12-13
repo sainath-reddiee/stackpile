@@ -1,6 +1,17 @@
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: upgrade-insecure-requests
+# Narrow CSP only: the app relies on inline scripts/styles, CDN engines
+# (jsDelivr, esm.sh), BYOK provider calls (incl. http://localhost Ollama),
+# P2P, blob:/data: previews and WASM workers, so script-src/connect-src
+# cannot be tightened yet without breaking tools. These directives block
+# clickjacking, <base> hijack, plugin/object embeds and javascript:/data:
+# form targets without touching any of that.
+  Content-Security-Policy: upgrade-insecure-requests; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self' https: mailto:
+  X-Content-Type-Options: nosniff
+# Camera/microphone/display-capture/clipboard/fullscreen stay available to
+# this origin only (scanner, recorders, paste/copy, stage fullscreen);
+# powerful features no tool uses are switched off entirely.
+  Permissions-Policy: camera=(self), microphone=(self), display-capture=(self), clipboard-read=(self), clipboard-write=(self), fullscreen=(self), autoplay=(self), picture-in-picture=(self), web-share=(self), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=(), ambient-light-sensor=(), xr-spatial-tracking=(), encrypted-media=(), interest-cohort=()
 
 /admin/*
   X-Robots-Tag: noindex, nofollow, noarchive
@@ -8,6 +19,7 @@
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Permissions-Policy: camera=(), microphone=(), display-capture=(), clipboard-read=(), clipboard-write=(), fullscreen=(), autoplay=(), picture-in-picture=(), web-share=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=(), ambient-light-sensor=(), xr-spatial-tracking=(), encrypted-media=(), interest-cohort=()
 
 /api/sponsors/admin/*
   X-Robots-Tag: noindex
@@ -35,3 +47,20 @@
 
 /assets/vendor/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Admin-only assets: referenced only by /admin/sponsors/ (no-store HTML).
+# They must NOT inherit the 1-year immutable policy above — an admin fix
+# would otherwise stay cached for a year. Detach (rules run in file
+# order, so these blocks must stay after the /assets/* immutable ones)
+# and revalidate every load; stamp-assets.js also ?v=-stamps the URLs.
+# The ?v= stamp busts the URL on change either way; no-store covers
+# the unstamped URL and any cache that keys on path alone.
+/assets/css/sponsors-admin.css
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/assets/js/sponsors-admin.js
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow, noarchive

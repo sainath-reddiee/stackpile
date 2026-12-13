@@ -26,12 +26,26 @@ function escX(s){return String(s==null?"":s).replace(/[\u0000-\u0008\u000b\u000c
 OFFICE.esc=esc;
 
 /* ================================================================ Markdown */
+/* URL allowlist for rendered Markdown/ODT links and images. Input here is
+   already esc()-escaped (& -> &amp;, " -> &quot;), so a quote cannot break
+   out of the attribute; this stops dangerous schemes (data:text/html,
+   javascript:, vbscript:, file:, blob:) becoming click targets in a
+   preview of a document someone was handed. Images may still be embedded
+   data:image/* (what docx/odt import produces); links may not be data:. */
+function safeMdUrl(u,img){
+  var p=String(u==null?"":u).replace(/[\t\r\n]/g,"").replace(/^[\u0000-\u0020]+/,"");
+  if(!p)return null;
+  if(/^\/\//.test(p))return "https:"+p;
+  if(img)return /^(https?:\/\/|data:image\/(png|jpe?g|gif|webp|bmp|avif|x-icon|svg\+xml)\s*;)/i.test(p)?p:null;
+  if(/^(https?:\/\/|mailto:|tel:|#|\/(?!\/)|\.\.?\/)/i.test(p))return p;
+  return /^[a-z][a-z0-9+.-]*:/i.test(p)?null:p; /* relative path, no scheme */
+}
 function inlineMd(s){
   var codes=[];
   s=String(s).replace(/`([^`]+)`/g,function(_,c){codes.push(c);return "\u0000"+(codes.length-1)+"\u0000";});
   s=esc(s);
-  s=s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g,function(_,a,u){return '<img alt="'+a+'" src="'+u+'">';});
-  s=s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g,function(_,t,u){return /^\s*javascript:/i.test(u)?t:'<a href="'+u+'">'+t+'</a>';});
+  s=s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g,function(_,a,u){var h=safeMdUrl(u,true);return h?'<img alt="'+a+'" src="'+h+'">':a;});
+  s=s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g,function(_,t,u){var h=safeMdUrl(u);return h?'<a href="'+h+'">'+t+'</a>':t;});
   s=s.replace(/\*\*([^*]+)\*\*|__([^_]+)__/g,function(_,a,b){return "<strong>"+(a||b)+"</strong>";});
   s=s.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g,"$1<em>$2</em>").replace(/(^|[^_\w])_([^_\s][^_]*?)_(?!\w)/g,"$1<em>$2</em>");
   s=s.replace(/~~([^~]+)~~/g,"<s>$1</s>");
@@ -617,7 +631,7 @@ function odtToHtml(arrayBuffer){
         else if(t==="text:tab"){s+="\t";}
         else if(t==="text:line-break"){s+="<br>";}
         else if(t==="text:span"){var sn=c.getAttribute("text:style-name"),x=inl(c);if(styleB[sn])x="<strong>"+x+"</strong>";if(styleI[sn])x="<em>"+x+"</em>";s+=x;}
-        else if(t==="text:a"){s+='<a href="'+esc(c.getAttribute("xlink:href")||"")+'">'+inl(c)+"</a>";}
+        else if(t==="text:a"){var href=safeMdUrl(c.getAttribute("xlink:href")||"");s+=href?'<a href="'+esc(href)+'">'+inl(c)+"</a>":inl(c);}
         else s+=inl(c);
       });
       return s;

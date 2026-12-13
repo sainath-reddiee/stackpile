@@ -844,7 +844,7 @@ function initJsPlay(){
 function codeTokens(line){
   /* tiny heuristic colouriser: comments, strings, numbers, keywords */
   var kw=/\b(select|from|where|group|by|order|join|left|right|inner|outer|on|as|case|when|then|else|end|function|return|const|let|var|if|for|while|new|class|import|from|def|print|true|false|null|None|True|False)\b/gi;
-  var escH=function(s){return s;};
+  var escH=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");};
   var parts=[];
   var re=/(\/\/[^\n]*|--[^\n]*|#[^\n]*)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)|(\b\d+(?:\.\d+)?\b)/g;
   var last=0,m;

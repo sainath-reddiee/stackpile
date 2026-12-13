@@ -29,7 +29,10 @@
  *     X-Robots-Tag: noindex header.
  * Paths with a file extension, /assets/*, /functions/*, /.well-known/*
  * and the known root static files are never intercepted, and non-GET/HEAD
- * requests pass through untouched. If the route table is missing or
+ * requests pass through untouched. The one exception, checked before
+ * everything else and for every method: internal repo files that happen
+ * to be in the deploy tree (README, /tests/*, /scripts/*, /migrations/*)
+ * get a real 404 instead of being served as static files. If the route table is missing or
  * implausibly small (bad/truncated generated file) the 404/redirect
  * logic disables itself and the middleware fails open to the old
  * behaviour rather than 404-ing the whole site.
@@ -72,6 +75,36 @@ const STATIC_FILES = new Set([
 const STATIC_PREFIXES = ["/assets/", "/functions/", "/.well-known/", "/api/", "/admin/"]; // /api/ = sponsor Pages Functions; /admin/ = owner console (static, noindex): never 404/rewrite
 const STATIC_DIRS = new Set(["/assets", "/functions", "/.well-known"]);
 
+// Internal files present in the deploy tree but never public: the repo
+// README, the test suite, build scripts and DB migrations. Judged on a
+// normalized path (repeated percent-decoding, backslashes, dot segments,
+// duplicate slashes, case) so /%52EADME.md, /tests/../scripts/x and
+// /SCRIPTS/x cannot slip past, while real routes that merely contain
+// those words (/tool/dbt-tests, /tool/readme-gen) are untouched: only a
+// top-level segment exactly matching is blocked.
+const INTERNAL_DIRS = new Set(["tests", "scripts", "migrations"]);
+function isInternalPath(rawPath) {
+  let path = String(rawPath || "");
+  for (let i = 0; i < 3; i++) {
+    try {
+      const decoded = decodeURIComponent(path);
+      if (decoded === path) break;
+      path = decoded;
+    } catch (e) {
+      break; // malformed encoding: judge what we have
+    }
+  }
+  const segs = [];
+  for (const seg of path.replace(/\\/g, "/").split("/")) {
+    if (seg === "" || seg === ".") continue;
+    if (seg === "..") segs.pop();
+    else segs.push(seg.toLowerCase());
+  }
+  if (!segs.length) return false;
+  if (INTERNAL_DIRS.has(segs[0])) return true;
+  return segs.length === 1 && /^readme(\..*)?$/.test(segs[0]);
+}
+
 function hasRoute(path) {
   return !!ROUTES && Object.prototype.hasOwnProperty.call(ROUTES, path);
 }
@@ -97,6 +130,7 @@ function hasExtension(path) {
  * harness exercises this through onRequest instead of importing it.
  */
 function decide(method, rawPath, accept) {
+  if (isInternalPath(rawPath)) return { action: "notfound", path: rawPath };
   if (method !== "GET" && method !== "HEAD") return { action: "pass" };
   if (!ROUTES) return { action: "pass" };
   let path = rawPath;
@@ -174,6 +208,10 @@ function notFoundResponse(method) {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "x-robots-tag": "noindex",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "content-security-policy":
+        "frame-ancestors 'self'; base-uri 'none'; object-src 'none'",
     },
   });
 }
@@ -486,7 +524,7 @@ function rewritePage(html, path, m, faq) {
 // wrong body. builds[] also carries the previous build(s) so chunk data
 // can be pushed in batches (each batch is its own deploy) without the
 // not-yet-updated chunks failing open mid-rollout: push meta first, then
-// chunks in any order. Caps: chunk <=640KB, route slot HTML <=512KB,
+// chunks in any order. Caps: chunk <=640KB, route slot HTML <=576KB,
 // <=30 slots.
 //
 // KILL SWITCH: empty BOTH allowlists below and redeploy — injection
@@ -499,7 +537,7 @@ function rewritePage(html, path, m, faq) {
 // regardless of kind.
 const PRERENDER_PATHS = new Set([]);
 const PRERENDER_KINDS = new Set(["article", "category", "page", "home", "tool"]);
-const PRERENDER_MAX_BODY = 512 * 1024;  // total slot HTML per route
+const PRERENDER_MAX_BODY = 576 * 1024;  // total slot HTML per route (/blog index of 1,271 guides is the largest route; raised from 512KB 13 Dec 2026 when docs loading was restored)
 const PRERENDER_MAX_CHUNK = 640 * 1024; // chunk JSON size
 const PRERENDER_MAX_SLOTS = 30;         // slot edits per route (incl. headCats)
 const PRERENDER_CACHE_MAX = 4;          // parsed chunks per isolate (LRU)

@@ -2462,7 +2462,7 @@ function initWhiteboard(){
   $("wWbDl").addEventListener("click",function(){cv.toBlob(function(b){if(b)dlBlob(b,"whiteboard.png");},"image/png");});
 }
 function mdToHtml(md){
-  function escH(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function escH(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
   function inline(s){
     s=escH(s);
     s=s.replace(/`([^`]+)`/g,"<code>$1</code>");
@@ -2911,7 +2911,7 @@ function runImageMode2(f,mode,msg){
   im.src=url;
 }
 function jsonTreeHtml(obj){
-  function escH(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+  function escH(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
   function node(v,key){
     var label=key!==null?'<b>'+escH(key)+'</b>: ':"";
     if(v===null)return "<div>"+label+"<i>null</i></div>";
@@ -2932,7 +2932,7 @@ function jsonTreeHtml(obj){
   return node(obj,null);
 }
 function texPreviewHtml(src){
-  function escH(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function escH(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
   function math(tex,display){
     if(typeof katex!=="undefined"&&katex.renderToString){try{return katex.renderToString(tex,{displayMode:!!display,throwOnError:false});}catch(e){}}
     return "<code>"+escH(tex)+"</code>";
@@ -2959,7 +2959,7 @@ function readResumeFields(){
   return {name:v("rbName"),title:v("rbTitle"),email:v("rbEmail"),phone:v("rbPhone"),loc:v("rbLoc"),summary:v("rbSummary"),skills:v("rbSkills"),exp:v("rbExp"),edu:v("rbEdu")};
 }
 function resumeBuild(f){
-  function escH(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+  function escH(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
   function roles(txt){return (txt||"").split("\n").map(function(l){return l.trim();}).filter(Boolean).map(function(l){var p=l.split("|").map(function(x){return x.trim();});return {title:p[0]||"",org:p[1]||"",dates:p[2]||"",points:(p[3]||"").split(";").map(function(x){return x.trim();}).filter(Boolean)};});}
   var exp=roles(f.exp),edu=(f.edu||"").split("\n").map(function(l){return l.trim();}).filter(Boolean).map(function(l){var p=l.split("|").map(function(x){return x.trim();});return {q:p[0]||"",org:p[1]||"",yr:p[2]||""};});
   var contact=[f.email,f.phone,f.loc].filter(Boolean).join(" · ");

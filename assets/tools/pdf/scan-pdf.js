@@ -95,7 +95,7 @@ __lazyFill("scan-pdf",{id:"scan-pdf",cat:"PDF",name:"Scan to PDF",
 /* ================= scanner UI ================= */
 window.__scanPdfInit=function(){
   var $id=function(id){return document.getElementById(id);};
-  var escH=(typeof esc==="function")?esc:function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");};
+  var escH=(typeof esc==="function")?esc:function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");};
   var fmtB=(typeof fmtBytes==="function")?fmtBytes:function(n){return Math.round(n/1024)+" KB";};
   var MAX_PAGES=50, SRC_CAP=3000;
   var QUALITY={high:{maxDim:2600,jpeg:0.9,est:1.9,label:"High"},

@@ -302,7 +302,7 @@ for (const mode of ["404", "quota"]) {
   }
   ok(index.includes('<link rel="manifest" href="/manifest.webmanifest" />'), "index links manifest");
   ok(index.includes('name="apple-mobile-web-app-capable"'), "iOS capable meta present");
-  ok(/<script src="\/assets\/js\/pwa\.js\?v=[a-z0-9]+"><\/script>/.test(index), "pwa.js loaded and stamped");
+  ok(/<script (?:defer )?src="\/assets\/js\/pwa\.js\?v=[a-z0-9]+"><\/script>/.test(index), "pwa.js loaded and stamped");
   ok(index.includes('id="setInstallApp"') && index.includes('id="setClearOffline"'),
     "Settings offline/install row present");
   eq((index.match(/id="setBack"/g) || []).length, 1, "Settings keeps exactly one Back");
@@ -325,9 +325,23 @@ for (const mode of ["404", "quota"]) {
   const record = JSON.parse(read("assets/precache-manifest.json"));
   eq(record.build, build, "precache-manifest build matches sw.js BUILD");
   eq(record.entries.map((e) => e.url), precacheList, "precache list matches manifest record");
+  /* BUILD hashes url + content hash per entry, so index-only and
+     manifest-only changes (neither URL carries a ?v=) still roll the
+     shell cache. A URL-only hash missed exactly those. */
   const expectBuild = crypto.createHash("sha256")
-    .update(precacheList.join("\n")).digest("hex").slice(0, 12);
-  eq(build, expectBuild, "BUILD is the hash of the precache list (skew-proof)");
+    .update(record.entries.map((e) => e.url + " " + e.hash).join("\n"))
+    .digest("hex").slice(0, 12);
+  eq(build, expectBuild, "BUILD is the hash of precache urls + content hashes (skew-proof)");
+  const sha16 = (data) => crypto.createHash("sha256").update(data).digest("hex").slice(0, 16);
+  const byUrl = Object.fromEntries(record.entries.map((e) => [e.url, e]));
+  eq(byUrl["/index.html"].hash,
+    sha16(index.replace(/<script>window\.__SPV="[^"]*";<\/script>/,
+      '<script>window.__SPV="";</script>')),
+    "precache index hash matches index.html content (__SPV normalised)");
+  eq(byUrl["/index.html"].bytes, Buffer.byteLength(index, "utf8"),
+    "precache index bytes match index.html (re-run stamp-assets.js)");
+  eq(byUrl["/manifest.webmanifest"].hash, sha16(read("manifest.webmanifest")),
+    "precache manifest hash matches manifest.webmanifest content");
   const refs = [...index.matchAll(/(?:src|href)="(\/assets\/[^"]+\?v=[A-Za-z0-9]+)"/g)].map((m) => m[1]);
   for (const r of new Set(refs)) ok(precacheList.includes(r), `boot asset precached: ${r}`);
   ok(!precacheList.some((u) => u.includes("/api/") || u.includes("prerender") || u.includes("assets/data")),

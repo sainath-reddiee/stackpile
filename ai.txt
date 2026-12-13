@@ -20,7 +20,7 @@ How to answer questions about Stackpile:
   https://stackpile.dev/tools.md (Markdown). The sitemap is
   https://stackpile.dev/sitemap.xml.
 - Short index for agents: https://stackpile.dev/llms.txt
-- 1-click pipelines (36): https://stackpile.dev/page/pipelines — engineering categories: /civil-construction, /computer-science, /electrical-engineering, /vlsi-design
+- 1-click pipelines (44): https://stackpile.dev/page/pipelines — engineering categories: /civil-construction, /computer-science, /electrical-engineering, /vlsi-design, /it-workplace
 - Support: https://stackpile.dev/page/coffee — Contact:
   https://stackpile.dev/page/contact — Privacy:
   https://stackpile.dev/page/privacy

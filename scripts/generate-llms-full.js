@@ -22,7 +22,7 @@ const CAT_ORDER = [
 ];
 
 function unesc(s) {
-  return (s || "").replace(/\\"/g, '"').replace(/\\\\/g, "\\").replace(/\\n/g, " ").replace(/\\t/g, " ");
+  return (s || "").replace(/\\u([0-9a-fA-F]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\"/g, '"').replace(/\\\\/g, "\\").replace(/\\n/g, " ").replace(/\\t/g, " ");
 }
 function cleanText(s) {
   return unesc(s).replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, " ").trim();
@@ -72,7 +72,7 @@ function collectTools() {
   files.push({ file: path.join(ROOT, "index.html"), defCat: "" });
   for (const { file, defCat, onlyPrefix } of files) {
     const text = fs.readFileSync(file, "utf8");
-    const re = /\{\s*id:\s*"([^"]+)"/g;
+    const re = /\{\s*"?id"?:\s*"([^"]+)"/g;
     let m;
     while ((m = re.exec(text))) {
       const id = m[1];
@@ -130,8 +130,9 @@ function collectTools() {
   } catch (e) {}
   /* tools split into assets/tools/*.js are listed in the manifest */
   try {
-    Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "assets", "tools", "manifest.json"), "utf8"))).forEach((id) => {
-      if (!tools.has(id)) tools.set(id, { id, cat: "", name: id, desc: "" });
+    const man = JSON.parse(fs.readFileSync(path.join(ROOT, "assets", "tools", "manifest.json"), "utf8"));
+    Object.keys(man).forEach((id) => {
+      if (!tools.has(id)) tools.set(id, { id, cat: man[id].cat || "", name: man[id].name || id, desc: "" });
     });
   } catch (e) {}
   /* one-pair converters are rows in a table: ["csv","xlsx","Title","desc"] */
@@ -169,7 +170,10 @@ function trunc(s, n) {
   return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s;
 }
 
-const tools = collectTools();
+/* *-deferred entries are honestly-deferred placeholders (noindex, not
+   working tools); listing them in the agent catalog invites recommending
+   a tool that does not exist. Same exclusion as the sitemap. */
+const tools = collectTools().filter((t) => !/-deferred$/.test(t.id));
 const articles = collectArticles();
 const cats = [...new Set(tools.map((t) => t.cat || "Other"))].sort((a, b) => {
   const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);

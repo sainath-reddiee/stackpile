@@ -31,18 +31,23 @@ __lazyFill("bbcode-convert",{id:"bbcode-convert",cat:"Developer",name:"BBCode â‡
      }
      return conv(doc.body).replace(/\n{3,}/g,"\n\n").trim();
    }
-   var s=inp.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+   var s=inp.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+   function safeBbUrl(u,img){var p=String(u).replace(/[\t\r\n]/g,"").replace(/^[\u0000-\u0020]+/,"");
+     if(/^\/\//.test(p))return "https:"+p;
+     if(img)return /^(https?:\/\/|data:image\/(png|jpe?g|gif|webp|bmp|avif|svg\+xml)\s*;)/i.test(p)?p:null;
+     if(/^(https?:\/\/|mailto:|tel:|#|\/(?!\/)|\.\.?\/)/i.test(p))return p;
+     return /^[a-z][a-z0-9+.-]*:/i.test(p)?null:p;}
    s=s.replace(/\[b\]([\s\S]*?)\[\/b\]/gi,"<strong>$1</strong>");
    s=s.replace(/\[i\]([\s\S]*?)\[\/i\]/gi,"<em>$1</em>");
    s=s.replace(/\[u\]([\s\S]*?)\[\/u\]/gi,"<u>$1</u>");
    s=s.replace(/\[s\]([\s\S]*?)\[\/s\]/gi,"<s>$1</s>");
    s=s.replace(/\[quote(?:=([^\]]+))?\]([\s\S]*?)\[\/quote\]/gi,function(m,who,body){return "<blockquote>"+(who?"<cite>"+who+":</cite> ":"")+body+"</blockquote>";});
    s=s.replace(/\[code\]([\s\S]*?)\[\/code\]/gi,"<pre><code>$1</code></pre>");
-   s=s.replace(/\[url=([^\]]+)\]([\s\S]*?)\[\/url\]/gi,'<a href="$1">$2</a>');
-   s=s.replace(/\[url\]([\s\S]*?)\[\/url\]/gi,'<a href="$1">$1</a>');
-   s=s.replace(/\[img\]([\s\S]*?)\[\/img\]/gi,'<img src="$1" alt="">');
-   s=s.replace(/\[color=([^\]]+)\]([\s\S]*?)\[\/color\]/gi,'<span style="color: $1">$2</span>');
-   s=s.replace(/\[size=([^\]]+)\]([\s\S]*?)\[\/size\]/gi,'<span style="font-size: $1">$2</span>');
+   s=s.replace(/\[url=([^\]]+)\]([\s\S]*?)\[\/url\]/gi,function(m,u,t){var h=safeBbUrl(u);return h?'<a href="'+h+'">'+t+"</a>":t;});
+   s=s.replace(/\[url\]([\s\S]*?)\[\/url\]/gi,function(m,u){var h=safeBbUrl(u);return h?'<a href="'+h+'">'+u+"</a>":u;});
+   s=s.replace(/\[img\]([\s\S]*?)\[\/img\]/gi,function(m,u){var h=safeBbUrl(u,true);return h?'<img src="'+h+'" alt="">':"";});
+   s=s.replace(/\[color=([^\]]+)\]([\s\S]*?)\[\/color\]/gi,function(m,c,t){return /^(#[0-9a-f]{3,8}|[a-z]+|rgba?\([0-9.,%\s]+\))$/i.test(c.trim())?'<span style="color: '+c.trim()+'">'+t+"</span>":t;});
+   s=s.replace(/\[size=([^\]]+)\]([\s\S]*?)\[\/size\]/gi,function(m,z,t){return /^\d+(\.\d+)?(px|pt|em|rem|%)?$/.test(z.trim())?'<span style="font-size: '+z.trim()+'">'+t+"</span>":t;});
    s=s.replace(/\[list\]([\s\S]*?)\[\/list\]/gi,function(m,body){
      var items=body.split(/\[\*\]/).map(function(x){return x.trim();}).filter(Boolean).map(function(x){return "<li>"+x+"</li>";}).join("");
      return "<ul>"+items+"</ul>";
