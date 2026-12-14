@@ -814,23 +814,7 @@ function mountBooking(root){
   });
   form.addEventListener("change",function(){refreshBooking();});
   root.appendChild(form);
-  var faq=el("div","sp-faq");
-  faq.appendChild(el("h3",null,"Sponsor questions"));
-  [
-    ["What does the price include?","Slot prices are in USD for 30 or 90 days, plus any tax added at checkout. Dodo Payments may convert to your local currency and add tax such as GST in India; the exact total is shown before you pay."],
-    ["Who charges me and sends the invoice?","Dodo Payments is the Merchant of Record: it takes payment on its hosted checkout and issues the invoice/receipt. Stackpile never sees your card details."],
-    ["When does my placement go live?","Every booking is approved and set up manually, usually within 2 business days of payment. It never goes live automatically. If your start date passes during approval, the term shifts or you are refunded — email "+CONTACT_EMAIL+"."],
-    ["What if my booking is rejected?","You get a full refund to the original payment method. Placements must be truthful and lawful, with no misleading claims, adult, gambling, crypto-scam or malware content; the owner may reject or remove a placement that breaks these rules."],
-    ["Does it renew or can I cancel?","No auto-renewal: the slot ends when the term does, and rebooking is a fresh booking. To cancel or change dates, brand, link or logo, email "+CONTACT_EMAIL+" — changes are manual and depend on availability."],
-    ["How is the placement labelled?","Every placement carries a visible Sponsored label, uses a plain outbound link, and never influences tool rankings or recommendations. No click tracking is added by Stackpile."],
-    ["Checkout not working?","Use Book by email instead, or write to "+CONTACT_EMAIL+" with the slot and dates. Slots are confirmed first-come by reply."]
-  ].forEach(function(qa){
-    var d=el("details","sp-faq-item");
-    d.appendChild(el("summary",null,qa[0]));
-    d.appendChild(el("p",null,qa[1]));
-    faq.appendChild(d);
-  });
-  root.appendChild(faq);
+  /* FAQ lives once, statically, in the sponsors page body (app-part-13.js) after Policies. */
   /* No public link to the admin console: the owner reaches it directly
      at its endpoint, which stays out of sitemap/llms/public pages. */
   refreshBooking();

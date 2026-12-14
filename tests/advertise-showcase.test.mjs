@@ -1,13 +1,21 @@
 import fs from "node:fs";
 import assert from "node:assert";
 const js = fs.readFileSync(new URL("../assets/js/app-part-13.js", import.meta.url), "utf8");
+const sponsors = fs.readFileSync(new URL("../assets/js/sponsors.js", import.meta.url), "utf8");
 const css = fs.readFileSync(new URL("../assets/css/shell.css", import.meta.url), "utf8");
-const iShow = js.indexOf("spx-show"), iBook = js.indexOf('id="spBookRoot"');
-assert(iShow > 0 && iBook > iShow, "showcase above existing booking content");
+const a = js.indexOf("sponsors:{title:"), b = js.indexOf("\nabout:{title:", a);
+assert(a > 0 && b > a, "sponsors page body found");
+const page = js.slice(a, b);
+const order = ["spx-lede", "Where your brand appears", "Availability &amp; booking", 'id="spBookRoot"', "<h3>Policies</h3>", "<h3>Sponsor questions</h3>"];
+let last = -1;
+for (const h of order) { const i = page.indexOf(h); assert(i > last, "flow order: " + h); last = i; }
 for (const p of ["$79 / 30 days","$199 / 90 days","$49 / 30 days","$119 / 90 days","$99 / 30 days","$249 / 90 days","$59 / 30 days","$149 / 90 days"])
-  assert(js.includes(p), "price " + p);
-assert(!js.includes("Launch pack"), "no bundle");
-assert(js.includes("Online checkout is not switched on yet"), "checkout disabled copy");
-for (const s of ["HOME STRIP","TOOL STRIP","GUIDE / CATEGORY","spx-mobile"]) assert(js.includes(s), s);
-assert(css.includes(".spx-frames") && css.includes("@media(max-width:860px)"), "responsive frames");
+  assert(page.split(p).length - 1 === 1, "price once: " + p);
+for (const gone of ["slot-grid", "How booking works", "The rules in full", "Prefer email?", "Launch pack"])
+  assert(!page.includes(gone), "removed duplicate: " + gone);
+assert(page.split("Sponsor questions").length - 1 === 1, "FAQ heading once");
+assert(!sponsors.includes("Sponsor questions"), "no dynamic FAQ duplicate");
+assert(page.includes("Online checkout is not switched on yet"), "checkout disabled copy");
+for (const s of ["HOME STRIP","TOOL STRIP","GUIDE / CATEGORY","spx-mobile"]) assert(page.includes(s), s);
+assert(css.includes(".spx-frames") && css.includes(".sp-faq-item"), "responsive frames + FAQ styles");
 console.log("advertise-showcase: pass");
