@@ -896,6 +896,27 @@ export const __prerenderTest = {
 };
 
 export async function onRequest(context) {
+  // Canonical host: the production pages.dev alias (and www, if a zone
+  // redirect ever lapses) must not serve a duplicate copy of the site —
+  // 301 GET/HEAD and 308 other methods to the apex, preserving path and
+  // query. Preview deployments (*.stackpile.pages.dev) are untouched.
+  try {
+    const hostUrl = new URL(context.request.url);
+    if (
+      hostUrl.hostname === "stackpile.pages.dev" ||
+      hostUrl.hostname === "www.stackpile.dev"
+    ) {
+      const method = context.request.method;
+      return new Response(null, {
+        status: method === "GET" || method === "HEAD" ? 301 : 308,
+        headers: {
+          location: ORIGIN + hostUrl.pathname + hostUrl.search,
+        },
+      });
+    }
+  } catch (e) {
+    // Fall through and serve the request the original way.
+  }
   // Decide first: redirects and 404s are answered here without calling
   // next(), so the SPA fallback never serves a soft-200 for them. Any
   // failure in the decision falls through to the original behaviour.
