@@ -6,4 +6,8 @@ assert(s.includes('href="/page/pipelines" data-nav-page="pipelines" aria-label="
 assert(s.includes('<circle cx="5" cy="6" r="2.6"/><circle cx="19" cy="6" r="2.6"/><circle cx="12" cy="18" r="2.6"/>'),'flow nodes');
 assert(s.includes('data-mob="cats"'),'categories dock remains');
 assert(s.includes('id="headCats"'),'categories drawer remains');
-console.log('topbar-pipelines-icon 5/5');
+const se=fs.readFileSync(new URL('../assets/js/shell-extras.js',import.meta.url),'utf8');
+assert(!se.includes('browseBtn'),'no header category icon injection');
+assert(!s.includes('id="navAll"'),'no Categories item in header nav');
+assert(se.includes('openBrowse:open'),'browse drawer still available');
+console.log('topbar-pipelines-icon 8/8');

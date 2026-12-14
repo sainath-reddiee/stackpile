@@ -5295,7 +5295,9 @@ function syncNav(){
 }
 $("navHome").addEventListener("click",function(){goHome();syncNav();});
 if($("logoHome"))$("logoHome").addEventListener("click",function(){goHome();syncNav();});
-$("navAll").addEventListener("click",function(){openCategoriesPopup();});
+/* Categories left the header (owner, 14 Dec 2026) — dock/drawer/footer only. */
+var _naEl=$("navAll");
+if(_naEl)_naEl.addEventListener("click",function(){openCategoriesPopup();});
 var _nsEl=$("navSearch");
 if(_nsEl)_nsEl.addEventListener("click",function(){openSearch();syncNav();});
 /* Discovery left the header. An unguarded lookup threw here and skipped

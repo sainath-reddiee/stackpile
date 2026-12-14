@@ -130,14 +130,9 @@ function close(){
   if(opener)opener.setAttribute("aria-expanded","false");
   if(lastFocus&&lastFocus.focus)lastFocus.focus();
 }
-function mountButton(){
-  var head=document.querySelector(".site-head .head-actions");
-  if(!head||$("browseBtn"))return;
-  opener=document.createElement("button");
-  opener.type="button";opener.id="browseBtn";opener.className="head-text head-icon";opener.title="Browse all categories";opener.setAttribute("aria-label","Browse all categories");opener.setAttribute("aria-haspopup","dialog");opener.setAttribute("aria-expanded","false");opener.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
-  head.insertBefore(opener,head.firstChild);
-  opener.addEventListener("click",function(){if(drawer&&!drawer.hidden)close();else open();});
-}
+/* No category button in the header (owner, 14 Dec 2026): Categories live in
+   the mobile dock, the rail/drawer and the footer browse link, which call
+   StackpileShell.openBrowse() below. */
 /* ---- Search demo: the placeholder types real jobs and shows the tool the smart engine picks ---- */
 var DEMO=["make photo smaller","combine pdfs into one","is my token expired","what does 429 mean","blur a face","csv to json","remove shadows from a scan","extract invoice total","compress video for whatsapp","convert markdown to pdf","generate a strong password","count words in my essay"];
 function reducedMotion(){return window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
@@ -211,7 +206,6 @@ window.StackpileDemo={start:startDemo,phrases:DEMO};
   fill();setTimeout(fill,1500);setTimeout(fill,4500);window.addEventListener("load",function(){setTimeout(fill,300);});
 })();
 
-mountButton();
 window.StackpileShell={openBrowse:open,closeBrowse:close,themeMode:savedMode};
 })();
 
