@@ -506,13 +506,13 @@ function refreshBooking(){
   bk.submit.disabled=!canCheckout||bk.busy;
   bk.submit.textContent=bk.busy?"Opening checkout…":(pricesVisible()?"Book this slot — "+money(bkPrice(v)):"Book this slot");
   if(!state.apiOk){
-    bk.checkoutNote.textContent="Online checkout is not reachable right now. Email "+CONTACT_EMAIL+" instead — the button below pre-fills your booking details.";
+    bk.checkoutNote.textContent="Online checkout is not reachable right now. Email "+CONTACT_EMAIL+" instead — the button above pre-fills your booking details.";
   }else if(!state.checkoutEnabled){
-    bk.checkoutNote.textContent="Online checkout is not switched on yet — no payment is taken here. Email "+CONTACT_EMAIL+" to book at the price shown; the button below pre-fills your booking details, and slots are confirmed first-come by reply.";
+    bk.checkoutNote.textContent="Online checkout is not switched on yet — no payment is taken here. Email "+CONTACT_EMAIL+" to book at the price shown; the button above pre-fills your booking details, and slots are confirmed first-come by reply.";
   }else if(bk.unavailable){
     bk.checkoutNote.textContent="That slot is not free for the dates picked. Choose a later start date, or email "+CONTACT_EMAIL+".";
   }else{
-    bk.checkoutNote.textContent="Prices are in USD, plus any tax Dodo adds at checkout (for example GST in India; tax varies by country). Payment is taken on Dodo Payments' hosted checkout — Dodo is the Merchant of Record and issues the invoice/receipt. Your placement is then approved and set up manually, usually within 2 business days — it does not go live automatically. If it cannot run, you get a full refund.";
+    bk.checkoutNote.textContent="Prices are in USD, plus any tax Dodo adds at checkout. See Policies below for approval, refund and labelling rules.";
   }
   if(bk.f.start.input&&!bk.f.start.input.min)bk.f.start.input.min=todayStr();
   updatePreview();
@@ -739,7 +739,7 @@ function mountBooking(root){
     bk.durLabels[days]=t;
   });
   durFs.appendChild(durRow);
-  bk.f.start=field("Start date","spBkStart","date",{required:""},"Fixed term, no auto-renewal — the slot simply ends when the term does. Booking holds your dates for 45 minutes while you pay.");
+  bk.f.start=field("Start date","spBkStart","date",{required:""},"Booking holds your dates for 45 minutes while you pay.");
   bk.f.start.input.min=todayStr();
   bk.f.start.input.value=todayStr();
   durFs.appendChild(bk.f.start.wrap);
@@ -756,7 +756,7 @@ function mountBooking(root){
   cardFs.appendChild(el("legend","sp-label","3 · Your card"));
   bk.f.brand=field("Brand","spBkBrand","text",{required:"",maxlength:"60",autocomplete:"organization",placeholder:"Acme Data"});
   bk.f.description=field("Description","spBkDesc","text",{required:"",maxlength:"140",placeholder:"One line about your product"},"One line, shown next to your logo. 140 characters max.");
-  bk.f.url=field("Link","spBkUrl","url",{required:"",placeholder:"https://your-product.example/",inputmode:"url"},"Plain outbound link; ?ref=stackpile is appended so you can see the visits.");
+  bk.f.url=field("Link","spBkUrl","url",{required:"",placeholder:"https://your-product.example/",inputmode:"url"},"Plain outbound link for your card.");
   bk.f.logo=field("Logo URL (optional)","spBkLogo","url",{placeholder:"https://your-product.example/logo.png",inputmode:"url"},"An https image URL. Leave empty and the card runs without a logo.");
   [bk.f.brand,bk.f.description,bk.f.url,bk.f.logo].forEach(function(f){cardFs.appendChild(f.wrap);});
   cardFs.appendChild(el("span","sp-label","Live preview — updates as you type"));

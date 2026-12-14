@@ -19,3 +19,10 @@ assert(page.includes("Online checkout is not switched on yet"), "checkout disabl
 for (const s of ["HOME STRIP","TOOL STRIP","GUIDE / CATEGORY","spx-mobile"]) assert(page.includes(s), s);
 assert(css.includes(".spx-frames") && css.includes(".sp-faq-item"), "responsive frames + FAQ styles");
 console.log("advertise-showcase: pass");
+// Trim pass: rules stated once (Policies), stray dot + button wording fixed.
+for (const gone of ["never auto-live. Full refund", "When does my placement go live?", "How is the placement labelled?", "hello@stackpile.dev</a>."])
+  assert(!page.includes(gone), "trimmed duplicate: " + gone);
+assert(page.includes("<h3>Policies</h3>") && page.includes("Manual approval."), "rules kept once in Policies");
+assert(!sponsors.includes("the button below pre-fills"), "checkout note button position");
+assert(sponsors.includes("the button above pre-fills"), "checkout note button above");
+console.log("advertise-trim: pass");
