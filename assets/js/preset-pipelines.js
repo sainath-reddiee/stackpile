@@ -1047,6 +1047,7 @@
     + ".spp-pills span{font-size:.8rem;font-weight:800}"
     + ".spp-hero{padding:22px 18px;border:2px solid var(--ink,#26190e);border-radius:22px;background:linear-gradient(135deg,rgba(14,122,95,.14),rgba(217,164,65,.16) 55%,rgba(240,98,146,.12));box-shadow:6px 6px 0 rgba(38,25,14,.16);margin:0 0 16px}"
     + ".spp-hero h2{font-size:clamp(1.5rem,4vw,2.3rem);line-height:1.05;margin:8px 0;letter-spacing:-.02em}.spp-hero p{max-width:640px;color:var(--ink-2,#5b4a38);margin:0 0 14px;line-height:1.5}"
+    + ".spp-hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:stretch}.spp-wb{background:var(--ink,#26190e);color:#fffaf0;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:5px 5px 0 rgba(38,25,14,.25)}.spp-wb .spp-badge{background:#f06292;color:#26190e}.spp-wb h3{margin:0;font-size:1.35rem;line-height:1.15}.spp-wb p{color:#f3e7d3!important;margin:0!important;font-size:.92rem}.spp-wb-chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;font-weight:900}.spp-wb-chain span{background:rgba(255,250,240,.14);border:1px solid rgba(255,250,240,.35);border-radius:8px;padding:5px 8px}.spp-wb .spp-btn{margin-top:auto;text-align:center;background:#f5c542;color:#26190e!important;font-size:1rem;padding:14px 18px}"
     + ".spp-stats{display:flex;flex-wrap:wrap;gap:8px}.spp-stats span{background:var(--panel,#fffaf0);border:1.5px solid var(--line,#d8c9ae);border-radius:999px;padding:6px 12px;font-size:.82rem;font-weight:800}"
     + ".spp-toolbar{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}.spp-search{width:100%;box-sizing:border-box;padding:13px 16px;border:2px solid var(--ink,#26190e);border-radius:14px;font:inherit;background:var(--panel,#fffaf0);color:var(--ink,#26190e)}"
     + ".spp-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px}.spp-chip{flex:0 0 auto;border:1.5px solid var(--line,#d8c9ae);background:var(--panel,#fffaf0);color:var(--ink,#26190e);border-radius:999px;padding:8px 14px;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer;min-height:40px}"
@@ -1065,7 +1066,7 @@
     + ".spp-page img{width:100%;height:84px;object-fit:cover;border-radius:8px;display:block}.spp-page small{display:block;font-weight:800;margin:4px 0}"
     + ".spp-page .spp-row{margin-top:4px;gap:4px}.spp-page button{flex:1;padding:7px 2px;font-size:.72rem;font-weight:800;border-radius:8px;border:1.5px solid var(--line,#d8c9ae);background:var(--panel,#fffaf0);cursor:pointer;min-height:36px}"
     + ".spp-panel select{padding:9px 11px;border-radius:10px;border:1.5px solid var(--line,#d8c9ae);font:inherit;background:var(--bg,#fff);color:var(--ink,#26190e)}"
-    + "@media(max-width:640px){.spp-hero{padding:18px 14px}.spp-stats span{font-size:.78rem}.spp-card-foot{flex-wrap:wrap}}"
+    + "@media(max-width:760px){.spp-hero-grid{grid-template-columns:1fr}}@media(max-width:640px){.spp-hero{padding:18px 14px}.spp-stats span{font-size:.78rem}.spp-card-foot{flex-wrap:wrap}}"
 ;
   function injectCss() {
     if (document.getElementById("sppCss")) return;
@@ -1513,12 +1514,20 @@
     if (!host || host.getAttribute("data-spp-mounted")) return;
     injectCss();
     host.innerHTML =
-      '<section class="spp-hero"><span class="spp-badge">1-CLICK PIPELINES</span>' +
+      '<section class="spp-hero"><div class="spp-hero-grid"><div>' +
+      '<span class="spp-badge">1-CLICK PIPELINES</span>' +
       "<h2>Whole workflows. One tap.</h2>" +
       "<p>Pick a pipeline, choose your file, and every step runs itself with carry-over and progress — " +
       "OCR to CSV, merge to protected PDF, invoice to SQL, résumé to cover letter. No tool-hopping, no uploads.</p>" +
       '<div class="spp-stats"><span>' + PRESETS.length + ' pipelines</span><span>Free forever</span>' +
-      "<span>100% on-device</span><span>No sign-up</span><span>AI only with your key</span></div></section>" +
+      "<span>100% on-device</span><span>No sign-up</span><span>AI only with your key</span></div></div>" +
+      '<aside class="spp-wb" aria-label="Workflow Builder"><span class="spp-badge">BUILD YOUR OWN</span>' +
+      "<h3>Workflow Builder</h3>" +
+      "<p>Stack any Stackpile tools into your own reusable chain — files carry from step to step, " +
+      "with progress and downloads at the end. Your workflow, saved on this device.</p>" +
+      '<div class="spp-wb-chain" aria-hidden="true"><span>Your file</span>→<span>Tool</span>→<span>Tool</span>→<span>Download</span></div>' +
+      '<a class="spp-btn" href="/tool/workflow-builder" data-goto-tool="workflow-builder">Open Workflow Builder →</a></aside>' +
+      "</div></section>" +
       '<div class="spp-toolbar"><input class="spp-search" type="search" data-spp-search ' +
       'placeholder="Search pipelines — try OCR, GST, résumé, ZIP…" aria-label="Search pipelines">' +
       '<div class="spp-chips" role="group" aria-label="Filter by category">' +
@@ -1531,10 +1540,6 @@
       '<h3 class="spp-sec">All pipelines</h3>' +
       '<div class="spp-cards spp-cards-all" data-spp-all>' + PRESETS.map(cardHtml).join("") + "</div>" +
       '<p class="spp-empty" data-spp-empty hidden>No pipeline matches — try another word or category.</p>' +
-      '<section class="spp-cta"><h3>Want your own chain?</h3>' +
-      "<p>Stack any Stackpile tools into your own reusable workflow — files carry from step to step, " +
-      'with progress and downloads at the end.</p><a class="spp-btn" href="/tool/workflow-builder" ' +
-      'data-goto-tool="workflow-builder">Open Workflow Builder →</a></section>' +
       '<section class="spp-faq"><h3 class="spp-sec">Questions</h3>' +
       "<details><summary>Are my files uploaded?</summary><p>No. Pipelines run in your browser on this device. " +
       "AI steps run only with your own API key and are disclosed before anything is sent to your provider.</p></details>" +
@@ -1543,8 +1548,7 @@
       "once — for a password or signature — then continue.</p></details>" +
       "<details><summary>Is it really free?</summary><p>Yes — every pipeline is free, with no sign-up and no watermark. " +
       "Optional AI steps use your own provider key, so any provider cost is yours and visible.</p></details>" +
-      "<details><summary>Can I build my own pipeline?</summary><p>Yes — the Workflow Builder lets you stack tools " +
-      "into a custom chain and run it the same way.</p></details></section>";
+"</section>";
     host.setAttribute("data-spp-mounted", "1");
     bindCards(host);
     var search = host.querySelector("[data-spp-search]");

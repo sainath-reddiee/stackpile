@@ -23,11 +23,12 @@ test("data-goto-tool is delegated, not load-time direct binding", () => {
 });
 
 test("pipelines page: 31 guide links + workflow link, cards mount+bind", () => {
-  const page = part13.slice(part13.indexOf("pipelines:{title:"));
-  const guides = [...page.slice(0, page.indexOf("Want your own")).matchAll(/href="\/blog\/(pipeline-[^"]+)"/g)].map(x => x[1]);
+  const _i=part13.indexOf("pipelines:{title:"); const page = part13.slice(_i, part13.indexOf("</ul></details>",_i)+15);
+  const guides = [...page.slice(0, page.indexOf("</ul></details>")).matchAll(/href="\/blog\/(pipeline-[^"]+)"/g)].map(x => x[1]);
   assert.equal(guides.length, 31);
   assert.equal(new Set(guides).size, 31);
-  assert.ok(page.includes('<a href="/tool/workflow-builder" data-goto-tool="workflow-builder">Workflow Builder</a>'));
+  assert.ok(!page.includes("Want your own chain"), "no duplicated bottom Workflow Builder CTA in static body");
+  assert.ok(preset.includes('Open Workflow Builder'), "Workflow Builder CTA lives in hero");
   assert.ok(preset.includes('document.getElementById("sppPageCards")'));
   assert.ok(preset.includes("bindCards(host)"));
   assert.ok(preset.includes("MutationObserver")); // remounts when page injected
