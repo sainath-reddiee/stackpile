@@ -28,14 +28,14 @@ async function get(p) {
 const LANGS5 = ["de", "fr", "es", "pt", "ja"];
 const LANGS11 = ["id", "vi", "ar", "it", "nl", "pl", "tr", "ru", "uk", "zh", "ko"];
 const slugs = Object.keys(BLOG_INDEX);
-ok(slugs.length === 152, "152 translated slugs, got " + slugs.length);
+ok(slugs.length === 352, "352 translated slugs, got " + slugs.length);
 const pipeSlugs = slugs.filter((s) => s.startsWith("pipeline-"));
 ok(pipeSlugs.length === 52, "52 pipeline slugs, got " + pipeSlugs.length);
 ok(pipeSlugs.every((s) => BLOG_INDEX[s].length === 16), "pipeline slugs in all 16 locales");
 ok(slugs.filter((s) => !s.startsWith("pipeline-"))
-  .every((s) => BLOG_INDEX[s].length === 5), "guide slugs in exactly 5 locales");
+  .every((s) => BLOG_INDEX[s].length >= 5), "guide slugs in at least 5 locales");
 for (const lang of LANGS5.concat(LANGS11)) {
-  const want = LANGS5.includes(lang) ? 152 : 52;
+  const want = LANGS5.includes(lang) ? 352 : 152;
   const pack = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/i18n-blog", lang + ".json"), "utf8"));
   ok(Object.keys(pack.articles).length === want, lang + " pack " + want + " articles");
   ok(slugs.filter((s) => BLOG_INDEX[s].includes(lang)).length === want,
@@ -53,9 +53,8 @@ const guide = "merge-pdf-pages-in-order";
 ok(d("GET", "/de/blog/" + slug, "text/html").locale === "de", "de pipeline article routes");
 ok(d("GET", "/ar/blog/" + slug, "text/html").locale === "ar", "ar pipeline article routes");
 ok(d("GET", "/de/blog/" + guide, "text/html").locale === "de", "de guide routes");
-ok(d("GET", "/ar/blog/" + guide, "text/html").action === "redirect",
-  "ar guide (not translated) redirects");
-ok(d("GET", "/de/blog/pdf-altmerge", "text/html").action === "redirect",
+ok(d("GET", "/ar/blog/" + guide, "text/html").locale === "ar", "ar guide routes");
+ok(d("GET", "/de/blog/stackpile-offline-install-guide", "text/html").action === "redirect",
   "untranslated article redirects");
 
 let r = await get("/de/blog/" + slug);
@@ -79,8 +78,7 @@ ok(r.status === 200, "de guide 200");
 ok(r.html.includes(dePack.articles[guide][0]), "de guide title present");
 ok(r.html.includes('hreflang="ja" href="https://stackpile.dev/ja/blog/' + guide + '"'),
   "hreflang ja guide");
-ok(!r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/'),
-  "no fake ar hreflang on guide");
+ok(r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/' + guide + '"'), "hreflang ar guide");
 ok(!r.html.includes("To merge PDFs in a chosen order"), "English guide body not served");
 ok(r.html.includes('href="/de/tool/pdf-merge"'), "guide tool link localized");
 ok(r.html.includes('href="/blog/pdf-altmerge"'),
@@ -101,13 +99,12 @@ ok(r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/' + slug +
 r = await get("/blog/" + guide);
 ok(r.html.includes('hreflang="de" href="https://stackpile.dev/de/blog/' + guide + '"'),
   "english guide hreflang de");
-ok(!r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/'),
-  "english guide no fake ar hreflang");
+ok(r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/' + guide + '"'), "english guide hreflang ar");
 
-r = await get("/fr/blog/pdf-altmerge");
-ok(r.status === 301 && r.loc === "/blog/pdf-altmerge", "fr untranslated 301 english");
-r = await get("/ar/blog/" + guide);
-ok(r.status === 301 && r.loc === "/blog/" + guide, "ar untranslated guide 301 english");
+r = await get("/fr/blog/stackpile-offline-install-guide");
+ok(r.status === 301 && r.loc === "/blog/stackpile-offline-install-guide", "fr untranslated 301 english");
+r = await get("/ar/blog/stackpile-offline-install-guide");
+ok(r.status === 301 && r.loc === "/blog/stackpile-offline-install-guide", "ar untranslated guide 301 english");
 
 console.log("i18n-blog:", pass, "pass,", fail, "fail");
 process.exit(fail ? 1 : 0);
