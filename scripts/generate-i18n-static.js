@@ -258,10 +258,20 @@ function main() {
     const data = { v: 2, lang, hreflang: cfg.hreflang, dir: cfg.dir || "ltr", routes: out, faq: faq.pairs };
     fs.writeFileSync(path.join(ROOT, "assets/i18n-static", lang + ".json"), JSON.stringify(data));
     const urls = Object.keys(out).sort();
+    /* Preserve translated blog URLs (generate-i18n-blog.js owns them;
+       rerunning this script must not drop them from the sitemap). */
+    let blogUrls = [];
+    try {
+      const idxSrc = fs.readFileSync(path.join(ROOT, "functions/i18n-blog-index.js"), "utf8");
+      const blogIndex = JSON.parse(idxSrc.slice(idxSrc.indexOf("{"), idxSrc.lastIndexOf("}") + 1));
+      blogUrls = Object.keys(blogIndex)
+        .filter((s) => blogIndex[s].includes(lang)).sort()
+        .map((s) => "/blog/" + s);
+    } catch (e) { /* no blog index yet */ }
     const today = new Date().toISOString().slice(0, 10);
     const xml = ['<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-      .concat(urls.map((p) => "  <url><loc>" + ORIGIN + "/" + lang + (p === "/" ? "/" : p) +
+      .concat(urls.concat(blogUrls).map((p) => "  <url><loc>" + ORIGIN + "/" + lang + (p === "/" ? "/" : p) +
         "</loc><lastmod>" + today + "</lastmod></url>"))
       .concat(["</urlset>", ""]).join("\n");
     fs.writeFileSync(path.join(ROOT, "sitemap-i18n-" + lang + ".xml"), xml);

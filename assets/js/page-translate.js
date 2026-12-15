@@ -54,7 +54,7 @@
   "use strict";
 
   var RTL = { ar: 1, ur: 1, fa: 1, he: 1 };
-  var CACHE_KEY = "stackpile_i18n_cache_v2"; /* v2: v1 cached identity/English outputs forever */
+  var CACHE_KEY = "stackpile_i18n_cache_v3"; /* v3: tool-internal UI dictionary shipped; v2 MT cache could mask it */
   var CACHE_MAX = 20000; /* home/blog pages hold >6k strings; FIFO thrash re-translated them */
   /* SELECT/OPTION/SVG text and TEXTAREA placeholders are UI text and
      DO translate (coverage audit 15 Dec: dropdown options, 86 button
@@ -747,7 +747,63 @@
       availFrom:"Disponible: ", indicativeFrom:"Disponibilidad indicativa (confirmada por correo): ", daysFrom:" días desde ",
       bookingRef:"Referencia de reserva: ", sponsored:"Patrocinado: ", opensTab:" (se abre en una pestaña nueva)",
       brandHere:"Tu marca aquí — anuncia en Stackpile", showMore:"Mostrar más", full:"completo",
-      openInd:"libre (indicativo)", confirmedEmail:"confirmado por correo", waitlist:"Elige una fecha de inicio posterior, o escribe a hello@stackpile.dev para la lista de espera." }
+      openInd:"libre (indicativo)", confirmedEmail:"confirmado por correo", waitlist:"Elige una fecha de inicio posterior, o escribe a hello@stackpile.dev para la lista de espera." }    ,
+    de: { step:"SCHRITT", of:"VON", steps:"SCHRITTE", onDevice:"AUF DEM GERÄT", doneSteps:function(n){return "Fertig — "+n+" Schritte, Datei durch jeden geführt.";},
+      ready:"Bereit: ", runFiles:function(n){return "▶ Mit diesen "+n+" Dateien ausführen";}, download:"⬇ Herunterladen ",
+      pagesReady:function(n){return n+" Seite(n) bereit — weitere hinzufügen, neu aufnehmen, umordnen, dann ausführen.";},
+      retaking:function(n){return "Seite "+n+" wird neu aufgenommen — Foto machen oder hochladen; ersetzt diese Seite.";},
+      page:"Seite", preview:"Vorschau", delPage:"Seite löschen", seeAll:function(n){return "Alle "+n+" Pipelines ansehen →";},
+      pipelines:function(n){return n+" Pipelines";}, stopped:"Gestoppt bei: ", checkOrder:"Reihenfolge prüfen — ", firstThen:" zuerst, dann ",
+      thenRun:" — dann ausführen.", slots:"Sponsor-Slots: ", taken:" von ", left:" frei", pending:" ausstehend",
+      indicative:"unverbindlich, per E-Mail bestätigt", placements:"10 Platzierungen · Verfügbarkeit per E-Mail bestätigt",
+      available:"verfügbar", soldOut:"Ausverkauft", until:"bis", bookedAhead:"im Voraus gebucht", slotAvail:"Verfügbarkeit wird per E-Mail bestätigt.",
+      days:"Tage", save:"sparen", perDay:"/Tag", bookSlot:"Diesen Slot buchen — ", from:"ab", to:"bis",
+      availFrom:"Verfügbar: ", indicativeFrom:"Unverbindliche Verfügbarkeit (per E-Mail bestätigt): ", daysFrom:" Tage ab ",
+      bookingRef:"Buchungsreferenz: ", sponsored:"Gesponsert: ", opensTab:" (öffnet in neuem Tab)",
+      brandHere:"Ihre Marke hier — auf Stackpile werben", showMore:"Mehr anzeigen", full:"voll",
+      openInd:"frei (unverbindlich)", confirmedEmail:"per E-Mail bestätigt", waitlist:"Späteres Startdatum wählen oder für die Warteliste an hello@stackpile.dev schreiben." },
+    fr: { step:"ÉTAPE", of:"SUR", steps:"ÉTAPES", onDevice:"SUR L'APPAREIL", doneSteps:function(n){return "Terminé — "+n+" étapes, fichier passé par chacune.";},
+      ready:"Prêt : ", runFiles:function(n){return "▶ Exécuter avec ces "+n+" fichiers";}, download:"⬇ Télécharger ",
+      pagesReady:function(n){return n+" page(s) prête(s) — ajoutez-en, reprenez, réordonnez, puis exécutez.";},
+      retaking:function(n){return "Reprise de la page "+n+" — prenez une photo ou téléversez-en une ; elle remplace cette page.";},
+      page:"Page", preview:"aperçu", delPage:"Supprimer la page", seeAll:function(n){return "Voir les "+n+" pipelines →";},
+      pipelines:function(n){return n+" pipelines";}, stopped:"Arrêté à : ", checkOrder:"Vérifiez l'ordre — ", firstThen:" d'abord, puis ",
+      thenRun:" — puis exécutez.", slots:"Emplacements sponsorisés : ", taken:" sur ", left:" restants", pending:" en attente",
+      indicative:"indicatif, confirmé par e-mail", placements:"10 emplacements · disponibilité confirmée par e-mail",
+      available:"disponibles", soldOut:"Complet", until:"jusqu'au", bookedAhead:"réservés à l'avance", slotAvail:"La disponibilité est confirmée par e-mail.",
+      days:"jours", save:"économisez", perDay:"/jour", bookSlot:"Réserver cet emplacement — ", from:"à partir du", to:"au",
+      availFrom:"Disponible : ", indicativeFrom:"Disponibilité indicative (confirmée par e-mail) : ", daysFrom:" jours à partir du ",
+      bookingRef:"Référence de réservation : ", sponsored:"Sponsorisé : ", opensTab:" (s'ouvre dans un nouvel onglet)",
+      brandHere:"Votre marque ici — annoncez sur Stackpile", showMore:"Afficher plus", full:"complet",
+      openInd:"libre (indicatif)", confirmedEmail:"confirmé par e-mail", waitlist:"Choisissez une date de début ultérieure, ou écrivez à hello@stackpile.dev pour la liste d'attente." },
+    pt: { step:"ETAPA", of:"DE", steps:"ETAPAS", onDevice:"NO DISPOSITIVO", doneSteps:function(n){return "Pronto — "+n+" etapas, arquivo passou por cada uma.";},
+      ready:"Pronto: ", runFiles:function(n){return "▶ Executar com estes "+n+" arquivos";}, download:"⬇ Baixar ",
+      pagesReady:function(n){return n+" página(s) pronta(s) — adicione mais, refaça, reordene e execute.";},
+      retaking:function(n){return "Refazendo a página "+n+" — tire uma foto ou envie uma; substitui esta página.";},
+      page:"Página", preview:"pré-visualização", delPage:"Excluir página", seeAll:function(n){return "Ver todos os "+n+" pipelines →";},
+      pipelines:function(n){return n+" pipelines";}, stopped:"Parou em: ", checkOrder:"Verifique a ordem — ", firstThen:" primeiro, depois ",
+      thenRun:" — e execute.", slots:"Espaços de patrocínio: ", taken:" de ", left:" livres", pending:" pendentes",
+      indicative:"indicativo, confirmado por e-mail", placements:"10 espaços · disponibilidade confirmada por e-mail",
+      available:"disponíveis", soldOut:"Esgotado", until:"até", bookedAhead:"reservados antecipadamente", slotAvail:"A disponibilidade é confirmada por e-mail.",
+      days:"dias", save:"economize", perDay:"/dia", bookSlot:"Reservar este espaço — ", from:"a partir de", to:"até",
+      availFrom:"Disponível: ", indicativeFrom:"Disponibilidade indicativa (confirmada por e-mail): ", daysFrom:" dias a partir de ",
+      bookingRef:"Referência da reserva: ", sponsored:"Patrocinado: ", opensTab:" (abre em nova guia)",
+      brandHere:"Sua marca aqui — anuncie no Stackpile", showMore:"Mostrar mais", full:"cheio",
+      openInd:"livre (indicativo)", confirmedEmail:"confirmado por e-mail", waitlist:"Escolha uma data de início posterior, ou escreva para hello@stackpile.dev para a lista de espera." },
+    ja: { step:"ステップ", of:"/", steps:"ステップ", onDevice:"デバイス上", doneSteps:function(n){return "完了 — "+n+"ステップ、ファイルは各ステップを通りました。";},
+      ready:"準備完了：", runFiles:function(n){return "▶ この"+n+"ファイルで実行";}, download:"⬇ ダウンロード ",
+      pagesReady:function(n){return n+"ページ準備完了 — 追加、撮り直し、並べ替えをしてから実行してください。";},
+      retaking:function(n){return "ページ"+n+"を撮り直し中 — 写真を撮るかアップロードしてください。このページと置き換わります。";},
+      page:"ページ", preview:"プレビュー", delPage:"ページを削除", seeAll:function(n){return n+"件のパイプラインをすべて見る →";},
+      pipelines:function(n){return n+"件のパイプライン";}, stopped:"停止：", checkOrder:"順序を確認 — ", firstThen:" の次に ",
+      thenRun:" — その後実行。", slots:"スポンサー枠：", taken:" / ", left:" 空き", pending:" 保留中",
+      indicative:"目安、メールで確認", placements:"10枠 · 空き状況はメールで確認",
+      available:"空きあり", soldOut:"完売", until:"まで", bookedAhead:"事前予約済み", slotAvail:"空き状況はメールで確認します。",
+      days:"日", save:"お得", perDay:"/日", bookSlot:"この枠を予約 — ", from:"開始", to:"まで",
+      availFrom:"空きあり：", indicativeFrom:"空き状況の目安（メールで確認）：", daysFrom:" 日間、開始 ",
+      bookingRef:"予約参照：", sponsored:"スポンサー：", opensTab:"（新しいタブで開きます）",
+      brandHere:"あなたのブランドをここに — Stackpileで広告", showMore:"もっと見る", full:"満枠",
+      openInd:"空き（目安）", confirmedEmail:"メールで確認", waitlist:"それ以降の開始日を選ぶか、キャンセル待ちのため hello@stackpile.dev へメールしてください。" }
   };
   function tplTranslate(t, lang, d) {
     var L = TPL[lang]; if (!L) return null;
@@ -755,6 +811,7 @@
     function lookup(s) { /* case-insensitive exact (STEP tag uppercases step names) */
       if (d[s]) return d[s];
       var low = s.toLowerCase();
+      if (d.__lower && d.__lower[low]) return d.__lower[low];
       for (var k in d) if (k.toLowerCase() === low) return d[k];
       return s;
     }
@@ -810,14 +867,38 @@
       return m[1] + " — " + (m[2] === "full" ? L.full : m[2].indexOf("open") === 0 ? L.openInd : L.confirmedEmail);
     return null;
   }
-  function dictTranslate(text, lang) {
+  /* Merged dictionary per language: bundled PHRASES (hi/te/es) plus
+     the lazy pack phrases (de/fr/pt/ja full packs; hi/te/es packs now
+     also carry the tool-internal UI block, so lazy must MERGE with
+     bundled, never replace it — replacing lost the 774 bundled keys).
+     Cached by lazy-object identity; a pack loading later (or the
+     tool-ui block merging into it) rebuilds the merge. The lowercase
+     index keeps tplTranslate lookup O(1) with thousands of keys. */
+  var dictCache = {};
+  function mergedDict(lang) {
     var lazy = global.__SP_PHRASES && global.__SP_PHRASES[lang];
-    var d = lazy || PHRASES[lang];
+    var bundled = PHRASES[lang];
+    if (!lazy && !bundled) return null;
+    var hit = dictCache[lang];
+    var lazyCount = lazy ? Object.keys(lazy).length : 0;
+    if (hit && hit.lazy === lazy && hit.lazyCount === lazyCount) return hit.dict;
+    var dict = {};
+    if (bundled) for (var k in bundled) dict[k] = bundled[k];
+    if (lazy) for (var k2 in lazy) dict[k2] = lazy[k2];
+    var lower = {};
+    for (var k3 in dict) lower[k3.toLowerCase()] = dict[k3];
+    Object.defineProperty(dict, "__lower", { value: lower });
+    dictCache[lang] = { lazy: lazy, lazyCount: lazyCount, dict: dict };
+    return dict;
+  }
+  function dictTranslate(text, lang) {
+    var d = mergedDict(lang);
     if (!d) return null;
     var t = text.trim();
-    if (d[t]) return text.replace(t, d[t]);
+    var put = function (v) { return text.replace(t, function () { return v; }); };
+    if (d[t]) return put(d[t]);
     var tpl = tplTranslate(t, lang, d);
-    return tpl ? text.replace(t, tpl) : null;
+    return tpl ? put(tpl) : null;
   }
 
   var chromeTranslators = {}; // lang -> Promise<translator|null>
@@ -901,10 +982,10 @@
   }
   async function translateText(text, lang, engine) {
     if (lang === "en" || !isTranslatable(text)) return text;
-    var hit = cacheGet(lang, text);
-    if (hit !== null) return hit;
     var dict = dictTranslate(text, lang);
     if (dict !== null) { cacheSet(lang, text, dict); return dict; }
+    var hit = cacheGet(lang, text);
+    if (hit !== null) return hit;
     var p = protect(text);
     /* If masking left no letters, nothing to translate. */
     if (!/[A-Za-z]{2,}/.test(p.masked.replace(/⟦\d+⟧/g, ""))) return text;
@@ -1098,7 +1179,15 @@
     roots.filter(Boolean).forEach(function (r) {
       collectItems(r, "en", []).forEach(function (it) {
         var orig = itemOriginal(it);
-        if (orig !== undefined) { itemSet(it, orig); return; }
+        if (orig !== undefined) {
+          /* Byte-exact restore only over our own write. If the app
+             itself changed the node since (dynamic label/counter
+             rendered in English while translated), that new value is
+             the truth — restoring the stale original would clobber it. */
+          var cur = itemValue(it);
+          if (cur === orig || cur === itemOwnWrite(it)) itemSet(it, orig);
+          return;
+        }
         /* Dictionary chrome with no stored original: reset to the
            English dictionary value so applyLang starts clean. */
         if (it.kind === "text") {
@@ -1315,7 +1404,11 @@
     if (lang === "en") {
       items.forEach(function (it) {
         var orig = itemOriginal(it);
-        if (orig !== undefined) itemSet(it, orig);
+        if (orig === undefined) return;
+        /* Same no-clobber rule as restoreOriginals: only restore
+           over our own write, never over an app-changed value. */
+        var cur = itemValue(it);
+        if (cur === orig || cur === itemOwnWrite(it)) itemSet(it, orig);
       });
       return { engine: "restore", translated: 0, total: items.length };
     }
@@ -1327,10 +1420,10 @@
     items.forEach(function (it) {
       var src = itemSource(it);
       if (!isTranslatable(src)) return;
+      var dict = dictTranslate(src, lang);
+      if (dict !== null) { cacheSet(lang, src, dict); itemSet(it, dict); return; }
       var hit = cacheGet(lang, src);
       if (hit !== null) { itemSet(it, hit); return; }
-      var dict = dictTranslate(src, lang);
-      if (dict !== null) { cacheSet(lang, src, dict); itemSet(it, dict); }
     });
     if (opts.explicit) delete engineCache[lang];
     if (!engineCache[lang]) engineCache[lang] = pickEngine(lang);
@@ -1382,10 +1475,10 @@
       var todoIdx = [], todoMasked = [], todoKept = [], seenSrc = {};
       order.forEach(function (i) { var src = srcs[i];
         if (!isTranslatable(src)) { outs[i] = src; return; }
-        var hit = cacheGet(lang, src);
-        if (hit !== null) { outs[i] = hit; return; }
         var dict = dictTranslate(src, lang);
         if (dict !== null) { cacheSet(lang, src, dict); outs[i] = dict; return; }
+        var hit = cacheGet(lang, src);
+        if (hit !== null) { outs[i] = hit; return; }
         var pr = protect(src);
         if (!/[A-Za-z]{2,}/.test(pr.masked.replace(/⟦\d+⟧/g, ""))) { outs[i] = src; return; }
         if (seenSrc[src]) { outs[i] = seenSrc[src]; return; } /* dedupe repeats */

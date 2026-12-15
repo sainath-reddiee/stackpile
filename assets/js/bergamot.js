@@ -2,17 +2,20 @@
  *
  * Engine: Bergamot (Firefox Translations, MPL-2.0), vendored JS in
  * assets/vendor/bergamot/; the 5.2 MB WASM binary and one model per
- * language (~20-25 MB, Japanese ~64 MB) are lazy-downloaded ONLY after
- * the visitor picks a language and taps Download (size shown first),
- * verified by SHA-256, then kept in Cache Storage for offline reuse.
+ * language (~20-25 MB; Vietnamese ~35 MB, Arabic ~45 MB, Japanese
+ * ~64 MB) are lazy-downloaded ONLY after the visitor picks a language
+ * and taps Download (exact size shown first), verified by SHA-256,
+ * then kept in Cache Storage for offline reuse.
  * Models are Mozilla's Firefox Translations models (MPL-2.0), pinned
- * mirror commit below; file hashes match Mozilla's published hashes.
+ * mirror commits below; file hashes match Mozilla's published hashes
+ * (model hash cross-checked against Mozilla's model registry).
  * Nothing the visitor reads or types is uploaded: translation runs in
  * a Web Worker on this device.
  *
- * Languages: every Stackpile UI language has an English->X Bergamot
- * model (es/fr/de/hi/te/ja). Any future UI language without a model
- * stays dictionary/Chrome-API only and the UI says so honestly.
+ * Languages: es/fr/de/hi/te/ja/pt/id/vi/ar have English->X Bergamot
+ * models. Any UI language without a model stays dictionary/Chrome-API
+ * only and the UI says so honestly. Portuguese uses Mozilla's en-pt
+ * model (the UI locale is pt-BR; the model is generic Portuguese).
  */
 (function (global) {
   "use strict";
@@ -46,9 +49,35 @@
       lex: ["lex.50.50.enja.s2t.bin", 6513960, "bb7983e62705813d26a081e7a6c13abd280b51ec75966b4587b434b0dac02938"],
       model: ["model.enja.intgemm.alphas.bin", 59376955, "ab8ab5b81f3796fa13b536de4a30a936a6e66ff731d70059cef74cac622539de"],
       srcvocab: ["srcvocab.enja.spm", 796275, "970c98d174fc01e0339fbabbf45af36a4be3f26f819ec1a5ea1189f71e091889"],
-      trgvocab: ["trgvocab.enja.spm", 827144, "3b3d9f8f3a034d98d0a476f1794fa79c01e4e98a967ceb6777a66ba2d03ec1e1"] } }
+      trgvocab: ["trgvocab.enja.spm", 827144, "3b3d9f8f3a034d98d0a476f1794fa79c01e4e98a967ceb6777a66ba2d03ec1e1"] } },
+    pt: { name: "Portuguese", files: {
+      lex: ["lex.50.50.enpt.s2t.bin", 4345620, "dd0e64865277f0a1cf15a26a5b50e9e0570235afd8dab7c5e0249ad7057531d6"],
+      model: ["model.enpt.intgemm.alphas.bin", 17140899, "8fb05a27509bea3f67d2f59506485584d5cdbdcafa82b251576c27e91bd7011e"],
+      vocab: ["vocab.enpt.spm", 817234, "2326a27577b5ffa0b822c55fe850986961728097521de35fcc186f7d6dce72d4"] } },
+    id: { name: "Indonesian", files: {
+      lex: ["lex.50.50.enid.s2t.bin", 3515428, "d37f72bcab6e7bc52fd223350f95521b5810bb2486a97275f86077988fced3f4"],
+      model: ["model.enid.intgemm.alphas.bin", 17141051, "f81f13eef703a4e0650ffc3138a0f4bab7b6c8bfd173ef1b7bda68d16b8bc7e8"],
+      vocab: ["vocab.enid.spm", 773211, "61bc7db24d3b6de638a02a280580a273fe0c942ecbe8a8204b2f81978211db22"] } },
+    /* en-vi is absent from the pinned 93-pairs mirror (only vi-en);
+       Mozilla's registry model (base-memory, Release) is mirrored
+       uncompressed at this pinned commit — model SHA-256 and size
+       verified identical to Mozilla's registry uncompressedHash. */
+    vi: { name: "Vietnamese",
+      base: "https://huggingface.co/truonglx558597/app-translate-bergamot-models/resolve/19ea8486ab831fbfd6aeda799f0da6f66eaf575f/models/en-vi/2.0/",
+      files: {
+      lex: ["lex.50.50.envi.s2t.bin", 4597684, "18116817fcd3d24dcdfd97cb57e9e60472800dae3b8a007f6f36d61d645f699c"],
+      model: ["model.envi.intgemm.alphas.bin", 31561787, "04fa6044593a404c2aa02b3096f203880852df6f8f41e5eb966ed9f2b4366737"],
+      vocab: ["vocab.envi.spm", 785200, "76daa9a49e393e50c865c889290e4dc36e9453e5e1ec9df7b9f3bc39ea782537"] } },
+    ar: { name: "Arabic", files: {
+      lex: ["lex.50.50.enar.s2t.bin", 3129264, "ac28575c27b29839009c67ccadb3968c2bf15638dc077bbfe6b042b4e5506a6c"],
+      model: ["model.enar.intgemm.alphas.bin", 42992955, "988c78be70a37ae8a63eb8e8ecbef5fc6854522a6f3275a08e2c693e261f8518"],
+      vocab: ["vocab.enar.spm", 863591, "8d93c54aa5e2044c416ec680b5ff9af0227bd698521666e8b1a1ea1b041fbae8"] } }
   };
-  function fileUrl(lang, name) { return HF + "en" + lang + "/" + name; }
+  function fileUrl(lang, name) {
+    var m = MODELS[lang];
+    if (m && m.base) return m.base + name;
+    return HF + "en" + lang + "/" + name;
+  }
   function modelBytes(lang) {
     var m = MODELS[lang]; if (!m) return 0;
     return Object.keys(m.files).reduce(function (s, k) { return s + m.files[k][1]; }, 0);
