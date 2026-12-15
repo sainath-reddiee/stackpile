@@ -52,4 +52,8 @@
     <loc>https://stackpile.dev/sitemap-i18n-vi.xml</loc>
     <lastmod>2026-12-15</lastmod>
   </sitemap>
+  <sitemap>
+    <loc>https://stackpile.dev/sitemap-i18n-zh.xml</loc>
+    <lastmod>2026-12-15</lastmod>
+  </sitemap>
 </sitemapindex>
