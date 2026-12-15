@@ -78,6 +78,7 @@ r = await get("/de/tool/pdf-merge");
 ok(!r.html.includes('id="homeFaq"'), "de tool strips baked FAQ");
 r = await get("/ar/");
 ok(r.html.includes('id="homeFaq"') && !r.html.includes("Are my files uploaded anywhere?"), "ar home FAQ localized");
+ok(!r.html.includes("localSt") || r.html.includes("localStorage"), "ar FAQ no substring corruption");
 r = await get("/");
 ok(r.html.includes("Are my files uploaded anywhere?"), "english home FAQ intact");
 ok(r.html.includes("Sixteen international languages"), "english home new language FAQ");

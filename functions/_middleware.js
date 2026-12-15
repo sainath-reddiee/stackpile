@@ -1010,12 +1010,13 @@ function localizeFaq(html, lang, basePath, data) {
     let t = text;
     for (const [en, tr] of pairs) {
       if (!en || !tr || en === tr) continue;
-      if (json) {
-        t = t.split(JSON.stringify(en).slice(1, -1))
-             .join(JSON.stringify(tr).slice(1, -1));
-      } else {
-        t = t.split(en).join(escText(tr));
-      }
+      const from = json ? JSON.stringify(en).slice(1, -1) : en;
+      const to = json ? JSON.stringify(tr).slice(1, -1) : escText(tr);
+      /* Word-boundary guard: short pairs ("or") must not corrupt words
+         like "Word" or "localStorage" via substring replacement. */
+      const re = new RegExp("(?<![A-Za-z])" +
+        from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![A-Za-z])", "g");
+      t = t.replace(re, () => to);
     }
     return t;
   };
