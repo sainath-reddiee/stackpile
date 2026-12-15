@@ -280,6 +280,12 @@
       "offline on this phone — nothing you read or type is uploaded. " +
       "Delete it any time in Settings.",
       "margin:6px 0"));
+    card.appendChild(el("p", null,
+      "1 · Download once (Wi-Fi recommended).  2 · Every tool, guide and " +
+      "article then translates dynamically on this device, including new " +
+      "content as it appears.  3 · Delete the model any time in Settings. " +
+      "\u201cNot now\u201d keeps the interface language; headings still translate.",
+      "margin:6px 0"));
     var row = el("div", null, null,
       "display:flex;gap:8px;flex-wrap:wrap;align-items:center");
     var downloadBtn = el("button", "bergamotDownload",

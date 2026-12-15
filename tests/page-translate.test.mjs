@@ -7,10 +7,16 @@ const require = createRequire(import.meta.url);
 /* --- fake DOM --- */
 function text(v) { return { nodeType: 3, nodeValue: v, childNodes: [] }; }
 function el(tag, kids, attrs = {}) {
-  return {
-    nodeType: 1, tagName: tag, childNodes: kids,
+  const n = {
+    nodeType: 1, tagName: tag, childNodes: kids, attrs,
     getAttribute: (k) => (k in attrs ? attrs[k] : null),
+    setAttribute: (k, v) => { attrs[k] = v; },
+    appendChild: (c) => { c.parentNode = n; kids.push(c); return c; },
+    querySelector: () => null,
+    contains: (o) => kids.some((k) => k === o || (k.contains && k.contains(o))),
   };
+  kids.forEach((k) => { k.parentNode = n; });
+  return n;
 }
 function page() {
   return el("BODY", [
@@ -91,6 +97,7 @@ await t("protect/restore keeps brand, tech tokens, numbers, money", () => {
 });
 
 /* Chrome Translator API engine (faked) */
+PT._resetEngines();
 await t("Translator API engine translates full sentences, glossary intact", async () => {
   let calls = 0;
   globalThis.Translator = {
@@ -112,6 +119,7 @@ await t("Translator API engine translates full sentences, glossary intact", asyn
   assert.strictEqual(calls, before, "cache should serve repeat strings");
   delete globalThis.Translator;
 });
+PT._resetEngines();
 await t("unavailable pair falls back to dictionary, text never blanked", async () => {
   globalThis.Translator = {
     availability: async () => "unavailable",
@@ -125,6 +133,7 @@ await t("unavailable pair falls back to dictionary, text never blanked", async (
 });
 
 /* Bergamot adapter hook */
+PT._resetEngines();
 await t("Bergamot adapter used when present and no Translator API", async () => {
   globalThis.StackpileBergamot = {
     MODELS: { te: { name: "Telugu", files: {} } },
@@ -151,6 +160,7 @@ await t("numbers-only and short strings are not translated", () => {
   assert.strictEqual(PT.isTranslatable("→"), false);
 });
 
+PT._resetEngines();
 await t("Bergamot download declined falls back to dictionary", async () => {
   delete globalThis.Translator;
   globalThis.StackpileBergamot = {
@@ -162,6 +172,99 @@ await t("Bergamot download declined falls back to dictionary", async () => {
   const r = await PT.translatePage("de", root);
   assert.strictEqual(r.engine, "dictionary");
   assert.ok(texts(root).every((x) => x.length > 0));
+  delete globalThis.StackpileBergamot;
+});
+
+
+/* --- dynamic fixes: attributes, i18n fallback, observer, picker --- */
+await t("attributes translate and restore (placeholder/title/aria-label/alt)", async () => {
+  PT._resetEngines();
+  globalThis.Translator = {
+    availability: async () => "available",
+    create: async () => ({ translate: async (x) => "HI[" + x + "]" }),
+  };
+  const input = el("INPUT", [], { placeholder: "Search tools here" });
+  const btn = el("BUTTON", [text("Download report")], { title: "Download report", "aria-label": "Download report" });
+  const img = el("IMG", [], { alt: "Workflow diagram" });
+  const root = el("BODY", [input, btn, img]);
+  await PT.translatePage("hi", root);
+  assert.ok(input.attrs.placeholder.startsWith("HI["), input.attrs.placeholder);
+  assert.ok(btn.attrs.title.startsWith("HI[") && btn.attrs["aria-label"].startsWith("HI["));
+  assert.ok(img.attrs.alt.startsWith("HI["));
+  await PT.translatePage("en", root);
+  assert.strictEqual(input.attrs.placeholder, "Search tools here");
+  assert.strictEqual(btn.attrs.title, "Download report");
+  assert.strictEqual(img.attrs.alt, "Workflow diagram");
+  delete globalThis.Translator;
+});
+await t("data-i18n English fallback is MT-filled; translated chrome untouched", async () => {
+  PT._resetEngines();
+  globalThis.I18N = { en: { navHome: "Home", onlyEn: "Only English label" },
+                      hi: { navHome: "होम" } };
+  globalThis.Translator = {
+    availability: async () => "available",
+    create: async () => ({ translate: async (x) => "HI[" + x + "]" }),
+  };
+  const chrome = el("SPAN", [text("होम")], { "data-i18n": "navHome" });
+  const fallback = el("SPAN", [text("Only English label")], { "data-i18n": "onlyEn" });
+  const root = el("BODY", [chrome, fallback]);
+  await PT.translatePage("hi", root);
+  assert.strictEqual(texts(root)[0], "होम");
+  assert.ok(texts(root)[1].startsWith("HI["), texts(root)[1]);
+  await PT.translatePage("en", root);
+  assert.strictEqual(texts(root)[1], "Only English label");
+  delete globalThis.Translator; delete globalThis.I18N;
+});
+await t("phrase + status strings exist for all 21 non-English languages", () => {
+  const codes = ["es","fr","de","hi","te","ja","pt","it","nl","pl","ru","uk","tr","ar","ur","zh","ko","id","vi","bn","ta"];
+  for (const c of codes) {
+    assert.ok(PT.PHRASES[c], c);
+    assert.ok(PT.PHRASES[c]["Translating on this device…"], c + " translating");
+    assert.ok(PT.PHRASES[c]["Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles."], c + " unavailable status");
+  }
+});
+await t("observer queues dynamic subtree + characterData, ignores own writes", async () => {
+  PT._resetEngines();
+  globalThis.Translator = {
+    availability: async () => "available",
+    create: async () => ({ translate: async (x) => "HI[" + x + "]" }),
+  };
+  const root = el("BODY", [el("P", [text("Merge PDF files")])]);
+  await PT.translatePage("hi", root);
+  const added = el("DIV", [el("P", [text("Brand new guide paragraph")])]);
+  root.appendChild(added);
+  PT.handleMutations([{ type: "childList", addedNodes: [added] }]);
+  const own = root.childNodes[0].childNodes[0];
+  PT.handleMutations([{ type: "characterData", target: own }]); // own write: ignored
+  await new Promise((r) => setTimeout(r, 350));
+  assert.ok(texts(added)[0].startsWith("HI["), texts(added)[0]);
+  /* app changes a label itself: new English becomes the source */
+  const label = el("P", [text("First label text")]);
+  const root2 = el("BODY", [label]);
+  await PT.translatePage("hi", root2);
+  label.childNodes[0].nodeValue = "Second label text";
+  PT.handleMutations([{ type: "characterData", target: label.childNodes[0] }]);
+  await new Promise((r) => setTimeout(r, 350));
+  assert.ok(texts(root2)[0].includes("Second label"), texts(root2)[0]);
+  delete globalThis.Translator;
+});
+await t("RTL set for Arabic/Urdu, restored for English", async () => {
+  const root = el("BODY", [el("P", [text("How to use")])]);
+  globalThis.document = { documentElement: {}, body: root, getElementById: () => null };
+  await PT.translatePage("ar", root);
+  assert.strictEqual(globalThis.document.documentElement.dir, "rtl");
+  assert.strictEqual(globalThis.document.documentElement.lang, "ar");
+  await PT.translatePage("en", root);
+  assert.strictEqual(globalThis.document.documentElement.dir, "ltr");
+  delete globalThis.document;
+});
+await t("picker labels honest: model download vs interface-only", () => {
+  globalThis.StackpileBergamot = { MODELS: { hi: { name: "Hindi", files: {} } },
+    modelBytes: () => 20 * 1048576, WASM_BYTES: 5 * 1048576, mb: (b) => (b / 1048576).toFixed(1) + " MB" };
+  assert.ok(PT.langModeLabel("hi").includes("Full page"));
+  assert.ok(PT.langModeLabel("hi").includes("download model"));
+  assert.ok(PT.langModeLabel("ta").includes("Interface"));
+  assert.strictEqual(PT.langModeLabel("en"), "Original");
   delete globalThis.StackpileBergamot;
 });
 

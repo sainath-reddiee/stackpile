@@ -164,6 +164,258 @@
       "Translating on this device…": "Traduciendo en este dispositivo…",
       "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.":
         "La traducción de la página completa aún no está disponible en este navegador. Los títulos están traducidos; usa el traductor integrado de tu navegador para los artículos."
+    },
+    fr: {
+      "How to use": "Comment l’utiliser",
+      "Worked example": "Exemple résolu",
+      "Questions, answered": "Questions et réponses",
+      "Read guide": "Lire le guide",
+      "All tools": "Tous les outils",
+      "Blog": "Blog",
+      "Categories": "Catégories",
+      "Featured": "À la une",
+      "Popular": "Populaires",
+      "Nothing leaves this device": "Rien ne quitte cet appareil",
+      "Translating on this device…": "Traduction sur cet appareil…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "La traduction complète de la page n’est pas encore disponible dans ce navigateur. Les titres sont traduits ; utilisez le traducteur intégré de votre navigateur pour les articles."
+    },
+    de: {
+      "How to use": "So geht’s",
+      "Worked example": "Durchgerechnetes Beispiel",
+      "Questions, answered": "Fragen, beantwortet",
+      "Read guide": "Anleitung lesen",
+      "All tools": "Alle Tools",
+      "Blog": "Blog",
+      "Categories": "Kategorien",
+      "Featured": "Empfohlen",
+      "Popular": "Beliebt",
+      "Nothing leaves this device": "Nichts verlässt dieses Gerät",
+      "Translating on this device…": "Übersetzung auf diesem Gerät…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "Die Übersetzung der ganzen Seite ist in diesem Browser noch nicht verfügbar. Überschriften sind übersetzt; nutzen Sie für Artikel die eingebaute Übersetzung Ihres Browsers."
+    },
+    ja: {
+      "How to use": "使い方",
+      "Worked example": "実行例",
+      "Questions, answered": "質問と回答",
+      "Read guide": "ガイドを読む",
+      "All tools": "すべてのツール",
+      "Blog": "ブログ",
+      "Categories": "カテゴリ",
+      "Featured": "おすすめ",
+      "Popular": "人気",
+      "Nothing leaves this device": "この端末から何も出ません",
+      "Translating on this device…": "この端末で翻訳中…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "このブラウザではページ全体の翻訳はまだ利用できません。見出しは翻訳されています。記事にはブラウザ内蔵の翻訳をお使いください。"
+    },
+    pt: {
+      "How to use": "Como usar",
+      "Worked example": "Exemplo resolvido",
+      "Questions, answered": "Perguntas e respostas",
+      "Read guide": "Ler o guia",
+      "All tools": "Todas as ferramentas",
+      "Blog": "Blog",
+      "Categories": "Categorias",
+      "Featured": "Em destaque",
+      "Popular": "Populares",
+      "Nothing leaves this device": "Nada sai deste dispositivo",
+      "Translating on this device…": "A traduzir neste dispositivo…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "A tradução da página inteira ainda não está disponível neste navegador. Os títulos estão traduzidos; use o tradutor integrado do navegador para os artigos."
+    },
+    it: {
+      "How to use": "Come si usa",
+      "Worked example": "Esempio svolto",
+      "Questions, answered": "Domande e risposte",
+      "Read guide": "Leggi la guida",
+      "All tools": "Tutti gli strumenti",
+      "Blog": "Blog",
+      "Categories": "Categorie",
+      "Featured": "In evidenza",
+      "Popular": "Popolari",
+      "Nothing leaves this device": "Niente esce da questo dispositivo",
+      "Translating on this device…": "Traduzione su questo dispositivo…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "La traduzione dell’intera pagina non è ancora disponibile in questo browser. I titoli sono tradotti; per gli articoli usa il traduttore integrato del browser."
+    },
+    nl: {
+      "How to use": "Zo gebruik je het",
+      "Worked example": "Uitgewerkt voorbeeld",
+      "Questions, answered": "Vragen, beantwoord",
+      "Read guide": "Handleiding lezen",
+      "All tools": "Alle tools",
+      "Blog": "Blog",
+      "Categories": "Categorieën",
+      "Featured": "Uitgelicht",
+      "Popular": "Populair",
+      "Nothing leaves this device": "Niets verlaat dit apparaat",
+      "Translating on this device…": "Vertalen op dit apparaat…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "Vertaling van de hele pagina is in deze browser nog niet beschikbaar. Koppen zijn vertaald; gebruik voor artikelen de ingebouwde vertaling van je browser."
+    },
+    pl: {
+      "How to use": "Jak używać",
+      "Worked example": "Rozwiązany przykład",
+      "Questions, answered": "Pytania i odpowiedzi",
+      "Read guide": "Czytaj przewodnik",
+      "All tools": "Wszystkie narzędzia",
+      "Blog": "Blog",
+      "Categories": "Kategorie",
+      "Featured": "Polecane",
+      "Popular": "Popularne",
+      "Nothing leaves this device": "Nic nie opuszcza tego urządzenia",
+      "Translating on this device…": "Tłumaczenie na tym urządzeniu…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "Tłumaczenie całej strony nie jest jeszcze dostępne w tej przeglądarce. Nagłówki są przetłumaczone; do artykułów użyj wbudowanego tłumacza przeglądarki."
+    },
+    ru: {
+      "How to use": "Как пользоваться",
+      "Worked example": "Разобранный пример",
+      "Questions, answered": "Вопросы и ответы",
+      "Read guide": "Читать руководство",
+      "All tools": "Все инструменты",
+      "Blog": "Блог",
+      "Categories": "Категории",
+      "Featured": "Избранное",
+      "Popular": "Популярное",
+      "Nothing leaves this device": "Ничего не покидает это устройство",
+      "Translating on this device…": "Перевод на этом устройстве…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "Перевод всей страницы пока недоступен в этом браузере. Заголовки переведены; для статей используйте встроенный перевод браузера."
+    },
+    uk: {
+      "How to use": "Як користуватися",
+      "Worked example": "Розібраний приклад",
+      "Questions, answered": "Питання й відповіді",
+      "Read guide": "Читати посібник",
+      "All tools": "Усі інструменти",
+      "Blog": "Блог",
+      "Categories": "Категорії",
+      "Featured": "Рекомендовані",
+      "Popular": "Популярні",
+      "Nothing leaves this device": "Нічого не залишає цей пристрій",
+      "Translating on this device…": "Переклад на цьому пристрої…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "Переклад усієї сторінки ще недоступний у цьому браузері. Заголовки перекладено; для статей скористайтеся вбудованим перекладом браузера."
+    },
+    tr: {
+      "How to use": "Nasıl kullanılır",
+      "Worked example": "Çözümlü örnek",
+      "Questions, answered": "Sorular ve cevaplar",
+      "Read guide": "Kılavuzu oku",
+      "All tools": "Tüm araçlar",
+      "Blog": "Blog",
+      "Categories": "Kategoriler",
+      "Featured": "Öne çıkanlar",
+      "Popular": "Popüler",
+      "Nothing leaves this device": "Hiçbir şey bu cihazdan çıkmaz",
+      "Translating on this device…": "Bu cihazda çevriliyor…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "Sayfanın tamamının çevirisi bu tarayıcıda henüz yok. Başlıklar çevrildi; makaleler için tarayıcınızın yerleşik çevirisini kullanın."
+    },
+    ar: {
+      "How to use": "كيفية الاستخدام",
+      "Worked example": "مثال محلول",
+      "Questions, answered": "أسئلة وإجابات",
+      "Read guide": "اقرأ الدليل",
+      "All tools": "كل الأدوات",
+      "Blog": "المدونة",
+      "Categories": "التصنيفات",
+      "Featured": "مميز",
+      "Popular": "شائع",
+      "Nothing leaves this device": "لا شيء يغادر هذا الجهاز",
+      "Translating on this device…": "جارٍ الترجمة على هذا الجهاز…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "ترجمة الصفحة كاملة غير متاحة بعد في هذا المتصفح. العناوين مترجمة؛ استخدم ترجمة المتصفح المدمجة للمقالات."
+    },
+    ur: {
+      "How to use": "استعمال کیسے کریں",
+      "Worked example": "حل شدہ مثال",
+      "Questions, answered": "سوالات اور جوابات",
+      "Read guide": "رہنما پڑھیں",
+      "All tools": "تمام ٹولز",
+      "Blog": "بلاگ",
+      "Categories": "زمرے",
+      "Featured": "نمایاں",
+      "Popular": "مقبول",
+      "Nothing leaves this device": "کچھ بھی اس ڈیوائس سے باہر نہیں جاتا",
+      "Translating on this device…": "اسی ڈیوائس پر ترجمہ ہو رہا ہے…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "اس براؤزر میں پورے صفحے کا ترجمہ ابھی دستیاب نہیں۔ عنوان ترجمہ ہو گئے ہیں؛ مضامین کے لیے براؤزر کا اندرونی ترجمہ استعمال کریں۔"
+    },
+    zh: {
+      "How to use": "如何使用",
+      "Worked example": "示例演示",
+      "Questions, answered": "问题与解答",
+      "Read guide": "阅读指南",
+      "All tools": "全部工具",
+      "Blog": "博客",
+      "Categories": "分类",
+      "Featured": "精选",
+      "Popular": "热门",
+      "Nothing leaves this device": "数据不会离开这台设备",
+      "Translating on this device…": "正在这台设备上翻译…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "此浏览器尚不支持整页翻译。标题已翻译；文章请使用浏览器自带的翻译功能。"
+    },
+    ko: {
+      "How to use": "사용 방법",
+      "Worked example": "예제 풀이",
+      "Questions, answered": "질문과 답변",
+      "Read guide": "가이드 읽기",
+      "All tools": "모든 도구",
+      "Blog": "블로그",
+      "Categories": "분류",
+      "Featured": "추천",
+      "Popular": "인기",
+      "Nothing leaves this device": "아무것도 이 기기를 떠나지 않습니다",
+      "Translating on this device…": "이 기기에서 번역 중…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "이 브라우저에서는 페이지 전체 번역이 아직 지원되지 않습니다. 제목은 번역되었습니다. 글은 브라우저 내장 번역을 사용하세요."
+    },
+    id: {
+      "How to use": "Cara menggunakan",
+      "Worked example": "Contoh terpecahkan",
+      "Questions, answered": "Tanya jawab",
+      "Read guide": "Baca panduan",
+      "All tools": "Semua alat",
+      "Blog": "Blog",
+      "Categories": "Kategori",
+      "Featured": "Unggulan",
+      "Popular": "Populer",
+      "Nothing leaves this device": "Tidak ada yang meninggalkan perangkat ini",
+      "Translating on this device…": "Menerjemahkan di perangkat ini…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "Terjemahan seluruh halaman belum tersedia di peramban ini. Judul sudah diterjemahkan; untuk artikel, gunakan terjemahan bawaan peramban Anda."
+    },
+    vi: {
+      "How to use": "Cách sử dụng",
+      "Worked example": "Ví dụ mẫu",
+      "Questions, answered": "Hỏi và đáp",
+      "Read guide": "Đọc hướng dẫn",
+      "All tools": "Mọi công cụ",
+      "Blog": "Blog",
+      "Categories": "Danh mục",
+      "Featured": "Nổi bật",
+      "Popular": "Phổ biến",
+      "Nothing leaves this device": "Không gì rời khỏi thiết bị này",
+      "Translating on this device…": "Đang dịch trên thiết bị này…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "Dịch toàn bộ trang chưa khả dụng trong trình duyệt này. Tiêu đề đã được dịch; với bài viết, hãy dùng tính năng dịch tích hợp của trình duyệt."
+    },
+    bn: {
+      "How to use": "কীভাবে ব্যবহার করবেন",
+      "Worked example": "সমাধানসহ উদাহরণ",
+      "Questions, answered": "প্রশ্ন ও উত্তর",
+      "Read guide": "গাইড পড়ুন",
+      "All tools": "সব টুল",
+      "Blog": "ব্লগ",
+      "Categories": "বিভাগ",
+      "Featured": "বিশেষ",
+      "Popular": "জনপ্রিয়",
+      "Nothing leaves this device": "কিছুই এই ডিভাইস ছাড়ে না",
+      "Translating on this device…": "এই ডিভাইসেই অনুবাদ হচ্ছে…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "এই ব্রাউজারে পুরো পৃষ্ঠার অনুবাদ এখনো নেই। শিরোনাম অনুবাদ হয়েছে; নিবন্ধের জন্য ব্রাউজারের অন্তর্নির্মিত অনুবাদ ব্যবহার করুন।"
+    },
+    ta: {
+      "How to use": "எப்படிப் பயன்படுத்துவது",
+      "Worked example": "தீர்க்கப்பட்ட எடுத்துக்காட்டு",
+      "Questions, answered": "கேள்விகளும் பதில்களும்",
+      "Read guide": "வழிகாட்டியைப் படிக்கவும்",
+      "All tools": "அனைத்துக் கருவிகளும்",
+      "Blog": "வலைப்பதிவு",
+      "Categories": "வகைகள்",
+      "Featured": "சிறப்பு",
+      "Popular": "பிரபலம்",
+      "Nothing leaves this device": "எதுவும் இந்த சாதனத்தை விட்டு வெளியேறாது",
+      "Translating on this device…": "இந்த சாதனத்திலேயே மொழிபெயர்க்கிறது…",
+      "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "இந்த உலாவியில் முழுப் பக்க மொழிபெயர்ப்பு இன்னும் இல்லை. தலைப்புகள் மொழிபெயர்க்கப்பட்டுள்ளன; கட்டுரைகளுக்கு உலாவியின் உள்ளமைந்த மொழிபெயர்ப்பைப் பயன்படுத்தவும்."
     }
   };
   var STATUS_EN = {
@@ -335,32 +587,121 @@
     return out;
   }
 
-  /* ---- DOM walk ---- */
+  /* ---- DOM walk: text nodes + attributes, dynamic subtrees ---- */
+  var ATTRS = ["placeholder", "title", "aria-label", "alt"];
   var originals = typeof WeakMap !== "undefined" ? new WeakMap() : null;
-  function collectTextNodes(root, out, all) {
+  var attrOriginals = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+  var ownWrites = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+  var ownAttrWrites = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+
+  function chromeDict(lang) {
+    return (typeof global.I18N !== "undefined" && global.I18N[lang]) || null;
+  }
+  /* True when applyLang already translated this chrome key, so MT must
+     not touch it. False when it fell back to English — then dynamic
+     MT fills the gap instead of leaving English forever. */
+  function chromeTranslated(key, lang) {
+    if (!key || lang === "en") return false;
+    var dict = chromeDict(lang), en = chromeDict("en");
+    return !!(dict && en && dict[key] && dict[key] !== en[key]);
+  }
+  function isSkippedEl(n, lang) {
+    /* INPUT stays walkable so its placeholder/title/aria-label (UI
+       text, never the typed value) can translate; it has no text
+       children to leak. TEXTAREA/SELECT/OPTION stay fully skipped. */
+    if (SKIP_TAGS[n.tagName] && n.tagName !== "INPUT") return true;
+    if (!n.getAttribute) return false;
+    if (n.getAttribute("data-no-translate") !== null) return true;
+    if (n.getAttribute("contenteditable") === "true") return true;
+    if (n.getAttribute("data-i18n-html") !== null) return true;
+    var k = n.getAttribute("data-i18n");
+    if (k !== null && chromeTranslated(k, lang)) return true;
+    return false;
+  }
+  /* Items: {kind:"text",node} | {kind:"attr",node,attr}. `all` is the
+     English-restore walk and must include already-translated nodes. */
+  function collectItems(root, lang, out, skipped) {
     out = out || [];
     if (!root) return out;
-    var kids = root.childNodes || [];
-    for (var i = 0; i < kids.length; i++) {
-      var n = kids[i];
-      /* `all` (English restore) must include already-translated
-         non-Latin nodes, which isTranslatable would filter out. */
-      if (n.nodeType === 3) { if (all || isTranslatable(n.nodeValue)) out.push(n); }
-      else if (n.nodeType === 1) {
-        if (SKIP_TAGS[n.tagName]) continue;
-        if (n.getAttribute && (n.getAttribute("data-no-translate") !== null ||
-            n.getAttribute("contenteditable") === "true" ||
-            n.getAttribute("data-i18n") !== null ||
-            n.getAttribute("data-i18n-html") !== null)) continue;
-        collectTextNodes(n, out, all);
-      }
+    var all = lang === "en";
+    if (root.nodeType === 3) {
+      if (!skipped && (all || isTranslatable(root.nodeValue)))
+        out.push({ kind: "text", node: root });
+      return out;
     }
+    if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return out;
+    var skip = skipped || (root.nodeType === 1 && isSkippedEl(root, lang));
+    if (!skip && root.nodeType === 1 && root.getAttribute) {
+      ATTRS.forEach(function (attr) {
+        var v = root.getAttribute(attr);
+        if (!v || (!all && !isTranslatable(v))) return;
+        if (attr === "placeholder") {
+          var pk = root.getAttribute("data-i18n-ph");
+          if (pk !== null && chromeTranslated(pk, lang)) return;
+        }
+        out.push({ kind: "attr", node: root, attr: attr });
+      });
+    }
+    var kids = root.childNodes || [];
+    for (var i = 0; i < kids.length; i++) collectItems(kids[i], lang, out, skip);
     return out;
+  }
+  function collectTextNodes(root, out, all) {
+    return collectItems(root, all ? "en" : currentLang)
+      .filter(function (it) { return it.kind === "text"; })
+      .map(function (it) { return it.node; });
+  }
+  function itemValue(it) {
+    return it.kind === "text" ? it.node.nodeValue : it.node.getAttribute(it.attr);
+  }
+  function itemOriginal(it) {
+    if (it.kind === "text") return originals && originals.has(it.node) ? originals.get(it.node) : undefined;
+    var m = attrOriginals && attrOriginals.get(it.node);
+    return m ? m[it.attr] : undefined;
+  }
+  function itemOwnWrite(it) {
+    if (it.kind === "text") return ownWrites ? ownWrites.get(it.node) : undefined;
+    var m = ownAttrWrites && ownAttrWrites.get(it.node);
+    return m ? m[it.attr] : undefined;
+  }
+  /* Source string for an item. If the app itself changed the value
+     (dynamic label/counter/placeholder), that new value is the source;
+     if the current value is our translation or the stored original,
+     the stored English original is the source. */
+  function itemSource(it) {
+    var cur = itemValue(it), orig = itemOriginal(it);
+    if (orig !== undefined && (cur === orig || cur === itemOwnWrite(it))) return orig;
+    if (it.kind === "text") { if (originals) originals.set(it.node, cur); }
+    else if (attrOriginals) {
+      var m = attrOriginals.get(it.node) || {};
+      m[it.attr] = cur; attrOriginals.set(it.node, m);
+    }
+    return cur;
+  }
+  function itemSet(it, value) {
+    if (itemValue(it) === value) return;
+    applying = true;
+    try {
+      if (it.kind === "text") {
+        it.node.nodeValue = value;
+        if (ownWrites) ownWrites.set(it.node, value);
+      } else {
+        it.node.setAttribute(it.attr, value);
+        if (ownAttrWrites) {
+          var m = ownAttrWrites.get(it.node) || {};
+          m[it.attr] = value; ownAttrWrites.set(it.node, m);
+        }
+      }
+    } finally { applying = false; }
   }
 
   var currentLang = "en";
   var applying = false;
   var runToken = 0;
+  /* Engine chosen once per language. A declined model download is
+     remembered, so SPA re-renders never re-prompt; an explicit new
+     language pick (applyLang) clears it and offers the download again. */
+  var engineCache = {};
 
   function setStatus(kind, lang) {
     if (typeof document === "undefined") return;
@@ -372,94 +713,166 @@
     el.hidden = !msg;
   }
 
-  async function translatePage(lang, root) {
+  async function translatePage(lang, root, opts) {
     lang = lang || "en";
-    currentLang = lang;
-    var token = ++runToken;
-    root = root || (typeof document !== "undefined" ? document.body : null);
-    if (!root) return { engine: "none", translated: 0, total: 0 };
-    if (typeof document !== "undefined" && document.documentElement) {
+    opts = opts || {};
+    if (!opts.quiet) currentLang = lang;
+    var token = opts.quiet ? runToken : ++runToken;
+    var roots = root ? (Array.isArray(root) ? root : [root])
+      : [typeof document !== "undefined" ? document.body : null];
+    roots = roots.filter(Boolean);
+    if (!roots.length) return { engine: "none", translated: 0, total: 0 };
+    if (!opts.quiet && typeof document !== "undefined" && document.documentElement) {
       document.documentElement.lang = lang;
       document.documentElement.dir = RTL[lang] ? "rtl" : "ltr";
     }
-    var nodes = collectTextNodes(root, [], lang === "en");
+    var items = [];
+    roots.forEach(function (r) { collectItems(r, lang, items); });
     if (lang === "en") {
-      applying = true;
-      nodes.forEach(function (n) {
-        if (originals && originals.has(n)) n.nodeValue = originals.get(n);
+      items.forEach(function (it) {
+        var orig = itemOriginal(it);
+        if (orig !== undefined) itemSet(it, orig);
       });
-      applying = false;
-      setStatus("done", lang);
-      return { engine: "restore", translated: 0, total: nodes.length };
+      if (!opts.quiet) setStatus("done", lang);
+      return { engine: "restore", translated: 0, total: items.length };
     }
-    setStatus("translating", lang);
-    var engine = await pickEngine(lang);
-    var translated = 0;
-    applying = true;
-    try {
-      var srcs = nodes.map(function (node) {
-        var src = originals && originals.has(node) ? originals.get(node) : node.nodeValue;
-        if (originals && !originals.has(node)) originals.set(node, src);
-        return src;
+    if (!opts.quiet) setStatus("translating", lang);
+    if (opts.explicit) delete engineCache[lang];
+    if (!engineCache[lang]) engineCache[lang] = pickEngine(lang);
+    var engine = await engineCache[lang];
+    if (token !== runToken && !opts.quiet) return { engine: engine.engine, translated: 0, total: items.length };
+    var srcs = items.map(itemSource);
+    var translated = 0, outs = null;
+    if (typeof engine.translateBatch === "function") {
+      outs = new Array(srcs.length).fill(null);
+      var todoIdx = [], todoMasked = [], todoKept = [];
+      srcs.forEach(function (src, i) {
+        if (!isTranslatable(src)) { outs[i] = src; return; }
+        var hit = cacheGet(lang, src);
+        if (hit !== null) { outs[i] = hit; return; }
+        var dict = dictTranslate(src, lang);
+        if (dict !== null) { cacheSet(lang, src, dict); outs[i] = dict; return; }
+        var pr = protect(src);
+        if (!/[A-Za-z]{2,}/.test(pr.masked.replace(/⟦\d+⟧/g, ""))) { outs[i] = src; return; }
+        todoIdx.push(i); todoMasked.push(pr.masked); todoKept.push(pr.kept);
       });
-      var outs = null;
-      if (typeof engine.translateBatch === "function") {
-        /* Batch: dictionary/cache/glossary per string, one worker
-           batch for the rest (phone performance). */
-        outs = new Array(srcs.length).fill(null);
-        var todoIdx = [], todoMasked = [], todoKept = [];
-        srcs.forEach(function (src, i) {
-          if (!isTranslatable(src)) { outs[i] = src; return; }
-          var hit = cacheGet(lang, src);
-          if (hit !== null) { outs[i] = hit; return; }
-          var dict = dictTranslate(src, lang);
-          if (dict !== null) { cacheSet(lang, src, dict); outs[i] = dict; return; }
-          var pr = protect(src);
-          if (!/[A-Za-z]{2,}/.test(pr.masked.replace(/⟦\d+⟧/g, ""))) { outs[i] = src; return; }
-          todoIdx.push(i); todoMasked.push(pr.masked); todoKept.push(pr.kept);
+      if (todoMasked.length) {
+        var raw = null;
+        try { raw = await engine.translateBatch(todoMasked); } catch (e) { raw = null; }
+        todoIdx.forEach(function (idx, j) {
+          if (raw && raw[j]) {
+            outs[idx] = restore(raw[j], todoKept[j]);
+            cacheSet(lang, srcs[idx], outs[idx]);
+          } else outs[idx] = srcs[idx];
         });
-        if (todoMasked.length) {
-          var raw = null;
-          try { raw = await engine.translateBatch(todoMasked); } catch (e) { raw = null; }
-          todoIdx.forEach(function (nodeIdx, j) {
-            if (raw && raw[j]) {
-              outs[nodeIdx] = restore(raw[j], todoKept[j]);
-              cacheSet(lang, srcs[nodeIdx], outs[nodeIdx]);
-            } else outs[nodeIdx] = srcs[nodeIdx];
-          });
-        }
       }
-      for (var i = 0; i < nodes.length; i++) {
-        if (token !== runToken) break; // language changed mid-run
-        var out = outs ? outs[i] : await translateText(srcs[i], lang, engine);
-        if (out !== nodes[i].nodeValue) nodes[i].nodeValue = out;
-        if (out !== srcs[i]) translated++;
-      }
-    } finally { applying = false; }
-    if (token === runToken) {
+    }
+    for (var i = 0; i < items.length; i++) {
+      if (!opts.quiet && token !== runToken) break;
+      var out = outs ? outs[i] : await translateText(srcs[i], lang, engine);
+      if (out != null) itemSet(items[i], out);
+      if (out !== srcs[i]) translated++;
+    }
+    if (!opts.quiet && token === runToken) {
       setStatus(engine.engine === "dictionary" ? "unavailable" : "done", lang);
     }
-    return { engine: engine.engine, translated: translated, total: nodes.length };
+    return { engine: engine.engine, translated: translated, total: items.length };
   }
 
-  /* Re-translate SPA re-renders (blog/article/tool views render after
-     the language was picked). Debounced; ignores our own writes. */
-  var observer = null, debounce = 0;
+  /* Dynamic content: SPA re-renders, counters, status text and
+     attribute changes are queued as subtrees and translated alone —
+     never a whole-page re-walk, never our own writes, and content
+     rendered while a run is applying is queued, not dropped. */
+  var observer = null, debounce = 0, queue = [];
+  function inConsentOrStatus(node) {
+    var n = node && node.nodeType === 3 ? node.parentNode : node;
+    while (n && n.getAttribute) {
+      if (n.id === "bergamotConsent" || n.id === "langStatus") return true;
+      if (n.getAttribute("data-no-translate") !== null) return true;
+      n = n.parentNode;
+    }
+    return false;
+  }
+  function queueRoot(node) {
+    if (!node || inConsentOrStatus(node)) return;
+    if (queue.indexOf(node) >= 0) return;
+    queue.push(node);
+    clearTimeout(debounce);
+    debounce = setTimeout(flushQueue, 200);
+  }
+  function flushQueue() {
+    debounce = 0;
+    if (currentLang === "en" || !queue.length) { queue = []; return; }
+    var roots = queue; queue = [];
+    /* Drop roots already covered by an ancestor root in the batch. */
+    roots = roots.filter(function (r, i) {
+      return !roots.some(function (o, j) {
+        return j !== i && o !== r && o.contains && r.nodeType !== 3 && o.contains(r);
+      });
+    });
+    translatePage(currentLang, roots, { quiet: true });
+  }
+  function handleMutations(records) {
+    if (currentLang === "en") return;
+    (records || []).forEach(function (rec) {
+      if (rec.type === "childList") {
+        Array.prototype.forEach.call(rec.addedNodes || [], queueRoot);
+      } else if (rec.type === "characterData") {
+        var t = rec.target;
+        if (ownWrites && ownWrites.get(t) === t.nodeValue) return;
+        queueRoot(t);
+      } else if (rec.type === "attributes") {
+        var el = rec.target, m = ownAttrWrites && ownAttrWrites.get(el);
+        if (m && el.getAttribute && m[rec.attributeName] === el.getAttribute(rec.attributeName)) return;
+        queueRoot(el);
+      }
+    });
+  }
   function watch() {
     if (observer || typeof MutationObserver === "undefined" ||
         typeof document === "undefined" || !document.body) return;
-    observer = new MutationObserver(function () {
-      if (applying || currentLang === "en") return;
-      clearTimeout(debounce);
-      debounce = setTimeout(function () { translatePage(currentLang); }, 250);
+    observer = new MutationObserver(handleMutations);
+    observer.observe(document.body, {
+      childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: ATTRS
     });
-    observer.observe(document.body, { childList: true, subtree: true });
   }
 
-  /* Hook into the existing language flow: applyLang() switches the
-     chrome; we then translate page content. Choice persistence
-     (stackpile_lang_v1) and the picker already exist in
-     shell-batch8.js / app-part-10.js and are reused as-is. */
+  /* Honest picker labels: which languages get full-page translation
+     via a one-time on-device model download, and which are interface
+     language + the browser's own full-page translate where supported. */
+  function langModeLabel(code) {
+    if (code === "en") return "Original";
+    var berg = global.StackpileBergamot;
+    if (berg && berg.MODELS && berg.MODELS[code]) {
+      var size = "";
+      try { size = " (~" + berg.mb(berg.modelBytes(code) + berg.WASM_BYTES) + ")"; } catch (e) {}
+      return "Full page · download model" + size;
+    }
+    return "Interface · browser full-page where supported";
+  }
+  function decorateLangGrid() {
+    if (typeof document === "undefined" || !document.getElementById) return;
+    var grid = document.getElementById("langGrid");
+    if (!grid || !grid.querySelectorAll) return;
+    Array.prototype.forEach.call(grid.querySelectorAll("[data-lang-pick]"), function (btn) {
+      if (btn.querySelector && btn.querySelector(".lang-mode")) return;
+      var code = btn.getAttribute("data-lang-pick");
+      var badge = document.createElement("span");
+      badge.className = "lang-mode";
+      badge.setAttribute("data-no-translate", "");
+      badge.style.cssText = "display:block;font-size:11px;opacity:.75;font-weight:400";
+      badge.textContent = langModeLabel(code);
+      btn.appendChild(badge);
+      var berg = global.StackpileBergamot;
+      if (berg && berg.MODELS && berg.MODELS[code] && berg.isDownloaded) {
+        berg.isDownloaded(code).then(function (have) {
+          if (have) badge.textContent = "Full page · model downloaded ✓";
+        }).catch(function () {});
+      }
+    });
+  }
+
   function install() {
     loadPersisted();
     watch();
@@ -467,12 +880,25 @@
       var orig = global.applyLang;
       var wrapped = function (code) {
         var r = orig.apply(this, arguments);
-        translatePage(code || global.CUR_LANG || "en");
+        /* Explicit pick: offer the model download again even if it
+           was declined before; dynamic re-renders never re-prompt. */
+        translatePage(code || global.CUR_LANG || "en", null, { explicit: true });
         return r;
       };
       wrapped.__pageTranslate = true;
       global.applyLang = wrapped;
     }
+    if (typeof global.renderLangGrid === "function" && !global.renderLangGrid.__pageTranslate) {
+      var origGrid = global.renderLangGrid;
+      var wrappedGrid = function () {
+        var r = origGrid.apply(this, arguments);
+        decorateLangGrid();
+        return r;
+      };
+      wrappedGrid.__pageTranslate = true;
+      global.renderLangGrid = wrappedGrid;
+    }
+    decorateLangGrid();
     if (global.CUR_LANG && global.CUR_LANG !== "en") translatePage(global.CUR_LANG);
   }
 
@@ -486,6 +912,11 @@
     chunk: chunk,
     isTranslatable: isTranslatable,
     collectTextNodes: collectTextNodes,
+    collectItems: collectItems,
+    handleMutations: handleMutations,
+    decorateLangGrid: decorateLangGrid,
+    langModeLabel: langModeLabel,
+    _resetEngines: function () { engineCache = {}; },
     install: install,
     PHRASES: PHRASES,
     _cache: memCache
