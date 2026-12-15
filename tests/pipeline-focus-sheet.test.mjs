@@ -54,3 +54,14 @@ test("escape closes, focus returns to opener", () => {
   assert.match(src, /e\.key === "Escape"/);
   assert.match(src, /lastFocus = document\.activeElement/);
 });
+
+test("Upload photos opens picker, not camera (no capture attribute)", () => {
+  const m = src.match(/<input type="file"[^>]*data-cam-upload[^>]*>/);
+  assert.ok(m, "upload input exists");
+  assert.doesNotMatch(m[0], /capture=/);
+  assert.match(m[0], /accept="image\/\*"/);
+  assert.match(m[0], /multiple/);
+  /* camera stays separate via getUserMedia */
+  assert.match(src, /data-cam-open/);
+  assert.match(src, /getUserMedia/);
+});

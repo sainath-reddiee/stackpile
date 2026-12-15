@@ -1242,7 +1242,7 @@
         '<div class="spp-row"><button type="button" class="act" data-cam-open>📷 Open camera</button>' +
         '<button type="button" class="act" data-cam-snap hidden>Take photo</button>' +
         '<label class="act2" style="cursor:pointer;padding:10px 14px;border-radius:12px;font-weight:800">Upload photos' +
-        '<input type="file" accept="image/*" capture="environment" multiple hidden data-cam-upload></label>' +
+        '<!-- Upload must NOT carry capture= : on iOS that forces the camera instead of the photo/file picker. Camera is the separate Open camera (getUserMedia) button. --><input type="file" accept="image/*" multiple hidden data-cam-upload></label>' +
         '<select data-cam-filter aria-label="Page look">' +
         '<option value="clean">Clean grey</option><option value="colour">Colour</option>' +
         '<option value="bw">Black &amp; white</option><option value="original">Original</option></select></div>' +
