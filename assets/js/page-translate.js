@@ -1085,6 +1085,78 @@
     });
   }
 
+  /* Scope (owner phone 15 Dec 2026: pill frozen 0/10570 on one blog
+     article): index.html carries every tool UI hidden in the DOM, so a
+     whole-body collect sweeps ~10k invisible catalogue/sidebar/footer
+     strings and the worker chews those while the article stays English.
+     Full-page runs now translate ONLY visible main + in-viewport chrome
+     up front; everything else is deferred and translated lazily when it
+     scrolls near or its drawer/dialog opens (IntersectionObserver).
+     Nothing invisible is enqueued, and the progress denominator is the
+     visible unique-string count, so % moves immediately. */
+  function scopeItems(items) {
+    var vh = (typeof window !== "undefined" && window.innerHeight) || 0;
+    if (!vh) return { urgent: items.slice(), deferred: [] };
+    var order;
+    try { order = itemOrder(items); } catch (e) { return { urgent: items.slice(), deferred: [] }; }
+    var keys = itemOrder.lastKeys || [];
+    var urgent = [], deferred = [];
+    items.forEach(function (it, i) {
+      var k = keys[i];
+      if (it.kind === "title" || !k || k[0] === 0 || (k[0] === 1 && k[2] === 0)) urgent.push(it);
+      else deferred.push(it);
+    });
+    return { urgent: urgent, deferred: deferred };
+  }
+  var lazyObserver = null, lazyByEl = null, lazyLang = null;
+  function clearLazy() {
+    if (lazyObserver && lazyObserver.disconnect) lazyObserver.disconnect();
+    lazyObserver = null; lazyByEl = null; lazyLang = null;
+  }
+  function lazyContainer(it) {
+    var el = it.node && it.node.nodeType === 3 ? it.node.parentNode : it.node;
+    var n = el, hops = 0, best = el;
+    while (n && hops++ < 12) {
+      var tag = n.tagName || "";
+      if (tag === "FOOTER" || tag === "ASIDE" || tag === "HEADER" || tag === "NAV" ||
+          tag === "SECTION" || tag === "ARTICLE" || n.id === "pageBody" ||
+          (n.getAttribute && (n.getAttribute("role") === "dialog" ||
+            /(^|\s)(modal|drawer|sheet|sp-pop)(\s|$)/.test(n.className || ""))))
+        best = n;
+      if (tag === "BODY") break;
+      n = n.parentNode;
+    }
+    return best;
+  }
+  function registerLazy(items, lang) {
+    if (!items.length || typeof IntersectionObserver === "undefined") return 0;
+    if (!lazyByEl || lazyLang !== lang) {
+      clearLazy();
+      lazyByEl = typeof Map !== "undefined" ? new Map() : null;
+      if (!lazyByEl) return 0;
+      lazyLang = lang;
+      lazyObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          var batch = lazyByEl && lazyByEl.get(en.target);
+          if (!batch) return;
+          lazyByEl.delete(en.target);
+          if (lazyObserver) lazyObserver.unobserve(en.target);
+          if (lazyLang && lazyLang !== "en")
+            translatePage(lazyLang, null, { quiet: true, items: batch });
+        });
+      }, { rootMargin: "600px 0px" });
+    }
+    var grouped = 0;
+    items.forEach(function (it) {
+      var el = lazyContainer(it);
+      if (!el || !el.nodeType) return;
+      if (!lazyByEl.has(el)) { lazyByEl.set(el, []); lazyObserver.observe(el); }
+      lazyByEl.get(el).push(it); grouped++;
+    });
+    return grouped;
+  }
+
   async function translatePage(lang, root, opts) {
     lang = lang || "en";
     opts = opts || {};
@@ -1094,7 +1166,7 @@
     var roots = root ? (Array.isArray(root) ? root : [root])
       : [typeof document !== "undefined" ? document.body : null];
     roots = roots.filter(Boolean);
-    if (!roots.length) return { engine: "none", translated: 0, total: 0 };
+    if (!roots.length && !opts.items) return { engine: "none", translated: 0, total: 0 };
     if (!opts.quiet && typeof document !== "undefined" && document.documentElement) {
       document.documentElement.lang = lang;
       document.documentElement.dir = RTL[lang] ? "rtl" : "ltr";
@@ -1104,10 +1176,21 @@
     if (!opts.quiet && lang !== "en" && prevLang !== "en" && prevLang !== lang)
       restoreOriginals(root ? roots : null);
     var items = [];
-    roots.forEach(function (r) { collectItems(r, lang, items); });
-    if (!root && typeof document !== "undefined" && document.title &&
-        (lang === "en" || isTranslatable(document.title)))
-      items.push({ kind: "title", node: document });
+    if (opts.items) items = opts.items.slice();
+    else {
+      roots.forEach(function (r) { collectItems(r, lang, items); });
+      if (!root && typeof document !== "undefined" && document.title &&
+          (lang === "en" || isTranslatable(document.title)))
+        items.push({ kind: "title", node: document });
+      /* Full-page run: visible scope only, rest lazy (see scopeItems).
+         Explicit subtree roots (dialogs, SPA renders) translate as-is. */
+      if (!root && lang !== "en") {
+        if (!opts.quiet) clearLazy();
+        var scoped = scopeItems(items);
+        registerLazy(scoped.deferred, lang);
+        items = scoped.urgent;
+      }
+    }
     if (lang === "en") {
       items.forEach(function (it) {
         var orig = itemOriginal(it);
@@ -1116,7 +1199,13 @@
       if (!opts.quiet) setStatus("done", lang);
       return { engine: "restore", translated: 0, total: items.length };
     }
-    if (!opts.quiet) setStatus("translating", lang, { done: 0, total: Math.max(items.length, 1) });
+    var uniqueTotal = 1;
+    if (!opts.quiet) {
+      var seen0 = {};
+      items.forEach(function (it) { seen0[itemSource(it)] = 1; });
+      uniqueTotal = Math.max(Object.keys(seen0).length, 1);
+      setStatus("translating", lang, { done: 0, total: uniqueTotal });
+    }
     if (opts.explicit) delete engineCache[lang];
     if (!engineCache[lang]) engineCache[lang] = pickEngine(lang);
     var engine = await engineCache[lang];
@@ -1220,10 +1309,15 @@
           }
           return true;
         };
+        var instantUnique = Math.max(uniqueTotal - todoMasked.length, 0);
         var urgentDone = await runJobs(urgent, true, function (done) {
             if (!opts.quiet) setStatus("translating", lang,
-              { done: done, total: Math.max(urgent.length, 1)});
+              { done: instantUnique + done, total: uniqueTotal });
           }, false);
+        /* Background strings are no longer enqueued at all: full-page
+           scope deferred them to lazy-on-scroll/open. Any background
+           items here came from an explicit subtree root — finish them
+           quietly after the pill clears. */
         if (urgentDone && background.length &&
           (opts.quiet || token === runToken)) {
           if (!opts.quiet) setStatus("done", lang);
@@ -1274,7 +1368,7 @@
       if (!opts.quiet && token !== runToken) break;
       var out = outs ? outs[i] : await translateText(srcs[i], lang, engine);
       if (!outs && !opts.quiet && (oi % 10 === 9 || oi === order.length - 1))
-        setStatus("translating", lang, { done: oi + 1, total: order.length });
+        setStatus("translating", lang, { done: Math.min(oi + 1, uniqueTotal), total: uniqueTotal });
       if (out && typeof out === "object") out = outs[out.pending]; /* deduped copy */
       if (out != null && typeof out === "string") itemSet(items[i], out);
       if (out !== srcs[i] && !(outs && typeof outs[i] === "string" && itemValue(items[i]) === out && translated && false)) translated += 0;
@@ -1577,6 +1671,10 @@
     handleMutations: handleMutations,
     restoreOriginals: restoreOriginals,
     itemOrder: itemOrder,
+    scopeItems: scopeItems,
+    registerLazy: registerLazy,
+    clearLazy: clearLazy,
+    _lazyCount: function () { var n = 0; if (lazyByEl) lazyByEl.forEach(function (v) { n += v.length; }); return n; },
     isDialogNode: isDialogNode,
     decorateLangGrid: decorateLangGrid,
     langModeLabel: langModeLabel,

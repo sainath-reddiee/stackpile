@@ -99,7 +99,7 @@ await t("bergamot: timeout + reset + single-translator wiring present", () => {
   assert.match(src, /translation timed out/);
   assert.match(src, /resetTranslator\(tgt\)/);
   assert.match(src, /translatorPromises\[lang\]/);
-  assert.match(src, /warm\[tgt\] \? 45000 : 90000/);
+  assert.match(src, /warm\[tgt\] \? 8000 : 15000/);
 });
 
 await t("persist throttled + cache raised (source wiring)", () => {

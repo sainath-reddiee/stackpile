@@ -236,11 +236,11 @@
     if (src !== "en" || !MODELS[tgt]) return texts.map(function () { return null; });
     /* A dead/OOM-killed worker (iOS memory pressure) never resolves
        its promises: with no timeout the page sat on "translating…"
-       forever — the owner's "stuck". First batch gets 90 s (model
-       load), warm batches 45 s; on timeout the translator is torn
+       forever — the owner's "stuck". First batch gets 15 s (model
+       load), warm batches 8 s; on timeout the translator is torn
        down and the batch retried once on a fresh worker. */
     for (var attempt = 0; attempt < 2; attempt++) {
-      var limit = warm[tgt] ? 45000 : 90000;
+      var limit = warm[tgt] ? 8000 : 15000;
       var timer = null;
       try {
         var out = await Promise.race([
