@@ -41,11 +41,23 @@
     <lastmod>2026-12-15</lastmod>
   </sitemap>
   <sitemap>
+    <loc>https://stackpile.dev/sitemap-i18n-ko.xml</loc>
+    <lastmod>2026-12-15</lastmod>
+  </sitemap>
+  <sitemap>
     <loc>https://stackpile.dev/sitemap-i18n-nl.xml</loc>
     <lastmod>2026-12-15</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://stackpile.dev/sitemap-i18n-pt.xml</loc>
+    <lastmod>2026-12-15</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://stackpile.dev/sitemap-i18n-ru.xml</loc>
+    <lastmod>2026-12-15</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://stackpile.dev/sitemap-i18n-uk.xml</loc>
     <lastmod>2026-12-15</lastmod>
   </sitemap>
   <sitemap>
