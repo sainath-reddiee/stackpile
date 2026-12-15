@@ -1186,89 +1186,237 @@
   <url><loc>https://stackpile.dev/de/tool/zodiac</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/utilities</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/vlsi-design</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/age-calc</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/ai-summarize</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/ai-translate</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/audio-merge</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/audio-normalize</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/audio-speed</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/audio-towav</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/audio-trim</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/audio-volume</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/auto-redact-pii</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/barcode-scanner</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/base64</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/base64-image</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/batch-image</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/batch-renamer</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/batch-transform</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/bmi</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/case</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/compress-image-to-target-size</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/compress-pdf-under-2mb</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/compress-pdf-under-upload-limit</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/contact-sheet</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/cron</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/css-min</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/csv-charts</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/csv-dedupe</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/csv-format</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/csv-html</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/csv-json</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/csv-md</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/csv-merge-cols</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/csv-pdf</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/csv-pivot</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/csv-profile</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/csv-sort</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/csv-split-col</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/csv-sql</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/csv-validate</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/csv-xml</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/date-diff</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/dbt-lineage</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/dedupe-lines</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/delete-or-extract-pdf-pages</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/diff</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/discount-calc</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/docx-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/exif-viewer</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/extract-contacts</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/favicon-set</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/file-decrypt</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/file-encrypt</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/file-hash</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/file-joiner</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/file-splitter</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/file-type</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/fill-pdf-form-flatten-or-keep-fillable</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/find-replace</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/gif-maker</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/handwriting-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/hash</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/hashtags</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/html-format</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/http-status</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/image-base64</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/image-blur</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/image-compress</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/image-convert</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/image-cropsquare</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/image-flip</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/image-grayscale</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/image-invert</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/image-palette</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/image-pixelate</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/image-redaction-studio</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/image-resize</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/image-rotate</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/image-round-corners</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/image-sharpen</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/image-splitter</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/image-to-bmp</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/image-watermark</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/img-bgremove</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/img-border</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/img-caption</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/img-circle</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/img-combine</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/img-compare</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/img-crop</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/img-dimensions</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/img-effects</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/img-sigextract</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/img-stripmeta</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/img-viewer</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/invert-pdf-colours-pages-dpi-preserve-photos</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/invoice-gen</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/jpg-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/js-min</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/json-cleaner</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/json-csv</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/json-diff</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/json-fixer</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/json-flatten</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/json-format</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/json-schema</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/json-sortkeys</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/json-sql-insert</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/json-to-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/json-validate</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/json-xml</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/json-yaml</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/jsonl-convert</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/jsonpath</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/jwt</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/markdown-editor</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/md-csv</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/md-html</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/md-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/md-table-template</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/meme-generator</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/merge-pdf-pages-in-order</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/mock-data</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-csv-xlsx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-docx-html</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-docx-md</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-docx-pptx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-docx-xlsx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-html-docx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-json-xlsx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-md-docx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-odt-docx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-pptx-docx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-rtf-docx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-txt-docx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-xls-xlsx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-xlsx-csv</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-xlsx-docx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-xlsx-html</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/oc-xlsx-json</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/ocr</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/ocr-fallback-searchable-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/ocr-search-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/office-converter</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/organize-pdf-pages-grid-zoom</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/parquet-viewer</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/passport-photo</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/password</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-add-image</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-altmerge</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-annotator</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-attachments</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-bgcolor</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-booklet</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-bookmarks</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-changepw</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-chunks</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-combine-single</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-compare</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-compress</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-crop</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-delete</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-divide</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-duplicate</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-editor</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-eml</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-epub</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-extract-pages</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-extractimg</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-flatten</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-flip</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-form-creator</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-formfill</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-grayscale</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-header-footer</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-html</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-info</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-insert-pages</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-interleave</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-invert</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-jpg</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-json</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-margins</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-markdown</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-merge</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-metadata</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-nup</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-odd-even</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-pagenum</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-pptx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-privacy-scan</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-protect</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-redact</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-redaction-check</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-remove-annotations</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-remove-blank</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-remove-restrictions</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-reorder</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-repair</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-replace-text</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-resize</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-reverse</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-rotate</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-rotate-custom</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-sanitize</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-scanclean</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-screenshot</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-secure-redact</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-sign</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-split</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-split-bookmark</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-split-half</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-split-size</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-stamp</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-studio</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-tables</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-text</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-tiff</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-to-audio</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-to-docx</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-to-epub</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-to-excel-merged-cells-ocr</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-to-word-headings-tables-images</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-to-xml</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-to-zip</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-toc</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-unlock</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-viewer</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-watermark</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-wont-open</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pdf-word</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdf-wordcount</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pdfa-check</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/photo-editor</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pipeline-airflow-dag-validate-schedule-hardening</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pipeline-audio-transcribe-srt-subtitles</loc><lastmod>2026-12-15</lastmod></url>
@@ -1322,20 +1470,72 @@
   <url><loc>https://stackpile.dev/de/blog/pipeline-vlsi-spec-rtl-pack</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pipeline-vlsi-timing-fix-pack</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pipeline-vlsm-subnet-plan</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pomodoro-timer</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/pptx-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/print-size</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/pw-strength</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/qr-code</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/random-picker</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/readability</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/redact-pdf-properly</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/redact-pdf-several-terms-box-colour</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/regex</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/remove-empty</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/remove-photo-location-data</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/resume-builder</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/scan-pdf</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/scanned-pdf-to-word</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/screenshot-studio</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/sheet-studio</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/sign-pdf-initials-saved-signature</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/slide-studio</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/slug</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/sort-lines</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/split-pdf-every-mode</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/sql-format</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/sql-lineage</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/stopwatch</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/strip-html</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/summarizer</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/svg-png</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/text-counters</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/text-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/timestamp</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/toml-json</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/tsv-convert</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/tsv-converter</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/tts</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/tz-convert</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/unit-convert</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/url-codec</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/utm</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/uuid</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/video-compress</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/video-convert</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/video-crop</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/video-extract-audio</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/video-frame</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/video-gif</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/video-metadata</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/video-mute</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/video-rotate</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/video-speed</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/video-trim</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/wallpaper-gen</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/which-pdf-split-tool</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/wifi-qr</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/word-frequency</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/xlsx-csv</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/xlsx-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/xml-diff</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/xml-format</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/xml-json</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/xml-minify</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/xml-validator</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/yaml-csv</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/de/blog/yaml-format</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/yaml-json</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/yaml-toml</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/zip-creator</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/de/blog/zip-extract</loc><lastmod>2026-12-15</lastmod></url>
 </urlset>
