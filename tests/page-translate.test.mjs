@@ -326,4 +326,32 @@ await t("common UI labels dictionary-translated hi/te/es", async () => {
   }
 });
 
+await t("blog long-form: progressive apply + dedupe, not all-or-nothing", async () => {
+  PT._resetEngines();
+  let batches = 0, release;
+  const gate = new Promise((r) => { release = r; });
+  globalThis.StackpileBergamot = {
+    MODELS: { hi: { name: "Hindi", files: {} } },
+    ensure: async () => true,
+    translateBatch: async (arr) => {
+      batches++;
+      if (batches > 1) await gate; /* later batches hang: first must already show */
+      return arr.map((x) => "HI[" + x + "]");
+    },
+  };
+  const paras = [];
+  for (let i = 0; i < 120; i++) paras.push(el("P", [text("Guide paragraph number " + i + " about merging files")]));
+  paras.push(el("P", [text("Guide paragraph number 0 about merging files")])); /* duplicate */
+  const root = el("BODY", [el("ARTICLE", paras)]);
+  const done = PT.translatePage("hi", root);
+  await new Promise((r) => setTimeout(r, 60));
+  const shown = texts(root).filter((x) => x.startsWith("HI[")).length;
+  assert.ok(shown >= 40, "first batch visible before page finishes, got " + shown);
+  release();
+  const r = await done;
+  assert.ok(texts(root).every((x) => x.startsWith("HI[")), "all blog paragraphs translated");
+  assert.ok(r.translated >= 120, "translated count " + r.translated);
+  delete globalThis.StackpileBergamot;
+});
+
 console.log(`\n${passed} passed`);

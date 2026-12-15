@@ -904,10 +904,27 @@
     if (token !== runToken && !opts.quiet) return { engine: engine.engine, translated: 0, total: items.length };
     var srcs = items.map(itemSource);
     var translated = 0, outs = null;
+    /* Visible-first: on a 1,282-card blog index or a long article the
+       reader must see their screen translate in seconds, not after
+       every string on the page. Items keep their identity; only the
+       engine queue order changes. */
+    var order = items.map(function (_, i) { return i; });
+    try {
+      var vh = (typeof window !== "undefined" && window.innerHeight) || 0;
+      if (vh && items.length > 60) {
+        var tops = items.map(function (it) {
+          var n = it.node, el = n && n.nodeType === 3 ? n.parentNode : n;
+          if (!el || !el.getBoundingClientRect) return 1e9;
+          var r = el.getBoundingClientRect();
+          return r.bottom < 0 ? 1e8 + r.top : r.top;
+        });
+        order.sort(function (a, b) { return tops[a] - tops[b]; });
+      }
+    } catch (e) { /* priority is best-effort */ }
     if (typeof engine.translateBatch === "function") {
       outs = new Array(srcs.length).fill(null);
-      var todoIdx = [], todoMasked = [], todoKept = [];
-      srcs.forEach(function (src, i) {
+      var todoIdx = [], todoMasked = [], todoKept = [], seenSrc = {};
+      order.forEach(function (i) { var src = srcs[i];
         if (!isTranslatable(src)) { outs[i] = src; return; }
         var hit = cacheGet(lang, src);
         if (hit !== null) { outs[i] = hit; return; }
@@ -915,7 +932,15 @@
         if (dict !== null) { cacheSet(lang, src, dict); outs[i] = dict; return; }
         var pr = protect(src);
         if (!/[A-Za-z]{2,}/.test(pr.masked.replace(/⟦\d+⟧/g, ""))) { outs[i] = src; return; }
+        if (seenSrc[src]) { outs[i] = seenSrc[src]; return; } /* dedupe repeats */
+        seenSrc[src] = { pending: i };
         todoIdx.push(i); todoMasked.push(pr.masked); todoKept.push(pr.kept);
+      });
+      /* Apply everything already known (dictionary/cache) immediately. */
+      items.forEach(function (it, i) {
+        if (outs[i] && typeof outs[i] === "string") {
+          itemSet(it, outs[i]); if (outs[i] !== srcs[i]) translated++;
+        }
       });
       if (todoMasked.length) {
         /* Bounded batches: enqueueing a whole home page (~2k strings)
@@ -923,9 +948,24 @@
            Failed/lost-placeholder segments retry once, unmasked. */
         var rawAll = new Array(todoMasked.length).fill(null);
         for (var b0 = 0; b0 < todoMasked.length; b0 += 48) {
+          if (!opts.quiet && token !== runToken) break;
           var slice = todoMasked.slice(b0, b0 + 48), raw = null;
           try { raw = await engine.translateBatch(slice); } catch (e) { raw = null; }
           if (raw) slice.forEach(function (_, j) { rawAll[b0 + j] = raw[j]; });
+          /* Progressive apply: this batch hits the screen now, the
+             rest of the article/blog index keeps translating behind. */
+          slice.forEach(function (_, j) {
+            var idx = todoIdx[b0 + j], r = rawAll[b0 + j];
+            var lost = todoKept[b0 + j].length && r &&
+              !/⟦\s*0\s*⟧|【\s*0\s*】/.test(r);
+            if (r && !lost) {
+              outs[idx] = keepSpace(srcs[idx], restore(r, todoKept[b0 + j]));
+              cacheSet(lang, srcs[idx], outs[idx]);
+              itemSet(items[idx], outs[idx]);
+              if (outs[idx] !== srcs[idx]) translated++;
+            }
+          });
+          if (!opts.quiet) setStatus("translating", lang);
         }
         var retry = [];
         todoIdx.forEach(function (idx, j) {
@@ -953,9 +993,13 @@
     for (var i = 0; i < items.length; i++) {
       if (!opts.quiet && token !== runToken) break;
       var out = outs ? outs[i] : await translateText(srcs[i], lang, engine);
-      if (out != null) itemSet(items[i], out);
-      if (out !== srcs[i]) translated++;
+      if (out && typeof out === "object") out = outs[out.pending]; /* deduped copy */
+      if (out != null && typeof out === "string") itemSet(items[i], out);
+      if (out !== srcs[i] && !(outs && typeof outs[i] === "string" && itemValue(items[i]) === out && translated && false)) translated += 0;
     }
+    translated = items.filter(function (it, i) {
+      return itemValue(it) !== srcs[i];
+    }).length;
     if (!opts.quiet && token === runToken) {
       setStatus(engine.engine === "dictionary" ? "unavailable" : "done", lang);
     }
