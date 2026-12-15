@@ -1,11 +1,11 @@
 {
- "build": "582462b59f0a",
- "totalBytes": 5907051,
+ "build": "dca04af6dfd2",
+ "totalBytes": 5908031,
  "entries": [
   {
    "url": "/index.html",
    "bytes": 382540,
-   "hash": "cb4c18d6da0050c0"
+   "hash": "b8f98f6f587e971a"
   },
   {
    "url": "/manifest.webmanifest",
@@ -48,9 +48,9 @@
    "hash": "74a02952f156029c"
   },
   {
-   "url": "/assets/css/shell.css?v=a5dda1dd",
-   "bytes": 165463,
-   "hash": "a5dda1dd225da549"
+   "url": "/assets/css/shell.css?v=26ed1ed3",
+   "bytes": 166111,
+   "hash": "26ed1ed3343442da"
   },
   {
    "url": "/assets/css/tool-docs.css?v=221e9060",
@@ -88,9 +88,9 @@
    "hash": "9b95fd7bf56862d1"
   },
   {
-   "url": "/assets/js/app-part-10.js?v=c8c1f2d0",
-   "bytes": 685840,
-   "hash": "c8c1f2d0a913cd39"
+   "url": "/assets/js/app-part-10.js?v=00e0b7d9",
+   "bytes": 685955,
+   "hash": "00e0b7d96148614f"
   },
   {
    "url": "/assets/js/app-part-11.js?v=12cd9758",
@@ -158,9 +158,9 @@
    "hash": "2b33a178907c0269"
   },
   {
-   "url": "/assets/js/page-translate.js?v=b7bc2359",
-   "bytes": 523416,
-   "hash": "b7bc235954900dd7"
+   "url": "/assets/js/page-translate.js?v=661cd39d",
+   "bytes": 523633,
+   "hash": "661cd39d76762096"
   },
   {
    "url": "/assets/js/studios-pro.js?v=832ea831",
