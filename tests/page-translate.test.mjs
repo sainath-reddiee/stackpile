@@ -331,25 +331,25 @@ await t("blog long-form: progressive apply + dedupe, not all-or-nothing", async 
   let batches = 0, release;
   const gate = new Promise((r) => { release = r; });
   globalThis.StackpileBergamot = {
-    MODELS: { hi: { name: "Hindi", files: {} } },
+    MODELS: { es: { name: "Spanish", files: {} } },
     ensure: async () => true,
     translateBatch: async (arr) => {
       batches++;
       if (batches > 1) await gate; /* later batches hang: first must already show */
-      return arr.map((x) => "HI[" + x + "]");
+      return arr.map((x) => "ES[" + x + "]");
     },
   };
   const paras = [];
   for (let i = 0; i < 120; i++) paras.push(el("P", [text("Guide paragraph number " + i + " about merging files")]));
   paras.push(el("P", [text("Guide paragraph number 0 about merging files")])); /* duplicate */
   const root = el("BODY", [el("ARTICLE", paras)]);
-  const done = PT.translatePage("hi", root);
+  const done = PT.translatePage("es", root);
   await new Promise((r) => setTimeout(r, 60));
-  const shown = texts(root).filter((x) => x.startsWith("HI[")).length;
-  assert.ok(shown >= 40, "first batch visible before page finishes, got " + shown);
+  const shown = texts(root).filter((x) => x.startsWith("ES[")).length;
+  assert.ok(shown >= 8 && shown < 120, "first small batch visible before page finishes, got " + shown);
   release();
   const r = await done;
-  assert.ok(texts(root).every((x) => x.startsWith("HI[")), "all blog paragraphs translated");
+  assert.ok(texts(root).every((x) => x.startsWith("ES[")), "all blog paragraphs translated");
   assert.ok(r.translated >= 120, "translated count " + r.translated);
   delete globalThis.StackpileBergamot;
 });

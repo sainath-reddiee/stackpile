@@ -140,6 +140,10 @@
       "Download the language model to translate the full page on this device.": "पूरे पेज का अनुवाद इसी डिवाइस पर करने के लिए भाषा मॉडल डाउनलोड करें।",
       "Translation could not finish on this device.": "इस डिवाइस पर अनुवाद पूरा नहीं हो सका।",
       "Download model": "मॉडल डाउनलोड करें", "Retry": "फिर कोशिश करें",
+      "Enjoying Stackpile?": "Stackpile अच्छा लग रहा है?",
+      "Every tool is free. If it saved you time today, chip in to keep the pile growing.": "हर टूल मुफ़्त है। अगर आज इससे आपका समय बचा, तो इसे बढ़ते रहने में मदद करें।",
+      "Not now": "अभी नहीं", "Don't ask again": "फिर न पूछें",
+      "Support Stackpile": "Stackpile को सहायता दें",
       "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.":
         "इस ब्राउज़र में पूरे पेज का अनुवाद अभी उपलब्ध नहीं है। शीर्षक अनुवादित हैं; लेखों के लिए ब्राउज़र का अंतर्निहित अनुवाद उपयोग करें।"
     },
@@ -216,6 +220,10 @@
       "Download the language model to translate the full page on this device.": "పూర్తి పేజీని ఈ పరికరంలోనే అనువదించడానికి భాషా మోడల్‌ను డౌన్‌లోడ్ చేయండి.",
       "Translation could not finish on this device.": "ఈ పరికరంలో అనువాదం పూర్తి కాలేదు.",
       "Download model": "మోడల్ డౌన్‌లోడ్ చేయండి", "Retry": "మళ్లీ ప్రయత్నించండి",
+      "Enjoying Stackpile?": "Stackpile నచ్చుతోందా?",
+      "Every tool is free. If it saved you time today, chip in to keep the pile growing.": "ప్రతి టూల్ ఉచితం. ఈరోజు ఇది మీ సమయాన్ని ఆదా చేస్తే, దీన్ని పెరుగుతూ ఉండేందుకు సహాయం చేయండి.",
+      "Not now": "ఇప్పుడు వద్దు", "Don't ask again": "మళ్లీ అడగవద్దు",
+      "Support Stackpile": "Stackpile కు మద్దతు ఇవ్వండి",
       "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.":
         "ఈ బ్రౌజర్‌లో మొత్తం పేజీ అనువాదం ఇంకా అందుబాటులో లేదు. శీర్షికలు అనువదించబడ్డాయి; వ్యాసాల కోసం బ్రౌజర్‌లోని అనువాదాన్ని ఉపయోగించండి."
     },
@@ -292,6 +300,10 @@
       "Download the language model to translate the full page on this device.": "Descarga el modelo de idioma para traducir la página completa en este dispositivo.",
       "Translation could not finish on this device.": "La traducción no pudo completarse en este dispositivo.",
       "Download model": "Descargar modelo", "Retry": "Reintentar",
+      "Enjoying Stackpile?": "¿Te gusta Stackpile?",
+      "Every tool is free. If it saved you time today, chip in to keep the pile growing.": "Todas las herramientas son gratis. Si hoy te ahorró tiempo, ayuda a que siga creciendo.",
+      "Not now": "Ahora no", "Don't ask again": "No volver a preguntar",
+      "Support Stackpile": "Apoyar Stackpile",
       "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.":
         "La traducción de la página completa aún no está disponible en este navegador. Los títulos están traducidos; usa el traductor integrado de tu navegador para los artículos."
     },
@@ -840,6 +852,36 @@
   function itemSource(it) {
     var cur = itemValue(it), orig = itemOriginal(it);
     if (orig !== undefined && (cur === orig || cur === itemOwnWrite(it))) return orig;
+    /* Chrome strings are rewritten by applyLang on every switch: a
+       value that is neither the English original nor our own write
+       is the PREVIOUS language's chrome, never a new source. Never
+       overwrite the stored English original with it (stale Support /
+       sidebar strings after hi→te→es, mobile test 15 Dec 2026). */
+    if (it.kind !== "title") {
+      var el = it.node && it.node.nodeType === 3 ? it.node.parentNode : it.node;
+      var hops = 0;
+      while (el && el.getAttribute && hops++ < 4) {
+        var ck = el.getAttribute("data-i18n") ||
+          (it.attr === "placeholder" ? el.getAttribute("data-i18n-ph") : null);
+        if (ck !== null || el.getAttribute("data-i18n-html") !== null) {
+          if (orig !== undefined) return orig;
+          /* Chrome was dictionary-translated in the previous language
+             and never stored an original: the English dictionary
+             value is the source, not the stale chrome text. */
+          var enDict = chromeDict("en");
+          if (ck && enDict && enDict[ck] && cur !== enDict[ck]) {
+            if (it.kind === "text") { if (originals) originals.set(it.node, enDict[ck]); }
+            else if (attrOriginals) {
+              var mm = attrOriginals.get(it.node) || {};
+              mm[it.attr] = enDict[ck]; attrOriginals.set(it.node, mm);
+            }
+            return enDict[ck];
+          }
+          break;
+        }
+        el = el.parentNode;
+      }
+    }
     if (it.kind === "title") it.node.__spTitleOrig = cur;
     else if (it.kind === "text") { if (originals) originals.set(it.node, cur); }
     else if (attrOriginals) {
@@ -891,7 +933,10 @@
     var hasModel = !!(berg && berg.MODELS && berg.MODELS[lang]);
     if (kind === "unavailable" && hasModel) kind = "modelNeeded";
     var msg = statusMsg(kind, lang);
-    if (detail && detail.total) msg += " " + Math.min(detail.done || 0, detail.total) + "/" + detail.total;
+    if (detail && detail.total) {
+      var doneN = Math.min(detail.done || 0, detail.total);
+      msg += " " + Math.round((doneN / detail.total) * 100) + "% (" + doneN + "/" + detail.total + ")";
+    }
     var el = document.getElementById && document.getElementById("langStatus");
     if (el) { el.textContent = msg; el.hidden = !msg; }
     var pill = document.getElementById && document.getElementById("translateStatus");
@@ -932,9 +977,97 @@
     }
   }
 
+  /* Restore every stored English original synchronously. Run before
+     applyLang / a language switch so no previous-language string can
+     survive as a stale leftover or be mistaken for a source. */
+  function restoreOriginals(root) {
+    var roots = root ? (Array.isArray(root) ? root : [root])
+      : [typeof document !== "undefined" ? document.body : null];
+    roots.filter(Boolean).forEach(function (r) {
+      collectItems(r, "en", []).forEach(function (it) {
+        var orig = itemOriginal(it);
+        if (orig !== undefined) { itemSet(it, orig); return; }
+        /* Dictionary chrome with no stored original: reset to the
+           English dictionary value so applyLang starts clean. */
+        if (it.kind === "text") {
+          var el = it.node.parentNode;
+          var ck = el && el.getAttribute && el.getAttribute("data-i18n");
+          var enDict = chromeDict("en");
+          if (ck && enDict && enDict[ck]) itemSet(it, enDict[ck]);
+        }
+      });
+    });
+    if (!root && typeof document !== "undefined" && document.__spTitleOrig !== undefined)
+      document.title = document.__spTitleOrig;
+  }
+
+  /* Queue phases (mobile test 15 Dec 2026: blog body stayed English
+     >6 min while sidebar/footer translated first — hidden/off-canvas
+     items report rect.top ≈ 0 and outranked the article):
+       0 visible main content (#pageBody/main/article, in viewport)
+       1 other main content, then visible chrome/dialogs/drawer
+       2 hidden, off-canvas, sidebar/rail and footer
+     Within a phase: in-viewport first by top, then below, then above. */
+  function itemOrder(items) {
+    var vh = (typeof window !== "undefined" && window.innerHeight) || 0;
+    var vw = (typeof window !== "undefined" && window.innerWidth) || 0;
+    var rectCache = typeof Map !== "undefined" ? new Map() : null;
+    function rectOf(el) {
+      if (!el || !el.getBoundingClientRect) return null;
+      if (rectCache && rectCache.has(el)) return rectCache.get(el);
+      var r = null;
+      try { r = el.getBoundingClientRect(); } catch (e) { r = null; }
+      if (rectCache) rectCache.set(el, r);
+      return r;
+    }
+    var keys = items.map(function (it) {
+      if (it.kind === "title") return [1, 0, 0, 0];
+      var el = it.node && it.node.nodeType === 3 ? it.node.parentNode : it.node;
+      var inMain = false, inChrome = false, inDialog = false, hidden = false;
+      var n = el, hops = 0;
+      while (n && hops++ < 40) {
+        var tag = n.tagName || "";
+        if (tag === "MAIN" || tag === "ARTICLE" || n.id === "pageBody" ||
+            n.id === "pageContent" || (n.getAttribute && n.getAttribute("role") === "main"))
+          inMain = true;
+        if (tag === "FOOTER" || tag === "ASIDE" || tag === "NAV" || tag === "HEADER")
+          inChrome = true;
+        if (n.getAttribute && (n.getAttribute("role") === "dialog" ||
+            n.getAttribute("aria-modal") === "true" ||
+            /(^|\s)(sp-pop|modal|drawer|sheet)(\s|$)/.test(n.className || "")))
+          inDialog = true;
+        if (n.hidden || (n.getAttribute && n.getAttribute("aria-hidden") === "true" && !inDialog))
+          hidden = true;
+        n = n.parentNode;
+      }
+      var r = rectOf(el);
+      var offCanvas = false, zeroSize = false, top = 0, inView = false;
+      if (r) {
+        top = r.top;
+        zeroSize = !(r.width || r.height);
+        if (vw && (r.right <= 0 || r.left >= vw)) offCanvas = true;
+        if (vh && r.bottom > 0 && r.top < vh) inView = true;
+      }
+      var phase;
+      if (hidden || offCanvas || zeroSize) phase = 2;
+      else if (inMain && (inView || !vh)) phase = 0;
+      else if (inMain || inDialog) phase = 1;
+      else if (inChrome && !inView && vh) phase = 2;
+      else phase = 1;
+      /* band: 0 in viewport, 1 below, 2 above; then by top */
+      var band = !vh || inView ? 0 : (top >= vh ? 1 : 2);
+      return [phase, (hidden || offCanvas || zeroSize) ? 1 : 0, band, top];
+    });
+    return items.map(function (_, i) { return i; }).sort(function (a, b) {
+      var ka = keys[a], kb = keys[b];
+      return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2] || ka[3] - kb[3] || a - b;
+    });
+  }
+
   async function translatePage(lang, root, opts) {
     lang = lang || "en";
     opts = opts || {};
+    var prevLang = currentLang;
     if (!opts.quiet) currentLang = lang;
     var token = opts.quiet ? runToken : ++runToken;
     var roots = root ? (Array.isArray(root) ? root : [root])
@@ -945,6 +1078,10 @@
       document.documentElement.lang = lang;
       document.documentElement.dir = RTL[lang] ? "rtl" : "ltr";
     }
+    /* Language switch: restore English originals first, synchronously,
+       so nothing from the previous language survives or is re-sourced. */
+    if (!opts.quiet && lang !== "en" && prevLang !== "en" && prevLang !== lang)
+      restoreOriginals(root ? roots : null);
     var items = [];
     roots.forEach(function (r) { collectItems(r, lang, items); });
     if (!root && typeof document !== "undefined" && document.title &&
@@ -958,7 +1095,7 @@
       if (!opts.quiet) setStatus("done", lang);
       return { engine: "restore", translated: 0, total: items.length };
     }
-    if (!opts.quiet) setStatus("translating", lang);
+    if (!opts.quiet) setStatus("translating", lang, { done: 0, total: Math.max(items.length, 1) });
     if (opts.explicit) delete engineCache[lang];
     if (!engineCache[lang]) engineCache[lang] = pickEngine(lang);
     var engine = await engineCache[lang];
@@ -969,19 +1106,9 @@
        reader must see their screen translate in seconds, not after
        every string on the page. Items keep their identity; only the
        engine queue order changes. */
-    var order = items.map(function (_, i) { return i; });
-    try {
-      var vh = (typeof window !== "undefined" && window.innerHeight) || 0;
-      if (vh && items.length > 60) {
-        var tops = items.map(function (it) {
-          var n = it.node, el = n && n.nodeType === 3 ? n.parentNode : n;
-          if (!el || !el.getBoundingClientRect) return 1e9;
-          var r = el.getBoundingClientRect();
-          return r.bottom < 0 ? 1e8 + r.top : r.top;
-        });
-        order.sort(function (a, b) { return tops[a] - tops[b]; });
-      }
-    } catch (e) { /* priority is best-effort */ }
+    var order;
+    try { order = itemOrder(items); }
+    catch (e) { order = items.map(function (_, i) { return i; }); }
     if (typeof engine.translateBatch === "function") {
       outs = new Array(srcs.length).fill(null);
       var todoIdx = [], todoMasked = [], todoKept = [], seenSrc = {};
@@ -1008,9 +1135,17 @@
            at once starved the Bergamot worker and dropped segments.
            Failed/lost-placeholder segments retry once, unmasked. */
         var rawAll = new Array(todoMasked.length).fill(null);
-        for (var b0 = 0; b0 < todoMasked.length; b0 += 48) {
+        /* Small batches (≤10 strings, ≤1,200 chars): a 48-string batch
+           on mobile Bergamot left the article English for minutes
+           before anything applied. First text now lands in seconds. */
+        for (var b0 = 0; b0 < todoMasked.length;) {
           if (!opts.quiet && token !== runToken) break;
-          var slice = todoMasked.slice(b0, b0 + 48), raw = null;
+          var bEnd = b0, bChars = 0;
+          while (bEnd < todoMasked.length && bEnd - b0 < 10 &&
+                 (bEnd === b0 || bChars + todoMasked[bEnd].length <= 1200)) {
+            bChars += todoMasked[bEnd].length; bEnd++;
+          }
+          var slice = todoMasked.slice(b0, bEnd), raw = null;
           try { raw = await engine.translateBatch(slice); } catch (e) { raw = null; }
           if (raw) slice.forEach(function (_, j) { rawAll[b0 + j] = raw[j]; });
           /* Progressive apply: this batch hits the screen now, the
@@ -1026,8 +1161,11 @@
               if (outs[idx] !== srcs[idx]) translated++;
             }
           });
+          b0 = bEnd;
           if (!opts.quiet) setStatus("translating", lang,
-            { done: Math.min(b0 + 48, todoMasked.length), total: todoMasked.length });
+            { done: b0, total: todoMasked.length });
+          /* Yield so the browser paints this batch before the next. */
+          await new Promise(function (res) { setTimeout(res, 0); });
         }
         var retry = [];
         todoIdx.forEach(function (idx, j) {
@@ -1038,23 +1176,32 @@
             cacheSet(lang, srcs[idx], outs[idx]);
           } else retry.push(j);
         });
-        if (retry.length) {
-          var retryTexts = retry.map(function (j) { return srcs[todoIdx[j]]; });
+        for (var r0 = 0; r0 < retry.length; r0 += 10) {
+          if (!opts.quiet && token !== runToken) break;
+          var rSlice = retry.slice(r0, r0 + 10);
+          var retryTexts = rSlice.map(function (j) { return srcs[todoIdx[j]]; });
           var raw2 = null;
           try { raw2 = await engine.translateBatch(retryTexts); } catch (e) { raw2 = null; }
-          retry.forEach(function (j, k) {
+          rSlice.forEach(function (j, k) {
             var idx = todoIdx[j];
             if (raw2 && raw2[k]) {
               outs[idx] = keepSpace(srcs[idx], raw2[k]);
               cacheSet(lang, srcs[idx], outs[idx]);
+              itemSet(items[idx], outs[idx]);
             } else outs[idx] = srcs[idx];
           });
+          await new Promise(function (res) { setTimeout(res, 0); });
         }
       }
     }
-    for (var i = 0; i < items.length; i++) {
+    /* Apply in queue order too (main content first), with progress
+       on the sequential engine path. */
+    for (var oi = 0; oi < order.length; oi++) {
+      var i = order[oi];
       if (!opts.quiet && token !== runToken) break;
       var out = outs ? outs[i] : await translateText(srcs[i], lang, engine);
+      if (!outs && !opts.quiet && (oi % 10 === 9 || oi === order.length - 1))
+        setStatus("translating", lang, { done: oi + 1, total: order.length });
       if (out && typeof out === "object") out = outs[out.pending]; /* deduped copy */
       if (out != null && typeof out === "string") itemSet(items[i], out);
       if (out !== srcs[i] && !(outs && typeof outs[i] === "string" && itemValue(items[i]) === out && translated && false)) translated += 0;
@@ -1086,9 +1233,29 @@
     }
     return false;
   }
+  function isDialogNode(node) {
+    var n = node && node.nodeType === 3 ? node.parentNode : node;
+    var hops = 0;
+    while (n && hops++ < 6) {
+      if (n.getAttribute && (n.getAttribute("role") === "dialog" ||
+          n.getAttribute("aria-modal") === "true" ||
+          /(^|\s)(sp-pop|modal|drawer|sheet)(\s|$)/.test(n.className || "")))
+        return true;
+      n = n.parentNode;
+    }
+    return false;
+  }
   function queueRoot(node) {
     if (!node || inConsentOrStatus(node)) return;
     if (queue.indexOf(node) >= 0) return;
+    /* Newly opened dialogs/drawers (support popover) jump the queue:
+       dictionary strings apply instantly, never behind a page run. */
+    if (isDialogNode(node)) {
+      queue.unshift(node);
+      clearTimeout(debounce);
+      debounce = setTimeout(flushQueue, 0);
+      return;
+    }
     queue.push(node);
     clearTimeout(debounce);
     debounce = setTimeout(flushQueue, 200);
@@ -1280,6 +1447,9 @@
     if (typeof global.applyLang === "function" && !global.applyLang.__pageTranslate) {
       var orig = global.applyLang;
       var wrapped = function (code) {
+        /* Restore English originals before applyLang rewrites chrome,
+           so no previous-language string survives the switch. */
+        restoreOriginals(null);
         var r = orig.apply(this, arguments);
         /* Explicit pick: offer the model download again even if it
            was declined before; dynamic re-renders never re-prompt. */
@@ -1332,6 +1502,9 @@
     collectTextNodes: collectTextNodes,
     collectItems: collectItems,
     handleMutations: handleMutations,
+    restoreOriginals: restoreOriginals,
+    itemOrder: itemOrder,
+    isDialogNode: isDialogNode,
     decorateLangGrid: decorateLangGrid,
     langModeLabel: langModeLabel,
     langIconLabel: langIconLabel,

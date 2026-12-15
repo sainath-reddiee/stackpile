@@ -53,7 +53,9 @@ await t("visible pill: progress, model-needed download action, failure retry, do
   PT.setStatus("translating", "te", { done: 48, total: 120 });
   assert.ok(pill && !pill.hidden, "pill visible during translation");
   assert.strictEqual(pill.attrs["data-no-translate"], "");
-  assert.ok(pill.children[0].textContent.includes("48/120"), pill.children[0].textContent);
+  assert.ok(pill.children[0].textContent.includes("40% (48/120)"), pill.children[0].textContent);
+  PT.setStatus("translating", "te", { done: 0, total: 120 });
+  assert.ok(pill.children[0].textContent.includes("0% (0/120)"), pill.children[0].textContent);
   assert.ok(/[\u0C00-\u0C7F]/.test(pill.children[0].textContent), "Telugu status text");
   PT.setStatus("unavailable", "te"); /* model language: guided download, not silent English */
   assert.ok(/[\u0C00-\u0C7F]/.test(pill.children[0].textContent));

@@ -172,7 +172,17 @@ function startDemo(input,prefix){
   later(function(){typeIt(demoPhrase(idx),0);},1200);
   return function stop(){alive=false;clearTimeout(timer);input.setAttribute("placeholder",base());input.removeAttribute("data-demo");};
 }
-startDemo($("topSearch"),"Try: ");
+var stopDemo=startDemo($("topSearch"),"Try: ");
+/* Language switch: restart the demo so it never keeps typing the
+   previous language's phrase (mobile test 15 Dec 2026). */
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("[data-lang-pick]")){
+    setTimeout(function(){
+      if(stopDemo)stopDemo();
+      stopDemo=startDemo($("topSearch"),"Try: ");
+    },60);
+  }
+},true);
 window.StackpileDemo={start:startDemo,phrases:DEMO,phrasesI18n:DEMO_I18N,curLang:curLang};
 
 /* ---------------- mobile dock: hide while scrolling down or typing ---------------- */
@@ -220,7 +230,9 @@ window.StackpileDemo={start:startDemo,phrases:DEMO,phrasesI18n:DEMO_I18N,curLang
     }catch(e){}
   }
   fill();setTimeout(fill,1500);setTimeout(fill,4500);window.addEventListener("load",function(){setTimeout(fill,300);});
-  document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("[data-lang-pick]"))setTimeout(fill,350);},true);
+  /* Refill at several points: CUR_LANG/localStorage may update after
+     the click (modal close), which left the count one language behind. */
+  document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("[data-lang-pick]")){setTimeout(fill,60);setTimeout(fill,350);setTimeout(fill,1200);setTimeout(fill,2500);}},true);
   window.StackpileFootStats={fill:fill,templates:STATS};
 })();
 
