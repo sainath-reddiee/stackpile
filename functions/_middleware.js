@@ -308,8 +308,12 @@ function jsonLd(path, m, faq) {
     graph.push({
       "@type": "SoftwareApplication",
       name: m.n,
+      description: m.d,
       applicationCategory: m.c || "Utilities",
       operatingSystem: "Any (web browser)",
+      browserRequirements: "Requires JavaScript. Runs on-device in a modern browser.",
+      inLanguage: "en",
+      isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       url,
     });
@@ -334,6 +338,9 @@ function jsonLd(path, m, faq) {
       author: { "@type": "Person", name: "Sainath", url: "https://dataengineerhub.blog", sameAs: ["https://dataengineerhub.blog"] },
       publisher: { "@type": "Organization", "@id": ORIGIN + "/#org", name: "Stackpile", url: ORIGIN + "/" },
       mainEntityOfPage: url,
+      image: OG_IMAGE,
+      inLanguage: "en",
+      isAccessibleForFree: true,
     });
     graph.push({
       "@type": "BreadcrumbList",
@@ -347,12 +354,26 @@ function jsonLd(path, m, faq) {
     return graph;
   }
   if (m.k === "category") {
-    graph.push({
+    const collection = {
       "@type": "CollectionPage",
       name: m.n + " tools",
       description: m.d,
       url,
-    });
+      inLanguage: "en",
+      isAccessibleForFree: true,
+    };
+    /* Top tools as an ItemList so crawlers see the category's contents,
+       not just its label (route-meta "top" from the generator). */
+    if (Array.isArray(m.top) && m.top.length) {
+      collection.mainEntity = {
+        "@type": "ItemList",
+        numberOfItems: m.top.length,
+        itemListElement: m.top.map(function (t, i) {
+          return { "@type": "ListItem", position: i + 1, name: t[1], url: ORIGIN + "/tool/" + t[0] };
+        }),
+      };
+    }
+    graph.push(collection);
     graph.push({
       "@type": "BreadcrumbList",
       itemListElement: [
