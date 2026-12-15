@@ -148,6 +148,49 @@ function loadPack(lang) {
   };
 }
 
+/* es phrases live in page-translate.js (PHRASES.es + Object.assign blocks). */
+function esPhrases() {
+  const s = fs.readFileSync(path.join(ROOT, "assets/js/page-translate.js"), "utf8");
+  const out = {};
+  const grab = (start) => {
+    let i = s.indexOf("{", start), depth = 0, inStr = false, esc = false;
+    for (let j = i; j < s.length; j++) {
+      const c = s[j];
+      if (esc) { esc = false; continue; }
+      if (c === "\\") { esc = true; continue; }
+      if (c === '"') inStr = !inStr;
+      if (inStr) continue;
+      if (c === "{") depth++;
+      if (c === "}") { depth--; if (!depth) return vm.runInNewContext("(" + s.slice(i, j + 1) + ")"); }
+    }
+    return {};
+  };
+  let idx = 0;
+  while (true) {
+    const a = s.indexOf("Object.assign(PHRASES.es,", idx);
+    if (a < 0) break;
+    Object.assign(out, grab(a + 24));
+    idx = a + 24;
+  }
+  return out;
+}
+/* Home FAQ text nodes from index.html, mapped through the phrase pack.
+   Batch 4: middleware swaps these server-side on localized home and
+   strips the section on non-home localized routes. */
+function faqPairs(phrases) {
+  const h = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const i = h.indexOf('id="homeFaq"'), j = h.indexOf("</section>", i);
+  const texts = [...h.slice(i, j).matchAll(/>([^<]+)</g)].map((m) => m[1].trim()).filter(Boolean);
+  const seen = new Set(), pairs = [];
+  for (const t of texts) {
+    if (seen.has(t) || t === ".") continue;
+    seen.add(t);
+    if (phrases[t]) pairs.push([t, phrases[t]]);
+  }
+  pairs.sort((a, b) => b[0].length - a[0].length);
+  return { pairs, total: seen.size - (seen.has(".") ? 1 : 0) };
+}
+
 function routeMeta() {
   const s = fs.readFileSync(path.join(ROOT, "functions/route-meta.js"), "utf8");
   return JSON.parse(s.slice(s.indexOf("{")).replace(/;\s*$/, ""));
@@ -204,23 +247,21 @@ function main() {
       const desc = trunc((local ? local + ". " : "") + cfg.suffix, 320);
       out[p] = [title, desc, local || name];
     }
-    const data = { v: 1, lang, hreflang: cfg.hreflang, dir: cfg.dir || "ltr", routes: out };
+    const faqPhrases = lang === "es" ? esPhrases() : pack.phrases;
+    for (const [rp, m] of Object.entries(routes)) {
+      if (m.k !== "tool") continue;
+      const t = pack.tools[rp.slice(6)];
+      if (t && m.n && !faqPhrases[m.n]) faqPhrases[m.n] = t[0];
+    }
+    if (lang === "es") Object.assign(faqPhrases, { "PDF to Word": "PDF a Word", "Word to PDF": "Word a PDF" });
+    const faq = faqPairs(faqPhrases);
+    const data = { v: 2, lang, hreflang: cfg.hreflang, dir: cfg.dir || "ltr", routes: out, faq: faq.pairs };
     fs.writeFileSync(path.join(ROOT, "assets/i18n-static", lang + ".json"), JSON.stringify(data));
     const urls = Object.keys(out).sort();
     const today = new Date().toISOString().slice(0, 10);
-    /* Batch 3 blog URLs survive static regeneration. */
-    let blogUrls = [];
-    try {
-      const pack = JSON.parse(fs.readFileSync(
-        path.join(ROOT, "assets/i18n-blog", lang + ".json"), "utf8"));
-      blogUrls = Object.keys(pack.articles).sort()
-        .map((slug) => "/" + lang + "/blog/" + slug);
-    } catch (e) { blogUrls = []; }
     const xml = ['<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
       .concat(urls.map((p) => "  <url><loc>" + ORIGIN + "/" + lang + (p === "/" ? "/" : p) +
-        "</loc><lastmod>" + today + "</lastmod></url>"))
-      .concat(blogUrls.map((u) => "  <url><loc>" + ORIGIN + u +
         "</loc><lastmod>" + today + "</lastmod></url>"))
       .concat(["</urlset>", ""]).join("\n");
     fs.writeFileSync(path.join(ROOT, "sitemap-i18n-" + lang + ".xml"), xml);
@@ -228,7 +269,7 @@ function main() {
     report.push(lang + ": tools=" + toolCount + "/" + withDesc + "desc phrases=" +
       Object.keys(pack.phrases).length + " chrome=" + Object.keys(pack.chrome).length +
       " cats=" + Object.keys(pack.cats).length + " staticRoutes=" + urls.length +
-      " englishFallbackPages=" + englishFallback);
+      " englishFallbackPages=" + englishFallback + " faq=" + faq.pairs.length + "/" + faq.total);
   }
 
   /* Middleware locale registry + sitemap index (preserve English children). */

@@ -63,10 +63,29 @@ for (const lang of ["es", "fr", "de", "pt", "id", "vi", "ar"]) {
   const n = Object.keys(data.routes).length;
   ok(n >= 1180, lang + " static routes " + n);
   const sm = fs.readFileSync(path.join(ROOT, "sitemap-i18n-" + lang + ".xml"), "utf8");
-  ok((sm.match(/<loc>/g) || []).length >= n, lang + " sitemap count >= static data (blog urls add)");
+  ok((sm.match(/<loc>/g) || []).length === n, lang + " sitemap count matches data");
 }
 const index = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 ok(index.includes("sitemap-i18n-de.xml") && index.includes("sitemap-tools.xml"), "sitemap index children");
+
+/* Batch 4: server FAQ swap / strip */
+r = await get("/de/");
+ok(r.html.includes('id="homeFaq"'), "de home keeps FAQ section");
+ok(!r.html.includes("Are my files uploaded anywhere?"), "de home FAQ not English");
+ok(r.html.includes("Sechzehn internationale Sprachen"), "de home new language FAQ");
+ok(!r.html.includes("Coverage is fullest"), "de home stale FAQ gone");
+r = await get("/de/tool/pdf-merge");
+ok(!r.html.includes('id="homeFaq"'), "de tool strips baked FAQ");
+r = await get("/ar/");
+ok(r.html.includes('id="homeFaq"') && !r.html.includes("Are my files uploaded anywhere?"), "ar home FAQ localized");
+r = await get("/");
+ok(r.html.includes("Are my files uploaded anywhere?"), "english home FAQ intact");
+ok(r.html.includes("Sixteen international languages"), "english home new language FAQ");
+ok(!r.html.includes("Coverage is fullest"), "english stale FAQ gone");
+for (const lang of ["es","fr","de","pt","id","vi","ar","ja","it","nl","pl","tr","ru","uk","zh","ko"]) {
+  const data = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/i18n-static", lang + ".json"), "utf8"));
+  ok((data.faq || []).length >= 180, lang + " faq pairs " + (data.faq || []).length);
+}
 
 console.log("i18n-static:", pass, "pass,", fail, "fail");
 process.exit(fail ? 1 : 0);
