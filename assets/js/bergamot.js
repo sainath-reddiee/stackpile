@@ -169,19 +169,34 @@
     var parts = Object.keys(MODELS[lang].files);
     for (var i = 0; i < parts.length; i++) await cache.delete(fileUrl(lang, MODELS[lang].files[parts[i]][0]));
     if (translators[lang]) { try { translators[lang].delete(); } catch (e) {} delete translators[lang]; }
+    delete translatorPromises[lang]; delete warm[lang];
     notifyChanged(lang);
     return true;
   }
   async function deleteAll() {
     if (typeof caches !== "undefined") await caches.delete(CACHE);
     Object.keys(translators).forEach(function (k) { try { translators[k].delete(); } catch (e) {} });
-    translators = {};
+    translators = {}; translatorPromises = {}; warm = {};
   }
 
   /* ---- translator instance (worker thread, buffers from cache) ---- */
   var translators = {};
-  async function getTranslator(lang) {
-    if (translators[lang]) return translators[lang];
+  var translatorPromises = {};
+  var warm = {}; /* lang -> model loaded in worker at least once */
+  function getTranslator(lang) {
+    if (translators[lang]) return Promise.resolve(translators[lang]);
+    /* Concurrent batches must share ONE translator/worker: the old
+       code set translators[lang] only after an await, so parallel
+       calls each spawned a worker + model copy (memory, thrash). */
+    if (!translatorPromises[lang]) {
+      translatorPromises[lang] = createTranslator(lang).catch(function (e) {
+        delete translatorPromises[lang];
+        throw e;
+      });
+    }
+    return translatorPromises[lang];
+  }
+  async function createTranslator(lang) {
     var mod = await import("/assets/vendor/bergamot/translator.js");
     var t = new mod.BatchTranslator({ workers: 1, batchSize: 32, downloadTimeout: 300000 });
     /* Registry + model buffers come from our verified cache, never a
@@ -202,15 +217,50 @@
     translators[lang] = t;
     return t;
   }
-  async function translateBatch(texts, src, tgt) {
-    if (src !== "en" || !MODELS[tgt]) return texts.map(function () { return null; });
+  function resetTranslator(lang) {
+    var t = translators[lang];
+    delete translators[lang];
+    delete translatorPromises[lang];
+    delete warm[lang];
+    if (t && t.delete) { try { t.delete(); } catch (e) {} }
+  }
+  async function translateBatchOnce(texts, tgt) {
     var t = await getTranslator(tgt);
-    var out = await Promise.all(texts.map(function (text) {
+    return Promise.all(texts.map(function (text) {
       return t.translate({ from: "en", to: tgt, text: text, html: false })
         .then(function (r) { return r && r.target ? r.target.text : null; })
         .catch(function () { return null; });
     }));
-    return out;
+  }
+  async function translateBatch(texts, src, tgt) {
+    if (src !== "en" || !MODELS[tgt]) return texts.map(function () { return null; });
+    /* A dead/OOM-killed worker (iOS memory pressure) never resolves
+       its promises: with no timeout the page sat on "translating…"
+       forever — the owner's "stuck". First batch gets 90 s (model
+       load), warm batches 45 s; on timeout the translator is torn
+       down and the batch retried once on a fresh worker. */
+    for (var attempt = 0; attempt < 2; attempt++) {
+      var limit = warm[tgt] ? 45000 : 90000;
+      var timer = null;
+      try {
+        var out = await Promise.race([
+          translateBatchOnce(texts, tgt),
+          new Promise(function (_, reject) {
+            timer = setTimeout(function () {
+              reject(new Error("translation timed out"));
+            }, limit);
+          })
+        ]);
+        warm[tgt] = true;
+        return out;
+      } catch (e) {
+        resetTranslator(tgt);
+        if (attempt === 1) return texts.map(function () { return null; });
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+    return texts.map(function () { return null; });
   }
 
   /* ---- consent UI: standalone fixed bottom sheet ----

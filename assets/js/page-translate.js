@@ -55,7 +55,7 @@
 
   var RTL = { ar: 1, ur: 1, fa: 1, he: 1 };
   var CACHE_KEY = "stackpile_i18n_cache_v2"; /* v2: v1 cached identity/English outputs forever */
-  var CACHE_MAX = 6000;
+  var CACHE_MAX = 20000; /* home/blog pages hold >6k strings; FIFO thrash re-translated them */
   /* SELECT/OPTION/SVG text and TEXTAREA placeholders are UI text and
      DO translate (coverage audit 15 Dec: dropdown options, 86 button
      input values and textarea placeholders were silently English).
@@ -83,6 +83,7 @@
       "Open": "खोलें",
       "Close": "बंद करें",
       "Cancel": "रद्द करें",
+      "Edit": "बदलें", "View": "देखें", "Preview": "झलक", "Options": "विकल्प", "Advanced": "उन्नत", "Page": "पृष्ठ", "Pages": "पृष्ठ", "Size": "आकार", "Name": "नाम", "Date": "तारीख़", "Time": "समय", "Price": "कीमत", "Total": "कुल", "Amount": "राशि", "Free tools": "मुफ़्त टूल", "No sign-up": "साइन-अप नहीं", "On this device": "इसी डिवाइस पर", "Nothing is uploaded": "कुछ भी अपलोड नहीं होता", "Choose file": "फ़ाइल चुनें", "Drop file here": "फ़ाइल यहाँ छोड़ें", "Loading": "लोड हो रहा है", "Done": "हो गया", "Error": "त्रुटि", "Warning": "चेतावनी", "Yes": "हाँ", "No": "नहीं", "More": "और", "Less": "कम", "Show": "दिखाएँ", "Hide": "छिपाएँ", "Start": "शुरू करें", "Stop": "रोकें", "Try again": "फिर कोशिश करें", "Learn more": "और जानें",
       "Save": "सहेजें",
       "Delete": "हटाएँ",
       "Remove": "हटाएँ",
@@ -163,6 +164,7 @@
       "Open": "తెరవండి",
       "Close": "మూసివేయండి",
       "Cancel": "రద్దు చేయండి",
+      "Edit": "మార్చండి", "View": "చూడండి", "Preview": "ముందస్తు వీక్షణ", "Options": "ఎంపికలు", "Advanced": "అధునాతన", "Page": "పేజీ", "Pages": "పేజీలు", "Size": "పరిమాణం", "Name": "పేరు", "Date": "తేదీ", "Time": "సమయం", "Price": "ధర", "Total": "మొత్తం", "Amount": "మొత్తం", "Free tools": "ఉచిత టూల్స్", "No sign-up": "సైన్-అప్ లేదు", "On this device": "ఈ పరికరంలోనే", "Nothing is uploaded": "ఏదీ అప్‌లోడ్ కాదు", "Choose file": "ఫైల్ ఎంచుకోండి", "Drop file here": "ఫైల్ ఇక్కడ వేయండి", "Loading": "లోడ్ అవుతోంది", "Done": "పూర్తయింది", "Error": "లోపం", "Warning": "హెచ్చరిక", "Yes": "అవును", "No": "కాదు", "More": "మరిన్ని", "Less": "తక్కువ", "Show": "చూపించు", "Hide": "దాచు", "Start": "ప్రారంభించు", "Stop": "ఆపు", "Try again": "మళ్లీ ప్రయత్నించండి", "Learn more": "మరింత తెలుసుకోండి",
       "Save": "సేవ్ చేయండి",
       "Delete": "తొలగించండి",
       "Remove": "తీసివేయండి",
@@ -243,6 +245,7 @@
       "Open": "Abrir",
       "Close": "Cerrar",
       "Cancel": "Cancelar",
+      "Edit": "Editar", "View": "Ver", "Preview": "Vista previa", "Options": "Opciones", "Advanced": "Avanzado", "Page": "Página", "Pages": "Páginas", "Size": "Tamaño", "Name": "Nombre", "Date": "Fecha", "Time": "Hora", "Price": "Precio", "Total": "Total", "Amount": "Cantidad", "Free tools": "Herramientas gratis", "No sign-up": "Sin registro", "On this device": "En este dispositivo", "Nothing is uploaded": "Nada se sube", "Choose file": "Elegir archivo", "Drop file here": "Suelta el archivo aquí", "Loading": "Cargando", "Done": "Listo", "Error": "Error", "Warning": "Aviso", "Yes": "Sí", "No": "No", "More": "Más", "Less": "Menos", "Show": "Mostrar", "Hide": "Ocultar", "Start": "Empezar", "Stop": "Detener", "Try again": "Intentar de nuevo", "Learn more": "Más información",
       "Save": "Guardar",
       "Delete": "Eliminar",
       "Remove": "Quitar",
@@ -623,11 +626,14 @@
     memCache.set(lang + "|" + text, value);
     schedulePersist();
   }
-  var persistTimer = 0;
-  function schedulePersist() {
+  var persistTimer = 0, lastPersist = 0;
+  /* Persist at most every 10 s: stringifying ~1.5 MB every 800 ms
+     during a long run was main-thread jank on the owner's phone. */
+  function schedulePersist(force) {
     if (typeof localStorage === "undefined" || persistTimer) return;
+    var wait = force ? 0 : Math.max(800, 10000 - (Date.now() - lastPersist));
     persistTimer = setTimeout(function () {
-      persistTimer = 0;
+      persistTimer = 0; lastPersist = Date.now();
       try {
         var obj = {}, bytes = 0;
         memCache.forEach(function (v, k) {
@@ -636,7 +642,7 @@
         });
         localStorage.setItem(CACHE_KEY, JSON.stringify(obj));
       } catch (e) { /* quota: cache is best-effort */ }
-    }, 800);
+    }, wait);
   }
   function loadPersisted() {
     if (typeof localStorage === "undefined") return;
@@ -951,6 +957,14 @@
       document.body.appendChild(pill);
     }
     pill.hidden = false;
+    /* Progress ticks reuse the existing span: rebuilding pill DOM
+       every batch forced layout on the main thread mid-run. */
+    if (kind === "translating" && pill.__spKind === kind &&
+        pill.firstChild && pill.firstChild.tagName === "SPAN") {
+      pill.firstChild.textContent = msg;
+      return;
+    }
+    pill.__spKind = kind;
     pill.innerHTML = "";
     var span = document.createElement("span");
     span.textContent = msg;
@@ -1020,9 +1034,13 @@
       if (rectCache) rectCache.set(el, r);
       return r;
     }
+    var classCache = typeof Map !== "undefined" ? new Map() : null;
     var keys = items.map(function (it) {
       if (it.kind === "title") return [1, 0, 0, 0];
       var el = it.node && it.node.nodeType === 3 ? it.node.parentNode : it.node;
+      /* Thousands of items share ancestors: classify each element
+         once, not once per text node (main-thread seconds on home). */
+      if (classCache && el && classCache.has(el)) return classCache.get(el).slice();
       var inMain = false, inChrome = false, inDialog = false, hidden = false;
       var n = el, hops = 0;
       while (n && hops++ < 40) {
@@ -1056,8 +1074,11 @@
       else phase = 1;
       /* band: 0 in viewport, 1 below, 2 above; then by top */
       var band = !vh || inView ? 0 : (top >= vh ? 1 : 2);
-      return [phase, (hidden || offCanvas || zeroSize) ? 1 : 0, band, top];
+      var key = [phase, (hidden || offCanvas || zeroSize) ? 1 : 0, band, top];
+      if (classCache && el) classCache.set(el, key);
+      return key;
     });
+    itemOrder.lastKeys = keys;
     return items.map(function (_, i) { return i; }).sort(function (a, b) {
       var ka = keys[a], kb = keys[b];
       return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2] || ka[3] - kb[3] || a - b;
@@ -1131,68 +1152,120 @@
         }
       });
       if (todoMasked.length) {
-        /* Bounded batches: enqueueing a whole home page (~2k strings)
-           at once starved the Bergamot worker and dropped segments.
-           Failed/lost-placeholder segments retry once, unmasked. */
-        var rawAll = new Array(todoMasked.length).fill(null);
-        /* Small batches (≤10 strings, ≤1,200 chars): a 48-string batch
-           on mobile Bergamot left the article English for minutes
-           before anything applied. First text now lands in seconds. */
-        for (var b0 = 0; b0 < todoMasked.length;) {
-          if (!opts.quiet && token !== runToken) break;
-          var bEnd = b0, bChars = 0;
-          while (bEnd < todoMasked.length && bEnd - b0 < 10 &&
-                 (bEnd === b0 || bChars + todoMasked[bEnd].length <= 1200)) {
-            bChars += todoMasked[bEnd].length; bEnd++;
-          }
-          var slice = todoMasked.slice(b0, bEnd), raw = null;
-          try { raw = await engine.translateBatch(slice); } catch (e) { raw = null; }
-          if (raw) slice.forEach(function (_, j) { rawAll[b0 + j] = raw[j]; });
-          /* Progressive apply: this batch hits the screen now, the
-             rest of the article/blog index keeps translating behind. */
-          slice.forEach(function (_, j) {
-            var idx = todoIdx[b0 + j], r = rawAll[b0 + j];
-            var lost = todoKept[b0 + j].length && r &&
-              !/⟦\s*0\s*⟧|【\s*0\s*】/.test(r);
-            if (r && !lost) {
-              outs[idx] = keepSpace(srcs[idx], restore(r, todoKept[b0 + j]));
-              cacheSet(lang, srcs[idx], outs[idx]);
-              itemSet(items[idx], outs[idx]);
-              if (outs[idx] !== srcs[idx]) translated++;
-            }
+        /* Urgent = visible main + in-viewport chrome: the reader's
+        screen finishes first and the pill clears. Everything else
+        (below-fold, hidden sidebar/footer) keeps translating in
+        the background at idle — every word still converts, the
+        page just stops feeling stuck. */
+        var keys = itemOrder.lastKeys || [];
+        var urgent = [], background = [];
+        todoIdx.forEach(function (idx, j) {
+            var k = keys[idx];
+            if (!k || k[0] === 0 || (k[0] === 1 && k[2] === 0)) urgent.push(j);
+          else background.push(j);
           });
-          b0 = bEnd;
-          if (!opts.quiet) setStatus("translating", lang,
-            { done: b0, total: todoMasked.length });
-          /* Yield so the browser paints this batch before the next. */
-          await new Promise(function (res) { setTimeout(res, 0); });
+        var rawAll = new Array(todoMasked.length).fill(null);
+        var applyBatch = function (js, raw) {
+          js.forEach(function (j, n) {
+              var idx = todoIdx[j], r = raw && raw[n];
+              rawAll[j] = r || null;
+              var lost = todoKept[j].length && r &&
+              !/⟦\s*0\s*⟧|【\s*0\s*】/.test(r);
+              if (r &&!lost) {
+                outs[idx] = keepSpace(srcs[idx], restore(r, todoKept[j]));
+                cacheSet(lang, srcs[idx], outs[idx]);
+                itemSet(items[idx], outs[idx]);
+                if (outs[idx]!== srcs[idx]) translated++;
+              }
+            });
+        };
+        /* Batch plan: first batch tiny (fast first paint), then
+        32-string / 6,000-char batches — Marian intgemm packs far
+        better at 32 than at 10, and 203 sequential round trips
+        for a home page was the "super slow" the owner hit.
+        Up to 3 batches in flight so the worker never idles
+        waiting on main-thread apply/status/yield. */
+        var runJobs = async function (jobs, firstSmall, onProgress, idleYield) {
+          var plan = [], i = 0;
+          while (i < jobs.length) {
+            var capN = firstSmall &&!plan.length? 8: 32;
+            var capC = firstSmall &&!plan.length? 1200: 6000;
+            var js = [], chars = 0;
+            while (i < jobs.length && js.length < capN &&
+              (!js.length || chars + todoMasked[jobs[i]].length <= capC)) {
+              chars += todoMasked[jobs[i]].length; js.push(jobs[i]); i++;
+            }
+            plan.push(js);
+          }
+          var done = 0, next = 0, inflight = [];
+          var launch = function () {
+            if (next >= plan.length) return;
+            var js = plan[next++];
+            inflight.push((async function () {
+                  var raw = null;
+                  try { raw = await engine.translateBatch(js.map(function (j) { return todoMasked[j];}));}
+                  catch (e) { raw = null;}
+                  return { js: js, raw: raw};
+                })());
+          };
+          while (next < plan.length && inflight.length < 3) launch();
+          while (inflight.length) {
+            if (!opts.quiet && token!== runToken) return false;
+            var res = await inflight.shift();
+            applyBatch(res.js, res.raw);
+            done += res.js.length;
+            if (onProgress) onProgress(done);
+            launch();
+            await new Promise(function (r) { setTimeout(r, idleYield? 50: 0);});
+          }
+          return true;
+        };
+        var urgentDone = await runJobs(urgent, true, function (done) {
+            if (!opts.quiet) setStatus("translating", lang,
+              { done: done, total: Math.max(urgent.length, 1)});
+          }, false);
+        if (urgentDone && background.length &&
+          (opts.quiet || token === runToken)) {
+          if (!opts.quiet) setStatus("done", lang);
+          await runJobs(background, false, null, true);
         }
         var retry = [];
         todoIdx.forEach(function (idx, j) {
-          var lost = todoKept[j].length && rawAll[j] &&
+            var lost = todoKept[j].length && rawAll[j] &&
             !/⟦\s*0\s*⟧|【\s*0\s*】/.test(rawAll[j]);
-          if (rawAll[j] && !lost) {
-            outs[idx] = keepSpace(srcs[idx], restore(rawAll[j], todoKept[j]));
-            cacheSet(lang, srcs[idx], outs[idx]);
-          } else retry.push(j);
-        });
-        for (var r0 = 0; r0 < retry.length; r0 += 10) {
-          if (!opts.quiet && token !== runToken) break;
-          var rSlice = retry.slice(r0, r0 + 10);
-          var retryTexts = rSlice.map(function (j) { return srcs[todoIdx[j]]; });
-          var raw2 = null;
-          try { raw2 = await engine.translateBatch(retryTexts); } catch (e) { raw2 = null; }
-          rSlice.forEach(function (j, k) {
-            var idx = todoIdx[j];
-            if (raw2 && raw2[k]) {
-              outs[idx] = keepSpace(srcs[idx], raw2[k]);
+            if (rawAll[j] &&!lost) {
+              outs[idx] = keepSpace(srcs[idx], restore(rawAll[j], todoKept[j]));
               cacheSet(lang, srcs[idx], outs[idx]);
-              itemSet(items[idx], outs[idx]);
-            } else outs[idx] = srcs[idx];
+            } else retry.push(j);
           });
-          await new Promise(function (res) { setTimeout(res, 0); });
-        }
+        /* Retry failed/lost-placeholder segments once, unmasked,
+        windowed like the main pass (was 10-at-a-time serial). */
+        for (var r0 = 0; r0 < retry.length;) {
+          if (!opts.quiet && token!== runToken) break;
+          var rPlan = [];
+          while (r0 < retry.length && rPlan.length < 3) {
+            rPlan.push(retry.slice(r0, r0 + 16)); r0 += 16;
+          }
+          var rResults = await Promise.all(rPlan.map(async function (rSlice) {
+                var raw2 = null;
+                try { raw2 = await engine.translateBatch(rSlice.map(function (j) { return srcs[todoIdx[j]];}));}
+                catch (e) { raw2 = null;}
+                return { rSlice: rSlice, raw2: raw2};
+              }));
+          rResults.forEach(function (rr) {
+              rr.rSlice.forEach(function (j, k) {
+                  var idx = todoIdx[j];
+                  if (rr.raw2 && rr.raw2[k]) {
+                  outs[idx] = keepSpace(srcs[idx], rr.raw2[k]);
+                  cacheSet(lang, srcs[idx], outs[idx]);
+                  itemSet(items[idx], outs[idx]);
+                } else outs[idx] = srcs[idx];
+              });
+          });
+        await new Promise(function (r) { setTimeout(r, 0);});
       }
+      schedulePersist(true);
+    }
     }
     /* Apply in queue order too (main content first), with progress
        on the sequential engine path. */

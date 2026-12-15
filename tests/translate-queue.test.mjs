@@ -54,7 +54,7 @@ await t("queue: visible article before hidden sidebar/footer", () => {
   delete globalThis.window;
 });
 
-await t("small batches: first article text applies before later batches", async () => {
+await t("windowed batches: tiny first batch applies, 32-string batches pipeline behind", async () => {
   PT._resetEngines();
   let batches = 0, sizes = [], release;
   const gate = new Promise((r) => { release = r; });
@@ -73,8 +73,10 @@ await t("small batches: first article text applies before later batches", async 
   const done = PT.translatePage("te", root);
   await new Promise((r) => setTimeout(r, 60));
   const shown = texts(root).filter((x) => x.startsWith("TE[")).length;
-  assert.ok(shown >= 8 && shown <= 10, "first small batch only, got " + shown);
-  assert.ok(sizes.every((s) => s <= 10), "batch sizes " + sizes);
+  assert.ok(shown >= 1 && shown <= 8, "first tiny batch only, got " + shown);
+  assert.ok(sizes[0] <= 8, "first batch tiny: " + sizes);
+  assert.ok(sizes.every((s) => s <= 32), "batch sizes " + sizes);
+  assert.ok(batches >= 2, "later batches submitted while first applies (windowed), got " + batches);
   release();
   await done;
   assert.ok(texts(root).every((x) => x.startsWith("TE[")));
