@@ -1,11 +1,11 @@
 {
- "build": "166c66abf5d6",
- "totalBytes": 5424598,
+ "build": "d8b806d7a7b1",
+ "totalBytes": 5424739,
  "entries": [
   {
    "url": "/index.html",
    "bytes": 381734,
-   "hash": "f081773653c6cf84"
+   "hash": "820e7ac13a9dad49"
   },
   {
    "url": "/manifest.webmanifest",
@@ -283,9 +283,9 @@
    "hash": "247e3aa94a95096c"
   },
   {
-   "url": "/assets/js/preset-pipelines.js?v=95ca4c17",
-   "bytes": 104328,
-   "hash": "95ca4c174f8e1f6a"
+   "url": "/assets/js/preset-pipelines.js?v=f4395bb5",
+   "bytes": 104469,
+   "hash": "f4395bb5c3619a9a"
   },
   {
    "url": "/assets/js/pwa.js?v=623ff003",
