@@ -1026,10 +1026,22 @@
     + ".spp-cardwrap:hover{transform:translate(-1px,-1px)}.spp-card b{display:block;font-size:1rem;line-height:1.15;font-weight:800;letter-spacing:-.01em;margin-bottom:5px}"
     + ".spp-card small{display:block;font-size:.85rem;line-height:1.4;color:var(--ink-2,#5b4a38)}"
     + ".spp-card .spp-go{display:inline-block;margin-top:9px;font-size:.82rem;font-weight:800;color:var(--accent,#0e7a5f)}"
-    + ".spp-panel{position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;max-width:560px;margin:0 auto;"
-    + "background:var(--panel,#fffaf0);color:var(--ink,#26190e);border:2px solid var(--ink,#26190e);border-radius:16px;"
-    + "box-shadow:4px 4px 0 rgba(38,25,14,.35);padding:14px 16px;max-height:82dvh;overflow:auto}"
-    + ".spp-panel h3{margin:0 28px 4px 0;font-size:1rem}.spp-panel p{margin:4px 0;font-size:.86rem;color:var(--ink-2,#5b4a38)}"
+    + ".spp-panel{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;"
+    + "background:var(--panel,#fffaf0);color:var(--ink,#26190e);overscroll-behavior:contain}"
+    + "html.spp-lock,html.spp-lock body{overflow:hidden!important;overscroll-behavior:none}"
+    + ".spp-sheet-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:2px solid var(--line,#d8c9ae);background:var(--panel,#fffaf0)}"
+    + ".spp-sheet-head h3{flex:1;min-width:0;margin:0;font-size:1.05rem;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
+    + ".spp-back,.spp-x{flex:0 0 auto;width:44px;height:44px;border:2px solid var(--ink,#26190e);border-radius:12px;background:var(--bg,#fff);color:inherit;font-size:1.05rem;font-weight:900;cursor:pointer}"
+    + ".spp-progress{flex:0 0 auto;display:flex;gap:6px;padding:10px 16px 2px;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}"
+    + ".spp-progress i{height:6px;flex:1;background:var(--line,#d8c9ae);border-radius:99px}"
+    + ".spp-progress i.on{background:#f06292}"
+    + ".spp-sheet-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;width:100%;max-width:760px;margin:0 auto;box-sizing:border-box;padding:12px 16px 20px}"
+    + ".spp-sheet-foot{flex:0 0 auto;border-top:2px solid var(--line,#d8c9ae);background:var(--panel,#fffaf0);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}"
+    + ".spp-sheet-foot-inner{max-width:760px;margin:0 auto}"
+    + ".spp-sheet-foot [data-spp-status]{margin:0 0 8px;font-size:.86rem;font-weight:700;color:var(--ink-2,#5b4a38);text-align:center}"
+    + ".spp-foot-actions{display:flex;flex-wrap:wrap;gap:8px}.spp-foot-actions>*{flex:1 1 auto;min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center}"
+    + ".spp-panel p{margin:4px 0;font-size:.86rem;color:var(--ink-2,#5b4a38)}"
+    + ".spp-tag{display:inline-block;background:#ffe1ec;color:#26190e;padding:5px 10px;border-radius:99px;font-size:.72rem;font-weight:900;letter-spacing:.05em;margin:4px 0 8px}"
     + ".spp-steps{list-style:none;margin:10px 0;padding:0}.spp-steps li{display:flex;gap:9px;align-items:flex-start;"
     + "padding:6px 0;font-size:.9rem}.spp-ico{flex:0 0 20px;width:20px;height:20px;border-radius:50%;text-align:center;"
     + "line-height:20px;font-size:.75rem;font-weight:900;border:1.5px solid var(--line,#d8c9ae)}"
@@ -1042,7 +1054,6 @@
     + ".spp-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}"
     + ".spp-panel input[type=password]{flex:1 1 200px;padding:9px 11px;border-radius:10px;"
     + "border:1.5px solid var(--line,#d8c9ae);font:inherit;background:var(--bg,#fff);color:var(--ink,#26190e)}"
-    + ".spp-x{position:absolute;top:8px;right:10px;border:0;background:none;font-size:1.05rem;cursor:pointer;color:inherit}"
     + ".spp-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;flex:1 1 100%}"
     + ".spp-pills span{font-size:.8rem;font-weight:800}"
     + ".spp-hero{padding:22px 18px;border:2px solid var(--ink,#26190e);border-radius:22px;background:linear-gradient(135deg,rgba(14,122,95,.14),rgba(217,164,65,.16) 55%,rgba(240,98,146,.12));box-shadow:6px 6px 0 rgba(38,25,14,.16);margin:0 0 16px}"
@@ -1074,21 +1085,41 @@
     st.id = "sppCss"; st.textContent = CSS;
     document.head.appendChild(st);
   }
-  var panel = null, runState = null;
+  var panel = null, runState = null, lockY = 0, lastFocus = null;
+  function lockScroll() {
+    lockY = window.scrollY || 0;
+    document.documentElement.classList.add("spp-lock");
+    document.body.style.position = "fixed";
+    document.body.style.top = (-lockY) + "px";
+    document.body.style.left = "0"; document.body.style.right = "0"; document.body.style.width = "100%";
+  }
+  function unlockScroll() {
+    document.documentElement.classList.remove("spp-lock");
+    document.body.style.position = ""; document.body.style.top = "";
+    document.body.style.left = ""; document.body.style.right = ""; document.body.style.width = "";
+    window.scrollTo(0, lockY);
+  }
   function closePanel() {
     if (runState && runState.stopCam) { try { runState.stopCam(); } catch (e) {} }
     if (runState) runState.cancelledFlag = true;
     if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    if (panel) unlockScroll();
     panel = null; runState = null;
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    lastFocus = null;
   }
   function openPanel(preset, files) {
     if (preset.goto) { location.href = preset.goto; return; }
     injectCss(); closePanel();
     panel = document.createElement("div");
     panel.className = "spp-panel"; panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
     panel.setAttribute("aria-label", preset.name + " pipeline");
-    panel.innerHTML = '<button type="button" class="spp-x" aria-label="Close">✕</button>'
-      + "<h3>" + esc(preset.name) + "</h3><p>" + esc(preset.desc) + "</p>"
+    panel.innerHTML = '<div class="spp-sheet-head"><button type="button" class="spp-back" aria-label="Back">←</button>'
+      + "<h3>" + esc(preset.name) + '</h3><button type="button" class="spp-x" aria-label="Close">✕</button></div>'
+      + '<div class="spp-progress" aria-hidden="true">' + preset.steps.map(function () { return "<i></i>"; }).join("") + "</div>"
+      + '<div class="spp-sheet-body"><span class="spp-tag" data-spp-tag>1-CLICK PIPELINE · ' + preset.steps.length + ' STEPS · ON-DEVICE</span>'
+      + "<p>" + esc(preset.desc) + "</p>"
       + (preset.byok ? "<p><strong>AI disclosure:</strong> if you saved an AI key in Settings, "
           + "only the extracted invoice text is sent from this browser directly to that provider. "
           + "No key saved = local extract, nothing leaves this device.</p>" : "")
@@ -1096,12 +1127,21 @@
           return '<li data-step="' + i + '" data-state="waiting"><span class="spp-ico">' +
             (i + 1) + '</span><span>' + esc(s) + '<span class="spp-note"></span></span></li>';
         }).join("") + "</ol>"
-      + '<div class="spp-row" data-spp-actions></div>'
-      + '<p data-spp-status role="status" aria-live="polite"></p>';
+      + '<div data-spp-actions></div></div>'
+      + '<div class="spp-sheet-foot"><div class="spp-sheet-foot-inner">'
+      + '<p data-spp-status role="status" aria-live="polite"></p>'
+      + '<div class="spp-foot-actions" data-spp-foot-actions></div></div></div>';
+    lastFocus = document.activeElement;
     document.body.appendChild(panel);
+    lockScroll();
     panel.querySelector(".spp-x").addEventListener("click", closePanel);
+    panel.querySelector(".spp-back").addEventListener("click", closePanel);
+    panel.addEventListener("keydown", function (e) { if (e.key === "Escape") closePanel(); });
     var actions = panel.querySelector("[data-spp-actions]");
+    var footActions = panel.querySelector("[data-spp-foot-actions]");
     var status = panel.querySelector("[data-spp-status]");
+    function clearActions() { actions.innerHTML = ""; footActions.innerHTML = ""; }
+    panel.querySelector(".spp-back").focus();
     var state = { cancelledFlag: false, files: files || null };
     runState = state;
 
@@ -1112,15 +1152,19 @@
       li.querySelector(".spp-ico").textContent =
         st === "done" ? "✓" : st === "error" ? "!" : st === "cancelled" ? "–" : String(i + 1);
       if (note) li.querySelector(".spp-note").textContent = note;
+      var segs = panel.querySelectorAll(".spp-progress i");
+      segs.forEach(function (seg, j) { seg.className = j < i || (j === i && st !== "waiting") ? "on" : ""; });
+      var tag = panel.querySelector("[data-spp-tag]");
+      if (tag) tag.textContent = "STEP " + (i + 1) + " OF " + preset.steps.length + " · " + preset.steps[i].toUpperCase();
     }
     async function start(password, signature) {
-      actions.innerHTML = "";
+      clearActions();
       var cancelBtn = document.createElement("button");
       cancelBtn.type = "button"; cancelBtn.className = "act2"; cancelBtn.textContent = "Cancel";
       cancelBtn.addEventListener("click", function () {
         state.cancelledFlag = true; status.textContent = "Cancelling after the current step…";
       });
-      actions.appendChild(cancelBtn);
+      footActions.appendChild(cancelBtn);
       status.textContent = "Running on this device…";
       try {
         var result = await runPreset(preset.id, state.files, {
@@ -1130,12 +1174,12 @@
           onStep: setStep,
           onNote: function (n) { status.textContent = n; }
         });
-        actions.innerHTML = "";
+        clearActions();
         (result.output.downloads || []).forEach(function (d) {
           var a = document.createElement("a");
           a.className = "act"; a.href = URL.createObjectURL(d.blob); a.download = d.name;
           a.textContent = "⬇ Download " + d.name;
-          actions.appendChild(a);
+          footActions.appendChild(a);
           if (typeof root.dlBlob === "function") {
             try { root.dlBlob(d.blob, d.name); } catch (e) { /* panel download still works */ }
           }
@@ -1143,20 +1187,20 @@
         var again = document.createElement("button");
         again.type = "button"; again.className = "act2"; again.textContent = "Run again";
         again.addEventListener("click", function () { openPanel(preset, null); pickFiles(preset); });
-        actions.appendChild(again);
+        footActions.appendChild(again);
         status.textContent = "Done — " + preset.steps.length + " steps, file carried through each one.";
       } catch (e) {
-        actions.innerHTML = "";
+        clearActions();
         var retry = document.createElement("button");
         retry.type = "button"; retry.className = "act2"; retry.textContent = "Try again";
         retry.addEventListener("click", function () { openPanel(preset, state.files); });
-        actions.appendChild(retry);
+        footActions.appendChild(retry);
         status.textContent = e && e.cancelled ? e.message
           : "Stopped at “" + (e.stepName || "a step") + "”: " + (e.message || e);
       }
     }
     function readyToRun() {
-      actions.innerHTML = "";
+      clearActions();
       var names = state.files.map(function (f) { return f.name; }).join(", ");
       status.textContent = "Ready: " + names;
       var pw = null, sig = null;
@@ -1185,7 +1229,7 @@
         if (sig && !sig.value.trim()) { status.textContent = "Type your signature first — it is stamped on the last page, then flattened and locked."; sig.focus(); return; }
         start(pw ? pw.value : "", sig ? { text: sig.value.trim(), position: "bottom-right", pages: "last" } : undefined);
       });
-      actions.appendChild(run);
+      footActions.appendChild(run);
       if (sig) sig.focus(); else if (pw) pw.focus();
       else start(""); /* one tap: file chosen = run */
     }
@@ -1203,10 +1247,11 @@
         '<option value="clean">Clean grey</option><option value="colour">Colour</option>' +
         '<option value="bw">Black &amp; white</option><option value="original">Original</option></select></div>' +
         '<div class="spp-pages" data-cam-pages></div>' +
-        '<div class="spp-row"><button type="button" class="act" data-cam-run disabled>▶ Run whole pipeline</button></div>' +
+        '<button type="button" class="act" data-cam-run disabled>▶ Run whole pipeline</button>' +
         '<p>Frame one page per photo, flat and well lit. Edges are detected and straightened on this device; ' +
         'retake or reorder pages before running. Camera denied? Upload photos instead — same chain.</p>';
       actions.appendChild(camWrap);
+      var camRunBtn = camWrap.querySelector("[data-cam-run]"); footActions.appendChild(camRunBtn);
       var video = camWrap.querySelector("video");
       var stream = null, retakeIdx = -1;
       function stopCam() {
@@ -1226,7 +1271,7 @@
             '<div class="spp-row"><button type="button" data-pg="up" data-i="' + i + '" aria-label="Move page up">↑</button>' +
             '<button type="button" data-pg="down" data-i="' + i + '" aria-label="Move page down">↓</button></div></div>';
         }).join("");
-        camWrap.querySelector("[data-cam-run]").disabled = !state.scanPages.length;
+        camRunBtn.disabled = !state.scanPages.length;
         status.textContent = state.scanPages.length
           ? state.scanPages.length + " page(s) ready — add more, retake, reorder, then run."
           : "Take a photo of each page, or upload photos.";
@@ -1299,7 +1344,7 @@
       camWrap.querySelector("[data-cam-filter]").addEventListener("change", function () {
         state.scanFilter = this.value;
       });
-      camWrap.querySelector("[data-cam-run]").addEventListener("click", function () {
+      camRunBtn.addEventListener("click", function () {
         stopCam(); start("");
       });
       renderPages();
@@ -1310,7 +1355,7 @@
       choose.type = "button"; choose.className = "act";
       choose.textContent = preset.multiple ? "Choose files" : "Choose file";
       choose.addEventListener("click", function () { pickFiles(preset, state, readyToRun); });
-      actions.appendChild(choose);
+      footActions.appendChild(choose);
       status.textContent = "Pick a file and the whole chain runs — no step-by-step tool hopping.";
     }
     return state;
