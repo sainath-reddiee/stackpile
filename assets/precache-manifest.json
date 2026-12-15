@@ -1,11 +1,11 @@
 {
- "build": "998170bb75a2",
- "totalBytes": 5388572,
+ "build": "db63fceece59",
+ "totalBytes": 5411088,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 380426,
-   "hash": "d38ceed7ee529468"
+   "bytes": 381734,
+   "hash": "1c03d89fd667b122"
   },
   {
    "url": "/manifest.webmanifest",
@@ -148,9 +148,9 @@
    "hash": "2c8fc2b5c4b64e53"
   },
   {
-   "url": "/assets/js/lang-extra.js?v=2970807a",
-   "bytes": 68385,
-   "hash": "2970807ad4b3ce55"
+   "url": "/assets/js/lang-extra.js?v=0a249ffb",
+   "bytes": 81351,
+   "hash": "0a249ffba107700c"
   },
   {
    "url": "/assets/js/bergamot.js?v=504ea4f5",
@@ -158,9 +158,9 @@
    "hash": "504ea4f537868fe1"
   },
   {
-   "url": "/assets/js/page-translate.js?v=b7a8d6fa",
-   "bytes": 64365,
-   "hash": "b7a8d6fae2e1da28"
+   "url": "/assets/js/page-translate.js?v=6cb2d467",
+   "bytes": 69340,
+   "hash": "6cb2d46748f7586c"
   },
   {
    "url": "/assets/js/studios-pro.js?v=832ea831",
@@ -213,9 +213,9 @@
    "hash": "79043830f96b418f"
   },
   {
-   "url": "/assets/js/shell-extras.js?v=0461065b",
-   "bytes": 15966,
-   "hash": "0461065bc1071465"
+   "url": "/assets/js/shell-extras.js?v=23c6b9ed",
+   "bytes": 19233,
+   "hash": "23c6b9edfd87831a"
   },
   {
    "url": "/assets/js/support.js?v=27a4d283",

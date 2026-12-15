@@ -137,6 +137,9 @@
       "Resume Builder": "रिज़्यूमे बनाएँ",
       "Nothing leaves this device": "कुछ भी इस डिवाइस से बाहर नहीं जाता",
       "Translating on this device…": "इसी डिवाइस पर अनुवाद हो रहा है…",
+      "Download the language model to translate the full page on this device.": "पूरे पेज का अनुवाद इसी डिवाइस पर करने के लिए भाषा मॉडल डाउनलोड करें।",
+      "Translation could not finish on this device.": "इस डिवाइस पर अनुवाद पूरा नहीं हो सका।",
+      "Download model": "मॉडल डाउनलोड करें", "Retry": "फिर कोशिश करें",
       "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.":
         "इस ब्राउज़र में पूरे पेज का अनुवाद अभी उपलब्ध नहीं है। शीर्षक अनुवादित हैं; लेखों के लिए ब्राउज़र का अंतर्निहित अनुवाद उपयोग करें।"
     },
@@ -210,6 +213,9 @@
       "Resume Builder": "రెజ్యూమే తయారుచేయండి",
       "Nothing leaves this device": "ఏదీ ఈ పరికరం నుండి బయటకు వెళ్లదు",
       "Translating on this device…": "ఈ పరికరంలోనే అనువదిస్తోంది…",
+      "Download the language model to translate the full page on this device.": "పూర్తి పేజీని ఈ పరికరంలోనే అనువదించడానికి భాషా మోడల్‌ను డౌన్‌లోడ్ చేయండి.",
+      "Translation could not finish on this device.": "ఈ పరికరంలో అనువాదం పూర్తి కాలేదు.",
+      "Download model": "మోడల్ డౌన్‌లోడ్ చేయండి", "Retry": "మళ్లీ ప్రయత్నించండి",
       "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.":
         "ఈ బ్రౌజర్‌లో మొత్తం పేజీ అనువాదం ఇంకా అందుబాటులో లేదు. శీర్షికలు అనువదించబడ్డాయి; వ్యాసాల కోసం బ్రౌజర్‌లోని అనువాదాన్ని ఉపయోగించండి."
     },
@@ -283,6 +289,9 @@
       "Resume Builder": "Creador de currículums",
       "Nothing leaves this device": "Nada sale de este dispositivo",
       "Translating on this device…": "Traduciendo en este dispositivo…",
+      "Download the language model to translate the full page on this device.": "Descarga el modelo de idioma para traducir la página completa en este dispositivo.",
+      "Translation could not finish on this device.": "La traducción no pudo completarse en este dispositivo.",
+      "Download model": "Descargar modelo", "Retry": "Reintentar",
       "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.":
         "La traducción de la página completa aún no está disponible en este navegador. Los títulos están traducidos; usa el traductor integrado de tu navegador para los artículos."
     },
@@ -542,6 +551,10 @@
   var STATUS_EN = {
     translating: "Translating on this device…",
     unavailable: "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.",
+    modelNeeded: "Download the language model to translate the full page on this device.",
+    failed: "Translation could not finish on this device.",
+    download: "Download model",
+    retry: "Retry",
     done: ""
   };
 
@@ -779,6 +792,7 @@
         var v = root.getAttribute(attr);
         if (!v || (!all && !isTranslatable(v))) return;
         if (attr === "placeholder") {
+          if (root.getAttribute("data-demo") !== null) return; /* demo types its own localised hint */
           var pk = root.getAttribute("data-i18n-ph");
           if (pk !== null && chromeTranslated(pk, lang)) return;
         }
@@ -861,14 +875,61 @@
      language pick (applyLang) clears it and offers the download again. */
   var engineCache = {};
 
-  function setStatus(kind, lang) {
-    if (typeof document === "undefined") return;
-    var el = document.getElementById && document.getElementById("langStatus");
-    if (!el) return;
+  function statusMsg(kind, lang) {
     var msg = STATUS_EN[kind] || "";
     if (msg && PHRASES[lang] && PHRASES[lang][msg]) msg = PHRASES[lang][msg];
-    el.textContent = msg;
-    el.hidden = !msg;
+    return msg;
+  }
+  /* Visible floating status: #langStatus lives inside the closed
+     language modal, so progress/failure there was invisible and a
+     declined model left the blog silently English (owner screenshot
+     15 Dec 2026). This pill is outside the modal, above the dock,
+     with a Download/Retry action — never silent English. */
+  function setStatus(kind, lang, detail) {
+    if (typeof document === "undefined" || !document.body || !document.createElement) return;
+    var berg = global.StackpileBergamot;
+    var hasModel = !!(berg && berg.MODELS && berg.MODELS[lang]);
+    if (kind === "unavailable" && hasModel) kind = "modelNeeded";
+    var msg = statusMsg(kind, lang);
+    if (detail && detail.total) msg += " " + Math.min(detail.done || 0, detail.total) + "/" + detail.total;
+    var el = document.getElementById && document.getElementById("langStatus");
+    if (el) { el.textContent = msg; el.hidden = !msg; }
+    var pill = document.getElementById && document.getElementById("translateStatus");
+    if (!msg) { if (pill) pill.hidden = true; return; }
+    if (!pill) {
+      pill = document.createElement("div");
+      pill.id = "translateStatus";
+      pill.setAttribute("data-no-translate", "");
+      pill.setAttribute("role", "status");
+      pill.setAttribute("aria-live", "polite");
+      pill.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9999;max-width:min(92vw,480px);display:flex;gap:10px;align-items:center;background:#1c1917;color:#fff;padding:10px 14px;border-radius:999px;font-size:13px;line-height:1.35;box-shadow:0 8px 28px rgba(0,0,0,.35)";
+      document.body.appendChild(pill);
+    }
+    pill.hidden = false;
+    pill.innerHTML = "";
+    var span = document.createElement("span");
+    span.textContent = msg;
+    pill.appendChild(span);
+    if (kind === "modelNeeded" || kind === "failed") {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = statusMsg(kind === "modelNeeded" ? "download" : "retry", lang);
+      btn.style.cssText = "flex:none;background:#f59e0b;color:#1c1917;border:0;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer";
+      btn.addEventListener("click", function () {
+        btn.disabled = true;
+        if (kind === "modelNeeded") {
+          setStatus("translating", lang);
+          startLangDownload(lang).then(function (ok) {
+            if (ok) { delete engineCache[lang]; translatePage(lang, null, { explicit: true }); }
+            else setStatus("failed", lang);
+          });
+        } else {
+          delete engineCache[lang];
+          translatePage(lang, null, { explicit: true });
+        }
+      });
+      pill.appendChild(btn);
+    }
   }
 
   async function translatePage(lang, root, opts) {
@@ -965,7 +1026,8 @@
               if (outs[idx] !== srcs[idx]) translated++;
             }
           });
-          if (!opts.quiet) setStatus("translating", lang);
+          if (!opts.quiet) setStatus("translating", lang,
+            { done: Math.min(b0 + 48, todoMasked.length), total: todoMasked.length });
         }
         var retry = [];
         todoIdx.forEach(function (idx, j) {
@@ -1001,7 +1063,11 @@
       return itemValue(it) !== srcs[i];
     }).length;
     if (!opts.quiet && token === runToken) {
-      setStatus(engine.engine === "dictionary" ? "unavailable" : "done", lang);
+      if (engine.engine === "dictionary") setStatus("unavailable", lang);
+      else if (translated === 0 && items.length > 10) {
+        delete engineCache[lang]; /* engine produced nothing: visible failure + Retry, never silent English */
+        setStatus("failed", lang);
+      } else setStatus("done", lang);
     }
     return { engine: engine.engine, translated: translated, total: items.length };
   }
@@ -1014,7 +1080,7 @@
   function inConsentOrStatus(node) {
     var n = node && node.nodeType === 3 ? node.parentNode : node;
     while (n && n.getAttribute) {
-      if (n.id === "bergamotConsent" || n.id === "langStatus") return true;
+      if (n.id === "bergamotConsent" || n.id === "langStatus" || n.id === "translateStatus") return true;
       if (n.getAttribute("data-no-translate") !== null) return true;
       n = n.parentNode;
     }
@@ -1049,7 +1115,9 @@
         if (ownWrites && ownWrites.get(t) === t.nodeValue) return;
         queueRoot(t);
       } else if (rec.type === "attributes") {
-        var el = rec.target, m = ownAttrWrites && ownAttrWrites.get(el);
+        var el = rec.target;
+        if (rec.attributeName === "placeholder" && el.getAttribute && el.getAttribute("data-demo") !== null) return;
+        var m = ownAttrWrites && ownAttrWrites.get(el);
         if (m && el.getAttribute && m[rec.attributeName] === el.getAttribute(rec.attributeName)) return;
         queueRoot(el);
       }
@@ -1151,6 +1219,7 @@
     }).then(function () {
       st.status = "done"; st.pct = 100; refreshLangIcons();
       if (berg.renderSettings) berg.renderSettings();
+      if (currentLang === code) { delete engineCache[code]; translatePage(code, null, { explicit: true }); }
       return true;
     }).catch(function () {
       st.status = "error"; st.pct = 0; refreshLangIcons();
@@ -1271,6 +1340,7 @@
     openModelSettings: openModelSettings,
     _dlState: dlState,
     _resetEngines: function () { engineCache = {}; },
+    setStatus: setStatus,
     install: install,
     PHRASES: PHRASES,
     _cache: memCache

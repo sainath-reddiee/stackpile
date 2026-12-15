@@ -135,6 +135,14 @@ function close(){
    StackpileShell.openBrowse() below. */
 /* ---- Search demo: the placeholder types real jobs and shows the tool the smart engine picks ---- */
 var DEMO=["make photo smaller","combine pdfs into one","is my token expired","what does 429 mean","blur a face","csv to json","remove shadows from a scan","extract invoice total","compress video for whatsapp","convert markdown to pdf","generate a strong password","count words in my essay"];
+/* Display phrases localised; SmartSearch still gets the English query. */
+var DEMO_I18N={
+hi:{try:"आज़माएँ: ",phrases:["फ़ोटो छोटा करें","PDF को एक में जोड़ें","क्या मेरा टोकन खत्म हो गया","429 का मतलब क्या है","चेहरा धुंधला करें","csv से json","स्कैन से परछाई हटाएँ","चालान का कुल निकालें","whatsapp के लिए वीडियो छोटा करें","markdown से pdf बनाएँ","मज़बूत पासवर्ड बनाएँ","मेरे निबंध के शब्द गिनें"]},
+te:{try:"ప్రయత్నించండి: ",phrases:["ఫోటో చిన్నది చేయండి","PDFలను ఒకటిగా కలపండి","నా టోకెన్ గడువు ముగిసిందా","429 అంటే ఏమిటి","ముఖాన్ని మసక చేయండి","csv నుండి json","స్కాన్ నుండి నీడలు తొలగించండి","ఇన్‌వాయిస్ మొత్తం తీయండి","whatsapp కోసం వీడియో కుదించండి","markdown నుండి pdf చేయండి","బలమైన పాస్‌వర్డ్ సృష్టించండి","నా వ్యాసంలో పదాలు లెక్కించండి"]},
+es:{try:"Prueba: ",phrases:["hacer la foto más pequeña","combinar PDFs en uno","¿caducó mi token?","qué significa 429","difuminar una cara","csv a json","quitar sombras de un escaneo","extraer el total de la factura","comprimir vídeo para whatsapp","convertir markdown a pdf","generar una contraseña segura","contar palabras de mi ensayo"]}};
+function curLang(){try{return window.CUR_LANG||localStorage.getItem("stackpile_lang_v1")||"en";}catch(e){return window.CUR_LANG||"en";}}
+function demoPhrase(i){var d=DEMO_I18N[curLang()];return d?d.phrases[i%DEMO.length]:DEMO[i%DEMO.length];}
+function demoPrefix(){var d=DEMO_I18N[curLang()];return d?d.try:"Try: ";}
 function reducedMotion(){return window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
 function topName(q){
   try{var r=window.SmartSearch&&window.SmartSearch.search(q,1);return r&&r[0]?(typeof tName==="function"?tName(r[0].tool):r[0].tool.name):"";}catch(e){return "";}
@@ -142,29 +150,30 @@ function topName(q){
 function startDemo(input,prefix){
   if(!input||input.getAttribute("data-demo")||reducedMotion())return;
   input.setAttribute("data-demo","1");
-  var base=input.getAttribute("placeholder")||"",idx=Math.floor(Math.random()*DEMO.length),timer=0,alive=true;
+  var idx=Math.floor(Math.random()*DEMO.length),timer=0,alive=true;
+  function base(){var d=window.I18N&&window.I18N[curLang()];return (d&&d.searchPh)||"Search the pile\u2026";}
   function later(fn,ms){clearTimeout(timer);timer=setTimeout(function(){if(alive)fn();},ms);}
   function idle(){return !input.value&&document.visibility!=="hidden"&&!document.hidden;}
-  function show(t){input.setAttribute("placeholder",(prefix||"")+t);}
+  function show(t){input.setAttribute("placeholder",demoPrefix()+t);}
   function typeIt(q,i){
     if(!idle()){return later(function(){typeIt(q,0);},1500);}
     if(i<=q.length){show(q.slice(0,i)+(i<q.length?"|":""));return later(function(){typeIt(q,i+1);},48+Math.random()*40);}
-    var n=topName(q);
+    var n=topName(DEMO[idx]);
     if(n)show(q+"   \u2192  "+n);
     later(function(){eraseIt(q,q.length);},n?2300:1200);
   }
   function eraseIt(q,i){
-    if(!idle()){return later(function(){typeIt(DEMO[idx],0);},1500);}
+    if(!idle()){return later(function(){typeIt(demoPhrase(idx),0);},1500);}
     if(i>0){show(q.slice(0,i-1));return later(function(){eraseIt(q,i-1);},16);}
-    idx=(idx+1)%DEMO.length;later(function(){typeIt(DEMO[idx],0);},380);
+    idx=(idx+1)%DEMO.length;later(function(){typeIt(demoPhrase(idx),0);},380);
   }
-  input.addEventListener("input",function(){if(input.value){input.setAttribute("placeholder",base);}});
-  input.addEventListener("blur",function(){if(!input.value)later(function(){typeIt(DEMO[idx],0);},900);});
-  later(function(){typeIt(DEMO[idx],0);},1200);
-  return function stop(){alive=false;clearTimeout(timer);input.setAttribute("placeholder",base);input.removeAttribute("data-demo");};
+  input.addEventListener("input",function(){if(input.value){input.setAttribute("placeholder",base());}});
+  input.addEventListener("blur",function(){if(!input.value)later(function(){typeIt(demoPhrase(idx),0);},900);});
+  later(function(){typeIt(demoPhrase(idx),0);},1200);
+  return function stop(){alive=false;clearTimeout(timer);input.setAttribute("placeholder",base());input.removeAttribute("data-demo");};
 }
 startDemo($("topSearch"),"Try: ");
-window.StackpileDemo={start:startDemo,phrases:DEMO};
+window.StackpileDemo={start:startDemo,phrases:DEMO,phrasesI18n:DEMO_I18N,curLang:curLang};
 
 /* ---------------- mobile dock: hide while scrolling down or typing ---------------- */
 (function(){
@@ -197,13 +206,22 @@ window.StackpileDemo={start:startDemo,phrases:DEMO};
   var el=$("footStats"),br=$("footBrowse");
   if(br)br.addEventListener("click",function(){if(window.StackpileShell)window.StackpileShell.openBrowse();});
   if(!el)return;
+  el.setAttribute("data-no-translate",""); /* localised here; MT must not fight the timers */
+  var STATS={
+    en:function(n,c){return n+" tools"+(c?" in "+c+" categories":"")+" \u00b7 free, no sign-up";},
+    hi:function(n,c){return n+" टूल"+(c?", "+c+" श्रेणियों में":"")+" \u00b7 मुफ़्त, साइन-अप नहीं";},
+    te:function(n,c){return n+" టూల్స్"+(c?", "+c+" వర్గాల్లో":"")+" \u00b7 ఉచితం, సైన్-అప్ లేదు";},
+    es:function(n,c){return n+" herramientas"+(c?" en "+c+" categorías":"")+" \u00b7 gratis, sin registro";}};
   function fill(){
     try{
       var n=(typeof TOOLS!=="undefined"?TOOLS:[]).length,c=(typeof toolCats==="function"?toolCats().length:0);
-      if(n)el.textContent=n.toLocaleString()+" tools"+(c?" in "+c+" categories":"")+" \u00b7 free, no sign-up";
+      var lang=(window.StackpileDemo&&window.StackpileDemo.curLang())||"en";
+      if(n)el.textContent=(STATS[lang]||STATS.en)(n.toLocaleString(),c);
     }catch(e){}
   }
   fill();setTimeout(fill,1500);setTimeout(fill,4500);window.addEventListener("load",function(){setTimeout(fill,300);});
+  document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("[data-lang-pick]"))setTimeout(fill,350);},true);
+  window.StackpileFootStats={fill:fill,templates:STATS};
 })();
 
 window.StackpileShell={openBrowse:open,closeBrowse:close,themeMode:savedMode};
