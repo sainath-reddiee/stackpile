@@ -1624,7 +1624,7 @@
       try { size = " (~" + berg.mb(berg.modelBytes(code) + berg.WASM_BYTES) + ")"; } catch (e) {}
       return "Full page · download model" + size;
     }
-    if ({ hi:1, te:1, es:1, fr:1, de:1, pt:1, id:1, vi:1, ar:1 }[code])
+    if ({ hi:1, te:1, es:1, fr:1, de:1, pt:1, id:1, vi:1, ar:1, ja:1 }[code])
       return "Instant dictionary · browser full-page where supported";
     return "Interface · browser full-page where supported";
   }
