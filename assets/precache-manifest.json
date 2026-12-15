@@ -1,11 +1,11 @@
 {
- "build": "0d1d55be87d2",
+ "build": "4f4135cd9630",
  "totalBytes": 5922991,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 382804,
-   "hash": "ce3912d07f2790c6"
+   "bytes": 382803,
+   "hash": "4f4135cd96302706"
   },
   {
    "url": "/manifest.webmanifest",
