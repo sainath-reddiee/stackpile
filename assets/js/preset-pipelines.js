@@ -1072,6 +1072,8 @@
     + ".spp-btn{display:inline-block;background:var(--accent,#0e7a5f);color:#fff!important;text-decoration:none;font-weight:900;border-radius:12px;padding:12px 18px;min-height:24px}"
     + ".spp-faq details{border:1.5px solid var(--line,#d8c9ae);border-radius:14px;padding:12px 14px;margin:0 0 8px;background:var(--panel,#fffaf0)}.spp-faq summary{font-weight:900;cursor:pointer;min-height:24px}.spp-faq p{color:var(--ink-2,#5b4a38);line-height:1.5;margin:8px 0 0}"
     + ".spp-empty{padding:22px;text-align:center;color:var(--ink-2,#5b4a38);font-weight:700}"
+    + ".spp-hint{border:1.5px dashed var(--line,#d8c9ae);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(14,122,95,.06)}.spp-hint b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.spp-hint code{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;white-space:pre-wrap;word-break:break-word}"
+    + ".spp-files{list-style:none;margin:10px 0;padding:0}.spp-files li{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1.5px solid var(--line,#d8c9ae);border-radius:12px;margin-bottom:6px;font-size:.88rem;font-weight:700}.spp-files .spp-slot{flex:0 0 auto;background:var(--accent,#0e7a5f);color:#fff;border-radius:8px;padding:3px 8px;font-size:.72rem}.spp-files button{flex:0 0 auto;width:40px;height:40px;border:1.5px solid var(--line,#d8c9ae);border-radius:10px;background:var(--panel,#fffaf0);cursor:pointer;font-weight:900}"
     + ".spp-cam{width:100%;border-radius:14px;border:2px solid var(--ink,#26190e);background:#000;aspect-ratio:4/3;object-fit:cover}"
     + ".spp-pages{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.spp-page{width:104px;border:1.5px solid var(--line,#d8c9ae);border-radius:12px;padding:6px;background:var(--bg,#fff)}"
     + ".spp-page img{width:100%;height:84px;object-fit:cover;border-radius:8px;display:block}.spp-page small{display:block;font-weight:800;margin:4px 0}"
@@ -1108,6 +1110,140 @@
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
     lastFocus = null;
   }
+
+  /* ---- P0 launch UX: featured re-pick, input hints, samples,
+     deep links/share, multi-file confirm ---- */
+  var SPP_FEATURED = ["screenshot-share-pack", "image-pdf", "csv-report",
+    "logo-brand-kit-zip", "social-sizes-pack", "email-list-clean"];
+  function featuredPresets() {
+    return SPP_FEATURED.map(presetById).filter(Boolean);
+  }
+  var SPP_ORDER_LABELS = {
+    "it-openapi-breaking-migration": ["v1 spec (old)", "v2 spec (new)"],
+    "it-env-diff-deploy": ["Stage config", "Prod config"],
+    "job-pack-jd": ["Job description", "Your profile / résumé text"]
+  };
+  var SPP_HINTS = {
+    "scan-ocr-csv": "Scanned/image PDF. English OCR; the first 20 pages are read. Takes about a minute — keep this tab open.",
+    "camera-scan-pdf": "Up to 20 pages. One page per photo, flat and well lit. Upload photos works if the camera is denied.",
+    "merge-protect": "One or more PDFs, merged in the order you review below. You set the lock password in this sheet.",
+    "invoice-sql": "A text-based invoice PDF. Scanned invoices: run Scanned PDF → CSV first. AI extraction only with your saved key.",
+    "resume-jd": "Opens Résumé Builder (Match & Pipelines) — import your résumé there and paste the job description.",
+    "csv-report": "CSV with a header row. A numeric column gets charted in the PDF report.",
+    "sign-flatten-protect": "PDF + a typed signature (Latin letters) + a lock password you set here.",
+    "split-bookmarks-zip": "The PDF needs bookmarks/outline entries — each top-level bookmark becomes a section PDF.",
+    "excel-report": "Excel/CSV — only the first sheet is read.",
+    "merge-dedupe-report": "Excel/CSV files with matching headers; rows are merged and exact duplicates dropped.",
+    "gst-gstr1-summary": "Invoice register CSV/Excel with columns like:\ninvoice_no,date,customer,gstin,place_of_supply,taxable_value,rate,cgst,sgst,igst,total\nSummary + checklist only — not portal JSON. Verify against your books before filing.",
+    "json-schema-mock-ddl": "Any JSON file — an object or array of objects works best for schema + DDL.",
+    "csv-dq-parquet-sql": "CSV with a header row. Output is typed NDJSON + SQL (labelled honestly, not a fake .parquet).",
+    "sql-dbt-tests": "A .sql file with one SELECT query.",
+    "sql-lineage-dbt-pack": "A .sql file with one SELECT query.",
+    "lecture-flashcards-quiz": "Notes as Markdown/text. Definition lines drive flashcards:\nTerm: definition",
+    "audio-transcribe-srt": "Audio file. A speech model downloads once on first run; the audio itself stays on this device. Takes about the audio length.",
+    "dbt-manifest-impact": "The manifest.json from your dbt project's target/ folder (run dbt compile first).",
+    "snowflake-cost-savings": "ACCOUNT_USAGE export (CSV/JSON) — e.g. WAREHOUSE_METERING_HISTORY or QUERY_HISTORY columns.",
+    "medallion-pack": "A CREATE TABLE DDL file, or a CSV whose header row defines the columns. Excel files are not read here.",
+    "airflow-dag-hardening": "Your DAG .py file.",
+    "vlsm-network-plan": "Text/CSV file:\n10.0.0.0/24\nsales,50\nengineering,25",
+    "load-cable-sizing-report": "Load list text/CSV, one load per line:\nname,qty,watts\nlights,10,60\nac,2,1500",
+    "civil-boq-estimate": "Dimensions CSV/Excel with header:\nitem,type,length_m,width_m,depth_m,qty,rate\nRates are yours to enter — nothing is priced for you.",
+    "vlsi-spec-rtl-pack": "Spec text/Markdown:\nmodule: counter\nport: clk input 1\nport: count output 8",
+    "vlsi-timing-fix-pack": "Timing report text with slack lines, e.g.:\nslack -0.42 ns  (path: reg_a -> reg_b)",
+    "it-har-redact-ticket": "A .har export from browser devtools (Network tab → Export HAR). Secrets are redacted before the ticket is drafted.",
+    "it-openapi-breaking-migration": "Pick the OLD (v1) OpenAPI JSON first, then the NEW (v2). Order matters — you review it before running.",
+    "it-cloud-bill-savings": "Bill CSV with a cost/amount column (and ideally a service column).",
+    "it-env-diff-deploy": "Pick the STAGE config first, then PROD (.env/.txt/.json/.yaml). Secret values are masked in the report.",
+    "it-deps-sbom-risk": "package.json, requirements.txt or pom.xml. No vulnerability database is queried — this is an inventory + risk flags.",
+    "bank-statement-spend": "Statement CSV export with date, description/narration and debit/credit (or amount) columns. Stays on this device.",
+    "email-list-clean": "CSV or text containing email addresses. Syntax/pattern checks only — no SMTP verification is claimed.",
+    "job-pack-jd": "Two text files: pick the job description FIRST, then your profile/résumé text. Order matters — you review it before running.",
+    "nda-pack": "Details text/JSON naming the parties, purpose and term. Output is a draft to review, not legal advice.",
+    "qr-menu-poster": "Menu CSV/text, one item per line with the price last:\nMasala Dosa,120\nFilter Coffee,40",
+    "citations-assignment": "One source per line:\nTitle | Author | Year | URL",
+    "product-bg-sizes-zip": "Product photo on a plain background (corner-colour keying). Busy backgrounds: use the AI background remover tool instead."
+  };
+  function sampleTextFile(name, text, type) {
+    return new File([text], name, { type: type || "text/plain" });
+  }
+  function sampleImageFile(name, draw) {
+    return new Promise(function (resolve, reject) {
+      var cv = document.createElement("canvas"); cv.width = 1200; cv.height = 800;
+      draw(cv.getContext("2d"), cv.width, cv.height);
+      cv.toBlob(function (b) {
+        if (b) resolve(new File([b], name, { type: "image/png" }));
+        else reject(new Error("sample image could not be made"));
+      }, "image/png");
+    });
+  }
+  function sampleFiles(id) {
+    switch (id) {
+      case "csv-report": return Promise.resolve([sampleTextFile("sample-sales.csv",
+        "month,region,sales\nJan,North,120\nFeb,North,150\nMar,North,90\nJan,South,200\nFeb,South,180\nMar,South,220\n", "text/csv")]);
+      case "email-list-clean": return Promise.resolve([sampleTextFile("sample-emails.csv",
+        "email\npriya@example.com\nrahul@example.com\npriya@example.com\nnot-an-email\ninfo@example.com\ntest@mailinator.com\n", "text/csv")]);
+      case "bank-statement-spend": return Promise.resolve([sampleTextFile("sample-statement.csv",
+        "date,description,debit,credit\n2026-12-01,SALARY ACME,,85000\n2026-12-02,UPI SWIGGY ORDER,450,\n2026-12-03,UPI ZOMATO,380,\n2026-12-04,UBER TRIP,260,\n2026-12-05,ELECTRICITY BILL,1450,\n2026-12-06,MOBILE RECHARGE,299,\n2026-12-07,EMI HOME LOAN,21000,\n2026-12-08,IRCTC TICKET,1250,\n", "text/csv")]);
+      case "gst-gstr1-summary": return Promise.resolve([sampleTextFile("sample-gst-register.csv",
+        "invoice_no,date,customer,gstin,place_of_supply,taxable_value,rate,cgst,sgst,igst,total\n" +
+        "INV-001,2026-12-01,Example Customer,29ABCDE1234F1Z5,Karnataka,10000,18,900,900,0,11800\n" +
+        "INV-002,2026-12-03,Walk-in Customer,,Karnataka,2000,5,50,50,0,2100\n" +
+        "INV-003,2026-12-05,Other State Co,27ABCDE1234F1Z6,Maharashtra,5000,18,0,0,900,5900\n", "text/csv")]);
+      case "it-logs-incident-postmortem": return Promise.resolve([sampleTextFile("sample-app.log",
+        "2026-12-15T10:01:02 INFO server started port=8080\n2026-12-15T10:04:11 WARN db pool 80% used\n2026-12-15T10:05:40 ERROR db connection timeout after 5000ms\n2026-12-15T10:05:41 ERROR request failed id=req-91 status=500\n2026-12-15T10:07:03 INFO db reconnected\n2026-12-15T10:07:20 INFO health check ok\n")]);
+      case "it-har-redact-ticket": return Promise.resolve([sampleTextFile("sample.har", JSON.stringify({
+        log: { version: "1.2", entries: [
+          { startedDateTime: "2026-12-15T10:00:00Z", time: 2400,
+            request: { method: "GET", url: "https://api.example.com/orders?token=sample-secret-token",
+              headers: [{ name: "Authorization", value: "Bearer sample-secret-token" }] },
+            response: { status: 500, content: { size: 120 } } },
+          { startedDateTime: "2026-12-15T10:00:03Z", time: 180,
+            request: { method: "GET", url: "https://api.example.com/health", headers: [] },
+            response: { status: 200, content: { size: 15 } } }
+        ] } }, null, 2), "application/json")]);
+      case "json-schema-mock-ddl": return Promise.resolve([sampleTextFile("sample-orders.json",
+        JSON.stringify([{ id: 1, customer: "Priya", total: 499.5, paid: true },
+          { id: 2, customer: "Rahul", total: 1299, paid: false }], null, 2), "application/json")]);
+      case "sql-dbt-tests": return Promise.resolve([sampleTextFile("sample-model.sql",
+        "select order_id, customer_id, amount, ordered_at\nfrom raw.orders\nwhere amount > 0\n")]);
+      case "qr-menu-poster": return Promise.resolve([sampleTextFile("sample-menu.csv",
+        "item,price\nMasala Dosa,120\nIdli Sambar,60\nFilter Coffee,40\nPaneer Butter Masala,240\n", "text/csv")]);
+      case "screenshot-share-pack": case "social-sizes-pack": case "image-pdf":
+        return sampleImageFile("sample-photo.png", function (g, w, h) {
+          var grad = g.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, "#0e7a5f"); grad.addColorStop(1, "#f06292");
+          g.fillStyle = grad; g.fillRect(0, 0, w, h);
+          g.fillStyle = "#fffaf0"; g.font = "900 92px sans-serif";
+          g.fillText("Stackpile sample", 80, 420);
+          g.font = "700 44px sans-serif"; g.fillText("Made on your device", 84, 500);
+        }).then(function (f) { return [f]; });
+      case "logo-brand-kit-zip":
+        return sampleImageFile("sample-logo.png", function (g, w, h) {
+          g.fillStyle = "#fffaf0"; g.fillRect(0, 0, w, h);
+          g.fillStyle = "#0e7a5f"; g.beginPath(); g.arc(600, 360, 190, 0, 7); g.fill();
+          g.fillStyle = "#f5c542"; g.beginPath(); g.arc(600, 360, 110, 0, 7); g.fill();
+          g.fillStyle = "#26190e"; g.font = "900 84px sans-serif";
+          g.textAlign = "center"; g.fillText("ACME", 600, 660);
+        }).then(function (f) { return [f]; });
+      default: return null;
+    }
+  }
+  function pipelineLink(id) {
+    return "https://stackpile.dev/page/pipelines#" + id;
+  }
+  function sharePipeline(preset, status) {
+    var text = preset.short + " — free 1-click pipeline, runs on your device, no sign-up.";
+    var url = pipelineLink(preset.id);
+    if (navigator.share) {
+      navigator.share({ title: preset.short, text: text, url: url }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text + " " + url).then(function () {
+        if (status) status.textContent = "Link copied — paste it anywhere to share this pipeline.";
+      }, function () { if (status) status.textContent = url; });
+    } else if (status) status.textContent = url;
+  }
   function openPanel(preset, files) {
     if (preset.goto) { location.href = preset.goto; return; }
     injectCss(); closePanel();
@@ -1120,6 +1256,7 @@
       + '<div class="spp-progress" aria-hidden="true">' + preset.steps.map(function () { return "<i></i>"; }).join("") + "</div>"
       + '<div class="spp-sheet-body"><span class="spp-tag" data-spp-tag>1-CLICK PIPELINE · ' + preset.steps.length + ' STEPS · ON-DEVICE</span>'
       + "<p>" + esc(preset.desc) + "</p>"
+      + (SPP_HINTS[preset.id] ? '<div class="spp-hint"><b>What to give it</b><code>' + esc(SPP_HINTS[preset.id]) + "</code></div>" : "")
       + (preset.byok ? "<p><strong>AI disclosure:</strong> if you saved an AI key in Settings, "
           + "only the extracted invoice text is sent from this browser directly to that provider. "
           + "No key saved = local extract, nothing leaves this device.</p>" : "")
@@ -1184,6 +1321,10 @@
             try { root.dlBlob(d.blob, d.name); } catch (e) { /* panel download still works */ }
           }
         });
+        var share = document.createElement("button");
+        share.type = "button"; share.className = "act2"; share.textContent = "Share this pipeline";
+        share.addEventListener("click", function () { sharePipeline(preset, status); });
+        footActions.appendChild(share);
         var again = document.createElement("button");
         again.type = "button"; again.className = "act2"; again.textContent = "Run again";
         again.addEventListener("click", function () { openPanel(preset, null); pickFiles(preset); });
@@ -1191,9 +1332,23 @@
         status.textContent = "Done — " + preset.steps.length + " steps, file carried through each one.";
       } catch (e) {
         clearActions();
+        if (!preset.capture) {
+          var diff = document.createElement("button");
+          diff.type = "button"; diff.className = "act"; diff.textContent = "Choose a different file";
+          diff.addEventListener("click", function () {
+            var st2 = openPanel(preset, null);
+            pickFiles(preset, st2, st2 && st2.readyToRun);
+          });
+          footActions.appendChild(diff);
+        }
         var retry = document.createElement("button");
         retry.type = "button"; retry.className = "act2"; retry.textContent = "Try again";
-        retry.addEventListener("click", function () { openPanel(preset, state.files); });
+        retry.addEventListener("click", function () {
+          var keepPages = state.scanPages, keepFilter = state.scanFilter;
+          var st3 = openPanel(preset, preset.capture ? null : state.files);
+          if (preset.capture && st3 && keepPages && keepPages.length && st3.restoreScan)
+            st3.restoreScan(keepPages, keepFilter);
+        });
         footActions.appendChild(retry);
         status.textContent = e && e.cancelled ? e.message
           : "Stopped at “" + (e.stepName || "a step") + "”: " + (e.message || e);
@@ -1203,6 +1358,50 @@
       clearActions();
       var names = state.files.map(function (f) { return f.name; }).join(", ");
       status.textContent = "Ready: " + names;
+      if (preset.multiple && state.files.length > 1 && !state.confirmedFiles) {
+        var labels = SPP_ORDER_LABELS[preset.id] || [];
+        var list = document.createElement("ol");
+        list.className = "spp-files";
+        list.setAttribute("aria-label", "Files in run order");
+        state.files.forEach(function (f, i) {
+          var li = document.createElement("li");
+          li.innerHTML = '<span class="spp-slot">' + esc(labels[i] || ("File " + (i + 1))) +
+            '</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+            esc(f.name) + "</span>";
+          [["↑", "Move up", -1], ["↓", "Move down", 1], ["✕", "Remove", 0]].forEach(function (cfg) {
+            var b = document.createElement("button");
+            b.type = "button"; b.textContent = cfg[0];
+            b.setAttribute("aria-label", cfg[1] + " " + f.name);
+            b.addEventListener("click", function () {
+              if (cfg[2] === 0) state.files.splice(i, 1);
+              else {
+                var j = i + cfg[2];
+                if (j < 0 || j >= state.files.length) return;
+                var t = state.files[i]; state.files[i] = state.files[j]; state.files[j] = t;
+              }
+              readyToRun();
+            });
+            li.appendChild(b);
+          });
+          list.appendChild(li);
+        });
+        actions.appendChild(list);
+        status.textContent = labels.length
+          ? "Check the order — " + labels.join(" first, then ") + " — then run."
+          : "Check these files and their order, then run.";
+        var confirmBtn = document.createElement("button");
+        confirmBtn.type = "button"; confirmBtn.className = "act";
+        confirmBtn.textContent = "▶ Run with these " + state.files.length + " files";
+        confirmBtn.addEventListener("click", function () {
+          state.confirmedFiles = true; readyToRun();
+        });
+        footActions.appendChild(confirmBtn);
+        var repick = document.createElement("button");
+        repick.type = "button"; repick.className = "act2"; repick.textContent = "Choose different files";
+        repick.addEventListener("click", function () { pickFiles(preset, state, readyToRun); });
+        footActions.appendChild(repick);
+        return;
+      }
       var pw = null, sig = null;
       if (preset.pause === "signature") {
         sig = document.createElement("input");
@@ -1233,6 +1432,7 @@
       if (sig) sig.focus(); else if (pw) pw.focus();
       else start(""); /* one tap: file chosen = run */
     }
+    state.readyToRun = readyToRun;
     if (preset.capture && !(state.files && state.files.length)) {
       state.scanPages = state.scanPages || [];
       state.scanFilter = state.scanFilter || "clean";
@@ -1347,6 +1547,11 @@
       camRunBtn.addEventListener("click", function () {
         stopCam(); start("");
       });
+      state.restoreScan = function (pages, filter) {
+        state.scanPages = pages || [];
+        if (filter) { state.scanFilter = filter; camWrap.querySelector("[data-cam-filter]").value = filter; }
+        renderPages();
+      };
       renderPages();
     }
     else if (state.files && state.files.length) readyToRun();
@@ -1356,6 +1561,22 @@
       choose.textContent = preset.multiple ? "Choose files" : "Choose file";
       choose.addEventListener("click", function () { pickFiles(preset, state, readyToRun); });
       footActions.appendChild(choose);
+      if (sampleFiles(preset.id)) {
+        var sampleBtn = document.createElement("button");
+        sampleBtn.type = "button"; sampleBtn.className = "act2";
+        sampleBtn.textContent = "Try a sample";
+        sampleBtn.addEventListener("click", function () {
+          status.textContent = "Making a sample file on this device…";
+          sampleFiles(preset.id).then(function (fs) {
+            state.files = fs; readyToRun();
+          }).catch(function () { status.textContent = "The sample could not be made — choose your own file instead."; });
+        });
+        footActions.appendChild(sampleBtn);
+      }
+      var copyBtn = document.createElement("button");
+      copyBtn.type = "button"; copyBtn.className = "act2"; copyBtn.textContent = "Copy link";
+      copyBtn.addEventListener("click", function () { sharePipeline(preset, status); });
+      footActions.appendChild(copyBtn);
       status.textContent = "Pick a file and the whole chain runs — no step-by-step tool hopping.";
     }
     return state;
@@ -1434,10 +1655,23 @@
       "<b>" + esc(p.short) + "</b><small>" + esc(p.desc) + "</small>" +
       '<div class="spp-io"><span>' + esc(m.input) + '</span><span aria-hidden="true">→</span><span>' + esc(m.output) + "</span></div>" +
       '<span class="spp-steps">' + p.steps.map(function (x) { return "<i>" + esc(x) + "</i>"; }).join('<span aria-hidden="true">→</span>') + "</span>" +
-      '<div class="spp-card-foot"><button type="button" class="spp-run" data-spp-run="' + p.id + '">▶ Run pipeline</button>' +
+      '<div class="spp-card-foot"><button type="button" class="spp-run" data-spp-run="' + p.id + '">' +
+      (p.goto ? "Open Résumé Builder →" : "▶ Run pipeline") + "</button>" +
+      '<button type="button" class="spp-guide" style="background:none;border:0;cursor:pointer;font:inherit" data-spp-copy="' + p.id + '" aria-label="Copy link to ' + esc(p.short) + '">Copy link</button>' +
       (p.blog ? '<a class="spp-guide" href="/blog/' + p.blog + '">Guide →</a>' : "") + "</div></article>";
   }
   function bindCards(scope) {
+    scope.querySelectorAll("[data-spp-copy]").forEach(function (b) {
+      if (b.__sppBound) return; b.__sppBound = true;
+      b.addEventListener("click", function () {
+        var p = presetById(b.getAttribute("data-spp-copy"));
+        if (!p) return;
+        var old = b.textContent;
+        sharePipeline(p, null);
+        b.textContent = "Link copied ✓";
+        setTimeout(function () { b.textContent = old; }, 1800);
+      });
+    });
     scope.querySelectorAll("[data-spp-run]").forEach(function (b) {
       if (b.__sppBound) return; b.__sppBound = true;
       b.addEventListener("click", function () {
@@ -1478,7 +1712,7 @@
       '<p class="spp-sub">Whole workflows in one tap — OCR to CSV, merge to protected PDF, résumé to cover letter. ' +
       'Files carry through every step and stay on this device (AI steps only with your own key, disclosed).</p>' +
       '<div class="spp-stats" style="margin-bottom:12px"><span>' + PRESETS.length + ' pipelines</span><span>Free</span><span>On-device</span><span>No sign-up</span></div>' +
-      '<div class="spp-cards">' + PRESETS.slice(0, 6).map(cardHtml).join("") + "</div>" +
+      '<div class="spp-cards">' + featuredPresets().map(cardHtml).join("") + "</div>" +
       '<p class="spp-sub" style="margin-top:12px"><a class="spp-btn" href="/page/pipelines">See all ' + PRESETS.length + ' pipelines →</a> ' +
       '<a href="/tool/workflow-builder" data-goto-tool="workflow-builder">Build your own chain</a></p>';
   }
@@ -1581,7 +1815,7 @@
       }).join("") + "</div></div>" +
       '<p class="spp-count" data-spp-count>' + PRESETS.length + " pipelines — tap one to run it</p>" +
       '<h3 class="spp-sec" data-spp-featured-head>Featured</h3>' +
-      '<div class="spp-cards spp-cards-all" data-spp-featured>' + PRESETS.slice(0, 6).map(cardHtml).join("") + "</div>" +
+      '<div class="spp-cards spp-cards-all" data-spp-featured>' + featuredPresets().map(cardHtml).join("") + "</div>" +
       '<h3 class="spp-sec">All pipelines</h3>' +
       '<div class="spp-cards spp-cards-all" data-spp-all>' + PRESETS.map(cardHtml).join("") + "</div>" +
       '<p class="spp-empty" data-spp-empty hidden>No pipeline matches — try another word or category.</p>' +
@@ -1619,6 +1853,15 @@
         (browsing ? " — tap one to run it" : " match — tap one to run it");
     }
     search.addEventListener("input", applyFilter);
+    var hashId = (location.hash || "").replace(/^#/, "");
+    var hashPreset = hashId && presetById(hashId);
+    if (hashPreset && !host.getAttribute("data-spp-deeplink")) {
+      host.setAttribute("data-spp-deeplink", hashId);
+      setTimeout(function () {
+        if (hashPreset.goto) { location.href = hashPreset.goto; return; }
+        openPanel(hashPreset, null);
+      }, 60);
+    }
     chips.forEach(function (chip) {
       chip.addEventListener("click", function () {
         activeCat = chip.getAttribute("data-spp-chip");
@@ -1706,6 +1949,7 @@
     invoiceLocalExtract: invoiceLocalExtract, aiReplyToRows: aiReplyToRows,
     chartData: chartData, findPii: findPii, luhnOk: luhnOk, wordsToLines: wordsToLines, scanTableRows: scanTableRows,
     runSteps: runSteps, runPreset: runPreset, stepChains: stepChains,
-    engines: engines, sppMeta: sppMeta, SPP_CATS: SPP_CATS, cardHtml: cardHtml, SUITE_PIPELINES: SUITE_PIPELINES, SUITE_TEMPLATES: SUITE_TEMPLATES, suitePipelines: suitePipelines, openPanel: typeof document !== "undefined" ? openPanel : null
+    engines: engines, sppMeta: sppMeta, SPP_FEATURED: SPP_FEATURED, featuredPresets: featuredPresets,
+    SPP_HINTS: SPP_HINTS, SPP_ORDER_LABELS: SPP_ORDER_LABELS, sampleFiles: sampleFiles, pipelineLink: pipelineLink, SPP_CATS: SPP_CATS, cardHtml: cardHtml, SUITE_PIPELINES: SUITE_PIPELINES, SUITE_TEMPLATES: SUITE_TEMPLATES, suitePipelines: suitePipelines, openPanel: typeof document !== "undefined" ? openPanel : null
   };
 });
