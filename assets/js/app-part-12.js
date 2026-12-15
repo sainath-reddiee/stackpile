@@ -2844,13 +2844,94 @@ async function runPdfTool(mode,files){
     await saveDoc(ndN,"n-up.pdf"); return;
   }
   if(mode==="crop"){
-    var mgC=parseFloat(($("fpText")&&$("fpText").value)||"");
-    if(isNaN(mgC)||mgC<0)throw new Error("Type the margin to trim from each side, in points (72 points = 1 inch).");
-    doc.getPages().forEach(function(p){var s=p.getSize(); if(s.width-2*mgC<50||s.height-2*mgC<50)throw new Error("That margin is too large for a page in this PDF ("+Math.round(s.width)+"×"+Math.round(s.height)+" points)."); p.setCropBox(mgC,mgC,s.width-2*mgC,s.height-2*mgC);});
+    /* Per-side margins (drag box fills these), scope, and auto
+       white-space crop. The registry UI has offered these controls;
+       the engine now honours each side separately instead of one
+       uniform margin. */
+    var cropModeC=(($("fpCropMode")&&$("fpCropMode").value)||"manual");
+    var scopeC=(($("fpCropScope")&&$("fpCropScope").value)||"all");
+    var totalC=doc.getPageCount();
+    var inScopeC=function(n){ /* 1-based */
+      if(scopeC==="odd")return n%2===1;
+      if(scopeC==="even")return n%2===0;
+      if(scopeC==="range"){
+        var specC=(($("fpCropRange")&&$("fpCropRange").value)||"").trim();
+        if(!specC)throw new Error("Type the pages to crop, like 2,4-6 — or choose All pages.");
+        var setC={};
+        specC.split(",").forEach(function(tok){
+          tok=tok.trim(); if(!tok)return;
+          var mC=tok.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+          if(!mC)throw new Error("\u201c"+tok+"\u201d isn't a page or range — list pages like 2,4-6.");
+          var aC=parseInt(mC[1],10),bC=mC[2]?parseInt(mC[2],10):aC;
+          if(aC<1||bC>totalC||bC<aC)throw new Error("Pages "+tok+" aren't in this PDF — it has "+spPageWord(totalC)+".");
+          for(var kC=aC;kC<=bC;kC++)setC[kC]=1;
+        });
+        inScopeC=function(n2){return !!setC[n2];};
+        return !!setC[n];
+      }
+      return true;
+    };
+    var croppedN=0,skippedBlankC=0,detailC="";
+    if(cropModeC==="auto"){
+      var padC=parseFloat(($("fpCropPad")&&$("fpCropPad").value)||"12");
+      if(isNaN(padC)||padC<0)padC=12; if(padC>72)padC=72;
+      if(typeof pdfjsLib==="undefined")throw new Error("Auto-crop needs the PDF renderer, which didn't load — check your connection and reload, or use manual margins.");
+      if(typeof ensurePdfJsWorker==="function")ensurePdfJsWorker();
+      var bytesC=await files[0].arrayBuffer();
+      var pdocC=await pdfjsLib.getDocument({data:bytesC.slice(0)}).promise;
+      try{
+        for(var piC=0;piC<totalC;piC++){
+          if(!inScopeC(piC+1))continue;
+          var pgC=await pdocC.getPage(piC+1);
+          var vpC=pgC.getViewport({scale:1});
+          var scaleC=Math.min(1,900/Math.max(vpC.width,vpC.height));
+          var vp2C=pgC.getViewport({scale:scaleC});
+          var cvC=document.createElement("canvas");
+          cvC.width=Math.max(1,Math.round(vp2C.width)); cvC.height=Math.max(1,Math.round(vp2C.height));
+          var ctxC=cvC.getContext("2d",{willReadFrequently:true});
+          ctxC.fillStyle="#fff"; ctxC.fillRect(0,0,cvC.width,cvC.height);
+          await pgC.render({canvasContext:ctxC,viewport:vp2C}).promise;
+          var imgC=ctxC.getImageData(0,0,cvC.width,cvC.height).data;
+          var minX=cvC.width,minY=cvC.height,maxX=-1,maxY=-1;
+          for(var yyC=0;yyC<cvC.height;yyC++){
+            for(var xxC=0;xxC<cvC.width;xxC++){
+              var iiC=(yyC*cvC.width+xxC)*4;
+              if(imgC[iiC]<245||imgC[iiC+1]<245||imgC[iiC+2]<245){
+                if(xxC<minX)minX=xxC; if(xxC>maxX)maxX=xxC;
+                if(yyC<minY)minY=yyC; if(yyC>maxY)maxY=yyC;
+              }
+            }
+          }
+          if(maxX<0){skippedBlankC++;continue;}
+          var pageC=doc.getPage(piC),boxC=pageC.getCropBox();
+          var lC=Math.max(0,minX/scaleC-padC),rC=Math.max(0,(cvC.width-1-maxX)/scaleC-padC);
+          var tC=Math.max(0,minY/scaleC-padC),bC=Math.max(0,(cvC.height-1-maxY)/scaleC-padC);
+          if(boxC.width-lC-rC<50||boxC.height-tC-bC<50)continue;
+          pageC.setCropBox(boxC.x+lC,boxC.y+bC,boxC.width-lC-rC,boxC.height-tC-bC);
+          croppedN++;
+        }
+      }finally{try{pdocC.destroy();}catch(eC){}}
+      detailC="Auto-cropped white space (keeping "+padC+" points breathing room) on "+spPageWord(croppedN)+(skippedBlankC?"; "+spPageWord(skippedBlankC)+" blank, left as-is":"")+".";
+      if(!croppedN)throw new Error("Auto-crop found no white space to trim on the chosen pages — the content already reaches the edges, or those pages are blank. No new file was made.");
+    }else{
+      var mLC=parseFloat(($("fpCropL")&&$("fpCropL").value)||""),mRC=parseFloat(($("fpCropR")&&$("fpCropR").value)||""),
+          mTC=parseFloat(($("fpCropT")&&$("fpCropT").value)||""),mBC=parseFloat(($("fpCropB")&&$("fpCropB").value)||"");
+      if([mLC,mRC,mTC,mBC].some(function(v){return isNaN(v)||v<0;}))
+        throw new Error("Type a margin for each side in points (72 points = 1 inch), or drag on the page preview to draw the area to keep.");
+      doc.getPages().forEach(function(p,idxC){
+        if(!inScopeC(idxC+1))return;
+        var bx=p.getCropBox();
+        if(bx.width-mLC-mRC<50||bx.height-mTC-mBC<50)
+          throw new Error("Those margins are too large for page "+(idxC+1)+" ("+Math.round(bx.width)+"×"+Math.round(bx.height)+" points) — they would leave under 50 points. Trim less on that side.");
+        p.setCropBox(bx.x+mLC,bx.y+mBC,bx.width-mLC-mRC,bx.height-mTC-mBC);
+        croppedN++;
+      });
+      detailC="Trimmed left "+mLC+", right "+mRC+", top "+mTC+", bottom "+mBC+" points on "+spPageWord(croppedN)+(scopeC!=="all"?" ("+scopeC+" pages)":"")+".";
+    }
     var cropName=spOutName(files[0],"cropped");
     var cropBlob=await saveDoc(doc,cropName);
-    spResultShow({title:"Cropped margins in "+cropName,
-      lines:["Trimmed "+mgC+" points (≈"+Math.round(mgC*25.4/72)+" mm) from each side of "+spPageWord(doc.getPageCount())+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(cropBlob.size)+"."],
+    spResultShow({title:"Cropped — "+cropName,
+      lines:[detailC+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(cropBlob.size)+". Cropping sets the visible page box; hidden content can still exist in the file — it is not redaction."],
       carryBlob:cropBlob,carryName:cropName});
     fileMsg("Done — "+cropName+" is ready: tap the Download button below to save it.",true);
     return;
@@ -2888,8 +2969,7 @@ async function runPdfTool(mode,files){
           if(!/^\d+$/.test(tokR)){badR="“"+tokR+"” isn't a page number — list page numbers like 3,1,2.";break;}
           var nR=parseInt(tokR,10);
           if(nR<1||nR>totR){badR="Page "+nR+" isn't in this PDF — it has "+spPageWord(totR)+".";break;}
-          if(seenR[nR]){badR="Page "+nR+" is listed twice — each page can appear once.";break;}
-          seenR[nR]=1;orderR.push(nR);
+          seenR[nR]=1;orderR.push(nR); /* repeats duplicate the page in place */
         }
         if(badR)throw new Error(badR);
         for(var ri=1;ri<=totR;ri++)if(!seenR[ri])orderR.push(ri);
@@ -2899,7 +2979,7 @@ async function runPdfTool(mode,files){
     var reName=spOutName(files[0],"reordered");
     var reBlob=await saveDoc(ndR,reName);
     spResultShow({title:"Pages reordered in "+reName,
-      lines:["New order: "+esc(orderR.join(", "))+" · "+spPageWord(totR)+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(reBlob.size)+"."],
+      lines:["New order: "+esc(orderR.join(", "))+" · "+spPageWord(totR)+" in → "+spPageWord(orderR.length)+" out"+(orderR.length>totR?" (repeated numbers duplicated those pages)":"")+" · "+fmtBytes(files[0].size)+" → "+fmtBytes(reBlob.size)+"."],
       carryBlob:reBlob,carryName:reName});
     fileMsg("Done — "+reName+" is ready: tap the Download button below to save it.",true);
     return;
@@ -3001,7 +3081,40 @@ async function runPdfTool(mode,files){
   if(mode==="formfill"){
     var formF=doc.getForm();
     var fieldsF=formF.getFields();
-    if(!fieldsF.length)throw new Error("This PDF has no fillable form fields (AcroForm). Flat or scanned PDFs can't be filled this way.");
+    /* Manual text mode: place text on any PDF (flat/scanned too),
+       one line per entry: page | x% | y% | text, x/y from top-left. */
+    var manualSpecF=(($("fpManual")&&$("fpManual").value)||"").trim();
+    var manualSizeF=parseFloat(($("fpManualSize")&&$("fpManualSize").value)||"11");
+    if(isNaN(manualSizeF))manualSizeF=11;
+    manualSizeF=Math.min(72,Math.max(6,manualSizeF));
+    var manualDoneF=0;
+    async function applyManualF(){
+      if(!manualSpecF)return 0;
+      var fontMF=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+      var totalMF=doc.getPageCount(),doneMF=0;
+      var linesMF=manualSpecF.split("\n");
+      for(var liMF=0;liMF<linesMF.length;liMF++){
+        var rawMF=linesMF[liMF].trim(); if(!rawMF)continue;
+        var partsMF=rawMF.split("|").map(function(x){return x.trim();});
+        if(partsMF.length<4||!partsMF.slice(3).join("|"))
+          throw new Error("Manual text line \u201c"+rawMF+"\u201d needs the form: page | x% | y% | text — for example 1 | 12 | 18 | Asha Verma.");
+        var pgMF=parseInt(partsMF[0],10),xMF=parseFloat(partsMF[1]),yMF=parseFloat(partsMF[2]);
+        var txtMF=partsMF.slice(3).join("|");
+        if(isNaN(pgMF)||pgMF<1||pgMF>totalMF)
+          throw new Error("Manual text page "+partsMF[0]+" isn't in this PDF — it has "+spPageWord(totalMF)+".");
+        if(isNaN(xMF)||isNaN(yMF)||xMF<0||xMF>100||yMF<0||yMF>100)
+          throw new Error("Manual text position \u201c"+partsMF[1]+" | "+partsMF[2]+"\u201d must be percentages from 0 to 100, measured from the top-left.");
+        var pageMF=doc.getPage(pgMF-1),boxMF=pageMF.getCropBox();
+        var safeMF=(typeof pdfSafeText==="function")?pdfSafeText(txtMF):txtMF.replace(/[^\x20-\x7E]/g,"?");
+        pageMF.drawText(safeMF,{x:boxMF.x+boxMF.width*xMF/100,
+          y:boxMF.y+boxMF.height*(1-yMF/100)-manualSizeF,
+          size:manualSizeF,font:fontMF,color:PDFLib.rgb(0.08,0.08,0.08)});
+        doneMF++;
+      }
+      manualDoneF=doneMF;
+      return doneMF;
+    }
+    if(!fieldsF.length&&!manualSpecF)throw new Error("This PDF has no fillable form fields (AcroForm). It can still be filled with manual text: use the Manual text box (page | x% | y% | text) to place text on the page.");
     function fieldTypeF(fl){
       var nm=fl.getName();
       try{var tf=formF.getTextField(nm);return {kind:"text",label:tf.isMultiline()?"Text (multi-line)":"Text",field:tf};}catch(e){}
@@ -3042,7 +3155,7 @@ async function runPdfTool(mode,files){
         }catch(e){badValueF.push(nm);}
       });
       var problemsF=unknownF.length+badValueF.length+unreadableF.length;
-      if(!filledN){
+      if(!filledN&&!manualSpecF){
         $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc("Nothing was filled — no new file was made.\n\nFields in this form:\n"+listF.join("\n"))+"</pre>";
         spResultShow({warn:true,title:"Nothing was filled — no new file was made",
           lines:[(unknownF.length?unknownF.length+" field(s) not found: "+unknownF.map(esc).join(", ")+". ":"")
@@ -3052,13 +3165,14 @@ async function runPdfTool(mode,files){
           againLabel:"Choose another file",keep:true});
         fileMsg("Nothing was filled — see the card above. No new file was made.",true); return;
       }
+      await applyManualF();
       try{formF.updateFieldAppearances(await doc.embedFont(PDFLib.StandardFonts.Helvetica));}catch(e){}
       var flattenF=!$ ("fpFlatten")||$("fpFlatten").checked;
       if(flattenF){try{formF.flatten();}catch(eFlat){flattenF=false;}}
       var ffName=spOutName(files[0],"filled");
       var ffBlob=await saveDoc(doc,ffName);
       $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc("Filled "+filledN+" field(s)."+(problemsF?"\nNot filled: "+problemsF+" — see the card above.":"")+"\n\nFields in this form:\n"+listF.join("\n"))+"</pre>";
-      var ffLines=["Filled "+filledN+" of "+typedF.length+" field(s) in "+esc(files[0].name)+" · "+fmtBytes(ffBlob.size)+"."];
+      var ffLines=["Filled "+filledN+" of "+typedF.length+" field(s)"+(manualDoneF?" and placed "+manualDoneF+" manual text line(s)":"")+" in "+esc(files[0].name)+" · "+fmtBytes(ffBlob.size)+"."];
       if(unknownF.length)ffLines.push(unknownF.length+" field(s) not found: "+unknownF.map(esc).join(", ")+" — those lines matched nothing, so check for typos. This fill is partial.");
       if(badValueF.length)ffLines.push("Could not use: "+badValueF.map(esc).join("; ")+". This fill is partial.");
       if(unreadableF.length)ffLines.push("Lines without = were ignored: "+unreadableF.map(esc).join(", ")+".");
@@ -3066,6 +3180,16 @@ async function runPdfTool(mode,files){
       ffLines.push(flattenF?"Flattened on export: the filled values are fixed text now and the fields can no longer be edited.":"Not flattened: the fields stay fillable in the copy, so values can still be changed.");
       spResultShow({warn:!!problemsF,title:(problemsF?"Partially filled":"Filled")+" — "+ffName+" is ready",lines:ffLines,carryBlob:ffBlob,carryName:ffName});
       fileMsg("Done — "+ffName+" is ready: tap the Download button below to save it."+(problemsF?" Note: the fill is partial — see the card above.":""),true); return;
+    }
+    if(manualSpecF){
+      await applyManualF();
+      var mfName=spOutName(files[0],"filled");
+      var mfBlob=await saveDoc(doc,mfName);
+      $("fileResult").innerHTML="";
+      spResultShow({title:"Manual text placed — "+mfName+" is ready",
+        lines:["Placed "+manualDoneF+" manual text line(s) at "+manualSizeF+" pt on "+esc(files[0].name)+" · "+fmtBytes(mfBlob.size)+". The text is drawn onto the page, so it shows in every reader"+(typedF.length?"; the "+typedF.length+" fillable field(s) were left untouched — add name=value lines above to fill them too.":". This PDF has no fillable fields, which is exactly what manual text is for.")],
+        carryBlob:mfBlob,carryName:mfName});
+      fileMsg("Done — "+mfName+" is ready: tap the Download button below to save it.",true); return;
     }
     $("fileResult").innerHTML='<pre class="mono" style="white-space:pre-wrap;font-size:.88rem;background:var(--code-bg);border-radius:10px;padding:14px">'+esc("Form fields ("+typedF.length+"):\n"+listF.join("\n")+"\n\nTo fill: put lines of  field-name=value  in the box above and run again.\nText fields take any text, checkboxes take yes or no, choice fields take one of their listed options.")+"</pre>";
     spResultShow({title:typedF.length+" form field(s) in "+files[0].name,

@@ -3617,8 +3617,7 @@ function sp2OptsChanged(el){
         if(!/^\d+$/.test(tok)){bad="“"+tok+"” isn't a page number — list page numbers like 3,1,2.";break;}
         var n=parseInt(tok,10);
         if(n<1||n>SP2.pages){bad="Page "+n+" isn't in this PDF — it has "+spPageWord(SP2.pages)+".";break;}
-        if(seen[n]){bad="Page "+n+" is listed twice — each page can appear once.";break;}
-        seen[n]=1;order.push(n);
+        seen[n]=1;order.push(n); /* repeats duplicate the page in place */
       }
       if(bad)SP2.textErr=bad;
       else{
@@ -3725,7 +3724,7 @@ function sp2NoteText(){
   if(id==="pdf-extract-pages")return "Tap the pages you want to keep, or use the Odd / Even / Blank shortcuts. They become a new PDF (or one PDF per page).";
   if(id==="pdf-split-size")return "First page shown. The part list under it is measured from your file, so you can see the split before you run it.";
   if(id==="pdf-split-text")return "First page shown. Pages are matched on their text layer; scanned pages with no text are flagged, not guessed.";
-  if(id==="pdf-reorder")return "Drag pages into the order you want, or use the arrow buttons.";
+  if(id==="pdf-reorder")return "Drag pages into the order you want, use the arrow buttons, or type the order — repeat a number to duplicate that page.";
   if(id==="pdf-rotate")return "Tap ↻ on a page to turn just that page, or choose an angle below to turn every page.";
   if(id==="pdf-split")return "This is what you will get — the list updates as you change the options below. Pick mode: tap pages to choose them. Custom mode: click \u2702 Cut after on a page to set a cut point.";
   if(id==="pdf-compress")return "Original and compressed previews side by side — page through them and zoom before you commit. Pick a level, or a target size like Under 2 MB, below.";
@@ -4192,7 +4191,7 @@ function sp2RenderGridState(){
       var picked=Object.keys(SP2.del).length;
       foot.textContent=picked?picked+" of "+SP2.pages+" pages selected to extract.":"No pages selected yet — tap pages or use a shortcut above.";
     }else if(SP2.toolId==="pdf-reorder"){
-      var changed=SP2.order&&SP2.order.some(function(p,i){return p!==i+1;});
+      var changed=SP2.order&&(SP2.order.length!==SP2.pages||SP2.order.some(function(p,i){return p!==i+1;}));
       foot.textContent=changed?"New order: "+SP2.order.join(", "):"Pages are in their original order.";
     }else if(SP2.toolId==="pdf-rotate"){
       var turned=Object.keys(SP2.rot).filter(function(k){return SP2.rot[k]%360!==0;}).length;
@@ -4655,7 +4654,7 @@ function sp2CtaState(fileCount){
   }
   if(id==="pdf-reorder"){
     if(SP2.textErr)return {label:"Reorder pages",disabled:true,hint:SP2.textErr};
-    var changed=SP2.order&&SP2.order.some(function(p,i){return p!==i+1;});
+    var changed=SP2.order&&(SP2.order.length!==SP2.pages||SP2.order.some(function(p,i){return p!==i+1;}));
     if(!changed)return {label:"Reorder pages",disabled:true,hint:"Move a page to change the order"};
     return {label:"Reorder pages",disabled:false,hint:""};
   }
