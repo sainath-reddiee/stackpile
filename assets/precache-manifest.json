@@ -1,11 +1,11 @@
 {
- "build": "6a98ab7334b3",
- "totalBytes": 5433172,
+ "build": "90d98147715a",
+ "totalBytes": 5437528,
  "entries": [
   {
    "url": "/index.html",
    "bytes": 381734,
-   "hash": "40dac616c5704e34"
+   "hash": "d50a13ec51b41b5e"
   },
   {
    "url": "/manifest.webmanifest",
@@ -153,14 +153,14 @@
    "hash": "0a249ffba107700c"
   },
   {
-   "url": "/assets/js/bergamot.js?v=dce52fa8",
-   "bytes": 23418,
-   "hash": "dce52fa8d5c601dd"
+   "url": "/assets/js/bergamot.js?v=2b33a178",
+   "bytes": 23416,
+   "hash": "2b33a178907c0269"
   },
   {
-   "url": "/assets/js/page-translate.js?v=51502f42",
-   "bytes": 85023,
-   "hash": "51502f422ef0efd6"
+   "url": "/assets/js/page-translate.js?v=e63d5465",
+   "bytes": 89381,
+   "hash": "e63d546520bbbaac"
   },
   {
    "url": "/assets/js/studios-pro.js?v=832ea831",
