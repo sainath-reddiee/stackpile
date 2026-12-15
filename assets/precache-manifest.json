@@ -1,11 +1,11 @@
 {
- "build": "3c763f96b0db",
- "totalBytes": 5444620,
+ "build": "634cd576989b",
+ "totalBytes": 5436960,
  "entries": [
   {
    "url": "/index.html",
    "bytes": 381734,
-   "hash": "eb9a2c135172c66f"
+   "hash": "1c9ed6e2b897f5cd"
   },
   {
    "url": "/manifest.webmanifest",
@@ -158,9 +158,9 @@
    "hash": "2b33a178907c0269"
   },
   {
-   "url": "/assets/js/page-translate.js?v=73042a8b",
-   "bytes": 95870,
-   "hash": "73042a8be6bc4130"
+   "url": "/assets/js/page-translate.js?v=43b51b19",
+   "bytes": 88210,
+   "hash": "43b51b19e795c2e1"
   },
   {
    "url": "/assets/js/studios-pro.js?v=832ea831",
