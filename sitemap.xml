@@ -12,4 +12,32 @@
     <loc>https://stackpile.dev/sitemap-blog.xml</loc>
     <lastmod>2026-12-15</lastmod>
   </sitemap>
+  <sitemap>
+    <loc>https://stackpile.dev/sitemap-i18n-ar.xml</loc>
+    <lastmod>2026-12-15</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://stackpile.dev/sitemap-i18n-de.xml</loc>
+    <lastmod>2026-12-15</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://stackpile.dev/sitemap-i18n-es.xml</loc>
+    <lastmod>2026-12-15</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://stackpile.dev/sitemap-i18n-fr.xml</loc>
+    <lastmod>2026-12-15</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://stackpile.dev/sitemap-i18n-id.xml</loc>
+    <lastmod>2026-12-15</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://stackpile.dev/sitemap-i18n-pt.xml</loc>
+    <lastmod>2026-12-15</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://stackpile.dev/sitemap-i18n-vi.xml</loc>
+    <lastmod>2026-12-15</lastmod>
+  </sitemap>
 </sitemapindex>

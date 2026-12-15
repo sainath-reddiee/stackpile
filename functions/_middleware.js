@@ -39,6 +39,7 @@
  */
 import META from "./route-meta.js";
 import PRERENDER_META from "./prerender-meta.js";
+import I18N_LOCALES from "./i18n-locales.js";
 
 const ORIGIN = "https://stackpile.dev";
 const OG_IMAGE = ORIGIN + "/assets/img/og-image.png";
@@ -141,6 +142,29 @@ function decide(method, rawPath, accept) {
   }
   if (path === "/page/advertise" || path === "/page/advertise/") {
     return { action: "redirect", path: "/page/sponsors" };
+  }
+  /* Localized static pages: /<lang><path> for active locales (edge-rendered
+     from assets/i18n-static/<lang>.json). Article bodies are not translated
+     yet (Batch 3), so /<lang>/blog/<slug> 301s to the English article —
+     no untranslated duplicates, no fake hreflang. */
+  const locMatch = /^\/([a-z]{2})(\/.*)?$/.exec(path);
+  if (locMatch && I18N_LOCALES[locMatch[1]]) {
+    const lang = locMatch[1];
+    let base = locMatch[2] || "/";
+    if (base.length > 1 && base.endsWith("/")) {
+      const trimmed = base.replace(/\/+$/, "") || "/";
+      if (hasRoute(trimmed)) return { action: "redirect", path: "/" + lang + (trimmed === "/" ? "/" : trimmed) };
+      base = trimmed;
+    }
+    if (base === "/page/advertise") return { action: "redirect", path: "/" + lang + "/page/sponsors" };
+    if (hasRoute(base)) {
+      const bm = ROUTES[base];
+      if (bm.k === "article" || base === "/page/audit" || bm.x) {
+        return { action: "redirect", path: base };
+      }
+      return { action: "route", path: base, locale: lang };
+    }
+    return { action: "notfound", path };
   }
   if (hasRoute(path)) return { action: "route", path };
   if (path.length > 1 && path.endsWith("/")) {
@@ -919,6 +943,55 @@ function injectBody(html, entry) {
   return out;
 }
 
+
+/* ================= Localized static pages =================
+   /<lang><path> serves the SPA shell with localized title/description/
+   canonical, hreflang cluster (all active locales + x-default English),
+   html lang/dir, localized H1/description slots, and a boot script that
+   pins stackpile_lang_v1 so the SPA renders in that language with the
+   instant dictionary pack. English prerender body is NOT injected on
+   localized routes (it would show English body text). Data:
+   assets/i18n-static/<lang>.json via ASSETS, cached per isolate. */
+const i18nCache = new Map();
+async function loadI18n(env, origin, lang) {
+  if (i18nCache.has(lang)) return i18nCache.get(lang);
+  let data = null;
+  try {
+    const res = await env.ASSETS.fetch(new Request(origin + "/assets/i18n-static/" + lang + ".json"));
+    if (res && res.ok) data = await res.json();
+  } catch (e) { data = null; }
+  if (data && data.routes) i18nCache.set(lang, data);
+  return data;
+}
+function hreflangLinks(basePath) {
+  const links = ['<link rel="alternate" hreflang="x-default" href="' + ORIGIN + basePath + '" />',
+    '<link rel="alternate" hreflang="en" href="' + ORIGIN + basePath + '" />'];
+  for (const [lang, cfg] of Object.entries(I18N_LOCALES)) {
+    links.push('<link rel="alternate" hreflang="' + cfg.hreflang + '" href="' +
+      ORIGIN + "/" + lang + (basePath === "/" ? "/" : basePath) + '" />');
+  }
+  return links.join("\n    ");
+}
+function localizeHtml(html, lang, basePath, entry) {
+  const cfg = I18N_LOCALES[lang] || {};
+  let out = html.replace(/<html lang="[^"]*"/,
+    '<html lang="' + (cfg.hreflang || lang) + '"' + (cfg.dir === "rtl" ? ' dir="rtl"' : ""));
+  out = repOnce(out, /(<link rel="canonical"[^>]*>)/,
+    "$1\n    " + hreflangLinks(basePath));
+  const boot = '<script>window.__SP_LOCALE=' + JSON.stringify(lang) +
+    ';try{localStorage.setItem("stackpile_lang_v1",' + JSON.stringify(lang) + ')}catch(e){}</script>';
+  out = repOnce(out, /(<meta charset="[^"]*" \/>)/, "$1\n    " + boot);
+  if (entry) {
+    out = out.replace('<h1 id="toolName"></h1>',
+      '<h1 id="toolName">' + escText(entry[2] || "") + "</h1>");
+    out = out.replace('<p class="desc" id="toolDesc"></p>',
+      '<p class="desc" id="toolDesc">' + escText(entry[1] || "") + "</p>");
+    out = out.replace('<h1 id="catTitle"></h1>',
+      '<h1 id="catTitle">' + escText(entry[2] || "") + "</h1>");
+  }
+  return out;
+}
+
 // Test-only hooks (harmless in production: nothing external can call
 // them; Pages routes only on onRequest*). The harness uses these to
 // widen/narrow the allowlists and reset isolate caches between cases.
@@ -936,6 +1009,9 @@ export const __prerenderTest = {
   },
   chunkFileForPath,
   validEntry,
+  decide,
+  hreflangLinks,
+  localizeHtml,
   injectBody,
   rewritePage,
   demoteShellHeadings,
@@ -1006,7 +1082,7 @@ export async function onRequest(context) {
       url
     ) {
       const m0 = META.routes && META.routes[decision.path];
-      if (m0 && !m0.x && prerenderAllowed(decision.path, m0)) {
+      if (m0 && !m0.x && !decision.locale && prerenderAllowed(decision.path, m0)) {
         chunkPromise = loadChunk(context.env, url.origin, chunkFileForPath(decision.path));
       }
     }
@@ -1046,7 +1122,22 @@ export async function onRequest(context) {
         entry = null; /* fail open to meta-only */
       }
     }
-    let out = rewritePage(html, path, m, entry && entry.faq);
+    let out;
+    if (decision.locale && url) {
+      const data = context.env && context.env.ASSETS
+        ? await loadI18n(context.env, url.origin, decision.locale) : null;
+      const entryL = data && data.routes ? data.routes[path] : null;
+      const mL = entryL ? Object.assign({}, m, { t: entryL[0], d: entryL[1] }) : m;
+      out = rewritePage(html, "/" + decision.locale + (path === "/" ? "/" : path), mL, null);
+      out = localizeHtml(out, decision.locale, path, entryL);
+    } else {
+      out = rewritePage(html, path, m, entry && entry.faq);
+      /* hreflang cluster on English indexable non-article routes too */
+      if (!m.x && m.k !== "article" && path !== "/page/audit") {
+        out = repOnce(out, /(<link rel="canonical"[^>]*>)/,
+          "$1\n    " + hreflangLinks(path));
+      }
+    }
     let injected = false;
     if (entry) {
       try {

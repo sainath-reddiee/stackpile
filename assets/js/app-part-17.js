@@ -1186,11 +1186,20 @@ toolCats().forEach(function(c){SLUG2CAT[catSlug(c[0])]=c[0];});
    media, files, text, security, design, business-finance, money,
    social-marketing, utilities, students, productivity, office. */
 var RESERVED_ROUTE={tool:1,blog:1,categories:1,discovery:1,directory:1,search:1,settings:1,library:1,recent:1,favorites:1,favourites:1,page:1,assets:1,admin:1,api:1};
+/* Localized static pages live at /<lang><path> (edge-rendered); the SPA
+   routes on the unprefixed path and the language is pinned by the
+   middleware boot script (window.__SP_LOCALE / stackpile_lang_v1). */
+var SP_LOCALES={es:1,fr:1,de:1,pt:1,id:1,vi:1,ar:1,ja:1,it:1,nl:1,pl:1,tr:1,ru:1,uk:1,zh:1,ko:1};
+function stripLocale(path){
+  var m=/^\/([a-z]{2})(\/.*)?$/.exec(path||"");
+  if(m&&SP_LOCALES[m[1]])return m[2]||"/";
+  return path;
+}
 function readRouteRaw(){
   var hash=location.hash||"";
   if(hash.indexOf("#/")===0&&hash!=="#/")return hash.slice(2);
   if(location.protocol==="file:")return "";
-  var path=location.pathname||"/";
+  var path=stripLocale(location.pathname||"/");
   path=path.replace(/\/index\.html$/i,"/");
   if(path.length>1&&path.charAt(path.length-1)==="/")path=path.slice(0,-1);
   var rel=(!path||path==="/")?"":path.replace(/^\//,"");
@@ -1203,7 +1212,7 @@ function routeNeedsApply(){
   return !!(raw&&raw!=="/");
 }
 function locKey(){
-  var path=location.pathname||"/";
+  var path=stripLocale(location.pathname||"/");
   path=path.replace(/\/index\.html$/i,"/");
   if(path.length>1&&path.charAt(path.length-1)==="/")path=path.slice(0,-1);
   if(!path)path="/";
