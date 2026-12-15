@@ -1072,7 +1072,7 @@
     + ".spp-btn{display:inline-block;background:var(--accent,#0e7a5f);color:#fff!important;text-decoration:none;font-weight:900;border-radius:12px;padding:12px 18px;min-height:24px}"
     + ".spp-faq details{border:1.5px solid var(--line,#d8c9ae);border-radius:14px;padding:12px 14px;margin:0 0 8px;background:var(--panel,#fffaf0)}.spp-faq summary{font-weight:900;cursor:pointer;min-height:24px}.spp-faq p{color:var(--ink-2,#5b4a38);line-height:1.5;margin:8px 0 0}"
     + ".spp-empty{padding:22px;text-align:center;color:var(--ink-2,#5b4a38);font-weight:700}"
-    + ".spp-hint{border:1.5px dashed var(--line,#d8c9ae);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(14,122,95,.06)}.spp-hint b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.spp-hint code{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;white-space:pre-wrap;word-break:break-word}"
+    + ".spp-hint{border:1.5px dashed var(--line,#d8c9ae);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(14,122,95,.06)}.spp-hint b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.spp-hint code,.spp-hint .spp-hint-txt{display:block;font-family:ui-monospace,Menlo,monospace;font-size:.8rem;white-space:pre-wrap;word-break:break-word}"
     + ".spp-files{list-style:none;margin:10px 0;padding:0}.spp-files li{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1.5px solid var(--line,#d8c9ae);border-radius:12px;margin-bottom:6px;font-size:.88rem;font-weight:700}.spp-files .spp-slot{flex:0 0 auto;background:var(--accent,#0e7a5f);color:#fff;border-radius:8px;padding:3px 8px;font-size:.72rem}.spp-files button{flex:0 0 auto;width:40px;height:40px;border:1.5px solid var(--line,#d8c9ae);border-radius:10px;background:var(--panel,#fffaf0);cursor:pointer;font-weight:900}"
     + ".spp-cam{width:100%;border-radius:14px;border:2px solid var(--ink,#26190e);background:#000;aspect-ratio:4/3;object-fit:cover}"
     + ".spp-pages{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.spp-page{width:104px;border:1.5px solid var(--line,#d8c9ae);border-radius:12px;padding:6px;background:var(--bg,#fff)}"
@@ -1256,7 +1256,7 @@
       + '<div class="spp-progress" aria-hidden="true">' + preset.steps.map(function () { return "<i></i>"; }).join("") + "</div>"
       + '<div class="spp-sheet-body"><span class="spp-tag" data-spp-tag>1-CLICK PIPELINE · ' + preset.steps.length + ' STEPS · ON-DEVICE</span>'
       + "<p>" + esc(preset.desc) + "</p>"
-      + (SPP_HINTS[preset.id] ? '<div class="spp-hint"><b>What to give it</b><code>' + esc(SPP_HINTS[preset.id]) + "</code></div>" : "")
+      + (SPP_HINTS[preset.id] ? '<div class="spp-hint"><b>What to give it</b><span class="spp-hint-txt">' + esc(SPP_HINTS[preset.id]) + "</span></div>" : "")
       + (preset.byok ? "<p><strong>AI disclosure:</strong> if you saved an AI key in Settings, "
           + "only the extracted invoice text is sent from this browser directly to that provider. "
           + "No key saved = local extract, nothing leaves this device.</p>" : "")
