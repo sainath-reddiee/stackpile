@@ -1,0 +1,4142 @@
+{
+ "How to use:": {
+  "de": "Verwendung:",
+  "fr": "Mode d'emploi :",
+  "es": "Cómo usarlo:",
+  "pt": "Como usar:",
+  "ja": "使い方：",
+  "hi": "कैसे उपयोग करें:",
+  "te": "ఎలా ఉపయోగించాలి:"
+ },
+ "US Letter": {
+  "de": "US Letter",
+  "fr": "Letter US",
+  "es": "Carta EE. UU.",
+  "pt": "Carta EUA",
+  "ja": "USレター",
+  "hi": "US लेटर",
+  "te": "US లెటర్"
+ },
+ "Mode": {
+  "de": "Modus",
+  "fr": "Mode",
+  "es": "Modo",
+  "pt": "Modo",
+  "ja": "モード",
+  "hi": "मोड",
+  "te": "మోడ్"
+ },
+ "How many": {
+  "de": "Wie viele",
+  "fr": "Combien",
+  "es": "Cuántos",
+  "pt": "Quantos",
+  "ja": "いくつ",
+  "hi": "कितने",
+  "te": "ఎన్ని"
+ },
+ "French": {
+  "de": "Französisch",
+  "fr": "Français",
+  "es": "Francés",
+  "pt": "Francês",
+  "ja": "フランス語",
+  "hi": "फ़्रेंच",
+  "te": "ఫ్రెంచ్"
+ },
+ "Spanish": {
+  "de": "Spanisch",
+  "fr": "Espagnol",
+  "es": "Español",
+  "pt": "Espanhol",
+  "ja": "スペイン語",
+  "hi": "स्पेनिश",
+  "te": "స్పానిష్"
+ },
+ "German": {
+  "de": "Deutsch",
+  "fr": "Allemand",
+  "es": "Alemán",
+  "pt": "Alemão",
+  "ja": "ドイツ語",
+  "hi": "जर्मन",
+  "te": "జర్మన్"
+ },
+ "English": {
+  "de": "Englisch",
+  "fr": "Anglais",
+  "es": "Inglés",
+  "pt": "Inglês",
+  "ja": "英語",
+  "hi": "अंग्रेज़ी",
+  "te": "ఇంగ్లీష్"
+ },
+ "Italian": {
+  "de": "Italienisch",
+  "fr": "Italien",
+  "es": "Italiano",
+  "pt": "Italiano",
+  "ja": "イタリア語",
+  "hi": "इतालवी",
+  "te": "ఇటాలియన్"
+ },
+ "Portuguese": {
+  "de": "Portugiesisch",
+  "fr": "Portugais",
+  "es": "Portugués",
+  "pt": "Português",
+  "ja": "ポルトガル語",
+  "hi": "पुर्तगाली",
+  "te": "పోర్చుగీస్"
+ },
+ "OCR language": {
+  "de": "OCR-Sprache",
+  "fr": "Langue OCR",
+  "es": "Idioma OCR",
+  "pt": "Idioma OCR",
+  "ja": "OCR言語",
+  "hi": "OCR भाषा",
+  "te": "OCR భాష"
+ },
+ "Dutch": {
+  "de": "Niederländisch",
+  "fr": "Néerlandais",
+  "es": "Neerlandés",
+  "pt": "Holandês",
+  "ja": "オランダ語",
+  "hi": "डच",
+  "te": "డచ్"
+ },
+ "Paper": {
+  "de": "Papier",
+  "fr": "Papier",
+  "es": "Papel",
+  "pt": "Papel",
+  "ja": "用紙",
+  "hi": "कागज़",
+  "te": "కాగితం"
+ },
+ "Style": {
+  "de": "Stil",
+  "fr": "Style",
+  "es": "Estilo",
+  "pt": "Estilo",
+  "ja": "スタイル",
+  "hi": "शैली",
+  "te": "శైలి"
+ },
+ "Dialect": {
+  "de": "Dialekt",
+  "fr": "Dialecte",
+  "es": "Dialecto",
+  "pt": "Dialeto",
+  "ja": "方言",
+  "hi": "बोली",
+  "te": "మాండలికం"
+ },
+ "Algorithm": {
+  "de": "Algorithmus",
+  "fr": "Algorithme",
+  "es": "Algoritmo",
+  "pt": "Algoritmo",
+  "ja": "アルゴリズム",
+  "hi": "एल्गोरिदम",
+  "te": "అల్గారిథమ్"
+ },
+ "Page numbers": {
+  "de": "Seitenzahlen",
+  "fr": "Numéros de page",
+  "es": "Números de página",
+  "pt": "Números de página",
+  "ja": "ページ番号",
+  "hi": "पृष्ठ संख्याएँ",
+  "te": "పేజీ సంఖ్యలు"
+ },
+ "Rate (% p.a.)": {
+  "de": "Zinssatz (% p.a.)",
+  "fr": "Taux (% par an)",
+  "es": "Tasa (% anual)",
+  "pt": "Taxa (% ao ano)",
+  "ja": "利率（%／年）",
+  "hi": "दर (% प्रति वर्ष)",
+  "te": "రేటు (% సంవత్సరానికి)"
+ },
+ "Type": {
+  "de": "Typ",
+  "fr": "Type",
+  "es": "Tipo",
+  "pt": "Tipo",
+  "ja": "種類",
+  "hi": "प्रकार",
+  "te": "రకం"
+ },
+ "None": {
+  "de": "Keine",
+  "fr": "Aucun",
+  "es": "Ninguno",
+  "pt": "Nenhum",
+  "ja": "なし",
+  "hi": "कोई नहीं",
+  "te": "ఏదీ లేదు"
+ },
+ "Cream": {
+  "de": "Creme",
+  "fr": "Crème",
+  "es": "Crema",
+  "pt": "Creme",
+  "ja": "クリーム",
+  "hi": "क्रीम",
+  "te": "క్రీమ్"
+ },
+ "Legal": {
+  "de": "Legal",
+  "fr": "Legal",
+  "es": "Legal",
+  "pt": "Ofício",
+  "ja": "リーガル",
+  "hi": "लीगल",
+  "te": "లీగల్"
+ },
+ "Years": {
+  "de": "Jahre",
+  "fr": "Années",
+  "es": "Años",
+  "pt": "Anos",
+  "ja": "年",
+  "hi": "वर्ष",
+  "te": "సంవత్సరాలు"
+ },
+ "Action": {
+  "de": "Aktion",
+  "fr": "Action",
+  "es": "Acción",
+  "pt": "Ação",
+  "ja": "アクション",
+  "hi": "कार्रवाई",
+  "te": "చర్య"
+ },
+ "4 spaces": {
+  "de": "4 Leerzeichen",
+  "fr": "4 espaces",
+  "es": "4 espacios",
+  "pt": "4 espaços",
+  "ja": "4スペース",
+  "hi": "4 स्पेस",
+  "te": "4 ఖాళీలు"
+ },
+ "Portrait": {
+  "de": "Hochformat",
+  "fr": "Portrait",
+  "es": "Vertical",
+  "pt": "Retrato",
+  "ja": "縦向き",
+  "hi": "पोर्ट्रेट",
+  "te": "పోర్ట్రెయిట్"
+ },
+ "Landscape": {
+  "de": "Querformat",
+  "fr": "Paysage",
+  "es": "Horizontal",
+  "pt": "Paisagem",
+  "ja": "横向き",
+  "hi": "लैंडस्केप",
+  "te": "ల్యాండ్‌స్కేప్"
+ },
+ "Background": {
+  "de": "Hintergrund",
+  "fr": "Arrière-plan",
+  "es": "Fondo",
+  "pt": "Fundo",
+  "ja": "背景",
+  "hi": "पृष्ठभूमि",
+  "te": "నేపథ్యం"
+ },
+ "Live preview": {
+  "de": "Live-Vorschau",
+  "fr": "Aperçu en direct",
+  "es": "Vista previa en vivo",
+  "pt": "Pré-visualização ao vivo",
+  "ja": "ライブプレビュー",
+  "hi": "लाइव पूर्वावलोकन",
+  "te": "లైవ్ ప్రివ్యూ"
+ },
+ "Clear all": {
+  "de": "Alles löschen",
+  "fr": "Tout effacer",
+  "es": "Borrar todo",
+  "pt": "Limpar tudo",
+  "ja": "すべてクリア",
+  "hi": "सब साफ़ करें",
+  "te": "అన్నీ క్లియర్ చేయండి"
+ },
+ "JSON Schema": {
+  "de": "JSON-Schema",
+  "fr": "Schéma JSON",
+  "es": "Esquema JSON",
+  "pt": "Esquema JSON",
+  "ja": "JSONスキーマ",
+  "hi": "JSON स्कीमा",
+  "te": "JSON స్కీమా"
+ },
+ "Rows": {
+  "de": "Zeilen",
+  "fr": "Lignes",
+  "es": "Filas",
+  "pt": "Linhas",
+  "ja": "行",
+  "hi": "पंक्तियाँ",
+  "te": "వరుసలు"
+ },
+ "Wide": {
+  "de": "Breit",
+  "fr": "Large",
+  "es": "Ancho",
+  "pt": "Largo",
+  "ja": "幅広",
+  "hi": "चौड़ा",
+  "te": "వెడల్పు"
+ },
+ "Speed": {
+  "de": "Geschwindigkeit",
+  "fr": "Vitesse",
+  "es": "Velocidad",
+  "pt": "Velocidade",
+  "ja": "速度",
+  "hi": "गति",
+  "te": "వేగం"
+ },
+ "Theme": {
+  "de": "Design",
+  "fr": "Thème",
+  "es": "Tema",
+  "pt": "Tema",
+  "ja": "テーマ",
+  "hi": "थीम",
+  "te": "థీమ్"
+ },
+ "Normal": {
+  "de": "Normal",
+  "fr": "Normal",
+  "es": "Normal",
+  "pt": "Normal",
+  "ja": "通常",
+  "hi": "सामान्य",
+  "te": "సాధారణం"
+ },
+ "2 spaces": {
+  "de": "2 Leerzeichen",
+  "fr": "2 espaces",
+  "es": "2 espacios",
+  "pt": "2 espaços",
+  "ja": "2スペース",
+  "hi": "2 स्पेस",
+  "te": "2 ఖాళీలు"
+ },
+ "Language": {
+  "de": "Sprache",
+  "fr": "Langue",
+  "es": "Idioma",
+  "pt": "Idioma",
+  "ja": "言語",
+  "hi": "भाषा",
+  "te": "భాష"
+ },
+ "Position": {
+  "de": "Position",
+  "fr": "Position",
+  "es": "Posición",
+  "pt": "Posição",
+  "ja": "位置",
+  "hi": "स्थिति",
+  "te": "స్థానం"
+ },
+ "Operation": {
+  "de": "Vorgang",
+  "fr": "Opération",
+  "es": "Operación",
+  "pt": "Operação",
+  "ja": "操作",
+  "hi": "क्रिया",
+  "te": "ఆపరేషన్"
+ },
+ "Orientation": {
+  "de": "Ausrichtung",
+  "fr": "Orientation",
+  "es": "Orientación",
+  "pt": "Orientação",
+  "ja": "向き",
+  "hi": "अभिविन्यास",
+  "te": "దిశ"
+ },
+ "Background colour": {
+  "de": "Hintergrundfarbe",
+  "fr": "Couleur de fond",
+  "es": "Color de fondo",
+  "pt": "Cor de fundo",
+  "ja": "背景色",
+  "hi": "पृष्ठभूमि रंग",
+  "te": "నేపథ్య రంగు"
+ },
+ "All pages — or e.g. 2, 4-5": {
+  "de": "Alle Seiten — oder z. B. 2, 4-5",
+  "fr": "Toutes les pages — ou p. ex. 2, 4-5",
+  "es": "Todas las páginas — o p. ej. 2, 4-5",
+  "pt": "Todas as páginas — ou p. ex. 2, 4-5",
+  "ja": "全ページ — または例：2、4-5",
+  "hi": "सभी पृष्ठ — या जैसे 2, 4-5",
+  "te": "అన్ని పేజీలు — లేదా ఉదా. 2, 4-5"
+ },
+ "Show password": {
+  "de": "Passwort anzeigen",
+  "fr": "Afficher le mot de passe",
+  "es": "Mostrar contraseña",
+  "pt": "Mostrar senha",
+  "ja": "パスワードを表示",
+  "hi": "पासवर्ड दिखाएँ",
+  "te": "పాస్‌వర్డ్ చూపించండి"
+ },
+ "Fit": {
+  "de": "Einpassen",
+  "fr": "Ajuster",
+  "es": "Ajustar",
+  "pt": "Ajustar",
+  "ja": "フィット",
+  "hi": "फ़िट करें",
+  "te": "సరిపోయేలా చేయండి"
+ },
+ "Find": {
+  "de": "Suchen",
+  "fr": "Rechercher",
+  "es": "Buscar",
+  "pt": "Encontrar",
+  "ja": "検索",
+  "hi": "खोजें",
+  "te": "వెతకండి"
+ },
+ "Line": {
+  "de": "Zeile",
+  "fr": "Ligne",
+  "es": "Línea",
+  "pt": "Linha",
+  "ja": "行",
+  "hi": "पंक्ति",
+  "te": "లైన్"
+ },
+ "White": {
+  "de": "Weiß",
+  "fr": "Blanc",
+  "es": "Blanco",
+  "pt": "Branco",
+  "ja": "白",
+  "hi": "सफ़ेद",
+  "te": "తెలుపు"
+ },
+ "Download .txt": {
+  "de": ".txt herunterladen",
+  "fr": "Télécharger .txt",
+  "es": "Descargar .txt",
+  "pt": "Baixar .txt",
+  "ja": ".txtをダウンロード",
+  "hi": ".txt डाउनलोड करें",
+  "te": ".txt డౌన్‌లోడ్ చేయండి"
+ },
+ "Font": {
+  "de": "Schriftart",
+  "fr": "Police",
+  "es": "Fuente",
+  "pt": "Fonte",
+  "ja": "フォント",
+  "hi": "फ़ॉन्ट",
+  "te": "ఫాంట్"
+ },
+ "Clean": {
+  "de": "Bereinigen",
+  "fr": "Nettoyer",
+  "es": "Limpiar",
+  "pt": "Limpar",
+  "ja": "クリーニング",
+  "hi": "साफ़ करें",
+  "te": "శుభ్రం చేయండి"
+ },
+ "Title": {
+  "de": "Titel",
+  "fr": "Titre",
+  "es": "Título",
+  "pt": "Título",
+  "ja": "タイトル",
+  "hi": "शीर्षक",
+  "te": "శీర్షిక"
+ },
+ "Target": {
+  "de": "Ziel",
+  "fr": "Cible",
+  "es": "Objetivo",
+  "pt": "Alvo",
+  "ja": "対象",
+  "hi": "लक्ष्य",
+  "te": "లక్ష్యం"
+ },
+ "Balanced": {
+  "de": "Ausgewogen",
+  "fr": "Équilibré",
+  "es": "Equilibrado",
+  "pt": "Equilibrado",
+  "ja": "バランス",
+  "hi": "संतुलित",
+  "te": "సమతుల్యం"
+ },
+ "Password": {
+  "de": "Passwort",
+  "fr": "Mot de passe",
+  "es": "Contraseña",
+  "pt": "Senha",
+  "ja": "パスワード",
+  "hi": "पासवर्ड",
+  "te": "పాస్‌వర్డ్"
+ },
+ "Font size": {
+  "de": "Schriftgröße",
+  "fr": "Taille de police",
+  "es": "Tamaño de fuente",
+  "pt": "Tamanho da fonte",
+  "ja": "フォントサイズ",
+  "hi": "फ़ॉन्ट आकार",
+  "te": "ఫాంట్ పరిమాణం"
+ },
+ "Typewriter": {
+  "de": "Schreibmaschine",
+  "fr": "Machine à écrire",
+  "es": "Máquina de escribir",
+  "pt": "Máquina de escrever",
+  "ja": "タイプライター",
+  "hi": "टाइपराइटर",
+  "te": "టైప్‌రైటర్"
+ },
+ "Height (cm)": {
+  "de": "Höhe (cm)",
+  "fr": "Hauteur (cm)",
+  "es": "Altura (cm)",
+  "pt": "Altura (cm)",
+  "ja": "高さ（cm）",
+  "hi": "ऊँचाई (cm)",
+  "te": "ఎత్తు (cm)"
+ },
+ "Decode instead of encode": {
+  "de": "Dekodieren statt kodieren",
+  "fr": "Décoder au lieu d'encoder",
+  "es": "Decodificar en lugar de codificar",
+  "pt": "Decodificar em vez de codificar",
+  "ja": "エンコードではなくデコード",
+  "hi": "एनकोड के बजाय डिकोड करें",
+  "te": "ఎన్‌కోడ్‌కు బదులుగా డీకోడ్ చేయండి"
+ },
+ "Export CSV": {
+  "de": "CSV exportieren",
+  "fr": "Exporter CSV",
+  "es": "Exportar CSV",
+  "pt": "Exportar CSV",
+  "ja": "CSVをエクスポート",
+  "hi": "CSV निर्यात करें",
+  "te": "CSV ఎగుమతి చేయండి"
+ },
+ "PDF.js didn't load — check your connection and reload.": {
+  "de": "PDF.js wurde nicht geladen — Verbindung prüfen und neu laden.",
+  "fr": "PDF.js ne s'est pas chargé — vérifiez votre connexion et rechargez.",
+  "es": "PDF.js no se cargó: comprueba tu conexión y recarga.",
+  "pt": "O PDF.js não carregou — verifique sua conexão e recarregue.",
+  "ja": "PDF.jsを読み込めませんでした — 接続を確認して再読み込みしてください。",
+  "hi": "PDF.js लोड नहीं हुआ — अपना कनेक्शन जाँचें और फिर से लोड करें।",
+  "te": "PDF.js లోడ్ కాలేదు — మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ లోడ్ చేయండి."
+ },
+ "Loaded": {
+  "de": "Geladen",
+  "fr": "Chargé",
+  "es": "Cargado",
+  "pt": "Carregado",
+  "ja": "読み込み済み",
+  "hi": "लोड हो गया",
+  "te": "లోడ్ అయింది"
+ },
+ "Download as": {
+  "de": "Herunterladen als",
+  "fr": "Télécharger en",
+  "es": "Descargar como",
+  "pt": "Baixar como",
+  "ja": "形式でダウンロード",
+  "hi": "इस रूप में डाउनलोड करें",
+  "te": "ఇలా డౌన్‌లోడ్ చేయండి"
+ },
+ "Dark": {
+  "de": "Dunkel",
+  "fr": "Sombre",
+  "es": "Oscuro",
+  "pt": "Escuro",
+  "ja": "ダーク",
+  "hi": "गहरा",
+  "te": "ముదురు"
+ },
+ "Unit": {
+  "de": "Einheit",
+  "fr": "Unité",
+  "es": "Unidad",
+  "pt": "Unidade",
+  "ja": "単位",
+  "hi": "इकाई",
+  "te": "యూనిట్"
+ },
+ "Copied ✓": {
+  "de": "Kopiert ✓",
+  "fr": "Copié ✓",
+  "es": "Copiado ✓",
+  "pt": "Copiado ✓",
+  "ja": "コピーしました ✓",
+  "hi": "कॉपी हो गया ✓",
+  "te": "కాపీ అయింది ✓"
+ },
+ "Width (px)": {
+  "de": "Breite (px)",
+  "fr": "Largeur (px)",
+  "es": "Ancho (px)",
+  "pt": "Largura (px)",
+  "ja": "幅（px）",
+  "hi": "चौड़ाई (px)",
+  "te": "వెడల్పు (px)"
+ },
+ "Red": {
+  "de": "Rot",
+  "fr": "Rouge",
+  "es": "Rojo",
+  "pt": "Vermelho",
+  "ja": "赤",
+  "hi": "लाल",
+  "te": "ఎరుపు"
+ },
+ "Tab": {
+  "de": "Tab",
+  "fr": "Tabulation",
+  "es": "Pestaña",
+  "pt": "Guia",
+  "ja": "タブ",
+  "hi": "टैब",
+  "te": "ట్యాబ్"
+ },
+ "From": {
+  "de": "Von",
+  "fr": "De",
+  "es": "Desde",
+  "pt": "De",
+  "ja": "から",
+  "hi": "से",
+  "te": "నుండి"
+ },
+ "Black": {
+  "de": "Schwarz",
+  "fr": "Noir",
+  "es": "Negro",
+  "pt": "Preto",
+  "ja": "黒",
+  "hi": "काला",
+  "te": "నలుపు"
+ },
+ "Ocean": {
+  "de": "Ozean",
+  "fr": "Océan",
+  "es": "Océano",
+  "pt": "Oceano",
+  "ja": "オーシャン",
+  "hi": "महासागर",
+  "te": "సముద్రం"
+ },
+ "Phone": {
+  "de": "Telefon",
+  "fr": "Téléphone",
+  "es": "Teléfono",
+  "pt": "Telefone",
+  "ja": "電話",
+  "hi": "फ़ोन",
+  "te": "ఫోన్"
+ },
+ "Width": {
+  "de": "Breite",
+  "fr": "Largeur",
+  "es": "Ancho",
+  "pt": "Largura",
+  "ja": "幅",
+  "hi": "चौड़ाई",
+  "te": "వెడల్పు"
+ },
+ "Format": {
+  "de": "Format",
+  "fr": "Format",
+  "es": "Formato",
+  "pt": "Formato",
+  "ja": "形式",
+  "hi": "प्रारूप",
+  "te": "ఫార్మాట్"
+ },
+ "Medium": {
+  "de": "Mittel",
+  "fr": "Moyen",
+  "es": "Medio",
+  "pt": "Médio",
+  "ja": "中",
+  "hi": "मध्यम",
+  "te": "మధ్యస్థం"
+ },
+ "Narrow": {
+  "de": "Schmal",
+  "fr": "Étroit",
+  "es": "Estrecho",
+  "pt": "Estreito",
+  "ja": "狭い",
+  "hi": "संकरा",
+  "te": "ఇరుకు"
+ },
+ "Columns": {
+  "de": "Spalten",
+  "fr": "Colonnes",
+  "es": "Columnas",
+  "pt": "Colunas",
+  "ja": "列",
+  "hi": "स्तंभ",
+  "te": "నిలువు వరుసలు"
+ },
+ "Margins": {
+  "de": "Ränder",
+  "fr": "Marges",
+  "es": "Márgenes",
+  "pt": "Margens",
+  "ja": "余白",
+  "hi": "हाशिए",
+  "te": "అంచులు"
+ },
+ "Pattern": {
+  "de": "Muster",
+  "fr": "Motif",
+  "es": "Patrón",
+  "pt": "Padrão",
+  "ja": "パターン",
+  "hi": "पैटर्न",
+  "te": "నమూనా"
+ },
+ "Quality": {
+  "de": "Qualität",
+  "fr": "Qualité",
+  "es": "Calidad",
+  "pt": "Qualidade",
+  "ja": "品質",
+  "hi": "गुणवत्ता",
+  "te": "నాణ్యత"
+ },
+ "8 spaces": {
+  "de": "8 Leerzeichen",
+  "fr": "8 espaces",
+  "es": "8 espacios",
+  "pt": "8 espaços",
+  "ja": "8スペース",
+  "hi": "8 स्पेस",
+  "te": "8 ఖాళీలు"
+ },
+ "Category": {
+  "de": "Kategorie",
+  "fr": "Catégorie",
+  "es": "Categoría",
+  "pt": "Categoria",
+  "ja": "カテゴリ",
+  "hi": "श्रेणी",
+  "te": "వర్గం"
+ },
+ "Currency": {
+  "de": "Währung",
+  "fr": "Devise",
+  "es": "Moneda",
+  "pt": "Moeda",
+  "ja": "通貨",
+  "hi": "मुद्रा",
+  "te": "కరెన్సీ"
+ },
+ "Top left": {
+  "de": "Oben links",
+  "fr": "En haut à gauche",
+  "es": "Arriba a la izquierda",
+  "pt": "Superior esquerdo",
+  "ja": "左上",
+  "hi": "ऊपर बाएँ",
+  "te": "పైన ఎడమ"
+ },
+ "All pages": {
+  "de": "Alle Seiten",
+  "fr": "Toutes les pages",
+  "es": "Todas las páginas",
+  "pt": "Todas as páginas",
+  "ja": "全ページ",
+  "hi": "सभी पृष्ठ",
+  "te": "అన్ని పేజీలు"
+ },
+ "Dark page": {
+  "de": "Dunkle Seite",
+  "fr": "Page sombre",
+  "es": "Página oscura",
+  "pt": "Página escura",
+  "ja": "ダークページ",
+  "hi": "गहरा पृष्ठ",
+  "te": "ముదురు పేజీ"
+ },
+ "Page size": {
+  "de": "Seitengröße",
+  "fr": "Taille de page",
+  "es": "Tamaño de página",
+  "pt": "Tamanho da página",
+  "ja": "ページサイズ",
+  "hi": "पृष्ठ आकार",
+  "te": "పేజీ పరిమాణం"
+ },
+ "Top right": {
+  "de": "Oben rechts",
+  "fr": "En haut à droite",
+  "es": "Arriba a la derecha",
+  "pt": "Superior direito",
+  "ja": "右上",
+  "hi": "ऊपर दाएँ",
+  "te": "పైన కుడి"
+ },
+ "Amount (₹)": {
+  "de": "Betrag (₹)",
+  "fr": "Montant (₹)",
+  "es": "Importe (₹)",
+  "pt": "Valor (₹)",
+  "ja": "金額（₹）",
+  "hi": "राशि (₹)",
+  "te": "మొత్తం (₹)"
+ },
+ "Every page": {
+  "de": "Jede Seite",
+  "fr": "Chaque page",
+  "es": "Cada página",
+  "pt": "Cada página",
+  "ja": "すべてのページ",
+  "hi": "हर पृष्ठ",
+  "te": "ప్రతి పేజీ"
+ },
+ "Length (m)": {
+  "de": "Länge (m)",
+  "fr": "Longueur (m)",
+  "es": "Longitud (m)",
+  "pt": "Comprimento (m)",
+  "ja": "長さ（m）",
+  "hi": "लंबाई (m)",
+  "te": "పొడవు (m)"
+ },
+ "Select all": {
+  "de": "Alle auswählen",
+  "fr": "Tout sélectionner",
+  "es": "Seleccionar todo",
+  "pt": "Selecionar tudo",
+  "ja": "すべて選択",
+  "hi": "सभी चुनें",
+  "te": "అన్నీ ఎంచుకోండి"
+ },
+ "Top centre": {
+  "de": "Oben Mitte",
+  "fr": "En haut au centre",
+  "es": "Arriba en el centro",
+  "pt": "Superior central",
+  "ja": "上中央",
+  "hi": "ऊपर बीच में",
+  "te": "పైన మధ్యలో"
+ },
+ "Auto-detect": {
+  "de": "Automatisch erkennen",
+  "fr": "Détection auto",
+  "es": "Detectar automáticamente",
+  "pt": "Detectar automaticamente",
+  "ja": "自動検出",
+  "hi": "स्वतः पहचानें",
+  "te": "స్వయంచాలకంగా గుర్తించండి"
+ },
+ "Bottom left": {
+  "de": "Unten links",
+  "fr": "En bas à gauche",
+  "es": "Abajo a la izquierda",
+  "pt": "Inferior esquerdo",
+  "ja": "左下",
+  "hi": "नीचे बाएँ",
+  "te": "కింద ఎడమ"
+ },
+ "Text colour": {
+  "de": "Textfarbe",
+  "fr": "Couleur du texte",
+  "es": "Color del texto",
+  "pt": "Cor do texto",
+  "ja": "文字色",
+  "hi": "पाठ रंग",
+  "te": "వచన రంగు"
+ },
+ "Wastage (%)": {
+  "de": "Verlust (%)",
+  "fr": "Pertes (%)",
+  "es": "Desperdicio (%)",
+  "pt": "Desperdício (%)",
+  "ja": "ロス（%）",
+  "hi": "बर्बादी (%)",
+  "te": "వృథా (%)"
+ },
+ "Bottom right": {
+  "de": "Unten rechts",
+  "fr": "En bas à droite",
+  "es": "Abajo a la derecha",
+  "pt": "Inferior direito",
+  "ja": "右下",
+  "hi": "नीचे दाएँ",
+  "te": "కింద కుడి"
+ },
+ "Indent width": {
+  "de": "Einzugsbreite",
+  "fr": "Largeur d'indentation",
+  "es": "Ancho de sangría",
+  "pt": "Largura da indentação",
+  "ja": "インデント幅",
+  "hi": "इंडेंट चौड़ाई",
+  "te": "ఇండెంట్ వెడల్పు"
+ },
+ "Bottom centre": {
+  "de": "Unten Mitte",
+  "fr": "En bas au centre",
+  "es": "Abajo en el centro",
+  "pt": "Inferior central",
+  "ja": "下中央",
+  "hi": "नीचे बीच में",
+  "te": "కింద మధ్యలో"
+ },
+ "Open password": {
+  "de": "Öffnungspasswort",
+  "fr": "Mot de passe d'ouverture",
+  "es": "Contraseña de apertura",
+  "pt": "Senha de abertura",
+  "ja": "開くパスワード",
+  "hi": "खोलने का पासवर्ड",
+  "te": "తెరవడానికి పాస్‌వర్డ్"
+ },
+ "Principal (₹)": {
+  "de": "Hauptbetrag (₹)",
+  "fr": "Capital (₹)",
+  "es": "Capital (₹)",
+  "pt": "Principal (₹)",
+  "ja": "元金（₹）",
+  "hi": "मूलधन (₹)",
+  "te": "అసలు (₹)"
+ },
+ "Scanned pages": {
+  "de": "Gescannte Seiten",
+  "fr": "Pages numérisées",
+  "es": "Páginas escaneadas",
+  "pt": "Páginas digitalizadas",
+  "ja": "スキャンしたページ",
+  "hi": "स्कैन किए गए पृष्ठ",
+  "te": "స్కాన్ చేసిన పేజీలు"
+ },
+ "Duration (minutes)": {
+  "de": "Dauer (Minuten)",
+  "fr": "Durée (minutes)",
+  "es": "Duración (minutos)",
+  "pt": "Duração (minutos)",
+  "ja": "時間（分）",
+  "hi": "अवधि (मिनट)",
+  "te": "వ్యవధి (నిమిషాలు)"
+ },
+ "Your cement rate (Rs/bag, 0 = skip)": {
+  "de": "Ihr Zementpreis (Rs/Sack, 0 = überspringen)",
+  "fr": "Votre prix du ciment (Rs/sac, 0 = ignorer)",
+  "es": "Tu precio del cemento (Rs/saco, 0 = omitir)",
+  "pt": "Seu preço do cimento (Rs/saco, 0 = pular)",
+  "ja": "セメント単価（Rs/袋、0＝スキップ）",
+  "hi": "आपकी सीमेंट दर (Rs/बोरी, 0 = छोड़ें)",
+  "te": "మీ సిమెంట్ ధర (Rs/బస్తా, 0 = వదిలేయండి)"
+ },
+ "Related:": {
+  "de": "Verwandt:",
+  "fr": "Associés :",
+  "es": "Relacionados:",
+  "pt": "Relacionados:",
+  "ja": "関連：",
+  "hi": "संबंधित:",
+  "te": "సంబంధిత:"
+ },
+ "All 1-click pipelines": {
+  "de": "Alle 1-Klick-Pipelines",
+  "fr": "Tous les pipelines en 1 clic",
+  "es": "Todos los pipelines de 1 clic",
+  "pt": "Todos os pipelines de 1 clique",
+  "ja": "すべての1クリックパイプライン",
+  "hi": "सभी 1-क्लिक पाइपलाइन",
+  "te": "అన్ని 1-క్లిక్ పైప్‌లైన్‌లు"
+ },
+ "Done — use the Download bar below.": {
+  "de": "Fertig — Download-Leiste unten verwenden.",
+  "fr": "Terminé — utilisez la barre de téléchargement ci-dessous.",
+  "es": "Listo: usa la barra de descarga de abajo.",
+  "pt": "Pronto — use a barra de download abaixo.",
+  "ja": "完了 — 下のダウンロードバーを使ってください。",
+  "hi": "हो गया — नीचे डाउनलोड बार का उपयोग करें।",
+  "te": "పూర్తయింది — కింద డౌన్‌లోడ్ బార్‌ను ఉపయోగించండి."
+ },
+ "This browser could not produce that image.": {
+  "de": "Dieser Browser konnte dieses Bild nicht erzeugen.",
+  "fr": "Ce navigateur n'a pas pu produire cette image.",
+  "es": "Este navegador no pudo generar esa imagen.",
+  "pt": "Este navegador não conseguiu gerar essa imagem.",
+  "ja": "このブラウザではその画像を作成できませんでした。",
+  "hi": "यह ब्राउज़र वह छवि नहीं बना सका।",
+  "te": "ఈ బ్రౌజర్ ఆ చిత్రాన్ని సృష్టించలేకపోయింది."
+ },
+ "(none)": {
+  "de": "(keine)",
+  "fr": "(aucun)",
+  "es": "(ninguno)",
+  "pt": "(nenhum)",
+  "ja": "（なし）",
+  "hi": "(कोई नहीं)",
+  "te": "(ఏదీ లేదు)"
+ },
+ "Code": {
+  "de": "Code",
+  "fr": "Code",
+  "es": "Código",
+  "pt": "Código",
+  "ja": "コード",
+  "hi": "कोड",
+  "te": "కోడ్"
+ },
+ "The ZIP library didn't load — check your connection and reload.": {
+  "de": "Die ZIP-Bibliothek wurde nicht geladen — Verbindung prüfen und neu laden.",
+  "fr": "La bibliothèque ZIP ne s'est pas chargée — vérifiez votre connexion et rechargez.",
+  "es": "La biblioteca ZIP no se cargó: comprueba tu conexión y recarga.",
+  "pt": "A biblioteca ZIP não carregou — verifique sua conexão e recarregue.",
+  "ja": "ZIPライブラリを読み込めませんでした — 接続を確認して再読み込みしてください。",
+  "hi": "ZIP लाइब्रेरी लोड नहीं हुई — अपना कनेक्शन जाँचें और फिर से लोड करें।",
+  "te": "ZIP లైబ్రరీ లోడ్ కాలేదు — మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ లోడ్ చేయండి."
+ },
+ "Bar": {
+  "de": "Balken",
+  "fr": "Barre",
+  "es": "Barra",
+  "pt": "Barra",
+  "ja": "バー",
+  "hi": "बार",
+  "te": "బార్"
+ },
+ "Sex": {
+  "de": "Geschlecht",
+  "fr": "Sexe",
+  "es": "Sexo",
+  "pt": "Sexo",
+  "ja": "性別",
+  "hi": "लिंग",
+  "te": "లింగం"
+ },
+ "Blue": {
+  "de": "Blau",
+  "fr": "Bleu",
+  "es": "Azul",
+  "pt": "Azul",
+  "ja": "青",
+  "hi": "नीला",
+  "te": "నీలం"
+ },
+ "Grey": {
+  "de": "Grau",
+  "fr": "Gris",
+  "es": "Gris",
+  "pt": "Cinza",
+  "ja": "グレー",
+  "hi": "ग्रे",
+  "te": "బూడిద"
+ },
+ "Grid": {
+  "de": "Raster",
+  "fr": "Grille",
+  "es": "Cuadrícula",
+  "pt": "Grade",
+  "ja": "グリッド",
+  "hi": "ग्रिड",
+  "te": "గ్రిడ్"
+ },
+ "Male": {
+  "de": "Männlich",
+  "fr": "Homme",
+  "es": "Masculino",
+  "pt": "Masculino",
+  "ja": "男性",
+  "hi": "पुरुष",
+  "te": "పురుషుడు"
+ },
+ "Seed": {
+  "de": "Startwert",
+  "fr": "Graine",
+  "es": "Semilla",
+  "pt": "Semente",
+  "ja": "シード",
+  "hi": "सीड",
+  "te": "సీడ్"
+ },
+ "Year": {
+  "de": "Jahr",
+  "fr": "Année",
+  "es": "Año",
+  "pt": "Ano",
+  "ja": "年",
+  "hi": "वर्ष",
+  "te": "సంవత్సరం"
+ },
+ "Arrow": {
+  "de": "Pfeil",
+  "fr": "Flèche",
+  "es": "Flecha",
+  "pt": "Seta",
+  "ja": "矢印",
+  "hi": "तीर",
+  "te": "బాణం"
+ },
+ "Comma": {
+  "de": "Komma",
+  "fr": "Virgule",
+  "es": "Coma",
+  "pt": "Vírgula",
+  "ja": "カンマ",
+  "hi": "अल्पविराम",
+  "te": "కామా"
+ },
+ "Hindi": {
+  "de": "Hindi",
+  "fr": "Hindi",
+  "es": "Hindi",
+  "pt": "Hindi",
+  "ja": "ヒンディー語",
+  "hi": "हिन्दी",
+  "te": "హిందీ"
+ },
+ "Large": {
+  "de": "Groß",
+  "fr": "Grand",
+  "es": "Grande",
+  "pt": "Grande",
+  "ja": "大",
+  "hi": "बड़ा",
+  "te": "పెద్దది"
+ },
+ "Small": {
+  "de": "Klein",
+  "fr": "Petit",
+  "es": "Pequeño",
+  "pt": "Pequeno",
+  "ja": "小",
+  "hi": "छोटा",
+  "te": "చిన్నది"
+ },
+ "Tamil": {
+  "de": "Tamil",
+  "fr": "Tamoul",
+  "es": "Tamil",
+  "pt": "Tâmil",
+  "ja": "タミル語",
+  "hi": "तमिल",
+  "te": "తమిళం"
+ },
+ "Value": {
+  "de": "Wert",
+  "fr": "Valeur",
+  "es": "Valor",
+  "pt": "Valor",
+  "ja": "値",
+  "hi": "मान",
+  "te": "విలువ"
+ },
+ "Words": {
+  "de": "Wörter",
+  "fr": "Mots",
+  "es": "Palabras",
+  "pt": "Palavras",
+  "ja": "単語",
+  "hi": "शब्द",
+  "te": "పదాలు"
+ },
+ "Centre": {
+  "de": "Mitte",
+  "fr": "Centre",
+  "es": "Centro",
+  "pt": "Centro",
+  "ja": "中央",
+  "hi": "केंद्र",
+  "te": "మధ్య"
+ },
+ "Engine": {
+  "de": "Engine",
+  "fr": "Moteur",
+  "es": "Motor",
+  "pt": "Mecanismo",
+  "ja": "エンジン",
+  "hi": "इंजन",
+  "te": "ఇంజిన్"
+ },
+ "Female": {
+  "de": "Weiblich",
+  "fr": "Femme",
+  "es": "Femenino",
+  "pt": "Feminino",
+  "ja": "女性",
+  "hi": "महिला",
+  "te": "స్త్రీ"
+ },
+ "Height": {
+  "de": "Höhe",
+  "fr": "Hauteur",
+  "es": "Altura",
+  "pt": "Altura",
+  "ja": "高さ",
+  "hi": "ऊँचाई",
+  "te": "ఎత్తు"
+ },
+ "Letter": {
+  "de": "Brief",
+  "fr": "Lettre",
+  "es": "Carta",
+  "pt": "Carta",
+  "ja": "レター",
+  "hi": "पत्र",
+  "te": "లేఖ"
+ },
+ "Method": {
+  "de": "Methode",
+  "fr": "Méthode",
+  "es": "Método",
+  "pt": "Método",
+  "ja": "方法",
+  "hi": "विधि",
+  "te": "పద్ధతి"
+ },
+ "Minify": {
+  "de": "Minifizieren",
+  "fr": "Minifier",
+  "es": "Minificar",
+  "pt": "Minificar",
+  "ja": "圧縮",
+  "hi": "मिनिफ़ाई करें",
+  "te": "మినిఫై చేయండి"
+ },
+ "People": {
+  "de": "Personen",
+  "fr": "Personnes",
+  "es": "Personas",
+  "pt": "Pessoas",
+  "ja": "人",
+  "hi": "लोग",
+  "te": "ప్రజలు"
+ },
+ "Status": {
+  "de": "Status",
+  "fr": "Statut",
+  "es": "Estado",
+  "pt": "Status",
+  "ja": "ステータス",
+  "hi": "स्थिति",
+  "te": "స్థితి"
+ },
+ "Telugu": {
+  "de": "Telugu",
+  "fr": "Télougou",
+  "es": "Telugu",
+  "pt": "Telugu",
+  "ja": "テルグ語",
+  "hi": "तेलुगु",
+  "te": "తెలుగు"
+ },
+ "Bengali": {
+  "de": "Bengalisch",
+  "fr": "Bengali",
+  "es": "Bengalí",
+  "pt": "Bengali",
+  "ja": "ベンガル語",
+  "hi": "बंगाली",
+  "te": "బెంగాలీ"
+ },
+ "Console": {
+  "de": "Konsole",
+  "fr": "Console",
+  "es": "Consola",
+  "pt": "Console",
+  "ja": "コンソール",
+  "hi": "कंसोल",
+  "te": "కన్సోల్"
+ },
+ "Kannada": {
+  "de": "Kannada",
+  "fr": "Kannada",
+  "es": "Canarés",
+  "pt": "Canarês",
+  "ja": "カンナダ語",
+  "hi": "कन्नड़",
+  "te": "కన్నడ"
+ },
+ "Marathi": {
+  "de": "Marathi",
+  "fr": "Marathi",
+  "es": "Maratí",
+  "pt": "Marata",
+  "ja": "マラーティー語",
+  "hi": "मराठी",
+  "te": "మరాఠీ"
+ },
+ "Reading": {
+  "de": "Lesen",
+  "fr": "Lecture",
+  "es": "Lectura",
+  "pt": "Leitura",
+  "ja": "読み取り",
+  "hi": "पढ़ना",
+  "te": "చదవడం"
+ },
+ "Save as": {
+  "de": "Speichern unter",
+  "fr": "Enregistrer sous",
+  "es": "Guardar como",
+  "pt": "Salvar como",
+  "ja": "名前を付けて保存",
+  "hi": "इस रूप में सहेजें",
+  "te": "ఇలా సేవ్ చేయండి"
+ },
+ "Colour 1": {
+  "de": "Farbe 1",
+  "fr": "Couleur 1",
+  "es": "Color 1",
+  "pt": "Cor 1",
+  "ja": "色 1",
+  "hi": "रंग 1",
+  "te": "రంగు 1"
+ },
+ "Japanese": {
+  "de": "Japanisch",
+  "fr": "Japonais",
+  "es": "Japonés",
+  "pt": "Japonês",
+  "ja": "日本語",
+  "hi": "जापानी",
+  "te": "జపనీస్"
+ },
+ "Standard": {
+  "de": "Standard",
+  "fr": "Standard",
+  "es": "Estándar",
+  "pt": "Padrão",
+  "ja": "標準",
+  "hi": "मानक",
+  "te": "ప్రమాణం"
+ },
+ "Blur (px)": {
+  "de": "Weichzeichnen (px)",
+  "fr": "Flou (px)",
+  "es": "Desenfoque (px)",
+  "pt": "Desfoque (px)",
+  "ja": "ぼかし（px）",
+  "hi": "धुंधलापन (px)",
+  "te": "బ్లర్ (px)"
+ },
+ "Direction": {
+  "de": "Richtung",
+  "fr": "Direction",
+  "es": "Dirección",
+  "pt": "Direção",
+  "ja": "方向",
+  "hi": "दिशा",
+  "te": "దిశ"
+ },
+ "Malayalam": {
+  "de": "Malayalam",
+  "fr": "Malayalam",
+  "es": "Malayalam",
+  "pt": "Malaiala",
+  "ja": "マラヤーラム語",
+  "hi": "मलयालम",
+  "te": "మలయాళం"
+ },
+ "No match.": {
+  "de": "Keine Übereinstimmung.",
+  "fr": "Aucune correspondance.",
+  "es": "Sin coincidencias.",
+  "pt": "Sem correspondência.",
+  "ja": "一致なし。",
+  "hi": "कोई मिलान नहीं।",
+  "te": "సరిపోలిక లేదు."
+ },
+ "Open file": {
+  "de": "Datei öffnen",
+  "fr": "Ouvrir un fichier",
+  "es": "Abrir archivo",
+  "pt": "Abrir arquivo",
+  "ja": "ファイルを開く",
+  "hi": "फ़ाइल खोलें",
+  "te": "ఫైల్ తెరవండి"
+ },
+ "Semicolon": {
+  "de": "Semikolon",
+  "fr": "Point-virgule",
+  "es": "Punto y coma",
+  "pt": "Ponto e vírgula",
+  "ja": "セミコロン",
+  "hi": "अर्धविराम",
+  "te": "సెమికోలన్"
+ },
+ "Separator": {
+  "de": "Trennzeichen",
+  "fr": "Séparateur",
+  "es": "Separador",
+  "pt": "Separador",
+  "ja": "区切り文字",
+  "hi": "विभाजक",
+  "te": "విభజకం"
+ },
+ "Size (pt)": {
+  "de": "Größe (pt)",
+  "fr": "Taille (pt)",
+  "es": "Tamaño (pt)",
+  "pt": "Tamanho (pt)",
+  "ja": "サイズ（pt）",
+  "hi": "आकार (pt)",
+  "te": "పరిమాణం (pt)"
+ },
+ "Width (m)": {
+  "de": "Breite (m)",
+  "fr": "Largeur (m)",
+  "es": "Ancho (m)",
+  "pt": "Largura (m)",
+  "ja": "幅（m）",
+  "hi": "चौड़ाई (m)",
+  "te": "వెడల్పు (m)"
+ },
+ "Base style": {
+  "de": "Basisstil",
+  "fr": "Style de base",
+  "es": "Estilo base",
+  "pt": "Estilo base",
+  "ja": "基本スタイル",
+  "hi": "आधार शैली",
+  "te": "ప్రాథమిక శైలి"
+ },
+ "Table name": {
+  "de": "Tabellenname",
+  "fr": "Nom de table",
+  "es": "Nombre de tabla",
+  "pt": "Nome da tabela",
+  "ja": "テーブル名",
+  "hi": "तालिका नाम",
+  "te": "పట్టిక పేరు"
+ },
+ "Canvas size": {
+  "de": "Leinwandgröße",
+  "fr": "Taille du canevas",
+  "es": "Tamaño del lienzo",
+  "pt": "Tamanho da tela",
+  "ja": "キャンバスサイズ",
+  "hi": "कैनवस आकार",
+  "te": "కాన్వాస్ పరిమాణం"
+ },
+ "Load sample": {
+  "de": "Beispiel laden",
+  "fr": "Charger un exemple",
+  "es": "Cargar ejemplo",
+  "pt": "Carregar exemplo",
+  "ja": "サンプルを読み込む",
+  "hi": "नमूना लोड करें",
+  "te": "నమూనా లోడ్ చేయండి"
+ },
+ "Margin (mm)": {
+  "de": "Rand (mm)",
+  "fr": "Marge (mm)",
+  "es": "Margen (mm)",
+  "pt": "Margem (mm)",
+  "ja": "余白（mm）",
+  "hi": "हाशिया (mm)",
+  "te": "అంచు (mm)"
+ },
+ "Open camera": {
+  "de": "Kamera öffnen",
+  "fr": "Ouvrir l'appareil photo",
+  "es": "Abrir cámara",
+  "pt": "Abrir câmera",
+  "ja": "カメラを開く",
+  "hi": "कैमरा खोलें",
+  "te": "కెమెరా తెరవండి"
+ },
+ "Weight (kg)": {
+  "de": "Gewicht (kg)",
+  "fr": "Poids (kg)",
+  "es": "Peso (kg)",
+  "pt": "Peso (kg)",
+  "ja": "重さ（kg）",
+  "hi": "वज़न (kg)",
+  "te": "బరువు (kg)"
+ },
+ "by file size": {
+  "de": "nach Dateigröße",
+  "fr": "par taille de fichier",
+  "es": "por tamaño de archivo",
+  "pt": "por tamanho de arquivo",
+  "ja": "ファイルサイズ順",
+  "hi": "फ़ाइल आकार के अनुसार",
+  "te": "ఫైల్ పరిమాణం ప్రకారం"
+ },
+ "Download CSV": {
+  "de": "CSV herunterladen",
+  "fr": "Télécharger CSV",
+  "es": "Descargar CSV",
+  "pt": "Baixar CSV",
+  "ja": "CSVをダウンロード",
+  "hi": "CSV डाउनलोड करें",
+  "te": "CSV డౌన్‌లోడ్ చేయండి"
+ },
+ "Download PNG": {
+  "de": "PNG herunterladen",
+  "fr": "Télécharger PNG",
+  "es": "Descargar PNG",
+  "pt": "Baixar PNG",
+  "ja": "PNGをダウンロード",
+  "hi": "PNG डाउनलोड करें",
+  "te": "PNG డౌన్‌లోడ్ చేయండి"
+ },
+ "Download SVG": {
+  "de": "SVG herunterladen",
+  "fr": "Télécharger SVG",
+  "es": "Descargar SVG",
+  "pt": "Baixar SVG",
+  "ja": "SVGをダウンロード",
+  "hi": "SVG डाउनलोड करें",
+  "te": "SVG డౌన్‌లోడ్ చేయండి"
+ },
+ "by text search": {
+  "de": "per Textsuche",
+  "fr": "par recherche de texte",
+  "es": "por búsqueda de texto",
+  "pt": "por busca de texto",
+  "ja": "テキスト検索で",
+  "hi": "पाठ खोज द्वारा",
+  "te": "వచన శోధన ద్వారా"
+ },
+ "Watermark text": {
+  "de": "Wasserzeichentext",
+  "fr": "Texte du filigrane",
+  "es": "Texto de marca de agua",
+  "pt": "Texto da marca d'água",
+  "ja": "透かしテキスト",
+  "hi": "वॉटरमार्क पाठ",
+  "te": "వాటర్‌మార్క్ వచనం"
+ },
+ "Body weight (kg)": {
+  "de": "Körpergewicht (kg)",
+  "fr": "Poids corporel (kg)",
+  "es": "Peso corporal (kg)",
+  "pt": "Peso corporal (kg)",
+  "ja": "体重（kg）",
+  "hi": "शरीर का वज़न (kg)",
+  "te": "శరీర బరువు (kg)"
+ },
+ "Bar diameter (mm)": {
+  "de": "Stabdurchmesser (mm)",
+  "fr": "Diamètre de barre (mm)",
+  "es": "Diámetro de barra (mm)",
+  "pt": "Diâmetro da barra (mm)",
+  "ja": "鉄筋径（mm）",
+  "hi": "छड़ व्यास (mm)",
+  "te": "కడ్డీ వ్యాసం (mm)"
+ },
+ "Border width (px)": {
+  "de": "Rahmenbreite (px)",
+  "fr": "Largeur de bordure (px)",
+  "es": "Ancho de borde (px)",
+  "pt": "Largura da borda (px)",
+  "ja": "枠線の太さ（px）",
+  "hi": "बॉर्डर चौड़ाई (px)",
+  "te": "బార్డర్ వెడల్పు (px)"
+ },
+ "Corner radius (px)": {
+  "de": "Eckenradius (px)",
+  "fr": "Rayon des coins (px)",
+  "es": "Radio de esquina (px)",
+  "pt": "Raio dos cantos (px)",
+  "ja": "角丸半径（px）",
+  "hi": "कोना त्रिज्या (px)",
+  "te": "మూల వ్యాసార్థం (px)"
+ },
+ "JavaScript (JSDoc)": {
+  "de": "JavaScript (JSDoc)",
+  "fr": "JavaScript (JSDoc)",
+  "es": "JavaScript (JSDoc)",
+  "pt": "JavaScript (JSDoc)",
+  "ja": "JavaScript（JSDoc）",
+  "hi": "JavaScript (JSDoc)",
+  "te": "JavaScript (JSDoc)"
+ },
+ "Pages (blank = all)": {
+  "de": "Seiten (leer = alle)",
+  "fr": "Pages (vide = toutes)",
+  "es": "Páginas (vacío = todas)",
+  "pt": "Páginas (vazio = todas)",
+  "ja": "ページ（空欄＝すべて）",
+  "hi": "पृष्ठ (खाली = सभी)",
+  "te": "పేజీలు (ఖాళీ = అన్నీ)"
+ },
+ "Loading handwriting tool…": {
+  "de": "Handschrift-Tool wird geladen…",
+  "fr": "Chargement de l'outil d'écriture…",
+  "es": "Cargando herramienta de escritura…",
+  "pt": "Carregando ferramenta de escrita…",
+  "ja": "手書きツールを読み込み中…",
+  "hi": "हस्तलेखन टूल लोड हो रहा है…",
+  "te": "చేతిరాత సాధనం లోడ్ అవుతోంది…"
+ },
+ "All pages - or e.g. 2, 4-6": {
+  "de": "Alle Seiten - oder z. B. 2, 4-6",
+  "fr": "Toutes les pages - ou p. ex. 2, 4-6",
+  "es": "Todas las páginas - o p. ej. 2, 4-6",
+  "pt": "Todas as páginas - ou p. ex. 2, 4-6",
+  "ja": "全ページ - または例：2、4-6",
+  "hi": "सभी पृष्ठ - या जैसे 2, 4-6",
+  "te": "అన్ని పేజీలు - లేదా ఉదా. 2, 4-6"
+ },
+ "Type the owner password again": {
+  "de": "Eigentümerpasswort erneut eingeben",
+  "fr": "Saisissez à nouveau le mot de passe propriétaire",
+  "es": "Escribe de nuevo la contraseña del propietario",
+  "pt": "Digite novamente a senha do proprietário",
+  "ja": "所有者パスワードをもう一度入力",
+  "hi": "स्वामी पासवर्ड फिर से लिखें",
+  "te": "యజమాని పాస్‌వర్డ్‌ను మళ్లీ నమోదు చేయండి"
+ },
+ "Max width (px, blank = original)": {
+  "de": "Max. Breite (px, leer = Original)",
+  "fr": "Largeur max (px, vide = original)",
+  "es": "Ancho máx. (px, vacío = original)",
+  "pt": "Largura máx. (px, vazio = original)",
+  "ja": "最大幅（px、空欄＝元のサイズ）",
+  "hi": "अधिकतम चौड़ाई (px, खाली = मूल)",
+  "te": "గరిష్ఠ వెడల్పు (px, ఖాళీ = అసలుది)"
+ },
+ "Your sand rate (Rs/m3, 0 = skip)": {
+  "de": "Ihr Sandpreis (Rs/m3, 0 = überspringen)",
+  "fr": "Votre prix du sable (Rs/m3, 0 = ignorer)",
+  "es": "Tu precio de arena (Rs/m3, 0 = omitir)",
+  "pt": "Seu preço da areia (Rs/m3, 0 = pular)",
+  "ja": "砂単価（Rs/m3、0＝スキップ）",
+  "hi": "आपकी रेत दर (Rs/m3, 0 = छोड़ें)",
+  "te": "మీ ఇసుక ధర (Rs/m3, 0 = వదిలేయండి)"
+ },
+ "Same password again, to catch typos": {
+  "de": "Gleiches Passwort erneut, gegen Tippfehler",
+  "fr": "Même mot de passe, pour éviter les fautes de frappe",
+  "es": "La misma contraseña otra vez, para detectar errores",
+  "pt": "A mesma senha novamente, para evitar erros de digitação",
+  "ja": "タイプミス防止のため同じパスワードをもう一度",
+  "hi": "टाइपो पकड़ने के लिए वही पासवर्ड फिर से",
+  "te": "టైపింగ్ తప్పుల కోసం అదే పాస్‌వర్డ్ మళ్లీ"
+ },
+ "At least 4 characters — 12+ is much safer": {
+  "de": "Mindestens 4 Zeichen — 12+ ist viel sicherer",
+  "fr": "Au moins 4 caractères — 12+ est bien plus sûr",
+  "es": "Al menos 4 caracteres: 12+ es mucho más seguro",
+  "pt": "Pelo menos 4 caracteres — 12+ é muito mais seguro",
+  "ja": "最低4文字 — 12文字以上がはるかに安全です",
+  "hi": "कम से कम 4 अक्षर — 12+ कहीं अधिक सुरक्षित है",
+  "te": "కనీసం 4 అక్షరాలు — 12+ చాలా సురక్షితం"
+ },
+ "Fix:": {
+  "de": "Korrektur:",
+  "fr": "Correction :",
+  "es": "Corrección:",
+  "pt": "Correção:",
+  "ja": "修正：",
+  "hi": "सुधार:",
+  "te": "సరిదిద్దండి:"
+ },
+ "How to use it": {
+  "de": "Verwendung",
+  "fr": "Comment l'utiliser",
+  "es": "Cómo usarlo",
+  "pt": "Como usar",
+  "ja": "使い方",
+  "hi": "इसे कैसे उपयोग करें",
+  "te": "దీన్ని ఎలా ఉపయోగించాలి"
+ },
+ "Related": {
+  "de": "Verwandt",
+  "fr": "Associés",
+  "es": "Relacionados",
+  "pt": "Relacionados",
+  "ja": "関連",
+  "hi": "संबंधित",
+  "te": "సంబంధిత"
+ },
+ "PDF Studio": {
+  "de": "PDF-Studio",
+  "fr": "Studio PDF",
+  "es": "Estudio PDF",
+  "pt": "Estúdio PDF",
+  "ja": "PDFスタジオ",
+  "hi": "PDF स्टूडियो",
+  "te": "PDF స్టూడియో"
+ },
+ "VLSI Design tools": {
+  "de": "VLSI-Design-Tools",
+  "fr": "Outils de conception VLSI",
+  "es": "Herramientas de diseño VLSI",
+  "pt": "Ferramentas de design VLSI",
+  "ja": "VLSI設計ツール",
+  "hi": "VLSI डिज़ाइन टूल",
+  "te": "VLSI డిజైన్ సాధనాలు"
+ },
+ "Could not read pixels from that image.": {
+  "de": "Pixel dieses Bildes konnten nicht gelesen werden.",
+  "fr": "Impossible de lire les pixels de cette image.",
+  "es": "No se pudieron leer los píxeles de esa imagen.",
+  "pt": "Não foi possível ler os pixels dessa imagem.",
+  "ja": "その画像のピクセルを読み取れませんでした。",
+  "hi": "उस छवि के पिक्सेल नहीं पढ़े जा सके।",
+  "te": "ఆ చిత్రం నుండి పిక్సెల్‌లను చదవలేకపోయాము."
+ },
+ "Questions": {
+  "de": "Fragen",
+  "fr": "Questions",
+  "es": "Preguntas",
+  "pt": "Perguntas",
+  "ja": "質問",
+  "hi": "प्रश्न",
+  "te": "ప్రశ్నలు"
+ },
+ "Choose": {
+  "de": "Auswählen",
+  "fr": "Choisir",
+  "es": "Elegir",
+  "pt": "Escolher",
+  "ja": "選択",
+  "hi": "चुनें",
+  "te": "ఎంచుకోండి"
+ },
+ "The ZIP engine didn't load — reload the page.": {
+  "de": "Die ZIP-Engine wurde nicht geladen — Seite neu laden.",
+  "fr": "Le moteur ZIP ne s'est pas chargé — rechargez la page.",
+  "es": "El motor ZIP no se cargó: recarga la página.",
+  "pt": "O mecanismo ZIP não carregou — recarregue a página.",
+  "ja": "ZIPエンジンを読み込めませんでした — ページを再読み込みしてください。",
+  "hi": "ZIP इंजन लोड नहीं हुआ — पृष्ठ फिर से लोड करें।",
+  "te": "ZIP ఇంజిన్ లోడ్ కాలేదు — పేజీని మళ్లీ లోడ్ చేయండి."
+ },
+ "Added": {
+  "de": "Hinzugefügt",
+  "fr": "Ajouté",
+  "es": "Añadido",
+  "pt": "Adicionado",
+  "ja": "追加しました",
+  "hi": "जोड़ा गया",
+  "te": "జోడించబడింది"
+ },
+ "Copy text": {
+  "de": "Text kopieren",
+  "fr": "Copier le texte",
+  "es": "Copiar texto",
+  "pt": "Copiar texto",
+  "ja": "テキストをコピー",
+  "hi": "पाठ कॉपी करें",
+  "te": "వచనాన్ని కాపీ చేయండి"
+ },
+ "SQL Playground": {
+  "de": "SQL-Spielplatz",
+  "fr": "Terrain de jeu SQL",
+  "es": "Entorno SQL",
+  "pt": "Playground SQL",
+  "ja": "SQLプレイグラウンド",
+  "hi": "SQL प्लेग्राउंड",
+  "te": "SQL ప్లేగ్రౌండ్"
+ },
+ "Clear all filters": {
+  "de": "Alle Filter löschen",
+  "fr": "Effacer tous les filtres",
+  "es": "Borrar todos los filtros",
+  "pt": "Limpar todos os filtros",
+  "ja": "すべてのフィルターをクリア",
+  "hi": "सभी फ़िल्टर साफ़ करें",
+  "te": "అన్ని ఫిల్టర్‌లను క్లియర్ చేయండి"
+ },
+ "Feet": {
+  "de": "Fuß",
+  "fr": "Pieds",
+  "es": "Pies",
+  "pt": "Pés",
+  "ja": "フィート",
+  "hi": "फीट",
+  "te": "అడుగులు"
+ },
+ "Count": {
+  "de": "Anzahl",
+  "fr": "Nombre",
+  "es": "Cantidad",
+  "pt": "Contagem",
+  "ja": "数",
+  "hi": "गिनती",
+  "te": "లెక్క"
+ },
+ "Cover": {
+  "de": "Abdeckung",
+  "fr": "Couverture",
+  "es": "Portada",
+  "pt": "Capa",
+  "ja": "表紙",
+  "hi": "कवर",
+  "te": "కవర్"
+ },
+ "Light": {
+  "de": "Hell",
+  "fr": "Clair",
+  "es": "Claro",
+  "pt": "Claro",
+  "ja": "ライト",
+  "hi": "हल्का",
+  "te": "తేలిక"
+ },
+ "Split": {
+  "de": "Teilen",
+  "fr": "Diviser",
+  "es": "Dividir",
+  "pt": "Dividir",
+  "ja": "分割",
+  "hi": "विभाजित करें",
+  "te": "విభజించండి"
+ },
+ "‹ Prev": {
+  "de": "‹ Zurück",
+  "fr": "‹ Préc.",
+  "es": "‹ Anterior",
+  "pt": "‹ Anterior",
+  "ja": "‹ 前へ",
+  "hi": "‹ पिछला",
+  "te": "‹ మునుపటి"
+ },
+ "Column": {
+  "de": "Spalte",
+  "fr": "Colonne",
+  "es": "Columna",
+  "pt": "Coluna",
+  "ja": "列",
+  "hi": "स्तंभ",
+  "te": "నిలువు వరుస"
+ },
+ "Inches": {
+  "de": "Zoll",
+  "fr": "Pouces",
+  "es": "Pulgadas",
+  "pt": "Polegadas",
+  "ja": "インチ",
+  "hi": "इंच",
+  "te": "అంగుళాలు"
+ },
+ "Metres": {
+  "de": "Meter",
+  "fr": "Mètres",
+  "es": "Metros",
+  "pt": "Metros",
+  "ja": "メートル",
+  "hi": "मीटर",
+  "te": "మీటర్లు"
+ },
+ "Next ›": {
+  "de": "Weiter ›",
+  "fr": "Suivant ›",
+  "es": "Siguiente ›",
+  "pt": "Próximo ›",
+  "ja": "次へ ›",
+  "hi": "अगला ›",
+  "te": "తదుపరి ›"
+ },
+ "Look up": {
+  "de": "Nachschlagen",
+  "fr": "Rechercher",
+  "es": "Consultar",
+  "pt": "Consultar",
+  "ja": "調べる",
+  "hi": "देखें",
+  "te": "చూడండి"
+ },
+ "Meaning": {
+  "de": "Bedeutung",
+  "fr": "Signification",
+  "es": "Significado",
+  "pt": "Significado",
+  "ja": "意味",
+  "hi": "अर्थ",
+  "te": "అర్థం"
+ },
+ "Minutes": {
+  "de": "Minuten",
+  "fr": "Minutes",
+  "es": "Minutos",
+  "pt": "Minutos",
+  "ja": "分",
+  "hi": "मिनट",
+  "te": "నిమిషాలు"
+ },
+ "no size": {
+  "de": "keine Größe",
+  "fr": "aucune taille",
+  "es": "sin tamaño",
+  "pt": "sem tamanho",
+  "ja": "サイズなし",
+  "hi": "कोई आकार नहीं",
+  "te": "పరిమాణం లేదు"
+ },
+ "Centimetres": {
+  "de": "Zentimeter",
+  "fr": "Centimètres",
+  "es": "Centímetros",
+  "pt": "Centímetros",
+  "ja": "センチメートル",
+  "hi": "सेंटीमीटर",
+  "te": "సెంటీమీటర్లు"
+ },
+ "Height (px)": {
+  "de": "Höhe (px)",
+  "fr": "Hauteur (px)",
+  "es": "Altura (px)",
+  "pt": "Altura (px)",
+  "ja": "高さ（px）",
+  "hi": "ऊँचाई (px)",
+  "te": "ఎత్తు (px)"
+ },
+ "Millimetres": {
+  "de": "Millimeter",
+  "fr": "Millimètres",
+  "es": "Milímetros",
+  "pt": "Milímetros",
+  "ja": "ミリメートル",
+  "hi": "मिलीमीटर",
+  "te": "మిల్లీమీటర్లు"
+ },
+ "Protect PDF": {
+  "de": "PDF schützen",
+  "fr": "Protéger le PDF",
+  "es": "Proteger PDF",
+  "pt": "Proteger PDF",
+  "ja": "PDFを保護",
+  "hi": "PDF सुरक्षित करें",
+  "te": "PDFను రక్షించండి"
+ },
+ "Start chart": {
+  "de": "Diagramm starten",
+  "fr": "Démarrer le graphique",
+  "es": "Iniciar gráfico",
+  "pt": "Iniciar gráfico",
+  "ja": "チャートを開始",
+  "hi": "चार्ट शुरू करें",
+  "te": "చార్ట్ ప్రారంభించండి"
+ },
+ "What you get": {
+  "de": "Was Sie erhalten",
+  "fr": "Ce que vous obtenez",
+  "es": "Qué obtienes",
+  "pt": "O que você recebe",
+  "ja": "得られるもの",
+  "hi": "आपको क्या मिलेगा",
+  "te": "మీకు ఏమి లభిస్తుంది"
+ },
+ "Leave them out": {
+  "de": "Sie weglassen",
+  "fr": "Les laisser de côté",
+  "es": "Dejarlos fuera",
+  "pt": "Deixá-los de fora",
+  "ja": "除外する",
+  "hi": "उन्हें छोड़ दें",
+  "te": "వాటిని వదిలేయండి"
+ },
+ "First row is a header": {
+  "de": "Erste Zeile ist eine Kopfzeile",
+  "fr": "La première ligne est un en-tête",
+  "es": "La primera fila es un encabezado",
+  "pt": "A primeira linha é um cabeçalho",
+  "ja": "最初の行はヘッダーです",
+  "hi": "पहली पंक्ति हेडर है",
+  "te": "మొదటి వరుస శీర్షిక"
+ },
+ "Load synthetic sample": {
+  "de": "Synthetisches Beispiel laden",
+  "fr": "Charger un exemple synthétique",
+  "es": "Cargar ejemplo sintético",
+  "pt": "Carregar exemplo sintético",
+  "ja": "合成サンプルを読み込む",
+  "hi": "सिंथेटिक नमूना लोड करें",
+  "te": "సింథటిక్ నమూనా లోడ్ చేయండి"
+ },
+ "Keep them as a first part": {
+  "de": "Sie als ersten Teil behalten",
+  "fr": "Les garder comme première partie",
+  "es": "Mantenerlos como primera parte",
+  "pt": "Mantê-los como primeira parte",
+  "ja": "最初の部分として保持する",
+  "hi": "उन्हें पहले भाग के रूप में रखें",
+  "te": "వాటిని మొదటి భాగంగా ఉంచండి"
+ },
+ "Go": {
+  "de": "Los",
+  "fr": "Aller",
+  "es": "Ir",
+  "pt": "Ir",
+  "ja": "実行",
+  "hi": "चलें",
+  "te": "వెళ్లండి"
+ },
+ "Age": {
+  "de": "Alter",
+  "fr": "Âge",
+  "es": "Edad",
+  "pt": "Idade",
+  "ja": "年齢",
+  "hi": "आयु",
+  "te": "వయస్సు"
+ },
+ "Max": {
+  "de": "Max",
+  "fr": "Max",
+  "es": "Máx.",
+  "pt": "Máx.",
+  "ja": "最大",
+  "hi": "अधिकतम",
+  "te": "గరిష్ఠం"
+ },
+ "Min": {
+  "de": "Min",
+  "fr": "Min",
+  "es": "Mín.",
+  "pt": "Mín.",
+  "ja": "最小",
+  "hi": "न्यूनतम",
+  "te": "కనిష్ఠం"
+ },
+ "Off": {
+  "de": "Aus",
+  "fr": "Désactivé",
+  "es": "Desactivado",
+  "pt": "Desligado",
+  "ja": "オフ",
+  "hi": "बंद",
+  "te": "ఆఫ్"
+ },
+ "Top": {
+  "de": "Oben",
+  "fr": "Haut",
+  "es": "Arriba",
+  "pt": "Topo",
+  "ja": "上",
+  "hi": "ऊपर",
+  "te": "పైన"
+ },
+ "Use": {
+  "de": "Verwenden",
+  "fr": "Utiliser",
+  "es": "Usar",
+  "pt": "Usar",
+  "ja": "使用",
+  "hi": "उपयोग करें",
+  "te": "ఉపయోగించండి"
+ },
+ "Flip": {
+  "de": "Umdrehen",
+  "fr": "Retourner",
+  "es": "Voltear",
+  "pt": "Virar",
+  "ja": "反転",
+  "hi": "पलटें",
+  "te": "తిప్పండి"
+ },
+ "Hour": {
+  "de": "Stunde",
+  "fr": "Heure",
+  "es": "Hora",
+  "pt": "Hora",
+  "ja": "時間",
+  "hi": "घंटा",
+  "te": "గంట"
+ },
+ "Keep": {
+  "de": "Behalten",
+  "fr": "Garder",
+  "es": "Mantener",
+  "pt": "Manter",
+  "ja": "保持",
+  "hi": "रखें",
+  "te": "ఉంచండి"
+ },
+ "Note": {
+  "de": "Notiz",
+  "fr": "Note",
+  "es": "Nota",
+  "pt": "Nota",
+  "ja": "メモ",
+  "hi": "नोट",
+  "te": "గమనిక"
+ },
+ "Tone": {
+  "de": "Ton",
+  "fr": "Ton",
+  "es": "Tono",
+  "pt": "Tom",
+  "ja": "トーン",
+  "hi": "स्वर",
+  "te": "స్వరం"
+ },
+ "Urdu": {
+  "de": "Urdu",
+  "fr": "Ourdou",
+  "es": "Urdu",
+  "pt": "Urdu",
+  "ja": "ウルドゥー語",
+  "hi": "उर्दू",
+  "te": "ఉర్దూ"
+ },
+ "10 pt": {
+  "de": "10 pt",
+  "fr": "10 pt",
+  "es": "10 pt",
+  "pt": "10 pt",
+  "ja": "10 pt",
+  "hi": "10 pt",
+  "te": "10 pt"
+ },
+ "Flags": {
+  "de": "Flags",
+  "fr": "Indicateurs",
+  "es": "Indicadores",
+  "pt": "Sinalizadores",
+  "ja": "フラグ",
+  "hi": "फ़्लैग",
+  "te": "ఫ్లాగ్‌లు"
+ },
+ "Group": {
+  "de": "Gruppe",
+  "fr": "Groupe",
+  "es": "Grupo",
+  "pt": "Grupo",
+  "ja": "グループ",
+  "hi": "समूह",
+  "te": "సమూహం"
+ },
+ "Inset": {
+  "de": "Einsatz",
+  "fr": "Encart",
+  "es": "Recuadro",
+  "pt": "Inserção",
+  "ja": "インセット",
+  "hi": "इनसेट",
+  "te": "ఇన్‌సెట్"
+ },
+ "Mixed": {
+  "de": "Gemischt",
+  "fr": "Mixte",
+  "es": "Mixto",
+  "pt": "Misto",
+  "ja": "混合",
+  "hi": "मिश्रित",
+  "te": "మిశ్రమం"
+ },
+ "Notes": {
+  "de": "Notizen",
+  "fr": "Notes",
+  "es": "Notas",
+  "pt": "Notas",
+  "ja": "メモ",
+  "hi": "नोट्स",
+  "te": "గమనికలు"
+ },
+ "Order": {
+  "de": "Reihenfolge",
+  "fr": "Ordre",
+  "es": "Orden",
+  "pt": "Ordem",
+  "ja": "順序",
+  "hi": "क्रम",
+  "te": "క్రమం"
+ },
+ "Ratio": {
+  "de": "Verhältnis",
+  "fr": "Ratio",
+  "es": "Proporción",
+  "pt": "Proporção",
+  "ja": "比率",
+  "hi": "अनुपात",
+  "te": "నిష్పత్తి"
+ },
+ "Space": {
+  "de": "Leerzeichen",
+  "fr": "Espace",
+  "es": "Espacio",
+  "pt": "Espaço",
+  "ja": "スペース",
+  "hi": "स्पेस",
+  "te": "ఖాళీ"
+ },
+ "Table": {
+  "de": "Tabelle",
+  "fr": "Tableau",
+  "es": "Tabla",
+  "pt": "Tabela",
+  "ja": "表",
+  "hi": "तालिका",
+  "te": "పట్టిక"
+ },
+ "↩ Undo": {
+  "de": "↩ Rückgängig",
+  "fr": "↩ Annuler",
+  "es": "↩ Deshacer",
+  "pt": "↩ Desfazer",
+  "ja": "↩ 元に戻す",
+  "hi": "↩ पूर्ववत करें",
+  "te": "↩ రద్దు చేయండి"
+ },
+ "1 Mbps": {
+  "de": "1 Mbit/s",
+  "fr": "1 Mbit/s",
+  "es": "1 Mbps",
+  "pt": "1 Mbps",
+  "ja": "1 Mbps",
+  "hi": "1 Mbps",
+  "te": "1 Mbps"
+ },
+ "Arabic": {
+  "de": "Arabisch",
+  "fr": "Arabe",
+  "es": "Árabe",
+  "pt": "Árabe",
+  "ja": "アラビア語",
+  "hi": "अरबी",
+  "te": "అరబిక్"
+ },
+ "Author": {
+  "de": "Autor",
+  "fr": "Auteur",
+  "es": "Autor",
+  "pt": "Autor",
+  "ja": "著者",
+  "hi": "लेखक",
+  "te": "రచయిత"
+ },
+ "Bottom": {
+  "de": "Unten",
+  "fr": "Bas",
+  "es": "Abajo",
+  "pt": "Parte inferior",
+  "ja": "下",
+  "hi": "नीचे",
+  "te": "కింద"
+ },
+ "Checks": {
+  "de": "Prüfungen",
+  "fr": "Vérifications",
+  "es": "Comprobaciones",
+  "pt": "Verificações",
+  "ja": "チェック",
+  "hi": "जाँच",
+  "te": "తనిఖీలు"
+ },
+ "Copper": {
+  "de": "Kupfer",
+  "fr": "Cuivre",
+  "es": "Cobre",
+  "pt": "Cobre",
+  "ja": "銅",
+  "hi": "ताँबा",
+  "te": "రాగి"
+ },
+ "Effect": {
+  "de": "Effekt",
+  "fr": "Effet",
+  "es": "Efecto",
+  "pt": "Efeito",
+  "ja": "効果",
+  "hi": "प्रभाव",
+  "te": "ప్రభావం"
+ },
+ "Formal": {
+  "de": "Formell",
+  "fr": "Formel",
+  "es": "Formal",
+  "pt": "Formal",
+  "ja": "正式",
+  "hi": "औपचारिक",
+  "te": "అధికారికం"
+ },
+ "I know": {
+  "de": "Ich weiß",
+  "fr": "Je sais",
+  "es": "Lo sé",
+  "pt": "Eu sei",
+  "ja": "知っています",
+  "hi": "मुझे पता है",
+  "te": "నాకు తెలుసు"
+ },
+ "Indent": {
+  "de": "Einzug",
+  "fr": "Indentation",
+  "es": "Sangría",
+  "pt": "Indentação",
+  "ja": "インデント",
+  "hi": "इंडेंट",
+  "te": "ఇండెంట్"
+ },
+ "Korean": {
+  "de": "Koreanisch",
+  "fr": "Coréen",
+  "es": "Coreano",
+  "pt": "Coreano",
+  "ja": "韓国語",
+  "hi": "कोरियाई",
+  "te": "కొరియన్"
+ },
+ "Laptop": {
+  "de": "Laptop",
+  "fr": "Ordinateur portable",
+  "es": "Portátil",
+  "pt": "Notebook",
+  "ja": "ノートパソコン",
+  "hi": "लैपटॉप",
+  "te": "ల్యాప్‌టాప్"
+ },
+ "Layers": {
+  "de": "Ebenen",
+  "fr": "Calques",
+  "es": "Capas",
+  "pt": "Camadas",
+  "ja": "レイヤー",
+  "hi": "परतें",
+  "te": "పొరలు"
+ },
+ "Layout": {
+  "de": "Layout",
+  "fr": "Mise en page",
+  "es": "Diseño",
+  "pt": "Layout",
+  "ja": "レイアウト",
+  "hi": "लेआउट",
+  "te": "లేఅవుట్"
+ },
+ "Length": {
+  "de": "Länge",
+  "fr": "Longueur",
+  "es": "Longitud",
+  "pt": "Comprimento",
+  "ja": "長さ",
+  "hi": "लंबाई",
+  "te": "పొడవు"
+ },
+ "Number": {
+  "de": "Nummer",
+  "fr": "Nombre",
+  "es": "Número",
+  "pt": "Número",
+  "ja": "番号",
+  "hi": "संख्या",
+  "te": "సంఖ్య"
+ },
+ "Orders": {
+  "de": "Aufträge",
+  "fr": "Commandes",
+  "es": "Pedidos",
+  "pt": "Pedidos",
+  "ja": "注文",
+  "hi": "ऑर्डर",
+  "te": "ఆర్డర్‌లు"
+ },
+ "Pasted": {
+  "de": "Eingefügt",
+  "fr": "Collé",
+  "es": "Pegado",
+  "pt": "Colado",
+  "ja": "貼り付けました",
+  "hi": "पेस्ट किया गया",
+  "te": "అతికించబడింది"
+ },
+ "Pipe |": {
+  "de": "Pipe |",
+  "fr": "Barre verticale |",
+  "es": "Tubería |",
+  "pt": "Barra vertical |",
+  "ja": "パイプ |",
+  "hi": "पाइप |",
+  "te": "పైప్ |"
+ },
+ "Prefix": {
+  "de": "Präfix",
+  "fr": "Préfixe",
+  "es": "Prefijo",
+  "pt": "Prefixo",
+  "ja": "接頭辞",
+  "hi": "उपसर्ग",
+  "te": "ఉపసర్గ"
+ },
+ "Preset": {
+  "de": "Voreinstellung",
+  "fr": "Préréglage",
+  "es": "Preajuste",
+  "pt": "Predefinição",
+  "ja": "プリセット",
+  "hi": "प्रीसेट",
+  "te": "ప్రీసెట్"
+ },
+ "Sheets": {
+  "de": "Blätter",
+  "fr": "Feuilles",
+  "es": "Hojas",
+  "pt": "Planilhas",
+  "ja": "シート",
+  "hi": "शीट",
+  "te": "షీట్లు"
+ },
+ "Source": {
+  "de": "Quelle",
+  "fr": "Source",
+  "es": "Fuente",
+  "pt": "Fonte",
+  "ja": "ソース",
+  "hi": "स्रोत",
+  "te": "మూలం"
+ },
+ "System": {
+  "de": "System",
+  "fr": "Système",
+  "es": "Sistema",
+  "pt": "Sistema",
+  "ja": "システム",
+  "hi": "सिस्टम",
+  "te": "వ్యవస్థ"
+ },
+ "Company": {
+  "de": "Firma",
+  "fr": "Entreprise",
+  "es": "Empresa",
+  "pt": "Empresa",
+  "ja": "会社",
+  "hi": "कंपनी",
+  "te": "కంపెనీ"
+ },
+ "Compare": {
+  "de": "Vergleichen",
+  "fr": "Comparer",
+  "es": "Comparar",
+  "pt": "Comparar",
+  "ja": "比較",
+  "hi": "तुलना करें",
+  "te": "పోల్చండి"
+ },
+ "Discard": {
+  "de": "Verwerfen",
+  "fr": "Rejeter",
+  "es": "Descartar",
+  "pt": "Descartar",
+  "ja": "破棄",
+  "hi": "छोड़ दें",
+  "te": "విస్మరించండి"
+ },
+ "Edition": {
+  "de": "Ausgabe",
+  "fr": "Édition",
+  "es": "Edición",
+  "pt": "Edição",
+  "ja": "版",
+  "hi": "संस्करण",
+  "te": "సంచిక"
+ },
+ "Ellipse": {
+  "de": "Ellipse",
+  "fr": "Ellipse",
+  "es": "Elipse",
+  "pt": "Elipse",
+  "ja": "楕円",
+  "hi": "दीर्घवृत्त",
+  "te": "దీర్ఘవృత్తం"
+ },
+ "License": {
+  "de": "Lizenz",
+  "fr": "Licence",
+  "es": "Licencia",
+  "pt": "Licença",
+  "ja": "ライセンス",
+  "hi": "लाइसेंस",
+  "te": "లైసెన్స్"
+ },
+ "Punjabi": {
+  "de": "Punjabi",
+  "fr": "Pendjabi",
+  "es": "Punjabí",
+  "pt": "Punjabi",
+  "ja": "パンジャーブ語",
+  "hi": "पंजाबी",
+  "te": "పంజాబీ"
+ },
+ "Removed": {
+  "de": "Entfernt",
+  "fr": "Supprimé",
+  "es": "Eliminado",
+  "pt": "Removido",
+  "ja": "削除しました",
+  "hi": "हटाया गया",
+  "te": "తొలగించబడింది"
+ },
+ "Replace": {
+  "de": "Ersetzen",
+  "fr": "Remplacer",
+  "es": "Reemplazar",
+  "pt": "Substituir",
+  "ja": "置換",
+  "hi": "बदलें",
+  "te": "భర్తీ చేయండి"
+ },
+ "Russian": {
+  "de": "Russisch",
+  "fr": "Russe",
+  "es": "Ruso",
+  "pt": "Russo",
+  "ja": "ロシア語",
+  "hi": "रूसी",
+  "te": "రష్యన్"
+ },
+ "Tax (%)": {
+  "de": "Steuer (%)",
+  "fr": "Taxe (%)",
+  "es": "Impuesto (%)",
+  "pt": "Imposto (%)",
+  "ja": "税（%）",
+  "hi": "कर (%)",
+  "te": "పన్ను (%)"
+ },
+ "Tip (%)": {
+  "de": "Trinkgeld (%)",
+  "fr": "Pourboire (%)",
+  "es": "Propina (%)",
+  "pt": "Gorjeta (%)",
+  "ja": "チップ（%）",
+  "hi": "टिप (%)",
+  "te": "టిప్ (%)"
+ },
+ "500 kbps": {
+  "de": "500 kbit/s",
+  "fr": "500 kbit/s",
+  "es": "500 kbps",
+  "pt": "500 kbps",
+  "ja": "500 kbps",
+  "hi": "500 kbps",
+  "te": "500 kbps"
+ },
+ "Accuracy": {
+  "de": "Genauigkeit",
+  "fr": "Précision",
+  "es": "Precisión",
+  "pt": "Precisão",
+  "ja": "精度",
+  "hi": "सटीकता",
+  "te": "ఖచ్చితత్వం"
+ },
+ "Activity": {
+  "de": "Aktivität",
+  "fr": "Activité",
+  "es": "Actividad",
+  "pt": "Atividade",
+  "ja": "アクティビティ",
+  "hi": "गतिविधि",
+  "te": "కార్యాచరణ"
+ },
+ "Colour 2": {
+  "de": "Farbe 2",
+  "fr": "Couleur 2",
+  "es": "Color 2",
+  "pt": "Cor 2",
+  "ja": "色 2",
+  "hi": "रंग 2",
+  "te": "రంగు 2"
+ },
+ "Friendly": {
+  "de": "Freundlich",
+  "fr": "Amical",
+  "es": "Amable",
+  "pt": "Amigável",
+  "ja": "フレンドリー",
+  "hi": "मित्रवत",
+  "te": "స్నేహపూర్వకం"
+ },
+ "Gap (px)": {
+  "de": "Abstand (px)",
+  "fr": "Écart (px)",
+  "es": "Espacio (px)",
+  "pt": "Espaço (px)",
+  "ja": "間隔（px）",
+  "hi": "अंतर (px)",
+  "te": "ఖాళీ (px)"
+ },
+ "Gujarati": {
+  "de": "Gujarati",
+  "fr": "Gujarati",
+  "es": "Gujarati",
+  "pt": "Gujarati",
+  "ja": "グジャラート語",
+  "hi": "गुजराती",
+  "te": "గుజరాతీ"
+ },
+ "Headline": {
+  "de": "Überschrift",
+  "fr": "Titre",
+  "es": "Titular",
+  "pt": "Manchete",
+  "ja": "見出し",
+  "hi": "शीर्षक",
+  "te": "శీర్షిక"
+ },
+ "Lossless": {
+  "de": "Verlustfrei",
+  "fr": "Sans perte",
+  "es": "Sin pérdida",
+  "pt": "Sem perdas",
+  "ja": "ロスレス",
+  "hi": "हानिरहित",
+  "te": "నష్టం లేకుండా"
+ },
+ "Markdown": {
+  "de": "Markdown",
+  "fr": "Markdown",
+  "es": "Markdown",
+  "pt": "Markdown",
+  "ja": "Markdown",
+  "hi": "Markdown",
+  "te": "Markdown"
+ },
+ "Pipeline": {
+  "de": "Pipeline",
+  "fr": "Pipeline",
+  "es": "Pipeline",
+  "pt": "Pipeline",
+  "ja": "パイプライン",
+  "hi": "पाइपलाइन",
+  "te": "పైప్‌లైన్"
+ },
+ "Preserve": {
+  "de": "Beibehalten",
+  "fr": "Conserver",
+  "es": "Conservar",
+  "pt": "Preservar",
+  "ja": "保持する",
+  "hi": "बनाए रखें",
+  "te": "కాపాడండి"
+ },
+ "Priority": {
+  "de": "Priorität",
+  "fr": "Priorité",
+  "es": "Prioridad",
+  "pt": "Prioridade",
+  "ja": "優先度",
+  "hi": "प्राथमिकता",
+  "te": "ప్రాధాన్యత"
+ },
+ "Running…": {
+  "de": "Läuft…",
+  "fr": "En cours…",
+  "es": "Ejecutando…",
+  "pt": "Executando…",
+  "ja": "実行中…",
+  "hi": "चल रहा है…",
+  "te": "నడుస్తోంది…"
+ },
+ "Sub-line": {
+  "de": "Unterzeile",
+  "fr": "Sous-ligne",
+  "es": "Subtítulo",
+  "pt": "Subtítulo",
+  "ja": "サブライン",
+  "hi": "उप-पंक्ति",
+  "te": "ఉప-వరుస"
+ },
+ "Triangle": {
+  "de": "Dreieck",
+  "fr": "Triangle",
+  "es": "Triángulo",
+  "pt": "Triângulo",
+  "ja": "三角形",
+  "hi": "त्रिभुज",
+  "te": "త్రిభుజం"
+ },
+ "Zoom out": {
+  "de": "Verkleinern",
+  "fr": "Dézoomer",
+  "es": "Alejar",
+  "pt": "Reduzir zoom",
+  "ja": "ズームアウト",
+  "hi": "ज़ूम आउट करें",
+  "te": "జూమ్ అవుట్ చేయండి"
+ },
+ "Aluminium": {
+  "de": "Aluminium",
+  "fr": "Aluminium",
+  "es": "Aluminio",
+  "pt": "Alumínio",
+  "ja": "アルミニウム",
+  "hi": "एल्युमीनियम",
+  "te": "అల్యూమినియం"
+ },
+ "Conductor": {
+  "de": "Leiter",
+  "fr": "Conducteur",
+  "es": "Conductor",
+  "pt": "Condutor",
+  "ja": "導体",
+  "hi": "चालक",
+  "te": "వాహకం"
+ },
+ "Delimiter": {
+  "de": "Trennzeichen",
+  "fr": "Délimiteur",
+  "es": "Delimitador",
+  "pt": "Delimitador",
+  "ja": "区切り文字",
+  "hi": "सीमांक",
+  "te": "విభజకం"
+ },
+ "File name": {
+  "de": "Dateiname",
+  "fr": "Nom du fichier",
+  "es": "Nombre de archivo",
+  "pt": "Nome do arquivo",
+  "ja": "ファイル名",
+  "hi": "फ़ाइल नाम",
+  "te": "ఫైల్ పేరు"
+ },
+ "Find next": {
+  "de": "Nächstes suchen",
+  "fr": "Rechercher suivant",
+  "es": "Buscar siguiente",
+  "pt": "Encontrar próximo",
+  "ja": "次を検索",
+  "hi": "अगला खोजें",
+  "te": "తదుపరిది వెతకండి"
+ },
+ "Fit image": {
+  "de": "Bild einpassen",
+  "fr": "Ajuster l'image",
+  "es": "Ajustar imagen",
+  "pt": "Ajustar imagem",
+  "ja": "画像をフィット",
+  "hi": "छवि फ़िट करें",
+  "te": "చిత్రాన్ని సరిపోయేలా చేయండి"
+ },
+ "Play tone": {
+  "de": "Ton abspielen",
+  "fr": "Jouer le son",
+  "es": "Reproducir tono",
+  "pt": "Tocar tom",
+  "ja": "トーンを再生",
+  "hi": "स्वर बजाएँ",
+  "te": "స్వరం వినిపించండి"
+ },
+ "Rectangle": {
+  "de": "Rechteck",
+  "fr": "Rectangle",
+  "es": "Rectángulo",
+  "pt": "Retângulo",
+  "ja": "長方形",
+  "hi": "आयत",
+  "te": "దీర్ఘచతురస్రం"
+ },
+ "Templates": {
+  "de": "Vorlagen",
+  "fr": "Modèles",
+  "es": "Plantillas",
+  "pt": "Modelos",
+  "ja": "テンプレート",
+  "hi": "टेम्पलेट",
+  "te": "టెంప్లేట్‌లు"
+ },
+ "↩ Undo box": {
+  "de": "↩ Rahmen rückgängig",
+  "fr": "↩ Annuler le cadre",
+  "es": "↩ Deshacer cuadro",
+  "pt": "↩ Desfazer caixa",
+  "ja": "↩ ボックスを元に戻す",
+  "hi": "↩ बॉक्स पूर्ववत करें",
+  "te": "↩ పెట్టె రద్దు చేయండి"
+ },
+ "⬇ Download": {
+  "de": "⬇ Herunterladen",
+  "fr": "⬇ Télécharger",
+  "es": "⬇ Descargar",
+  "pt": "⬇ Baixar",
+  "ja": "⬇ ダウンロード",
+  "hi": "⬇ डाउनलोड करें",
+  "te": "⬇ డౌన్‌లోడ్ చేయండి"
+ },
+ "All groups": {
+  "de": "Alle Gruppen",
+  "fr": "Tous les groupes",
+  "es": "Todos los grupos",
+  "pt": "Todos os grupos",
+  "ja": "すべてのグループ",
+  "hi": "सभी समूह",
+  "te": "అన్ని సమూహాలు"
+ },
+ "Box colour": {
+  "de": "Rahmenfarbe",
+  "fr": "Couleur du cadre",
+  "es": "Color del cuadro",
+  "pt": "Cor da caixa",
+  "ja": "ボックスの色",
+  "hi": "बॉक्स रंग",
+  "te": "పెట్టె రంగు"
+ },
+ "Doc Studio": {
+  "de": "Dokumenten-Studio",
+  "fr": "Studio de documents",
+  "es": "Estudio de documentos",
+  "pt": "Estúdio de documentos",
+  "ja": "ドキュメントスタジオ",
+  "hi": "दस्तावेज़ स्टूडियो",
+  "te": "పత్ర స్టూడియో"
+ },
+ "Ink colour": {
+  "de": "Tintenfarbe",
+  "fr": "Couleur d'encre",
+  "es": "Color de tinta",
+  "pt": "Cor da tinta",
+  "ja": "インクの色",
+  "hi": "स्याही रंग",
+  "te": "సిరా రంగు"
+ },
+ "Key colour": {
+  "de": "Schlüsselfarbe",
+  "fr": "Couleur clé",
+  "es": "Color clave",
+  "pt": "Cor-chave",
+  "ja": "キーカラー",
+  "hi": "मुख्य रंग",
+  "te": "కీ రంగు"
+ },
+ "Next field": {
+  "de": "Nächstes Feld",
+  "fr": "Champ suivant",
+  "es": "Campo siguiente",
+  "pt": "Próximo campo",
+  "ja": "次のフィールド",
+  "hi": "अगला फ़ील्ड",
+  "te": "తదుపరి ఫీల్డ్"
+ },
+ "Render PNG": {
+  "de": "PNG rendern",
+  "fr": "Rendre PNG",
+  "es": "Renderizar PNG",
+  "pt": "Renderizar PNG",
+  "ja": "PNGをレンダリング",
+  "hi": "PNG रेंडर करें",
+  "te": "PNG రెండర్ చేయండి"
+ },
+ "Resolution": {
+  "de": "Auflösung",
+  "fr": "Résolution",
+  "es": "Resolución",
+  "pt": "Resolução",
+  "ja": "解像度",
+  "hi": "रिज़ॉल्यूशन",
+  "te": "రిజల్యూషన్"
+ },
+ "Split mode": {
+  "de": "Teilungsmodus",
+  "fr": "Mode de division",
+  "es": "Modo de división",
+  "pt": "Modo de divisão",
+  "ja": "分割モード",
+  "hi": "विभाजन मोड",
+  "te": "విభజన మోడ్"
+ },
+ "Under 2 MB": {
+  "de": "Unter 2 MB",
+  "fr": "Moins de 2 Mo",
+  "es": "Menos de 2 MB",
+  "pt": "Menos de 2 MB",
+  "ja": "2 MB未満",
+  "hi": "2 MB से कम",
+  "te": "2 MB కంటే తక్కువ"
+ },
+ "📋 Copy PNG": {
+  "de": "📋 PNG kopieren",
+  "fr": "📋 Copier PNG",
+  "es": "📋 Copiar PNG",
+  "pt": "📋 Copiar PNG",
+  "ja": "📋 PNGをコピー",
+  "hi": "📋 PNG कॉपी करें",
+  "te": "📋 PNG కాపీ చేయండి"
+ },
+ "Code column": {
+  "de": "Code-Spalte",
+  "fr": "Colonne de code",
+  "es": "Columna de código",
+  "pt": "Coluna de código",
+  "ja": "コード列",
+  "hi": "कोड स्तंभ",
+  "te": "కోడ్ నిలువు వరుస"
+ },
+ "Conversions": {
+  "de": "Umrechnungen",
+  "fr": "Conversions",
+  "es": "Conversiones",
+  "pt": "Conversões",
+  "ja": "変換",
+  "hi": "रूपांतरण",
+  "te": "మార్పిడులు"
+ },
+ "GST Invoice": {
+  "de": "GST-Rechnung",
+  "fr": "Facture GST",
+  "es": "Factura GST",
+  "pt": "Fatura GST",
+  "ja": "GST請求書",
+  "hi": "GST चालान",
+  "te": "GST ఇన్‌వాయిస్"
+ },
+ "HMAC secret": {
+  "de": "HMAC-Geheimnis",
+  "fr": "Secret HMAC",
+  "es": "Secreto HMAC",
+  "pt": "Segredo HMAC",
+  "ja": "HMACシークレット",
+  "hi": "HMAC रहस्य",
+  "te": "HMAC రహస్యం"
+ },
+ "Indentation": {
+  "de": "Einrückung",
+  "fr": "Indentation",
+  "es": "Sangría",
+  "pt": "Indentação",
+  "ja": "インデント",
+  "hi": "इंडेंटेशन",
+  "te": "ఇండెంటేషన్"
+ },
+ "Keep format": {
+  "de": "Format behalten",
+  "fr": "Conserver le format",
+  "es": "Mantener formato",
+  "pt": "Manter formato",
+  "ja": "形式を保持",
+  "hi": "प्रारूप बनाए रखें",
+  "te": "ఫార్మాట్ ఉంచండి"
+ },
+ "Line length": {
+  "de": "Zeilenlänge",
+  "fr": "Longueur de ligne",
+  "es": "Longitud de línea",
+  "pt": "Comprimento da linha",
+  "ja": "行の長さ",
+  "hi": "पंक्ति लंबाई",
+  "te": "వరుస పొడవు"
+ },
+ "No rotation": {
+  "de": "Keine Drehung",
+  "fr": "Aucune rotation",
+  "es": "Sin rotación",
+  "pt": "Sem rotação",
+  "ja": "回転なし",
+  "hi": "कोई घुमाव नहीं",
+  "te": "భ్రమణం లేదు"
+ },
+ "Replace all": {
+  "de": "Alle ersetzen",
+  "fr": "Tout remplacer",
+  "es": "Reemplazar todo",
+  "pt": "Substituir tudo",
+  "ja": "すべて置換",
+  "hi": "सभी बदलें",
+  "te": "అన్నీ భర్తీ చేయండి"
+ },
+ "Report only": {
+  "de": "Nur Bericht",
+  "fr": "Rapport uniquement",
+  "es": "Solo informe",
+  "pt": "Somente relatório",
+  "ja": "レポートのみ",
+  "hi": "केवल रिपोर्ट",
+  "te": "నివేదిక మాత్రమే"
+ },
+ "Round Robin": {
+  "de": "Round Robin",
+  "fr": "Round Robin",
+  "es": "Round Robin",
+  "pt": "Round Robin",
+  "ja": "ラウンドロビン",
+  "hi": "राउंड रॉबिन",
+  "te": "రౌండ్ రాబిన్"
+ },
+ "Sample rate": {
+  "de": "Abtastrate",
+  "fr": "Fréquence d'échantillonnage",
+  "es": "Frecuencia de muestreo",
+  "pt": "Taxa de amostragem",
+  "ja": "サンプルレート",
+  "hi": "नमूना दर",
+  "te": "నమూనా రేటు"
+ },
+ "Target size": {
+  "de": "Zielgröße",
+  "fr": "Taille cible",
+  "es": "Tamaño objetivo",
+  "pt": "Tamanho alvo",
+  "ja": "目標サイズ",
+  "hi": "लक्ष्य आकार",
+  "te": "లక్ష్య పరిమాణం"
+ },
+ "Voltage (V)": {
+  "de": "Spannung (V)",
+  "fr": "Tension (V)",
+  "es": "Voltaje (V)",
+  "pt": "Tensão (V)",
+  "ja": "電圧（V）",
+  "hi": "वोल्टेज (V)",
+  "te": "వోల్టేజ్ (V)"
+ },
+ "1:1 — square": {
+  "de": "1:1 — quadratisch",
+  "fr": "1:1 — carré",
+  "es": "1:1 — cuadrado",
+  "pt": "1:1 — quadrado",
+  "ja": "1:1 — 正方形",
+  "hi": "1:1 — वर्ग",
+  "te": "1:1 — చతురస్రం"
+ },
+ "by bookmarks": {
+  "de": "nach Lesezeichen",
+  "fr": "par signets",
+  "es": "por marcadores",
+  "pt": "por marcadores",
+  "ja": "ブックマークで",
+  "hi": "बुकमार्क द्वारा",
+  "te": "బుక్‌మార్క్‌ల ద్వారా"
+ },
+ "Custom size…": {
+  "de": "Benutzerdefinierte Größe…",
+  "fr": "Taille personnalisée…",
+  "es": "Tamaño personalizado…",
+  "pt": "Tamanho personalizado…",
+  "ja": "カスタムサイズ…",
+  "hi": "कस्टम आकार…",
+  "te": "కస్టమ్ పరిమాణం…"
+ },
+ "Deposit (Rs)": {
+  "de": "Einzahlung (Rs)",
+  "fr": "Dépôt (Rs)",
+  "es": "Depósito (Rs)",
+  "pt": "Depósito (Rs)",
+  "ja": "預金（Rs）",
+  "hi": "जमा (Rs)",
+  "te": "డిపాజిట్ (Rs)"
+ },
+ "Discount (%)": {
+  "de": "Rabatt (%)",
+  "fr": "Remise (%)",
+  "es": "Descuento (%)",
+  "pt": "Desconto (%)",
+  "ja": "割引（%）",
+  "hi": "छूट (%)",
+  "te": "తగ్గింపు (%)"
+ },
+ "Encrypt File": {
+  "de": "Datei verschlüsseln",
+  "fr": "Chiffrer le fichier",
+  "es": "Cifrar archivo",
+  "pt": "Criptografar arquivo",
+  "ja": "ファイルを暗号化",
+  "hi": "फ़ाइल एन्क्रिप्ट करें",
+  "te": "ఫైల్ ఎన్‌క్రిప్ట్ చేయండి"
+ },
+ "Grid pattern": {
+  "de": "Rastermuster",
+  "fr": "Motif de grille",
+  "es": "Patrón de cuadrícula",
+  "pt": "Padrão de grade",
+  "ja": "グリッドパターン",
+  "hi": "ग्रिड पैटर्न",
+  "te": "గ్రిడ్ నమూనా"
+ },
+ "Input format": {
+  "de": "Eingabeformat",
+  "fr": "Format d'entrée",
+  "es": "Formato de entrada",
+  "pt": "Formato de entrada",
+  "ja": "入力形式",
+  "hi": "इनपुट प्रारूप",
+  "te": "ఇన్‌పుట్ ఫార్మాట్"
+ },
+ "IPv4 address": {
+  "de": "IPv4-Adresse",
+  "fr": "Adresse IPv4",
+  "es": "Dirección IPv4",
+  "pt": "Endereço IPv4",
+  "ja": "IPv4アドレス",
+  "hi": "IPv4 पता",
+  "te": "IPv4 చిరునామా"
+ },
+ "macOS window": {
+  "de": "macOS-Fenster",
+  "fr": "Fenêtre macOS",
+  "es": "Ventana macOS",
+  "pt": "Janela macOS",
+  "ja": "macOSウィンドウ",
+  "hi": "macOS विंडो",
+  "te": "macOS విండో"
+ },
+ "Recent tools": {
+  "de": "Zuletzt verwendet",
+  "fr": "Outils récents",
+  "es": "Herramientas recientes",
+  "pt": "Ferramentas recentes",
+  "ja": "最近のツール",
+  "hi": "हाल के टूल",
+  "te": "ఇటీవలి సాధనాలు"
+ },
+ "Root element": {
+  "de": "Wurzelelement",
+  "fr": "Élément racine",
+  "es": "Elemento raíz",
+  "pt": "Elemento raiz",
+  "ja": "ルート要素",
+  "hi": "मूल तत्व",
+  "te": "మూల మూలకం"
+ },
+ "Service name": {
+  "de": "Dienstname",
+  "fr": "Nom du service",
+  "es": "Nombre del servicio",
+  "pt": "Nome do serviço",
+  "ja": "サービス名",
+  "hi": "सेवा नाम",
+  "te": "సేవ పేరు"
+ },
+ "Side by side": {
+  "de": "Nebeneinander",
+  "fr": "Côte à côte",
+  "es": "Lado a lado",
+  "pt": "Lado a lado",
+  "ja": "並べて表示",
+  "hi": "साथ-साथ",
+  "te": "పక్కపక్కన"
+ },
+ "Solid colour": {
+  "de": "Volltonfarbe",
+  "fr": "Couleur unie",
+  "es": "Color sólido",
+  "pt": "Cor sólida",
+  "ja": "単色",
+  "hi": "ठोस रंग",
+  "te": "ఘన రంగు"
+ },
+ "Term (years)": {
+  "de": "Laufzeit (Jahre)",
+  "fr": "Durée (années)",
+  "es": "Plazo (años)",
+  "pt": "Prazo (anos)",
+  "ja": "期間（年）",
+  "hi": "अवधि (वर्ष)",
+  "te": "కాలం (సంవత్సరాలు)"
+ },
+ "90° clockwise": {
+  "de": "90° im Uhrzeigersinn",
+  "fr": "90° dans le sens horaire",
+  "es": "90° en sentido horario",
+  "pt": "90° no sentido horário",
+  "ja": "時計回りに90°",
+  "hi": "90° दक्षिणावर्त",
+  "te": "90° సవ్యదిశలో"
+ },
+ "Border colour": {
+  "de": "Rahmenfarbe",
+  "fr": "Couleur de bordure",
+  "es": "Color de borde",
+  "pt": "Cor da borda",
+  "ja": "枠線の色",
+  "hi": "बॉर्डर रंग",
+  "te": "బార్డర్ రంగు"
+ },
+ "Distance (km)": {
+  "de": "Entfernung (km)",
+  "fr": "Distance (km)",
+  "es": "Distancia (km)",
+  "pt": "Distância (km)",
+  "ja": "距離（km）",
+  "hi": "दूरी (km)",
+  "te": "దూరం (km)"
+ },
+ "Export format": {
+  "de": "Exportformat",
+  "fr": "Format d'exportation",
+  "es": "Formato de exportación",
+  "pt": "Formato de exportação",
+  "ja": "エクスポート形式",
+  "hi": "निर्यात प्रारूप",
+  "te": "ఎగుమతి ఫార్మాట్"
+ },
+ "File Splitter": {
+  "de": "Dateiteiler",
+  "fr": "Diviseur de fichiers",
+  "es": "Divisor de archivos",
+  "pt": "Divisor de arquivos",
+  "ja": "ファイル分割",
+  "hi": "फ़ाइल स्प्लिटर",
+  "te": "ఫైల్ స్ప్లిటర్"
+ },
+ "Headline band": {
+  "de": "Überschriftenband",
+  "fr": "Bandeau de titre",
+  "es": "Banda de titular",
+  "pt": "Faixa de manchete",
+  "ja": "見出し帯",
+  "hi": "शीर्षक बैंड",
+  "te": "శీర్షిక బ్యాండ్"
+ },
+ "Hours per day": {
+  "de": "Stunden pro Tag",
+  "fr": "Heures par jour",
+  "es": "Horas por día",
+  "pt": "Horas por dia",
+  "ja": "一日あたりの時間",
+  "hi": "प्रति दिन घंटे",
+  "te": "రోజుకు గంటలు"
+ },
+ "JPG (smaller)": {
+  "de": "JPG (kleiner)",
+  "fr": "JPG (plus petit)",
+  "es": "JPG (más pequeño)",
+  "pt": "JPG (menor)",
+  "ja": "JPG（小さい）",
+  "hi": "JPG (छोटा)",
+  "te": "JPG (చిన్నది)"
+ },
+ "Original text": {
+  "de": "Originaltext",
+  "fr": "Texte original",
+  "es": "Texto original",
+  "pt": "Texto original",
+  "ja": "元のテキスト",
+  "hi": "मूल पाठ",
+  "te": "అసలు వచనం"
+ },
+ "Output format": {
+  "de": "Ausgabeformat",
+  "fr": "Format de sortie",
+  "es": "Formato de salida",
+  "pt": "Formato de saída",
+  "ja": "出力形式",
+  "hi": "आउटपुट प्रारूप",
+  "te": "అవుట్‌పుట్ ఫార్మాట్"
+ },
+ "Press quality": {
+  "de": "Druckqualität",
+  "fr": "Qualité d'impression",
+  "es": "Calidad de prensa",
+  "pt": "Qualidade de impressão",
+  "ja": "印刷品質",
+  "hi": "प्रेस गुणवत्ता",
+  "te": "ప్రెస్ నాణ్యత"
+ },
+ "Target format": {
+  "de": "Zielformat",
+  "fr": "Format cible",
+  "es": "Formato objetivo",
+  "pt": "Formato alvo",
+  "ja": "対象形式",
+  "hi": "लक्ष्य प्रारूप",
+  "te": "లక్ష్య ఫార్మాట్"
+ },
+ "X offset (px)": {
+  "de": "X-Versatz (px)",
+  "fr": "Décalage X (px)",
+  "es": "Desplazamiento X (px)",
+  "pt": "Deslocamento X (px)",
+  "ja": "Xオフセット（px）",
+  "hi": "X ऑफ़सेट (px)",
+  "te": "X ఆఫ్‌సెట్ (px)"
+ },
+ "Y offset (px)": {
+  "de": "Y-Versatz (px)",
+  "fr": "Décalage Y (px)",
+  "es": "Desplazamiento Y (px)",
+  "pt": "Deslocamento Y (px)",
+  "ja": "Yオフセット（px）",
+  "hi": "Y ऑफ़सेट (px)",
+  "te": "Y ఆఫ్‌సెట్ (px)"
+ },
+ "270° clockwise": {
+  "de": "270° im Uhrzeigersinn",
+  "fr": "270° dans le sens horaire",
+  "es": "270° en sentido horario",
+  "pt": "270° no sentido horário",
+  "ja": "時計回りに270°",
+  "hi": "270° दक्षिणावर्त",
+  "te": "270° సవ్యదిశలో"
+ },
+ "Analyse impact": {
+  "de": "Auswirkung analysieren",
+  "fr": "Analyser l'impact",
+  "es": "Analizar impacto",
+  "pt": "Analisar impacto",
+  "ja": "影響を分析",
+  "hi": "प्रभाव का विश्लेषण करें",
+  "te": "ప్రభావాన్ని విశ్లేషించండి"
+ },
+ "Browser window": {
+  "de": "Browserfenster",
+  "fr": "Fenêtre du navigateur",
+  "es": "Ventana del navegador",
+  "pt": "Janela do navegador",
+  "ja": "ブラウザウィンドウ",
+  "hi": "ब्राउज़र विंडो",
+  "te": "బ్రౌజర్ విండో"
+ },
+ "Container port": {
+  "de": "Container-Port",
+  "fr": "Port du conteneur",
+  "es": "Puerto del contenedor",
+  "pt": "Porta do contêiner",
+  "ja": "コンテナポート",
+  "hi": "कंटेनर पोर्ट",
+  "te": "కంటైనర్ పోర్ట్"
+ },
+ "EMI Calculator": {
+  "de": "EMI-Rechner",
+  "fr": "Calculateur EMI",
+  "es": "Calculadora EMI",
+  "pt": "Calculadora EMI",
+  "ja": "EMI計算機",
+  "hi": "EMI कैलकुलेटर",
+  "te": "EMI కాలిక్యులేటర్"
+ },
+ "Font size (pt)": {
+  "de": "Schriftgröße (pt)",
+  "fr": "Taille de police (pt)",
+  "es": "Tamaño de fuente (pt)",
+  "pt": "Tamanho da fonte (pt)",
+  "ja": "フォントサイズ（pt）",
+  "hi": "फ़ॉन्ट आकार (pt)",
+  "te": "ఫాంట్ పరిమాణం (pt)"
+ },
+ "Lineage report": {
+  "de": "Lineage-Bericht",
+  "fr": "Rapport de lignage",
+  "es": "Informe de linaje",
+  "pt": "Relatório de linhagem",
+  "ja": "リネージレポート",
+  "hi": "वंश रिपोर्ट",
+  "te": "వంశ నివేదిక"
+ },
+ "Odd pages only": {
+  "de": "Nur ungerade Seiten",
+  "fr": "Pages impaires uniquement",
+  "es": "Solo páginas impares",
+  "pt": "Somente páginas ímpares",
+  "ja": "奇数ページのみ",
+  "hi": "केवल विषम पृष्ठ",
+  "te": "బేసి పేజీలు మాత్రమే"
+ },
+ "Owner password": {
+  "de": "Eigentümerpasswort",
+  "fr": "Mot de passe propriétaire",
+  "es": "Contraseña del propietario",
+  "pt": "Senha do proprietário",
+  "ja": "所有者パスワード",
+  "hi": "स्वामी पासवर्ड",
+  "te": "యజమాని పాస్‌వర్డ్"
+ },
+ "Passport Photo": {
+  "de": "Passfoto",
+  "fr": "Photo d'identité",
+  "es": "Foto de pasaporte",
+  "pt": "Foto de passaporte",
+  "ja": "証明写真",
+  "hi": "पासपोर्ट फ़ोटो",
+  "te": "పాస్‌పోర్ట్ ఫోటో"
+ },
+ "Previous field": {
+  "de": "Vorheriges Feld",
+  "fr": "Champ précédent",
+  "es": "Campo anterior",
+  "pt": "Campo anterior",
+  "ja": "前のフィールド",
+  "hi": "पिछला फ़ील्ड",
+  "te": "మునుపటి ఫీల్డ్"
+ },
+ "Region top (%)": {
+  "de": "Bereich oben (%)",
+  "fr": "Haut de la région (%)",
+  "es": "Parte superior de la región (%)",
+  "pt": "Topo da região (%)",
+  "ja": "領域の上（%）",
+  "hi": "क्षेत्र ऊपर (%)",
+  "te": "ప్రాంతం పైన (%)"
+ },
+ "Tile size (px)": {
+  "de": "Kachelgröße (px)",
+  "fr": "Taille de tuile (px)",
+  "es": "Tamaño de mosaico (px)",
+  "pt": "Tamanho do bloco (px)",
+  "ja": "タイルサイズ（px）",
+  "hi": "टाइल आकार (px)",
+  "te": "టైల్ పరిమాణం (px)"
+ },
+ "Use this sheet": {
+  "de": "Dieses Blatt verwenden",
+  "fr": "Utiliser cette feuille",
+  "es": "Usar esta hoja",
+  "pt": "Usar esta planilha",
+  "ja": "このシートを使う",
+  "hi": "इस शीट का उपयोग करें",
+  "te": "ఈ షీట్‌ను ఉపయోగించండి"
+ },
+ "Windows window": {
+  "de": "Windows-Fenster",
+  "fr": "Fenêtre Windows",
+  "es": "Ventana de Windows",
+  "pt": "Janela do Windows",
+  "ja": "Windowsウィンドウ",
+  "hi": "Windows विंडो",
+  "te": "Windows విండో"
+ },
+ "Black and white": {
+  "de": "Schwarz-Weiß",
+  "fr": "Noir et blanc",
+  "es": "Blanco y negro",
+  "pt": "Preto e branco",
+  "ja": "白黒",
+  "hi": "काला और सफ़ेद",
+  "te": "నలుపు తెలుపు"
+ },
+ "Conversion mode": {
+  "de": "Umwandlungsmodus",
+  "fr": "Mode de conversion",
+  "es": "Modo de conversión",
+  "pt": "Modo de conversão",
+  "ja": "変換モード",
+  "hi": "रूपांतरण मोड",
+  "te": "మార్పిడి మోడ్"
+ },
+ "Even pages only": {
+  "de": "Nur gerade Seiten",
+  "fr": "Pages paires uniquement",
+  "es": "Solo páginas pares",
+  "pt": "Somente páginas pares",
+  "ja": "偶数ページのみ",
+  "hi": "केवल सम पृष्ठ",
+  "te": "సరి పేజీలు మాత్రమే"
+ },
+ "Hold to compare": {
+  "de": "Halten zum Vergleichen",
+  "fr": "Maintenir pour comparer",
+  "es": "Mantener para comparar",
+  "pt": "Segurar para comparar",
+  "ja": "長押しで比較",
+  "hi": "तुलना के लिए दबाए रखें",
+  "te": "పోల్చడానికి నొక్కి ఉంచండి"
+ },
+ "How many (1–50)": {
+  "de": "Wie viele (1–50)",
+  "fr": "Combien (1–50)",
+  "es": "Cuántos (1–50)",
+  "pt": "Quantos (1–50)",
+  "ja": "いくつ（1–50）",
+  "hi": "कितने (1–50)",
+  "te": "ఎన్ని (1–50)"
+ },
+ "Investment (Rs)": {
+  "de": "Investition (Rs)",
+  "fr": "Investissement (Rs)",
+  "es": "Inversión (Rs)",
+  "pt": "Investimento (Rs)",
+  "ja": "投資（Rs）",
+  "hi": "निवेश (Rs)",
+  "te": "పెట్టుబడి (Rs)"
+ },
+ "Linear gradient": {
+  "de": "Linearer Farbverlauf",
+  "fr": "Dégradé linéaire",
+  "es": "Degradado lineal",
+  "pt": "Gradiente linear",
+  "ja": "線形グラデーション",
+  "hi": "रैखिक ग्रेडिएंट",
+  "te": "సరళ గ్రేడియంట్"
+ },
+ "Rate (% / year)": {
+  "de": "Satz (% / Jahr)",
+  "fr": "Taux (% / an)",
+  "es": "Tasa (% / año)",
+  "pt": "Taxa (% / ano)",
+  "ja": "利率（%／年）",
+  "hi": "दर (% / वर्ष)",
+  "te": "రేటు (% / సంవత్సరం)"
+ },
+ "Region left (%)": {
+  "de": "Bereich links (%)",
+  "fr": "Gauche de la région (%)",
+  "es": "Izquierda de la región (%)",
+  "pt": "Esquerda da região (%)",
+  "ja": "領域の左（%）",
+  "hi": "क्षेत्र बाएँ (%)",
+  "te": "ప్రాంతం ఎడమ (%)"
+ },
+ "Reverse (Z → A)": {
+  "de": "Umgekehrt (Z → A)",
+  "fr": "Inverser (Z → A)",
+  "es": "Invertir (Z → A)",
+  "pt": "Inverter (Z → A)",
+  "ja": "逆順（Z → A）",
+  "hi": "उल्टा (Z → A)",
+  "te": "వ్యతిరేకం (Z → A)"
+ },
+ "Root class name": {
+  "de": "Wurzelklassenname",
+  "fr": "Nom de classe racine",
+  "es": "Nombre de clase raíz",
+  "pt": "Nome da classe raiz",
+  "ja": "ルートクラス名",
+  "hi": "मूल वर्ग नाम",
+  "te": "మూల తరగతి పేరు"
+ },
+ "Sort descending": {
+  "de": "Absteigend sortieren",
+  "fr": "Trier par ordre décroissant",
+  "es": "Ordenar descendente",
+  "pt": "Ordenar decrescente",
+  "ja": "降順に並べ替え",
+  "hi": "अवरोही क्रम में छाँटें",
+  "te": "అవరోహణ క్రమంలో అమర్చండి"
+ },
+ "Start (seconds)": {
+  "de": "Start (Sekunden)",
+  "fr": "Début (secondes)",
+  "es": "Inicio (segundos)",
+  "pt": "Início (segundos)",
+  "ja": "開始（秒）",
+  "hi": "प्रारंभ (सेकंड)",
+  "te": "ప్రారంభం (సెకన్లు)"
+ },
+ "Start recording": {
+  "de": "Aufnahme starten",
+  "fr": "Commencer l'enregistrement",
+  "es": "Iniciar grabación",
+  "pt": "Iniciar gravação",
+  "ja": "録音を開始",
+  "hi": "रिकॉर्डिंग शुरू करें",
+  "te": "రికార్డింగ్ ప్రారంభించండి"
+ },
+ "Table detection": {
+  "de": "Tabellenerkennung",
+  "fr": "Détection de tableaux",
+  "es": "Detección de tablas",
+  "pt": "Detecção de tabelas",
+  "ja": "テーブル検出",
+  "hi": "तालिका पहचान",
+  "te": "పట్టిక గుర్తింపు"
+ },
+ "Trailing commas": {
+  "de": "Nachfolgende Kommas",
+  "fr": "Virgules finales",
+  "es": "Comas finales",
+  "pt": "Vírgulas finais",
+  "ja": "末尾のカンマ",
+  "hi": "अंतिम अल्पविराम",
+  "te": "చివరి కామాలు"
+ },
+ "Under 1 MB each": {
+  "de": "Jede unter 1 MB",
+  "fr": "Chacun moins de 1 Mo",
+  "es": "Cada uno menos de 1 MB",
+  "pt": "Cada um com menos de 1 MB",
+  "ja": "各1 MB未満",
+  "hi": "प्रत्येक 1 MB से कम",
+  "te": "ప్రతి 1 MB కంటే తక్కువ"
+ },
+ "Under 2 MB each": {
+  "de": "Jede unter 2 MB",
+  "fr": "Chacun moins de 2 Mo",
+  "es": "Cada uno menos de 2 MB",
+  "pt": "Cada um com menos de 2 MB",
+  "ja": "各2 MB未満",
+  "hi": "प्रत्येक 2 MB से कम",
+  "te": "ప్రతి 2 MB కంటే తక్కువ"
+ },
+ "Under 5 MB each": {
+  "de": "Jede unter 5 MB",
+  "fr": "Chacun moins de 5 Mo",
+  "es": "Cada uno menos de 5 MB",
+  "pt": "Cada um com menos de 5 MB",
+  "ja": "各5 MB未満",
+  "hi": "प्रत्येक 5 MB से कम",
+  "te": "ప్రతి 5 MB కంటే తక్కువ"
+ },
+ "Use pasted text": {
+  "de": "Eingefügten Text verwenden",
+  "fr": "Utiliser le texte collé",
+  "es": "Usar texto pegado",
+  "pt": "Usar texto colado",
+  "ja": "貼り付けたテキストを使う",
+  "hi": "पेस्ट किया गया पाठ उपयोग करें",
+  "te": "అతికించిన వచనాన్ని ఉపయోగించండి"
+ },
+ "Compare all five": {
+  "de": "Alle fünf vergleichen",
+  "fr": "Comparer les cinq",
+  "es": "Comparar los cinco",
+  "pt": "Comparar todos os cinco",
+  "ja": "すべてを比較",
+  "hi": "सभी पाँच की तुलना करें",
+  "te": "అన్ని ఐదింటినీ పోల్చండి"
+ },
+ "Enter a password": {
+  "de": "Passwort eingeben",
+  "fr": "Saisissez un mot de passe",
+  "es": "Introduce una contraseña",
+  "pt": "Digite uma senha",
+  "ja": "パスワードを入力",
+  "hi": "पासवर्ड दर्ज करें",
+  "te": "పాస్‌వర్డ్ నమోదు చేయండి"
+ },
+ "Invert selection": {
+  "de": "Auswahl umkehren",
+  "fr": "Inverser la sélection",
+  "es": "Invertir selección",
+  "pt": "Inverter seleção",
+  "ja": "選択を反転",
+  "hi": "चयन उलटें",
+  "te": "ఎంపికను తిప్పండి"
+ },
+ "Line voltage (V)": {
+  "de": "Leitungsspannung (V)",
+  "fr": "Tension de ligne (V)",
+  "es": "Voltaje de línea (V)",
+  "pt": "Tensão de linha (V)",
+  "ja": "線間電圧（V）",
+  "hi": "लाइन वोल्टेज (V)",
+  "te": "లైన్ వోల్టేజ్ (V)"
+ },
+ "Region width (%)": {
+  "de": "Bereichsbreite (%)",
+  "fr": "Largeur de la région (%)",
+  "es": "Ancho de la región (%)",
+  "pt": "Largura da região (%)",
+  "ja": "領域の幅（%）",
+  "hi": "क्षेत्र चौड़ाई (%)",
+  "te": "ప్రాంతం వెడల్పు (%)"
+ },
+ "Sign which pages": {
+  "de": "Welche Seiten signieren",
+  "fr": "Quelles pages signer",
+  "es": "Qué páginas firmar",
+  "pt": "Quais páginas assinar",
+  "ja": "署名するページ",
+  "hi": "किन पृष्ठों पर हस्ताक्षर करें",
+  "te": "ఏ పేజీలపై సంతకం చేయాలి"
+ },
+ "Temperature unit": {
+  "de": "Temperatureinheit",
+  "fr": "Unité de température",
+  "es": "Unidad de temperatura",
+  "pt": "Unidade de temperatura",
+  "ja": "温度単位",
+  "hi": "तापमान इकाई",
+  "te": "ఉష్ణోగ్రత యూనిట్"
+ },
+ "Try a demo photo": {
+  "de": "Demo-Foto ausprobieren",
+  "fr": "Essayer une photo de démonstration",
+  "es": "Probar una foto de demostración",
+  "pt": "Testar uma foto de demonstração",
+  "ja": "デモ写真を試す",
+  "hi": "डेमो फ़ोटो आज़माएँ",
+  "te": "డెమో ఫోటో ప్రయత్నించండి"
+ },
+ "Under 10 MB each": {
+  "de": "Jede unter 10 MB",
+  "fr": "Chacun moins de 10 Mo",
+  "es": "Cada uno menos de 10 MB",
+  "pt": "Cada um com menos de 10 MB",
+  "ja": "各10 MB未満",
+  "hi": "प्रत्येक 10 MB से कम",
+  "te": "ప్రతి 10 MB కంటే తక్కువ"
+ },
+ "Under 25 MB each": {
+  "de": "Jede unter 25 MB",
+  "fr": "Chacun moins de 25 Mo",
+  "es": "Cada uno menos de 25 MB",
+  "pt": "Cada um com menos de 25 MB",
+  "ja": "各25 MB未満",
+  "hi": "प्रत्येक 25 MB से कम",
+  "te": "ప్రతి 25 MB కంటే తక్కువ"
+ },
+ "Years of service": {
+  "de": "Dienstjahre",
+  "fr": "Années de service",
+  "es": "Años de servicio",
+  "pt": "Anos de serviço",
+  "ja": "勤続年数",
+  "hi": "सेवा के वर्ष",
+  "te": "సేవా సంవత్సరాలు"
+ },
+ "0.5× — half speed": {
+  "de": "0.5× — halbe Geschwindigkeit",
+  "fr": "0.5× — vitesse moitié",
+  "es": "0.5× — velocidad mitad",
+  "pt": "0.5× — metade da velocidade",
+  "ja": "0.5× — 半分の速度",
+  "hi": "0.5× — आधी गति",
+  "te": "0.5× — సగం వేగం"
+ },
+ "1. Organize Pages": {
+  "de": "1. Seiten organisieren",
+  "fr": "1. Organiser les pages",
+  "es": "1. Organizar páginas",
+  "pt": "1. Organizar páginas",
+  "ja": "1. ページを整理",
+  "hi": "1. पृष्ठ व्यवस्थित करें",
+  "te": "1. పేజీలను అమర్చండి"
+ },
+ "16:9 — widescreen": {
+  "de": "16:9 — Breitbild",
+  "fr": "16:9 — écran large",
+  "es": "16:9 — pantalla ancha",
+  "pt": "16:9 — tela ampla",
+  "ja": "16:9 — ワイド画面",
+  "hi": "16:9 — वाइडस्क्रीन",
+  "te": "16:9 — వైడ్‌స్క్రీన్"
+ },
+ "2× — double speed": {
+  "de": "2× — doppelte Geschwindigkeit",
+  "fr": "2× — vitesse double",
+  "es": "2× — velocidad doble",
+  "pt": "2× — velocidade dupla",
+  "ja": "2× — 倍速",
+  "hi": "2× — दोगुनी गति",
+  "te": "2× — రెట్టింపు వేగం"
+ },
+ "Region height (%)": {
+  "de": "Bereichshöhe (%)",
+  "fr": "Hauteur de la région (%)",
+  "es": "Altura de la región (%)",
+  "pt": "Altura da região (%)",
+  "ja": "領域の高さ（%）",
+  "hi": "क्षेत्र ऊँचाई (%)",
+  "te": "ప్రాంతం ఎత్తు (%)"
+ },
+ "Under 500 KB each": {
+  "de": "Jede unter 500 KB",
+  "fr": "Chacun moins de 500 Ko",
+  "es": "Cada uno menos de 500 KB",
+  "pt": "Cada um com menos de 500 KB",
+  "ja": "各500 KB未満",
+  "hi": "प्रत्येक 500 KB से कम",
+  "te": "ప్రతి 500 KB కంటే తక్కువ"
+ },
+ "Company / operator": {
+  "de": "Firma / Betreiber",
+  "fr": "Entreprise / opérateur",
+  "es": "Empresa / operador",
+  "pt": "Empresa / operador",
+  "ja": "会社／事業者",
+  "hi": "कंपनी / ऑपरेटर",
+  "te": "కంపెనీ / ఆపరేటర్"
+ },
+ "Match case exactly": {
+  "de": "Groß-/Kleinschreibung genau beachten",
+  "fr": "Respecter exactement la casse",
+  "es": "Coincidir mayúsculas exactamente",
+  "pt": "Corresponder maiúsculas exatamente",
+  "ja": "大文字小文字を完全に一致",
+  "hi": "केस बिल्कुल मिलाएँ",
+  "te": "కేస్ సరిగ్గా సరిపోల్చండి"
+ },
+ "Openings area (m2)": {
+  "de": "Öffnungsfläche (m2)",
+  "fr": "Surface des ouvertures (m2)",
+  "es": "Área de aberturas (m2)",
+  "pt": "Área das aberturas (m2)",
+  "ja": "開口部面積（m2）",
+  "hi": "खुली जगह का क्षेत्र (m2)",
+  "te": "ఓపెనింగ్‌ల వైశాల్యం (m2)"
+ },
+ "Organize grid zoom": {
+  "de": "Raster-Zoom organisieren",
+  "fr": "Zoom de grille d'organisation",
+  "es": "Zoom de cuadrícula de organización",
+  "pt": "Zoom da grade de organização",
+  "ja": "整理グリッドのズーム",
+  "hi": "व्यवस्थित ग्रिड ज़ूम",
+  "te": "అమరిక గ్రిడ్ జూమ్"
+ },
+ "Supply voltage (V)": {
+  "de": "Versorgungsspannung (V)",
+  "fr": "Tension d'alimentation (V)",
+  "es": "Voltaje de suministro (V)",
+  "pt": "Tensão de alimentação (V)",
+  "ja": "電源電圧（V）",
+  "hi": "आपूर्ति वोल्टेज (V)",
+  "te": "సరఫరా వోల్టేజ్ (V)"
+ },
+ "T-SQL (SQL Server)": {
+  "de": "T-SQL (SQL Server)",
+  "fr": "T-SQL (SQL Server)",
+  "es": "T-SQL (SQL Server)",
+  "pt": "T-SQL (SQL Server)",
+  "ja": "T-SQL（SQL Server）",
+  "hi": "T-SQL (SQL Server)",
+  "te": "T-SQL (SQL Server)"
+ },
+ "Annual interest (%)": {
+  "de": "Jährlicher Zins (%)",
+  "fr": "Intérêt annuel (%)",
+  "es": "Interés anual (%)",
+  "pt": "Juros anuais (%)",
+  "ja": "年利（%）",
+  "hi": "वार्षिक ब्याज (%)",
+  "te": "వార్షిక వడ్డీ (%)"
+ },
+ "Avro schema (.avsc)": {
+  "de": "Avro-Schema (.avsc)",
+  "fr": "Schéma Avro (.avsc)",
+  "es": "Esquema Avro (.avsc)",
+  "pt": "Esquema Avro (.avsc)",
+  "ja": "Avroスキーマ（.avsc）",
+  "hi": "Avro स्कीमा (.avsc)",
+  "te": "Avro స్కీమా (.avsc)"
+ },
+ "Custom target below": {
+  "de": "Benutzerdefiniertes Ziel unten",
+  "fr": "Cible personnalisée ci-dessous",
+  "es": "Objetivo personalizado abajo",
+  "pt": "Alvo personalizado abaixo",
+  "ja": "下にカスタム目標",
+  "hi": "नीचे कस्टम लक्ष्य",
+  "te": "కింద కస్టమ్ లక్ష్యం"
+ },
+ "Grade (nominal mix)": {
+  "de": "Güteklasse (Nennmischung)",
+  "fr": "Grade (mélange nominal)",
+  "es": "Grado (mezcla nominal)",
+  "pt": "Grau (mistura nominal)",
+  "ja": "等級（公称配合）",
+  "hi": "ग्रेड (नाममात्र मिश्रण)",
+  "te": "గ్రేడ్ (నామమాత్ర మిశ్రమం)"
+ },
+ "Unknown image mode.": {
+  "de": "Unbekannter Bildmodus.",
+  "fr": "Mode d'image inconnu.",
+  "es": "Modo de imagen desconocido.",
+  "pt": "Modo de imagem desconhecido.",
+  "ja": "不明な画像モードです。",
+  "hi": "अज्ञात छवि मोड।",
+  "te": "తెలియని చిత్ర మోడ్."
+ },
+ "Detect automatically": {
+  "de": "Automatisch erkennen",
+  "fr": "Détecter automatiquement",
+  "es": "Detectar automáticamente",
+  "pt": "Detectar automaticamente",
+  "ja": "自動で検出",
+  "hi": "स्वतः पहचानें",
+  "te": "స్వయంచాలకంగా గుర్తించండి"
+ },
+ "Export all lines CSV": {
+  "de": "Alle Zeilen als CSV exportieren",
+  "fr": "Exporter toutes les lignes en CSV",
+  "es": "Exportar todas las líneas a CSV",
+  "pt": "Exportar todas as linhas em CSV",
+  "ja": "すべての行をCSVでエクスポート",
+  "hi": "सभी पंक्तियाँ CSV निर्यात करें",
+  "te": "అన్ని వరుసలను CSVగా ఎగుమతి చేయండి"
+ },
+ "Large — 8 credits/hr": {
+  "de": "Groß — 8 Credits/Std.",
+  "fr": "Grand — 8 crédits/h",
+  "es": "Grande — 8 créditos/h",
+  "pt": "Grande — 8 créditos/h",
+  "ja": "大 — 8クレジット/時間",
+  "hi": "बड़ा — 8 क्रेडिट/घंटा",
+  "te": "పెద్దది — 8 క్రెడిట్‌లు/గంట"
+ },
+ "No band — photo only": {
+  "de": "Kein Band — nur Foto",
+  "fr": "Aucune bande — photo uniquement",
+  "es": "Sin banda — solo foto",
+  "pt": "Sem faixa — apenas foto",
+  "ja": "帯なし — 写真のみ",
+  "hi": "कोई बैंड नहीं — केवल फ़ोटो",
+  "te": "బ్యాండ్ లేదు — ఫోటో మాత్రమే"
+ },
+ "Sedentary (desk job)": {
+  "de": "Sitzend (Schreibtischarbeit)",
+  "fr": "Sédentaire (travail de bureau)",
+  "es": "Sedentario (trabajo de escritorio)",
+  "pt": "Sedentário (trabalho de escritório)",
+  "ja": "座り仕事（デスクワーク）",
+  "hi": "बैठा हुआ (डेस्क कार्य)",
+  "te": "కూర్చునే పని (డెస్క్ ఉద్యోగం)"
+ },
+ "Small — 2 credits/hr": {
+  "de": "Klein — 2 Credits/Std.",
+  "fr": "Petit — 2 crédits/h",
+  "es": "Pequeño — 2 créditos/h",
+  "pt": "Pequeno — 2 créditos/h",
+  "ja": "小 — 2クレジット/時間",
+  "hi": "छोटा — 2 क्रेडिट/घंटा",
+  "te": "చిన్నది — 2 క్రెడిట్‌లు/గంట"
+ },
+ "TypeScript interface": {
+  "de": "TypeScript-Schnittstelle",
+  "fr": "Interface TypeScript",
+  "es": "Interfaz TypeScript",
+  "pt": "Interface TypeScript",
+  "ja": "TypeScriptインターフェース",
+  "hi": "TypeScript इंटरफ़ेस",
+  "te": "TypeScript ఇంటర్‌ఫేస్"
+ },
+ "Batch Image Processor": {
+  "de": "Stapel-Bildprozessor",
+  "fr": "Processeur d'images par lot",
+  "es": "Procesador de imágenes por lotes",
+  "pt": "Processador de imagens em lote",
+  "ja": "一括画像処理",
+  "hi": "बैच छवि प्रोसेसर",
+  "te": "బ్యాచ్ చిత్ర ప్రాసెసర్"
+ },
+ "e.g. invoice, receipt": {
+  "de": "z. B. Rechnung, Beleg",
+  "fr": "p. ex. facture, reçu",
+  "es": "p. ej. factura, recibo",
+  "pt": "p. ex. fatura, recibo",
+  "ja": "例：請求書、領収書",
+  "hi": "जैसे चालान, रसीद",
+  "te": "ఉదా. ఇన్‌వాయిస్, రసీదు"
+ },
+ "Governing law (place)": {
+  "de": "Geltendes Recht (Ort)",
+  "fr": "Droit applicable (lieu)",
+  "es": "Ley aplicable (lugar)",
+  "pt": "Lei aplicável (local)",
+  "ja": "準拠法（場所）",
+  "hi": "शासी कानून (स्थान)",
+  "te": "వర్తించే చట్టం (ప్రదేశం)"
+ },
+ "Income Tax Calculator": {
+  "de": "Einkommensteuer-Rechner",
+  "fr": "Calculateur d'impôt sur le revenu",
+  "es": "Calculadora de impuesto sobre la renta",
+  "pt": "Calculadora de imposto de renda",
+  "ja": "所得税計算機",
+  "hi": "आयकर कैलकुलेटर",
+  "te": "ఆదాయ పన్ను కాలిక్యులేటర్"
+ },
+ "Medium — 4 credits/hr": {
+  "de": "Mittel — 4 Credits/Std.",
+  "fr": "Moyen — 4 crédits/h",
+  "es": "Mediano — 4 créditos/h",
+  "pt": "Médio — 4 créditos/h",
+  "ja": "中 — 4クレジット/時間",
+  "hi": "मध्यम — 4 क्रेडिट/घंटा",
+  "te": "మధ్యస్థం — 4 క్రెడిట్‌లు/గంట"
+ },
+ "X-Small — 1 credit/hr": {
+  "de": "X-Klein — 1 Credit/Std.",
+  "fr": "Très petit — 1 crédit/h",
+  "es": "Extrapequeño — 1 crédito/h",
+  "pt": "Extrapequeno — 1 crédito/h",
+  "ja": "極小 — 1クレジット/時間",
+  "hi": "अति छोटा — 1 क्रेडिट/घंटा",
+  "te": "అతి చిన్నది — 1 క్రెడిట్/గంట"
+ },
+ "0 words · 0 characters": {
+  "de": "0 Wörter · 0 Zeichen",
+  "fr": "0 mots · 0 caractères",
+  "es": "0 palabras · 0 caracteres",
+  "pt": "0 palavras · 0 caracteres",
+  "ja": "0単語 · 0文字",
+  "hi": "0 शब्द · 0 अक्षर",
+  "te": "0 పదాలు · 0 అక్షరాలు"
+ },
+ "Extract matching pages": {
+  "de": "Passende Seiten extrahieren",
+  "fr": "Extraire les pages correspondantes",
+  "es": "Extraer páginas coincidentes",
+  "pt": "Extrair páginas correspondentes",
+  "ja": "一致するページを抽出",
+  "hi": "मिलते-जुलते पृष्ठ निकालें",
+  "te": "సరిపోలే పేజీలను సంగ్రహించండి"
+ },
+ "Flatten nested objects": {
+  "de": "Verschachtelte Objekte abflachen",
+  "fr": "Aplatir les objets imbriqués",
+  "es": "Aplanar objetos anidados",
+  "pt": "Achatar objetos aninhados",
+  "ja": "ネストされたオブジェクトを平坦化",
+  "hi": "नेस्टेड ऑब्जेक्ट समतल करें",
+  "te": "నెస్టెడ్ వస్తువులను చదును చేయండి"
+ },
+ "Full-load power factor": {
+  "de": "Leistungsfaktor bei Volllast",
+  "fr": "Facteur de puissance à pleine charge",
+  "es": "Factor de potencia a plena carga",
+  "pt": "Fator de potência em plena carga",
+  "ja": "全負荷力率",
+  "hi": "पूर्ण-भार शक्ति गुणक",
+  "te": "పూర్తి-లోడ్ శక్తి కారకం"
+ },
+ "One-way run length (m)": {
+  "de": "Einfache Streckenlänge (m)",
+  "fr": "Longueur d'aller simple (m)",
+  "es": "Longitud de recorrido unidireccional (m)",
+  "pt": "Comprimento de percurso unidirecional (m)",
+  "ja": "片道の長さ（m）",
+  "hi": "एकतरफ़ा लंबाई (m)",
+  "te": "ఒకవైపు పొడవు (m)"
+ },
+ "Column number (1-based)": {
+  "de": "Spaltennummer (1-basiert)",
+  "fr": "Numéro de colonne (à partir de 1)",
+  "es": "Número de columna (desde 1)",
+  "pt": "Número da coluna (a partir de 1)",
+  "ja": "列番号（1から開始）",
+  "hi": "स्तंभ संख्या (1-आधारित)",
+  "te": "నిలువు వరుస సంఖ్య (1 నుండి)"
+ },
+ "Distance from edge (pt)": {
+  "de": "Abstand vom Rand (pt)",
+  "fr": "Distance du bord (pt)",
+  "es": "Distancia desde el borde (pt)",
+  "pt": "Distância da borda (pt)",
+  "ja": "端からの距離（pt）",
+  "hi": "किनारे से दूरी (pt)",
+  "te": "అంచు నుండి దూరం (pt)"
+ },
+ "Security Headers Grader": {
+  "de": "Bewerter für Sicherheits-Header",
+  "fr": "Évaluateur d'en-têtes de sécurité",
+  "es": "Evaluador de encabezados de seguridad",
+  "pt": "Avaliador de cabeçalhos de segurança",
+  "ja": "セキュリティヘッダー評価",
+  "hi": "सुरक्षा हेडर ग्रेडर",
+  "te": "భద్రతా హెడర్ గ్రేడర్"
+ },
+ "X-Large — 16 credits/hr": {
+  "de": "X-Groß — 16 Credits/Std.",
+  "fr": "Très grand — 16 crédits/h",
+  "es": "Extragrande — 16 créditos/h",
+  "pt": "Extragrande — 16 créditos/h",
+  "ja": "特大 — 16クレジット/時間",
+  "hi": "अति बड़ा — 16 क्रेडिट/घंटा",
+  "te": "అతి పెద్దది — 16 క్రెడిట్‌లు/గంట"
+ },
+ "2X-Large — 32 credits/hr": {
+  "de": "2X-Groß — 32 Credits/Std.",
+  "fr": "2X très grand — 32 crédits/h",
+  "es": "2X extragrande — 32 créditos/h",
+  "pt": "2X extragrande — 32 créditos/h",
+  "ja": "2X特大 — 32クレジット/時間",
+  "hi": "2X अति बड़ा — 32 क्रेडिट/घंटा",
+  "te": "2X అతి పెద్దది — 32 క్రెడిట్‌లు/గంట"
+ },
+ "Bookmarks at every level": {
+  "de": "Lesezeichen auf jeder Ebene",
+  "fr": "Signets à chaque niveau",
+  "es": "Marcadores en cada nivel",
+  "pt": "Marcadores em cada nível",
+  "ja": "すべてのレベルのブックマーク",
+  "hi": "हर स्तर पर बुकमार्क",
+  "te": "ప్రతి స్థాయిలో బుక్‌మార్క్‌లు"
+ },
+ "Text (for the Text tool)": {
+  "de": "Text (für das Text-Tool)",
+  "fr": "Texte (pour l'outil Texte)",
+  "es": "Texto (para la herramienta Texto)",
+  "pt": "Texto (para a ferramenta Texto)",
+  "ja": "テキスト（テキストツール用）",
+  "hi": "पाठ (पाठ टूल के लिए)",
+  "te": "వచనం (వచన సాధనం కోసం)"
+ },
+ "Top-level bookmarks only": {
+  "de": "Nur Lesezeichen der obersten Ebene",
+  "fr": "Signets de niveau supérieur uniquement",
+  "es": "Solo marcadores de nivel superior",
+  "pt": "Somente marcadores de nível superior",
+  "ja": "トップレベルのブックマークのみ",
+  "hi": "केवल शीर्ष-स्तरीय बुकमार्क",
+  "te": "అగ్ర-స్థాయి బుక్‌మార్క్‌లు మాత్రమే"
+ },
+ "Bookmarks down to level 2": {
+  "de": "Lesezeichen bis Ebene 2",
+  "fr": "Signets jusqu'au niveau 2",
+  "es": "Marcadores hasta el nivel 2",
+  "pt": "Marcadores até o nível 2",
+  "ja": "レベル2までのブックマーク",
+  "hi": "स्तर 2 तक बुकमार्क",
+  "te": "స్థాయి 2 వరకు బుక్‌మార్క్‌లు"
+ },
+ "DROP TABLE IF EXISTS first": {
+  "de": "Zuerst DROP TABLE IF EXISTS",
+  "fr": "D'abord DROP TABLE IF EXISTS",
+  "es": "Primero DROP TABLE IF EXISTS",
+  "pt": "Primeiro DROP TABLE IF EXISTS",
+  "ja": "最初にDROP TABLE IF EXISTS",
+  "hi": "पहले DROP TABLE IF EXISTS",
+  "te": "ముందు DROP TABLE IF EXISTS"
+ },
+ "Mortar ratio (cement:sand)": {
+  "de": "Mörtelverhältnis (Zement:Sand)",
+  "fr": "Ratio de mortier (ciment:sable)",
+  "es": "Proporción de mortero (cemento:arena)",
+  "pt": "Proporção de argamassa (cimento:areia)",
+  "ja": "モルタル比率（セメント：砂）",
+  "hi": "मोर्टार अनुपात (सीमेंट:रेत)",
+  "te": "మోర్టార్ నిష్పత్తి (సిమెంట్:ఇసుక)"
+ },
+ "Data Quality Rule Generator": {
+  "de": "Generator für Datenqualitätsregeln",
+  "fr": "Générateur de règles de qualité des données",
+  "es": "Generador de reglas de calidad de datos",
+  "pt": "Gerador de regras de qualidade de dados",
+  "ja": "データ品質ルール生成",
+  "hi": "डेटा गुणवत्ता नियम जनरेटर",
+  "te": "డేటా నాణ్యత నియమ జనరేటర్"
+ },
+ "Your text will appear here.": {
+  "de": "Ihr Text erscheint hier.",
+  "fr": "Votre texte apparaîtra ici.",
+  "es": "Tu texto aparecerá aquí.",
+  "pt": "Seu texto aparecerá aqui.",
+  "ja": "テキストがここに表示されます。",
+  "hi": "आपका पाठ यहाँ दिखाई देगा।",
+  "te": "మీ వచనం ఇక్కడ కనిపిస్తుంది."
+ },
+ "Add at least one page first.": {
+  "de": "Zuerst mindestens eine Seite hinzufügen.",
+  "fr": "Ajoutez d'abord au moins une page.",
+  "es": "Añade primero al menos una página.",
+  "pt": "Adicione primeiro pelo menos uma página.",
+  "ja": "まずページを少なくとも一つ追加してください。",
+  "hi": "पहले कम से कम एक पृष्ठ जोड़ें।",
+  "te": "ముందు కనీసం ఒక పేజీ జోడించండి."
+ },
+ "DOL starting current (x FLC)": {
+  "de": "DOL-Anlaufstrom (x FLC)",
+  "fr": "Courant de démarrage DOL (x FLC)",
+  "es": "Corriente de arranque DOL (x FLC)",
+  "pt": "Corrente de partida DOL (x FLC)",
+  "ja": "DOL始動電流（x FLC）",
+  "hi": "DOL प्रारंभ धारा (x FLC)",
+  "te": "DOL ప్రారంభ కరెంట్ (x FLC)"
+ },
+ "Expected return per year (%)": {
+  "de": "Erwartete Rendite pro Jahr (%)",
+  "fr": "Rendement attendu par an (%)",
+  "es": "Rentabilidad esperada por año (%)",
+  "pt": "Retorno esperado por ano (%)",
+  "ja": "年間期待リターン（%）",
+  "hi": "प्रति वर्ष अपेक्षित रिटर्न (%)",
+  "te": "సంవత్సరానికి అంచనా రాబడి (%)"
+ }
+}

@@ -1,4 +1,6 @@
-/* Batch 3 localized blog guides: routing, body, hreflang, sitemaps. */
+/* Localized blog guides (Batch 3 + tranche 2): routing, body, hreflang, sitemaps.
+   Coverage: de/fr/es/pt/ja = 152 articles (52 pipeline + 100 PDF/image/data
+   guides); id/vi/ar/it/nl/pl/tr/ru/uk/zh/ko = 52 pipeline guides. */
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -23,22 +25,38 @@ async function get(p) {
   return { status: res.status, loc: res.headers.get("location"), html: await res.text() };
 }
 
+const LANGS5 = ["de", "fr", "es", "pt", "ja"];
+const LANGS11 = ["id", "vi", "ar", "it", "nl", "pl", "tr", "ru", "uk", "zh", "ko"];
 const slugs = Object.keys(BLOG_INDEX);
-ok(slugs.length === 52, "52 translated slugs, got " + slugs.length);
-for (const lang of ["de", "fr", "es", "pt", "ja"]) {
+ok(slugs.length === 152, "152 translated slugs, got " + slugs.length);
+const pipeSlugs = slugs.filter((s) => s.startsWith("pipeline-"));
+ok(pipeSlugs.length === 52, "52 pipeline slugs, got " + pipeSlugs.length);
+ok(pipeSlugs.every((s) => BLOG_INDEX[s].length === 16), "pipeline slugs in all 16 locales");
+ok(slugs.filter((s) => !s.startsWith("pipeline-"))
+  .every((s) => BLOG_INDEX[s].length === 5), "guide slugs in exactly 5 locales");
+for (const lang of LANGS5.concat(LANGS11)) {
+  const want = LANGS5.includes(lang) ? 152 : 52;
   const pack = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/i18n-blog", lang + ".json"), "utf8"));
-  ok(Object.keys(pack.articles).length === 52, lang + " pack 52 articles");
-  ok(slugs.every((s) => BLOG_INDEX[s].includes(lang)), lang + " index covers all slugs");
+  ok(Object.keys(pack.articles).length === want, lang + " pack " + want + " articles");
+  ok(slugs.filter((s) => BLOG_INDEX[s].includes(lang)).length === want,
+    lang + " index covers " + want + " slugs");
+  ok(Object.keys(pack.articles).every((s) => BLOG_INDEX[s].includes(lang)),
+    lang + " pack/index agree");
   const sm = fs.readFileSync(path.join(ROOT, "sitemap-i18n-" + lang + ".xml"), "utf8");
-  ok((sm.match(new RegExp("/" + lang + "/blog/pipeline-", "g")) || []).length === 52,
-    lang + " sitemap 52 blog urls");
+  ok((sm.match(new RegExp("/" + lang + "/blog/", "g")) || []).length === want,
+    lang + " sitemap " + want + " blog urls");
 }
 
 const d = __prerenderTest.decide;
 const slug = "pipeline-merge-compress-redact-protect-pdf";
-ok(d("GET", "/de/blog/" + slug, "text/html").locale === "de", "de translated article routes");
-ok(d("GET", "/de/blog/sql-lineage", "text/html").action === "redirect", "untranslated article redirects");
-ok(d("GET", "/ar/blog/" + slug, "text/html").action === "redirect", "ar (no blog pack) redirects");
+const guide = "merge-pdf-pages-in-order";
+ok(d("GET", "/de/blog/" + slug, "text/html").locale === "de", "de pipeline article routes");
+ok(d("GET", "/ar/blog/" + slug, "text/html").locale === "ar", "ar pipeline article routes");
+ok(d("GET", "/de/blog/" + guide, "text/html").locale === "de", "de guide routes");
+ok(d("GET", "/ar/blog/" + guide, "text/html").action === "redirect",
+  "ar guide (not translated) redirects");
+ok(d("GET", "/de/blog/pdf-altmerge", "text/html").action === "redirect",
+  "untranslated article redirects");
 
 let r = await get("/de/blog/" + slug);
 ok(r.status === 200, "de article 200");
@@ -46,18 +64,50 @@ ok(r.html.includes('<html lang="de"'), "de article html lang");
 ok(r.html.includes('rel="canonical" href="https://stackpile.dev/de/blog/' + slug + '"'), "de article canonical");
 ok(r.html.includes('hreflang="fr" href="https://stackpile.dev/fr/blog/' + slug + '"'), "hreflang fr article");
 ok(r.html.includes('hreflang="pt-BR" href="https://stackpile.dev/pt/blog/' + slug + '"'), "hreflang pt-BR article");
-ok(!r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/'), "no fake ar hreflang");
+ok(r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/' + slug + '"'),
+  "hreflang ar pipeline article (tranche 2)");
+ok(r.html.includes('hreflang="zh-CN" href="https://stackpile.dev/zh/blog/' + slug + '"'),
+  "hreflang zh-CN pipeline article");
 ok(r.html.includes('"inLanguage":"de"'), "Article JSON-LD de");
 const dePack = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/i18n-blog/de.json"), "utf8"));
 ok(r.html.includes(dePack.articles[slug][0]), "de article title/body present");
 ok(!r.html.includes("Sending documents out usually needs four passes"), "English body not served");
 
+/* Guide article: hreflang restricted to the 5 translated locales. */
+r = await get("/de/blog/" + guide);
+ok(r.status === 200, "de guide 200");
+ok(r.html.includes(dePack.articles[guide][0]), "de guide title present");
+ok(r.html.includes('hreflang="ja" href="https://stackpile.dev/ja/blog/' + guide + '"'),
+  "hreflang ja guide");
+ok(!r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/'),
+  "no fake ar hreflang on guide");
+ok(!r.html.includes("To merge PDFs in a chosen order"), "English guide body not served");
+ok(r.html.includes('href="/de/tool/pdf-merge"'), "guide tool link localized");
+ok(r.html.includes('href="/blog/pdf-altmerge"'),
+  "guide link to untranslated article stays English");
+
+/* Arabic pipeline article: RTL + localized body. */
+r = await get("/ar/blog/" + slug);
+ok(r.status === 200, "ar pipeline article 200");
+ok(r.html.includes('<html lang="ar" dir="rtl"'), "ar article rtl");
+const arPack = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/i18n-blog/ar.json"), "utf8"));
+ok(r.html.includes(arPack.articles[slug][0]), "ar article title present");
+ok(r.html.includes('href="/ar/tool/pdf-merge"'), "ar tool link localized");
+
 r = await get("/blog/" + slug);
 ok(r.html.includes('hreflang="de" href="https://stackpile.dev/de/blog/' + slug + '"'), "english article hreflang de");
-ok(!r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/'), "english article no fake ar");
+ok(r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/' + slug + '"'),
+  "english pipeline article hreflang ar");
+r = await get("/blog/" + guide);
+ok(r.html.includes('hreflang="de" href="https://stackpile.dev/de/blog/' + guide + '"'),
+  "english guide hreflang de");
+ok(!r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/'),
+  "english guide no fake ar hreflang");
 
-r = await get("/fr/blog/sql-lineage");
-ok(r.status === 301 && r.loc === "/blog/sql-lineage", "fr untranslated 301 english");
+r = await get("/fr/blog/pdf-altmerge");
+ok(r.status === 301 && r.loc === "/blog/pdf-altmerge", "fr untranslated 301 english");
+r = await get("/ar/blog/" + guide);
+ok(r.status === 301 && r.loc === "/blog/" + guide, "ar untranslated guide 301 english");
 
 console.log("i18n-blog:", pass, "pass,", fail, "fail");
 process.exit(fail ? 1 : 0);

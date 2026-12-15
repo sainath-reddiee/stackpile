@@ -27,7 +27,7 @@ async function get(p) {
 const d = __prerenderTest.decide;
 ok(d("GET", "/de/tool/pdf-merge", "text/html").locale === "de", "de tool locale");
 ok(d("GET", "/ar/", "text/html").path === "/", "ar home");
-ok(d("GET", "/de/blog/sql-lineage", "text/html").action === "redirect", "article redirects to English");
+ok(d("GET", "/de/blog/pdf-altmerge", "text/html").action === "redirect", "article redirects to English");
 ok(d("GET", "/de/nope-nope", "text/html").action === "notfound", "unknown localized 404");
 ok(d("GET", "/hi/tool/pdf-merge", "text/html").action === "notfound", "hi excluded from static programme");
 ok(d("GET", "/tool/pdf-merge", "text/html").action === "route", "english route intact");
@@ -54,8 +54,8 @@ ok(r.html.includes('hreflang="de" href="https://stackpile.dev/de/tool/pdf-merge"
 ok(r.html.includes('rel="canonical" href="https://stackpile.dev/tool/pdf-merge"'), "english canonical unchanged");
 
 /* Article localized URL redirects to English */
-r = await get("/fr/blog/sql-lineage");
-ok(r.status === 301 && r.loc === "/blog/sql-lineage", "fr article 301 to english");
+r = await get("/fr/blog/pdf-altmerge");
+ok(r.status === 301 && r.loc === "/blog/pdf-altmerge", "fr article 301 to english");
 
 /* Sitemaps + data coverage */
 for (const lang of ["es", "fr", "de", "pt", "id", "vi", "ar"]) {

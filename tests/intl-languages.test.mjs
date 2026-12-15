@@ -25,7 +25,9 @@ for (const lang of LANGS) {
     for (const id of toolIds) {
       assert.ok(tools[id] && tools[id][0] && tools[id][1], `${lang} ${id} name+desc`);
     }
-    assert.equal(Object.keys(s.__SP_PHRASES[lang]).length, 774);
+    /* 774 base phrases; fr/de/pt also carry the 460 tool-internal UI block */
+    assert.equal(Object.keys(s.__SP_PHRASES[lang]).length,
+      ["fr", "de", "pt"].includes(lang) ? 774 + 460 : 774);
     assert.ok(Object.keys(s.I18N[lang]).length >= 67);
     assert.equal(Object.keys(s.CAT_I18N[lang]).length, 27);
     // prices / email survive verbatim somewhere in phrases
