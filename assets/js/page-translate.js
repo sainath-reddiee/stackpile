@@ -811,7 +811,8 @@
     return null;
   }
   function dictTranslate(text, lang) {
-    var d = PHRASES[lang];
+    var lazy = global.__SP_PHRASES && global.__SP_PHRASES[lang];
+    var d = lazy || PHRASES[lang];
     if (!d) return null;
     var t = text.trim();
     if (d[t]) return text.replace(t, d[t]);
@@ -1623,6 +1624,8 @@
       try { size = " (~" + berg.mb(berg.modelBytes(code) + berg.WASM_BYTES) + ")"; } catch (e) {}
       return "Full page · download model" + size;
     }
+    if ({ hi:1, te:1, es:1, fr:1, de:1, pt:1, id:1, vi:1, ar:1 }[code])
+      return "Instant dictionary · browser full-page where supported";
     return "Interface · browser full-page where supported";
   }
   /* Per-language model download icon in the picker. Everything is

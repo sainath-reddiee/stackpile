@@ -1912,3 +1912,12 @@ input[type="file"]{min-width:0;max-width:100%}
 .spx-slots{font-size:.8rem;font-weight:800;color:var(--ok);margin-top:6px}
 
 .sp-faq-item{background:var(--panel);border:var(--border);border-radius:14px;padding:12px 16px;margin:10px 0}.sp-faq-item summary{font-weight:800;cursor:pointer;min-height:28px}.sp-faq-item p{margin:8px 0 2px;color:var(--ink-2);line-height:1.55}
+
+/* RTL (Arabic/Urdu): mirror text alignment, keep code/numbers LTR */
+html[dir="rtl"] body{text-align:right}
+html[dir="rtl"] :is(.lang-opt,.blog-card,.tool-card,.cat-card,.pipe-card){text-align:right}
+html[dir="rtl"] .lang-opt .lang-code{margin-left:0;margin-right:auto}
+html[dir="rtl"] .lang-opt-wrap .lang-opt{padding-right:13px;padding-left:56px}
+html[dir="rtl"] :is(code,pre,kbd,samp,.mono,input[type="email"],input[type="url"],input[type="number"],input[type="tel"]){direction:ltr;text-align:left;unicode-bidi:isolate}
+html[dir="rtl"] .foot-note{margin-left:0;margin-right:auto}
+html[dir="rtl"] :is(ul,ol){padding-left:0;padding-right:1.4em}
