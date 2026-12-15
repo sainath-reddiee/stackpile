@@ -566,16 +566,6 @@
       "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.": "இந்த உலாவியில் முழுப் பக்க மொழிபெயர்ப்பு இன்னும் இல்லை. தலைப்புகள் மொழிபெயர்க்கப்பட்டுள்ளன; கட்டுரைகளுக்கு உலாவியின் உள்ளமைந்த மொழிபெயர்ப்பைப் பயன்படுத்தவும்."
     }
   };
-  var STATUS_EN = {
-    translating: "Translating on this device…",
-    unavailable: "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.",
-    modelNeeded: "Download the language model to translate the full page on this device.",
-    failed: "Translation could not finish on this device.",
-    download: "Download model",
-    retry: "Retry",
-    close: "Close",
-    done: ""
-  };
 
   /* ---- glossary protection ---- */
   var PROTECT_RE = /(https?:\/\/[^\s<>"']+|[\w.+-]+@[\w-]+\.[\w.]+|\bStackpile\b|\bSnowflake\b|\bdbt\b|\bSodaCL\b|\bAirflow\b|\bPySpark\b|\bSQL\b|\bJSON\b|\bCSV\b|\bYAML\b|\bXML\b|\bPDF\b|\bJPG\b|\bPNG\b|\bWebP\b|\bQR\b|\bUPI\b|\bGST\b|\bAPI\b|\bURL\b|\bHTML\b|\bCSS\b|₹[\d,]+(?:\.\d+)?|\$\d[\d,]*(?:\.\d+)?)/g; /* plain numbers/units unmasked: MT preserves digits, placeholders did not survive */
@@ -933,123 +923,6 @@
      language pick (applyLang) clears it and offers the download again. */
   var engineCache = {};
 
-  function statusMsg(kind, lang) {
-    var msg = STATUS_EN[kind] || "";
-    if (msg && PHRASES[lang] && PHRASES[lang][msg]) msg = PHRASES[lang][msg];
-    return msg;
-  }
-  /* Visible floating status: #langStatus lives inside the closed
-     language modal, so progress/failure there was invisible and a
-     declined model left the blog silently English (owner screenshot
-     15 Dec 2026). This pill is outside the modal, above the dock,
-     with a Download/Retry action — never silent English. */
-  var statusTimer = 0, statusDismissed = {}; /* lang|kind -> true, session only */
-  function hideStatus() {
-    if (statusTimer) { clearTimeout(statusTimer); statusTimer = 0; }
-    if (typeof document === "undefined" || !document.getElementById) return;
-    var pill = document.getElementById("translateStatus");
-    if (pill) { pill.hidden = true; pill.__spKind = ""; }
-    var el = document.getElementById("langStatus");
-    if (el) { el.textContent = ""; el.hidden = true; }
-  }
-  function setStatus(kind, lang, detail) {
-    if (typeof document === "undefined" || !document.body || !document.createElement) return;
-    var berg = global.StackpileBergamot;
-    var hasModel = !!(berg && berg.MODELS && berg.MODELS[lang]);
-    if (kind === "unavailable" && hasModel) kind = "modelNeeded";
-    /* A dismissed notice stays dismissed for this language/session;
-       an explicit new pick (detail.explicit) re-offers it. */
-    if ((kind === "modelNeeded" || kind === "unavailable" || kind === "failed") &&
-        statusDismissed[lang + "|" + kind] && !(detail && detail.explicit)) {
-      hideStatus(); return;
-    }
-    if (detail && detail.explicit) delete statusDismissed[lang + "|" + kind];
-    var msg = statusMsg(kind, lang);
-    if (detail && detail.total) {
-      var doneN = Math.min(detail.done || 0, detail.total);
-      msg += " " + Math.round((doneN / detail.total) * 100) + "% (" + doneN + "/" + detail.total + ")";
-    }
-    var el = document.getElementById && document.getElementById("langStatus");
-    if (el) { el.textContent = msg; el.hidden = !msg; }
-    var pill = document.getElementById && document.getElementById("translateStatus");
-    if (!msg) { hideStatus(); return; }
-    if (!pill) {
-      pill = document.createElement("div");
-      pill.id = "translateStatus";
-      pill.setAttribute("data-no-translate", "");
-      pill.setAttribute("role", "status");
-      pill.setAttribute("aria-live", "polite");
-      pill.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9999;max-width:min(92vw,480px);display:flex;gap:10px;align-items:center;background:#1c1917;color:#fff;padding:10px 14px;border-radius:999px;font-size:13px;line-height:1.35;box-shadow:0 8px 28px rgba(0,0,0,.35)";
-      document.body.appendChild(pill);
-    }
-    pill.hidden = false;
-    /* Progress ticks reuse the existing span: rebuilding pill DOM
-       every batch forced layout on the main thread mid-run. */
-    if (kind === "translating" && pill.__spKind === kind &&
-        pill.firstChild && pill.firstChild.tagName === "SPAN") {
-      pill.firstChild.textContent = msg;
-      armStatusTimer(kind, lang);
-      return;
-    }
-    pill.__spKind = kind;
-    pill.innerHTML = "";
-    var span = document.createElement("span");
-    span.textContent = msg;
-    pill.appendChild(span);
-    if (kind === "modelNeeded" || kind === "failed") {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = statusMsg(kind === "modelNeeded" ? "download" : "retry", lang);
-      btn.style.cssText = "flex:none;background:#f59e0b;color:#1c1917;border:0;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer";
-      btn.addEventListener("click", function () {
-        btn.disabled = true;
-        if (kind === "modelNeeded") {
-          setStatus("translating", lang);
-          startLangDownload(lang).then(function (ok) {
-            if (ok) { delete engineCache[lang]; translatePage(lang, null, { explicit: true }); }
-            else setStatus("failed", lang);
-          });
-        } else {
-          delete engineCache[lang];
-          translatePage(lang, null, { explicit: true });
-        }
-      });
-      pill.appendChild(btn);
-    }
-    /* Every pill is dismissible; notices auto-expire and a stalled
-       "translating…" watchdog hides instead of sitting indefinitely
-       (owner 15 Dec: status shown forever after language switch). */
-    var x = document.createElement("button");
-    x.type = "button";
-    x.textContent = "✕";
-    x.setAttribute("aria-label", statusMsg("close", lang) || "Close");
-    x.setAttribute("data-sp-dismiss", kind);
-    x.style.cssText = "flex:none;background:transparent;color:#fff;border:0;font-size:14px;line-height:1;padding:4px 2px;cursor:pointer;opacity:.85";
-    x.addEventListener("click", function () {
-      statusDismissed[lang + "|" + kind] = true;
-      hideStatus();
-    });
-    pill.appendChild(x);
-    armStatusTimer(kind, lang);
-  }
-  function armStatusTimer(kind, lang) {
-    if (statusTimer) clearTimeout(statusTimer);
-    /* Notices: 8 s. Translating: 15 s without a progress tick means
-       the run stalled/superseded — hide, unless the model consent
-       sheet is open (download legitimately takes longer). */
-    var ms = kind === "translating" ? 15000 : 8000;
-    statusTimer = setTimeout(function () {
-      statusTimer = 0;
-      if (kind === "translating" && typeof document !== "undefined" &&
-          document.getElementById) {
-        var consent = document.getElementById("bergamotConsent");
-        if (consent && !consent.hidden) { armStatusTimer(kind, lang); return; }
-      }
-      hideStatus();
-    }, ms);
-    if (statusTimer && statusTimer.unref) statusTimer.unref();
-  }
-
   /* Restore every stored English original synchronously. Run before
      applyLang / a language switch so no previous-language string can
      survive as a stale leftover or be mistaken for a source. */
@@ -1241,9 +1114,8 @@
     if (!opts.quiet) currentLang = lang;
     if (!opts.quiet && lang === "en") {
       /* Switching to English cancels everything synchronously:
-         lazy registry, queued subtrees and the status pill — no
-         previous-language run may leave status behind. */
-      clearLazy(); queue = []; hideStatus();
+         lazy registry and queued subtrees. */
+      clearLazy(); queue = [];
     }
     var token = opts.quiet ? runToken : ++runToken;
     var roots = root ? (Array.isArray(root) ? root : [root])
@@ -1279,15 +1151,7 @@
         var orig = itemOriginal(it);
         if (orig !== undefined) itemSet(it, orig);
       });
-      if (!opts.quiet) setStatus("done", lang);
       return { engine: "restore", translated: 0, total: items.length };
-    }
-    var uniqueTotal = 1;
-    if (!opts.quiet) {
-      var seen0 = {};
-      items.forEach(function (it) { seen0[itemSource(it)] = 1; });
-      uniqueTotal = Math.max(Object.keys(seen0).length, 1);
-      setStatus("translating", lang, { done: 0, total: uniqueTotal });
     }
     if (opts.explicit) delete engineCache[lang];
     if (!engineCache[lang]) engineCache[lang] = pickEngine(lang);
@@ -1295,7 +1159,7 @@
     if (token !== runToken && !opts.quiet) return { engine: engine.engine, translated: 0, total: items.length };
     /* Article rendered while the engine loaded (SPA route boot):
        re-collect the active page/blog body so its strings join this
-       run instead of staying English behind a 100% chrome pill. */
+       run instead of staying English. */
     if (!opts.quiet && !root && typeof document !== "undefined" &&
         document.body && document.body.classList &&
         (document.body.classList.contains("pagev") ||
@@ -1308,11 +1172,6 @@
           if (!have || !have.has(it.node)) items.push(it);
         });
       }
-    }
-    if (!opts.quiet) {
-      var seen1 = {};
-      items.forEach(function (it) { seen1[itemSource(it)] = 1; });
-      uniqueTotal = Math.max(Object.keys(seen1).length, 1);
     }
     var srcs = items.map(itemSource);
     var translated = 0, outs = null;
@@ -1346,7 +1205,7 @@
       });
       if (todoMasked.length) {
         /* Urgent = visible main + in-viewport chrome: the reader's
-        screen finishes first and the pill clears. Everything else
+        screen finishes first. Everything else
         (below-fold, hidden sidebar/footer) keeps translating in
         the background at idle — every word still converts, the
         page just stops feeling stuck. */
@@ -1413,19 +1272,14 @@
           }
           return true;
         };
-        var instantUnique = Math.max(uniqueTotal - todoMasked.length, 0);
-        var urgentDone = await runJobs(urgent, true, function (done) {
-            if (!opts.quiet) setStatus("translating", lang,
-              { done: instantUnique + done, total: uniqueTotal });
-          }, false);
+        var urgentDone = await runJobs(urgent, true, null, false);
         /* Background strings are no longer enqueued at all: full-page
            scope deferred them to lazy-on-scroll/open. Any background
            items here came from an explicit subtree root — finish them
-           quietly after the pill clears. */
+           quietly in the background. */
         if (urgentDone && background.length &&
           (opts.quiet || token === runToken)) {
-          if (!opts.quiet) setStatus("done", lang);
-          await runJobs(background, false, null, true);
+              await runJobs(background, false, null, true);
         }
         var retry = [];
         todoIdx.forEach(function (idx, j) {
@@ -1465,14 +1319,11 @@
       schedulePersist(true);
     }
     }
-    /* Apply in queue order too (main content first), with progress
-       on the sequential engine path. */
+    /* Apply in queue order too (main content first). */
     for (var oi = 0; oi < order.length; oi++) {
       var i = order[oi];
       if (!opts.quiet && token !== runToken) break;
       var out = outs ? outs[i] : await translateText(srcs[i], lang, engine);
-      if (!outs && !opts.quiet && (oi % 10 === 9 || oi === order.length - 1))
-        setStatus("translating", lang, { done: Math.min(oi + 1, uniqueTotal), total: uniqueTotal });
       if (out && typeof out === "object") out = outs[out.pending]; /* deduped copy */
       if (out != null && typeof out === "string") itemSet(items[i], out);
       if (out !== srcs[i] && !(outs && typeof outs[i] === "string" && itemValue(items[i]) === out && translated && false)) translated += 0;
@@ -1480,14 +1331,9 @@
     translated = items.filter(function (it, i) {
       return itemValue(it) !== srcs[i];
     }).length;
-    if (!opts.quiet && token === runToken) {
-      if (engine.engine === "dictionary")
-        setStatus("unavailable", lang, { explicit: !!opts.explicit });
-      else if (translated === 0 && items.length > 10) {
-        delete engineCache[lang]; /* engine produced nothing: visible failure + Retry, never silent English */
-        setStatus("failed", lang, { explicit: !!opts.explicit });
-      } else setStatus("done", lang);
-    }
+    if (!opts.quiet && token === runToken &&
+        engine.engine !== "dictionary" && translated === 0 && items.length > 10)
+      delete engineCache[lang]; /* engine produced nothing: next explicit pick retries / re-offers download */
     return { engine: engine.engine, translated: translated, total: items.length };
   }
 
@@ -1499,7 +1345,7 @@
   function inConsentOrStatus(node) {
     var n = node && node.nodeType === 3 ? node.parentNode : node;
     while (n && n.getAttribute) {
-      if (n.id === "bergamotConsent" || n.id === "langStatus" || n.id === "translateStatus") return true;
+      if (n.id === "bergamotConsent" || n.id === "langStatus") return true;
       if (n.getAttribute("data-no-translate") !== null) return true;
       n = n.parentNode;
     }
@@ -1789,7 +1635,6 @@
     openModelSettings: openModelSettings,
     _dlState: dlState,
     _resetEngines: function () { engineCache = {}; },
-    setStatus: setStatus,
     install: install,
     PHRASES: PHRASES,
     _cache: memCache

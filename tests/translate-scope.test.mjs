@@ -2,7 +2,7 @@
    one blog article — whole-body collect swept every hidden tool UI).
    Full-page runs translate visible main + in-viewport chrome only;
    hidden catalogue/sidebar/footer defer to lazy-on-scroll/open, the
-   denominator is unique visible strings, timeouts are 15s/8s.
+   visible scope only, no status pill, timeouts are 15s/8s.
    Run: node tests/translate-scope.test.mjs */
 import assert from "node:assert";
 import fs from "node:fs";
@@ -124,7 +124,7 @@ await t("timeouts 15s first / 8s warm + scope wiring", () => {
   const src = fs.readFileSync(new URL("../assets/js/page-translate.js", import.meta.url), "utf8");
   assert.match(src, /registerLazy\(scoped\.deferred, lang\)/);
   assert.match(src, /rootMargin: "600px 0px"/);
-  assert.match(src, /uniqueTotal/);
+  assert.ok(!src.includes("translateStatus"), "no status pill");
 });
 
 console.log(`translate-scope: ${passed} passed`);

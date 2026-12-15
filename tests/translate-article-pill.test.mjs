@@ -1,4 +1,4 @@
-/* Article-in-scope + pill lifecycle + drawer labels (browser test
+/* Article-in-scope + no status pill + drawer labels (browser test
    15 Dec 2026: denominator 25 chrome-only, article English at 100%,
    completed pill never dismissed, drawer labels English; owner:
    status shown indefinitely after switching language).
@@ -65,41 +65,17 @@ function fakeEl(tag) {
     set innerHTML(v) { if (!v) this.children = []; }, get innerHTML() { return ""; } };
 }
 
-await t("pill dismissible, dismissal remembered, explicit pick re-offers", () => {
-  const body = fakeEl("BODY"); let pill = null;
-  globalThis.document = { body, createElement: fakeEl,
-    getElementById: (id) => (id === "translateStatus" ? pill : null) };
-  body.appendChild = (c) => { pill = c; return c; };
-  globalThis.StackpileBergamot = { MODELS: { hi: { name: "Hindi" } } };
-  PT.setStatus("modelNeeded", "hi");
-  assert.ok(pill && !pill.hidden, "pill visible");
-  const x = pill.children.find((c) => c.attrs["data-sp-dismiss"]);
-  assert.ok(x, "dismiss button present");
-  x.onclick();
-  assert.strictEqual(pill.hidden, true, "dismiss hides");
-  PT.setStatus("modelNeeded", "hi"); /* SPA re-render: stays dismissed */
-  assert.strictEqual(pill.hidden, true, "dismissal remembered");
-  PT.setStatus("modelNeeded", "hi", { explicit: true }); /* explicit pick re-offers */
-  assert.strictEqual(pill.hidden, false, "explicit pick re-offers");
-  PT.setStatus("done", "hi");
-  assert.strictEqual(pill.hidden, true, "done hides");
-  delete globalThis.document; delete globalThis.StackpileBergamot;
-});
-
-await t("English switch hides pill + clears lazy synchronously", async () => {
-  const body = fakeEl("BODY"); let pill = null;
-  body.childNodes = []; body.getAttribute = () => null;
+await t("no status pill on language runs or English switch; lazy cleared", async () => {
+  const body = fakeEl("BODY"); body.childNodes = []; body.getAttribute = () => null;
   globalThis.document = { body, createElement: fakeEl, title: "Stackpile",
-    documentElement: {},
-    getElementById: (id) => (id === "translateStatus" ? pill : null) };
-  body.appendChild = (c) => { pill = c; return c; };
-  globalThis.StackpileBergamot = { MODELS: { te: { name: "Telugu" } } };
-  PT.setStatus("translating", "te", { done: 25, total: 25 });
-  assert.strictEqual(pill.hidden, false);
+    documentElement: {}, getElementById: () => null };
+  assert.strictEqual(PT.setStatus, undefined);
   await PT.translatePage("en", body);
-  assert.strictEqual(pill.hidden, true, "en switch hides pill");
+  assert.strictEqual(body.children.length, 0, "no pill appended");
   assert.strictEqual(PT._lazyCount(), 0, "lazy cleared");
-  delete globalThis.document; delete globalThis.StackpileBergamot;
+  const src = fs.readFileSync(new URL("../assets/js/page-translate.js", import.meta.url), "utf8");
+  assert.ok(!src.includes("translateStatus") && !src.includes("setStatus"));
+  delete globalThis.document;
 });
 
 await t("drawer labels dictionary hi/te/es + open translates subtree", () => {
@@ -112,9 +88,8 @@ await t("drawer labels dictionary hi/te/es + open translates subtree", () => {
   assert.match(shell, /translateDrawer\(\);/);
   assert.match(shell, /translatePage\(lang,drawer,\{quiet:true\}\)/);
   const src = fs.readFileSync(new URL("../assets/js/page-translate.js", import.meta.url), "utf8");
-  assert.match(src, /armStatusTimer/);
   assert.match(src, /withTimeout\(chromeTranslator\(lang\), 8000\)/);
-  assert.match(src, /clearLazy\(\); queue = \[\]; hideStatus\(\);/);
+  assert.match(src, /clearLazy\(\); queue = \[\];/);
 });
 
 console.log(`translate-article-pill: ${passed} passed`);

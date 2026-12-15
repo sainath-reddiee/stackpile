@@ -1,4 +1,4 @@
-/* Visible translation status, footer dictionary completeness,
+/* No status pill (owner 15 Dec 2026), footer dictionary completeness,
    demo-placeholder and footer-stats localisation (owner screenshots
    15 Dec 2026: Telugu footer/blog/search hint mixed English).
    Run: node tests/translate-status-footer.test.mjs */
@@ -42,30 +42,17 @@ function fakeEl(tag) {
 globalThis.document = undefined;
 const PT = require("../assets/js/page-translate.js");
 
-await t("visible pill: progress, model-needed download action, failure retry, done hides", async () => {
-  const body = fakeEl("BODY");
-  let pill = null;
-  globalThis.document = { body, createElement: fakeEl,
-    getElementById: (id) => (id === "translateStatus" ? pill : null) };
-  body.appendChild = (c) => { pill = c; body.children.push(c); return c; };
-  globalThis.StackpileBergamot = { MODELS: { te: { name: "Telugu" } },
-    download: async () => true, isDownloaded: async () => true, renderSettings() {} };
-  PT.setStatus("translating", "te", { done: 48, total: 120 });
-  assert.ok(pill && !pill.hidden, "pill visible during translation");
-  assert.strictEqual(pill.attrs["data-no-translate"], "");
-  assert.ok(pill.children[0].textContent.includes("40% (48/120)"), pill.children[0].textContent);
-  PT.setStatus("translating", "te", { done: 0, total: 120 });
-  assert.ok(pill.children[0].textContent.includes("0% (0/120)"), pill.children[0].textContent);
-  assert.ok(/[\u0C00-\u0C7F]/.test(pill.children[0].textContent), "Telugu status text");
-  PT.setStatus("unavailable", "te"); /* model language: guided download, not silent English */
-  assert.ok(/[\u0C00-\u0C7F]/.test(pill.children[0].textContent));
-  const btn = pill.children.find((c) => c.tagName === "button");
-  assert.ok(btn && /[\u0C00-\u0C7F]/.test(btn.textContent), "Telugu Download model button");
-  PT.setStatus("failed", "te");
-  assert.ok(pill.children.find((c) => c.tagName === "button"), "Retry button on failure");
-  PT.setStatus("done", "te");
-  assert.strictEqual(pill.hidden, true, "pill hides on success");
-  delete globalThis.document; delete globalThis.StackpileBergamot;
+await t("no translation status pill is ever created", async () => {
+  const src = fs.readFileSync(new URL("../assets/js/page-translate.js", import.meta.url), "utf8");
+  assert.ok(!src.includes("translateStatus"), "pill id removed");
+  assert.ok(!src.includes("setStatus"), "status setter removed");
+  assert.strictEqual(PT.setStatus, undefined);
+  const body = fakeEl("BODY"); body.childNodes = []; body.getAttribute = () => null;
+  globalThis.document = { body, createElement: fakeEl, title: "Stackpile",
+    documentElement: {}, getElementById: () => null };
+  await PT.translatePage("en", body);
+  assert.strictEqual(body.children.length, 0, "nothing appended on English switch");
+  delete globalThis.document;
 });
 
 await t("demo placeholder never collected/fought by translator", () => {
