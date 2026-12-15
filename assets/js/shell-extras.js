@@ -98,7 +98,7 @@ function build(){
     var c=n.closest("[data-bd-cat]");
     if(c){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(e.button&&e.button>0))return;e.preventDefault();var cat=c.getAttribute("data-bd-cat");close();if(typeof openCategory==="function")openCategory(cat);if(typeof syncNav==="function")syncNav();return;}
   });
-  $("bdFilter").addEventListener("input",function(){renderRows(this.value);});
+  $("bdFilter").addEventListener("input",function(){renderRows(this.value);translateDrawer();});
   (function(){
     var handle=drawer.querySelector(".bd-handle"),startY=0,dy=0,dragging=false;
     if(!handle)return;
@@ -115,10 +115,22 @@ function build(){
     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
   });
 }
+function translateDrawer(){
+  /* Drawer strings have no data-i18n and it starts hidden, so scope
+     deferred it and labels stayed English (browser test 15 Dec).
+     Translate its subtree at priority on open / filter re-render;
+     phrase dictionary covers heading/links hi/te/es instantly,
+     category names go through the on-device engine. */
+  var lang=curLang();
+  if(lang==="en"||!drawer)return;
+  if(window.StackpilePageTranslate&&window.StackpilePageTranslate.translatePage)
+    window.StackpilePageTranslate.translatePage(lang,drawer,{quiet:true});
+}
 function open(){
   build();lastFocus=document.activeElement;
   $("bdFilter").value="";renderRows("");
   backdrop.hidden=false;drawer.hidden=false;document.body.classList.add("bd-open");
+  translateDrawer();
   requestAnimationFrame(function(){drawer.classList.add("on");backdrop.classList.add("on");});
   if(opener)opener.setAttribute("aria-expanded","true");
   if(!(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches))setTimeout(function(){$("bdFilter").focus();},30);

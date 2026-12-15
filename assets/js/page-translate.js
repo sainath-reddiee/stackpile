@@ -145,6 +145,7 @@
       "Every tool is free. If it saved you time today, chip in to keep the pile growing.": "हर टूल मुफ़्त है। अगर आज इससे आपका समय बचा, तो इसे बढ़ते रहने में मदद करें।",
       "Not now": "अभी नहीं", "Don't ask again": "फिर न पूछें",
       "Support Stackpile": "Stackpile को सहायता दें",
+      "About": "परिचय", "Privacy": "गोपनीयता", "Install Stackpile": "Stackpile इंस्टॉल करें", "Sponsor a slot": "स्लॉट प्रायोजित करें", "Filter categories": "श्रेणियाँ छाँटें", "Browse categories": "श्रेणियाँ देखें", "No category matches.": "कोई श्रेणी मेल नहीं खाती।",
       "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.":
         "इस ब्राउज़र में पूरे पेज का अनुवाद अभी उपलब्ध नहीं है। शीर्षक अनुवादित हैं; लेखों के लिए ब्राउज़र का अंतर्निहित अनुवाद उपयोग करें।"
     },
@@ -226,6 +227,7 @@
       "Every tool is free. If it saved you time today, chip in to keep the pile growing.": "ప్రతి టూల్ ఉచితం. ఈరోజు ఇది మీ సమయాన్ని ఆదా చేస్తే, దీన్ని పెరుగుతూ ఉండేందుకు సహాయం చేయండి.",
       "Not now": "ఇప్పుడు వద్దు", "Don't ask again": "మళ్లీ అడగవద్దు",
       "Support Stackpile": "Stackpile కు మద్దతు ఇవ్వండి",
+      "About": "గురించి", "Privacy": "గోప్యత", "Install Stackpile": "Stackpile ఇన్‌స్టాల్ చేయండి", "Sponsor a slot": "స్లాట్ స్పాన్సర్ చేయండి", "Filter categories": "వర్గాలను ఫిల్టర్ చేయండి", "Browse categories": "వర్గాలను చూడండి", "No category matches.": "ఏ వర్గం సరిపోలలేదు.",
       "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.":
         "ఈ బ్రౌజర్‌లో మొత్తం పేజీ అనువాదం ఇంకా అందుబాటులో లేదు. శీర్షికలు అనువదించబడ్డాయి; వ్యాసాల కోసం బ్రౌజర్‌లోని అనువాదాన్ని ఉపయోగించండి."
     },
@@ -307,6 +309,7 @@
       "Every tool is free. If it saved you time today, chip in to keep the pile growing.": "Todas las herramientas son gratis. Si hoy te ahorró tiempo, ayuda a que siga creciendo.",
       "Not now": "Ahora no", "Don't ask again": "No volver a preguntar",
       "Support Stackpile": "Apoyar Stackpile",
+      "About": "Acerca de", "Privacy": "Privacidad", "Install Stackpile": "Instalar Stackpile", "Sponsor a slot": "Patrocinar un espacio", "Filter categories": "Filtrar categorías", "Browse categories": "Explorar categorías", "No category matches.": "Ninguna categoría coincide.",
       "Full-page translation is not available in this browser yet. Headings are translated; use your browser's built-in translate for articles.":
         "La traducción de la página completa aún no está disponible en este navegador. Los títulos están traducidos; usa el traductor integrado de tu navegador para los artículos."
     },
@@ -570,6 +573,7 @@
     failed: "Translation could not finish on this device.",
     download: "Download model",
     retry: "Retry",
+    close: "Close",
     done: ""
   };
 
@@ -683,8 +687,14 @@
   }
 
   /* Returns {engine, translate(text)->Promise<string|null>} */
+  function withTimeout(promise, ms) {
+    return Promise.race([promise,
+      new Promise(function (res) { setTimeout(function () { res(null); }, ms); })]);
+  }
   async function pickEngine(lang) {
-    var t = await chromeTranslator(lang);
+    /* Engine pick must always resolve: a hung availability/create
+       left "translating…" on screen indefinitely. */
+    var t = await withTimeout(chromeTranslator(lang), 8000);
     if (t) {
       return {
         engine: "chrome-translator-api",
@@ -702,7 +712,7 @@
          only because the visitor picked this language. Declining
          falls through to the dictionary, honestly labelled. */
       var ready = false;
-      try { ready = await berg.ensure(lang); } catch (e) { ready = false; }
+      try { ready = await withTimeout(berg.ensure(lang), 180000); } catch (e) { ready = false; }
       if (ready) {
         return {
           engine: "bergamot-wasm",
@@ -933,11 +943,27 @@
      declined model left the blog silently English (owner screenshot
      15 Dec 2026). This pill is outside the modal, above the dock,
      with a Download/Retry action — never silent English. */
+  var statusTimer = 0, statusDismissed = {}; /* lang|kind -> true, session only */
+  function hideStatus() {
+    if (statusTimer) { clearTimeout(statusTimer); statusTimer = 0; }
+    if (typeof document === "undefined" || !document.getElementById) return;
+    var pill = document.getElementById("translateStatus");
+    if (pill) { pill.hidden = true; pill.__spKind = ""; }
+    var el = document.getElementById("langStatus");
+    if (el) { el.textContent = ""; el.hidden = true; }
+  }
   function setStatus(kind, lang, detail) {
     if (typeof document === "undefined" || !document.body || !document.createElement) return;
     var berg = global.StackpileBergamot;
     var hasModel = !!(berg && berg.MODELS && berg.MODELS[lang]);
     if (kind === "unavailable" && hasModel) kind = "modelNeeded";
+    /* A dismissed notice stays dismissed for this language/session;
+       an explicit new pick (detail.explicit) re-offers it. */
+    if ((kind === "modelNeeded" || kind === "unavailable" || kind === "failed") &&
+        statusDismissed[lang + "|" + kind] && !(detail && detail.explicit)) {
+      hideStatus(); return;
+    }
+    if (detail && detail.explicit) delete statusDismissed[lang + "|" + kind];
     var msg = statusMsg(kind, lang);
     if (detail && detail.total) {
       var doneN = Math.min(detail.done || 0, detail.total);
@@ -946,7 +972,7 @@
     var el = document.getElementById && document.getElementById("langStatus");
     if (el) { el.textContent = msg; el.hidden = !msg; }
     var pill = document.getElementById && document.getElementById("translateStatus");
-    if (!msg) { if (pill) pill.hidden = true; return; }
+    if (!msg) { hideStatus(); return; }
     if (!pill) {
       pill = document.createElement("div");
       pill.id = "translateStatus";
@@ -962,6 +988,7 @@
     if (kind === "translating" && pill.__spKind === kind &&
         pill.firstChild && pill.firstChild.tagName === "SPAN") {
       pill.firstChild.textContent = msg;
+      armStatusTimer(kind, lang);
       return;
     }
     pill.__spKind = kind;
@@ -989,6 +1016,38 @@
       });
       pill.appendChild(btn);
     }
+    /* Every pill is dismissible; notices auto-expire and a stalled
+       "translating…" watchdog hides instead of sitting indefinitely
+       (owner 15 Dec: status shown forever after language switch). */
+    var x = document.createElement("button");
+    x.type = "button";
+    x.textContent = "✕";
+    x.setAttribute("aria-label", statusMsg("close", lang) || "Close");
+    x.setAttribute("data-sp-dismiss", kind);
+    x.style.cssText = "flex:none;background:transparent;color:#fff;border:0;font-size:14px;line-height:1;padding:4px 2px;cursor:pointer;opacity:.85";
+    x.addEventListener("click", function () {
+      statusDismissed[lang + "|" + kind] = true;
+      hideStatus();
+    });
+    pill.appendChild(x);
+    armStatusTimer(kind, lang);
+  }
+  function armStatusTimer(kind, lang) {
+    if (statusTimer) clearTimeout(statusTimer);
+    /* Notices: 8 s. Translating: 15 s without a progress tick means
+       the run stalled/superseded — hide, unless the model consent
+       sheet is open (download legitimately takes longer). */
+    var ms = kind === "translating" ? 15000 : 8000;
+    statusTimer = setTimeout(function () {
+      statusTimer = 0;
+      if (kind === "translating" && typeof document !== "undefined" &&
+          document.getElementById) {
+        var consent = document.getElementById("bergamotConsent");
+        if (consent && !consent.hidden) { armStatusTimer(kind, lang); return; }
+      }
+      hideStatus();
+    }, ms);
+    if (statusTimer && statusTimer.unref) statusTimer.unref();
   }
 
   /* Restore every stored English original synchronously. Run before
@@ -1022,6 +1081,7 @@
        1 other main content, then visible chrome/dialogs/drawer
        2 hidden, off-canvas, sidebar/rail and footer
      Within a phase: in-viewport first by top, then below, then above. */
+  function band0(top, vh) { return !vh || top < vh; }
   function itemOrder(items) {
     var vh = (typeof window !== "undefined" && window.innerHeight) || 0;
     var vw = (typeof window !== "undefined" && window.innerWidth) || 0;
@@ -1041,13 +1101,19 @@
       /* Thousands of items share ancestors: classify each element
          once, not once per text node (main-thread seconds on home). */
       if (classCache && el && classCache.has(el)) return classCache.get(el).slice();
-      var inMain = false, inChrome = false, inDialog = false, hidden = false;
+      var inMain = false, inChrome = false, inDialog = false, hidden = false, inArticle = false;
       var n = el, hops = 0;
       while (n && hops++ < 40) {
         var tag = n.tagName || "";
         if (tag === "MAIN" || tag === "ARTICLE" || n.id === "pageBody" ||
             n.id === "pageContent" || (n.getAttribute && n.getAttribute("role") === "main"))
           inMain = true;
+        /* Article/page body specifically (not generic main, which also
+           holds the hidden tool catalogue): its strings are the page
+           the reader opened and must never be scoped out. */
+        if (tag === "ARTICLE" || n.id === "pageBody" || n.id === "pageView" ||
+            n.id === "blogView" || /(^|\s)art-body(\s|$)/.test(n.className || ""))
+          inArticle = true;
         if (tag === "FOOTER" || tag === "ASIDE" || tag === "NAV" || tag === "HEADER")
           inChrome = true;
         if (n.getAttribute && (n.getAttribute("role") === "dialog" ||
@@ -1067,7 +1133,18 @@
         if (vh && r.bottom > 0 && r.top < vh) inView = true;
       }
       var phase;
-      if (hidden || offCanvas || zeroSize) phase = 2;
+      /* Article in the viewport is urgent even if an ancestor carries
+         hidden/aria-hidden or the view class landed after collect
+         (browser test 15 Dec: denominator 25 chrome-only, article
+         English at 100%). Active page/blog view with a zero rect
+         (pre-layout) is urgent too; below-fold article stays lazy. */
+      var activeView = typeof document !== "undefined" && document.body &&
+        document.body.classList &&
+        (document.body.classList.contains("pagev") ||
+         document.body.classList.contains("blogv"));
+      if (inArticle && ((inView && !zeroSize) || (activeView && band0(top, vh))))
+        phase = 0;
+      else if (hidden || offCanvas || zeroSize) phase = 2;
       else if (inMain && (inView || !vh)) phase = 0;
       else if (inMain || inDialog) phase = 1;
       else if (inChrome && !inView && vh) phase = 2;
@@ -1162,6 +1239,12 @@
     opts = opts || {};
     var prevLang = currentLang;
     if (!opts.quiet) currentLang = lang;
+    if (!opts.quiet && lang === "en") {
+      /* Switching to English cancels everything synchronously:
+         lazy registry, queued subtrees and the status pill — no
+         previous-language run may leave status behind. */
+      clearLazy(); queue = []; hideStatus();
+    }
     var token = opts.quiet ? runToken : ++runToken;
     var roots = root ? (Array.isArray(root) ? root : [root])
       : [typeof document !== "undefined" ? document.body : null];
@@ -1210,6 +1293,27 @@
     if (!engineCache[lang]) engineCache[lang] = pickEngine(lang);
     var engine = await engineCache[lang];
     if (token !== runToken && !opts.quiet) return { engine: engine.engine, translated: 0, total: items.length };
+    /* Article rendered while the engine loaded (SPA route boot):
+       re-collect the active page/blog body so its strings join this
+       run instead of staying English behind a 100% chrome pill. */
+    if (!opts.quiet && !root && typeof document !== "undefined" &&
+        document.body && document.body.classList &&
+        (document.body.classList.contains("pagev") ||
+         document.body.classList.contains("blogv"))) {
+      var bodyEl = document.getElementById &&
+        (document.getElementById("pageBody") || document.getElementById("blogList"));
+      if (bodyEl) {
+        var have = typeof Set !== "undefined" ? new Set(items.map(function (it) { return it.node; })) : null;
+        collectItems(bodyEl, lang, []).forEach(function (it) {
+          if (!have || !have.has(it.node)) items.push(it);
+        });
+      }
+    }
+    if (!opts.quiet) {
+      var seen1 = {};
+      items.forEach(function (it) { seen1[itemSource(it)] = 1; });
+      uniqueTotal = Math.max(Object.keys(seen1).length, 1);
+    }
     var srcs = items.map(itemSource);
     var translated = 0, outs = null;
     /* Visible-first: on a 1,282-card blog index or a long article the
@@ -1377,10 +1481,11 @@
       return itemValue(it) !== srcs[i];
     }).length;
     if (!opts.quiet && token === runToken) {
-      if (engine.engine === "dictionary") setStatus("unavailable", lang);
+      if (engine.engine === "dictionary")
+        setStatus("unavailable", lang, { explicit: !!opts.explicit });
       else if (translated === 0 && items.length > 10) {
         delete engineCache[lang]; /* engine produced nothing: visible failure + Retry, never silent English */
-        setStatus("failed", lang);
+        setStatus("failed", lang, { explicit: !!opts.explicit });
       } else setStatus("done", lang);
     }
     return { engine: engine.engine, translated: translated, total: items.length };
