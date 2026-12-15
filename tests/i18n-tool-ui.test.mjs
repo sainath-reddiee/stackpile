@@ -37,7 +37,7 @@ await t("extraction: deduped, exclusions counted, no sample/name leakage", () =>
 await t("coverage: selected subset fully translated in all 7 locales", () => {
   const selected = selectForTranslation(source.strings);
   assert.equal(selected.length, 460);
-  assert.equal(Object.keys(translations).length, 1960);
+  assert.equal(Object.keys(translations).length, 4960);
   for (const en of selected) {
     assert(translations[en], "untranslated selected: " + en);
     for (const code of LOCALES) {
@@ -52,7 +52,7 @@ await t("coverage: selected subset fully translated in all 7 locales", () => {
         assert.notEqual(translations[en][code], en, `identity ${code} ${en}`);
   }
   /* Honest gap: the long tail is reported, not hidden. */
-  assert.equal(source.strings.length - Object.keys(translations).length, 6541);
+  assert.equal(source.strings.length - Object.keys(translations).length, 3541);
 });
 
 /* Load packs the way loadToolI18n does, then the translator. */
