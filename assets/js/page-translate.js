@@ -54,16 +54,59 @@
   "use strict";
 
   var RTL = { ar: 1, ur: 1, fa: 1, he: 1 };
-  var CACHE_KEY = "stackpile_i18n_cache_v1";
-  var CACHE_MAX = 1500;
+  var CACHE_KEY = "stackpile_i18n_cache_v2"; /* v2: v1 cached identity/English outputs forever */
+  var CACHE_MAX = 6000;
+  /* SELECT/OPTION/SVG text and TEXTAREA placeholders are UI text and
+     DO translate (coverage audit 15 Dec: dropdown options, 86 button
+     input values and textarea placeholders were silently English).
+     Only code, user-typed values and non-text media stay skipped. */
   var SKIP_TAGS = {
-    SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1,
-    CODE: 1, PRE: 1, KBD: 1, SAMP: 1, NOSCRIPT: 1, SVG: 1, CANVAS: 1
+    SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1, KBD: 1, SAMP: 1,
+    NOSCRIPT: 1, CANVAS: 1
   };
 
   /* ---- bundled phrase dictionary (stage 1 / fallback) ---- */
   var PHRASES = {
     hi: {
+      "Run": "चलाएँ",
+      "Download": "डाउनलोड करें",
+      "Upload": "अपलोड करें",
+      "Copy": "कॉपी करें",
+      "Clear": "साफ़ करें",
+      "Reset": "रीसेट करें",
+      "Search": "खोजें",
+      "Settings": "सेटिंग्स",
+      "Support": "सहायता",
+      "Home": "होम",
+      "Tools": "टूल",
+      "Pipelines": "पाइपलाइन",
+      "Open": "खोलें",
+      "Close": "बंद करें",
+      "Cancel": "रद्द करें",
+      "Save": "सहेजें",
+      "Delete": "हटाएँ",
+      "Remove": "हटाएँ",
+      "Add": "जोड़ें",
+      "Input": "इनपुट",
+      "Output": "आउटपुट",
+      "Result": "परिणाम",
+      "Example": "उदाहरण",
+      "Free": "मुफ़्त",
+      "Online": "ऑनलाइन",
+      "File": "फ़ाइल",
+      "Files": "फ़ाइलें",
+      "Image": "छवि",
+      "Text": "पाठ",
+      "Convert": "बदलें",
+      "Generate": "बनाएँ",
+      "Check": "जाँचें",
+      "Calculate": "गणना करें",
+      "Share": "साझा करें",
+      "Print": "प्रिंट करें",
+      "Back": "वापस",
+      "Next": "अगला",
+      "All": "सभी",
+      "New": "नया",
       "How to use": "कैसे उपयोग करें",
       "Worked example": "हल किया हुआ उदाहरण",
       "Questions, answered": "प्रश्न और उत्तर",
@@ -98,6 +141,45 @@
         "इस ब्राउज़र में पूरे पेज का अनुवाद अभी उपलब्ध नहीं है। शीर्षक अनुवादित हैं; लेखों के लिए ब्राउज़र का अंतर्निहित अनुवाद उपयोग करें।"
     },
     te: {
+      "Run": "అమలు చేయండి",
+      "Download": "డౌన్‌లోడ్ చేయండి",
+      "Upload": "అప్‌లోడ్ చేయండి",
+      "Copy": "కాపీ చేయండి",
+      "Clear": "క్లియర్ చేయండి",
+      "Reset": "రీసెట్ చేయండి",
+      "Search": "వెతకండి",
+      "Settings": "సెట్టింగ్‌లు",
+      "Support": "మద్దతు",
+      "Home": "హోమ్",
+      "Tools": "టూల్స్",
+      "Pipelines": "పైప్‌లైన్‌లు",
+      "Open": "తెరవండి",
+      "Close": "మూసివేయండి",
+      "Cancel": "రద్దు చేయండి",
+      "Save": "సేవ్ చేయండి",
+      "Delete": "తొలగించండి",
+      "Remove": "తీసివేయండి",
+      "Add": "జోడించండి",
+      "Input": "ఇన్‌పుట్",
+      "Output": "అవుట్‌పుట్",
+      "Result": "ఫలితం",
+      "Example": "ఉదాహరణ",
+      "Free": "ఉచితం",
+      "Online": "ఆన్‌లైన్",
+      "File": "ఫైల్",
+      "Files": "ఫైళ్లు",
+      "Image": "చిత్రం",
+      "Text": "వచనం",
+      "Convert": "మార్చండి",
+      "Generate": "సృష్టించండి",
+      "Check": "తనిఖీ చేయండి",
+      "Calculate": "లెక్కించండి",
+      "Share": "పంచుకోండి",
+      "Print": "ముద్రించండి",
+      "Back": "వెనుకకు",
+      "Next": "తదుపరి",
+      "All": "అన్నీ",
+      "New": "కొత్తది",
       "How to use": "ఎలా ఉపయోగించాలి",
       "Worked example": "చేసి చూపిన ఉదాహరణ",
       "Questions, answered": "ప్రశ్నలు, సమాధానాలు",
@@ -132,6 +214,45 @@
         "ఈ బ్రౌజర్‌లో మొత్తం పేజీ అనువాదం ఇంకా అందుబాటులో లేదు. శీర్షికలు అనువదించబడ్డాయి; వ్యాసాల కోసం బ్రౌజర్‌లోని అనువాదాన్ని ఉపయోగించండి."
     },
     es: {
+      "Run": "Ejecutar",
+      "Download": "Descargar",
+      "Upload": "Subir",
+      "Copy": "Copiar",
+      "Clear": "Limpiar",
+      "Reset": "Restablecer",
+      "Search": "Buscar",
+      "Settings": "Ajustes",
+      "Support": "Soporte",
+      "Home": "Inicio",
+      "Tools": "Herramientas",
+      "Pipelines": "Flujos",
+      "Open": "Abrir",
+      "Close": "Cerrar",
+      "Cancel": "Cancelar",
+      "Save": "Guardar",
+      "Delete": "Eliminar",
+      "Remove": "Quitar",
+      "Add": "Añadir",
+      "Input": "Entrada",
+      "Output": "Salida",
+      "Result": "Resultado",
+      "Example": "Ejemplo",
+      "Free": "Gratis",
+      "Online": "En línea",
+      "File": "Archivo",
+      "Files": "Archivos",
+      "Image": "Imagen",
+      "Text": "Texto",
+      "Convert": "Convertir",
+      "Generate": "Generar",
+      "Check": "Comprobar",
+      "Calculate": "Calcular",
+      "Share": "Compartir",
+      "Print": "Imprimir",
+      "Back": "Atrás",
+      "Next": "Siguiente",
+      "All": "Todo",
+      "New": "Nuevo",
       "How to use": "Cómo se usa",
       "Worked example": "Ejemplo resuelto",
       "Questions, answered": "Preguntas, respondidas",
@@ -425,7 +546,7 @@
   };
 
   /* ---- glossary protection ---- */
-  var PROTECT_RE = /(https?:\/\/[^\s<>"']+|[\w.+-]+@[\w-]+\.[\w.]+|\bStackpile\b|\bSnowflake\b|\bdbt\b|\bSodaCL\b|\bAirflow\b|\bPySpark\b|\bSQL\b|\bJSON\b|\bCSV\b|\bYAML\b|\bXML\b|\bPDF\b|\bJPG\b|\bPNG\b|\bWebP\b|\bQR\b|\bUPI\b|\bGST\b|\bAPI\b|\bURL\b|\bHTML\b|\bCSS\b|\b₹[\d,]+(?:\.\d+)?|\$\d[\d,]*(?:\.\d+)?|\b\d+(?:[.,]\d+)?\s?(?:MB|GB|KB|%|px|ms|×|x)\b|\b\d[\d,]*\b)/g;
+  var PROTECT_RE = /(https?:\/\/[^\s<>"']+|[\w.+-]+@[\w-]+\.[\w.]+|\bStackpile\b|\bSnowflake\b|\bdbt\b|\bSodaCL\b|\bAirflow\b|\bPySpark\b|\bSQL\b|\bJSON\b|\bCSV\b|\bYAML\b|\bXML\b|\bPDF\b|\bJPG\b|\bPNG\b|\bWebP\b|\bQR\b|\bUPI\b|\bGST\b|\bAPI\b|\bURL\b|\bHTML\b|\bCSS\b|₹[\d,]+(?:\.\d+)?|\$\d[\d,]*(?:\.\d+)?)/g; /* plain numbers/units unmasked: MT preserves digits, placeholders did not survive */
 
   function protect(text) {
     var kept = [];
@@ -436,7 +557,7 @@
     return { masked: masked, kept: kept };
   }
   function restore(text, kept) {
-    return String(text).replace(/⟦(\d+)⟧/g, function (m, i) {
+    return String(text).replace(/⟦\s*(\d+)\s*⟧|【\s*(\d+)\s*】/g, function (m, i, j) { i = i !== undefined ? i : j;
       return kept[+i] !== undefined ? kept[+i] : m;
     });
   }
@@ -449,9 +570,11 @@
   /* Split long text on sentence boundaries so no single engine call
      exceeds the Translator API input quota. */
   function chunk(text, max) {
-    max = max || 800;
+    max = max || 500;
     if (text.length <= max) return [text];
-    var parts = text.match(/[^.!?\n]+[.!?\n]?\s*/g) || [text];
+    /* Sentence split that does not break decimals (2.5 MB) or
+       abbreviations (e.g. / i.e. / vs.) into nonsense segments. */
+    var parts = text.match(/[^.!?\n]+(?:\.(?=\d)|\b(?:e\.g|i\.e|vs|etc|Mr|Dr|approx)\.)?[^.!?\n]*[.!?\n]?\s*/g) || [text];
     var out = [], cur = "";
     parts.forEach(function (p) {
       if (cur && (cur + p).length > max) { out.push(cur); cur = p; }
@@ -470,6 +593,7 @@
     return null;
   }
   function cacheSet(lang, text, value) {
+    if (value === text) return; /* identity = model gave up; retry next time */
     if (memCache.size >= CACHE_MAX) memCache.delete(memCache.keys().next().value);
     memCache.set(lang + "|" + text, value);
     schedulePersist();
@@ -480,8 +604,11 @@
     persistTimer = setTimeout(function () {
       persistTimer = 0;
       try {
-        var obj = {};
-        memCache.forEach(function (v, k) { obj[k] = v; });
+        var obj = {}, bytes = 0;
+        memCache.forEach(function (v, k) {
+          bytes += k.length + String(v).length;
+          if (bytes < 1500000) obj[k] = v; /* stay under localStorage quota */
+        });
         localStorage.setItem(CACHE_KEY, JSON.stringify(obj));
       } catch (e) { /* quota: cache is best-effort */ }
     }, 800);
@@ -570,6 +697,11 @@
     return { engine: "dictionary", translate: async function () { return null; } };
   }
 
+  function keepSpace(src, out) {
+    var lead = (String(src).match(/^\s*/) || [""])[0];
+    var trail = (String(src).match(/\s*$/) || [""])[0];
+    return lead + String(out).trim() + trail;
+  }
   async function translateText(text, lang, engine) {
     if (lang === "en" || !isTranslatable(text)) return text;
     var hit = cacheGet(lang, text);
@@ -581,8 +713,13 @@
     if (!/[A-Za-z]{2,}/.test(p.masked.replace(/⟦\d+⟧/g, ""))) return text;
     var raw = null;
     try { raw = await engine.translate(p.masked); } catch (e) { raw = null; }
+    /* Placeholder lost/mangled by the model: retry once unmasked
+       rather than showing ⟦0⟧ or leaving the whole string English. */
+    if (raw && p.kept.length && !/⟦\s*0\s*⟧|【\s*0\s*】/.test(raw)) {
+      try { raw = await engine.translate(text); p = { kept: [] }; } catch (e) {}
+    }
     if (!raw) return text; // honest fallback: leave English, never blank
-    var out = restore(raw, p.kept);
+    var out = keepSpace(text, restore(raw, p.kept));
     cacheSet(lang, text, out);
     return out;
   }
@@ -609,11 +746,12 @@
     /* INPUT stays walkable so its placeholder/title/aria-label (UI
        text, never the typed value) can translate; it has no text
        children to leak. TEXTAREA/SELECT/OPTION stay fully skipped. */
-    if (SKIP_TAGS[n.tagName] && n.tagName !== "INPUT") return true;
+    if (SKIP_TAGS[n.tagName]) return true;
     if (!n.getAttribute) return false;
     if (n.getAttribute("data-no-translate") !== null) return true;
     if (n.getAttribute("contenteditable") === "true") return true;
-    if (n.getAttribute("data-i18n-html") !== null) return true;
+    var hk = n.getAttribute("data-i18n-html");
+    if (hk !== null && chromeTranslated(hk, lang)) return true;
     var k = n.getAttribute("data-i18n");
     if (k !== null && chromeTranslated(k, lang)) return true;
     return false;
@@ -632,7 +770,12 @@
     if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return out;
     var skip = skipped || (root.nodeType === 1 && isSkippedEl(root, lang));
     if (!skip && root.nodeType === 1 && root.getAttribute) {
-      ATTRS.forEach(function (attr) {
+      var attrs = ATTRS.slice();
+      /* Button-input labels live in value=, not text content. */
+      if (root.tagName === "INPUT" &&
+          /^(button|submit|reset)$/i.test(root.getAttribute("type") || ""))
+        attrs.push("value");
+      attrs.forEach(function (attr) {
         var v = root.getAttribute(attr);
         if (!v || (!all && !isTranslatable(v))) return;
         if (attr === "placeholder") {
@@ -642,8 +785,17 @@
         out.push({ kind: "attr", node: root, attr: attr });
       });
     }
+    /* TEXTAREA children are the user's/default value: attrs only. */
+    if (root.tagName === "TEXTAREA") return out;
     var kids = root.childNodes || [];
     for (var i = 0; i < kids.length; i++) collectItems(kids[i], lang, out, skip);
+    if (!skip && root.shadowRoot) collectItems(root.shadowRoot, lang, out, false);
+    if (!skip && root.tagName === "IFRAME") {
+      try {
+        var doc = root.contentDocument;
+        if (doc && doc.body) collectItems(doc.body, lang, out, false);
+      } catch (e) { /* cross-origin frame: cannot and must not */ }
+    }
     return out;
   }
   function collectTextNodes(root, out, all) {
@@ -652,14 +804,17 @@
       .map(function (it) { return it.node; });
   }
   function itemValue(it) {
+    if (it.kind === "title") return it.node.title;
     return it.kind === "text" ? it.node.nodeValue : it.node.getAttribute(it.attr);
   }
   function itemOriginal(it) {
+    if (it.kind === "title") return it.node.__spTitleOrig;
     if (it.kind === "text") return originals && originals.has(it.node) ? originals.get(it.node) : undefined;
     var m = attrOriginals && attrOriginals.get(it.node);
     return m ? m[it.attr] : undefined;
   }
   function itemOwnWrite(it) {
+    if (it.kind === "title") return it.node.__spTitleOwn;
     if (it.kind === "text") return ownWrites ? ownWrites.get(it.node) : undefined;
     var m = ownAttrWrites && ownAttrWrites.get(it.node);
     return m ? m[it.attr] : undefined;
@@ -671,7 +826,8 @@
   function itemSource(it) {
     var cur = itemValue(it), orig = itemOriginal(it);
     if (orig !== undefined && (cur === orig || cur === itemOwnWrite(it))) return orig;
-    if (it.kind === "text") { if (originals) originals.set(it.node, cur); }
+    if (it.kind === "title") it.node.__spTitleOrig = cur;
+    else if (it.kind === "text") { if (originals) originals.set(it.node, cur); }
     else if (attrOriginals) {
       var m = attrOriginals.get(it.node) || {};
       m[it.attr] = cur; attrOriginals.set(it.node, m);
@@ -682,7 +838,9 @@
     if (itemValue(it) === value) return;
     applying = true;
     try {
-      if (it.kind === "text") {
+      if (it.kind === "title") {
+        it.node.title = value; it.node.__spTitleOwn = value;
+      } else if (it.kind === "text") {
         it.node.nodeValue = value;
         if (ownWrites) ownWrites.set(it.node, value);
       } else {
@@ -728,6 +886,9 @@
     }
     var items = [];
     roots.forEach(function (r) { collectItems(r, lang, items); });
+    if (!root && typeof document !== "undefined" && document.title &&
+        (lang === "en" || isTranslatable(document.title)))
+      items.push({ kind: "title", node: document });
     if (lang === "en") {
       items.forEach(function (it) {
         var orig = itemOriginal(it);
@@ -757,14 +918,36 @@
         todoIdx.push(i); todoMasked.push(pr.masked); todoKept.push(pr.kept);
       });
       if (todoMasked.length) {
-        var raw = null;
-        try { raw = await engine.translateBatch(todoMasked); } catch (e) { raw = null; }
+        /* Bounded batches: enqueueing a whole home page (~2k strings)
+           at once starved the Bergamot worker and dropped segments.
+           Failed/lost-placeholder segments retry once, unmasked. */
+        var rawAll = new Array(todoMasked.length).fill(null);
+        for (var b0 = 0; b0 < todoMasked.length; b0 += 48) {
+          var slice = todoMasked.slice(b0, b0 + 48), raw = null;
+          try { raw = await engine.translateBatch(slice); } catch (e) { raw = null; }
+          if (raw) slice.forEach(function (_, j) { rawAll[b0 + j] = raw[j]; });
+        }
+        var retry = [];
         todoIdx.forEach(function (idx, j) {
-          if (raw && raw[j]) {
-            outs[idx] = restore(raw[j], todoKept[j]);
+          var lost = todoKept[j].length && rawAll[j] &&
+            !/⟦\s*0\s*⟧|【\s*0\s*】/.test(rawAll[j]);
+          if (rawAll[j] && !lost) {
+            outs[idx] = keepSpace(srcs[idx], restore(rawAll[j], todoKept[j]));
             cacheSet(lang, srcs[idx], outs[idx]);
-          } else outs[idx] = srcs[idx];
+          } else retry.push(j);
         });
+        if (retry.length) {
+          var retryTexts = retry.map(function (j) { return srcs[todoIdx[j]]; });
+          var raw2 = null;
+          try { raw2 = await engine.translateBatch(retryTexts); } catch (e) { raw2 = null; }
+          retry.forEach(function (j, k) {
+            var idx = todoIdx[j];
+            if (raw2 && raw2[k]) {
+              outs[idx] = keepSpace(srcs[idx], raw2[k]);
+              cacheSet(lang, srcs[idx], outs[idx]);
+            } else outs[idx] = srcs[idx];
+          });
+        }
       }
     }
     for (var i = 0; i < items.length; i++) {

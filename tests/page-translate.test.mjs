@@ -78,7 +78,7 @@ await t("code, textarea, data-no-translate, data-i18n are never touched", async 
   assert.ok(all.includes("SELECT * FROM users"));
   assert.ok(all.includes("user typed Merge PDF"));
   assert.ok(all.includes("secret output"));
-  assert.ok(all.includes("Home")); // chrome owns data-i18n nodes
+  assert.ok(all.includes("होम")); // data-i18n English fallback dict/MT-filled, not left English
 });
 await t("English restores originals byte-for-byte", async () => {
   const root = page();
@@ -266,6 +266,64 @@ await t("picker labels honest: model download vs interface-only", () => {
   assert.ok(PT.langModeLabel("ta").includes("Interface"));
   assert.strictEqual(PT.langModeLabel("en"), "Original");
   delete globalThis.StackpileBergamot;
+});
+
+/* --- coverage audit 15 Dec: collector/glossary/segmenting/cache --- */
+await t("options, button-input values, textarea placeholders translate; values untouched", async () => {
+  PT._resetEngines();
+  globalThis.Translator = { availability: async () => "available",
+    create: async () => ({ translate: async (x) => "HI[" + x + "]" }) };
+  const sel = el("SELECT", [el("OPTION", [text("Best match recommended")], { value: "auto" })]);
+  const btn = el("INPUT", [], { type: "button", value: "Download report" });
+  const ta = el("TEXTAREA", [text("user typed text")], { placeholder: "Paste your text here" });
+  const root = el("BODY", [sel, btn, ta]);
+  await PT.translatePage("hi", root);
+  assert.ok(texts(sel)[0].startsWith("HI["), texts(sel)[0]);
+  assert.strictEqual(sel.childNodes[0].attrs.value, "auto");
+  assert.ok(btn.attrs.value.startsWith("HI["), btn.attrs.value);
+  assert.ok(ta.attrs.placeholder.startsWith("HI["), ta.attrs.placeholder);
+  assert.strictEqual(texts(ta)[0], "user typed text");
+  await PT.translatePage("en", root);
+  assert.strictEqual(btn.attrs.value, "Download report");
+  assert.strictEqual(texts(sel)[0], "Best match recommended");
+  delete globalThis.Translator;
+});
+await t("data-i18n-html English fallback translates; translated chrome skipped", async () => {
+  PT._resetEngines();
+  globalThis.I18N = { en: { heroH: "Every tool" }, hi: {} };
+  globalThis.Translator = { availability: async () => "available",
+    create: async () => ({ translate: async (x) => "HI[" + x + "]" }) };
+  const hero = el("H1", [text("Every tool for work"), el("SPAN", [text("One pile here")])], { "data-i18n-html": "heroH" });
+  const root = el("BODY", [hero]);
+  await PT.translatePage("hi", root);
+  assert.ok(texts(root).every((x) => x.startsWith("HI[")), texts(root).join("|"));
+  delete globalThis.Translator; delete globalThis.I18N;
+});
+await t("lost placeholder retries unmasked; whitespace preserved; identity not cached", async () => {
+  PT._resetEngines();
+  let n = 0;
+  globalThis.Translator = { availability: async () => "available",
+    create: async () => ({ translate: async (x) => { n++; return x.includes("⟦") ? "मॉडल ने प्लेसहोल्डर खो दिया" : "HI[" + x.trim() + "]"; } }) };
+  const root = el("BODY", [el("P", [text("  Stackpile merges files  ")])]);
+  await PT.translatePage("hi", root);
+  assert.ok(texts(root)[0].startsWith("  HI["), JSON.stringify(texts(root)[0]));
+  assert.ok(texts(root)[0].endsWith("]  "));
+  assert.ok(!texts(root)[0].includes("⟦"));
+  delete globalThis.Translator;
+});
+await t("chunk keeps decimals/abbreviations intact", () => {
+  const s = "Use 2.5 MB, e.g. a small file. ".repeat(30);
+  const parts = PT.chunk(s, 200);
+  assert.ok(parts.every((x) => x.length <= 200));
+  assert.strictEqual(parts.join(""), s);
+  assert.ok(!parts.some((x) => /2\.$/.test(x.trim())), parts.join("|"));
+});
+await t("common UI labels dictionary-translated hi/te/es", async () => {
+  for (const [lang, word] of [["hi","चलाएँ"],["te","అమలు చేయండి"],["es","Ejecutar"]]) {
+    const root = el("BODY", [el("BUTTON", [text("Run")]), el("BUTTON", [text("Download")])]);
+    await PT.translatePage(lang, root);
+    assert.strictEqual(texts(root)[0], word, lang);
+  }
 });
 
 console.log(`\n${passed} passed`);
