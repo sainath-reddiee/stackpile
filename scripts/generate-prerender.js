@@ -481,7 +481,7 @@ function renderRoute(p, meta) {
       how+='<a class="td-relbtn td-guidebtn" href="/blog/'+esc(t.id)+'" data-article="'+esc(t.id)+'">Read the guide</a>';
       slots.howTo=how;
       var faq=null;
-      if(d&&Array.isArray(d.faq)&&d.faq.length>=5){
+      if(d&&Array.isArray(d.faq)&&d.faq.length>=3){
         var plain=(typeof faqPlainText==="function")?faqPlainText:function(x){return String(x);};
         faq=d.faq.map(function(qa){return [plain(qa[0]),plain(qa[1])];});
       }
@@ -724,7 +724,7 @@ console.log("  totals: " + totalBytes + " bytes raw, " + totalGzip + " gzip (sum
     "max chunk " + chunkSizes[chunkSizes.length - 1] + " of " + MAX_CHUNK + " byte cap");
   assert(faqRoutes > 900,
     "faq schema collapsed to " + faqRoutes + " routes (expected >900 tool+intent routes with " +
-    "authored faq>=5): tool docs are not loading in the generator (see DOCS_CHUNK guard above)");
+    "authored faq>=3): tool docs are not loading in the generator (see DOCS_CHUNK guard above)");
 }
 
 if (renderSkips.length) {

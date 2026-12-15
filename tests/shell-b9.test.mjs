@@ -30,8 +30,8 @@ test("titles: formula applied, long titles cut from 461 to <=181", () => {
   const titles = Object.values(routes).map((r) => r.t || "");
   const long = titles.filter((t) => t.length > 60);
   assert.ok(long.length <= 181, "titles >60: " + long.length);
-  assert.equal(routes["/blog/pdf-compress"].t, "Compress PDF: guide — Stackpile");
-  assert.equal(routes["/blog"].t, "Tool guides — Stackpile");
+  assert.equal(routes["/blog/pdf-compress"].t, "Compress PDF: how to use it — Stackpile");
+  assert.equal(routes["/blog"].t, "Tool Guides & How-Tos — Stackpile");
   assert.ok(!Object.values(routes).some((r) => /: how to use it — Stackpile Blog$/.test(r.t || "")));
   assert.ok(!Object.values(routes).some((r) => / — Stackpile Blog$/.test(r.t || "")));
   // tool titles over 60 drop the suffix instead of truncating the name
@@ -118,7 +118,7 @@ test("generator order: business blog excerpts use deep docs, not thin shadow", (
   // description must come from the index-order winner.
   const d = routes["/blog/gst-invoice"].d;
   assert.ok(d.length > 80, "deep excerpt expected, got: " + d);
-  assert.equal(routes["/blog/gst-invoice"].t, "GST Invoice Generator: guide — Stackpile");
+  assert.equal(routes["/blog/gst-invoice"].t, "GST Invoice Generator: how to use it — Stackpile");
 });
 
 test("validate-docs --all: 0 errors, known shadows are warnings", () => {

@@ -29,7 +29,7 @@ function unesc(s) {
 }
 function cleanText(s) {
   return unesc(s)
-    .replace(/<[^>]*>/g, "")
+    .replace(/<[^>]*>/g, " ")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
     .replace(/\s+/g, " ").trim();
@@ -66,6 +66,81 @@ function trunc(s, n) {
   if (sp > 0) cut = cut.slice(0, sp);
   cut = cut.replace(/[\s.,;:!?…]+$/, "");
   return cut + "…";
+}
+
+/* Search-intent description builder (15 Dec 2026 SEO pass). Google
+   ignores meta keywords, so intent belongs in the title/description
+   text itself: complete sentences (never a mid-word "…" cut when a
+   sentence boundary fits), plus a short free/online/no-upload clause
+   when the authored desc is too thin to earn the click. Clause wording
+   varies deterministically by route seed and category so 1,100+ pages
+   do not share one boilerplate suffix; BYOK/P2P tools never claim
+   "no upload" (their content leaves the tab by design). The client
+   mirror is seoDesc() in app-part-13.js — keep the two in step. */
+function seoClause(seed, cat, byok) {
+  if (byok) return " Free to use with your own API key — content goes direct to your provider.";
+  const byCat = {
+    "PDF": [" Free online PDF tool — files stay on your device, no uploads or account.",
+            " Free in your browser — your PDF never leaves this device."],
+    "Images": [" Free online image tool — edit on-device, nothing uploaded.",
+               " Free in your browser — images stay on your device, no account."],
+    "Office": [" Free online — documents open and convert on-device, no upload.",
+               " Free in your browser — files stay local, no account needed."],
+    "Money": [" Free Indian money calculator — rates stamped, answers on-device.",
+              " Free online calculator with the rates and maths shown."],
+    "Medical Coding": [" Free coding reference — runs on-device, no account, no PHI uploaded.",
+                       " Free in your browser — reference only, nothing you type is uploaded."],
+  };
+  const generic = [
+    " Free online in your browser — no uploads, no account.",
+    " Free and on-device: nothing you enter leaves this tab.",
+    " Try it free online — runs locally, no sign-up needed.",
+    " Free browser tool, private by design — no account, no upload.",
+  ];
+  const pool = byCat[cat] || generic;
+  let h = 0; const key = String(seed || "");
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return pool[h % pool.length];
+}
+function seoDesc(raw, seed, cat, byok, forceClause) {
+  let d = cleanText(raw || "");
+  if (!d) return d;
+  if (d.length > 155) {
+    /* Prefer the last complete sentence that fits over an ellipsis cut,
+       when it still leaves a substantive description. */
+    const cut = d.slice(0, 156);
+    const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+    d = end >= 55 ? cut.slice(0, end + 1) : trunc(d, 155);
+  }
+  if (forceClause && !/free/i.test(d)) {
+    const clause = seoClause(seed, cat, byok);
+    const room = 155 - clause.length;
+    if (d.length > room) {
+      const cut = d.slice(0, room + 1);
+      const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+      d = end >= 55 ? cut.slice(0, end + 1) : trunc(d, room);
+    }
+    return trunc(d + clause, 155);
+  }
+  if (d.length < 122 && !d.endsWith("…")) {
+    const clause = seoClause(seed, cat, byok);
+    const already = /free|no upload|on-device|in your browser|nothing .*uploaded/i.test(d);
+    if (!already && d.length + clause.length <= 155) d += clause;
+    else if (d.length < 80) {
+      const short = byok ? " Free with your own key." : " Free, on-device, no upload.";
+      if (!already && d.length + short.length <= 155) d += short;
+    }
+  }
+  return trunc(d, 155);
+}
+/* Title formula: search-intent suffix when it fits the ~60-char SERP
+   budget, brand suffix next, bare name last. Mirror: seoToolTitle()
+   in app-part-13.js. */
+function seoToolTitle(name) {
+  const intent = name + " Online Free — Stackpile";
+  if (intent.length <= 60) return intent;
+  const brand = name + " — Stackpile";
+  return brand.length <= 60 ? brand : name;
 }
 
 /* Non-working placeholder tools and utility pages: keep their routes (the
@@ -122,7 +197,7 @@ function collectTools() {
       const cat = cleanText(field(obj, "cat")) || defCat;
       const name = cleanText(field(obj, "name")) || id;
       const desc = cleanText(field(obj, "desc"));
-      tools.set(id, { id, cat, name, desc });
+      tools.set(id, { id, cat, name, desc, byok: /"?byok"?:\s*true/.test(obj) });
     }
   }
   /* Agent Skills and platform presets are generated from tables in app-02.js */
@@ -171,7 +246,7 @@ function collectTools() {
     const man = JSON.parse(fs.readFileSync(path.join(ROOT, "assets", "tools", "manifest.json"), "utf8"));
     for (const id of Object.keys(man)) {
       if (tools.has(id)) continue;
-      let name = (man[id] && man[id].name) || id, cat = (man[id] && man[id].cat) || "", desc = "";
+      let name = (man[id] && man[id].name) || id, cat = (man[id] && man[id].cat) || "", desc = "", byok = false;
       try {
         const lazy = fs.readFileSync(path.join(ROOT, "assets", "tools", man[id].file), "utf8");
         const m = lazy.match(/\{id:"/);
@@ -180,9 +255,10 @@ function collectTools() {
           cat = cleanText(field(obj, "cat")) || cat;
           name = cleanText(field(obj, "name")) || name;
           desc = cleanText(field(obj, "desc"));
+          byok = /"?byok"?:\s*true/.test(obj);
         }
       } catch (e) {}
-      tools.set(id, { id, cat, name, desc });
+      tools.set(id, { id, cat, name, desc, byok });
     }
   } catch (e) {}
   /* One-pair converters are rows in a table: ["csv","xlsx","Title","desc"].
@@ -255,7 +331,21 @@ function collectArticles(tools, toolDocs) {
     while ((m = re.exec(src))) {
       const obj = extractObject(src, m.index);
       const title = cleanText(field(obj, "title"));
-      const excerpt = cleanText(field(obj, "excerpt"));
+      let excerpt = cleanText(field(obj, "excerpt"));
+      /* Some authored excerpts are hard-truncated fragments ("Two
+         payloads can look identical in", 35 chars). Derive the meta
+         description from the article body's first sentences instead
+         of shipping a fragment to search results. */
+      if (excerpt.length < 80 || !/[.!?…]$/.test(excerpt)) {
+        const body = cleanText(field(obj, "body"));
+        if (body.length > excerpt.length) {
+          /* Pipeline guides share one boilerplate body opening; when the
+             fragment is just the title's start, lead with the full title
+             so each guide's description stays unique. */
+          const frag = excerpt.replace(/[,:;\s]+$/, "");
+          excerpt = frag && title.indexOf(frag) === 0 ? title + ". " + body : body;
+        }
+      }
       const cat = cleanText(field(obj, "cat")) || "Data Engineering";
       const date = field(obj, "date");
       const updated = field(obj, "updated");
@@ -313,7 +403,10 @@ function collectPages() {
   const re = /"?([A-Za-z0-9_-]+)"?:\{title:"((?:[^"\\]|\\.)*)"/g;
   let m;
   while ((m = re.exec(block))) {
-    const obj = extractObject(block, m.index + m[1].length + 1);
+    /* Quoted keys ("suite-data-engineering":{...}) shift the object
+       start by the two quote chars — locating "{" directly keeps the
+       desc field readable for those pages. */
+    const obj = extractObject(block, block.indexOf("{", m.index));
     pages[m[1]] = { title: cleanText(m[2]), desc: cleanText(field(obj, "desc")) };
   }
   return pages;
@@ -381,10 +474,12 @@ for (const t of tools) {
   const desc = t.desc || ("Use " + t.name + " free in your browser on Stackpile. No account, no upload.");
   const extra = { n: t.name, c: t.cat || "Utilities" };
   if (DEFERRED_TOOLS.has(t.id)) extra.x = 1;
-  /* Title formula (B9 steps 1-3): tool title drops the suffix when it
-     would exceed 60 chars. Client updateSiteMeta mirrors this exactly. */
-  const tt = t.name + " — Stackpile";
-  put("/tool/" + t.id, tt.length > 60 ? t.name : tt, desc, "tool", extra);
+  /* Title/desc formulas: seoToolTitle/seoDesc above. Client
+     updateSiteMeta mirrors these exactly. P2P/share tools get the
+     BYOK-safe clause (content leaves the tab to the peer). */
+  const leavesTab = t.byok || /p2p|webrtc|share-file|file-share/.test(t.id);
+  const tt = seoToolTitle(t.name);
+  put("/tool/" + t.id, tt, seoDesc(desc, t.id, t.cat, leavesTab, tt.indexOf("Online Free") < 0), "tool", extra);
 }
 
 /* blog articles: manual + helper + auto */
@@ -407,26 +502,34 @@ for (const a of articles) {
   /* Title formula (B9): auto guide ": how to use it — Stackpile Blog"
      becomes ": guide — Stackpile"; manual/helper titles keep their
      wording with the shorter " — Stackpile" suffix. H1 unchanged. */
-  const title = a.auto
-    ? a.title.replace(/: how to use it$/, ": guide") + " — Stackpile"
-    : a.title + " — Stackpile";
-  put("/blog/" + a.slug, title, a.excerpt || a.title, "article", extra);
+  /* Auto guides keep the "how to use it" search intent when it fits;
+     only long tool names fall back to the shorter ": guide". */
+  const baseTitle = a.auto && (a.title + " — Stackpile").length > 60
+    ? a.title.replace(/: how to use it$/, ": guide") : a.title;
+  const title = (baseTitle + " — Stackpile").length <= 60 ? baseTitle + " — Stackpile" : baseTitle;
+  put("/blog/" + a.slug, title, seoDesc(a.excerpt || a.title, a.slug, a.cat, false, title.length > 60), "article", extra);
 }
 
 /* categories */
 const cats = [...new Set(tools.map((t) => t.cat || "Utilities"))];
 for (const cat of cats) {
   const slug = catSlug(cat);
-  put("/" + slug, cat + " tools — Stackpile",
-    catPurpose[cat] || ("Browse " + cat + " tools on Stackpile."), "category", { n: cat });
+  const inCat = tools.filter((t) => (t.cat || "Utilities") === cat && !DEFERRED_TOOLS.has(t.id));
+  const purpose = catPurpose[cat] || ("Browse " + cat + " tools on Stackpile.");
+  const head = inCat.length + " free " + cat.toLowerCase() + " tools online, all on-device — no uploads, no account. ";
+  const desc = head + trunc(purpose.replace(/\.*$/, "."), 155 - head.length);
+  const intent = cat + " Tools Online Free — Stackpile";
+  put("/" + slug, intent.length <= 60 ? intent : cat + " tools — Stackpile",
+    desc, "category",
+    { n: cat, top: inCat.slice(0, 10).map((t) => [t.id, t.name]) });
 }
 
 /* static pages */
 const STATIC = {
-  "/blog": ["Tool guides — Stackpile", "How-to guides for every Stackpile tool."],
-  "/categories": ["All categories — Stackpile", "Browse every Stackpile category, from PDF and data engineering to money and health."],
-  "/discovery": ["Discovery — Stackpile", "New and notable tools on Stackpile."],
-  "/directory": ["Directory — Stackpile", "Every Stackpile tool in one list, with a link to its official site."],
+  "/blog": ["Tool Guides & How-Tos — Stackpile", "Step-by-step guides, tips, limits and FAQs for every Stackpile tool — PDF, data, AI, business, money and more, all free on-device."],
+  "/categories": ["All Tool Categories — Stackpile", "Browse every Stackpile category — PDF, images, data engineering, AI, business, money, health, study and more. 1,000+ free on-device tools."],
+  "/discovery": ["Discovery: New Tools — Stackpile", "New and notable free tools on Stackpile, curated by theme — documents, data, AI and everyday work, all running on your device."],
+  "/directory": ["Tool Directory — Stackpile", "Every Stackpile tool in one searchable list — 1,000+ free browser tools with no uploads and no account, grouped by category."],
   "/search": ["Search tools — Stackpile", "Search every Stackpile tool."],
   "/recent": ["Recent tools — Stackpile", "Tools you opened recently on this device."],
   "/favorites": ["Favorite tools — Stackpile", "Your favorite Stackpile tools on this device."],

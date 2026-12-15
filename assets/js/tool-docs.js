@@ -39,11 +39,19 @@
     function add(x){if(x&&!seen[x.id]&&out.length<8){seen[x.id]=1;out.push(x);}}
     if(d&&d.related)d.related.forEach(function(id){add(toolById(id));});
     var tags=toolTags(t);
-    var scored=TOOLS.filter(function(x){return x.cat===t.cat&&!seen[x.id];}).map(function(x){
-      var s=toolTags(x).filter(function(g){return tags.indexOf(g)>=0;}).length;
-      return {x:x,s:s};
-    }).sort(function(a,b){return b.s-a.s;});
-    scored.forEach(function(r){add(r.x);});
+    function score(x){return toolTags(x).filter(function(g){return tags.indexOf(g)>=0;}).length;}
+    var same=TOOLS.filter(function(x){return x.cat===t.cat&&!seen[x.id];})
+      .map(function(x){return {x:x,s:score(x)};}).sort(function(a,b){return b.s-a.s;});
+    /* Richer recommendations: mostly same-category neighbours, plus up
+       to two cross-category workflow neighbours sharing 2+ tags (e.g.
+       Merge PDF -> Compress Image), then same-category fill. */
+    same.slice(0,Math.max(0,6-out.length)).forEach(function(r){add(r.x);});
+    TOOLS.filter(function(x){return x.cat!==t.cat&&!seen[x.id];})
+      .map(function(x){return {x:x,s:score(x)};})
+      .filter(function(r){return r.s>=3;})
+      .sort(function(a,b){return b.s-a.s;})
+      .slice(0,2).forEach(function(r){add(r.x);});
+    same.forEach(function(r){add(r.x);});
     return out;
   }
 
