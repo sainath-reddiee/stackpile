@@ -851,6 +851,85 @@
     }
     return "Interface · browser full-page where supported";
   }
+  /* Per-language model download icon in the picker. Everything is
+     local: the model lands in Cache Storage on this device only.
+     States: ⬇ download (size in tooltip) → % while downloading →
+     ✓ downloaded (tap opens Settings → Page translation models,
+     where it can be deleted) → ↻ retry after a failure. Tapping
+     the icon never selects the language; the row itself does. */
+  var dlState = {}; /* code -> {status, pct} */
+  function langIconLabel(code, status) {
+    var berg = global.StackpileBergamot;
+    var name = (berg && berg.MODELS && berg.MODELS[code] && berg.MODELS[code].name) || code;
+    var size = "";
+    try { size = " (" + berg.mb(berg.modelBytes(code) + berg.WASM_BYTES) + ", stored only on this device)"; } catch (e) {}
+    if (status === "done") return name + " model downloaded — open Settings to manage or delete it";
+    if (status === "busy") return "Downloading " + name + " model" + size;
+    if (status === "error") return "Retry downloading the " + name + " model" + size;
+    return "Download the " + name + " full-page model" + size;
+  }
+  function paintLangIcon(icon, code) {
+    var st = dlState[code] || { status: "idle", pct: 0 };
+    icon.className = "lang-dl" + (st.status === "done" ? " is-done" :
+      st.status === "busy" ? " is-busy" : st.status === "error" ? " is-error" : "");
+    icon.textContent = st.status === "done" ? "✓" :
+      st.status === "busy" ? (st.pct ? st.pct + "%" : "…") :
+      st.status === "error" ? "↻" : "⬇";
+    var label = langIconLabel(code, st.status);
+    icon.setAttribute("aria-label", label);
+    icon.setAttribute("title", label);
+    icon.setAttribute("aria-busy", st.status === "busy" ? "true" : "false");
+    icon.setAttribute("data-lang-dl-state", st.status);
+  }
+  function refreshLangIcons() {
+    if (typeof document === "undefined" || !document.querySelectorAll) return;
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-lang-dl]"), function (icon) {
+        paintLangIcon(icon, icon.getAttribute("data-lang-dl"));
+      });
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-lang-pick] .lang-mode"), function (badge) {
+        var btn = badge.parentNode;
+        var code = btn && btn.getAttribute && btn.getAttribute("data-lang-pick");
+        if (code && dlState[code] && dlState[code].status === "done")
+          badge.textContent = "Full page · model downloaded ✓";
+        else if (code && dlState[code] && dlState[code].status === "idle")
+          badge.textContent = langModeLabel(code);
+      });
+  }
+  function openModelSettings() {
+    if (typeof global.closeLangModal === "function") global.closeLangModal();
+    if (typeof global.openSettings === "function") global.openSettings();
+    var row = document.getElementById && document.getElementById("setTranslateRow");
+    if (row && row.scrollIntoView) {
+      try { row.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { row.scrollIntoView(); }
+      if (row.classList && row.classList.add) {
+        row.classList.add("set-flash");
+        setTimeout(function () { row.classList.remove("set-flash"); }, 1600);
+      }
+    }
+    var berg = global.StackpileBergamot;
+    if (berg && berg.renderSettings) berg.renderSettings();
+  }
+  function startLangDownload(code) {
+    var berg = global.StackpileBergamot;
+    if (!berg || !berg.download) return Promise.resolve(false);
+    var st = dlState[code] || (dlState[code] = { status: "idle", pct: 0 });
+    if (st.status === "busy") return Promise.resolve(false); /* no duplicates */
+    if (st.status === "done") { openModelSettings(); return Promise.resolve(true); }
+    st.status = "busy"; st.pct = 0; refreshLangIcons();
+    return berg.download(code, function (got, tot) {
+      st.pct = tot ? Math.round((got / tot) * 100) : 0;
+      refreshLangIcons();
+    }).then(function () {
+      st.status = "done"; st.pct = 100; refreshLangIcons();
+      if (berg.renderSettings) berg.renderSettings();
+      return true;
+    }).catch(function () {
+      st.status = "error"; st.pct = 0; refreshLangIcons();
+      return false;
+    });
+  }
   function decorateLangGrid() {
     if (typeof document === "undefined" || !document.getElementById) return;
     var grid = document.getElementById("langGrid");
@@ -865,9 +944,35 @@
       badge.textContent = langModeLabel(code);
       btn.appendChild(badge);
       var berg = global.StackpileBergamot;
-      if (berg && berg.MODELS && berg.MODELS[code] && berg.isDownloaded) {
+      if (!berg || !berg.MODELS || !berg.MODELS[code]) return;
+      /* Icon is a sibling button, never nested inside the row button:
+         tapping it downloads/manages the model without selecting
+         the language. */
+      var wrap = document.createElement("div");
+      wrap.className = "lang-opt-wrap";
+      if (btn.parentNode && btn.parentNode.insertBefore) {
+        btn.parentNode.insertBefore(wrap, btn);
+        wrap.appendChild(btn);
+      } else return;
+      var icon = document.createElement("button");
+      icon.setAttribute("type", "button");
+      icon.setAttribute("data-lang-dl", code);
+      icon.setAttribute("data-no-translate", "");
+      if (!dlState[code]) dlState[code] = { status: "idle", pct: 0 };
+      paintLangIcon(icon, code);
+      icon.addEventListener("click", function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (e && e.preventDefault) e.preventDefault();
+        startLangDownload(code);
+      });
+      wrap.appendChild(icon);
+      if (berg.isDownloaded) {
         berg.isDownloaded(code).then(function (have) {
-          if (have) badge.textContent = "Full page · model downloaded ✓";
+          var st = dlState[code];
+          if (st && st.status !== "busy") {
+            st.status = have ? "done" : "idle";
+            refreshLangIcons();
+          }
         }).catch(function () {});
       }
     });
@@ -899,6 +1004,23 @@
       global.renderLangGrid = wrappedGrid;
     }
     decorateLangGrid();
+    /* Model downloaded/deleted in Settings (or via consent sheet):
+       picker icons and badges follow without a reload. */
+    if (typeof document !== "undefined" && document.addEventListener &&
+        !install.__bergamotListener) {
+      install.__bergamotListener = true;
+      document.addEventListener("stackpile-bergamot-changed", function (e) {
+        var code = e && e.detail && e.detail.lang;
+        var berg = global.StackpileBergamot;
+        if (code && berg && berg.isDownloaded) {
+          berg.isDownloaded(code).then(function (have) {
+            var st = dlState[code] || (dlState[code] = { status: "idle", pct: 0 });
+            if (st.status !== "busy") st.status = have ? "done" : "idle";
+            refreshLangIcons();
+          }).catch(function () {});
+        } else refreshLangIcons();
+      });
+    }
     if (global.CUR_LANG && global.CUR_LANG !== "en") translatePage(global.CUR_LANG);
   }
 
@@ -916,6 +1038,11 @@
     handleMutations: handleMutations,
     decorateLangGrid: decorateLangGrid,
     langModeLabel: langModeLabel,
+    langIconLabel: langIconLabel,
+    startLangDownload: startLangDownload,
+    refreshLangIcons: refreshLangIcons,
+    openModelSettings: openModelSettings,
+    _dlState: dlState,
     _resetEngines: function () { engineCache = {}; },
     install: install,
     PHRASES: PHRASES,

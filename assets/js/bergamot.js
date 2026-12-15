@@ -151,13 +151,25 @@
       var f = MODELS[lang].files[parts[i]];
       await downloadFile(cache, fileUrl(lang, f[0]), f[1], f[2], tick, signal);
     }
+    notifyChanged(lang);
     return true;
+  }
+  /* Tell the language picker (page-translate.js) a model arrived or
+     left, so its download icons/badges refresh without a reload. */
+  function notifyChanged(lang) {
+    try {
+      if (typeof document !== "undefined" && document.dispatchEvent &&
+          typeof CustomEvent !== "undefined")
+        document.dispatchEvent(new CustomEvent("stackpile-bergamot-changed",
+          { detail: { lang: lang } }));
+    } catch (e) { /* picker refresh is best-effort */ }
   }
   async function deleteModel(lang) {
     var cache = await cacheOpen(); if (!cache || !MODELS[lang]) return false;
     var parts = Object.keys(MODELS[lang].files);
     for (var i = 0; i < parts.length; i++) await cache.delete(fileUrl(lang, MODELS[lang].files[parts[i]][0]));
     if (translators[lang]) { try { translators[lang].delete(); } catch (e) {} delete translators[lang]; }
+    notifyChanged(lang);
     return true;
   }
   async function deleteAll() {

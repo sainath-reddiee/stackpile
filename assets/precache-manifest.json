@@ -1,11 +1,11 @@
 {
- "build": "44425c6d2a13",
- "totalBytes": 5370397,
+ "build": "907d76758ecd",
+ "totalBytes": 5378336,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 380277,
-   "hash": "1c2ff66241b9c1d4"
+   "bytes": 380426,
+   "hash": "e93cedcab30d94d1"
   },
   {
    "url": "/manifest.webmanifest",
@@ -48,9 +48,9 @@
    "hash": "74a02952f156029c"
   },
   {
-   "url": "/assets/css/shell.css?v=94b5613c",
-   "bytes": 164408,
-   "hash": "94b5613c56b310f2"
+   "url": "/assets/css/shell.css?v=a5dda1dd",
+   "bytes": 165463,
+   "hash": "a5dda1dd225da549"
   },
   {
    "url": "/assets/css/tool-docs.css?v=221e9060",
@@ -153,14 +153,14 @@
    "hash": "2970807ad4b3ce55"
   },
   {
-   "url": "/assets/js/bergamot.js?v=2be8725e",
-   "bytes": 20926,
-   "hash": "2be8725e488c686c"
+   "url": "/assets/js/bergamot.js?v=504ea4f5",
+   "bytes": 21451,
+   "hash": "504ea4f537868fe1"
   },
   {
-   "url": "/assets/js/page-translate.js?v=dfb24321",
-   "bytes": 47919,
-   "hash": "dfb24321e5a517b6"
+   "url": "/assets/js/page-translate.js?v=d76724d5",
+   "bytes": 54129,
+   "hash": "d76724d54e5e4eba"
   },
   {
    "url": "/assets/js/studios-pro.js?v=832ea831",
