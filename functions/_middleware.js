@@ -40,7 +40,6 @@
 import META from "./route-meta.js";
 import PRERENDER_META from "./prerender-meta.js";
 import I18N_LOCALES from "./i18n-locales.js";
-import I18N_BLOG from "./i18n-blog-index.js";
 
 const ORIGIN = "https://stackpile.dev";
 const OG_IMAGE = ORIGIN + "/assets/img/og-image.png";
@@ -160,17 +159,8 @@ function decide(method, rawPath, accept) {
     if (base === "/page/advertise") return { action: "redirect", path: "/" + lang + "/page/sponsors" };
     if (hasRoute(base)) {
       const bm = ROUTES[base];
-      if (base === "/page/audit" || bm.x) {
+      if (bm.k === "article" || base === "/page/audit" || bm.x) {
         return { action: "redirect", path: base };
-      }
-      if (bm.k === "article") {
-        /* Batch 3: only articles actually translated into this locale
-           serve localized; the rest 301 to English (no duplicates). */
-        const slug = base.slice("/blog/".length);
-        const langs = I18N_BLOG && I18N_BLOG[slug];
-        if (!langs || langs.indexOf(lang) < 0) {
-          return { action: "redirect", path: base };
-        }
       }
       return { action: "route", path: base, locale: lang };
     }
@@ -294,7 +284,7 @@ function faqPageNode(faq) {
     }),
   };
 }
-function jsonLd(path, m, faq, lang) {
+function jsonLd(path, m, faq) {
   const url = ORIGIN + path;
   const graph = [];
   if (m.k === "home") {
@@ -376,7 +366,7 @@ function jsonLd(path, m, faq, lang) {
       publisher: { "@type": "Organization", "@id": ORIGIN + "/#org", name: "Stackpile", url: ORIGIN + "/" },
       mainEntityOfPage: url,
       image: OG_IMAGE,
-      inLanguage: lang || "en",
+      inLanguage: "en",
       isAccessibleForFree: true,
     });
     graph.push({
@@ -431,7 +421,7 @@ function jsonLd(path, m, faq, lang) {
   return graph;
 }
 
-function rewrite(html, path, m, faq, lang) {
+function rewrite(html, path, m, faq) {
   const url = ORIGIN + path;
   let out = html;
   out = repOnce(out, /<title>[^<]*<\/title>/, "<title>" + escText(m.t) + "</title>");
@@ -474,7 +464,7 @@ function rewrite(html, path, m, faq, lang) {
   }
   const ld = '<script type="application/ld+json">' + safeJson({
     "@context": "https://schema.org",
-    "@graph": jsonLd(path, m, faq, lang),
+    "@graph": jsonLd(path, m, faq),
   }) + "</script>";
   out = repOnce(out, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, ld);
   if (m.x) {
@@ -547,14 +537,14 @@ const HEAD_MARKERS = [
   'name="twitter:',
   "application/ld+json",
 ];
-function rewritePage(html, path, m, faq, lang) {
+function rewritePage(html, path, m, faq) {
   const headEnd = html.indexOf("</head>");
-  if (headEnd < 0) return rewrite(html, path, m, faq, lang);
+  if (headEnd < 0) return rewrite(html, path, m, faq);
   const head = html.slice(0, headEnd + 7);
   for (const marker of HEAD_MARKERS) {
-    if (head.indexOf(marker) < 0) return rewrite(html, path, m, faq, lang);
+    if (head.indexOf(marker) < 0) return rewrite(html, path, m, faq);
   }
-  return rewrite(head, path, m, faq, lang) + html.slice(headEnd + 7);
+  return rewrite(head, path, m, faq) + html.slice(headEnd + 7);
 }
 
 
@@ -973,33 +963,56 @@ async function loadI18n(env, origin, lang) {
   if (data && data.routes) i18nCache.set(lang, data);
   return data;
 }
-const i18nBlogCache = new Map();
-async function loadI18nBlog(env, origin, lang) {
-  if (i18nBlogCache.has(lang)) return i18nBlogCache.get(lang);
-  let data = null;
-  try {
-    const res = await env.ASSETS.fetch(new Request(origin + "/assets/i18n-blog/" + lang + ".json"));
-    if (res && res.ok) data = await res.json();
-  } catch (e) { data = null; }
-  if (data && data.articles) i18nBlogCache.set(lang, data);
-  return data;
-}
-function hreflangLinks(basePath, onlyLangs) {
+function hreflangLinks(basePath) {
   const links = ['<link rel="alternate" hreflang="x-default" href="' + ORIGIN + basePath + '" />',
     '<link rel="alternate" hreflang="en" href="' + ORIGIN + basePath + '" />'];
   for (const [lang, cfg] of Object.entries(I18N_LOCALES)) {
-    if (onlyLangs && onlyLangs.indexOf(lang) < 0) continue;
     links.push('<link rel="alternate" hreflang="' + cfg.hreflang + '" href="' +
       ORIGIN + "/" + lang + (basePath === "/" ? "/" : basePath) + '" />');
   }
   return links.join("\n    ");
 }
-function localizeHtml(html, lang, basePath, entry, onlyLangs) {
+/* Batch 4: server-side home-FAQ phrase swap. Localized home serves the
+   FAQ in-language (section + FAQPage JSON-LD) from data.faq pairs;
+   non-home localized routes strip the baked English FAQ section, same
+   crawler hygiene injectBody applies on English non-home routes. */
+function localizeFaq(html, lang, basePath, data) {
+  const start = html.indexOf('<section class="home-faq" id="homeFaq"');
+  if (start < 0) return html;
+  const end = html.indexOf("</section>", start);
+  if (end < 0) return html;
+  if (basePath !== "/") return html.slice(0, start) + html.slice(end + 10);
+  const pairs = (data && data.faq) || [];
+  if (!pairs.length) return html;
+  const swap = (text, json) => {
+    let t = text;
+    for (const [en, tr] of pairs) {
+      if (!en || !tr || en === tr) continue;
+      if (json) {
+        t = t.split(JSON.stringify(en).slice(1, -1))
+             .join(JSON.stringify(tr).slice(1, -1));
+      } else {
+        t = t.split(en).join(escText(tr));
+      }
+    }
+    return t;
+  };
+  let section = swap(html.slice(start, end + 10));
+  section = section.replace(/href="\/(tool|page|blog|categories)\//g,
+    'href="/' + lang + '/$1/');
+  let out = html.slice(0, start) + section + html.slice(end + 10);
+  const ld = out.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/);
+  if (ld && ld[0].includes('"FAQPage"')) {
+    out = out.replace(ld[0], swap(ld[0], true));
+  }
+  return out;
+}
+function localizeHtml(html, lang, basePath, entry, data) {
   const cfg = I18N_LOCALES[lang] || {};
   let out = html.replace(/<html lang="[^"]*"/,
     '<html lang="' + (cfg.hreflang || lang) + '"' + (cfg.dir === "rtl" ? ' dir="rtl"' : ""));
   out = repOnce(out, /(<link rel="canonical"[^>]*>)/,
-    "$1\n    " + hreflangLinks(basePath, onlyLangs));
+    "$1\n    " + hreflangLinks(basePath));
   const boot = '<script>window.__SP_LOCALE=' + JSON.stringify(lang) +
     ';try{localStorage.setItem("stackpile_lang_v1",' + JSON.stringify(lang) + ')}catch(e){}</script>';
   out = repOnce(out, /(<meta charset="[^"]*" \/>)/, "$1\n    " + boot);
@@ -1011,6 +1024,7 @@ function localizeHtml(html, lang, basePath, entry, onlyLangs) {
     out = out.replace('<h1 id="catTitle"></h1>',
       '<h1 id="catTitle">' + escText(entry[2] || "") + "</h1>");
   }
+  try { out = localizeFaq(out, lang, basePath, data); } catch (e) { /* fail open */ }
   return out;
 }
 
@@ -1146,43 +1160,18 @@ export async function onRequest(context) {
     }
     let out;
     if (decision.locale && url) {
-      const cfgL = I18N_LOCALES[decision.locale] || {};
-      if (m.k === "article") {
-        const slug = path.slice("/blog/".length);
-        const pack = context.env && context.env.ASSETS
-          ? await loadI18nBlog(context.env, url.origin, decision.locale) : null;
-        const art = pack && pack.articles ? pack.articles[slug] : null;
-        if (!art) {
-          /* Index said translated but pack missing: fail to English. */
-          return new Response(null, { status: 301, headers: { location: path } });
-        }
-        const mL = Object.assign({}, m, { t: art[0] + " — Stackpile", d: art[1], n: art[0] });
-        out = rewritePage(html, "/" + decision.locale + path, mL, null, cfgL.hreflang || decision.locale);
-        out = localizeHtml(out, decision.locale, path, null, I18N_BLOG[slug]);
-        const vEntry = validEntry({ b: "pagev", s: { pageBody: art[2] } });
-        if (vEntry) {
-          const withBody = injectBody(out, vEntry);
-          if (withBody) out = withBody;
-        }
-      } else {
-        const data = context.env && context.env.ASSETS
-          ? await loadI18n(context.env, url.origin, decision.locale) : null;
-        const entryL = data && data.routes ? data.routes[path] : null;
-        const mL = entryL ? Object.assign({}, m, { t: entryL[0], d: entryL[1] }) : m;
-        out = rewritePage(html, "/" + decision.locale + (path === "/" ? "/" : path), mL, null);
-        out = localizeHtml(out, decision.locale, path, entryL);
-      }
+      const data = context.env && context.env.ASSETS
+        ? await loadI18n(context.env, url.origin, decision.locale) : null;
+      const entryL = data && data.routes ? data.routes[path] : null;
+      const mL = entryL ? Object.assign({}, m, { t: entryL[0], d: entryL[1] }) : m;
+      out = rewritePage(html, "/" + decision.locale + (path === "/" ? "/" : path), mL, null);
+      out = localizeHtml(out, decision.locale, path, entryL, data);
     } else {
       out = rewritePage(html, path, m, entry && entry.faq);
-      /* hreflang cluster on English indexable routes; articles only
-         list locales that actually have the translation (Batch 3). */
-      if (!m.x && path !== "/page/audit") {
-        const only = m.k === "article"
-          ? (I18N_BLOG && I18N_BLOG[path.slice("/blog/".length)]) : null;
-        if (m.k !== "article" || (only && only.length)) {
-          out = repOnce(out, /(<link rel="canonical"[^>]*>)/,
-            "$1\n    " + hreflangLinks(path, only));
-        }
+      /* hreflang cluster on English indexable non-article routes too */
+      if (!m.x && m.k !== "article" && path !== "/page/audit") {
+        out = repOnce(out, /(<link rel="canonical"[^>]*>)/,
+          "$1\n    " + hreflangLinks(path));
       }
     }
     let injected = false;
