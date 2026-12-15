@@ -73,7 +73,7 @@ var ACTION={shrink:1,enlarge:1,merge:1,split:1,convert:1,format:1,minify:1,encod
 var FIELD_W={name:3,id:2.5,tag:1.5,cat:1.2,desc:1.2,doc:0.5};
 
 function stem(w){
-  if(w.length<=3||/^\d+$/.test(w))return w;
+  if(w.length<=3||/^\d+$/.test(w)||!/^[a-z0-9]+$/.test(w))return w;
   w=w.replace(/ies$/,"y");
   if(w.length>4)w=w.replace(/(ing|ed|ers|er|es)$/,function(m,s,off){return off>=3?"":m;});
   w=w.replace(/([^s])s$/,"$1");
@@ -83,8 +83,15 @@ function stem(w){
   return w;
 }
 function words(text){
-  return String(text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean);
+  /* Unicode-aware: fold Latin accents (imágenes->imagenes) but keep
+     Devanagari/Telugu letters + combining marks + ZWNJ intact, so
+     in-language queries tokenise instead of vanishing. */
+  return String(text||"").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^\p{L}\p{M}\p{N}\u200c\u200d]+/gu," ")
+    .trim().split(" ").filter(Boolean);
 }
+function curLang(){try{return (typeof CUR_LANG!=="undefined"&&CUR_LANG)||"en";}catch(e){return "en";}}
 
 var CONCEPTS=Object.create(null);
 Object.keys(GROUPS).forEach(function(g){
@@ -111,6 +118,11 @@ function build(){
     var mini=window.DOCS_MINI&&window.DOCS_MINI[t.id];
     var docText=mini?((mini.lead||"")+" "+(mini.txt||"")):"";
     var parts=[["name",t.name],["id",String(t.id||"").replace(/-/g," ")],["tag",tagList.join(" ")],["cat",t.cat],["desc",t.desc],["doc",docText]];
+    if(curLang()!=="en"){
+      try{if(typeof tName==="function")parts.push(["name",tName(t)]);}catch(e){}
+      try{if(typeof tDesc==="function")parts.push(["desc",tDesc(t)]);}catch(e){}
+      try{if(typeof tCat==="function")parts.push(["cat",tCat(t.cat)]);}catch(e){}
+    }
     parts.forEach(function(pr){
       var fw=FIELD_W[pr[0]];
       words(pr[1]).forEach(function(w){
@@ -125,10 +137,10 @@ function build(){
   var vocab=Object.keys(post).filter(function(k){return k.charAt(0)!=="~";});
   var df=Object.create(null);
   Object.keys(post).forEach(function(k){df[k]=Object.keys(post[k]).length;});
-  INDEX={post:post,lit:lit,vocab:vocab,df:df,N:N,tools:tools,count:tools.length};
+  INDEX={post:post,lit:lit,vocab:vocab,df:df,N:N,tools:tools,count:tools.length,lang:curLang()};
 }
 function ensure(){
-  if(!INDEX||INDEX.count!==(window.TOOLS||[]).length)build();
+  if(!INDEX||INDEX.count!==(window.TOOLS||[]).length||INDEX.lang!==curLang()){build();CACHE.q=null;CACHE.res=null;}
   return INDEX;
 }
 function idf(k){var d=INDEX.df[k]||1;return Math.log(1+INDEX.N/d);}
@@ -183,8 +195,8 @@ function isDeferred(t){return /deferred$/.test(t.id);}
 function search(raw,limit){
   var q=String(raw||"").trim().toLowerCase();
   if(!q)return [];
-  if(CACHE.q===q&&CACHE.res)return limit?CACHE.res.slice(0,limit):CACHE.res;
   ensure();
+  if(CACHE.q===q&&CACHE.res)return limit?CACHE.res.slice(0,limit):CACHE.res;
   if(q==="pdf"){
     var pdfTools=INDEX.tools.filter(function(t){return t.cat==="PDF";});
     var pdfOut=pdfTools.map(function(t){
@@ -271,9 +283,10 @@ function search(raw,limit){
       }
     }
     var nm=String(t.name||"").toLowerCase();
-    if(nm===q)score+=12;
-    else if(nm.indexOf(q)===0)score+=7;
-    else if(nm.indexOf(q)>=0)score+=4;
+    var tnm="";try{if(typeof tName==="function")tnm=String(tName(t)||"").toLowerCase();}catch(e){}
+    if(nm===q||tnm===q)score+=12;
+    else if(nm.indexOf(q)===0||(tnm&&tnm.indexOf(q)===0))score+=7;
+    else if(nm.indexOf(q)>=0||(tnm&&tnm.indexOf(q)>=0))score+=4;
     /* PDF intent boosts: a query naming PDF (or the Word/redact jobs)
        should surface the PDF tools for that job first. */
     if(toks.indexOf("pdf")>=0&&t.cat==="PDF")score+=pdfPopScore(t.id)/10;

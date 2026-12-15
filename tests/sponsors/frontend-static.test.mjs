@@ -81,7 +81,7 @@ describe("frontend sponsor placements", () => {
     const moneyLines = sponsorNamedText.split("\n")
       .filter((l) => /money\(/.test(l) && !/function money/.test(l));
     for (const line of moneyLines) {
-      assert.ok(/pricesVisible|priceUsd|amountUsd/.test(line),
+      assert.ok(/pricesVisible|priceUsd|amountUsd|card\.price\.textContent=money/.test(line),
         `ungated public price render: ${line.trim()}`);
     }
     // The static Sponsors page body publishes the approved final prices

@@ -353,7 +353,7 @@
   ];
   /* Batch 1 (13 Dec 2026): 18 more pipelines from wave modules loaded
      before this file (preset-wave1/2/3.js). Home shows the top 6;
-     /page/pipelines and Workflow Builder show all 24. */
+     /page/pipelines and Workflow Builder show all 52. */
   ["StackpilePipelinesWave1","StackpilePipelinesWave2","StackpilePipelinesWave3","StackpilePipelinesDEWaveA","StackpilePipelinesCSEEE","StackpilePipelinesCivilWave1","StackpilePipelinesVLSI","StackpilePipelinesIT","StackpilePipelinesSoon"].forEach(function (g) {
     var w = root[g];
     var list = w && (w.PRESETS || w.PRESETS_WAVE1); if (list) list.forEach(function (pr) {

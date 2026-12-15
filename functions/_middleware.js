@@ -139,6 +139,9 @@ function decide(method, rawPath, accept) {
   } catch (e) {
     // Malformed percent-encoding: judge the raw path as-is.
   }
+  if (path === "/page/advertise" || path === "/page/advertise/") {
+    return { action: "redirect", path: "/page/sponsors" };
+  }
   if (hasRoute(path)) return { action: "route", path };
   if (path.length > 1 && path.endsWith("/")) {
     const trimmed = path.replace(/\/+$/, "") || "/";
@@ -558,7 +561,7 @@ function rewritePage(html, path, m, faq) {
 // regardless of kind.
 const PRERENDER_PATHS = new Set([]);
 const PRERENDER_KINDS = new Set(["article", "category", "page", "home", "tool"]);
-const PRERENDER_MAX_BODY = 576 * 1024;  // total slot HTML per route (/blog index of 1,271 guides is the largest route; raised from 512KB 13 Dec 2026 when docs loading was restored)
+const PRERENDER_MAX_BODY = 576 * 1024;  // total slot HTML per route (/blog index of 1,287 guides is the largest route; raised from 512KB 13 Dec 2026 when docs loading was restored)
 const PRERENDER_MAX_CHUNK = 640 * 1024; // chunk JSON size
 const PRERENDER_MAX_SLOTS = 30;         // slot edits per route (incl. headCats)
 const PRERENDER_CACHE_MAX = 4;          // parsed chunks per isolate (LRU)
@@ -877,6 +880,28 @@ function injectBody(html, entry) {
       edits.push({ start: loc.tagStart, end: loc.tagEnd + 1, text: newOpen });
     } else {
       edits.push({ start: loc.tagStart, end: loc.closeAt, text: newOpen + slotHtml });
+    }
+  }
+  // Crawler hygiene: the shell bakes the home FAQ (~20k text) and home
+  // grids into every route; CSS hides them off-home, but text extractors
+  // read them and discard the real route content as link-dense boiler-
+  // plate. On injected non-home routes, drop the FAQ section entirely
+  // and empty baked grids that are not this route's injected slots
+  // (elements stay for hydration; the app re-renders them on boot).
+  if (entry.bodyClass) {
+    const slotIds = new Set(entry.slots.map(([id]) => id));
+    const stripEdit = (start, end, text) => {
+      if (edits.some((e) => start < e.end && e.start < end)) return;
+      edits.push({ start, end, text });
+    };
+    const faqLoc = locateSlot(html, headEnd, "homeFaq");
+    if (faqLoc && !slotIds.has("homeFaq")) {
+      stripEdit(faqLoc.tagStart, faqLoc.closeAt + faqLoc.closeTag.length, "");
+    }
+    for (const gid of ["quickGrid", "studioGrid", "mostUsed", "pileDeck", "homeTagChips"]) {
+      if (slotIds.has(gid)) continue;
+      const gl = locateSlot(html, headEnd, gid);
+      if (gl) stripEdit(gl.tagStart, gl.closeAt, gl.newOpen);
     }
   }
   edits.sort((x, y) => x.start - y.start);

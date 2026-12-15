@@ -58,7 +58,7 @@
   function relatedHtml(list){
     if(!list.length)return "";
     return '<div class="td-rel">'+list.map(function(x){
-      return '<a class="td-rel-card" href="/tool/'+esc(x.id)+'" data-td-goto="'+esc(x.id)+'" style="--cc:'+esc(catColor(x.cat))+'"><b>'+esc(tName(x))+'</b><span>'+esc(x.desc.length>92?x.desc.slice(0,90).replace(/\s+\S*$/,"")+"…":x.desc)+'</span></a>';
+      return '<a class="td-rel-card" href="/tool/'+esc(x.id)+'" data-td-goto="'+esc(x.id)+'" style="--cc:'+esc(catColor(x.cat))+'"><b>'+esc(tName(x))+'</b><span>'+esc((function(d){return d.length>92?d.slice(0,90).replace(/\s+\S*$/,"")+"…":d;})(typeof tDesc==="function"?tDesc(x):x.desc))+'</span></a>';
     }).join("")+'</div>';
   }
 
@@ -78,7 +78,12 @@
     var h='<div class="td-cs-bar"><input type="search" class="td-cs-q" placeholder="Filter this cheatsheet…" aria-label="Filter cheatsheet"><span class="td-cs-hint">Click a first column cell to copy it</span></div>';
     d.cheat.forEach(function(sec){
       h+='<section class="td-cs-sec"><h5>'+esc(sec.t)+'</h5><table class="td-table"><thead><tr>'+sec.c.map(function(c){return "<th>"+esc(c)+"</th>";}).join("")+"</tr></thead><tbody>"
-        +sec.r.map(function(r){return "<tr>"+r.map(function(c,i){return "<td"+(i===0?' class="td-copy mono" tabindex="0" title="Copy" data-copy="'+esc(c)+'"':"")+' data-h="'+esc(sec.c[i]==null?"":sec.c[i])+'">'+esc(c)+"</td>";}).join("")+"</tr>";}).join("")
+        +sec.r.map(function(r){return "<tr>"+r.map(function(c,i){
+            var linked=null;
+            try{linked=(typeof TOOLS!=="undefined")?TOOLS.filter(function(x){return x.id===c;})[0]:null;}catch(e){}
+            var inner=linked?'<a class="lnk" href="/tool/'+esc(linked.id)+'" data-td-goto="'+esc(linked.id)+'">'+esc(typeof tName==="function"?tName(linked):linked.name)+"</a>":esc(c);
+            return "<td"+(i===0&&!linked?' class="td-copy mono" tabindex="0" title="Copy" data-copy="'+esc(c)+'"':"")+' data-h="'+esc(sec.c[i]==null?"":sec.c[i])+'">'+inner+"</td>";
+          }).join("")+"</tr>";}).join("")
         +"</tbody></table></section>";
     });
     return h+'<p class="td-empty" hidden>No rows match that filter.</p>';

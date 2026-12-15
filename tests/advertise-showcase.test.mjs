@@ -24,5 +24,5 @@ for (const gone of ["never auto-live. Full refund", "When does my placement go l
   assert(!page.includes(gone), "trimmed duplicate: " + gone);
 assert(page.includes("<h3>Policies</h3>") && page.includes("Manual approval."), "rules kept once in Policies");
 assert(!sponsors.includes("the button below pre-fills"), "checkout note button position");
-assert(sponsors.includes("the button above pre-fills"), "checkout note button above");
+assert(sponsors.includes("the email button pre-fills"), "checkout note email button");
 console.log("advertise-trim: pass");

@@ -1,6 +1,6 @@
 /** GET /api/sponsors — slots, checkout gate, currently-live sponsors.
- * Price amounts are included only while checkout is enabled (on hold:
- * omitted, pricing by email enquiry). */
+ * Approved price amounts are always published (email enquiry quotes the
+ * same prices); checkoutEnabled says whether online payment is open. */
 import { methodNotAllowed } from "../_lib/sponsors/http.js";
 import { publicSponsors } from "../_lib/sponsors/service.js";
 

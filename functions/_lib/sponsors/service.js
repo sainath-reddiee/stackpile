@@ -107,6 +107,11 @@ export async function availability(env, params) {
   }
   const invRows = await getInventory(env.SPONSORS_DB, todayUTC()).catch(() => []);
   const inventory = inventoryFor(v.slotId, invRows, todayUTC());
+  if (!config.enabled) {
+    // Checkout off: never claim bookable availability. datesFree is
+    // indicative only for the email-enquiry path; nothing is held.
+    return json({ ...base, available: false, reason: "checkout_disabled", datesFree: conflicts.length === 0, inventory });
+  }
   if (conflicts.length > 0) {
     return json({ ...base, available: false, reason: "dates_unavailable", inventory });
   }

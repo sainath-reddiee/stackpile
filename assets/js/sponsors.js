@@ -475,7 +475,7 @@ function refreshBooking(){
   if(!bk||!document.body.contains(bk.root))return;
   if(bk.invHead){
     var t=state.totals;
-    bk.invHead.textContent=t?("Sponsor slots: "+t.taken+" of "+t.capacity+" taken · "+t.available+" left"+(t.pending?" · "+t.pending+" pending":"")):"Sponsor slots: 10 placements · availability confirmed by email";
+    bk.invHead.textContent=t?("Sponsor slots: "+t.taken+" of "+t.capacity+" taken · "+t.available+" left"+(t.pending?" · "+t.pending+" pending":"")+(state.checkoutEnabled?"":" · indicative, confirmed by email")):"Sponsor slots: 10 placements · availability confirmed by email";
   }
   if(bk.toggleBtns){var cd=bkValues().durationDays;[30,90].forEach(function(days){bk.toggleBtns[days].className="sp-toggle-btn"+(days===cd?" is-on":"");bk.toggleBtns[days].setAttribute("aria-pressed",days===cd?"true":"false");});}
   /* Slot cards: price + whether the slot is running right now. */
@@ -492,7 +492,7 @@ function refreshBooking(){
       card.status.textContent=inventoryText(d.id)+(inv.soldOut?" Pick a start date after that, or email "+CONTACT_EMAIL+" for the waitlist.":"");
       card.status.className="sp-slot-status "+(inv.soldOut?"is-booked":"is-free");
     }else if(state.apiOk){
-      card.status.textContent="Available to book.";
+      card.status.textContent=state.checkoutEnabled?"Available to book.":"Indicative availability — confirmed by email.";
       card.status.className="sp-slot-status is-free";
     }else{
       card.status.textContent="Availability is confirmed by email.";
@@ -504,11 +504,11 @@ function refreshBooking(){
   bk.durLabels[90].textContent=pricesVisible()?"90 days — "+money(state.prices[v.slotId][90]):"90 days";
   var canCheckout=state.apiOk&&state.checkoutEnabled&&!bk.unavailable;
   bk.submit.disabled=!canCheckout||bk.busy;
-  bk.submit.textContent=bk.busy?"Opening checkout…":(pricesVisible()?"Book this slot — "+money(bkPrice(v)):"Book this slot");
+  bk.submit.textContent=bk.busy?"Opening checkout…":(!state.checkoutEnabled?"Online checkout not open yet":(pricesVisible()?"Book this slot — "+money(bkPrice(v)):"Book this slot"));
   if(!state.apiOk){
-    bk.checkoutNote.textContent="Online checkout is not reachable right now. Email "+CONTACT_EMAIL+" instead — the button above pre-fills your booking details.";
+    bk.checkoutNote.textContent="Online checkout is not reachable right now. Email "+CONTACT_EMAIL+" instead — the email button pre-fills your booking details.";
   }else if(!state.checkoutEnabled){
-    bk.checkoutNote.textContent="Online checkout is not switched on yet — no payment is taken here. Email "+CONTACT_EMAIL+" to book at the price shown; the button above pre-fills your booking details, and slots are confirmed first-come by reply.";
+    bk.checkoutNote.textContent="Online checkout is not switched on yet — no payment is taken here. Email "+CONTACT_EMAIL+" to book at the price shown; the email button pre-fills your booking details, and slots are confirmed first-come by reply.";
   }else if(bk.unavailable){
     bk.checkoutNote.textContent="That slot is not free for the dates picked. Choose a later start date, or email "+CONTACT_EMAIL+".";
   }else{
@@ -541,11 +541,12 @@ function checkAvailability(manual){
     if(d.available===false){
       bk.unavailable=(d.reason!=="checkout_disabled");
       bk.avail.textContent=(d.reason==="checkout_disabled"||!state.checkoutEnabled)
-        ?"Online checkout is not switched on yet — no payment is taken here. Email "+CONTACT_EMAIL+" to book at the price shown."
+        ?(d.datesFree===false?"Those dates look taken (indicative). Try a later start date, or email "+CONTACT_EMAIL+" to confirm."
+          :"Those dates look free (indicative) — online checkout is not switched on yet and nothing is held. Email "+CONTACT_EMAIL+" to book at the price shown; slots are confirmed by reply.")
         :"Not available for those dates. Try a later start date, or email "+CONTACT_EMAIL+".";
     }else{
       bk.unavailable=false;
-      bk.avail.textContent="Available: "+(slotDef(v.slotId)?slotDef(v.slotId).title:v.slotId)+", "+v.durationDays+
+      bk.avail.textContent=(state.checkoutEnabled?"Available: ":"Indicative availability (confirmed by email): ")+(slotDef(v.slotId)?slotDef(v.slotId).title:v.slotId)+", "+v.durationDays+
         " days from "+prettyDate(v.startDate)+(d.endDate?" to "+prettyDate(d.endDate):"")+
         (pricesVisible()?" — "+money(bkPrice(v)):" — pricing by email enquiry")+".";
     }
@@ -642,8 +643,9 @@ function calendarStrip(d){
     var dt=new Date(base.getTime()+i*86400000);
     var iso=dt.toISOString().slice(0,10);
     var full=!!(inv&&inv.soldOut&&inv.nextAvailableDate&&iso<inv.nextAvailableDate);
-    var cell=el("span","sp-cal-day"+(full?" is-full":" is-open"),String(dt.getUTCDate()));
-    cell.title=prettyDate(iso)+(full?" — full":" — open");
+    var known=!!(state.apiOk&&inv);
+    var cell=el("span","sp-cal-day"+(full?" is-full":known?" is-open":""),String(dt.getUTCDate()));
+    cell.title=prettyDate(iso)+(full?" — full":known?" — open (indicative)":" — confirmed by email");
     wrap.appendChild(cell);
   }
   return wrap;
@@ -714,7 +716,7 @@ function mountBooking(root){
     priceRow.appendChild(price);priceRow.appendChild(per);txt.appendChild(priceRow);
     var dots=el("span","sp-dots");txt.appendChild(dots);
     var cal=calendarStrip(d);txt.appendChild(cal);
-    txt.appendChild(el("span","sp-cal-cap","Next 14 days · green = open"));
+    txt.appendChild(el("span","sp-cal-cap","Next 14 days · indicative, confirmed by email"));
     var status=el("span","sp-slot-status");
     txt.appendChild(status);
     lab.appendChild(txt);
@@ -739,7 +741,7 @@ function mountBooking(root){
     bk.durLabels[days]=t;
   });
   durFs.appendChild(durRow);
-  bk.f.start=field("Start date","spBkStart","date",{required:""},"Booking holds your dates for 45 minutes while you pay.");
+  bk.f.start=field("Start date","spBkStart","date",{required:""},"Dates are confirmed by email reply; nothing is held until confirmed. When online checkout opens, booking holds your dates for 45 minutes while you pay.");
   bk.f.start.input.min=todayStr();
   bk.f.start.input.value=todayStr();
   durFs.appendChild(bk.f.start.wrap);
@@ -797,7 +799,7 @@ function mountBooking(root){
   var actions=el("div","sp-book-actions");
   bk.submit=el("button","act sp-submit","Book this slot");bk.submit.type="submit";
   actions.appendChild(bk.submit);
-  bk.emailBtn=el("a","act2 sp-email-btn","Book by email instead");
+  bk.emailBtn=el("a","act2 sp-email-btn","Book by email — pre-filled");
   bk.emailBtn.href="mailto:"+CONTACT_EMAIL+"?subject="+encodeURIComponent("Stackpile sponsorship");
   actions.appendChild(bk.emailBtn);
   form.appendChild(actions);

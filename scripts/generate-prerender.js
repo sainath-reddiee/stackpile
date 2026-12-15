@@ -488,6 +488,23 @@ function renderRoute(p, meta) {
       return JSON.stringify({slots:slots,cat:t.cat,faq:faq,studioFocus:!!(typeof STUDIO_FOCUS_TOOLS!=="undefined"&&STUDIO_FOCUS_TOOLS[t.id])});
     })()`, "renderTool"));
     if (out.missing) throw new Error("tool not in registry: " + id);
+    if (id === "workflow-builder") {
+      /* Widget init never runs in the generator, so extras is just
+         "Loading workflow builder…". Serialise the real step catalogue
+         (parsed from the tool source) + preset pipelines instead. */
+      const wfSrc = fs.readFileSync(path.join(ROOT, "assets/tools/productivity/workflow-builder.js"), "utf8");
+      const steps = [...wfSrc.matchAll(/"([a-z0-9-]+)":\{label:"([^"]+)",group:"([^"]+)"/g)]
+        .map((m) => ({ id: m[1], label: m[2], group: m[3] }));
+      assert(steps.length >= 20, "workflow-builder STEPS parse found only " + steps.length);
+      const escG = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const groups = [...new Set(steps.map((x) => x.group))];
+      out.slots.toolExtras =
+        '<div id="workflowRoot"><p>Stack any Stackpile tools into your own reusable chain — files carry from step to step, with progress and downloads at the end. Your workflow is saved on this device. ' +
+        steps.length + ' step types:</p>' +
+        groups.map((g) => "<h3>" + escG(g) + "</h3><ul>" +
+          steps.filter((x) => x.group === g).map((x) => "<li>" + escG(x.label) + "</li>").join("") + "</ul>").join("") +
+        "</div>";
+    }
     return {
       cls: out.studioFocus ? "focus studio-focus" : "focus",
       slots: out.slots,
@@ -508,6 +525,35 @@ function renderRoute(p, meta) {
         const needle = '<div id="supportLinks" hidden><h3>Chip in directly</h3><p>Two ways to send a one-off thank-you: PayPal, or Buy Me a Coffee if you prefer to chip in the price of a coffee. Both are handled entirely by the provider you choose — Stackpile never sees your card or payment details, and support never unlocks anything.</p></div>';
         if (!slots.pageBody.includes(needle)) throw new Error("coffee supportLinks needle not found in page body");
         slots.pageBody = slots.pageBody.replace(needle, COFFEE_SUPPORT_HTML);
+      }
+      /* JS-mounted hosts (preset-pipelines mountPage/mountSuites) never
+         fill in the fake DOM: splice the real cards via the exported
+         StackpilePipelines API, like the coffee serialisation above. */
+      if (slots.pageBody && slots.pageBody.includes('<div id="sppPageCards"></div>')) {
+        const cards = run(
+          "(function(){var api=window.StackpilePipelines;if(!api||!api.PRESETS||!api.cardHtml)return '';" +
+          "return '<section class=\"spp-hero\"><span class=\"spp-badge\">1-CLICK PIPELINES</span>" +
+          "<h2>Whole workflows. One tap.</h2><p>Pick a pipeline, choose your file, and every step runs itself " +
+          "with carry-over and progress. No tool-hopping, no uploads. ' + api.PRESETS.length + ' pipelines, " +
+          "free forever, 100% on-device, no sign-up.</p></section>" +
+          "<h3>All pipelines</h3><div class=\"spp-cards spp-cards-all\">' + api.PRESETS.map(api.cardHtml).join('') + '</div>';})()",
+          "pipelineCards");
+        assert(cards && cards.includes("spp-card"), "pipeline cards serialisation empty for " + p);
+        slots.pageBody = slots.pageBody.replace('<div id="sppPageCards"></div>',
+          '<div id="sppPageCards">' + cards + "</div>");
+      }
+      if (slots.pageBody && slots.pageBody.includes("data-suite-pipelines=")) {
+        slots.pageBody = slots.pageBody.replace(
+          /<div data-suite-pipelines="([a-z]+)"><\/div>/g,
+          (m, suiteKey) => {
+            const cards = run(
+              "(function(){var api=window.StackpilePipelines;if(!api||!api.suitePipelines)return '';" +
+              "var list=api.suitePipelines(" + JSON.stringify(suiteKey) + ");" +
+              "return '<div class=\"spp-cards spp-cards-all\">' + list.map(api.cardHtml).join('') + '</div>';})()",
+              "suiteCards");
+            assert(cards && cards.includes("spp-card"), "suite cards serialisation empty for " + suiteKey);
+            return '<div data-suite-pipelines="' + suiteKey + '">' + cards + "</div>";
+          });
       }
       return { cls: "pagev", slots };
     }
@@ -622,6 +668,13 @@ for (const [p, rec] of records) {
   for (const id of Object.keys(rec.s)) {
     assert(ALL_SLOTS.includes(id) && id !== "headCats", "unexpected slot id " + id + " in record for " + p);
   }
+  const allSlotHtml = Object.values(rec.s).join("");
+  assert(!allSlotHtml.includes('<div id="sppPageCards"></div>'),
+    "empty sppPageCards host leaked into prerender: " + p);
+  assert(!/<div data-suite-pipelines="[a-z]+"><\/div>/.test(allSlotHtml),
+    "empty suite pipelines host leaked into prerender: " + p);
+  assert(!allSlotHtml.includes("Loading workflow builder"),
+    "workflow-builder loading placeholder leaked into prerender: " + p);
   for (const [id, attrs] of Object.entries(rec.a || {})) {
     assert(ALL_SLOTS.includes(id), "unexpected attr slot id " + id + " in record for " + p);
     for (const [name, value] of Object.entries(attrs || {})) {

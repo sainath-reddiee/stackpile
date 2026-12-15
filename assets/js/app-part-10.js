@@ -1691,7 +1691,7 @@ function fieldHasQuery(field,q,wholeWord){
   if(!field||!q)return false;
   var src=String(field).toLowerCase();
   var body=reEscapeQuery(q);
-  var re=wholeWord?new RegExp("(?:^|[^a-z0-9])"+body+"(?![a-z0-9])"):new RegExp("(?:^|[^a-z0-9])"+body);
+  var re=wholeWord?new RegExp("(?:^|[^\\p{L}\\p{M}\\p{N}])"+body+"(?![\\p{L}\\p{M}\\p{N}])","u"):new RegExp("(?:^|[^\\p{L}\\p{M}\\p{N}])"+body,"u");
   return re.test(src);
 }
 function toolSearchRank(t,q){
@@ -7011,7 +7011,7 @@ function sp5CtaState(fileCount){
   return null;
 }
 /* One defined PDF count + high-usage-first order for the PDF category.
-   Rule: tools whose category is PDF (103, including the 2 honestly
+   Rule: tools whose category is PDF (116, including the 2 honestly
    deferred pages, badged "Not available yet" and ordered last). */
 var SP5_PDF_ORDER=["pdf-merge","pdf-compress","scan-pdf","pdf-split","pdf-word","jpg-pdf","pdf-jpg","docx-pdf","pdf-sign","pdf-rotate","pdf-flip","pdf-protect","pdf-unlock","pdf-text","pdf-editor","pdf-studio","pdf-delete","pdf-reorder","pdf-watermark","pdf-pagenum","pdf-crop","pdf-resize","pdf-redact","pdf-secure-redact","pdf-annotator","pdf-formfill","pdf-add-image","pdf-stamp","pdf-header-footer","pdf-bates","pdf-insert-pages","pdf-extractimg","pdf-tables","pdf-to-docx","xlsx-pdf","pptx-pdf","pdf-pptx","pdf-anyimg","pdf-viewer","pdf-info","pdf-inspect","pdf-metadata","pdf-compare","pdf-repair","pdf-sanitize","pdf-changepw","pdf-restrict","pdf-sig-check"];
 function sp5PdfOrder(list){

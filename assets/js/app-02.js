@@ -5720,6 +5720,8 @@ function appendToolGuide(box,t,kind){
     exportTxt="Finished files are staged in the Download bar under the panel — nothing downloads behind your back. It offers three real controls: Download (saves the file on desktop, Android and Safari), Share / Save to Files (the reliable save inside the iPhone app — pick Save to Files or Save Image in the sheet), and Open (views the file in a new tab, where the viewer's own share button can keep it). The file stays staged until you run another tool or clear the bar.";
   }else if(kind==="image"){
     exportTxt="The processed image appears in the panel with its own Download button, rendered from your original at full resolution unless you chose a smaller size. On iPhone, if a plain download does nothing inside the app, open the image and use the share sheet's Save Image instead.";
+  }else if(kind==="widget"&&t.run){
+    exportTxt="Press Run in the panel to produce the result, then copy or download it where the tool offers that — finished files are staged in the Download bar under the panel (on iPhone, Share / Save to Files there is the reliable save).";
   }else if(kind==="widget"){
     exportTxt="This tool works live in its panel — there is no separate export step unless the panel itself shows a Download button, in which case the file is staged in the Download bar under the panel (on iPhone, Share / Save to Files there is the reliable save).";
   }else{
@@ -5728,7 +5730,7 @@ function appendToolGuide(box,t,kind){
   var exampleHtml="";
   if(t.sample){
     var sTxt=String(t.sample).split("\n")[0];if(sTxt.length>140)sTxt=sTxt.slice(0,140)+"…";
-    exampleHtml='<h4 style="margin-top:12px">Worked example</h4><p>Press <b>Load sample</b> and the tool fills in a real example — it starts with <span class="mono">'+esc(sTxt)+'</span> — then press <b>Run</b> and read the result before swapping in your own input. That two-minute pass shows you the exact input format this tool expects, which is where most first tries go wrong.</p>';
+    exampleHtml='<h4 style="margin-top:12px">Worked example</h4><p>Press <b>Load sample</b> and the tool fills in a real example — its first line is <span class="mono">'+esc(sTxt)+'</span> — then press <b>Run</b> and read the result before swapping in your own input. That two-minute pass shows you the exact input format this tool expects, which is where most first tries go wrong.</p>';
   }
   var rel=TOOLS.filter(function(x){return x.cat===t.cat&&x.id!==t.id;}).slice(0,4);
   var h='<div class="st-faq" style="margin-top:14px"><h4>Export — how you keep the result</h4><p>'+esc(exportTxt)+'</p>'+exampleHtml+'<h4>Questions, answered</h4>'
