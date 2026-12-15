@@ -63,7 +63,7 @@ for (const lang of ["es", "fr", "de", "pt", "id", "vi", "ar"]) {
   const n = Object.keys(data.routes).length;
   ok(n >= 1180, lang + " static routes " + n);
   const sm = fs.readFileSync(path.join(ROOT, "sitemap-i18n-" + lang + ".xml"), "utf8");
-  ok((sm.match(/<loc>/g) || []).length === n, lang + " sitemap count matches data");
+  ok((sm.match(/<loc>/g) || []).length >= n, lang + " sitemap count >= static data (blog urls add)");
 }
 const index = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 ok(index.includes("sitemap-i18n-de.xml") && index.includes("sitemap-tools.xml"), "sitemap index children");

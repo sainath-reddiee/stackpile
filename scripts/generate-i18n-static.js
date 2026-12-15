@@ -208,9 +208,19 @@ function main() {
     fs.writeFileSync(path.join(ROOT, "assets/i18n-static", lang + ".json"), JSON.stringify(data));
     const urls = Object.keys(out).sort();
     const today = new Date().toISOString().slice(0, 10);
+    /* Batch 3 blog URLs survive static regeneration. */
+    let blogUrls = [];
+    try {
+      const pack = JSON.parse(fs.readFileSync(
+        path.join(ROOT, "assets/i18n-blog", lang + ".json"), "utf8"));
+      blogUrls = Object.keys(pack.articles).sort()
+        .map((slug) => "/" + lang + "/blog/" + slug);
+    } catch (e) { blogUrls = []; }
     const xml = ['<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
       .concat(urls.map((p) => "  <url><loc>" + ORIGIN + "/" + lang + (p === "/" ? "/" : p) +
+        "</loc><lastmod>" + today + "</lastmod></url>"))
+      .concat(blogUrls.map((u) => "  <url><loc>" + ORIGIN + u +
         "</loc><lastmod>" + today + "</lastmod></url>"))
       .concat(["</urlset>", ""]).join("\n");
     fs.writeFileSync(path.join(ROOT, "sitemap-i18n-" + lang + ".xml"), xml);

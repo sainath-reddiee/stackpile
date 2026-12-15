@@ -1186,4 +1186,56 @@
   <url><loc>https://stackpile.dev/fr/tool/zodiac</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/fr/utilities</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://stackpile.dev/fr/vlsi-design</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-airflow-dag-validate-schedule-hardening</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-audio-transcribe-srt-subtitles</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-bank-statement-categorise-spend-report</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-batch-images-resize-zip</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-camera-scan-ocr-searchable-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-civil-boq-quantity-cost-estimate</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-csv-clean-chart-pdf-report</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-csv-dq-profile-parquet-sql</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-csv-snowflake-load-pack-sodacl-dbt</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-dbt-manifest-lineage-impact-report</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-email-list-validate-dedupe-clean</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-excel-clean-chart-pdf-report</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-gst-invoices-gstr1-summary-checklist</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-image-compress-convert-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-invoice-extract-csv-sql</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-it-cloud-bill-savings</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-it-deps-sbom-risk</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-it-diff-pr-release</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-it-env-diff-deploy</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-it-har-redact-ticket</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-it-logs-incident-postmortem</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-it-meeting-actions-standup</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-it-openapi-breaking-migration</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-job-pack-cover-outreach-tracker</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-json-schema-mock-data-ddl</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-lecture-notes-flashcards-quiz</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-load-cable-breaker-sizing</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-logo-favicon-og-brand-kit-zip</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-medallion-bronze-silver-gold-dbt-soda</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-merge-compress-redact-protect-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-merge-excel-csv-dedupe-summary</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-nda-draft-signing-checklist</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-notes-pdf-docx-slides</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-passport-photo-print-sheet</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-pdf-pages-images-zip</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-photo-social-sizes-pack</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-photos-pdf-album</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-product-photo-bg-marketplace-sizes-zip</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-qr-menu-poster-price-sheet</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-receipts-expense-report-xlsx</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-resume-ats-jd-match-cover-letter</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-scanned-pdf-ocr-tables-csv</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-screenshot-strip-compress-share</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-sign-flatten-protect-pdf</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-snowflake-account-usage-cost-savings-report</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-sources-citations-outline-assignment</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-split-pdf-bookmarks-zip</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-sql-format-lineage-dbt-model-tests</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-sql-to-dbt-model-tests</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-vlsi-spec-rtl-pack</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-vlsi-timing-fix-pack</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://stackpile.dev/fr/blog/pipeline-vlsm-subnet-plan</loc><lastmod>2026-12-15</lastmod></url>
 </urlset>
