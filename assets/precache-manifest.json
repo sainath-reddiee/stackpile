@@ -1,11 +1,11 @@
 {
- "build": "c232e8ea6bc2",
- "totalBytes": 5495423,
+ "build": "aa56cdeebeea",
+ "totalBytes": 5579650,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 381734,
-   "hash": "ab3e285362c175c2"
+   "bytes": 382540,
+   "hash": "1bcde7c5503d1ee5"
   },
   {
    "url": "/manifest.webmanifest",
@@ -88,9 +88,9 @@
    "hash": "9b95fd7bf56862d1"
   },
   {
-   "url": "/assets/js/app-part-10.js?v=77829549",
-   "bytes": 685796,
-   "hash": "7782954956e17558"
+   "url": "/assets/js/app-part-10.js?v=c8c1f2d0",
+   "bytes": 685840,
+   "hash": "c8c1f2d0a913cd39"
   },
   {
    "url": "/assets/js/app-part-11.js?v=12cd9758",
@@ -103,9 +103,9 @@
    "hash": "797525f3ecf504af"
   },
   {
-   "url": "/assets/js/app-part-13.js?v=590d0ba4",
-   "bytes": 826939,
-   "hash": "590d0ba4a63e9894"
+   "url": "/assets/js/app-part-13.js?v=4514499f",
+   "bytes": 830950,
+   "hash": "4514499f33743186"
   },
   {
    "url": "/assets/js/app-part-14.js?v=de8312c5",
@@ -123,14 +123,14 @@
    "hash": "13c4cfff41b634ac"
   },
   {
-   "url": "/assets/js/app-part-18.js?v=2e54ec38",
-   "bytes": 34700,
-   "hash": "2e54ec3816cbf7a5"
+   "url": "/assets/js/app-part-18.js?v=de73b226",
+   "bytes": 34710,
+   "hash": "de73b2267004be6b"
   },
   {
-   "url": "/assets/js/app-part-19.js?v=179ace9e",
-   "bytes": 88538,
-   "hash": "179ace9e322465dd"
+   "url": "/assets/js/app-part-19.js?v=0a0b7b28",
+   "bytes": 88548,
+   "hash": "0a0b7b286813aca6"
   },
   {
    "url": "/assets/js/app-part-20.js?v=279e3f22",
@@ -143,9 +143,9 @@
    "hash": "0a218b6c64929615"
   },
   {
-   "url": "/assets/js/app-02.js?v=90089414",
-   "bytes": 566126,
-   "hash": "900894145e3c420f"
+   "url": "/assets/js/app-02.js?v=04165dfc",
+   "bytes": 566409,
+   "hash": "04165dfc87bf6ef1"
   },
   {
    "url": "/assets/js/lang-extra.js?v=0a249ffb",
@@ -158,9 +158,9 @@
    "hash": "2b33a178907c0269"
   },
   {
-   "url": "/assets/js/page-translate.js?v=1e26ce13",
-   "bytes": 119010,
-   "hash": "1e26ce13d8b953bd"
+   "url": "/assets/js/page-translate.js?v=8fe3b61a",
+   "bytes": 196074,
+   "hash": "8fe3b61a2576043f"
   },
   {
    "url": "/assets/js/studios-pro.js?v=832ea831",
@@ -183,9 +183,9 @@
    "hash": "56cd9a724b1a42b5"
   },
   {
-   "url": "/assets/js/sponsors.js?v=c59e487c",
-   "bytes": 44410,
-   "hash": "c59e487ce97f3281"
+   "url": "/assets/js/sponsors.js?v=4567336a",
+   "bytes": 45082,
+   "hash": "4567336a784e05c0"
   },
   {
    "url": "/assets/js/docs-lazy-map.js?v=0bf6542b",
@@ -198,14 +198,14 @@
    "hash": "911745683aba2309"
   },
   {
-   "url": "/assets/js/tool-docs.js?v=68b70c23",
-   "bytes": 14856,
-   "hash": "68b70c23eaa0a49f"
+   "url": "/assets/js/tool-docs.js?v=13a3f012",
+   "bytes": 15269,
+   "hash": "13a3f0128e0645de"
   },
   {
-   "url": "/assets/js/search-engine.js?v=463c24ab",
-   "bytes": 18289,
-   "hash": "463c24abe3ec3eb3"
+   "url": "/assets/js/search-engine.js?v=7cbea953",
+   "bytes": 19203,
+   "hash": "7cbea9535fa46ad0"
   },
   {
    "url": "/assets/js/recent-files.js?v=79043830",
@@ -283,9 +283,9 @@
    "hash": "247e3aa94a95096c"
   },
   {
-   "url": "/assets/js/preset-pipelines.js?v=030dbb2f",
+   "url": "/assets/js/preset-pipelines.js?v=312c794c",
    "bytes": 122094,
-   "hash": "030dbb2fe368b70c"
+   "hash": "312c794cb8ad39c1"
   },
   {
    "url": "/assets/js/pwa.js?v=623ff003",
