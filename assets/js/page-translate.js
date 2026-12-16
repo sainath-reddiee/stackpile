@@ -803,7 +803,65 @@
       availFrom:"空きあり：", indicativeFrom:"空き状況の目安（メールで確認）：", daysFrom:" 日間、開始 ",
       bookingRef:"予約参照：", sponsored:"スポンサー：", opensTab:"（新しいタブで開きます）",
       brandHere:"あなたのブランドをここに — Stackpileで広告", showMore:"もっと見る", full:"満枠",
-      openInd:"空き（目安）", confirmedEmail:"メールで確認", waitlist:"それ以降の開始日を選ぶか、キャンセル待ちのため hello@stackpile.dev へメールしてください。" }
+      openInd:"空き（目安）", confirmedEmail:"メールで確認", waitlist:"それ以降の開始日を選ぶか、キャンセル待ちのため hello@stackpile.dev へメールしてください。" },
+    /* Static URL locales that lacked TPL: patterns like "See all N
+       pipelines →" never matched the phrase dictionary alone. */
+    ko: { step:"단계", of:"/", steps:"단계", onDevice:"기기에서", doneSteps:function(n){return "완료 — "+n+"단계, 파일이 각 단계를 거쳤습니다.";},
+      ready:"준비됨: ", runFiles:function(n){return "▶ 이 "+n+"개 파일로 실행";}, download:"⬇ 다운로드 ",
+      pagesReady:function(n){return n+"페이지 준비됨 — 더 추가하고, 다시 찍고, 순서를 바꾼 뒤 실행하세요.";},
+      retaking:function(n){return n+"페이지 다시 촬영 중 — 사진을 찍거나 업로드하면 이 페이지를 대체합니다.";},
+      page:"페이지", preview:"미리보기", delPage:"페이지 삭제", seeAll:function(n){return "파이프라인 "+n+"개 모두 보기 →";},
+      pipelines:function(n){return "파이프라인 "+n+"개";}, stopped:"중지됨: ", checkOrder:"순서 확인 — ", firstThen:" 다음 ",
+      thenRun:" — 그다음 실행.", slots:"스폰서 슬롯: ", taken:" / ", left:" 남음", pending:" 대기",
+      indicative:"참고용, 이메일로 확인", placements:"10개 자리 · 가능 여부는 이메일로 확인",
+      available:"가능", soldOut:"매진", until:"까지", bookedAhead:"사전 예약됨", slotAvail:"가능 여부는 이메일로 확인합니다.",
+      days:"일", save:"절약", perDay:"/일", bookSlot:"이 슬롯 예약 — ", from:"부터", to:"까지",
+      availFrom:"가능: ", indicativeFrom:"참고 가능 여부(이메일 확인): ", daysFrom:"일, 시작 ",
+      bookingRef:"예약 참조: ", sponsored:"스폰서: ", opensTab:"(새 탭에서 열림)",
+      brandHere:"여기에 브랜드 — Stackpile에 광고", showMore:"더 보기", full:"만원",
+      openInd:"가능(참고)", confirmedEmail:"이메일 확인", waitlist:"이후 시작일을 고르거나 대기 명단은 hello@stackpile.dev로 메일하세요." },
+    zh: { step:"步骤", of:"/", steps:"步骤", onDevice:"在本机", doneSteps:function(n){return "完成 — "+n+" 步，文件已走过每一步。";},
+      ready:"就绪：", runFiles:function(n){return "▶ 用这 "+n+" 个文件运行";}, download:"⬇ 下载 ",
+      pagesReady:function(n){return n+" 页已就绪 — 可继续添加、重拍、排序，然后运行。";},
+      retaking:function(n){return "正在重拍第 "+n+" 页 — 拍照或上传以替换此页。";},
+      page:"页", preview:"预览", delPage:"删除页面", seeAll:function(n){return "查看全部 "+n+" 条流水线 →";},
+      pipelines:function(n){return n+" 条流水线";}, stopped:"已停止：", checkOrder:"请检查顺序 — ", firstThen:"，然后 ",
+      thenRun:" — 再运行。", slots:"赞助位：", taken:" / ", left:" 剩余", pending:" 待定",
+      indicative:"参考，以邮件确认为准", placements:"10 个位置 · 可用性以邮件确认",
+      available:"可用", soldOut:"售罄", until:"至", bookedAhead:"已提前预订", slotAvail:"可用性以邮件确认。",
+      days:"天", save:"省", perDay:"/天", bookSlot:"预订此位 — ", from:"从", to:"至",
+      availFrom:"可用：", indicativeFrom:"参考可用性（邮件确认）：", daysFrom:" 天，开始于 ",
+      bookingRef:"预订编号：", sponsored:"赞助：", opensTab:"（在新标签页打开）",
+      brandHere:"您的品牌在此 — 在 Stackpile 投放广告", showMore:"显示更多", full:"已满",
+      openInd:"空闲（参考）", confirmedEmail:"邮件确认", waitlist:"请选择更晚的开始日期，或发邮件至 hello@stackpile.dev 加入候补。" },
+    ru: { step:"ШАГ", of:"ИЗ", steps:"ШАГОВ", onDevice:"НА УСТРОЙСТВЕ", doneSteps:function(n){return "Готово — "+n+" шагов, файл прошёл каждый.";},
+      ready:"Готово: ", runFiles:function(n){return "▶ Запустить с этими "+n+" файлами";}, download:"⬇ Скачать ",
+      pagesReady:function(n){return n+" стр. готово — добавьте, переснимите, переставьте, затем запустите.";},
+      retaking:function(n){return "Пересъёмка стр. "+n+" — сделайте фото или загрузите; заменит эту страницу.";},
+      page:"Стр.", preview:"превью", delPage:"Удалить страницу", seeAll:function(n){return "Смотреть все "+n+" конвейеров →";},
+      pipelines:function(n){return n+" конвейеров";}, stopped:"Остановлено на: ", checkOrder:"Проверьте порядок — ", firstThen:" сначала, затем ",
+      thenRun:" — затем запустите.", slots:"Слоты спонсоров: ", taken:" из ", left:" свободно", pending:" ожидает",
+      indicative:"ориентировочно, подтверждается по email", placements:"10 мест · доступность подтверждается по email",
+      available:"доступно", soldOut:"Распродано", until:"до", bookedAhead:"забронировано заранее", slotAvail:"Доступность подтверждается по email.",
+      days:"дн.", save:"экономия", perDay:"/день", bookSlot:"Забронировать слот — ", from:"с", to:"по",
+      availFrom:"Доступно: ", indicativeFrom:"Ориентировочная доступность (email): ", daysFrom:" дн. с ",
+      bookingRef:"Номер брони: ", sponsored:"Спонсор: ", opensTab:" (откроется в новой вкладке)",
+      brandHere:"Ваш бренд здесь — реклама на Stackpile", showMore:"Показать ещё", full:"занято",
+      openInd:"свободно (ориентир)", confirmedEmail:"подтверждено по email", waitlist:"Выберите более позднюю дату или напишите hello@stackpile.dev в лист ожидания." },
+    ar: { step:"خطوة", of:"من", steps:"خطوات", onDevice:"على الجهاز", doneSteps:function(n){return "تم — "+n+" خطوات، مرّ الملف بكل واحدة.";},
+      ready:"جاهز: ", runFiles:function(n){return "▶ تشغيل بهذه الملفات الـ"+n;}, download:"⬇ تنزيل ",
+      pagesReady:function(n){return n+" صفحة جاهزة — أضف المزيد أو أعد الالتقاط أو أعد الترتيب ثم شغّل.";},
+      retaking:function(n){return "إعادة التقاط الصفحة "+n+" — صوّر أو ارفع صورة؛ تستبدل هذه الصفحة.";},
+      page:"صفحة", preview:"معاينة", delPage:"حذف الصفحة", seeAll:function(n){return "عرض كل مسارات العمل الـ"+n+" ←";},
+      pipelines:function(n){return n+" مسارات عمل";}, stopped:"توقف عند: ", checkOrder:"تحقق من الترتيب — ", firstThen:" أولاً ثم ",
+      thenRun:" — ثم شغّل.", slots:"مساحات الرعاة: ", taken:" من ", left:" متبقية", pending:" معلّقة",
+      indicative:"تقديري، يُؤكد بالبريد", placements:"10 مواضع · التوفر يُؤكد بالبريد",
+      available:"متاحة", soldOut:"نفدت", until:"حتى", bookedAhead:"محجوزة مسبقاً", slotAvail:"التوفر يُؤكد بالبريد.",
+      days:"أيام", save:"وفّر", perDay:"/يوم", bookSlot:"احجز هذه المساحة — ", from:"من", to:"إلى",
+      availFrom:"متاح: ", indicativeFrom:"توفر تقديري (بريد): ", daysFrom:" أيام من ",
+      bookingRef:"مرجع الحجز: ", sponsored:"برعاية: ", opensTab:" (يفتح في تبويب جديد)",
+      brandHere:"علامتك هنا — أعلن على Stackpile", showMore:"عرض المزيد", full:"ممتلئ",
+      openInd:"مفتوح (تقديري)", confirmedEmail:"مؤكد بالبريد", waitlist:"اختر تاريخ بداية لاحقاً أو راسل hello@stackpile.dev لقائمة الانتظار." }
   };
   function tplTranslate(t, lang, d) {
     var L = TPL[lang]; if (!L) return null;
@@ -1876,17 +1934,23 @@
         restoreOriginals(null);
         var r = orig.apply(this, arguments);
         var next = code || global.CUR_LANG || "en";
-        /* Edge-localized static pages already shipped chrome/body for
-           this locale: dictionary applyLang covered data-i18n, and the
-           observer handles SPA inserts. Skip the expensive explicit
-           full-page pass that re-prompted Bergamot and re-scanned the
-           whole blog DOM on every boot restore — just pin currentLang. */
+        /* Edge-localized static pages already shipped chrome/meta for
+           this locale. Skip the expensive explicit full-page pass that
+           re-prompted Bergamot and re-scanned the whole blog DOM on
+           every boot restore — but still run a quiet dictionary pass so
+           JS-injected English (1-Click Pipelines strip, decks, cards)
+           picks up phrases from the lazy pack. Without that, nav chrome
+           (data-i18n) looked translated while home body stayed English. */
         if (next !== "en" && global.__SP_LOCALE && global.__SP_LOCALE === next) {
           currentLang = next;
           if (typeof document !== "undefined" && document.documentElement) {
             document.documentElement.lang = next;
             document.documentElement.dir = RTL[next] ? "rtl" : "ltr";
           }
+          setTimeout(function () {
+            if (currentLang !== next) return;
+            translatePage(next, null, { quiet: true });
+          }, 0);
           return r;
         }
         /* Explicit pick: offer the model download again even if it

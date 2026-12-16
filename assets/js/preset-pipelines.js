@@ -1697,7 +1697,9 @@
       strip0.className = "spp-strip"; strip0.id = "sppHome";
       strip0.innerHTML = sppHomeHtml();
       anchor.parentNode.insertBefore(strip0, anchor.nextSibling);
-      bindCards(strip0); return;
+      bindCards(strip0);
+      translateHomeStrip(strip0);
+      return;
     }
     injectCss();
     var strip = document.createElement("section");
@@ -1706,6 +1708,17 @@
     strip.innerHTML = sppHomeHtml();
     anchor.parentNode.insertBefore(strip, anchor);
     bindCards(strip);
+    translateHomeStrip(strip);
+  }
+  /* Edge locales skip the full translatePage on boot; dictionary-pass
+     this strip so /ko/ (etc.) does not leave English pipelines under
+     a translated nav. */
+  function translateHomeStrip(el) {
+    try {
+      var lang = (typeof CUR_LANG !== "undefined" && CUR_LANG) || window.__SP_LOCALE || "en";
+      var PT = window.StackpilePageTranslate;
+      if (lang && lang !== "en" && PT && PT.translatePage) PT.translatePage(lang, el, { quiet: true });
+    } catch (e) {}
   }
   function sppHomeHtml() {
     return '<div class="spp-head"><span class="spp-badge">1-CLICK</span><h2>1-Click Pipelines</h2></div>' +
