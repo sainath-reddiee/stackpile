@@ -103,12 +103,11 @@ a.td-relbtn{display:inline-flex;align-items:center;text-decoration:none}
 .art-body figure,.page-body figure{margin:16px 0}
 .art-body figcaption,.page-body figcaption{color:var(--ink-2);font-size:.84rem;font-weight:700;margin-top:6px}
 .art-body hr,.page-body hr{border:0;border-top:2px solid var(--line);margin:22px 0}
-/* Generic article tables, matching the .cg-table look. The audit page keeps
-   its own .audit-tbl rules, hence the :not() on .page-body. */
-.art-body table,.page-body table:not(.audit-tbl){width:100%;border-collapse:collapse;margin:14px 0;font-size:.88rem;background:#fff}
-html[data-theme="dark"] .art-body table,html[data-theme="dark"] .page-body table:not(.audit-tbl){background:var(--panel-2)}
-.art-body th,.art-body td,.page-body table:not(.audit-tbl) th,.page-body table:not(.audit-tbl) td{border:1.5px solid var(--line);padding:7px 9px;text-align:left;line-height:1.4;vertical-align:top;overflow-wrap:anywhere}
-.art-body th,.page-body table:not(.audit-tbl) th{background:var(--accent-soft);font-size:.82rem;font-weight:800}
+/* Generic article tables, matching the .cg-table look. */
+.art-body table,.page-body table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.88rem;background:#fff}
+html[data-theme="dark"] .art-body table,html[data-theme="dark"] .page-body table{background:var(--panel-2)}
+.art-body th,.art-body td,.page-body table th,.page-body table td{border:1.5px solid var(--line);padding:7px 9px;text-align:left;line-height:1.4;vertical-align:top;overflow-wrap:anywhere}
+.art-body th,.page-body table th{background:var(--accent-soft);font-size:.82rem;font-weight:800}
 .art-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;border:var(--border);border-radius:12px;background:#fff}
 html[data-theme="dark"] .art-table-wrap{background:var(--panel-2)}
 .art-table-wrap table{margin:0}
@@ -135,8 +134,8 @@ html[data-theme="dark"] .art-table-wrap{background:var(--panel-2)}
 .art-related a:hover{background:var(--yellow-soft)}
 .art-related a span{display:block;font-weight:500;font-size:.84rem;color:var(--ink-2);margin-top:2px}
 @media (max-width:560px){
-  .art-body table,.page-body table:not(.audit-tbl){font-size:.84rem}
-  .art-body th,.art-body td,.page-body table:not(.audit-tbl) th,.page-body table:not(.audit-tbl) td{padding:6px 8px}
+  .art-body table,.page-body table{font-size:.84rem}
+  .art-body th,.art-body td,.page-body table th,.page-body table td{padding:6px 8px}
   /* Article tables whose cells carry data-h stack like .cg-table/.td-table;
      tables without data-h keep scrolling inside .art-table-wrap instead. */
   .art-body table:has(td[data-h]),.art-body table:has(td[data-h]) tbody,.art-body table:has(td[data-h]) tr,.art-body table:has(td[data-h]) td{display:block;width:100%;box-sizing:border-box}

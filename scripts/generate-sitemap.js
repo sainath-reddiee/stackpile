@@ -12,8 +12,7 @@ const ROOT = path.join(__dirname, "..");
 const JS_DIR = path.join(ROOT, "assets", "js");
 
 /* /search, /recent, /favorites and /settings are deliberately absent:
-   per-device utility pages, flagged noindex (x:1) in route-meta.
-   /page/audit is also absent: owner-only page, noindex, not for the public. */
+   per-device utility pages, flagged noindex (x:1) in route-meta. */
 const STATIC_PATHS = [
   "/",
   "/categories",

@@ -160,16 +160,21 @@ function decide(method, rawPath, accept) {
     if (base === "/page/advertise") return { action: "redirect", path: "/" + lang + "/page/sponsors" };
     if (hasRoute(base)) {
       const bm = ROUTES[base];
-      if (base === "/page/audit" || bm.x) {
-        return { action: "redirect", path: base };
+      /* Utility / noindex routes (/search, /settings, /recent, /favorites,
+         deferred placeholders) and articles that are not
+         translated yet are served at the visitor's locale URL as the
+         plain shell (noindex, English canonical, no hreflang) instead of
+         a 301 to English. A 301 here dropped the language and, because
+         the client self-heals a saved locale by replacing to /<lang>/...,
+         bounced forever (reload loop on /ja/settings, /ja/recent, ...). */
+      if (bm.x) {
+        return { action: "route", path: base, locale: lang, plain: true };
       }
       if (bm.k === "article") {
-        /* Batch 3: only articles actually translated into this locale
-           serve localized; the rest 301 to English (no duplicates). */
         const slug = base.slice("/blog/".length);
         const langs = I18N_BLOG && I18N_BLOG[slug];
         if (!langs || langs.indexOf(lang) < 0) {
-          return { action: "redirect", path: base };
+          return { action: "route", path: base, locale: lang, plain: true };
         }
       }
       return { action: "route", path: base, locale: lang };
@@ -1159,7 +1164,6 @@ const LOCALE_PREFIX_RE = /^\/(ar|de|es|fr|id|it|ja|ko|nl|pl|pt|ru|tr|uk|vi|zh)(\
 function localizeInternalLinks(html, lang) {
   return html.replace(/href="(\/[^"#]*)"/g, (m, p) => {
     if (p.startsWith("/tool/") || p.startsWith("/page/") || p.startsWith("/blog/")) {
-      if (p === "/page/audit") return m;
       return 'href="/' + lang + p + '"';
     }
     if (p === "/" || p === "/categories" || p === "/blog" || p === "/directory" ||
@@ -1170,17 +1174,16 @@ function localizeInternalLinks(html, lang) {
         p.startsWith("/functions/") || p.startsWith("/.well-known/")) return m;
     if (LOCALE_PREFIX_RE.test(p)) return m;
     if (/\.[a-z0-9]+($|\?)/i.test(p)) return m;
-    const base = p.split(/[?#]/)[0];
-    if (base === "/search" || base === "/settings" || base === "/recent" ||
-        base === "/favorites") return m;
+    /* /search, /settings, /recent, /favorites are served at the locale
+       URL too (noindex plain shell), so they keep the language. */
     return 'href="/' + lang + p + '"';
   });
 }
-function localizeHtml(html, lang, basePath, entry, onlyLangs, faqPairs) {
+function localizeHtml(html, lang, basePath, entry, onlyLangs, faqPairs, plain) {
   const cfg = I18N_LOCALES[lang] || {};
   let out = html.replace(/<html lang="[^"]*"/,
     '<html lang="' + (cfg.hreflang || lang) + '"' + (cfg.dir === "rtl" ? ' dir="rtl"' : ""));
-  out = repOnce(out, /(<link rel="canonical"[^>]*>)/,
+  if (!plain) out = repOnce(out, /(<link rel="canonical"[^>]*>)/,
     "$1\n    " + hreflangLinks(basePath, onlyLangs));
   /* Pin the edge locale for the SPA router. Only write localStorage when
      empty or already this locale — never clobber an in-place-only language
@@ -1376,22 +1379,37 @@ export async function onRequest(context) {
       }
     }
     let out;
+    let plainLocale = false;
     if (decision.locale && url) {
       const cfgL = I18N_LOCALES[decision.locale] || {};
-      if (m.k === "article") {
+      if (decision.plain || (m.k === "article" && !(I18N_BLOG && I18N_BLOG[path.slice("/blog/".length)] &&
+          I18N_BLOG[path.slice("/blog/".length)].indexOf(decision.locale) >= 0))) {
+        /* Untranslated / utility route: localized shell only. Canonical
+           stays the English URL, no hreflang cluster, always noindex. */
+        out = rewritePage(html, path, m, null);
+        out = localizeHtml(out, decision.locale, path, null, null, null, true);
+        plainLocale = true;
+      } else if (m.k === "article") {
         const slug = path.slice("/blog/".length);
         const art = context.env && context.env.ASSETS
           ? await loadI18nBlogArticle(context.env, url.origin, decision.locale, slug) : null;
         if (!art) {
-          /* Index said translated but pack missing: fail to English. */
-          return new Response(null, { status: 301, headers: { location: path } });
-        }
+          /* Index said translated but the pack could not be loaded (rate
+             limit, cold asset fetch). Do NOT 301 to English: the client
+             heals a saved locale back to /<lang>/..., so the redirect
+             looped. Serve the localized shell (SPA renders the article)
+             and keep this response out of the edge cache. */
+          out = rewritePage(html, path, m, null);
+          out = localizeHtml(out, decision.locale, path, null, null, null, true);
+          htmlCacheKey = null;
+        } else {
         const mL = Object.assign({}, m, { t: art[0] + " — Stackpile", d: art[1], n: art[0] });
         out = rewritePage(html, "/" + decision.locale + path, mL, null, cfgL.hreflang || decision.locale);
         out = localizeHtml(out, decision.locale, path, null, I18N_BLOG[slug]);
         let artBody = art[2];
         try { artBody = localizeInternalLinks(artBody, decision.locale); } catch (e) { /* fail open */ }
         entry = validEntry({ b: "pagev", s: { pageBody: artBody } });
+        }
       } else {
         const loc = context.env && context.env.ASSETS
           ? await loadI18nEntry(context.env, url.origin, decision.locale, path, path === "/")
@@ -1405,7 +1423,7 @@ export async function onRequest(context) {
       out = rewritePage(html, path, m, entry && entry.faq);
       /* hreflang cluster on English indexable routes; articles only
          list locales that actually have the translation (Batch 3). */
-      if (!m.x && path !== "/page/audit") {
+      if (!m.x) {
         const only = m.k === "article"
           ? (I18N_BLOG && I18N_BLOG[path.slice("/blog/".length)]) : null;
         if (m.k !== "article" || (only && only.length)) {
@@ -1440,7 +1458,7 @@ export async function onRequest(context) {
     // shell did not. Drop them on every rewritten response.
     headers.delete("etag");
     headers.delete("last-modified");
-    if (m.x) headers.set("x-robots-tag", "noindex");
+    if (m.x || plainLocale) headers.set("x-robots-tag", "noindex");
     if (htmlCacheKey && !m.x) {
       headers.set("cache-control", "public, max-age=0, s-maxage=600");
     }

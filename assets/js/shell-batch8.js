@@ -118,7 +118,17 @@ syncLangSel();
       return;
     }
     var target=spLocaleTarget(saved,location.pathname,location.search,location.hash);
-    if(target&&target!==here){
+    /* Loop guard: if the edge ever bounces this exact target back to the
+       current URL (301 to English), a second replace in the same tab
+       would reload forever. Allow one heal per target per 20s; after
+       that stay on this URL and apply the language in place. */
+    var healed=false;
+    try{
+      var hk="sp_lang_heal",prev=JSON.parse(sessionStorage.getItem(hk)||"null");
+      if(prev&&prev.t===target&&Date.now()-prev.at<20000)healed=true;
+      else if(target&&target!==here)sessionStorage.setItem(hk,JSON.stringify({t:target,at:Date.now()}));
+    }catch(e){}
+    if(target&&target!==here&&!healed){
       location.replace(target);
       return;
     }

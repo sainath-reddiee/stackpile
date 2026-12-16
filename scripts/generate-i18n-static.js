@@ -225,7 +225,7 @@ function main() {
     const out = {};
     let englishFallback = 0;
     for (const [p, m] of Object.entries(routes)) {
-      if (m.x || m.k === "article" || p === "/page/audit") continue;
+      if (m.x || m.k === "article") continue;
       if (p === "/") { out[p] = [cfg.home, cfg.homeDesc, "Stackpile"]; continue; }
       if (m.k === "tool") {
         const id = p.slice("/tool/".length);
