@@ -340,7 +340,7 @@ function renderArticle(slug){
   $("pageBody").innerHTML='<p class="art-meta">Blog · '+esc(a.cat||"Data Engineering")+' · '+esc(date)+' · '+a.mins+' min read</p><h1 style="font-size:1.5rem;margin:0 0 6px">'+esc(a.title)+'</h1><div class="art-body">'+body+(t?'<div class="art-cta"><a class="act" href="/tool/'+esc(t.id)+'" data-open-tool="'+esc(t.id)+'">Open the '+esc(t.name)+' →</a></div>':"")+artRelatedBoxHtml(a)+'</div>';
   /* Batch 3: localized article pack (de/fr/es/pt/ja) swaps the body. */
   var loc=window.__SP_LOCALE;
-  if(loc&&{de:1,fr:1,es:1,pt:1,ja:1}[loc]){
+  if(loc&&{ar:1,de:1,es:1,fr:1,id:1,it:1,ja:1,ko:1,nl:1,pl:1,pt:1,ru:1,tr:1,uk:1,vi:1,zh:1}[loc]){
     window.__SP_BLOG_PACK=window.__SP_BLOG_PACK||{};
     var apply=function(pack){
       var art=pack&&pack.articles&&pack.articles[slug];
@@ -350,7 +350,12 @@ function renderArticle(slug){
     };
     if(window.__SP_BLOG_PACK[loc])apply(window.__SP_BLOG_PACK[loc]);
     else fetch("/assets/i18n-blog/"+loc+".json").then(function(r){return r.ok?r.json():null;})
-      .then(function(pack){window.__SP_BLOG_PACK[loc]=pack;apply(pack);}).catch(function(){});
+      .then(function(man){
+        if(!man||!man.parts){window.__SP_BLOG_PACK[loc]=man;apply(man);return;}
+        return Promise.all(man.parts.map(function(p){return fetch("/assets/i18n-blog/"+p).then(function(r){return r.ok?r.json():null;});}))
+          .then(function(parts){var pack={articles:{}};parts.forEach(function(pd){if(pd&&pd.articles)Object.assign(pack.articles,pd.articles);});
+            window.__SP_BLOG_PACK[loc]=pack;apply(pack);});
+      }).catch(function(){});
   }
 }
 var BLOG_FILTER="";

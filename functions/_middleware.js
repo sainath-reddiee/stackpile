@@ -980,6 +980,14 @@ async function loadI18nBlog(env, origin, lang) {
   try {
     const res = await env.ASSETS.fetch(new Request(origin + "/assets/i18n-blog/" + lang + ".json"));
     if (res && res.ok) data = await res.json();
+    if (data && data.parts) {
+      const merged = { v: 2, lang, articles: {} };
+      for (const part of data.parts) {
+        const pr = await env.ASSETS.fetch(new Request(origin + "/assets/i18n-blog/" + part));
+        if (pr && pr.ok) { const pd = await pr.json(); Object.assign(merged.articles, pd.articles || {}); }
+      }
+      data = merged;
+    }
   } catch (e) { data = null; }
   if (data && data.articles) i18nBlogCache.set(lang, data);
   return data;

@@ -25,18 +25,19 @@ async function get(p) {
   return { status: res.status, loc: res.headers.get("location"), html: await res.text() };
 }
 
+function loadPack(lang){const man=JSON.parse(fs.readFileSync(path.join(ROOT,"assets/i18n-blog",lang+".json"),"utf8"));if(!man.parts)return man;const pack={articles:{}};for(const part of man.parts)Object.assign(pack.articles,JSON.parse(fs.readFileSync(path.join(ROOT,"assets/i18n-blog",part),"utf8")).articles);return pack;}
 const LANGS5 = ["de", "fr", "es", "pt", "ja"];
 const LANGS11 = ["id", "vi", "ar", "it", "nl", "pl", "tr", "ru", "uk", "zh", "ko"];
 const slugs = Object.keys(BLOG_INDEX);
-ok(slugs.length === 352, "352 translated slugs, got " + slugs.length);
+ok(slugs.length === 1282, "1282 translated slugs, got " + slugs.length);
 const pipeSlugs = slugs.filter((s) => s.startsWith("pipeline-"));
 ok(pipeSlugs.length === 52, "52 pipeline slugs, got " + pipeSlugs.length);
 ok(pipeSlugs.every((s) => BLOG_INDEX[s].length === 16), "pipeline slugs in all 16 locales");
 ok(slugs.filter((s) => !s.startsWith("pipeline-"))
   .every((s) => BLOG_INDEX[s].length >= 5), "guide slugs in at least 5 locales");
 for (const lang of LANGS5.concat(LANGS11)) {
-  const want = LANGS5.includes(lang) ? 352 : 152;
-  const pack = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/i18n-blog", lang + ".json"), "utf8"));
+  const want = 1282;
+  const pack = loadPack(lang);
   ok(Object.keys(pack.articles).length === want, lang + " pack " + want + " articles");
   ok(slugs.filter((s) => BLOG_INDEX[s].includes(lang)).length === want,
     lang + " index covers " + want + " slugs");
@@ -54,8 +55,7 @@ ok(d("GET", "/de/blog/" + slug, "text/html").locale === "de", "de pipeline artic
 ok(d("GET", "/ar/blog/" + slug, "text/html").locale === "ar", "ar pipeline article routes");
 ok(d("GET", "/de/blog/" + guide, "text/html").locale === "de", "de guide routes");
 ok(d("GET", "/ar/blog/" + guide, "text/html").locale === "ar", "ar guide routes");
-ok(d("GET", "/de/blog/stackpile-offline-install-guide", "text/html").action === "redirect",
-  "untranslated article redirects");
+ok(d("GET", "/de/blog/no-such-article-xyz", "text/html").action === "notfound", "unknown article 404");
 
 let r = await get("/de/blog/" + slug);
 ok(r.status === 200, "de article 200");
@@ -68,7 +68,7 @@ ok(r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/' + slug +
 ok(r.html.includes('hreflang="zh-CN" href="https://stackpile.dev/zh/blog/' + slug + '"'),
   "hreflang zh-CN pipeline article");
 ok(r.html.includes('"inLanguage":"de"'), "Article JSON-LD de");
-const dePack = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/i18n-blog/de.json"), "utf8"));
+const dePack = loadPack("de");
 ok(r.html.includes(dePack.articles[slug][0]), "de article title/body present");
 ok(!r.html.includes("Sending documents out usually needs four passes"), "English body not served");
 
@@ -88,7 +88,7 @@ ok(r.html.includes('href="/blog/pdf-altmerge"'),
 r = await get("/ar/blog/" + slug);
 ok(r.status === 200, "ar pipeline article 200");
 ok(r.html.includes('<html lang="ar" dir="rtl"'), "ar article rtl");
-const arPack = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/i18n-blog/ar.json"), "utf8"));
+const arPack = loadPack("ar");
 ok(r.html.includes(arPack.articles[slug][0]), "ar article title present");
 ok(r.html.includes('href="/ar/tool/pdf-merge"'), "ar tool link localized");
 
@@ -101,10 +101,10 @@ ok(r.html.includes('hreflang="de" href="https://stackpile.dev/de/blog/' + guide 
   "english guide hreflang de");
 ok(r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/' + guide + '"'), "english guide hreflang ar");
 
-r = await get("/fr/blog/stackpile-offline-install-guide");
-ok(r.status === 301 && r.loc === "/blog/stackpile-offline-install-guide", "fr untranslated 301 english");
-r = await get("/ar/blog/stackpile-offline-install-guide");
-ok(r.status === 301 && r.loc === "/blog/stackpile-offline-install-guide", "ar untranslated guide 301 english");
+r = await get("/fr/blog/no-such-article-xyz");
+ok(r.status === 404, "fr unknown article 404");
+r = await get("/ar/blog/no-such-article-xyz");
+ok(r.status === 404, "ar unknown article 404");
 
 console.log("i18n-blog:", pass, "pass,", fail, "fail");
 process.exit(fail ? 1 : 0);

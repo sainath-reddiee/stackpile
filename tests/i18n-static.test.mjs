@@ -27,7 +27,7 @@ async function get(p) {
 const d = __prerenderTest.decide;
 ok(d("GET", "/de/tool/pdf-merge", "text/html").locale === "de", "de tool locale");
 ok(d("GET", "/ar/", "text/html").path === "/", "ar home");
-ok(d("GET", "/de/blog/stackpile-offline-install-guide", "text/html").action === "redirect", "article redirects to English");
+ok(d("GET", "/de/blog/stackpile-offline-install-guide", "text/html").locale === "de", "article localized");
 ok(d("GET", "/de/nope-nope", "text/html").action === "notfound", "unknown localized 404");
 ok(d("GET", "/hi/tool/pdf-merge", "text/html").action === "notfound", "hi excluded from static programme");
 ok(d("GET", "/tool/pdf-merge", "text/html").action === "route", "english route intact");
@@ -55,7 +55,7 @@ ok(r.html.includes('rel="canonical" href="https://stackpile.dev/tool/pdf-merge"'
 
 /* Article localized URL redirects to English */
 r = await get("/fr/blog/stackpile-offline-install-guide");
-ok(r.status === 301 && r.loc === "/blog/stackpile-offline-install-guide", "fr article 301 to english");
+ok(r.status === 200, "fr article localized 200");
 
 /* Sitemaps + data coverage */
 for (const lang of ["es", "fr", "de", "pt", "id", "vi", "ar"]) {
