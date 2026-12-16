@@ -12,7 +12,12 @@
  * (for rate limits), and SDP/ICE payloads in transit between peers. Payloads
  * are deleted with the room. No file, board or chat content is ever stored:
  * that traffic is peer-to-peer over DTLS-encrypted WebRTC data channels.
- * No TURN relay is configured: connections are STUN-only and fail honestly.
+ * TURN relay fallback: when TURN_KEY_ID + TURN_KEY_API_TOKEN (Cloudflare
+ * Realtime TURN) or TURN_URLS + TURN_USERNAME + TURN_CREDENTIAL (generic)
+ * are set in the Pages environment, /ice mints short-lived relay
+ * credentials so symmetric-NAT / strict-network peers can still connect.
+ * Relayed traffic stays DTLS-encrypted; the relay sees IPs and byte
+ * volume, never plaintext. Without those env vars, STUN-only.
  */
 import {
   MAX_JOIN_ATTEMPTS_PER_ROOM, MAX_JOINS_PER_IP_PER_HOUR, MAX_MESSAGES_PER_ROOM,
@@ -141,9 +146,71 @@ function fail(error, status, extra = {}) {
   return json({ ok: false, error, ...extra }, status);
 }
 
+export function turnConfigured(env) {
+  if (!env) return false;
+  if (env.TURN_KEY_ID && (env.TURN_KEY_API_TOKEN || env.TURN_API_TOKEN)) return true;
+  return !!(env.TURN_URLS && env.TURN_USERNAME && env.TURN_CREDENTIAL);
+}
+
 export async function health(env) {
   return json({ ok: true, configured: !!signalDb(env), transport: "d1-polling",
-    stun: true, turn: false, roomTtlMinutes: ROOM_TTL_MS / 60000 });
+    stun: true, turn: turnConfigured(env), roomTtlMinutes: ROOM_TTL_MS / 60000 });
+}
+
+const STUN_SERVERS = [
+  { urls: ["stun:stun.cloudflare.com:3478", "stun:stun.cloudflare.com:443"] },
+  { urls: "stun:stun.l.google.com:19302" },
+];
+const TURN_TTL_SECONDS = 3600;
+const MAX_ICE_PER_IP_PER_HOUR = 60;
+
+/** ICE config for one peer connection: STUN always, TURN relay fallback
+ * when configured. Credentials are short-lived and minted server-side;
+ * the long-lived TURN key never reaches the browser. Rate-limited per
+ * hashed IP when the signalling DB exists (manual mode has no room
+ * token, so this endpoint cannot require one). */
+export async function iceServers(env, request, input, fetchImpl) {
+  const doFetch = fetchImpl || fetch;
+  const db = signalDb(env);
+  if (db) {
+    await ensureSchema(db);
+    const ipHash = await hashIp(clientIp(request), env.SIGNAL_IP_PEPPER || "stackpile-signal");
+    if (!(await rateCheck(db, `ice:${ipHash}`, Date.now(), MAX_ICE_PER_IP_PER_HOUR))) {
+      return fail("rate_limited", 429, { message: "Too many connection attempts from this network. Try again later." });
+    }
+  }
+  if (env && env.TURN_KEY_ID && (env.TURN_KEY_API_TOKEN || env.TURN_API_TOKEN)) {
+    try {
+      const res = await doFetch(
+        `https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(env.TURN_KEY_ID)}/credentials/generate-ice-servers`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${env.TURN_KEY_API_TOKEN || env.TURN_API_TOKEN}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ ttl: TURN_TTL_SECONDS, customIdentifier: "stackpile-p2p" }),
+        },
+      );
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.iceServers) && data.iceServers.length) {
+          return json({ ok: true, iceServers: data.iceServers, turn: true, ttl: TURN_TTL_SECONDS });
+        }
+      }
+    } catch (e) { /* fall through to STUN-only rather than failing the connect */ }
+    return json({ ok: true, iceServers: STUN_SERVERS, turn: false, ttl: 0 });
+  }
+  if (env && env.TURN_URLS && env.TURN_USERNAME && env.TURN_CREDENTIAL) {
+    const urls = String(env.TURN_URLS).split(",").map((u) => u.trim()).filter(Boolean);
+    if (urls.length) {
+      return json({ ok: true, turn: true, ttl: TURN_TTL_SECONDS, iceServers: [
+        ...STUN_SERVERS,
+        { urls, username: env.TURN_USERNAME, credential: env.TURN_CREDENTIAL },
+      ] });
+    }
+  }
+  return json({ ok: true, iceServers: STUN_SERVERS, turn: false, ttl: 0 });
 }
 
 export async function createRoom(env, request, input, nowMs = Date.now()) {

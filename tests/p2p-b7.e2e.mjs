@@ -42,6 +42,7 @@ function fakeD1() {
 }
 const env = { SIGNAL_DB: fakeD1() };
 const ACTIONS = {
+  ice: (req, b) => signal.iceServers(env, req, b),
   rooms: (req, b) => signal.createRoom(env, req, b),
   join: (req, b) => signal.joinRoom(env, req, b),
   decide: (req, b) => signal.decide(env, b),

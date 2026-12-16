@@ -1,7 +1,7 @@
 /* B7 P2P Share + whiteboard collaboration tests.
    Signalling service against a real SQLite-backed D1 fake (node:sqlite),
    core validation, manual-code codec, compress/encrypt, transfer protocol,
-   and static honesty checks (privacy copy, no TURN, sponsors untouched).
+   and static honesty checks (privacy copy, TURN relay fallback, sponsors untouched).
    Run: node tests/p2p-b7.test.mjs */
 import fs from "node:fs";
 import assert from "node:assert";
@@ -81,6 +81,37 @@ const body = async (res) => ({ status: res.status, data: await res.json() });
   eq([h.data.ok, h.data.configured, h.data.turn], [true, false, false], "health unconfigured, no TURN");
   const c = await body(await signal.createRoom({}, req(), { kind: "share" }));
   eq([c.status, c.data.error], [503, "signalling_not_configured"], "create 503 without binding");
+}
+
+/* ---------- ICE / TURN relay fallback ---------- */
+{
+  const stunOnly = await body(await signal.iceServers({}, req(), {}));
+  eq([stunOnly.data.ok, stunOnly.data.turn], [true, false], "ice: STUN-only when TURN unconfigured");
+  ok(JSON.stringify(stunOnly.data.iceServers).includes("stun:"), "ice: STUN servers present");
+
+  let seenUrl = "", seenAuth = "";
+  const fakeFetch = async (url, opts) => {
+    seenUrl = url; seenAuth = opts.headers.Authorization;
+    return { ok: true, json: async () => ({ iceServers: [
+      { urls: ["stun:stun.cloudflare.com:3478"] },
+      { urls: ["turn:turn.cloudflare.com:3478?transport=udp", "turns:turn.cloudflare.com:443?transport=tcp"],
+        username: "u1", credential: "c1" },
+    ] }) };
+  };
+  const relay = await body(await signal.iceServers(
+    { TURN_KEY_ID: "key123", TURN_KEY_API_TOKEN: "secret456" }, req(), {}, fakeFetch));
+  eq([relay.data.ok, relay.data.turn], [true, true], "ice: TURN relay when configured");
+  ok(seenUrl.includes("/turn/keys/key123/credentials/generate-ice-servers"), "ice: Cloudflare credential endpoint");
+  eq(seenAuth, "Bearer secret456", "ice: key secret stays server-side in Authorization header");
+  ok(JSON.stringify(relay.data.iceServers).includes("turn:"), "ice: relay urls returned");
+  ok(!JSON.stringify(relay.data).includes("secret456"), "ice: long-lived secret never returned to browser");
+
+  const generic = await body(await signal.iceServers(
+    { TURN_URLS: "turn:relay.example:3478,turns:relay.example:5349", TURN_USERNAME: "u", TURN_CREDENTIAL: "c" },
+    req(), {}));
+  eq(generic.data.turn, true, "ice: generic TURN env supported");
+  const h2 = await body(await signal.health({ TURN_KEY_ID: "k", TURN_KEY_API_TOKEN: "s" }));
+  eq(h2.data.turn, true, "health reports TURN when configured");
 }
 
 /* ---------- full room lifecycle ---------- */
@@ -279,9 +310,10 @@ const P = loadCore();
     registerAck: (id, fn) => { ackFn = fn; }, unregisterAck: () => {},
   }), /declined/, "declined offer surfaces"); n++;
 
-  ok(P.PRIVACY_LONG.includes("never pass through our server"), "privacy copy: content peer-to-peer");
-  ok(P.PRIVACY_LONG.includes("no relay (TURN)"), "privacy copy: TURN absence honest");
-  ok(P.NAT_MESSAGE.includes("no relay"), "NAT failure copy honest");
+  ok(P.PRIVACY_LONG.includes("never pass through our server"), "privacy copy: signalling never sees content");
+  ok(P.PRIVACY_LONG.includes("TURN relay"), "privacy copy: relay fallback disclosed");
+  ok(P.PRIVACY_LONG.includes("cannot read your files"), "privacy copy: relay cannot read content");
+  ok(P.NAT_MESSAGE.includes("relay fallback"), "NAT failure copy mentions relay attempt");
 }
 
 /* ---------- static honesty + wiring checks ---------- */
@@ -293,8 +325,13 @@ const P = loadCore();
   ok(share.includes("Keep this tab open") || share.includes("keep the tab open") || share.includes("Keep the tab open"), "share: keep-tab-open warning");
   ok(wb.includes("wb-cursor") && wb.includes("wb-chat") && wb.includes("wb-laser"), "whiteboard: cursors/chat/laser");
   ok(!wb.includes("solo by design: there is no room"), "whiteboard: solo copy gone");
-  ok(!/turn:/i.test(coreJs), "no TURN server configured in client");
-  ok(coreJs.includes("stun:"), "STUN configured");
+  ok(coreJs.includes("loadIceServers"), "client fetches ICE config (STUN+TURN)");
+  ok(coreJs.includes("stun:"), "STUN fallback configured");
+  ok(coreJs.includes("qrcode-generator.js"), "QR vendor generator loaded on demand (blank-QR fix)");
+  ok(coreJs.includes("_armTimeout"), "connect timeout arms at negotiation, not construction");
+  ok(share.includes('data-sendto=\\"manual\\"'), "manual peer send button rendered");
+  ok(!share.includes("} else if (manualLink)"), "manual row not hidden behind room session");
+  ok(share.includes("resetJoinLabel"), "stale join label reset wired");
   const privacy = read("assets/js/app-part-13.js");
   ok(privacy.includes("P2P Share and Whiteboard rooms"), "privacy page section present");
   ok(privacy.includes("No file is ever stored server-side"), "privacy: no server file storage");

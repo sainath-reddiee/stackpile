@@ -7,6 +7,7 @@ import { json, methodNotAllowed, readJsonBody, sameOriginOk } from "../../_lib/s
 import * as signal from "../../_lib/signal/service.js";
 
 const ACTIONS = {
+  "ice": (env, request, body) => signal.iceServers(env, request, body),
   "rooms": (env, request, body) => signal.createRoom(env, request, body),
   "join": (env, request, body) => signal.joinRoom(env, request, body),
   "decide": (env, request, body) => signal.decide(env, body),

@@ -3,10 +3,10 @@
    Room mode: 6-character code + link/QR, host approval, per-receiver
    revocable invite links, 15-minute idle expiry. Manual mode: exchange
    connection codes with no server at all. Pre-send compress/encrypt
-   toggles. No TURN relay — direct connections only, honest failure. */
+   toggles. Direct first, encrypted TURN relay fallback on strict NAT. */
 "use strict";
 (function () {
-  var DESC = "Send files directly browser-to-browser over an encrypted WebRTC connection — no upload, no account, no file-size cap from a server. Create a room and share the 6-character code, link or QR; approve every joiner; give each receiver their own revocable link. Optionally compress or password-encrypt before sending. If room signalling is unavailable, exchange connection codes manually with no server involved. Keep the tab open until the transfer finishes: there is no relay and nothing is stored anywhere.";
+  var DESC = "Send files directly browser-to-browser over an encrypted WebRTC connection — no upload, no account, no file-size cap from a server. Create a room and share the 6-character code, link or QR; approve every joiner; give each receiver their own revocable link. Optionally compress or password-encrypt before sending. If room signalling is unavailable, exchange connection codes manually with no server involved. Keep the tab open until the transfer finishes. Direct connection first; if your network blocks it, an encrypted relay fallback carries the traffic (it cannot read it) and the tool says so. Nothing is stored anywhere.";
   function el(id) { return document.getElementById(id); }
 if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",location.origin+"/assets/js/p2p-core.js"+(window.__SPV?"?v="+window.__SPV:""),false);__x.send(null);if(__x.status>=200&&__x.status<300)(0,eval)(__x.responseText);}catch(e){}}
   var P = window.StackpileP2P;
@@ -224,7 +224,9 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
   function markConnected(peerId, link) {
     connected[peerId] = true;
     link.sendJson({ t: "hello", name: el("p2pName").value.trim() || "Guest" });
-    say("Connected to " + peerLabel(peerId) + " — direct, encrypted. You can send files now.");
+    say("Connected to " + peerLabel(peerId) + (link && link.relay
+      ? " — via encrypted relay (your network blocked a direct path; the relay cannot read files). You can send files now."
+      : " — direct, encrypted. You can send files now."));
     renderPeers();
   }
 
@@ -256,8 +258,9 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
         "</span>" +
         (connected.host ? "<button type=\"button\" class=\"act\" data-sendto=\"host\">Send files to host</button>" : "") +
         "</div>";
-    } else if (manualLink) {
-      html = "<div class=\"p2p-file\"><span><b>Manual peer</b> · " +
+    }
+    if (manualLink) {
+      html += "<div class=\"p2p-file\"><span><b>Manual peer</b> · " +
         (connected.manual ? "connected" : "connecting…") + "</span>" +
         (connected.manual ? "<button type=\"button\" class=\"act\" data-sendto=\"manual\">Send files</button>" : "") +
         "</div>";
@@ -342,6 +345,10 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
       el("p2pManual").scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
+  function resetJoinLabel() {
+    var b = el("p2pJoin");
+    if (b) b.textContent = "Ask to join";
+  }
   function joinRoom(code, secret, inviteToken) {
     if (session) { say("Already in a room — leave it first.", true); return; }
     var name = el("p2pName").value.trim() || P.randomName();
@@ -349,6 +356,7 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
     session = new P.RoomSession("share", sessionHooks());
     session.join(code, name, secret, inviteToken).then(function () {
       el("p2pJoinBox").hidden = true;
+      resetJoinLabel();
       say("Asked to join room " + code + " as " + name + ". Wait for the host to approve you — keep this tab open.");
       renderPeers();
     }).catch(function (e) {
@@ -360,11 +368,21 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
   /* ---------- manual UI ---------- */
   function manualHooks() {
     return {
-      onConnected: function () { markConnected("manual", manualLink); },
+      onConnected: function (link) { if (link) manualLink = link; markConnected("manual", manualLink); },
       onMessage: function (obj) { onPeerMessage("manual", obj, manualLink); },
       onBinary: function (buf) { onPeerBinary("manual", buf); },
-      onTimeout: function () { say(P.NAT_MESSAGE, true); },
-      onState: function (s) { if (s === "failed") say(P.NAT_MESSAGE, true); }
+      onTimeout: function () {
+        delete connected.manual;
+        say(P.NAT_MESSAGE + " Create a fresh code and try again.", true);
+        renderPeers();
+      },
+      onState: function (s) {
+        if (s === "failed" || s === "closed") {
+          delete connected.manual;
+          if (s === "failed") say(P.NAT_MESSAGE, true);
+          renderPeers();
+        }
+      }
     };
   }
   function manualCreate() {
@@ -381,7 +399,7 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
   function manualAcceptAnswer() {
     if (!manual) { say("Create your code first.", true); return; }
     manual.acceptAnswer(el("p2pManualAnswer").value)
-      .then(function () { say("Answer accepted — connecting directly…"); })
+      .then(function () { say("Answer accepted — connecting…"); renderPeers(); })
       .catch(function (e) { say(e.message, true); });
   }
   function manualJoin() {
@@ -438,9 +456,8 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
     files = []; receivers = {}; ackWaiters = {}; acceptWaiters = {}; connected = {}; invites = [];
     root.innerHTML = "<style>" + CSS + "</style><div class=\"p2p-wrap\">"
       + '<div class="p2p-card"><h3>Send or receive, browser to browser</h3>'
-      + "<p class=\"p2p-note\">" + P.esc(P.PRIVACY_SHORT) + " There is no relay: "
-      + "if a direct connection is impossible on your network, this tool says so "
-      + "instead of routing your file through a server. <b>Keep this tab open</b> "
+      + "<p class=\"p2p-note\">" + P.esc(P.PRIVACY_SHORT) + " "
+      + "<b>Keep this tab open</b> "
       + "until transfers finish — closing it ends the room.</p>"
       + '<p class="p2p-note" id="p2pHealth">Checking room signalling…</p>'
       + '<div><label class="f" for="p2pName">Your display name (shown to the other side)</label>'
@@ -516,6 +533,14 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
       el("p2pPasswordBox").hidden = !this.checked;
     });
     el("p2pCreate").onclick = createRoom;
+    el("p2pJoinCode").addEventListener("input", function () {
+      resetJoinLabel();
+      el("p2pJoin").onclick = function () {
+        var code = el("p2pJoinCode").value.trim().toUpperCase();
+        if (code.length !== 6) { say("Room codes are 6 characters.", true); return; }
+        joinRoom(code, "", "");
+      };
+    });
     el("p2pJoin").onclick = function () {
       var code = el("p2pJoinCode").value.trim().toUpperCase();
       if (code.length !== 6) { say("Room codes are 6 characters.", true); return; }
@@ -528,6 +553,7 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
       el("p2pRoomBox").hidden = true;
       el("p2pCreate").disabled = false;
       el("p2pJoinBox").hidden = false;
+      resetJoinLabel();
       renderPeers(); renderInvites();
       say("Left. The room is closed and its server record deleted.");
     };
@@ -564,7 +590,7 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
       var box = el("p2pHealth");
       if (!box) return;
       box.textContent = h && h.configured
-        ? "Room signalling is on. Files still go directly browser-to-browser."
+        ? "Room signalling is on" + (h.turn ? ", with encrypted relay fallback for strict networks." : ". Direct connections only right now — strict networks may fail.")
         : "Room signalling is not switched on yet on this site — manual mode below works fully with no server.";
     });
 
