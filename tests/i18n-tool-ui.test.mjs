@@ -14,8 +14,7 @@ async function t(name, fn) { await fn(); passed++; console.log("ok -", name); }
 
 const LOCALES = ["de", "fr", "es", "pt", "ja", "hi", "te"];
 const source = JSON.parse(fs.readFileSync("scripts/i18n-tool-ui-source.json", "utf8"));
-const translations = JSON.parse(
-  fs.readFileSync("scripts/i18n-tool-ui-translations.json", "utf8"));
+const translations = (() => { const man = JSON.parse(fs.readFileSync("scripts/i18n-tool-ui-translations.json", "utf8")); if (!man.parts) return man; const out = {}; for (const part of man.parts) Object.assign(out, JSON.parse(fs.readFileSync("scripts/" + part, "utf8"))); return out; })();
 const { selectForTranslation } = require("../scripts/extract-tool-ui-strings.js");
 
 await t("extraction: deduped, exclusions counted, no sample/name leakage", () => {
