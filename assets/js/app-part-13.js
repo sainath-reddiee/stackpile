@@ -256,10 +256,12 @@ function renderDiscovery(){
   if(g&&typeof ARTICLES!=="undefined"){
     var arts=ARTICLES.filter(function(a){return !a.cat||a.cat==="Data Engineering";}).slice(0,6);
     g.innerHTML='<div class="blog-grid">'+arts.map(function(a){
-      return '<a class="blog-card" style="text-decoration:none" href="/blog/'+a.slug+'" data-article="'+a.slug+'"><span class="bc-tag">Guide</span><b>'+esc(a.title)+'</b><span class="bc-ex">'+esc(a.excerpt)+'</span><span class="bc-meta">'+a.mins+' min read</span></a>';
+      var href=(typeof spLocaleUrl==="function")?spLocaleUrl("/blog/"+a.slug):"/blog/"+a.slug;
+      return '<a class="blog-card" style="text-decoration:none" href="'+esc(href)+'" data-article="'+a.slug+'"><span class="bc-tag">Guide</span><b>'+esc(a.title)+'</b><span class="bc-ex">'+esc(a.excerpt)+'</span><span class="bc-meta">'+a.mins+' min read</span></a>';
     }).join("")+'</div>';
   }
   var dv=$("discView");if(dv)wireDeckLinks(dv);
+  if(typeof spLocaleizeAnchors==="function")spLocaleizeAnchors(dv||document.getElementById("discView"));
   var db=$("discDirBtn");
   if(db&&!db.getAttribute("data-wired")){db.setAttribute("data-wired","1");db.addEventListener("click",function(){openDirectory();});}
 }
@@ -313,6 +315,7 @@ function renderPage(key){
   CURPAGE={v:"page",key:key};
   pageFrom="home";
   $("pageBody").innerHTML='<h1 style="font-size:1.5rem;font-weight:900;letter-spacing:-.02em;margin:0 0 6px">'+esc(p.title)+'</h1>'+p.body;
+  if(typeof spLocaleizeAnchors==="function")spLocaleizeAnchors($("pageBody"));
   if(key==="coffee"&&typeof window.fillSupportLinks==="function")window.fillSupportLinks();
 }
 function articleBySlug(slug){
@@ -322,6 +325,7 @@ function articleBySlug(slug){
 }
 function renderArticle(slug){
   var a=articleBySlug(slug);
+  var blogHome=(typeof spLocaleUrl==="function")?spLocaleUrl("/blog"):"/blog";
   if(!a){
     /* Unknown slug (bad link, or a stale bundle after an update): show a
        plain not-found page and KEEP the URL. The old fallback opened the
@@ -329,7 +333,7 @@ function renderArticle(slug){
        article unreachable until a hard refresh. */
     pageFrom="blog";
     CURPAGE={v:"page",article:slug};
-    $("pageBody").innerHTML='<p class="art-meta">Blog</p><h1 style="font-size:1.5rem;margin:0 0 6px">That article is not here</h1><div class="art-body"><p>There is no article at /blog/'+esc(slug)+' — the link may be from before the article moved, or the page may have loaded with files from before the latest update. A hard refresh (Ctrl+F5) usually fixes the second case.</p><p><a class="act" href="/blog" data-nav-page="blog">Browse all guides →</a></p></div>';
+    $("pageBody").innerHTML='<p class="art-meta">Blog</p><h1 style="font-size:1.5rem;margin:0 0 6px">That article is not here</h1><div class="art-body"><p>There is no article at /blog/'+esc(slug)+' — the link may be from before the article moved, or the page may have loaded with files from before the latest update. A hard refresh (Ctrl+F5) usually fixes the second case.</p><p><a class="act" href="'+esc(blogHome)+'" data-nav-page="blog">Browse all guides →</a></p></div>';
     return;
   }
   pageFrom="blog";
@@ -337,10 +341,34 @@ function renderArticle(slug){
   var t=toolById(a.tool);
   var date=a.date||(a.slug.indexOf("vs-")===0?"11 Dec 2026":"9 Dec 2026");
   var body=a.body; /* builds lazily; also settles a.mins to the exact count */
-  $("pageBody").innerHTML='<p class="art-meta">Blog · '+esc(a.cat||"Data Engineering")+' · '+esc(date)+' · '+a.mins+' min read</p><h1 style="font-size:1.5rem;margin:0 0 6px">'+esc(a.title)+'</h1><div class="art-body">'+body+(t?'<div class="art-cta"><a class="act" href="/tool/'+esc(t.id)+'" data-open-tool="'+esc(t.id)+'">Open the '+esc(t.name)+' →</a></div>':"")+artRelatedBoxHtml(a)+'</div>';
-  /* Batch 3: localized article pack (de/fr/es/pt/ja) swaps the body. */
+  /* Batch 3: localized article pack swaps the body. Skip the English
+     full-body write when a locale pack is expected — that flash fought
+     edge HTML and queued page-translate on a throwaway English DOM. */
   var loc=window.__SP_LOCALE;
-  if(loc&&{ar:1,de:1,es:1,fr:1,id:1,it:1,ja:1,ko:1,nl:1,pl:1,pt:1,ru:1,tr:1,uk:1,vi:1,zh:1}[loc]){
+  var locOk=!!(loc&&{ar:1,de:1,es:1,fr:1,id:1,it:1,ja:1,ko:1,nl:1,pl:1,pt:1,ru:1,tr:1,uk:1,vi:1,zh:1}[loc]);
+  var PT=window.StackpilePageTranslate;
+  var paintEn=function(){
+    /* Pack miss / non-edge locale: fail open to English body. Pause the
+       translate observer around the wholesale replace so we do not queue
+       every child as its own translate root (Russian→Blog thrash). */
+    var toolHref=t?((typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id):"";
+    if(PT&&PT.pauseWatch)PT.pauseWatch();
+    try{
+      $("pageBody").innerHTML='<p class="art-meta">Blog · '+esc(a.cat||"Data Engineering")+' · '+esc(date)+' · '+a.mins+' min read</p><h1 style="font-size:1.5rem;margin:0 0 6px">'+esc(a.title)+'</h1><div class="art-body">'+body+(t?'<div class="art-cta"><a class="act" href="'+esc(toolHref)+'" data-open-tool="'+esc(t.id)+'">Open the '+esc(t.name)+' →</a></div>':"")+artRelatedBoxHtml(a)+'</div>';
+      if(typeof spLocaleizeAnchors==="function")spLocaleizeAnchors($("pageBody"));
+    }finally{
+      if(PT&&PT.resumeWatch)PT.resumeWatch();
+    }
+  };
+  if(!locOk)paintEn();
+  else{
+    var pb=$("pageBody");
+    var edgeKeep=pb&&pb.childNodes.length&&pb.querySelector&&pb.querySelector(".art-body,h1");
+    if(!edgeKeep){
+      $("pageBody").innerHTML='<p class="art-meta">Blog · '+esc(a.cat||"Data Engineering")+' · '+esc(date)+'</p><h1 style="font-size:1.5rem;margin:0 0 6px">'+esc(a.title)+'</h1><div class="art-body" data-sp-art-pending></div>';
+    }
+  }
+  if(locOk){
     /* Error 1102/bandwidth fix: fetch only the part whose sorted-slug
        range holds this article and extract just its array from the
        part text — never download/parse the whole 13-24MB locale pack.
@@ -348,8 +376,14 @@ function renderArticle(slug){
     window.__SP_BLOG_ART=window.__SP_BLOG_ART||{};
     var apply=function(art){
       if(!art||!CURPAGE||CURPAGE.article!==slug)return;
-      $("pageBody").innerHTML=art[2];
-      document.title=art[0]+" — Stackpile";
+      if(PT&&PT.pauseWatch)PT.pauseWatch();
+      try{
+        $("pageBody").innerHTML=art[2];
+        document.title=art[0]+" — Stackpile";
+        if(typeof spLocaleizeAnchors==="function")spLocaleizeAnchors($("pageBody"));
+      }finally{
+        if(PT&&PT.resumeWatch)PT.resumeWatch();
+      }
     };
     var extractArt=function(text){
       var needle=JSON.stringify(slug)+":[";
@@ -385,12 +419,12 @@ function renderArticle(slug){
         });
         return chain;
       }).then(function(art){
-        if(!art)return;
+        if(!art){paintEn();return;}
         var keys=Object.keys(window.__SP_BLOG_ART);
         if(keys.length>=20)delete window.__SP_BLOG_ART[keys[0]];
         window.__SP_BLOG_ART[cacheKey]=art;
         apply(art);
-      }).catch(function(){});
+      }).catch(function(){paintEn();});
   }
 }
 var BLOG_FILTER="";
@@ -405,9 +439,21 @@ function renderBlog(){
   /* Identical-title cards (duplicate-tool guide twins) show once. */
   var seenTitle={};list=list.filter(function(a){var k=String(a.title||"").toLowerCase();if(seenTitle[k])return false;seenTitle[k]=1;return true;});
   var bc=$("blogCount");if(bc)bc.textContent=list.length+" guide"+(list.length===1?"":"s");
-  wrap.innerHTML=list.length?'<div class="blog-grid">'+list.map(function(a,i){
-    return '<a class="blog-card'+(i===0&&!q?" feat":"")+'" style="text-decoration:none" href="/blog/'+a.slug+'" data-article="'+a.slug+'"><span class="bc-tag">'+esc(a.cat||"Data Engineering")+'</span><b>'+esc(a.title)+'</b><span class="bc-ex">'+esc(a.excerpt)+'</span><span class="bc-meta">'+(a.auto?"Guide · ":"")+a.mins+' min read</span></a>';
-  }).join("")+'</div>':'<div class="empty" role="status">No guides match. <button type="button" class="fclear" id="blogClearFilter">Clear filter</button></div>';
+  var PT=window.StackpilePageTranslate;
+  var lang=(typeof CUR_LANG!=="undefined"&&CUR_LANG)||window.__SP_LOCALE||"en";
+  if(PT&&PT.pauseWatch)PT.pauseWatch();
+  try{
+    wrap.innerHTML=list.length?'<div class="blog-grid">'+list.map(function(a,i){
+      var href=(typeof spLocaleUrl==="function")?spLocaleUrl("/blog/"+a.slug):"/blog/"+a.slug;
+      return '<a class="blog-card'+(i===0&&!q?" feat":"")+'" style="text-decoration:none" href="'+esc(href)+'" data-article="'+a.slug+'"><span class="bc-tag">'+esc(a.cat||"Data Engineering")+'</span><b>'+esc(a.title)+'</b><span class="bc-ex">'+esc(a.excerpt)+'</span><span class="bc-meta">'+(a.auto?"Guide · ":"")+a.mins+' min read</span></a>';
+    }).join("")+'</div>':'<div class="empty" role="status">No guides match. <button type="button" class="fclear" id="blogClearFilter">Clear filter</button></div>';
+  }finally{
+    if(PT&&PT.resumeWatch)PT.resumeWatch();
+  }
+  if(typeof spLocaleizeAnchors==="function")spLocaleizeAnchors(wrap);
+  /* One intentional pass after the wholesale grid replace — avoids the
+     MutationObserver queuing every card as its own translate root. */
+  if(lang!=="en"&&PT&&PT.translatePage)PT.translatePage(lang,wrap,{quiet:true});
   var bcf=$("blogClearFilter");if(bcf)bcf.addEventListener("click",function(){BLOG_FILTER="";var bf2=$("blogFilter");if(bf2)bf2.value="";renderBlog();});
   var bf=$("blogFilter");
   if(bf&&!bf.getAttribute("data-wired")){
@@ -474,9 +520,18 @@ function artToolMap(){
   return _ART_TOOLMAP;
 }
 function artTool(id){var m=artToolMap();return m[id]||null;}
-function artCatHref(cat){return "/"+(typeof catSlug==="function"?catSlug(cat):String(cat).toLowerCase().replace(/[^a-z0-9]+/g,"-"));}
-function artToolLink(t,text){return '<a href="/tool/'+esc(t.id)+'" data-open-tool="'+esc(t.id)+'">'+esc(text||t.name)+"</a>";}
-function artGuideLink(t,text){return '<a href="/blog/'+esc(t.id)+'" data-article="'+esc(t.id)+'">'+esc(text||t.name)+"</a>";}
+function artCatHref(cat){
+  var p="/"+(typeof catSlug==="function"?catSlug(cat):String(cat).toLowerCase().replace(/[^a-z0-9]+/g,"-"));
+  return (typeof spLocaleUrl==="function")?spLocaleUrl(p):p;
+}
+function artToolLink(t,text){
+  var href=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
+  return '<a href="'+esc(href)+'" data-open-tool="'+esc(t.id)+'">'+esc(text||t.name)+"</a>";
+}
+function artGuideLink(t,text){
+  var href=(typeof spLocaleUrl==="function")?spLocaleUrl("/blog/"+t.id):"/blog/"+t.id;
+  return '<a href="'+esc(href)+'" data-article="'+esc(t.id)+'">'+esc(text||t.name)+"</a>";
+}
 function artCatLink(cat){return '<a href="'+esc(artCatHref(cat))+'" data-nav-cat="'+esc(cat)+'">'+esc(cat)+"</a>";}
 function artExcerpt(t,d){
   var byok=artIsByok(t);
@@ -698,9 +753,11 @@ function artCheckHtml(t,type,seed){
 function faqRichText(answer){
   return esc(answer).replace(/\[\[(tool|blog|page):([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g,function(m,kind,id,label){
     var text=label||id;
-    if(kind==="tool")return '<a href="/tool/'+id+'" data-open-tool="'+id+'">'+text+"</a>";
-    if(kind==="blog")return '<a href="/blog/'+id+'" data-article="'+id+'">'+text+"</a>";
-    return '<a href="/page/'+id+'" data-nav-page="'+id+'">'+text+"</a>";
+    var path=kind==="tool"?"/tool/"+id:kind==="blog"?"/blog/"+id:"/page/"+id;
+    var href=(typeof spLocaleUrl==="function")?spLocaleUrl(path):path;
+    if(kind==="tool")return '<a href="'+href+'" data-open-tool="'+id+'">'+text+"</a>";
+    if(kind==="blog")return '<a href="'+href+'" data-article="'+id+'">'+text+"</a>";
+    return '<a href="'+href+'" data-nav-page="'+id+'">'+text+"</a>";
   });
 }
 function faqPlainText(answer){
@@ -1302,7 +1359,7 @@ function renderPileDeck(){
     h+='<button type="button" class="deck-head" data-deck-toggle="'+esc(cat)+'" aria-expanded="'+(open?"true":"false")+'"><span class="cat-ico" style="background:'+catColor(cat)+'">'+catGlyph(cat)+'</span><span class="deck-name">'+esc(tCat(cat))+(cat==="Medical Coding"?'<span class="deck-love" title="Made with love for my wife, a medical coder">\u2665 for my wife</span>':'')+'</span><span class="deck-count">'+esc(tStr("toolsCount").replace("{n}",c[1]))+'</span><span class="deck-chev" aria-hidden="true">'+(open?"\u25be Fan in":"\u25b8 Fan out")+'</span></button>';
     h+='<div class="deck-fan"><div class="deck-fan-clip"><div class="deck-fan-in">';
     h+='<p class="cat-purpose">'+esc(tCatPurpose(cat))+'</p>';
-    h+='<div class="deck-tools">'+tools.map(function(t){return '<a class="deck-tool" style="text-decoration:none" href="/tool/'+t.id+'" data-open-tool="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span>'+esc(tName(t))+'</span></a>';}).join("")+'</div>';
+    h+='<div class="deck-tools">'+tools.map(function(t){var th=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;return '<a class="deck-tool" style="text-decoration:none" href="'+th+'" data-open-tool="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span>'+esc(tName(t))+'</span></a>';}).join("")+'</div>';
     h+='<a class="act2 cat-all" style="text-decoration:none" href="'+artCatHref(cat)+'" data-nav-cat="'+esc(cat)+'">'+esc(tStr("allToolsN").replace("{n}",c[1]))+'</a>';
     h+='</div></div></div></div>';
     return h;
@@ -1342,7 +1399,8 @@ function renderChrome(){
   (typeof favorites!=="undefined"?favorites:[]).slice(0,4).forEach(function(id){if(quickIds.indexOf(id)<0)quickIds.push(id);});
   quickAnchors.concat(_qrest).forEach(function(id){if(quickIds.length<14&&quickIds.indexOf(id)<0)quickIds.push(id);});
   $("quickGrid").innerHTML=quickIds.map(function(id){var t=toolById(id);if(!t)return "";
-    return '<a class="quick" style="text-decoration:none" href="/tool/'+t.id+'" data-open-tool="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><b>'+esc(tName(t))+'</b></a>';}).join("");
+    var th=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
+    return '<a class="quick" style="text-decoration:none" href="'+th+'" data-open-tool="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><b>'+esc(tName(t))+'</b></a>';}).join("");
   /* Studios: THE canonical studio list — the home grid, its count and
      window.STACKPILE_STUDIOS all read this one array, so the number of
      studios can never drift between surfaces. (STUDIO_FOCUS_TOOLS in
@@ -1364,7 +1422,8 @@ function renderChrome(){
   var scEl=$("studioCount");if(scEl)scEl.textContent=studioIds.length+" studios";
   var sg=$("studioGrid");
   if(sg)sg.innerHTML=studioIds.map(function(pair){var t=toolById(pair[0]);if(!t)return "";
-    return '<a class="studio-card" style="text-decoration:none" href="/tool/'+t.id+'" data-open-tool="'+t.id+'"><span class="sc-top"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span><b>'+esc(tName(t))+'</b><br><span class="sc-cat">'+esc(t.cat)+'</span></span></span><p>'+esc(pair[1])+'</p><span class="sc-open">Open the studio →</span></a>';}).join("");
+    var th=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
+    return '<a class="studio-card" style="text-decoration:none" href="'+esc(th)+'" data-open-tool="'+t.id+'"><span class="sc-top"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span><b>'+esc(tName(t))+'</b><br><span class="sc-cat">'+esc(t.cat)+'</span></span></span><p>'+esc(pair[1])+'</p><span class="sc-open">Open the studio →</span></a>';}).join("");
   /* most used: ranked Top 20 by real on-device use — renderMostUsed */
   renderMostUsed();
   /* Category navigation lives in the rail (#headCats) and the Pile Deck;
@@ -1384,6 +1443,12 @@ function renderChrome(){
     if(b.hasAttribute("data-wired"))return;
     b.addEventListener("click",function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(e.button&&e.button!==0))return;e.preventDefault();gotoTool(b.getAttribute("data-goto"));});
   });
+  if(typeof spLocaleizeAnchors==="function"){
+    spLocaleizeAnchors($("quickGrid"));
+    spLocaleizeAnchors($("studioGrid"));
+    spLocaleizeAnchors($("pileDeck"));
+    spLocaleizeAnchors($("headCats"));
+  }
 }
 $("topSearch").addEventListener("input",function(){
   var v=$("topSearch").value;dirState.q=v;renderDir();

@@ -1200,10 +1200,49 @@ function stripLocale(path){
    static locale (/de/tool/..., /ar/blog/...), so in-app navigation
    never drops the endpoint the picker/middleware landed on.
    English and in-place-only languages (hi/te/bn/ta/ur, native
-   instant dictionary + Bergamot, no static pages) write unprefixed. */
+   instant dictionary + Bergamot, no static pages) write unprefixed.
+
+   Boot caveat: CUR_LANG defaults to "en" until shell-batch8 restoreLang
+   runs, which is AFTER app-part-17's first syncRoute. Treating that
+   default as authoritative made syncRoute strip /ru/... via replaceState,
+   then restoreLang location.replace'd back to /ru/... — infinite reload
+   on every localized deep link (owner: Russian → Blog). Prefer the URL
+   prefix (and only then the middleware boot pin) while CUR_LANG is still
+   the English default. Explicit non-English CUR_LANG still wins. */
+(function spPinLocaleFromBoot(){
+  var pin=window.__SP_LOCALE;
+  if(!pin||!SP_LOCALES[pin]){
+    try{
+      var m=/^\/([a-z]{2})(\/|$)/.exec((typeof location!=="undefined"&&location.pathname)||"");
+      if(m&&SP_LOCALES[m[1]])pin=m[1];
+    }catch(e){}
+  }
+  if(!pin||!SP_LOCALES[pin])return;
+  if(typeof CUR_LANG!=="undefined"&&CUR_LANG==="en"){
+    CUR_LANG=pin;
+    try{localStorage.setItem("stackpile_lang_v1",pin);}catch(e){}
+  }
+  if(!window.__SP_LOCALE)window.__SP_LOCALE=pin;
+})();
 function spActiveLocale(){
-  var c=(typeof CUR_LANG!=="undefined"&&CUR_LANG)||window.__SP_LOCALE||"en";
-  return SP_LOCALES[c]?c:"";
+  var c=(typeof CUR_LANG!=="undefined"&&CUR_LANG)||"";
+  /* Explicit non-English pick: static locales keep their prefix;
+     in-place-only (hi/te/…) write unprefixed even if __SP_LOCALE lingers. */
+  if(c&&c!=="en")return SP_LOCALES[c]?c:"";
+  /* Default English before applyLang: keep whatever prefix is already
+     in the URL so syncRoute cannot strip /ru/... and fight restoreLang.
+     Do NOT fall back to __SP_LOCALE while CUR_LANG==="en" — that would
+     re-prefix after an explicit English pick still mid-navigation. */
+  try{
+    var path=(typeof location!=="undefined"&&location.pathname)||"";
+    var m=/^\/([a-z]{2})(\/|$)/.exec(path);
+    if(m&&SP_LOCALES[m[1]])return m[1];
+  }catch(e){}
+  if(!c){
+    var pin=window.__SP_LOCALE;
+    if(pin&&SP_LOCALES[pin])return pin;
+  }
+  return "";
 }
 function spLocaleUrl(r){
   var loc=spActiveLocale();
@@ -1213,6 +1252,23 @@ function spLocaleUrl(r){
   var rest=q>=0?String(r).slice(q):"";
   if(p==="/"||!p)return "/"+loc+"/"+rest;
   return "/"+loc+p+rest;
+}
+/* Prefix SPA-injected anchors so middle-click / open-in-new-tab stay on
+   the active locale endpoint (edge HTML is already rewritten; client
+   renders of blog cards, page bodies and tool grids are not). */
+function spLocaleizeAnchors(root){
+  if(!root||typeof root.querySelectorAll!=="function"||!spActiveLocale())return;
+  var nodes=root.querySelectorAll('a[href^="/"]');
+  for(var i=0;i<nodes.length;i++){
+    var a=nodes[i],h=a.getAttribute("href");
+    if(!h||h.charAt(1)==="/")continue;
+    if(/^\/(assets|api|admin|functions|\.well-known)(\/|$)/.test(h))continue;
+    var path=h.split(/[?#]/)[0];
+    var m=/^\/([a-z]{2})(\/|$)/.exec(path);
+    if(m&&SP_LOCALES[m[1]])continue;
+    var next=spLocaleUrl(h);
+    if(next&&next!==h)a.setAttribute("href",next);
+  }
 }
 function readRouteRaw(){
   var hash=location.hash||"";

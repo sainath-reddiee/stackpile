@@ -73,6 +73,7 @@ if(typeof window.applyLang==="function"&&!window.applyLang._spB8){
       else localStorage.removeItem(LANG_KEY);
     }catch(e){}
     syncLangSel();
+    if(typeof spLocaleizeAnchors==="function")spLocaleizeAnchors(document.body);
   };
   wrapped._spB8=true;
   window.applyLang=wrapped;
@@ -94,17 +95,30 @@ syncLangSel();
 (function restoreLang(){
   var saved=null;
   try{saved=localStorage.getItem(LANG_KEY);}catch(e){}
+  /* Middleware / early router pin wins over a stale localStorage key. */
+  if(window.__SP_LOCALE&&typeof I18N!=="undefined"&&I18N[window.__SP_LOCALE])
+    saved=window.__SP_LOCALE;
   if(!saved||saved==="en"||typeof I18N==="undefined"||!I18N[saved]||typeof setLanguage!=="function")return;
   /* Self-heal stale sessions: if a static locale was picked in an old
      in-place shell (pre locale-endpoint navigation), the saved choice
      exists but the URL is still unprefixed (or prefixed with another
      locale). Replace to the saved locale endpoint for this exact
      route so URL and language agree; English pick clears the key.
-     In-place-only languages restore via dictionary + Bergamot. */
+     In-place-only languages restore via dictionary + Bergamot.
+
+     Never full-reload when the path already carries this locale or
+     __SP_LOCALE matches — that fought early syncRoute stripping and
+     reloaded forever on /ru/blog and friends. */
   if(typeof SP_STATIC_LOCALES!=="undefined"&&SP_STATIC_LOCALES[saved]&&
      typeof spLocaleTarget==="function"&&location.protocol!=="file:"){
+    var here=location.pathname+(location.search||"")+(location.hash||"");
+    var pathLang=(/^\/([a-z]{2})(\/|$)/.exec(location.pathname||"")||[])[1];
+    if(pathLang===saved||window.__SP_LOCALE===saved){
+      setLanguage(saved,{inPlace:true});
+      return;
+    }
     var target=spLocaleTarget(saved,location.pathname,location.search,location.hash);
-    if(target&&target!==location.pathname+(location.search||"")+(location.hash||"")){
+    if(target&&target!==here){
       location.replace(target);
       return;
     }
@@ -132,25 +146,26 @@ function ensureCrumbs(){
   return crumbsEl;
 }
 function catSlugOf(c){return typeof spCatSlug==="function"?spCatSlug(c):String(c).toLowerCase().replace(/[^a-z0-9]+/g,"-");}
+function crumbHref(p){return (typeof spLocaleUrl==="function")?spLocaleUrl(p):p;}
 function currentCrumbs(){
   var cl=document.body.classList;
   if(cl.contains("focus")&&typeof activeTool!=="undefined"&&activeTool){
-    return [{name:"Stackpile",href:"/"},
-            {name:activeTool.cat,href:"/"+catSlugOf(activeTool.cat)},
-            {name:activeTool.name,href:"/tool/"+activeTool.id}];
+    return [{name:"Stackpile",href:crumbHref("/")},
+            {name:activeTool.cat,href:crumbHref("/"+catSlugOf(activeTool.cat))},
+            {name:activeTool.name,href:crumbHref("/tool/"+activeTool.id)}];
   }
   if(cl.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat){
-    return [{name:"Stackpile",href:"/"},{name:CATVIEW.cat,href:"/"+catSlugOf(CATVIEW.cat)}];
+    return [{name:"Stackpile",href:crumbHref("/")},{name:CATVIEW.cat,href:crumbHref("/"+catSlugOf(CATVIEW.cat))}];
   }
   if(cl.contains("pagev")&&typeof CURPAGE!=="undefined"&&CURPAGE){
     if(CURPAGE.article){
       var t=CURPAGE.article;
       if(typeof articleBySlug==="function"){var a=articleBySlug(CURPAGE.article);if(a&&a.title)t=a.title;}
-      return [{name:"Stackpile",href:"/"},{name:"Blog",href:"/blog"},{name:t,href:"/blog/"+CURPAGE.article}];
+      return [{name:"Stackpile",href:crumbHref("/")},{name:"Blog",href:crumbHref("/blog")},{name:t,href:crumbHref("/blog/"+CURPAGE.article)}];
     }
     if(CURPAGE.key){
       var p=(typeof PAGES!=="undefined"&&PAGES[CURPAGE.key])||null;
-      return [{name:"Stackpile",href:"/"},{name:p?p.title:CURPAGE.key,href:"/page/"+CURPAGE.key}];
+      return [{name:"Stackpile",href:crumbHref("/")},{name:p?p.title:CURPAGE.key,href:crumbHref("/page/"+CURPAGE.key)}];
     }
   }
   return null;

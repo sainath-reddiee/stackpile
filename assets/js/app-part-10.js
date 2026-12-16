@@ -256,7 +256,8 @@ function renderMostUsed(){
        No description line, no per-row reason; the ranking note above
        the list is the only explanation, and the ranking itself is
        unchanged (real opens/runs on this device, runs weigh double). */
-    return '<a class="mu-row" href="/tool/'+t.id+'" data-mu-goto="'+t.id+'">'
+    var th=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
+    return '<a class="mu-row" href="'+th+'" data-mu-goto="'+t.id+'">'
       +'<span class="mu-rank" aria-hidden="true">'+(i+1)+'</span>'
       +'<span class="mu-name">'+esc(tName(t))+'</span>'+(muScore(t.id)>0?'<span class="mu-n" title="Opens plus runs on this device">'+(USAGE[t.id].o+USAGE[t.id].r)+'\u00d7</span>':'')
       +'<span class="mu-cat" style="background:'+catColor(t.cat)+'">'+esc(tCat(t.cat))+'</span></a>';
@@ -533,10 +534,12 @@ function catCardHTML(t){
   if(t.cat==="Images")tagList=tagList.filter(function(g){return g!=="image"&&g!=="file";}).slice(0,3);
   var tags=tagList.map(function(g){return "<span>"+esc(tagLabel(g))+"</span>";}).join("");
   var badge=(typeof sp5DeferredBadge==="function")?sp5DeferredBadge(t):"";
-  return '<a class="feat-card" href="/tool/'+t.id+'" data-goto="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span><b>'+esc(tName(t))+'</b>'+badge+'<span class="fc-d">'+esc(tDesc(t))+'</span>'+(tags?'<span class="fc-tags">'+tags+'</span>':"")+'</span></a>';
+  var th=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
+  return '<a class="feat-card" href="'+th+'" data-goto="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span><b>'+esc(tName(t))+'</b>'+badge+'<span class="fc-d">'+esc(tDesc(t))+'</span>'+(tags?'<span class="fc-tags">'+tags+'</span>':"")+'</span></a>';
 }
 function catPopRowHTML(t,rank){
-  return '<a class="trow" href="/tool/'+t.id+'" data-goto="'+t.id+'"><b>'+rank+'. '+esc(tName(t))+'</b><span>'+esc(tCat(t.cat))+'</span></a>';
+  var th=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
+  return '<a class="trow" href="'+th+'" data-goto="'+t.id+'"><b>'+rank+'. '+esc(tName(t))+'</b><span>'+esc(tCat(t.cat))+'</span></a>';
 }
 function openCategory(cat){
   pushNav();exitFocus();closeSettings();closeLibrary();clearViews();
@@ -641,6 +644,7 @@ function renderCatView(){
   Array.prototype.forEach.call(document.querySelectorAll("#catView [data-cat-all]"),function(b){
     b.addEventListener("click",function(e){if(spNavClick(e))openCategory(b.getAttribute("data-cat-all"));});
   });
+  if(typeof spLocaleizeAnchors==="function")spLocaleizeAnchors($("catView"));
   var f=$("catFilter"),s=$("catSort");
   if(f&&!f.getAttribute("data-wired")){f.setAttribute("data-wired","1");f.addEventListener("input",function(){CATVIEW.filter=f.value;renderCatView();var nf=$("catFilter");nf.focus();var v=nf.value;nf.setSelectionRange(v.length,v.length);});}
   if(s&&!s.getAttribute("data-wired")){s.setAttribute("data-wired","1");s.addEventListener("change",function(){CATVIEW.sort=s.value;renderCatView();if(typeof syncRoute==="function")syncRoute();});}
@@ -1806,7 +1810,10 @@ function renderToolList(){
   if(q&&(!SEARCHF.sort||SEARCHF.sort==="rec"))catRows.sort(function(a,b){return b.best-a.best||a.cat.localeCompare(b.cat);});
   if(SEARCHF.sort&&SEARCHF.sort!=="rec"){
     var flat=sortToolsBy(toolsWithTags(scope,SEARCHF.tags),SEARCHF.sort);
-    html=flat.map(function(t){return '<a class="tool-btn'+(activeTool&&activeTool.id===t.id?" active":"")+'" href="/tool/'+t.id+'" data-tool="'+t.id+'"><span class="ticon" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span class="tb-text">'+esc(tName(t))+'<span class="n">'+esc(tCat(t.cat))+" · "+esc(tDesc(t))+'</span></span></a>';}).join("");
+    html=flat.map(function(t){
+      var th=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
+      return '<a class="tool-btn'+(activeTool&&activeTool.id===t.id?" active":"")+'" href="'+th+'" data-tool="'+t.id+'"><span class="ticon" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span class="tb-text">'+esc(tName(t))+'<span class="n">'+esc(tCat(t.cat))+" · "+esc(tDesc(t))+'</span></span></a>';
+    }).join("");
     $("toolList").innerHTML=html||'<p style="padding:8px;color:var(--ink-2)">'+esc(tStr("noMatch"))+'</p>';
     Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"),function(b){b.addEventListener("click",function(e){if(spNavClick(e))gotoTool(b.getAttribute("data-tool"));});});
     return;
@@ -1816,9 +1823,12 @@ function renderToolList(){
     if(!inCat.length)return;
     /* Batch 32: the category header is a button — tapping the category
        name opens that category page; tapping a tool opens the tool. */
-    html+='<a class="tool-cat" href="/'+spCatSlug(c[0])+'" data-cat-open="'+esc(c[0])+'">'+esc(tCat(c[0]))+'<span class="tc-arrow" aria-hidden="true">→</span></a>';
+    var catPath="/"+(typeof spCatSlug==="function"?spCatSlug(c[0]):c[0]);
+    var catHref=(typeof spLocaleUrl==="function")?spLocaleUrl(catPath):catPath;
+    html+='<a class="tool-cat" href="'+catHref+'" data-cat-open="'+esc(c[0])+'">'+esc(tCat(c[0]))+'<span class="tc-arrow" aria-hidden="true">→</span></a>';
     inCat.forEach(function(t){
-      html+='<a class="tool-btn'+(activeTool&&activeTool.id===t.id?" active":"")+'" href="/tool/'+t.id+'" data-tool="'+t.id+'"><span class="ticon" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span class="tb-text">'+esc(tName(t))+((typeof sp5DeferredBadge==="function")?sp5DeferredBadge(t):"")+'<span class="n">'+esc(tDesc(t))+"</span></span></a>";
+      var th=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
+      html+='<a class="tool-btn'+(activeTool&&activeTool.id===t.id?" active":"")+'" href="'+th+'" data-tool="'+t.id+'"><span class="ticon" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span class="tb-text">'+esc(tName(t))+((typeof sp5DeferredBadge==="function")?sp5DeferredBadge(t):"")+'<span class="n">'+esc(tDesc(t))+"</span></span></a>";
     });
   });
   $("toolList").innerHTML=html||'<p style="padding:8px;color:var(--ink-2)">'+esc(tStr("noMatch"))+'</p>';

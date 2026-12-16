@@ -1651,8 +1651,20 @@
     }
     return false;
   }
+  /* SPA wholesale re-renders (blog grid, article body) pause the
+     observer so one intentional translatePage runs instead of
+     hundreds of childList queues thrashing the main thread. */
+  var muteMutations = 0;
+  function pauseWatch() { muteMutations++; }
+  function resumeWatch() {
+    muteMutations = Math.max(0, muteMutations - 1);
+    if (!muteMutations && queue.length) {
+      clearTimeout(debounce);
+      debounce = setTimeout(flushQueue, 0);
+    }
+  }
   function queueRoot(node) {
-    if (!node || inConsentOrStatus(node)) return;
+    if (muteMutations || !node || inConsentOrStatus(node)) return;
     if (queue.indexOf(node) >= 0) return;
     /* Newly opened dialogs/drawers (support popover) jump the queue:
        dictionary strings apply instantly, never behind a page run. */
@@ -1668,7 +1680,11 @@
   }
   function flushQueue() {
     debounce = 0;
-    if (currentLang === "en" || !queue.length) { queue = []; return; }
+    if (muteMutations || currentLang === "en" || !queue.length) {
+      if (muteMutations) return;
+      queue = [];
+      return;
+    }
     var roots = queue; queue = [];
     /* Drop roots already covered by an ancestor root in the batch. */
     roots = roots.filter(function (r, i) {
@@ -1679,7 +1695,7 @@
     translatePage(currentLang, roots, { quiet: true });
   }
   function handleMutations(records) {
-    if (currentLang === "en") return;
+    if (muteMutations || currentLang === "en") return;
     (records || []).forEach(function (rec) {
       if (rec.type === "childList") {
         Array.prototype.forEach.call(rec.addedNodes || [], queueRoot);
@@ -1859,9 +1875,23 @@
            so no previous-language string survives the switch. */
         restoreOriginals(null);
         var r = orig.apply(this, arguments);
+        var next = code || global.CUR_LANG || "en";
+        /* Edge-localized static pages already shipped chrome/body for
+           this locale: dictionary applyLang covered data-i18n, and the
+           observer handles SPA inserts. Skip the expensive explicit
+           full-page pass that re-prompted Bergamot and re-scanned the
+           whole blog DOM on every boot restore — just pin currentLang. */
+        if (next !== "en" && global.__SP_LOCALE && global.__SP_LOCALE === next) {
+          currentLang = next;
+          if (typeof document !== "undefined" && document.documentElement) {
+            document.documentElement.lang = next;
+            document.documentElement.dir = RTL[next] ? "rtl" : "ltr";
+          }
+          return r;
+        }
         /* Explicit pick: offer the model download again even if it
            was declined before; dynamic re-renders never re-prompt. */
-        translatePage(code || global.CUR_LANG || "en", null, { explicit: true });
+        translatePage(next, null, { explicit: true });
         return r;
       };
       wrapped.__pageTranslate = true;
@@ -1895,6 +1925,10 @@
         } else refreshLangIcons();
       });
     }
+    /* One boot pass for whatever is already in the DOM (tool grids
+       re-rendered by lang-extra's applyLang before this file wrapped
+       it). Edge-locale restoreLang later skips a second explicit pass
+       via the applyLang wrap above. */
     if (global.CUR_LANG && global.CUR_LANG !== "en") translatePage(global.CUR_LANG);
   }
 
@@ -1917,6 +1951,8 @@
     clearLazy: clearLazy,
     _lazyCount: function () { var n = 0; if (lazyByEl) lazyByEl.forEach(function (v) { n += v.length; }); return n; },
     isDialogNode: isDialogNode,
+    pauseWatch: pauseWatch,
+    resumeWatch: resumeWatch,
     decorateLangGrid: decorateLangGrid,
     langModeLabel: langModeLabel,
     langIconLabel: langIconLabel,

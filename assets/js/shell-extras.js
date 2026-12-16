@@ -70,7 +70,9 @@ function renderRows(filter){
     var color=typeof catColor==="function"?catColor(r[0]):"#ccc";
     var glyph=typeof catGlyph==="function"?catGlyph(r[0]):"";
     var ex=catExamples(r[0]);
-    return '<li><a class="bd-row" href="/'+String(r[0]).toLowerCase().replace(/[^a-z0-9]+/g,"-")+'" data-bd-cat="'+esc2(r[0])+'"><span class="bd-card-top"><span class="bd-ico" style="background:'+color+'">'+esc2(glyph)+'</span><span class="bd-n">'+r[1]+'</span></span><span class="bd-name">'+esc2(typeof tCat==="function"?tCat(r[0]):r[0])+'</span>'+(ex?'<span class="bd-desc">'+esc2(ex)+'</span>':"")+'</a></li>';
+    var catPath="/"+String(r[0]).toLowerCase().replace(/[^a-z0-9]+/g,"-");
+    var catHref=(typeof spLocaleUrl==="function")?spLocaleUrl(catPath):catPath;
+    return '<li><a class="bd-row" href="'+esc2(catHref)+'" data-bd-cat="'+esc2(r[0])+'"><span class="bd-card-top"><span class="bd-ico" style="background:'+color+'">'+esc2(glyph)+'</span><span class="bd-n">'+r[1]+'</span></span><span class="bd-name">'+esc2(typeof tCat==="function"?tCat(r[0]):r[0])+'</span>'+(ex?'<span class="bd-desc">'+esc2(ex)+'</span>':"")+'</a></li>';
   }).join(""):'<li class="bd-none">No category matches.</li>';
 }
 function build(){
@@ -82,12 +84,12 @@ function build(){
      +'<input type="search" id="bdFilter" placeholder="Filter categories" aria-label="Filter categories" autocomplete="off"></div>'
     +'<div class="bd-scroll"><ul id="bdList" class="bd-list"></ul>'
     +'<nav class="bd-links" aria-label="More">'
-    +'<a class="bd-link" href="/blog" data-nav-page="blog" data-bd-link>Blog</a>'
-    +'<a class="bd-link" href="/page/about" data-nav-page="about" data-bd-link>About</a>'
-    +'<a class="bd-link" href="/page/privacy" data-nav-page="privacy" data-bd-link>Privacy</a>'
-    +'<a class="bd-link" href="/page/install" data-nav-page="install" data-bd-link>Install Stackpile</a>'
-    +'<a class="bd-link" href="/page/sponsors" data-nav-page="sponsors" data-bd-link>Sponsor a slot</a>'
-    +'<a class="bd-link" href="/page/coffee" data-nav-page="coffee" data-bd-link>Support Stackpile</a>'
+    +'<a class="bd-link" href="'+(typeof spLocaleUrl==="function"?spLocaleUrl("/blog"):"/blog")+'" data-nav-page="blog" data-bd-link>Blog</a>'
+    +'<a class="bd-link" href="'+(typeof spLocaleUrl==="function"?spLocaleUrl("/page/about"):"/page/about")+'" data-nav-page="about" data-bd-link>About</a>'
+    +'<a class="bd-link" href="'+(typeof spLocaleUrl==="function"?spLocaleUrl("/page/privacy"):"/page/privacy")+'" data-nav-page="privacy" data-bd-link>Privacy</a>'
+    +'<a class="bd-link" href="'+(typeof spLocaleUrl==="function"?spLocaleUrl("/page/install"):"/page/install")+'" data-nav-page="install" data-bd-link>Install Stackpile</a>'
+    +'<a class="bd-link" href="'+(typeof spLocaleUrl==="function"?spLocaleUrl("/page/sponsors"):"/page/sponsors")+'" data-nav-page="sponsors" data-bd-link>Sponsor a slot</a>'
+    +'<a class="bd-link" href="'+(typeof spLocaleUrl==="function"?spLocaleUrl("/page/coffee"):"/page/coffee")+'" data-nav-page="coffee" data-bd-link>Support Stackpile</a>'
     +'</nav></div>';
   document.body.appendChild(backdrop);document.body.appendChild(drawer);
   backdrop.addEventListener("click",close);
