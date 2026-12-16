@@ -5519,7 +5519,7 @@ $("setClearDataYes").addEventListener("click",function(){
   if(typeof renderPileDeck==="function")renderPileDeck();
   var c=$("clearDataConfirm");if(c)c.hidden=true;
   goHome();
-  if(CUR_LANG!=="en")setLanguage("en");
+  if(CUR_LANG!=="en")setLanguage("en",{inPlace:true});
   /* shell-extras re-saves the theme when data-theme is removed above;
      remove it again so Clear data leaves no key behind. */
   setTimeout(function(){try{localStorage.removeItem("stackpile_theme_v1");}catch(e){}},120);

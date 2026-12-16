@@ -94,7 +94,7 @@ syncLangSel();
 (function restoreLang(){
   var saved=null;
   try{saved=localStorage.getItem(LANG_KEY);}catch(e){}
-  if(saved&&saved!=="en"&&typeof I18N!=="undefined"&&I18N[saved]&&typeof setLanguage==="function")setLanguage(saved);
+  if(saved&&saved!=="en"&&typeof I18N!=="undefined"&&I18N[saved]&&typeof setLanguage==="function")setLanguage(saved,{inPlace:true});
 })();
 
 /* ---------------- breadcrumbs ----------------

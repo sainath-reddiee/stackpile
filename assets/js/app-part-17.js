@@ -1195,6 +1195,25 @@ function stripLocale(path){
   if(m&&SP_LOCALES[m[1]])return m[2]||"/";
   return path;
 }
+/* Locale prefix preservation: logical routes stay unprefixed inside
+   the SPA, but every URL written to history carries the active
+   static locale (/de/tool/..., /ar/blog/...), so in-app navigation
+   never drops the endpoint the picker/middleware landed on.
+   English and in-place-only languages (hi/te/bn/ta/ur, native
+   instant dictionary + Bergamot, no static pages) write unprefixed. */
+function spActiveLocale(){
+  var c=(typeof CUR_LANG!=="undefined"&&CUR_LANG)||window.__SP_LOCALE||"en";
+  return SP_LOCALES[c]?c:"";
+}
+function spLocaleUrl(r){
+  var loc=spActiveLocale();
+  if(!loc)return r;
+  var q=String(r||"/").indexOf("?");
+  var p=q>=0?String(r).slice(0,q):String(r||"/");
+  var rest=q>=0?String(r).slice(q):"";
+  if(p==="/"||!p)return "/"+loc+"/"+rest;
+  return "/"+loc+p+rest;
+}
 function readRouteRaw(){
   var hash=location.hash||"";
   if(hash.indexOf("#/")===0&&hash!=="#/")return hash.slice(2);
@@ -2146,15 +2165,15 @@ function spSeedDeepLink(){
        baseline the first navigation pushes on top of. */
     if(SP_HIST.route===null){
       SP_HIST.route=r;
-      try{history.replaceState(spHistState(r,history.state&&history.state.sp?history.state.scroll||0:0),"",r);}catch(e){}
+      try{history.replaceState(spHistState(r,history.state&&history.state.sp?history.state.scroll||0:0),"",spLocaleUrl(r));}catch(e){}
     }
     return;
   }
   var parent=spParentRoute(r);
   try{
-    history.replaceState({sp:1,idx:0,route:parent,scroll:0},"",parent);
+    history.replaceState({sp:1,idx:0,route:parent,scroll:0},"",spLocaleUrl(parent));
     SP_HIST.idx=1;
-    history.pushState(spHistState(r,0),"",r);
+    history.pushState(spHistState(r,0),"",spLocaleUrl(r));
     SP_HIST.route=r;
   }catch(e){}
 }
@@ -2166,7 +2185,7 @@ window.addEventListener("scroll",function(){
   var now=Date.now();if(now-SP_SCROLL_T<400)return;SP_SCROLL_T=now;
   try{
     var st=history.state;
-    if(st&&st.sp)history.replaceState(spHistState(SP_HIST.route,window.scrollY||0),"",SP_HIST.route);
+    if(st&&st.sp)history.replaceState(spHistState(SP_HIST.route,window.scrollY||0),"",spLocaleUrl(SP_HIST.route));
   }catch(e){}
 },{passive:true});
 function syncRoute(){
@@ -2186,7 +2205,7 @@ function syncRoute(){
   }
   var r=currentRoute();
   var hashLeft=location.hash&&location.hash.indexOf("#/")===0&&location.hash!=="#/";
-  if(locKey()===r&&!hashLeft&&SP_HIST.route===r)return;
+  if(locKey()===r&&!hashLeft&&SP_HIST.route===r&&(location.pathname+(location.search||""))===spLocaleUrl(r))return;
   ROUTE_SYNCING=true;
   try{
     if(SP_POPPING||NAVRESTORING||spRoutePath(r)===spRoutePath(locKey())||
@@ -2195,16 +2214,16 @@ function syncRoute(){
          restore, or in-app-Back restore: current entry only. Note a
          home start never runs the final boot pass, so this must not
          key off ROUTE_FINAL_DONE alone or no entry would ever push. */
-      history.replaceState(spHistState(r,SP_POPPING?SP_POP_SCROLL:(history.state&&history.state.sp?history.state.scroll||0:0)),"",r);
+      history.replaceState(spHistState(r,SP_POPPING?SP_POP_SCROLL:(history.state&&history.state.sp?history.state.scroll||0:0)),"",spLocaleUrl(r));
     }else if(SP_HIST.route===null||spRoutePath(r)!==spRoutePath(SP_HIST.route)){
       /* Real navigation: save where this entry was left, then push. */
       var leftRoute=SP_HIST.route===null?locKey():SP_HIST.route;
-      history.replaceState(spHistState(leftRoute,window.scrollY||0),"",leftRoute);
+      history.replaceState(spHistState(leftRoute,window.scrollY||0),"",spLocaleUrl(leftRoute));
       SP_HIST.idx++;
-      history.pushState(spHistState(r,0),"",r);
+      history.pushState(spHistState(r,0),"",spLocaleUrl(r));
     }else{
       /* Query-only refinement (search text / sort / tags). */
-      history.replaceState(spHistState(r,history.state&&history.state.sp?history.state.scroll||0:0),"",r);
+      history.replaceState(spHistState(r,history.state&&history.state.sp?history.state.scroll||0:0),"",spLocaleUrl(r));
     }
   }catch(e){}
   SP_HIST.route=r;

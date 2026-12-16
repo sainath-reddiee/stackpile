@@ -286,8 +286,49 @@ function loadToolI18n(code,done){
   s.onerror=function(){done();};
   document.head.appendChild(s);
 }
-function setLanguage(code){
+/* Static localized locales: real /<lang>/... pages (edge-rendered,
+   hreflang + per-locale sitemaps). Picking one navigates to that
+   endpoint on the current route, Jellykit-style; the localized page
+   then boots the native instant-dictionary pack (tool names,
+   descriptions, tool-internal UI, FAQ/runner/sponsors phrases) with
+   Bergamot on-device full-page translation as the long-tail fallback.
+   Hindi/Telugu/Bengali/Tamil/Urdu have no static pages (owner
+   direction: local languages excluded from static build), so they
+   keep switching in place via the same instant dictionary + Bergamot
+   native feature. English is the unprefixed canonical. */
+var SP_STATIC_LOCALES={ar:1,de:1,es:1,fr:1,id:1,it:1,ja:1,ko:1,nl:1,pl:1,pt:1,ru:1,tr:1,uk:1,vi:1,zh:1};
+function spStripLocalePrefix(path){
+  var m=/^\/([a-z]{2})(\/.*)?$/.exec(path||"");
+  if(m&&SP_STATIC_LOCALES[m[1]])return m[2]||"/";
+  return path||"/";
+}
+function spLocaleTarget(code,path,search,hash){
+  if(code!=="en"&&!SP_STATIC_LOCALES[code])return null;
+  var base=spStripLocalePrefix(path||"/"),q=search||"",h=hash||"";
+  if(h.indexOf("#/")===0&&h!=="#/"){
+    var hr=h.slice(1),qi=hr.indexOf("?");
+    base=qi>=0?hr.slice(0,qi):hr;
+    q=qi>=0?hr.slice(qi):"";
+    h="";
+  }
+  if(base.length>1&&base.charAt(base.length-1)==="/")base=base.slice(0,-1);
+  if(!base)base="/";
+  if(code==="en")return base+q+h;
+  return "/"+code+(base==="/"?"/":base)+q+h;
+}
+function setLanguage(code,opts){
   if(!code||(typeof I18N!=="undefined"&&!I18N[code]))code="en";
+  if((!opts||!opts.inPlace)&&typeof location!=="undefined"&&location.protocol!=="file:"){
+    var target=spLocaleTarget(code,location.pathname,location.search,location.hash);
+    if(target&&target!==location.pathname+(location.search||"")+(location.hash||"")){
+      try{
+        if(code==="en")localStorage.removeItem("stackpile_lang_v1");
+        else localStorage.setItem("stackpile_lang_v1",code);
+      }catch(e){}
+      location.assign(target);
+      return;
+    }
+  }
   loadToolI18n(code,function(){applyLang(code);});
 }
 function renderLangGrid(filter){
