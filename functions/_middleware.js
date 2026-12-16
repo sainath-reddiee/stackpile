@@ -1097,19 +1097,23 @@ function localizeFaq(html, lang, basePath, faqPairs) {
   }
   const pairs = faqPairs || [];
   if (!pairs.length) return html;
+  /* Single-pass alternation swap: 187 sequential global regexes over
+     the section + JSON-LD measured ~16ms locally — a guaranteed
+     1102 on first localized home per isolate. One compiled
+     alternation (longest first, word-boundary guarded) does each
+     text in one pass; result is then cached per locale above. */
   const swap = (text, json) => {
-    let t = text;
+    const map = new Map();
     for (const [en, tr] of pairs) {
       if (!en || !tr || en === tr) continue;
-      const from = json ? JSON.stringify(en).slice(1, -1) : en;
-      const to = json ? JSON.stringify(tr).slice(1, -1) : escText(tr);
-      /* Word-boundary guard: short pairs ("or") must not corrupt words
-         like "Word" or "localStorage" via substring replacement. */
-      const re = new RegExp("(?<![A-Za-z])" +
-        from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![A-Za-z])", "g");
-      t = t.replace(re, () => to);
+      map.set(json ? JSON.stringify(en).slice(1, -1) : en,
+              json ? JSON.stringify(tr).slice(1, -1) : escText(tr));
     }
-    return t;
+    if (!map.size) return text;
+    const alt = [...map.keys()].sort((a, b) => b.length - a.length)
+      .map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    const re = new RegExp("(?<![A-Za-z])(?:" + alt + ")(?![A-Za-z])", "g");
+    return text.replace(re, (m) => map.get(m));
   };
   let section = swap(html.slice(start, end + 10));
   section = section.replace(/href="\/(tool|page|blog|categories)\//g,
@@ -1382,11 +1386,7 @@ export async function onRequest(context) {
         out = localizeHtml(out, decision.locale, path, null, I18N_BLOG[slug]);
         let artBody = art[2];
         try { artBody = localizeInternalLinks(artBody, decision.locale); } catch (e) { /* fail open */ }
-        const vEntry = validEntry({ b: "pagev", s: { pageBody: artBody } });
-        if (vEntry) {
-          const withBody = injectBody(out, vEntry);
-          if (withBody) out = withBody;
-        }
+        entry = validEntry({ b: "pagev", s: { pageBody: artBody } });
       } else {
         const loc = context.env && context.env.ASSETS
           ? await loadI18nEntry(context.env, url.origin, decision.locale, path, path === "/")
@@ -1409,6 +1409,10 @@ export async function onRequest(context) {
         }
       }
     }
+    /* Demote shell headings BEFORE body injection: same-length tag
+       edits, and injected article/blog H1s stay untouched. Running
+       it after injection copied the ~930KB /blog response per edit. */
+    try { out = demoteShellHeadings(out, path, m); } catch (e) { /* keep original */ }
     let injected = false;
     if (entry) {
       try {
@@ -1421,7 +1425,6 @@ export async function onRequest(context) {
         /* keep meta + FAQ schema output */
       }
     }
-    try { out = demoteShellHeadings(out, path, m); } catch (e) { /* keep original */ }
     const headers = new Headers(res.headers);
     headers.delete("content-length");
     headers.delete("content-encoding");
