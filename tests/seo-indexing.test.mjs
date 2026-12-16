@@ -48,4 +48,34 @@ ok(keyFile && fs.readFileSync(new URL("../" + keyFile, import.meta.url), "utf8")
 // Entity schema wired in middleware.
 const mw = fs.readFileSync(new URL("../functions/_middleware.js", import.meta.url), "utf8");
 ok(mw.includes('"@id": ORIGIN + "/#org"') && mw.includes("sameAs"), "org/person sameAs");
+// Sitemap index lists every child (3 English + 16 locale) and each
+// index lastmod is at least the newest lastmod inside that child —
+// a stale index lastmod lets Google skip recrawling changed children.
+const idxEntries = [...idx.matchAll(/<loc>https:\/\/stackpile\.dev\/(sitemap-[a-z0-9-]+\.xml)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)];
+ok(idxEntries.length === 19, "sitemap index children " + idxEntries.length);
+for (const [, file, indexDate] of idxEntries) {
+  const child = fs.readFileSync(new URL("../" + file, import.meta.url), "utf8");
+  const maxChild = [...child.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]).sort().pop();
+  ok(indexDate >= maxChild, file + " index lastmod " + indexDate + " >= child max " + maxChild);
+  ok(!child.includes("/page/audit"), file + " excludes audit");
+}
+// Robots: crawl budget stays on pages, not API/admin; sitemap declared.
+const robots = fs.readFileSync(new URL("../robots.txt", import.meta.url), "utf8");
+ok(robots.includes("Disallow: /api/") && robots.includes("Disallow: /admin/"), "robots disallows api/admin");
+ok(robots.includes("Sitemap: https://stackpile.dev/sitemap.xml"), "robots sitemap line");
+ok(!/Disallow: \/(tool|blog|assets)/.test(robots), "robots keeps tools/blog/assets crawlable");
+// Localized routes: baked English home grids stripped off-home and
+// internal links point at localized routes (not back to English).
+const locOut = __prerenderTest.localizeHtml(shell, "de", "/tool/pdf-merge", null, null, null);
+ok(locOut.includes('href="/de/tool/'), "localized internal tool links");
+ok(!locOut.includes('href="/tool/'), "no English tool links left on localized page");
+ok(locOut.includes('href="/de/page/privacy"'), "localized page links");
+ok(!locOut.includes('href="/de/assets/') && !locOut.includes('href="/de/llms.txt"'), "assets/files not localized");
+const gridInner = (html, id) => {
+  const m = html.match(new RegExp('id="' + id + '"[^>]*>([\\s\\S]*?)</div>'));
+  return m ? m[1].trim() : null;
+};
+ok(gridInner(locOut, "quickGrid") === "" || gridInner(locOut, "quickGrid") === null, "baked quickGrid stripped on localized tool page");
+// Rewritten responses never keep the shell ETag (stale 304 guard).
+ok(mw.includes('headers.delete("etag")') && !mw.includes("if (injected) {\n      // Shell ETag"), "etag always dropped on rewrite");
 console.log("seo-indexing:", n, "assertions passed");

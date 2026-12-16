@@ -81,8 +81,10 @@ ok(r.html.includes('hreflang="ja" href="https://stackpile.dev/ja/blog/' + guide 
 ok(r.html.includes('hreflang="ar" href="https://stackpile.dev/ar/blog/' + guide + '"'), "hreflang ar guide");
 ok(!r.html.includes("To merge PDFs in a chosen order"), "English guide body not served");
 ok(r.html.includes('href="/de/tool/pdf-merge"'), "guide tool link localized");
-ok(r.html.includes('href="/blog/pdf-altmerge"'),
-  "guide link to untranslated article stays English");
+/* pdf-altmerge is translated into all 16 locales since the complete
+   language programme, so the guide link localizes like tool links. */
+ok(r.html.includes('href="/de/blog/pdf-altmerge"'),
+  "guide link to translated article localized");
 
 /* Arabic pipeline article: RTL + localized body. */
 r = await get("/ar/blog/" + slug);

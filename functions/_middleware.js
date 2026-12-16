@@ -1038,6 +1038,48 @@ function localizeFaq(html, lang, basePath, data) {
   }
   return out;
 }
+/* Crawler hygiene for localized routes (mirrors injectBody on English
+   non-home routes): the shell bakes English home grids into every page.
+   Localized non-article routes get no prerender injection, so without
+   this Google sees the same English link-dense boilerplate on ~39k
+   localized URLs and treats them as near-duplicates. Empty the baked
+   grids (elements stay for hydration) and point internal links at the
+   localized routes so crawl discovery follows the hreflang cluster
+   instead of funnelling every localized page back to English. */
+function stripBakedHomeGrids(html) {
+  const headEnd = html.indexOf("</head>");
+  if (headEnd < 0) return html;
+  const edits = [];
+  for (const gid of ["quickGrid", "studioGrid", "mostUsed", "pileDeck", "homeTagChips"]) {
+    const loc = locateSlot(html, headEnd, gid);
+    if (loc) edits.push([loc.tagStart, loc.closeAt, loc.newOpen]);
+  }
+  edits.sort((a, b) => b[0] - a[0]);
+  let out = html;
+  for (const [start, end, text] of edits) out = out.slice(0, start) + text + out.slice(end);
+  return out;
+}
+const LOCALE_PREFIX_RE = /^\/(ar|de|es|fr|id|it|ja|ko|nl|pl|pt|ru|tr|uk|vi|zh)(\/|$)/;
+function localizeInternalLinks(html, lang) {
+  return html.replace(/href="(\/[^"#]*)"/g, (m, p) => {
+    if (p.startsWith("/assets/") || p.startsWith("/api/") || p.startsWith("/admin") ||
+        p.startsWith("/functions/") || p.startsWith("/.well-known/")) return m;
+    if (LOCALE_PREFIX_RE.test(p)) return m;
+    if (/\.[a-z0-9]+($|\?)/i.test(p)) return m; // static files (llms.txt, feed.xml, ...)
+    const base = p.split(/[?#]/)[0];
+    // Noindex utility routes have no localized page (they 301 to English).
+    if (base === "/search" || base === "/settings" || base === "/recent" ||
+        base === "/favorites" || base === "/page/audit") return m;
+    // Article links localize only when that article exists in this
+    // locale; otherwise the localized URL would just 301 to English.
+    if (base.startsWith("/blog/")) {
+      const slug = base.slice("/blog/".length);
+      const langs = I18N_BLOG && I18N_BLOG[slug];
+      if (!langs || langs.indexOf(lang) < 0) return m;
+    }
+    return 'href="/' + lang + (p === "/" ? "/" : p) + '"';
+  });
+}
 function localizeHtml(html, lang, basePath, entry, onlyLangs, data) {
   const cfg = I18N_LOCALES[lang] || {};
   let out = html.replace(/<html lang="[^"]*"/,
@@ -1056,6 +1098,10 @@ function localizeHtml(html, lang, basePath, entry, onlyLangs, data) {
       '<h1 id="catTitle">' + escText(entry[2] || "") + "</h1>");
   }
   try { out = localizeFaq(out, lang, basePath, data); } catch (e) { /* fail open */ }
+  try {
+    if (basePath !== "/") out = stripBakedHomeGrids(out);
+    out = localizeInternalLinks(out, lang);
+  } catch (e) { /* fail open */ }
   return out;
 }
 
@@ -1079,6 +1125,8 @@ export const __prerenderTest = {
   decide,
   hreflangLinks,
   localizeHtml,
+  localizeInternalLinks,
+  stripBakedHomeGrids,
   injectBody,
   rewritePage,
   demoteShellHeadings,
@@ -1209,6 +1257,9 @@ export async function onRequest(context) {
           const withBody = injectBody(out, vEntry);
           if (withBody) out = withBody;
         }
+        // Article body is injected after localizeHtml, so its internal
+        // links still point at English routes; localize them too.
+        try { out = localizeInternalLinks(out, decision.locale); } catch (e) { /* fail open */ }
       } else {
         const data = context.env && context.env.ASSETS
           ? await loadI18n(context.env, url.origin, decision.locale) : null;
@@ -1246,12 +1297,13 @@ export async function onRequest(context) {
     const headers = new Headers(res.headers);
     headers.delete("content-length");
     headers.delete("content-encoding");
-    if (injected) {
-      // Shell ETag/Last-Modified no longer describe this body; keeping
-      // them would let revalidation 304 a stale prerendered body.
-      headers.delete("etag");
-      headers.delete("last-modified");
-    }
+    // The served body is always rewritten (per-route meta, hreflang,
+    // localization, prerender), so the shell ETag/Last-Modified never
+    // describe it. Keeping them lets revalidation 304 a stale body —
+    // e.g. a localized page whose translation pack changed while the
+    // shell did not. Drop them on every rewritten response.
+    headers.delete("etag");
+    headers.delete("last-modified");
     if (m.x) headers.set("x-robots-tag", "noindex");
     return new Response(out, { status: res.status, statusText: res.statusText, headers });
   } catch (e) {

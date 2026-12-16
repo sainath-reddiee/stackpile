@@ -226,6 +226,22 @@ for (const [name, entries] of Object.entries(groups)) {
   );
   console.log("Wrote", file, "—", entries.length, "URLs");
 }
+/* Preserve per-locale sitemaps in the index. This generator used to
+   rewrite sitemap.xml with only the three English children, silently
+   dropping all 16 sitemap-i18n-*.xml entries (and their lastmod) until
+   generate-i18n-static.js happened to run again — Google then had no
+   index path to ~39k localized URLs. Child lastmod = newest lastmod
+   inside the child file, never a blanket "today". */
+for (const file of fs.readdirSync(ROOT).filter((f) => /^sitemap-i18n-[a-z]+\.xml$/.test(f)).sort()) {
+  let maxDate = "";
+  try {
+    for (const m of fs.readFileSync(path.join(ROOT, file), "utf8").matchAll(/<lastmod>([^<]+)<\/lastmod>/g))
+      if (m[1] > maxDate) maxDate = m[1];
+  } catch (e) {}
+  indexEntries.push(
+    "  <sitemap>\n    <loc>" + loc("/" + file) + "</loc>\n    <lastmod>" + (maxDate || today) + "</lastmod>\n  </sitemap>\n"
+  );
+}
 const indexBody =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

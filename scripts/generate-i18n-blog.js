@@ -126,6 +126,29 @@ fs.writeFileSync(path.join(ROOT, "functions/i18n-blog-index.js"),
   "   slug -> locales that have it. Middleware routes /<lang>/blog/<slug>\n" +
   "   only for these; everything else 301s to the English article. */\n" +
   "export default " + JSON.stringify(index) + ";\n");
+/* Refresh sitemap.xml index lastmod from child files. This generator
+   rewrites every sitemap-i18n-*.xml but previously never touched the
+   index, so the index kept a stale lastmod and Google could skip
+   recrawling children that had gained ~1,282 blog URLs each. */
+try {
+  const children = ["sitemap-pages.xml", "sitemap-tools.xml", "sitemap-blog.xml"]
+    .concat(fs.readdirSync(ROOT).filter((f) => /^sitemap-i18n-[a-z]+\.xml$/.test(f)).sort());
+  const today = new Date().toISOString().slice(0, 10);
+  const childLastmod = (c) => {
+    let maxDate = "";
+    try {
+      for (const m of fs.readFileSync(path.join(ROOT, c), "utf8").matchAll(/<lastmod>([^<]+)<\/lastmod>/g))
+        if (m[1] > maxDate) maxDate = m[1];
+    } catch (e) {}
+    return maxDate || today;
+  };
+  const indexXml = ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    .concat(children.map((c) => "  <sitemap>\n    <loc>" + ORIGIN + "/" + c +
+      "</loc>\n    <lastmod>" + childLastmod(c) + "</lastmod>\n  </sitemap>"))
+    .concat(["</sitemapindex>", ""]).join("\n");
+  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), indexXml);
+} catch (e) { console.error("sitemap index refresh failed:", e.message); }
 console.log(report.join("\n"));
 console.log("index slugs:", Object.keys(index).length,
   "article-locale pairs:", Object.values(index).reduce((n, l) => n + l.length, 0));

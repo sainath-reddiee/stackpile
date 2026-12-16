@@ -293,10 +293,21 @@ function main() {
   const today = new Date().toISOString().slice(0, 10);
   const children = ["sitemap-pages.xml", "sitemap-tools.xml", "sitemap-blog.xml"]
     .concat(allActive.map((l) => "sitemap-i18n-" + l + ".xml"));
+  /* Index lastmod per child = newest lastmod inside that child file.
+     A blanket "today" for every child (previous behaviour) trains
+     Google to ignore lastmod; a stale date hides real changes. */
+  const childLastmod = (c) => {
+    let maxDate = "";
+    try {
+      for (const m of fs.readFileSync(path.join(ROOT, c), "utf8").matchAll(/<lastmod>([^<]+)<\/lastmod>/g))
+        if (m[1] > maxDate) maxDate = m[1];
+    } catch (e) {}
+    return maxDate || today;
+  };
   const index = ['<?xml version="1.0" encoding="UTF-8"?>',
     '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     .concat(children.map((c) => "  <sitemap>\n    <loc>" + ORIGIN + "/" + c +
-      "</loc>\n    <lastmod>" + today + "</lastmod>\n  </sitemap>"))
+      "</loc>\n    <lastmod>" + childLastmod(c) + "</lastmod>\n  </sitemap>"))
     .concat(["</sitemapindex>", ""]).join("\n");
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), index);
   console.log(report.join("\n"));
