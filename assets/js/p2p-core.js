@@ -112,9 +112,16 @@
         .then(function (data) { data._status = res.status; return data; });
     });
   }
-  function health() {
-    return fetch("/api/signal/health").then(function (r) { return r.json(); })
-      .catch(function () { return { ok: false, configured: false }; });
+  function health(attempt) {
+    attempt = attempt || 0;
+    return fetch("/api/signal/health", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("health_" + r.status);
+      return r.json();
+    }).catch(function () {
+      if (attempt < 2) return new Promise(function (res) { setTimeout(res, 400 * (attempt + 1)); })
+        .then(function () { return health(attempt + 1); });
+      return { ok: false, configured: null, unreachable: true };
+    });
   }
   function buildJoinLink(toolId, code, secret, inviteToken) {
     var frag = [];

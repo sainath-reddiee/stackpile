@@ -153,8 +153,10 @@ export function turnConfigured(env) {
 }
 
 export async function health(env) {
+  const configured = turnConfigured(env);
   return json({ ok: true, configured: !!signalDb(env), transport: "d1-polling",
-    stun: true, turn: turnConfigured(env), roomTtlMinutes: ROOM_TTL_MS / 60000 });
+    stun: true, turn: configured, turnConfigured: configured,
+    relayVerified: null, roomTtlMinutes: ROOM_TTL_MS / 60000 });
 }
 
 const STUN_SERVERS = [
@@ -180,6 +182,7 @@ export async function iceServers(env, request, input, fetchImpl) {
     }
   }
   if (env && env.TURN_KEY_ID && (env.TURN_KEY_API_TOKEN || env.TURN_API_TOKEN)) {
+    let turnError = "mint_unknown";
     try {
       const res = await doFetch(
         `https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(env.TURN_KEY_ID)}/credentials/generate-ice-servers`,
@@ -195,22 +198,25 @@ export async function iceServers(env, request, input, fetchImpl) {
       if (res.ok) {
         const data = await res.json();
         if (data && Array.isArray(data.iceServers) && data.iceServers.length) {
-          return json({ ok: true, iceServers: data.iceServers, turn: true, ttl: TURN_TTL_SECONDS });
+          return json({ ok: true, iceServers: data.iceServers, turn: true, turnConfigured: true, ttl: TURN_TTL_SECONDS });
         }
+        turnError = "mint_empty";
+      } else {
+        turnError = `mint_${res.status || "error"}`;
       }
-    } catch (e) { /* fall through to STUN-only rather than failing the connect */ }
-    return json({ ok: true, iceServers: STUN_SERVERS, turn: false, ttl: 0 });
+    } catch (e) { turnError = "mint_network"; }
+    return json({ ok: true, iceServers: STUN_SERVERS, turn: false, turnConfigured: true, turnError, ttl: 0 });
   }
   if (env && env.TURN_URLS && env.TURN_USERNAME && env.TURN_CREDENTIAL) {
     const urls = String(env.TURN_URLS).split(",").map((u) => u.trim()).filter(Boolean);
     if (urls.length) {
-      return json({ ok: true, turn: true, ttl: TURN_TTL_SECONDS, iceServers: [
+      return json({ ok: true, turn: true, turnConfigured: true, ttl: TURN_TTL_SECONDS, iceServers: [
         ...STUN_SERVERS,
         { urls, username: env.TURN_USERNAME, credential: env.TURN_CREDENTIAL },
       ] });
     }
   }
-  return json({ ok: true, iceServers: STUN_SERVERS, turn: false, ttl: 0 });
+  return json({ ok: true, iceServers: STUN_SERVERS, turn: false, turnConfigured: false, ttl: 0 });
 }
 
 export async function createRoom(env, request, input, nowMs = Date.now()) {

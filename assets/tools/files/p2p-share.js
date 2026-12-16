@@ -589,8 +589,10 @@ if(!window.StackpileP2P){try{var __x=new XMLHttpRequest();__x.open("GET",locatio
     P.health().then(function (h) {
       var box = el("p2pHealth");
       if (!box) return;
-      box.textContent = h && h.configured
-        ? "Room signalling is on" + (h.turn ? ", with encrypted relay fallback for strict networks." : ". Direct connections only right now — strict networks may fail.")
+      box.textContent = h && h.unreachable
+        ? "Couldn\u2019t check room signalling right now — manual mode below works fully with no server. Reload to retry."
+        : h && h.configured
+        ? "Room signalling is on" + ((h.turnConfigured || h.turn) ? ", with encrypted relay fallback configured for strict networks." : ". Direct connections only right now — strict networks may fail.")
         : "Room signalling is not switched on yet on this site — manual mode below works fully with no server.";
     });
 

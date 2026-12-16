@@ -112,6 +112,18 @@ const body = async (res) => ({ status: res.status, data: await res.json() });
   eq(generic.data.turn, true, "ice: generic TURN env supported");
   const h2 = await body(await signal.health({ TURN_KEY_ID: "k", TURN_KEY_API_TOKEN: "s" }));
   eq(h2.data.turn, true, "health reports TURN when configured");
+  eq([h2.data.turnConfigured, h2.data.relayVerified], [true, null], "health: configured != relay verified");
+  for (const [status, label] of [[401, "mint_401"], [404, "mint_404"]]) {
+    const bad = await body(await signal.iceServers(
+      { TURN_KEY_ID: "key123", TURN_KEY_API_TOKEN: "secret456" }, req(), {},
+      async () => ({ ok: false, status, json: async () => ({}) })));
+    eq([bad.data.turn, bad.data.turnConfigured, bad.data.turnError], [false, true, label], `ice: ${label} diagnostic, STUN fallback`);
+    ok(!JSON.stringify(bad.data).includes("secret456"), `ice: ${label} leaks no secret`);
+  }
+  const net = await body(await signal.iceServers(
+    { TURN_KEY_ID: "key123", TURN_KEY_API_TOKEN: "secret456" }, req(), {},
+    async () => { throw new Error("down"); }));
+  eq(net.data.turnError, "mint_network", "ice: mint_network diagnostic");
 }
 
 /* ---------- full room lifecycle ---------- */
@@ -325,6 +337,7 @@ const P = loadCore();
   ok(share.includes("Keep this tab open") || share.includes("keep the tab open") || share.includes("Keep the tab open"), "share: keep-tab-open warning");
   ok(wb.includes("wb-cursor") && wb.includes("wb-chat") && wb.includes("wb-laser"), "whiteboard: cursors/chat/laser");
   ok(!wb.includes("solo by design: there is no room"), "whiteboard: solo copy gone");
+  ok(coreJs.includes("unreachable: true") && coreJs.includes("no-store"), "health: retry + unreachable state, not false not-configured");
   ok(coreJs.includes("loadIceServers"), "client fetches ICE config (STUN+TURN)");
   ok(coreJs.includes("stun:"), "STUN fallback configured");
   ok(coreJs.includes("qrcode-generator.js"), "QR vendor generator loaded on demand (blank-QR fix)");
