@@ -1,296 +1,301 @@
 {
-  "build": "25df1cd380ab",
-  "totalBytes": 5932043,
-  "entries": [
-    {
-      "url": "/index.html",
-      "bytes": 382990,
-      "hash": "38b9938bf944e26b"
-    },
-    {
-      "url": "/manifest.webmanifest",
-      "bytes": 1283,
-      "hash": "80e85ca57d861e63"
-    },
-    {
-      "url": "/icon-192.png",
-      "bytes": 3855,
-      "hash": "9bddcbf97fbda77a"
-    },
-    {
-      "url": "/icon-512.png",
-      "bytes": 9870,
-      "hash": "6544e8aed1b9fad6"
-    },
-    {
-      "url": "/icon-maskable-512.png",
-      "bytes": 3290,
-      "hash": "bf66952b7e22ee98"
-    },
-    {
-      "url": "/assets/img/favicon.svg?v=4d7efbf3",
-      "bytes": 480,
-      "hash": "4d7efbf37a3332e5"
-    },
-    {
-      "url": "/assets/img/icon-32.png?v=9de9be37",
-      "bytes": 1266,
-      "hash": "9de9be37dedea412"
-    },
-    {
-      "url": "/assets/img/icon-192.png?v=bad9ac03",
-      "bytes": 14041,
-      "hash": "bad9ac039035ee4c"
-    },
-    {
-      "url": "/assets/img/apple-touch-icon.png?v=74a02952",
-      "bytes": 996,
-      "hash": "74a02952f156029c"
-    },
-    {
-      "url": "/assets/css/shell.css?v=26ed1ed3",
-      "bytes": 166111,
-      "hash": "26ed1ed3343442da"
-    },
-    {
-      "url": "/assets/css/tool-docs.css?v=221e9060",
-      "bytes": 13711,
-      "hash": "221e9060f1ff37c9"
-    },
-    {
-      "url": "/assets/css/recent-files.css?v=14346100",
-      "bytes": 23648,
-      "hash": "14346100908a781c"
-    },
-    {
-      "url": "/assets/css/rail.css?v=96378daf",
-      "bytes": 21109,
-      "hash": "96378dafa60484d1"
-    },
-    {
-      "url": "/assets/js/vendor-lazy.js?v=1e6da241",
-      "bytes": 2063,
-      "hash": "1e6da24109495763"
-    },
-    {
-      "url": "/assets/js/cdn-lazy.js?v=7fea60b2",
-      "bytes": 3776,
-      "hash": "7fea60b29d5dfcef"
-    },
-    {
-      "url": "/assets/js/tool-lazy.js?v=b571708d",
-      "bytes": 5995,
-      "hash": "b571708d2cc34343"
-    },
-    {
-      "url": "/assets/js/boot-registry.js?v=9b95fd7b",
-      "bytes": 194507,
-      "hash": "9b95fd7bf56862d1"
-    },
-    {
-      "url": "/assets/js/app-part-10.js?v=27cbd4f6",
-      "bytes": 688777,
-      "hash": "27cbd4f62f6ef0a7"
-    },
-    {
-      "url": "/assets/js/app-part-11.js?v=12cd9758",
-      "bytes": 95084,
-      "hash": "12cd9758bb642d1f"
-    },
-    {
-      "url": "/assets/js/app-part-12.js?v=797525f3",
-      "bytes": 256674,
-      "hash": "797525f3ecf504af"
-    },
-    {
-      "url": "/assets/js/app-part-13.js?v=60800619",
-      "bytes": 833822,
-      "hash": "60800619e690938e"
-    },
-    {
-      "url": "/assets/js/app-part-14.js?v=de8312c5",
-      "bytes": 1721,
-      "hash": "de8312c59819fe73"
-    },
-    {
-      "url": "/assets/js/app-part-15.js?v=26236e5e",
-      "bytes": 1798,
-      "hash": "26236e5e55507d43"
-    },
-    {
-      "url": "/assets/js/app-part-16.js?v=13c4cfff",
-      "bytes": 3708,
-      "hash": "13c4cfff41b634ac"
-    },
-    {
-      "url": "/assets/js/app-part-18.js?v=de73b226",
-      "bytes": 34710,
-      "hash": "de73b2267004be6b"
-    },
-    {
-      "url": "/assets/js/app-part-19.js?v=0a0b7b28",
-      "bytes": 88548,
-      "hash": "0a0b7b286813aca6"
-    },
-    {
-      "url": "/assets/js/app-part-20.js?v=279e3f22",
-      "bytes": 105741,
-      "hash": "279e3f22abe4e668"
-    },
-    {
-      "url": "/assets/js/app-part-17.js?v=1e7fd878",
-      "bytes": 243653,
-      "hash": "1e7fd8787b632afd"
-    },
-    {
-      "url": "/assets/js/app-02.js?v=04165dfc",
-      "bytes": 566409,
-      "hash": "04165dfc87bf6ef1"
-    },
-    {
-      "url": "/assets/js/lang-extra.js?v=0a249ffb",
-      "bytes": 81351,
-      "hash": "0a249ffba107700c"
-    },
-    {
-      "url": "/assets/js/bergamot.js?v=9059276b",
-      "bytes": 25674,
-      "hash": "9059276b06381bdd"
-    },
-    {
-      "url": "/assets/js/page-translate.js?v=3fcc3864",
-      "bytes": 534864,
-      "hash": "3fcc3864a6d29d09"
-    },
-    {
-      "url": "/assets/js/studios-pro.js?v=832ea831",
-      "bytes": 134571,
-      "hash": "832ea831807abec5"
-    },
-    {
-      "url": "/assets/js/pdf-extras.js?v=294f44dd",
-      "bytes": 89845,
-      "hash": "294f44dd5b912add"
-    },
-    {
-      "url": "/assets/js/convert-extras.js?v=63ecd264",
-      "bytes": 201382,
-      "hash": "63ecd264cc55e078"
-    },
-    {
-      "url": "/assets/js/bundle-stubs.js?v=56cd9a72",
-      "bytes": 23249,
-      "hash": "56cd9a724b1a42b5"
-    },
-    {
-      "url": "/assets/js/sponsors.js?v=4567336a",
-      "bytes": 45082,
-      "hash": "4567336a784e05c0"
-    },
-    {
-      "url": "/assets/js/docs-lazy-map.js?v=0bf6542b",
-      "bytes": 485892,
-      "hash": "0bf6542b8bf726ef"
-    },
-    {
-      "url": "/assets/js/docs-lazy.js?v=91174568",
-      "bytes": 2078,
-      "hash": "911745683aba2309"
-    },
-    {
-      "url": "/assets/js/tool-docs.js?v=13a3f012",
-      "bytes": 15269,
-      "hash": "13a3f0128e0645de"
-    },
-    {
-      "url": "/assets/js/search-engine.js?v=7cbea953",
-      "bytes": 19203,
-      "hash": "7cbea9535fa46ad0"
-    },
-    {
-      "url": "/assets/js/recent-files.js?v=79043830",
-      "bytes": 11679,
-      "hash": "79043830f96b418f"
-    },
-    {
-      "url": "/assets/js/shell-extras.js?v=74e7380b",
-      "bytes": 20436,
-      "hash": "74e7380b2bc4dc74"
-    },
-    {
-      "url": "/assets/js/support.js?v=27a4d283",
-      "bytes": 8676,
-      "hash": "27a4d28356a4cd65"
-    },
-    {
-      "url": "/assets/js/rail.js?v=a909cf0a",
-      "bytes": 8883,
-      "hash": "a909cf0a82350f79"
-    },
-    {
-      "url": "/assets/js/shell-batch8.js?v=e339a470",
-      "bytes": 14184,
-      "hash": "e339a470bc5cea6a"
-    },
-    {
-      "url": "/assets/js/shell-b9.js?v=56c75295",
-      "bytes": 24691,
-      "hash": "56c75295a23614d7"
-    },
-    {
-      "url": "/assets/js/preset-wave1.js?v=4692c502",
-      "bytes": 29637,
-      "hash": "4692c50289d95c6a"
-    },
-    {
-      "url": "/assets/js/preset-wave2.js?v=7ae074bc",
-      "bytes": 42789,
-      "hash": "7ae074bca12ae194"
-    },
-    {
-      "url": "/assets/js/preset-wave3.js?v=15205cc4",
-      "bytes": 52189,
-      "hash": "15205cc4e9bc876d"
-    },
-    {
-      "url": "/assets/js/preset-de-wavea.js?v=d64abf83",
-      "bytes": 68154,
-      "hash": "d64abf8324b9c160"
-    },
-    {
-      "url": "/assets/js/preset-cse-ee.js?v=02b5907f",
-      "bytes": 14511,
-      "hash": "02b5907f15d74f2c"
-    },
-    {
-      "url": "/assets/js/preset-civil-wave1.js?v=78c0a404",
-      "bytes": 16327,
-      "hash": "78c0a4044832ddcf"
-    },
-    {
-      "url": "/assets/js/preset-vlsi.js?v=5733fd3c",
-      "bytes": 13928,
-      "hash": "5733fd3c8412aa44"
-    },
-    {
-      "url": "/assets/js/preset-it.js?v=19038937",
-      "bytes": 13337,
-      "hash": "190389372956904d"
-    },
-    {
-      "url": "/assets/js/preset-soon.js?v=247e3aa9",
-      "bytes": 23787,
-      "hash": "247e3aa94a95096c"
-    },
-    {
-      "url": "/assets/js/preset-pipelines.js?v=d5eaf33c",
-      "bytes": 122153,
-      "hash": "d5eaf33cff23b92f"
-    },
-    {
-      "url": "/assets/js/pwa.js?v=48a0c96a",
-      "bytes": 18586,
-      "hash": "48a0c96a1277913a"
-    }
-  ]
+ "build": "3bdcee72d47e",
+ "totalBytes": 6012129,
+ "entries": [
+  {
+   "url": "/index.html",
+   "bytes": 383954,
+   "hash": "d03f9920f4b6a876"
+  },
+  {
+   "url": "/manifest.webmanifest",
+   "bytes": 1283,
+   "hash": "80e85ca57d861e63"
+  },
+  {
+   "url": "/icon-192.png",
+   "bytes": 3855,
+   "hash": "9bddcbf97fbda77a"
+  },
+  {
+   "url": "/icon-512.png",
+   "bytes": 9870,
+   "hash": "6544e8aed1b9fad6"
+  },
+  {
+   "url": "/icon-maskable-512.png",
+   "bytes": 3290,
+   "hash": "bf66952b7e22ee98"
+  },
+  {
+   "url": "/assets/img/favicon.svg?v=4d7efbf3",
+   "bytes": 480,
+   "hash": "4d7efbf37a3332e5"
+  },
+  {
+   "url": "/assets/img/icon-32.png?v=9de9be37",
+   "bytes": 1266,
+   "hash": "9de9be37dedea412"
+  },
+  {
+   "url": "/assets/img/icon-192.png?v=bad9ac03",
+   "bytes": 14041,
+   "hash": "bad9ac039035ee4c"
+  },
+  {
+   "url": "/assets/img/apple-touch-icon.png?v=74a02952",
+   "bytes": 996,
+   "hash": "74a02952f156029c"
+  },
+  {
+   "url": "/assets/css/shell.css?v=cef5c061",
+   "bytes": 168901,
+   "hash": "cef5c06133fbff9b"
+  },
+  {
+   "url": "/assets/css/tool-docs.css?v=e085b4e5",
+   "bytes": 13648,
+   "hash": "e085b4e525dc866c"
+  },
+  {
+   "url": "/assets/css/recent-files.css?v=f6fa28b5",
+   "bytes": 23947,
+   "hash": "f6fa28b5825b3d97"
+  },
+  {
+   "url": "/assets/css/rail.css?v=d7e563e3",
+   "bytes": 21359,
+   "hash": "d7e563e3ef918136"
+  },
+  {
+   "url": "/assets/js/vendor-lazy.js?v=72a852dd",
+   "bytes": 2109,
+   "hash": "72a852dd525e8ad1"
+  },
+  {
+   "url": "/assets/js/cdn-lazy.js?v=70a19ca7",
+   "bytes": 3845,
+   "hash": "70a19ca71e6c278c"
+  },
+  {
+   "url": "/assets/js/tool-lazy.js?v=8405c8f7",
+   "bytes": 6112,
+   "hash": "8405c8f735f82753"
+  },
+  {
+   "url": "/assets/js/boot-registry.js?v=498fd49b",
+   "bytes": 195253,
+   "hash": "498fd49b928fdecd"
+  },
+  {
+   "url": "/assets/js/app-part-10.js?v=ce80b807",
+   "bytes": 699457,
+   "hash": "ce80b8075d10ebc3"
+  },
+  {
+   "url": "/assets/js/app-part-11.js?v=afa87e77",
+   "bytes": 96769,
+   "hash": "afa87e7731225c6f"
+  },
+  {
+   "url": "/assets/js/app-part-12.js?v=43f8cef1",
+   "bytes": 260319,
+   "hash": "43f8cef197335234"
+  },
+  {
+   "url": "/assets/js/app-part-13.js?v=2d74cc55",
+   "bytes": 831166,
+   "hash": "2d74cc553561c53c"
+  },
+  {
+   "url": "/assets/js/app-part-14.js?v=4f2f60de",
+   "bytes": 1725,
+   "hash": "4f2f60deae06a73b"
+  },
+  {
+   "url": "/assets/js/app-part-15.js?v=975e9e6f",
+   "bytes": 1802,
+   "hash": "975e9e6f5b2540ee"
+  },
+  {
+   "url": "/assets/js/app-part-16.js?v=31d95905",
+   "bytes": 3715,
+   "hash": "31d95905d14e2ad0"
+  },
+  {
+   "url": "/assets/js/app-part-18.js?v=f6882193",
+   "bytes": 34741,
+   "hash": "f6882193eaebd45f"
+  },
+  {
+   "url": "/assets/js/app-part-19.js?v=dab53a0f",
+   "bytes": 89741,
+   "hash": "dab53a0f43236d85"
+  },
+  {
+   "url": "/assets/js/app-part-20.js?v=7597af11",
+   "bytes": 105788,
+   "hash": "7597af11bca505e0"
+  },
+  {
+   "url": "/assets/js/app-part-17.js?v=4cfd6148",
+   "bytes": 248540,
+   "hash": "4cfd6148dd1b898a"
+  },
+  {
+   "url": "/assets/js/app-02.js?v=34a4bcb2",
+   "bytes": 573264,
+   "hash": "34a4bcb2d66240e0"
+  },
+  {
+   "url": "/assets/js/lang-extra.js?v=803d8841",
+   "bytes": 81408,
+   "hash": "803d88419b33cf24"
+  },
+  {
+   "url": "/assets/js/bergamot.js?v=07ef6428",
+   "bytes": 26173,
+   "hash": "07ef6428111eadc0"
+  },
+  {
+   "url": "/assets/js/page-translate.js?v=b667adbb",
+   "bytes": 546994,
+   "hash": "b667adbbdcbdc522"
+  },
+  {
+   "url": "/assets/js/studios-pro.js?v=8a98daae",
+   "bytes": 136240,
+   "hash": "8a98daae11db7c83"
+  },
+  {
+   "url": "/assets/js/pdf-extras.js?v=ed06e86d",
+   "bytes": 91407,
+   "hash": "ed06e86dad437312"
+  },
+  {
+   "url": "/assets/js/convert-extras.js?v=3f71db68",
+   "bytes": 205164,
+   "hash": "3f71db68bb369e1c"
+  },
+  {
+   "url": "/assets/js/bundle-stubs.js?v=ce8ee3a4",
+   "bytes": 23305,
+   "hash": "ce8ee3a430447c3d"
+  },
+  {
+   "url": "/assets/js/sponsors.js?v=92b2f0a5",
+   "bytes": 46775,
+   "hash": "92b2f0a558c4ab22"
+  },
+  {
+   "url": "/assets/js/docs-lazy-map.js?v=fe0c3532",
+   "bytes": 485895,
+   "hash": "fe0c3532468f5494"
+  },
+  {
+   "url": "/assets/js/docs-lazy.js?v=28e6a6e4",
+   "bytes": 2122,
+   "hash": "28e6a6e4b2972573"
+  },
+  {
+   "url": "/assets/js/tool-docs.js?v=64f4329c",
+   "bytes": 15508,
+   "hash": "64f4329ce39872ac"
+  },
+  {
+   "url": "/assets/js/search-engine.js?v=c28707d8",
+   "bytes": 19610,
+   "hash": "c28707d847d71dcc"
+  },
+  {
+   "url": "/assets/js/recent-files.js?v=4ae64c33",
+   "bytes": 11909,
+   "hash": "4ae64c331f3cceac"
+  },
+  {
+   "url": "/assets/js/shell-extras.js?v=0bc1bd41",
+   "bytes": 21265,
+   "hash": "0bc1bd41255a45fd"
+  },
+  {
+   "url": "/assets/js/support.js?v=e23c2831",
+   "bytes": 8841,
+   "hash": "e23c2831a3625b00"
+  },
+  {
+   "url": "/assets/js/rail.js?v=bdee9431",
+   "bytes": 9064,
+   "hash": "bdee94313b5f8ad4"
+  },
+  {
+   "url": "/assets/js/shell-batch8.js?v=05740f40",
+   "bytes": 15944,
+   "hash": "05740f40cecfe47e"
+  },
+  {
+   "url": "/assets/js/shell-b9.js?v=15f382e7",
+   "bytes": 25176,
+   "hash": "15f382e7da461ff3"
+  },
+  {
+   "url": "/assets/js/preset-wave1.js?v=8282b7a8",
+   "bytes": 30179,
+   "hash": "8282b7a8383c27d6"
+  },
+  {
+   "url": "/assets/js/preset-wave2.js?v=314cf650",
+   "bytes": 43613,
+   "hash": "314cf650e75897bc"
+  },
+  {
+   "url": "/assets/js/preset-wave3.js?v=a5b10399",
+   "bytes": 53185,
+   "hash": "a5b10399f35c1da6"
+  },
+  {
+   "url": "/assets/js/preset-de-wavea.js?v=1f8d6a82",
+   "bytes": 69343,
+   "hash": "1f8d6a822ff57e02"
+  },
+  {
+   "url": "/assets/js/preset-cse-ee.js?v=1c1c04f7",
+   "bytes": 14764,
+   "hash": "1c1c04f71bd11100"
+  },
+  {
+   "url": "/assets/js/preset-civil-wave1.js?v=d6741105",
+   "bytes": 16621,
+   "hash": "d6741105248042eb"
+  },
+  {
+   "url": "/assets/js/preset-vlsi.js?v=a6805c1e",
+   "bytes": 14129,
+   "hash": "a6805c1ec33bf80c"
+  },
+  {
+   "url": "/assets/js/preset-it.js?v=fe446d1e",
+   "bytes": 13377,
+   "hash": "fe446d1e84cdb96b"
+  },
+  {
+   "url": "/assets/js/preset-soon.js?v=33bf6f94",
+   "bytes": 24032,
+   "hash": "33bf6f948bef550f"
+  },
+  {
+   "url": "/assets/js/haptics.js?v=25fdff58",
+   "bytes": 1727,
+   "hash": "25fdff58ba643b25"
+  },
+  {
+   "url": "/assets/js/preset-pipelines.js?v=4ad8cbbc",
+   "bytes": 138144,
+   "hash": "4ad8cbbce553d38a"
+  },
+  {
+   "url": "/assets/js/pwa.js?v=592c0a61",
+   "bytes": 18979,
+   "hash": "592c0a61e40de9f8"
+  }
+ ]
 }

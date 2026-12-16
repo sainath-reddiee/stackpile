@@ -828,11 +828,6 @@
       .sp-admin-link a{color:var(--ink-2)}
       html[data-theme="dark"] .sp-slotpick,html[data-theme="dark"] .sp-durpick{background:var(--panel-2)}
       @media(max-width:560px){.sp-slotpick-grid{grid-template-columns:1fr}.sp-book-actions>*{flex:1 1 100%;justify-content:center;text-align:center}.sp-fieldset{padding:14px 12px}.sp-avail{flex:1 1 100%}}
-      .page-body table.audit-tbl{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-      .page-body table.audit-tbl th,.page-body table.audit-tbl td{border:1.5px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
-      .page-body table.audit-tbl th{background:var(--panel-2);font-weight:800;white-space:nowrap}
-      .page-body table.audit-tbl td:nth-child(n+2),.page-body table.audit-tbl th:nth-child(n+2){text-align:right}
-      .page-body table.audit-tbl tr.audit-tot td{font-weight:800;background:var(--panel-2)}
       .sf-line{font-size:.88rem;font-weight:700;background:var(--accent-soft);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0 2px}
       .sf-note{font-size:.8rem;color:var(--ink-2);line-height:1.45;margin:6px 0 2px}
       /* Tool rows in Stackpile's own card style: thick dark border, big radius,
@@ -1872,7 +1867,6 @@ input[type="file"]{min-width:0;max-width:100%}
   .row>div{flex:1 1 100%}
   .st-bar select,.st-bar input[type="file"]{flex:1 1 140px;width:auto;min-width:0}
   .act,.act2,.btn{border-radius:16px}
-  .page-body table.audit-tbl{display:block;overflow-x:auto;max-width:100%}
 }
 .drop-group{margin:10px 0}.drop-suggests{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.drop-suggest{min-height:44px;padding:10px 14px;border:2px solid var(--ink,#222);border-radius:999px;background:var(--card,#fff);color:inherit;font:inherit;font-weight:700;cursor:pointer}.drop-suggest.rec{background:var(--accent,#ffe08a)}.drop-suggest span{font-size:.72em;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
 
@@ -1921,3 +1915,21 @@ html[dir="rtl"] .lang-opt-wrap .lang-opt{padding-right:13px;padding-left:56px}
 html[dir="rtl"] :is(code,pre,kbd,samp,.mono,input[type="email"],input[type="url"],input[type="number"],input[type="tel"]){direction:ltr;text-align:left;unicode-bidi:isolate}
 html[dir="rtl"] .foot-note{margin-left:0;margin-right:auto}
 html[dir="rtl"] :is(ul,ol){padding-left:0;padding-right:1.4em}
+
+/* ===== Portal icon (1-Click Pipelines): a file squeezes through the ring and comes out finished ===== */
+.portal-ico{overflow:visible;flex:0 0 auto}
+.portal-ico .pi-ring{stroke:var(--accent,#0e7a5f);transform-box:fill-box;transform-origin:center}
+.portal-ico .pi-ok{stroke:var(--accent,#0e7a5f)}
+.portal-ico .pi-file{fill:var(--yellow,#d9a441);transform-box:fill-box;transform-origin:center}
+.head-pipelines:hover .pi-file,.head-pipelines:focus-visible .pi-file,.portal-ico.is-run .pi-file{animation:pi-thru 1.6s ease-in-out infinite}
+.head-pipelines:hover .pi-ring,.head-pipelines:focus-visible .pi-ring,.portal-ico.is-run .pi-ring{animation:pi-ring 1.6s ease-in-out infinite}
+@keyframes pi-thru{0%{transform:translateX(-7px) scale(.6);opacity:0}25%{opacity:1;transform:translateX(-4px) scale(1)}50%{transform:translateX(0) scale(.5,1)}75%{opacity:1;transform:translateX(4px) scale(1)}100%{transform:translateX(7px) scale(.6);opacity:0}}
+@keyframes pi-ring{0%,100%{stroke-width:2}50%{stroke-width:3.2}}
+.head-pipelines{transition:transform .12s ease}
+.head-pipelines:active{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){
+  .head-pipelines:hover .pi-file,.head-pipelines:focus-visible .pi-file,.portal-ico.is-run .pi-file,
+  .head-pipelines:hover .pi-ring,.head-pipelines:focus-visible .pi-ring,.portal-ico.is-run .pi-ring{animation:none}
+  .head-pipelines,.head-pipelines:active{transition:none;transform:none}
+}
+.head-pipelines .portal-ico{width:26px;height:26px}

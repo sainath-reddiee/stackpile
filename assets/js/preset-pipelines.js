@@ -993,11 +993,24 @@
       ]
     };
   }
+  /* Same-tab navigation that keeps the visitor's language: a bare
+     location.href = "/tool/x" dropped the /<lang>/ prefix, so a Japanese
+     visitor landed on the English page (then bounced back via the boot
+     self-heal, a second full load). spLocaleUrl is the router's own
+     prefixer; absent (tests, file://) it is a no-op. */
+  var PORTAL = "<svg class=\"portal-ico\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle class=\"pi-ring\" cx=\"12\" cy=\"12\" r=\"5.5\"/><rect x=\"1.5\" y=\"8\" width=\"5\" height=\"8\" rx=\"1.2\"/><rect x=\"17.5\" y=\"8\" width=\"5\" height=\"8\" rx=\"1.2\"/><path class=\"pi-ok\" d=\"m19 12 1.2 1.2 2-2.4\"/><rect class=\"pi-file\" x=\"10\" y=\"10\" width=\"4\" height=\"4\" rx=\"1\" stroke=\"none\"/></svg>";
+  function haptic(k) { try { if (root.spHaptic) root.spHaptic(k); } catch (e) { /* decoration only */ } }
+  function localHref(path) {
+    try {
+      if (root && typeof root.spLocaleUrl === "function") return root.spLocaleUrl(path);
+    } catch (e) { /* fall back to the plain path */ }
+    return path;
+  }
   async function runPreset(id, files, opts, eng) {
     var preset = presetById(id);
     if (!preset) throw new Error("unknown pipeline: " + id);
     if (preset.goto) {
-      if (root.location) root.location.href = preset.goto;
+      if (root.location) root.location.href = localHref(preset.goto);
       throw new Error("this pipeline opens in " + preset.goto + " — import your file there");
     }
     var chains = stepChains(eng || engines);
@@ -1050,6 +1063,36 @@
     + ".spp-steps li[data-state=done] .spp-ico{background:var(--accent,#0e7a5f);color:#fff;border-color:var(--accent,#0e7a5f)}"
     + ".spp-steps li[data-state=error] .spp-ico{background:#b3261e;color:#fff;border-color:#b3261e}"
     + "@keyframes spp-pulse{from{opacity:.45}to{opacity:1}}"
+    + ".spp-badge{display:inline-flex;align-items:center;gap:5px}.spp-badge .portal-ico .pi-ring,.spp-badge .portal-ico .pi-ok{stroke:#fff}"
+    + ".spp-badge .portal-ico{stroke:#fff}.spp-portal{display:inline-flex;vertical-align:middle;margin-right:6px}"
+    + ".spp-sheet .portal-ico{width:18px;height:18px}.spp-card:hover .portal-ico .pi-file,.spp-run:hover .portal-ico .pi-file{animation:pi-thru 1.6s ease-in-out infinite}"
+    + ".spp-run,.spp-card,.spp-cardwrap{transition:transform .12s ease,box-shadow .12s ease}.spp-run:active{transform:scale(.96)}.spp-cardwrap:active{transform:scale(.985)}"
+    + ".spp-steps li[data-state=done] .spp-ico{animation:spp-pop .32s cubic-bezier(.3,1.6,.5,1)}.spp-steps li[data-state=error] .spp-ico{animation:spp-shake .36s}"
+    + "@keyframes spp-pop{0%{transform:scale(.4)}100%{transform:scale(1)}}@keyframes spp-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}"
+    + ".spp-hsub{margin:0 0 12px;font-size:.92rem;color:var(--ink-2,#5b4a38);max-width:60ch}.spp-hrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}"
+    + ".spp-hrow .spp-stats{margin:0 0 0 auto}@media(max-width:640px){.spp-hrow .spp-stats{margin:0;flex-wrap:wrap}.spp-hfilter{flex-basis:100%}}.spp-hfilter{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;flex:1 1 320px}.spp-hfilter::-webkit-scrollbar{display:none}"
+    + ".spp-hchip{flex:0 0 auto;min-height:40px;padding:0 14px;border:2px solid var(--ink,#26190e);border-radius:999px;background:var(--panel,#fffaf0);color:var(--ink,#26190e);font:inherit;font-weight:800;font-size:.84rem;cursor:pointer;transition:transform .12s ease,background .15s ease}"
+    + ".spp-hchip:active{transform:scale(.95)}.spp-hchip[aria-pressed=true]{background:var(--ink,#26190e);color:#fffaf0}"
+    + ".spp-hgrid,.spp-cards-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}@media(max-width:640px){.spp-hgrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;gap:10px}.spp-hgrid .spp-fcard{flex:0 0 84%;scroll-snap-align:start}.spp-cards .spp-fcard{flex:0 0 84%;scroll-snap-align:start}}"
+    + ".spp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.spp-hmore{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:14px 0 0}.spp-hmore a:not(.spp-btn){font-weight:800}"
+    + "@keyframes spp-rise{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}@keyframes spp-lit{0%,55%,100%{transform:none}22%{transform:translateY(-3px);box-shadow:0 5px 10px -4px var(--c)}}"
+    + ".spp-fcard{--c:#0e7a5f;position:relative;display:flex;flex-direction:column;gap:11px;background:var(--panel,#fff);color:var(--ink,#26190e);border:1px solid var(--line,#e2d6bd);border-radius:14px;padding:14px;box-shadow:0 1px 0 rgba(38,25,14,.05);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;animation:spp-rise .38s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0)*40ms)}"
+    + ".spp-fcard[data-spp-cat=PDF]{--c:#d94b4b}.spp-fcard[data-spp-cat=Image]{--c:#d6477f}.spp-fcard[data-spp-cat=Data]{--c:#2f6fd6}.spp-fcard[data-spp-cat=Business]{--c:#b87a0c}.spp-fcard[data-spp-cat=Career]{--c:#7a56d6}.spp-fcard[data-spp-cat=Dev]{--c:#475569}.spp-fcard[data-spp-cat=Media]{--c:#0e8f9a}.spp-fcard[data-spp-cat=Civil]{--c:#8a6d3b}.spp-fcard[data-spp-cat=VLSI]{--c:#5b6ee1}.spp-fcard[data-spp-cat=IT]{--c:#2f8f6b}"
+    + ".spp-fcard:hover,.spp-fcard:focus-within{transform:translateY(-2px);border-color:var(--c);box-shadow:0 12px 24px -14px rgba(38,25,14,.45)}"
+    + ".spp-ftop{display:flex;align-items:center;gap:8px}.spp-fcard .spp-fcat{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border-radius:999px;padding:3px 9px}.spp-ftime{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;color:var(--ink-2,#5b4a38)}"
+    + ".spp-flow{display:flex;align-items:center;list-style:none;margin:2px 0;padding:0}.spp-node{flex:0 0 30px;width:30px;height:30px;border-radius:9px;border:1.5px solid var(--c);color:var(--c);background:var(--panel,#fff);display:flex;align-items:center;justify-content:center;position:relative;font-size:.7rem;font-weight:900}"
+    + ".spp-node svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.spp-node+.spp-node{margin-left:16px}.spp-node+.spp-node::before{content:'';position:absolute;right:100%;top:50%;width:16px;height:2px;margin-top:-1px;background:var(--c);opacity:.4}"
+    + ".spp-node:last-child{background:var(--c);color:#fff}.spp-node.spp-more{border-style:dashed}"
+    + ".spp-fcard:hover .spp-node{animation:spp-lit 1.5s ease-in-out infinite;animation-delay:calc(var(--n,0)*.13s)}"
+    + ".spp-fcard h3{margin:0;font-size:1rem;line-height:1.25;font-weight:800;letter-spacing:-.01em}.spp-fdesc{margin:0;font-size:.84rem;line-height:1.45;color:var(--ink-2,#5b4a38);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}"
+    + ".spp-ffoot{display:flex;align-items:center;gap:8px;margin-top:auto}.spp-frun{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ink,#26190e)!important;color:#fffaf0!important;border:0;border-radius:10px;min-height:44px;padding:0 14px;font:inherit;font-weight:800;cursor:pointer;transition:transform .12s ease,background .15s ease}"
+    + ".spp-frun .portal-ico{width:20px;height:20px;stroke:#fffaf0}.spp-frun .portal-ico .pi-ring,.spp-frun .portal-ico .pi-ok{stroke:#fffaf0}.spp-frun:hover .pi-file{animation:pi-thru 1.2s ease-in-out infinite}.spp-frun:active{transform:scale(.97)}"
+    + ".spp-ibtn{flex:0 0 44px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line,#e2d6bd);border-radius:10px;background:transparent;color:var(--ink-2,#5b4a38);cursor:pointer;text-decoration:none;transition:background .15s ease,color .15s ease,transform .12s ease}"
+    + ".spp-ibtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.spp-ibtn:hover{background:var(--yellow-soft,#fff1c9);color:var(--ink,#26190e)}.spp-ibtn:active{transform:scale(.93)}.spp-ibtn.is-done{color:#0e7a5f;border-color:#0e7a5f}"
+    + ".spp-fbuild{align-items:center;justify-content:center;text-align:center;gap:6px;min-height:230px;border:1.5px dashed var(--line,#cdbf9f);background:transparent;box-shadow:none;text-decoration:none;color:var(--ink,#26190e)}.spp-fbuild:hover{border-color:var(--ink,#26190e);background:var(--yellow-soft,#fff1c9)}"
+    + "@media(min-width:641px){.spp-hgrid .spp-fbuild,.spp-cards-all .spp-fbuild{grid-column:1/-1;flex-direction:row;min-height:0;padding:16px 20px;gap:14px;text-align:left;justify-content:flex-start}.spp-fbuild small{max-width:none}}.spp-fbuild .spp-plus{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink,#26190e);display:flex;align-items:center;justify-content:center}.spp-fbuild .spp-plus svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.spp-fbuild b{font-size:1rem;font-weight:800}.spp-fbuild small{font-size:.82rem;color:var(--ink-2,#5b4a38);max-width:24ch}"
+    + "@media (prefers-reduced-motion:reduce){.spp-fcard{animation:none;transition:none}.spp-fcard:hover,.spp-fcard:focus-within{transform:none}.spp-fcard:hover .spp-node,.spp-frun:hover .pi-file{animation:none}.spp-frun,.spp-ibtn,.spp-hchip{transition:none}.spp-frun:active,.spp-ibtn:active,.spp-hchip:active{transform:none}}"
+    + "@media (prefers-reduced-motion:reduce){.spp-steps li[data-state=running] .spp-ico,.spp-steps li[data-state=done] .spp-ico,.spp-steps li[data-state=error] .spp-ico,.spp-card:hover .pi-file,.spp-run:hover .pi-file{animation:none}.spp-run,.spp-card,.spp-cardwrap{transition:none}.spp-run:active,.spp-cardwrap:active{transform:none}}"
     + ".spp-note{display:block;font-size:.8rem;color:var(--ink-2,#5b4a38)}"
     + ".spp-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}"
     + ".spp-panel input[type=password]{flex:1 1 200px;padding:9px 11px;border-radius:10px;"
@@ -1245,7 +1288,7 @@
     } else if (status) status.textContent = url;
   }
   function openPanel(preset, files) {
-    if (preset.goto) { location.href = preset.goto; return; }
+    if (preset.goto) { location.href = localHref(preset.goto); return; }
     injectCss(); closePanel();
     panel = document.createElement("div");
     panel.className = "spp-panel"; panel.setAttribute("role", "dialog");
@@ -1254,7 +1297,7 @@
     panel.innerHTML = '<div class="spp-sheet-head"><button type="button" class="spp-back" aria-label="Back">←</button>'
       + "<h3>" + esc(preset.name) + '</h3><button type="button" class="spp-x" aria-label="Close">✕</button></div>'
       + '<div class="spp-progress" aria-hidden="true">' + preset.steps.map(function () { return "<i></i>"; }).join("") + "</div>"
-      + '<div class="spp-sheet-body"><span class="spp-tag" data-spp-tag>1-CLICK PIPELINE · ' + preset.steps.length + ' STEPS · ON-DEVICE</span>'
+      + '<div class="spp-sheet-body"><span class="spp-portal" data-spp-portal>' + PORTAL + '</span><span class="spp-tag" data-spp-tag>1-CLICK PIPELINE · ' + preset.steps.length + ' STEPS · ON-DEVICE</span>'
       + "<p>" + esc(preset.desc) + "</p>"
       + (SPP_HINTS[preset.id] ? '<div class="spp-hint"><b>What to give it</b><span class="spp-hint-txt">' + esc(SPP_HINTS[preset.id]) + "</span></div>" : "")
       + (preset.byok ? "<p><strong>AI disclosure:</strong> if you saved an AI key in Settings, "
@@ -1286,6 +1329,7 @@
       var li = panel && panel.querySelector('[data-step="' + i + '"]');
       if (!li) return;
       li.setAttribute("data-state", st);
+      if (st === "done") haptic("step"); else if (st === "error") haptic("error");
       li.querySelector(".spp-ico").textContent =
         st === "done" ? "✓" : st === "error" ? "!" : st === "cancelled" ? "–" : String(i + 1);
       if (note) li.querySelector(".spp-note").textContent = note;
@@ -1303,6 +1347,9 @@
       });
       footActions.appendChild(cancelBtn);
       status.textContent = "Running on this device…";
+      var portalEl = panel && panel.querySelector("[data-spp-portal] .portal-ico");
+      if (portalEl) portalEl.classList.add("is-run");
+      haptic("tick");
       try {
         var result = await runPreset(preset.id, state.files, {
           password: password, signature: signature,
@@ -1329,8 +1376,11 @@
         again.type = "button"; again.className = "act2"; again.textContent = "Run again";
         again.addEventListener("click", function () { openPanel(preset, null); pickFiles(preset); });
         footActions.appendChild(again);
+        if (portalEl) portalEl.classList.remove("is-run");
+        haptic("success");
         status.textContent = "Done — " + preset.steps.length + " steps, file carried through each one.";
       } catch (e) {
+        if (portalEl) portalEl.classList.remove("is-run");
         clearActions();
         if (!preset.capture) {
           var diff = document.createElement("button");
@@ -1646,28 +1696,81 @@
   var SPP_CATS = ["All","PDF","Image","Data","Business","Career","Dev","Media","Civil","VLSI","IT"];
   function sppMeta(p){ var m = SPP_META[p.id] || ["PDF","1-CLICK","File","Download","~1 min"];
     return {cat:m[0], icon:m[1], input:m[2], output:m[3], time:m[4]}; }
-  function cardHtml(p) {
-    var m = sppMeta(p);
-    return '<article class="spp-cardwrap spp-saas-card" data-spp-cat="' + esc(m.cat) + '" data-spp-search="' +
-      esc((p.short + " " + p.desc + " " + m.cat + " " + m.input + " " + m.output + " " + p.steps.join(" ")).toLowerCase()) + '">' +
-      '<div class="spp-card-top"><span class="spp-icon" aria-hidden="true">' + esc(m.icon) + '</span>' +
-      '<span class="spp-cat">' + esc(m.cat) + '</span><span class="spp-time">' + esc(m.time) + "</span></div>" +
-      "<b>" + esc(p.short) + "</b><small>" + esc(p.desc) + "</small>" +
-      '<div class="spp-io"><span>' + esc(m.input) + '</span><span aria-hidden="true">→</span><span>' + esc(m.output) + "</span></div>" +
-      '<span class="spp-steps">' + p.steps.map(function (x) { return "<i>" + esc(x) + "</i>"; }).join('<span aria-hidden="true">→</span>') + "</span>" +
-      '<div class="spp-card-foot"><button type="button" class="spp-run" data-spp-run="' + p.id + '">' +
-      (p.goto ? "Open Résumé Builder →" : "▶ Run pipeline") + "</button>" +
-      '<button type="button" class="spp-guide" style="background:none;border:0;cursor:pointer;font:inherit" data-spp-copy="' + p.id + '" aria-label="Copy link to ' + esc(p.short) + '">Copy link</button>' +
-      (p.blog ? '<a class="spp-guide" href="/blog/' + p.blog + '">Guide →</a>' : "") + "</div></article>";
+  /* Step glyphs: tiny stroke icons chosen from the step's own wording, so each
+     card draws its pipeline as a row of nodes instead of a wall of pills. */
+  var SPP_ICO = {
+    file: "M7 3h7l4 4v14H7zM14 3v4h4", clean: "M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+    compress: "M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5", convert: "M4 8h13l-3-3M20 16H7l3 3", chart: "M5 20V10M12 20V4M19 20v-7",
+    out: "M12 4v10M8 10l4 4 4-4M5 20h14", scan: "M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M4 12h16", merge: "M5 5v4a4 4 0 0 0 4 4h6M19 5v4a4 4 0 0 1-4 4M12 13v7",
+    lock: "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z", ai: "M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z", share: "M12 16V4M8 8l4-4 4 4M5 14v6h14v-6",
+    table: "M4 5h16v14H4zM4 10h16M10 5v14", dot: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
+  };
+  var SPP_ICO_RULES = [
+    ["lock", /protect|encrypt|password|lock|sign/], ["scan", /ocr|scan|detect|recogni|camera/], ["merge", /merge|combine|join|stitch|bundle/],
+    ["compress", /compress|shrink|optimi|reduce/], ["chart", /chart|graph|plot|summar|stat|analy|count|estimate|cost/],
+    ["table", /csv|table|row|sql|column|excel|sheet/], ["ai", /\bai\b|draft|generat|write|rewrite|cover|match|score|flashcard|quiz/],
+    ["clean", /clean|strip|redact|scrub|sanit|dedup|valid|check|fix|normali[sz]e|metadata|lint/], ["share", /share|social|publish|send|post/],
+    ["convert", /convert|resize|crop|rotate|format|transform|render|encode|width|size/], ["out", /pdf|build|report|pack|zip|download|save|export|output|doc|slide|kit/],
+    ["file", /load|read|open|import|pick|input|upload|file|parse|text|paste|list|email|logo|photo|image|screenshot|manifest|icon|og /]
+  ];
+  function svgIco(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+  function stepIcon(name) {
+    var n = String(name || "").toLowerCase();
+    for (var i = 0; i < SPP_ICO_RULES.length; i++) if (SPP_ICO_RULES[i][1].test(n)) return SPP_ICO_RULES[i][0];
+    return "dot";
   }
+  function flowNodes(steps) {
+    var n = steps.length, idx = [], i;
+    if (n <= 6) for (i = 0; i < n; i++) idx.push(i);
+    else idx = [0, 1, 2, -1, n - 2, n - 1];
+    return idx.map(function (k, pos) {
+      if (k < 0) return '<li class="spp-node spp-more" style="--n:' + pos + '" title="+' + (n - 5) + ' more steps">+' + (n - 5) + "</li>";
+      return '<li class="spp-node" style="--n:' + pos + '" title="' + esc(steps[k]) + '">' + svgIco(SPP_ICO[stepIcon(steps[k])]) + "</li>";
+    }).join("");
+  }
+  var ICON_LINK = "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1";
+  var ICON_BOOK = "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13M9 7h6";
+  var ICON_CHECK = "M5 12.5l4.5 4.5L19 7.5";
+  var ICON_CLOCK = "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z";
+  /* Flow card: one shared card for the home strip, /page/pipelines and the
+     Workflow Builder list. Run is the only filled button; Copy link and
+     Guide are 44px icon buttons with tooltips and accessible names. */
+  function flowCardHtml(p, i) {
+    var m = sppMeta(p);
+    return '<article class="spp-fcard spp-saas-card" style="--i:' + (i || 0) + '" data-spp-cat="' + esc(m.cat) + '" data-spp-search="' +
+      esc((p.short + " " + p.desc + " " + m.cat + " " + m.input + " " + m.output + " " + p.steps.join(" ")).toLowerCase()) + '">' +
+      '<div class="spp-ftop"><span class="spp-icon spp-fcat">' + esc(m.cat) + '</span><span class="spp-ftime"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="' + ICON_CLOCK + '"/></svg>' + esc(m.time) + "</span></div>" +
+      '<ol class="spp-flow" aria-hidden="true">' + flowNodes(p.steps) + "</ol>" +
+      "<h3>" + esc(p.short) + "</h3>" +
+      '<p class="spp-fdesc">' + esc(p.desc) + "</p>" +
+      '<span class="spp-io spp-sr">' + esc(m.input) + " to " + esc(m.output) + ". Steps: " + esc(p.steps.join(", ")) + ".</span>" +
+      '<div class="spp-ffoot"><button type="button" class="spp-run spp-frun" data-spp-run="' + p.id + '">' + PORTAL +
+      "<span>" + (p.goto ? "Open Résumé Builder →" : "Run pipeline") + "</span></button>" +
+      '<button type="button" class="spp-ibtn" data-spp-copy="' + p.id + '" aria-label="Copy link to ' + esc(p.short) + '" title="Copy link">' + svgIco(ICON_LINK) + "</button>" +
+      (p.blog ? '<a class="spp-ibtn" href="/blog/' + p.blog + '" aria-label="Guide: ' + esc(p.short) + '" title="Guide">' + svgIco(ICON_BOOK) + "</a>" : "") +
+      "</div></article>";
+  }
+  function buildCardHtml() {
+    return '<a class="spp-fcard spp-fbuild" href="/tool/workflow-builder" data-goto-tool="workflow-builder">' +
+      '<span class="spp-plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>' +
+      "<b>Build your own</b><small>Chain any tools into a pipeline of your own.</small></a>";
+  }
+  function cardHtml(p, i) { return flowCardHtml(p, i); }
   function bindCards(scope) {
     scope.querySelectorAll("[data-spp-copy]").forEach(function (b) {
       if (b.__sppBound) return; b.__sppBound = true;
       b.addEventListener("click", function () {
         var p = presetById(b.getAttribute("data-spp-copy"));
         if (!p) return;
-        var old = b.textContent;
         sharePipeline(p, null);
+        haptic("success");
+        if (b.classList.contains("spp-ibtn")) {
+          var before = b.innerHTML;
+          b.classList.add("is-done"); b.title = "Link copied"; b.innerHTML = svgIco(ICON_CHECK);
+          setTimeout(function () { b.classList.remove("is-done"); b.title = "Copy link"; b.innerHTML = before; }, 1800);
+          return;
+        }
+        var old = b.textContent;
         b.textContent = "Link copied ✓";
         setTimeout(function () { b.textContent = old; }, 1800);
       });
@@ -1676,7 +1779,7 @@
       if (b.__sppBound) return; b.__sppBound = true;
       b.addEventListener("click", function () {
         var p = presetById(b.getAttribute("data-spp-run"));
-        if (p && p.goto) { location.href = p.goto; return; }
+        if (p && p.goto) { location.href = localHref(p.goto); return; }
         if (p && p.capture) { openPanel(p, null); return; }
         if (p) { openPanel(p, null); pickFiles(p); }
       });
@@ -1698,6 +1801,7 @@
       strip0.innerHTML = sppHomeHtml();
       anchor.parentNode.insertBefore(strip0, anchor.nextSibling);
       bindCards(strip0);
+      bindHomeFilter(strip0);
       translateHomeStrip(strip0);
       return;
     }
@@ -1708,6 +1812,7 @@
     strip.innerHTML = sppHomeHtml();
     anchor.parentNode.insertBefore(strip, anchor);
     bindCards(strip);
+    bindHomeFilter(strip);
     translateHomeStrip(strip);
   }
   /* Edge locales skip the full translatePage on boot; dictionary-pass
@@ -1720,14 +1825,48 @@
       if (lang && lang !== "en" && PT && PT.translatePage) PT.translatePage(lang, el, { quiet: true });
     } catch (e) {}
   }
+  function homeCardHtml(p, i) { return flowCardHtml(p, i); }
+  function homePool(cat) {
+    if (!cat || cat === "All") return featuredPresets();
+    return PRESETS.filter(function (p) { return sppMeta(p).cat === cat; }).slice(0, 6);
+  }
+  function renderHomeCards(strip, cat) {
+    var grid = strip.querySelector("[data-spp-hgrid]");
+    if (!grid) return;
+    var pool = homePool(cat);
+    grid.innerHTML = pool.map(homeCardHtml).join("") + buildCardHtml();
+    bindCards(strip);
+    translateHomeStrip(grid);
+    var live = strip.querySelector("[data-spp-hlive]");
+    if (live) live.textContent = pool.length + " pipelines shown" + (cat && cat !== "All" ? " in " + cat : "");
+  }
+  function bindHomeFilter(strip) {
+    strip.querySelectorAll("[data-spp-hchip]").forEach(function (b) {
+      if (b.__sppBound) return; b.__sppBound = true;
+      b.addEventListener("click", function () {
+        strip.querySelectorAll("[data-spp-hchip]").forEach(function (o) {
+          o.setAttribute("aria-pressed", o === b ? "true" : "false");
+        });
+        haptic("tick");
+        renderHomeCards(strip, b.getAttribute("data-spp-hchip"));
+      });
+    });
+  }
   function sppHomeHtml() {
-    return '<div class="spp-head"><span class="spp-badge">1-CLICK</span><h2>1-Click Pipelines</h2></div>' +
-      '<p class="spp-sub">Whole workflows in one tap — OCR to CSV, merge to protected PDF, résumé to cover letter. ' +
-      'Files carry through every step and stay on this device (AI steps only with your own key, disclosed).</p>' +
-      '<div class="spp-stats" style="margin-bottom:12px"><span>' + PRESETS.length + ' pipelines</span><span>Free</span><span>On-device</span><span>No sign-up</span></div>' +
-      '<div class="spp-cards">' + featuredPresets().map(cardHtml).join("") + "</div>" +
-      '<p class="spp-sub" style="margin-top:12px"><a class="spp-btn" href="/page/pipelines">See all ' + PRESETS.length + ' pipelines →</a> ' +
-      '<a href="/tool/workflow-builder" data-goto-tool="workflow-builder">Build your own chain</a></p>';
+    var cats = SPP_CATS.filter(function (c) {
+      return c === "All" || PRESETS.some(function (p) { return sppMeta(p).cat === c; });
+    });
+    return '<div class="spp-head"><span class="spp-badge">' + PORTAL + ' 1-CLICK</span><h2>1-Click Pipelines</h2></div>' +
+      '<p class="spp-hsub">Drop a file, get the finished result. Every step runs on your device, and AI steps only with your own key.</p>' +
+      '<div class="spp-hrow"><div class="spp-hfilter" role="group" aria-label="Filter pipelines">' +
+      cats.map(function (c, i) {
+        return '<button type="button" class="spp-hchip" data-spp-hchip="' + esc(c) + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' +
+          (c === "All" ? "Popular" : esc(c)) + "</button>";
+      }).join("") + "</div>" +
+      '<div class="spp-stats"><span>' + PRESETS.length + ' pipelines</span><span>Free</span><span>No sign-up</span></div></div>' +
+      '<div class="spp-hgrid" data-spp-hgrid>' + homePool("All").map(homeCardHtml).join("") + buildCardHtml() + "</div>" +
+      '<span class="spp-sr" role="status" aria-live="polite" data-spp-hlive></span>' +
+      '<p class="spp-hmore"><a class="spp-btn" href="/page/pipelines">See all ' + PRESETS.length + ' pipelines →</a></p>';
   }
   /* Tool outputs: pills under each staged download that fits a pipeline. */
   function decorateDownloads() {
@@ -1807,7 +1946,7 @@
     injectCss();
     host.innerHTML =
       '<section class="spp-hero"><div class="spp-hero-grid"><div>' +
-      '<span class="spp-badge">1-CLICK PIPELINES</span>' +
+      '<span class="spp-badge">' + PORTAL + ' 1-CLICK PIPELINES</span>' +
       "<h2>Whole workflows. One tap.</h2>" +
       "<p>Pick a pipeline, choose your file, and every step runs itself with carry-over and progress — " +
       "OCR to CSV, merge to protected PDF, invoice to SQL, résumé to cover letter. No tool-hopping, no uploads.</p>" +
@@ -1830,7 +1969,7 @@
       '<h3 class="spp-sec" data-spp-featured-head>Featured</h3>' +
       '<div class="spp-cards spp-cards-all" data-spp-featured>' + featuredPresets().map(cardHtml).join("") + "</div>" +
       '<h3 class="spp-sec">All pipelines</h3>' +
-      '<div class="spp-cards spp-cards-all" data-spp-all>' + PRESETS.map(cardHtml).join("") + "</div>" +
+      '<div class="spp-cards spp-cards-all" data-spp-all>' + PRESETS.map(cardHtml).join("") + buildCardHtml() + "</div>" +
       '<p class="spp-empty" data-spp-empty hidden>No pipeline matches — try another word or category.</p>' +
       '<section class="spp-faq"><h3 class="spp-sec">Questions</h3>' +
       "<details><summary>Are my files uploaded?</summary><p>No. Pipelines run in your browser on this device. " +
@@ -1871,7 +2010,7 @@
     if (hashPreset && !host.getAttribute("data-spp-deeplink")) {
       host.setAttribute("data-spp-deeplink", hashId);
       setTimeout(function () {
-        if (hashPreset.goto) { location.href = hashPreset.goto; return; }
+        if (hashPreset.goto) { location.href = localHref(hashPreset.goto); return; }
         openPanel(hashPreset, null);
       }, 60);
     }

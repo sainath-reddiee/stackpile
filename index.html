@@ -67,10 +67,10 @@
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
     </style>
-    <link rel="stylesheet" href="/assets/css/shell.css?v=26ed1ed3" />
-    <link rel="stylesheet" href="/assets/css/tool-docs.css?v=221e9060" />
-    <link rel="stylesheet" href="/assets/css/recent-files.css?v=14346100" />
-    <link rel="stylesheet" href="/assets/css/rail.css?v=96378daf" />
+    <link rel="stylesheet" href="/assets/css/shell.css?v=cef5c061" />
+    <link rel="stylesheet" href="/assets/css/tool-docs.css?v=e085b4e5" />
+    <link rel="stylesheet" href="/assets/css/recent-files.css?v=f6fa28b5" />
+    <link rel="stylesheet" href="/assets/css/rail.css?v=d7e563e3" />
   </head>
     <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -101,7 +101,7 @@
             <kbd id="cmdKbd" role="button" tabindex="0" title="Open Command Palette (Ctrl+K)">⌘K</kbd>
           </label>
           <div class="head-actions">
-            <a class="head-text head-icon head-pipelines" href="/page/pipelines" data-nav-page="pipelines" aria-label="1-Click Pipelines" title="1-Click Pipelines"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.6"/><circle cx="19" cy="6" r="2.6"/><circle cx="12" cy="18" r="2.6"/><path d="M7.4 7.2 10.2 15.6M16.6 7.2 13.8 15.6M7.6 6h8.8"/></svg></a>
+            <a class="head-text head-icon head-pipelines" href="/page/pipelines" data-nav-page="pipelines" aria-label="1-Click Pipelines" title="1-Click Pipelines"><svg class="portal-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="pi-ring" cx="12" cy="12" r="5.5"/><rect x="1.5" y="8" width="5" height="8" rx="1.2"/><rect x="17.5" y="8" width="5" height="8" rx="1.2"/><path class="pi-ok" d="m19 12 1.2 1.2 2-2.4"/><rect class="pi-file" x="10" y="10" width="4" height="4" rx="1" stroke="none"/></svg></a>
             <a class="coffee head-support" href="/page/coffee" data-nav-page="coffee" aria-label="Support Stackpile" title="Support Stackpile"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg><span class="hs-t">Support</span></a>
             <button class="head-text head-icon" id="langBtn" type="button" aria-haspopup="dialog" aria-label="Language" title="Language"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9s1.3-6.300 3.9-9z"/></svg></button>
             <button class="head-text head-icon" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -668,7 +668,7 @@
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 
-<script defer src="/assets/js/vendor-lazy.js?v=1e6da241"></script>
+<script defer src="/assets/js/vendor-lazy.js?v=72a852dd"></script>
 <script>
 /* Batch 39: the old qrcode@1.5.3 CDN tag pointed at build/qrcode.min.js,
    a file that does not exist in that package — it 404'd, so every QR tool
@@ -687,10 +687,10 @@ window.QRCode={toString:function(text,opts,cb){
   }catch(e){cb(e);}
 }};
 </script>
-<script>window.__SPV="20261216-2205";</script>
-<script defer src="/assets/js/cdn-lazy.js?v=7fea60b2"></script>
-<script defer src="/assets/js/tool-lazy.js?v=b571708d"></script>
-<script defer src="/assets/js/boot-registry.js?v=9b95fd7b"></script>
+<script>window.__SPV="20261216-1823";</script>
+<script defer src="/assets/js/cdn-lazy.js?v=70a19ca7"></script>
+<script defer src="/assets/js/tool-lazy.js?v=8405c8f7"></script>
+<script defer src="/assets/js/boot-registry.js?v=498fd49b"></script>
 
 <div class="cmd-backdrop" id="cmdBackdrop" hidden role="dialog" aria-modal="true" aria-label="Command Palette">
       <div class="cmd-palette">
@@ -715,45 +715,46 @@ window.QRCode={toString:function(text,opts,cb){
 var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",__MEDDATA_3="assets/data/med-pcs27.js",__MEDDATA_4="assets/data/med-cm27.js";
 </script>
 <script defer src="/assets/js/app-part-10.js?v=ce80b807"></script>
-<script defer src="/assets/js/app-part-11.js?v=12cd9758"></script>
-<script defer src="/assets/js/app-part-12.js?v=797525f3"></script>
-<script defer src="/assets/js/app-part-13.js?v=46d6e819"></script>
-<script defer src="/assets/js/app-part-14.js?v=de8312c5"></script>
-<script defer src="/assets/js/app-part-15.js?v=26236e5e"></script>
-<script defer src="/assets/js/app-part-16.js?v=13c4cfff"></script>
-<script defer src="/assets/js/app-part-18.js?v=de73b226"></script>
-<script defer src="/assets/js/app-part-19.js?v=0a0b7b28"></script>
-<script defer src="/assets/js/app-part-20.js?v=279e3f22"></script>
+<script defer src="/assets/js/app-part-11.js?v=afa87e77"></script>
+<script defer src="/assets/js/app-part-12.js?v=43f8cef1"></script>
+<script defer src="/assets/js/app-part-13.js?v=2d74cc55"></script>
+<script defer src="/assets/js/app-part-14.js?v=4f2f60de"></script>
+<script defer src="/assets/js/app-part-15.js?v=975e9e6f"></script>
+<script defer src="/assets/js/app-part-16.js?v=31d95905"></script>
+<script defer src="/assets/js/app-part-18.js?v=f6882193"></script>
+<script defer src="/assets/js/app-part-19.js?v=dab53a0f"></script>
+<script defer src="/assets/js/app-part-20.js?v=7597af11"></script>
 <script defer src="/assets/js/app-part-17.js?v=4cfd6148"></script>
-<script defer src="/assets/js/app-02.js?v=04165dfc"></script>
-<script defer src="/assets/js/lang-extra.js?v=0a249ffb"></script>
-<script defer src="/assets/js/bergamot.js?v=9059276b"></script>
+<script defer src="/assets/js/app-02.js?v=34a4bcb2"></script>
+<script defer src="/assets/js/lang-extra.js?v=803d8841"></script>
+<script defer src="/assets/js/bergamot.js?v=07ef6428"></script>
 <script defer src="/assets/js/page-translate.js?v=b667adbb"></script>
-<script defer src="/assets/js/studios-pro.js?v=832ea831"></script>
-<script defer src="/assets/js/pdf-extras.js?v=294f44dd"></script>
-<script defer src="/assets/js/convert-extras.js?v=63ecd264"></script>
-<script defer src="/assets/js/bundle-stubs.js?v=56cd9a72"></script>
-<script defer src="/assets/js/sponsors.js?v=4567336a"></script>
-<script defer src="/assets/js/docs-lazy-map.js?v=0bf6542b"></script>
-<script defer src="/assets/js/docs-lazy.js?v=91174568"></script>
-<script defer src="/assets/js/tool-docs.js?v=13a3f012"></script>
-<script defer src="/assets/js/search-engine.js?v=7cbea953"></script>
-<script defer src="/assets/js/recent-files.js?v=79043830"></script>
+<script defer src="/assets/js/studios-pro.js?v=8a98daae"></script>
+<script defer src="/assets/js/pdf-extras.js?v=ed06e86d"></script>
+<script defer src="/assets/js/convert-extras.js?v=3f71db68"></script>
+<script defer src="/assets/js/bundle-stubs.js?v=ce8ee3a4"></script>
+<script defer src="/assets/js/sponsors.js?v=92b2f0a5"></script>
+<script defer src="/assets/js/docs-lazy-map.js?v=fe0c3532"></script>
+<script defer src="/assets/js/docs-lazy.js?v=28e6a6e4"></script>
+<script defer src="/assets/js/tool-docs.js?v=64f4329c"></script>
+<script defer src="/assets/js/search-engine.js?v=c28707d8"></script>
+<script defer src="/assets/js/recent-files.js?v=4ae64c33"></script>
 <script defer src="/assets/js/shell-extras.js?v=0bc1bd41"></script>
-<script defer src="/assets/js/support.js?v=27a4d283"></script>
-<script defer src="/assets/js/rail.js?v=a909cf0a"></script>
-    <script defer src="/assets/js/shell-batch8.js?v=78b854e0"></script>
-<script defer src="/assets/js/shell-b9.js?v=56c75295"></script>
-<script defer src="/assets/js/preset-wave1.js?v=4692c502"></script>
-<script defer src="/assets/js/preset-wave2.js?v=7ae074bc"></script>
-<script defer src="/assets/js/preset-wave3.js?v=15205cc4"></script>
-<script defer src="/assets/js/preset-de-wavea.js?v=d64abf83"></script>
-<script defer src="/assets/js/preset-cse-ee.js?v=02b5907f"></script>
-<script defer src="/assets/js/preset-civil-wave1.js?v=78c0a404"></script>
-<script defer src="/assets/js/preset-vlsi.js?v=5733fd3c"></script>
-<script defer src="/assets/js/preset-it.js?v=19038937"></script>
-<script defer src="/assets/js/preset-soon.js?v=247e3aa9"></script>
-<script defer src="/assets/js/preset-pipelines.js?v=a847ff13"></script>
-<script defer src="/assets/js/pwa.js?v=48a0c96a"></script>
+<script defer src="/assets/js/support.js?v=e23c2831"></script>
+<script defer src="/assets/js/rail.js?v=bdee9431"></script>
+    <script defer src="/assets/js/shell-batch8.js?v=05740f40"></script>
+<script defer src="/assets/js/shell-b9.js?v=15f382e7"></script>
+<script defer src="/assets/js/preset-wave1.js?v=8282b7a8"></script>
+<script defer src="/assets/js/preset-wave2.js?v=314cf650"></script>
+<script defer src="/assets/js/preset-wave3.js?v=a5b10399"></script>
+<script defer src="/assets/js/preset-de-wavea.js?v=1f8d6a82"></script>
+<script defer src="/assets/js/preset-cse-ee.js?v=1c1c04f7"></script>
+<script defer src="/assets/js/preset-civil-wave1.js?v=d6741105"></script>
+<script defer src="/assets/js/preset-vlsi.js?v=a6805c1e"></script>
+<script defer src="/assets/js/preset-it.js?v=fe446d1e"></script>
+<script defer src="/assets/js/preset-soon.js?v=33bf6f94"></script>
+<script defer src="/assets/js/haptics.js?v=25fdff58"></script>
+<script defer src="/assets/js/preset-pipelines.js?v=4ad8cbbc"></script>
+<script defer src="/assets/js/pwa.js?v=592c0a61"></script>
   </body>
 </html>

@@ -18,7 +18,11 @@ test("featured are the fast visual wins, not the hardest six", () => {
   assert.equal(P.featuredPresets().length, 6);
   assert.ok(!P.SPP_FEATURED.includes("resume-jd"));
   assert.doesNotMatch(src, /PRESETS\.slice\(0, 6\)\.map\(cardHtml\)/);
-  assert.equal((src.match(/featuredPresets\(\)\.map\(cardHtml\)/g) || []).length, 2);
+  /* Pipelines page still renders the featured cards; the home strip reaches the
+     same featured list through homePool("All") with the lighter home card. */
+  assert.equal((src.match(/featuredPresets\(\)\.map\(cardHtml\)/g) || []).length, 1);
+  assert.match(src, /if \(!cat \|\| cat === "All"\) return featuredPresets\(\);/);
+  assert.match(src, /homePool\("All"\)\.map\(homeCardHtml\)/);
 });
 
 test("input hints cover format-sensitive pipelines and render in sheet", () => {
