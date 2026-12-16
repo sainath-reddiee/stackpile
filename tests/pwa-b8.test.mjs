@@ -367,6 +367,11 @@ for (const mode of ["404", "quota"]) {
     "updates auto-apply, no Reload toast");
   ok(pwa.includes("snapshotInputs") && pwa.includes("restoreInputs") && pwa.includes("controllerchange"),
     "inputs snapshotted/restored around controllerchange reload");
+  ok(pwa.includes("stackpile_update_reloaded_at_v1") && pwa.includes("recentlyReloaded") &&
+     pwa.includes("if (!applying || !claimReload()) return;"),
+    "auto-update reload loop guard: once per session window, initiated updates only");
+  ok(!pwa.includes("else if (w) location.reload()"),
+    "applyUpdate never force-reloads as fallback");
   ok(pwa.includes('"password"') && pwa.includes('"file"'), "password/file inputs never snapshotted");
   ok(!/\.skipWaiting/.test(pwa), "page never calls skipWaiting directly");
   ok(pwa.includes("beforeinstallprompt") && pwa.includes("Add to Home Screen"),

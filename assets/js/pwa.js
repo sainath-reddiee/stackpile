@@ -155,8 +155,24 @@
   }
 
   var applying = false;
+  var RELOAD_KEY = "stackpile_update_reloaded_at_v1";
+  function recentlyReloaded() {
+    try {
+      var at = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
+      return at && Date.now() - at < 5 * 60 * 1000;
+    } catch (e) { return false; }
+  }
+  function claimReload() {
+    if (reloading || recentlyReloaded()) return false;
+    reloading = true;
+    try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())); } catch (e) {}
+    return true;
+  }
   function applyUpdate(worker) {
-    if (applying) return;
+    /* Loop breaker: at most one auto-update reload per 5 minutes per
+       tab session. A second update in that window waits for the next
+       session instead of reloading indefinitely. */
+    if (applying || recentlyReloaded()) return;
     applying = true;
     snapshotInputs();
     var tries = 0;
@@ -169,7 +185,7 @@
         /* Idempotent retry: a re-check can swap the waiting worker,
            losing the message. controllerchange reloads the page. */
         if (++tries < 8) setTimeout(ask, 1500);
-        else if (w) location.reload(); /* unload lets activation proceed */
+        else applying = false; /* never force-reload: that can loop */
       }).catch(function () {
         if (worker) worker.postMessage({ type: "SKIP_WAITING" });
       });
@@ -188,14 +204,11 @@
     if (reg.waiting && navigator.serviceWorker.controller) applyUpdate(reg.waiting);
     reg.addEventListener("updatefound", function () { track(reg.installing); });
     /* Long-lived tabs: check for a new build every 15 minutes and
-       when refocused; a found update auto-applies (see applyUpdate).
-       Refocus checks are throttled to the same 15-minute floor:
-       app-switching/language-testing bursts must not turn into an
-       update-check request burst (Error 1015, 16 Dec 2026). */
-    var lastUpdateCheck = Date.now();
+       when refocused; a found update auto-applies (see applyUpdate). */
+    var lastCheck = Date.now();
     function checkUpdate() {
-      if (Date.now() - lastUpdateCheck < 15 * 60 * 1000) return;
-      lastUpdateCheck = Date.now();
+      if (Date.now() - lastCheck < 30 * 60 * 1000) return;
+      lastCheck = Date.now();
       reg.update().catch(function () {});
     }
     setInterval(checkUpdate, 15 * 60 * 1000);
@@ -217,8 +230,10 @@
       .then(function (reg) { watchRegistration(reg); updateSettingsRow(); })
       .catch(function () { updateSettingsRow(); /* offline is an enhancement, never an error */ });
     navigator.serviceWorker.addEventListener("controllerchange", function () {
-      if (reloading) return;
-      reloading = true;
+      /* Only reload for an update this page initiated, and only once
+         per session window. Initial claim / stray controller changes
+         must not reload (infinite-loop guard). */
+      if (!applying || !claimReload()) return;
       location.reload();
     });
   }
