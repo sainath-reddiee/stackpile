@@ -64,3 +64,16 @@
   ! Cache-Control
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow, noarchive
+
+# Language packs (dictionaries, blog/static packs): unstamped URLs that
+# rapid language switching refetches. An hour of browser/edge caching
+# (matching the SW freshness window) keeps switching burst-free;
+# stale-while-revalidate covers the refresh after that.
+/assets/i18n-blog/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/assets/i18n-static/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/assets/i18n-*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

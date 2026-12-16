@@ -188,10 +188,19 @@
     if (reg.waiting && navigator.serviceWorker.controller) applyUpdate(reg.waiting);
     reg.addEventListener("updatefound", function () { track(reg.installing); });
     /* Long-lived tabs: check for a new build every 15 minutes and
-       when refocused; a found update auto-applies (see applyUpdate). */
-    setInterval(function () { reg.update().catch(function () {}); }, 15 * 60 * 1000);
+       when refocused; a found update auto-applies (see applyUpdate).
+       Refocus checks are throttled to the same 15-minute floor:
+       app-switching/language-testing bursts must not turn into an
+       update-check request burst (Error 1015, 16 Dec 2026). */
+    var lastUpdateCheck = Date.now();
+    function checkUpdate() {
+      if (Date.now() - lastUpdateCheck < 15 * 60 * 1000) return;
+      lastUpdateCheck = Date.now();
+      reg.update().catch(function () {});
+    }
+    setInterval(checkUpdate, 15 * 60 * 1000);
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible") reg.update().catch(function () {});
+      if (document.visibilityState === "visible") checkUpdate();
     });
   }
 

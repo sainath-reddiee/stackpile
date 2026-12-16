@@ -348,10 +348,22 @@ function loadApi(){
   if(apiLoading||typeof fetch==="undefined")return;
   if(window.location.protocol==="file:"){refreshBooking();return;}
   apiLoading=true;
-  fetchJson("/api/sponsors").then(function(r){
+  /* Session cache (16 Dec 2026, Error 1015 burst fix): language
+     switching is a full navigation per pick, and this used to hit
+     /api/sponsors on every single load. Reuse a <5-minute-old copy
+     from sessionStorage; booking availability still checks live. */
+  var cachedApi=null;
+  try{
+    var rawCache=window.sessionStorage.getItem("sp_sponsors_api_v1");
+    if(rawCache){var parsedCache=JSON.parse(rawCache);
+      if(parsedCache&&parsedCache.data&&Date.now()-parsedCache.at<5*60*1000)cachedApi=parsedCache.data;}
+  }catch(e){}
+  (cachedApi?Promise.resolve({ok:true,data:cachedApi}):fetchJson("/api/sponsors")).then(function(r){
     apiLoading=false;
     if(!r.ok||!r.data||r.data.ok===false)throw new Error("sponsors api unavailable");
     state.apiOk=true;
+    try{window.sessionStorage.setItem("sp_sponsors_api_v1",
+      JSON.stringify({at:Date.now(),data:r.data}));}catch(e){}
     state.checkoutEnabled=r.data.checkoutEnabled===true;
     state.serverDate=r.data.serverDate||null;
     applyApiPrices(r.data.slots);
