@@ -27,6 +27,13 @@ test("picker target: every static locale navigates, route/query/hash preserved",
     assert.equal(sandbox.spLocaleTarget(l, "/tool/pdf-merge", "", ""), `/${l}/tool/pdf-merge`, l);
     assert.equal(sandbox.spLocaleTarget(l, "/de/blog/x", "?a=1", "#frag"), `/${l}/blog/x?a=1#frag`, l);
     assert.equal(sandbox.spLocaleTarget(l, "/categories", "", ""), `/${l}/categories`, l);
+    /* Owner-reported route: blog article must prefix immediately. */
+    assert.equal(
+      sandbox.spLocaleTarget(l, "/blog/pipeline-screenshot-strip-compress-share", "", ""),
+      `/${l}/blog/pipeline-screenshot-strip-compress-share`, l);
+    assert.equal(
+      sandbox.spLocaleTarget(l, "/blog/pipeline-screenshot-strip-compress-share", "", "#how"),
+      `/${l}/blog/pipeline-screenshot-strip-compress-share#how`, l);
   }
   assert.equal(sandbox.spLocaleTarget("en", "/ar/tool/pdf-merge", "", ""), "/tool/pdf-merge");
   assert.equal(sandbox.spLocaleTarget("en", "/zh/", "", ""), "/");
@@ -43,6 +50,15 @@ test("setLanguage navigates on explicit pick, boot restore stays in place", () =
   assert.ok(app10.includes('localStorage.setItem("stackpile_lang_v1",code)'));
   const shell = fs.readFileSync("assets/js/shell-batch8.js", "utf8");
   assert.ok(shell.includes("setLanguage(saved,{inPlace:true})"), "restore in place");
+  /* Delegated capture handler: picker navigation cannot be lost to
+     grid re-renders/overlays; download icons excluded. */
+  assert.ok(app10.includes("__SP_LANGNAV_DELEGATED"), "delegated picker handler");
+  assert.ok(app10.includes('closest("[data-lang-pick]")'), "delegated pick target");
+  assert.ok(app10.includes('closest("[data-lang-dl]")'), "download icon excluded");
+  /* Boot self-heal: saved static locale + unprefixed URL (stale
+     in-place session) replaces to the locale endpoint. */
+  assert.ok(shell.includes("location.replace(target)"), "boot heal redirect");
+  assert.ok(shell.includes("spLocaleTarget(saved,location.pathname"), "boot heal target");
   const part13 = fs.readFileSync("assets/js/app-part-13.js", "utf8");
   assert.ok(part13.includes('setLanguage("en",{inPlace:true})'), "clear-data in place");
 });

@@ -94,7 +94,22 @@ syncLangSel();
 (function restoreLang(){
   var saved=null;
   try{saved=localStorage.getItem(LANG_KEY);}catch(e){}
-  if(saved&&saved!=="en"&&typeof I18N!=="undefined"&&I18N[saved]&&typeof setLanguage==="function")setLanguage(saved,{inPlace:true});
+  if(!saved||saved==="en"||typeof I18N==="undefined"||!I18N[saved]||typeof setLanguage!=="function")return;
+  /* Self-heal stale sessions: if a static locale was picked in an old
+     in-place shell (pre locale-endpoint navigation), the saved choice
+     exists but the URL is still unprefixed (or prefixed with another
+     locale). Replace to the saved locale endpoint for this exact
+     route so URL and language agree; English pick clears the key.
+     In-place-only languages restore via dictionary + Bergamot. */
+  if(typeof SP_STATIC_LOCALES!=="undefined"&&SP_STATIC_LOCALES[saved]&&
+     typeof spLocaleTarget==="function"&&location.protocol!=="file:"){
+    var target=spLocaleTarget(saved,location.pathname,location.search,location.hash);
+    if(target&&target!==location.pathname+(location.search||"")+(location.hash||"")){
+      location.replace(target);
+      return;
+    }
+  }
+  setLanguage(saved,{inPlace:true});
 })();
 
 /* ---------------- breadcrumbs ----------------

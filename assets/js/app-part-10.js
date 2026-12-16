@@ -331,6 +331,26 @@ function setLanguage(code,opts){
   }
   loadToolI18n(code,function(){applyLang(code);});
 }
+/* Belt-and-braces picker navigation: a delegated capture-phase
+   handler, installed once at boot, so picking a static locale (or
+   English) navigates to the locale endpoint immediately even if the
+   per-button handler was lost to a grid re-render, an overlay, or a
+   stale shell. Download-model icons keep their own behaviour;
+   in-place-only languages fall through to the normal handler. */
+if(typeof document!=="undefined"&&!window.__SP_LANGNAV_DELEGATED){
+  window.__SP_LANGNAV_DELEGATED=1;
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    if(!t||!t.closest||t.closest("[data-lang-dl]"))return;
+    var b=t.closest("[data-lang-pick]");
+    if(!b)return;
+    var code=b.getAttribute("data-lang-pick");
+    if(code!=="en"&&!SP_STATIC_LOCALES[code])return;
+    e.preventDefault();
+    e.stopPropagation();
+    setLanguage(code);
+  },true);
+}
 function renderLangGrid(filter){
   var g=$("langGrid");if(!g)return;
   var f=(filter||"").toLowerCase();
