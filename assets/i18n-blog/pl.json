@@ -1,1 +1,1 @@
-{"v":2,"lang":"pl","parts":["pl-1.json","pl-2.json","pl-3.json","pl-4.json","pl-5.json","pl-6.json"],"count":1282}
+{"v":3,"lang":"pl","parts":["pl-1.json","pl-2.json","pl-3.json","pl-4.json","pl-5.json","pl-6.json"],"count":1282,"ranges":[["aadhaar-pan","dedupe-lines"],["delete-or-extract-pdf-pages","kafka-lag"],["kafka-partitions","pdf-remove-annotations"],["pdf-remove-blank","skill-lakefs-and-data-versioning"],["skill-lakehouse-table-format-engineering","yt-title"],["zip-creator","zodiac"]]}

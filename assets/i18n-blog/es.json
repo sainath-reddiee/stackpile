@@ -1,1 +1,1 @@
-{"v":2,"lang":"es","parts":["es-1.json","es-2.json","es-3.json","es-4.json","es-5.json","es-6.json"],"count":1282}
+{"v":3,"lang":"es","parts":["es-1.json","es-2.json","es-3.json","es-4.json","es-5.json","es-6.json"],"count":1282,"ranges":[["aadhaar-pan","dbt-schema"],["dbt-tests","json-types"],["json-validate","pdf-jpg"],["pdf-json","skill-data-quality-and-contract-testing"],["skill-data-quality-platforms-and-rule-management","whatsapp-link"],["whatsapp-mockup","zodiac"]]}

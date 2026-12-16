@@ -1,1 +1,1 @@
-{"v":2,"lang":"zh","parts":["zh-1.json","zh-2.json","zh-3.json","zh-4.json","zh-5.json"],"count":1282}
+{"v":3,"lang":"zh","parts":["zh-1.json","zh-2.json","zh-3.json","zh-4.json","zh-5.json"],"count":1282,"ranges":[["aadhaar-pan","env-json"],["epf-calc","med-query-templates"],["med-rev-worklist","pyspark-template"],["python-format","tz-convert"],["ua-parser","zodiac"]]}

@@ -1,1 +1,1 @@
-{"v":2,"lang":"pt","parts":["pt-1.json","pt-2.json","pt-3.json","pt-4.json","pt-5.json","pt-6.json"],"count":1282}
+{"v":3,"lang":"pt","parts":["pt-1.json","pt-2.json","pt-3.json","pt-4.json","pt-5.json","pt-6.json"],"count":1282,"ranges":[["aadhaar-pan","dca-calc"],["ddl-json","jsonl-convert"],["jsonpath","pdf-nup"],["pdf-odd-even","skill-dbt-and-analytics-engineering"],["skill-debezium-and-kafka-connect-cdc","workflow-builder"],["working-days","zodiac"]]}

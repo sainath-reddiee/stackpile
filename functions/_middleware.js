@@ -512,23 +512,21 @@ function demoteShellHeadings(html, path, m) {
   if (path === "/blog") keep.add("blogHead");
   if (path === "/discovery") keep.add("discHead");
   if (path === "/directory") keep.add("dirHead");
-  const targets = [
-    ["hero", /<h1 class="hero home-h"[^>]*>[\s\S]*?<\/h1>/],
-    ["toolName", /<h1 id="toolName">[^<]*<\/h1>/],
-    ["catTitle", /<h1 id="catTitle">[^<]*<\/h1>/],
-    ["discHead", /<h1>Discovery<\/h1>/],
-    ["dirHead", /<h1 data-i18n="navDir">Directory<\/h1>/],
-    ["libHead", /<h1 id="libViewTitle"[^>]*>[^<]*<\/h1>/],
-    ["settingsHead", /<h1 data-i18n="navSettings">Settings<\/h1>/],
-    ["blogHead", /<h1>Blog<\/h1>/],
-  ];
   let out = html;
-  for (const [key, re] of targets) {
-    if (keep.has(key)) continue;
-    out = out.replace(re, (s) =>
-      s.replace(/^<h1/, "<h2").replace(/<\/h1>$/, "</h2>")
-    );
-  }
+  const demoteAt = (at) => {
+    if (at < 0) return;
+    const close = out.indexOf("</h1>", at);
+    if (close < 0) return;
+    out = out.slice(0, at) + "<h2" + out.slice(at + 3, close) + "</h2>" + out.slice(close + 5);
+  };
+  if (!keep.has("hero")) demoteAt(out.indexOf('<h1 class="hero home-h"'));
+  if (!keep.has("toolName")) demoteAt(out.indexOf('<h1 id="toolName">'));
+  if (!keep.has("catTitle")) demoteAt(out.indexOf('<h1 id="catTitle">'));
+  if (!keep.has("discHead")) demoteAt(out.indexOf("<h1>Discovery</h1>"));
+  if (!keep.has("dirHead")) demoteAt(out.indexOf('<h1 data-i18n="navDir">'));
+  demoteAt(out.indexOf('<h1 id="libViewTitle"'));
+  demoteAt(out.indexOf('<h1 data-i18n="navSettings">'));
+  if (!keep.has("blogHead")) demoteAt(out.indexOf("<h1>Blog</h1>"));
   return out;
 }
 
@@ -598,7 +596,7 @@ const PRERENDER_KINDS = new Set(["article", "category", "page", "home", "tool"])
 const PRERENDER_MAX_BODY = 576 * 1024;  // total slot HTML per route (/blog index of 1,287 guides is the largest route; raised from 512KB 13 Dec 2026 when docs loading was restored)
 const PRERENDER_MAX_CHUNK = 640 * 1024; // chunk JSON size
 const PRERENDER_MAX_SLOTS = 30;         // slot edits per route (incl. headCats)
-const PRERENDER_CACHE_MAX = 4;          // parsed chunks per isolate (LRU)
+const PRERENDER_CACHE_MAX = 48;         // extracted route entries per isolate (LRU)
 const PRERENDER_FAIL_TTL_MS = 60 * 1000;
 const SLOT_IDS = new Set([
   "pageBody", "blogList", "blogCount", "toolName", "toolDesc", "toolTags",
@@ -665,37 +663,70 @@ function chunkFileForPath(path) {
 // cached failure (TTL above) so a broken chunk is not re-fetched and
 // re-parsed on every request. The in-chunk build check guards
 // correctness across deploys (new deployment = new isolates anyway).
-const chunkCache = new Map();
+const chunkCache = new Map(); // file+"\n"+path -> {at, data:entry|null}
 
-async function loadChunk(env, origin, file) {
-  const hit = chunkCache.get(file);
+/* Error 1102 fix: never JSON.parse a whole pack/chunk to serve one
+   route. Extract the single value for a key by balanced scanning the
+   raw text (strings/escapes respected) and parse only that slice.
+   Caches hold extracted entries only, bounded — a long-lived isolate
+   can no longer accumulate whole locale packs in memory. */
+function extractJsonValue(text, start) {
+  let depth = 0, inStr = false, esc = false;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === "\\") esc = true;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') inStr = true;
+    else if (c === "{" || c === "[") depth++;
+    else if (c === "}" || c === "]") {
+      depth--;
+      if (depth === 0) return text.slice(start, i + 1);
+    }
+  }
+  return null;
+}
+function extractKeyJson(text, key, open) {
+  const needle = JSON.stringify(key) + ":" + open;
+  const at = text.indexOf(needle);
+  if (at < 0) return null;
+  const raw = extractJsonValue(text, at + needle.length - 1);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch (e) { return null; }
+}
+function boundedSet(map, key, value, max) {
+  if (map.has(key)) map.delete(key);
+  map.set(key, value);
+  while (map.size > max) map.delete(map.keys().next().value);
+  return value;
+}
+
+async function loadChunk(env, origin, file, path) {
+  const cacheKey = file + "\n" + path;
+  const hit = chunkCache.get(cacheKey);
   if (hit) {
     if (hit.data || Date.now() - hit.at < PRERENDER_FAIL_TTL_MS) {
-      chunkCache.delete(file);
-      chunkCache.set(file, hit); // LRU touch
+      chunkCache.delete(cacheKey);
+      chunkCache.set(cacheKey, hit); // LRU touch
       return hit.data;
     }
-    chunkCache.delete(file);
+    chunkCache.delete(cacheKey);
   }
   let data = null;
   try {
     const url = origin + "/assets/prerender/" + file;
-    // Fresh Request: no forwarded cookies/headers from the page request.
     const res = await env.ASSETS.fetch(new Request(url, { method: "GET" }));
     if (res && res.status === 200) {
       const cl = Number(res.headers.get("content-length") || 0);
       if (!cl || cl <= PRERENDER_MAX_CHUNK) {
         const text = await res.text();
         if (text.length <= PRERENDER_MAX_CHUNK) {
-          const parsed = JSON.parse(text);
-          if (
-            parsed &&
-            parsed.v === 1 &&
-            PRERENDER_BUILDS.has(parsed.build) &&
-            parsed.routes &&
-            typeof parsed.routes === "object"
-          ) {
-            data = parsed;
+          const bm = text.slice(0, 200).match(/"build":"([^"]+)"/);
+          if (bm && PRERENDER_BUILDS.has(bm[1])) {
+            data = extractKeyJson(text, path, "{");
           }
         }
       } else if (res.body) {
@@ -707,10 +738,7 @@ async function loadChunk(env, origin, file) {
   } catch (e) {
     data = null;
   }
-  chunkCache.set(file, { at: Date.now(), data });
-  while (chunkCache.size > PRERENDER_CACHE_MAX) {
-    chunkCache.delete(chunkCache.keys().next().value);
-  }
+  boundedSet(chunkCache, cacheKey, { at: Date.now(), data }, 48);
   return data;
 }
 
@@ -962,35 +990,80 @@ function injectBody(html, entry) {
    instant dictionary pack. English prerender body is NOT injected on
    localized routes (it would show English body text). Data:
    assets/i18n-static/<lang>.json via ASSETS, cached per isolate. */
-const i18nCache = new Map();
-async function loadI18n(env, origin, lang) {
-  if (i18nCache.has(lang)) return i18nCache.get(lang);
-  let data = null;
+const i18nTextCache = new Map();   // lang -> pack text (<=2 locales)
+const i18nEntryCache = new Map();  // lang+"\n"+path -> route entry|null
+const i18nFaqCache = new Map();    // lang -> faq pairs
+async function loadI18nText(env, origin, lang) {
+  const hit = i18nTextCache.get(lang);
+  if (hit) { i18nTextCache.delete(lang); i18nTextCache.set(lang, hit); return hit; }
+  let text = null;
   try {
     const res = await env.ASSETS.fetch(new Request(origin + "/assets/i18n-static/" + lang + ".json"));
-    if (res && res.ok) data = await res.json();
-  } catch (e) { data = null; }
-  if (data && data.routes) i18nCache.set(lang, data);
-  return data;
+    if (res && res.ok) text = await res.text();
+  } catch (e) { text = null; }
+  if (text) boundedSet(i18nTextCache, lang, text, 2);
+  return text;
 }
-const i18nBlogCache = new Map();
-async function loadI18nBlog(env, origin, lang) {
-  if (i18nBlogCache.has(lang)) return i18nBlogCache.get(lang);
-  let data = null;
+/* One route entry (+ FAQ pairs on home) extracted from the static
+   pack text — the whole 1186-route pack is never parsed. */
+async function loadI18nEntry(env, origin, lang, path, needFaq) {
+  const key = lang + "\n" + path;
+  let entry = i18nEntryCache.get(key);
+  let faq = needFaq ? i18nFaqCache.get(lang) : null;
+  if (entry !== undefined && (!needFaq || faq !== undefined)) return { entry, faq };
+  const text = await loadI18nText(env, origin, lang);
+  if (!text) return { entry: null, faq: null };
+  if (entry === undefined) {
+    entry = extractKeyJson(text, path, "[");
+    boundedSet(i18nEntryCache, key, entry, 64);
+  }
+  if (needFaq && faq === undefined) {
+    faq = extractKeyJson(text, "faq", "[") || [];
+    boundedSet(i18nFaqCache, lang, faq, 16);
+  }
+  return { entry, faq };
+}
+const i18nBlogManifestCache = new Map(); // lang -> manifest
+const i18nBlogArticleCache = new Map();  // lang+"/"+slug -> article|null
+/* One article from one part: manifest v3 ranges (sorted-slug first/
+   last per part) pick the part; the article array is extracted from
+   that part's text. Whole-locale merge/parse/retain is gone. */
+async function loadI18nBlogArticle(env, origin, lang, slug) {
+  const key = lang + "/" + slug;
+  const hit = i18nBlogArticleCache.get(key);
+  if (hit !== undefined) {
+    i18nBlogArticleCache.delete(key);
+    i18nBlogArticleCache.set(key, hit);
+    return hit;
+  }
+  let art = null;
   try {
-    const res = await env.ASSETS.fetch(new Request(origin + "/assets/i18n-blog/" + lang + ".json"));
-    if (res && res.ok) data = await res.json();
-    if (data && data.parts) {
-      const merged = { v: 2, lang, articles: {} };
-      for (const part of data.parts) {
-        const pr = await env.ASSETS.fetch(new Request(origin + "/assets/i18n-blog/" + part));
-        if (pr && pr.ok) { const pd = await pr.json(); Object.assign(merged.articles, pd.articles || {}); }
-      }
-      data = merged;
+    let man = i18nBlogManifestCache.get(lang);
+    if (!man) {
+      const res = await env.ASSETS.fetch(new Request(origin + "/assets/i18n-blog/" + lang + ".json"));
+      if (res && res.ok) man = await res.json();
+      if (man && man.parts) boundedSet(i18nBlogManifestCache, lang, man, 16);
+      else man = null;
     }
-  } catch (e) { data = null; }
-  if (data && data.articles) i18nBlogCache.set(lang, data);
-  return data;
+    if (man && man.articles) {
+      art = man.articles[slug] || null; // legacy single-file pack
+    } else if (man && man.parts) {
+      let parts = man.parts;
+      if (Array.isArray(man.ranges) && man.ranges.length === man.parts.length) {
+        const idx = man.ranges.findIndex((r) => slug >= r[0] && slug <= r[1]);
+        parts = idx >= 0 ? [man.parts[idx]] : [];
+      }
+      for (const part of parts) {
+        const pr = await env.ASSETS.fetch(new Request(origin + "/assets/i18n-blog/" + part));
+        if (!pr || !pr.ok) continue;
+        const text = await pr.text();
+        art = extractKeyJson(text, slug, "[");
+        if (art) break;
+      }
+    }
+  } catch (e) { art = null; }
+  if (art) boundedSet(i18nBlogArticleCache, key, art, 32);
+  return art;
 }
 function hreflangLinks(basePath, onlyLangs) {
   const links = ['<link rel="alternate" hreflang="x-default" href="' + ORIGIN + basePath + '" />',
@@ -1006,13 +1079,23 @@ function hreflangLinks(basePath, onlyLangs) {
    FAQ in-language (section + FAQPage JSON-LD) from data.faq pairs;
    non-home localized routes strip the baked English FAQ section, same
    crawler hygiene injectBody applies on English non-home routes. */
-function localizeFaq(html, lang, basePath, data) {
+const faqSwapCache = new Map(); // lang -> {section, ld}
+function localizeFaq(html, lang, basePath, faqPairs) {
   const start = html.indexOf('<section class="home-faq" id="homeFaq"');
   if (start < 0) return html;
   const end = html.indexOf("</section>", start);
   if (end < 0) return html;
   if (basePath !== "/") return html.slice(0, start) + html.slice(end + 10);
-  const pairs = (data && data.faq) || [];
+  const cachedSwap = faqSwapCache.get(lang);
+  if (cachedSwap) {
+    let out = html.slice(0, start) + cachedSwap.section + html.slice(end + 10);
+    if (cachedSwap.ld) {
+      const ld0 = out.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/);
+      if (ld0 && ld0[0].includes('"FAQPage"')) out = out.replace(ld0[0], cachedSwap.ld);
+    }
+    return out;
+  }
+  const pairs = faqPairs || [];
   if (!pairs.length) return html;
   const swap = (text, json) => {
     let t = text;
@@ -1032,10 +1115,13 @@ function localizeFaq(html, lang, basePath, data) {
   section = section.replace(/href="\/(tool|page|blog|categories)\//g,
     'href="/' + lang + '/$1/');
   let out = html.slice(0, start) + section + html.slice(end + 10);
+  let swappedLd = null;
   const ld = out.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/);
   if (ld && ld[0].includes('"FAQPage"')) {
-    out = out.replace(ld[0], swap(ld[0], true));
+    swappedLd = swap(ld[0], true);
+    out = out.replace(ld[0], swappedLd);
   }
+  boundedSet(faqSwapCache, lang, { section, ld: swappedLd }, 16);
   return out;
 }
 /* Crawler hygiene for localized routes (mirrors injectBody on English
@@ -1054,33 +1140,39 @@ function stripBakedHomeGrids(html) {
     const loc = locateSlot(html, headEnd, gid);
     if (loc) edits.push([loc.tagStart, loc.closeAt, loc.newOpen]);
   }
-  edits.sort((a, b) => b[0] - a[0]);
-  let out = html;
-  for (const [start, end, text] of edits) out = out.slice(0, start) + text + out.slice(end);
+  edits.sort((a, b) => a[0] - b[0]);
+  let out = "";
+  let pos = 0;
+  for (const [start, end, text] of edits) {
+    if (start < pos) continue;
+    out += html.slice(pos, start) + text;
+    pos = end;
+  }
+  out += html.slice(pos);
   return out;
 }
 const LOCALE_PREFIX_RE = /^\/(ar|de|es|fr|id|it|ja|ko|nl|pl|pt|ru|tr|uk|vi|zh)(\/|$)/;
 function localizeInternalLinks(html, lang) {
   return html.replace(/href="(\/[^"#]*)"/g, (m, p) => {
+    if (p.startsWith("/tool/") || p.startsWith("/page/") || p.startsWith("/blog/")) {
+      if (p === "/page/audit") return m;
+      return 'href="/' + lang + p + '"';
+    }
+    if (p === "/" || p === "/categories" || p === "/blog" || p === "/directory" ||
+        p === "/discovery" || p === "/agent-skills") {
+      return 'href="/' + lang + (p === "/" ? "/" : p) + '"';
+    }
     if (p.startsWith("/assets/") || p.startsWith("/api/") || p.startsWith("/admin") ||
         p.startsWith("/functions/") || p.startsWith("/.well-known/")) return m;
     if (LOCALE_PREFIX_RE.test(p)) return m;
-    if (/\.[a-z0-9]+($|\?)/i.test(p)) return m; // static files (llms.txt, feed.xml, ...)
+    if (/\.[a-z0-9]+($|\?)/i.test(p)) return m;
     const base = p.split(/[?#]/)[0];
-    // Noindex utility routes have no localized page (they 301 to English).
     if (base === "/search" || base === "/settings" || base === "/recent" ||
-        base === "/favorites" || base === "/page/audit") return m;
-    // Article links localize only when that article exists in this
-    // locale; otherwise the localized URL would just 301 to English.
-    if (base.startsWith("/blog/")) {
-      const slug = base.slice("/blog/".length);
-      const langs = I18N_BLOG && I18N_BLOG[slug];
-      if (!langs || langs.indexOf(lang) < 0) return m;
-    }
-    return 'href="/' + lang + (p === "/" ? "/" : p) + '"';
+        base === "/favorites") return m;
+    return 'href="/' + lang + p + '"';
   });
 }
-function localizeHtml(html, lang, basePath, entry, onlyLangs, data) {
+function localizeHtml(html, lang, basePath, entry, onlyLangs, faqPairs) {
   const cfg = I18N_LOCALES[lang] || {};
   let out = html.replace(/<html lang="[^"]*"/,
     '<html lang="' + (cfg.hreflang || lang) + '"' + (cfg.dir === "rtl" ? ' dir="rtl"' : ""));
@@ -1097,7 +1189,7 @@ function localizeHtml(html, lang, basePath, entry, onlyLangs, data) {
     out = out.replace('<h1 id="catTitle"></h1>',
       '<h1 id="catTitle">' + escText(entry[2] || "") + "</h1>");
   }
-  try { out = localizeFaq(out, lang, basePath, data); } catch (e) { /* fail open */ }
+  try { out = localizeFaq(out, lang, basePath, faqPairs); } catch (e) { /* fail open */ }
   try {
     if (basePath !== "/") out = stripBakedHomeGrids(out);
     out = localizeInternalLinks(out, lang);
@@ -1113,6 +1205,12 @@ export const __prerenderTest = {
     chunkCache.clear();
     slotOffsetCache.clear();
     bodyOffsetCache = null;
+    i18nTextCache.clear();
+    i18nEntryCache.clear();
+    i18nFaqCache.clear();
+    i18nBlogManifestCache.clear();
+    i18nBlogArticleCache.clear();
+    faqSwapCache.clear();
   },
   setAllowlists(paths, kinds) {
     PRERENDER_PATHS.clear();
@@ -1126,6 +1224,17 @@ export const __prerenderTest = {
   hreflangLinks,
   localizeHtml,
   localizeInternalLinks,
+  extractKeyJson,
+  loadI18nBlogArticle,
+  loadI18nEntry,
+  loadChunk,
+  cacheSizes() {
+    return {
+      chunk: chunkCache.size, i18nText: i18nTextCache.size,
+      i18nEntry: i18nEntryCache.size, blogArticle: i18nBlogArticleCache.size,
+      faqSwap: faqSwapCache.size,
+    };
+  },
   stripBakedHomeGrids,
   injectBody,
   rewritePage,
@@ -1183,6 +1292,26 @@ export async function onRequest(context) {
   } catch (e) {
     // Fall through and serve the request the original way.
   }
+  /* Edge HTML cache (Error 1102): transformed shell is identical for
+     every visitor of a route, so repeat hits skip next()+transform
+     entirely. Key carries the prerender build; s-maxage bounds
+     staleness after a shell-only deploy to 10 minutes. Indexable
+     GET routes only; any failure falls through to live transform. */
+  let htmlCacheKey = null;
+  try {
+    if (decision.action === "route" && context.request.method === "GET" && url &&
+        typeof caches !== "undefined" && caches.default) {
+      const mC = META.routes && META.routes[decision.path];
+      if (mC && !mC.x) {
+        htmlCacheKey = new Request(ORIGIN + "/__sp-html/" +
+          encodeURIComponent(PRERENDER_META.build || "0") +
+          (decision.locale ? "/" + decision.locale : "") +
+          (decision.path === "/" ? "/__home" : decision.path));
+        const hitRes = await caches.default.match(htmlCacheKey);
+        if (hitRes) return hitRes;
+      }
+    }
+  } catch (e) { htmlCacheKey = null; }
   // Start the prerender chunk fetch now so it overlaps next(); it never
   // rejects (loadChunk fails open to null). Only for known, allowlisted,
   // indexable routes on GET — 404/301/noindex/HEAD/non-allowlisted
@@ -1198,7 +1327,7 @@ export async function onRequest(context) {
     ) {
       const m0 = META.routes && META.routes[decision.path];
       if (m0 && !m0.x && !decision.locale && prerenderAllowed(decision.path, m0)) {
-        chunkPromise = loadChunk(context.env, url.origin, chunkFileForPath(decision.path));
+        chunkPromise = loadChunk(context.env, url.origin, chunkFileForPath(decision.path), decision.path);
       }
     }
   } catch (e) {
@@ -1232,7 +1361,7 @@ export async function onRequest(context) {
     if (chunkPromise && !m.x) {
       try {
         const chunk = await chunkPromise;
-        entry = chunk && validEntry(chunk.routes[path]);
+        entry = chunk && validEntry(chunk);
       } catch (e) {
         entry = null; /* fail open to meta-only */
       }
@@ -1242,9 +1371,8 @@ export async function onRequest(context) {
       const cfgL = I18N_LOCALES[decision.locale] || {};
       if (m.k === "article") {
         const slug = path.slice("/blog/".length);
-        const pack = context.env && context.env.ASSETS
-          ? await loadI18nBlog(context.env, url.origin, decision.locale) : null;
-        const art = pack && pack.articles ? pack.articles[slug] : null;
+        const art = context.env && context.env.ASSETS
+          ? await loadI18nBlogArticle(context.env, url.origin, decision.locale, slug) : null;
         if (!art) {
           /* Index said translated but pack missing: fail to English. */
           return new Response(null, { status: 301, headers: { location: path } });
@@ -1252,21 +1380,21 @@ export async function onRequest(context) {
         const mL = Object.assign({}, m, { t: art[0] + " — Stackpile", d: art[1], n: art[0] });
         out = rewritePage(html, "/" + decision.locale + path, mL, null, cfgL.hreflang || decision.locale);
         out = localizeHtml(out, decision.locale, path, null, I18N_BLOG[slug]);
-        const vEntry = validEntry({ b: "pagev", s: { pageBody: art[2] } });
+        let artBody = art[2];
+        try { artBody = localizeInternalLinks(artBody, decision.locale); } catch (e) { /* fail open */ }
+        const vEntry = validEntry({ b: "pagev", s: { pageBody: artBody } });
         if (vEntry) {
           const withBody = injectBody(out, vEntry);
           if (withBody) out = withBody;
         }
-        // Article body is injected after localizeHtml, so its internal
-        // links still point at English routes; localize them too.
-        try { out = localizeInternalLinks(out, decision.locale); } catch (e) { /* fail open */ }
       } else {
-        const data = context.env && context.env.ASSETS
-          ? await loadI18n(context.env, url.origin, decision.locale) : null;
-        const entryL = data && data.routes ? data.routes[path] : null;
+        const loc = context.env && context.env.ASSETS
+          ? await loadI18nEntry(context.env, url.origin, decision.locale, path, path === "/")
+          : { entry: null, faq: null };
+        const entryL = loc.entry;
         const mL = entryL ? Object.assign({}, m, { t: entryL[0], d: entryL[1] }) : m;
         out = rewritePage(html, "/" + decision.locale + (path === "/" ? "/" : path), mL, null);
-        out = localizeHtml(out, decision.locale, path, entryL, null, data);
+        out = localizeHtml(out, decision.locale, path, entryL, null, loc.faq);
       }
     } else {
       out = rewritePage(html, path, m, entry && entry.faq);
@@ -1305,7 +1433,17 @@ export async function onRequest(context) {
     headers.delete("etag");
     headers.delete("last-modified");
     if (m.x) headers.set("x-robots-tag", "noindex");
-    return new Response(out, { status: res.status, statusText: res.statusText, headers });
+    if (htmlCacheKey && !m.x) {
+      headers.set("cache-control", "public, max-age=0, s-maxage=600");
+    }
+    const finalRes = new Response(out, { status: res.status, statusText: res.statusText, headers });
+    if (htmlCacheKey && !m.x) {
+      try {
+        const put = caches.default.put(htmlCacheKey, finalRes.clone());
+        if (context.waitUntil) context.waitUntil(put);
+      } catch (e) { /* cache is best-effort */ }
+    }
+    return finalRes;
   } catch (e) {
     // Fail open with a fresh response if the body was already read;
     // only return res untouched when it was never consumed.

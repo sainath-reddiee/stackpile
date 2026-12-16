@@ -1,1 +1,1 @@
-{"v":2,"lang":"de","parts":["de-1.json","de-2.json","de-3.json","de-4.json","de-5.json","de-6.json"],"count":1282}
+{"v":3,"lang":"de","parts":["de-1.json","de-2.json","de-3.json","de-4.json","de-5.json","de-6.json"],"count":1282,"ranges":[["aadhaar-pan","dbms-normalisation"],["dbt-ci","json-python"],["json-rust","pdf-editor"],["pdf-eml","shuffle-lines"],["sign-pdf-initials-saved-signature","video-speed"],["video-studio","zodiac"]]}

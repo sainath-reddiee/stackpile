@@ -1,1 +1,1 @@
-{"v":2,"lang":"vi","parts":["vi-1.json","vi-2.json","vi-3.json","vi-4.json","vi-5.json","vi-6.json"],"count":1282}
+{"v":3,"lang":"vi","parts":["vi-1.json","vi-2.json","vi-3.json","vi-4.json","vi-5.json","vi-6.json"],"count":1282,"ranges":[["aadhaar-pan","csv-json"],["csv-md","img-bgremove"],["img-border","oc-odt-md"],["oc-pptx-docx","preset-snowflake-modern-data-platform"],["preset-talend-data-integration","sprint-capacity-estimation-guide"],["sprite-sheet","zodiac"]]}

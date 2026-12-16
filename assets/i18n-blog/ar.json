@@ -1,1 +1,1 @@
-{"v":2,"lang":"ar","parts":["ar-1.json","ar-2.json","ar-3.json","ar-4.json","ar-5.json","ar-6.json","ar-7.json"],"count":1282}
+{"v":3,"lang":"ar","parts":["ar-1.json","ar-2.json","ar-3.json","ar-4.json","ar-5.json","ar-6.json","ar-7.json"],"count":1282,"ranges":[["aadhaar-pan","css-min"],["css-noise","iam-least-privilege-analyser-guide"],["iban-check","morse"],["mortgage-calc","pdfa-check"],["percentage","skill-glue-data-catalog-and-lake-formation-governance"],["skill-great-expectations-deequ-and-cuallee","vlsm-subnet-planner-guide"],["voice-recorder","zodiac"]]}

@@ -1,1 +1,1 @@
-{"v":2,"lang":"ko","parts":["ko-1.json","ko-2.json","ko-3.json","ko-4.json","ko-5.json","ko-6.json"],"count":1282}
+{"v":3,"lang":"ko","parts":["ko-1.json","ko-2.json","ko-3.json","ko-4.json","ko-5.json","ko-6.json"],"count":1282,"ranges":[["aadhaar-pan","dbt-manifest-lineage"],["dbt-model","json-sql-insert"],["json-studio","pdf-handwriting"],["pdf-header-footer","skill-data-catalog-and-discovery"],["skill-data-contract-testing-with-schema-registry","wallpaper-gen"],["warehouse-compare","zodiac"]]}

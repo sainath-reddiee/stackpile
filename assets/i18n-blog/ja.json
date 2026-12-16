@@ -1,1 +1,1 @@
-{"v":2,"lang":"ja","parts":["ja-1.json","ja-2.json","ja-3.json","ja-4.json","ja-5.json","ja-6.json","ja-7.json"],"count":1282}
+{"v":3,"lang":"ja","parts":["ja-1.json","ja-2.json","ja-3.json","ja-4.json","ja-5.json","ja-6.json","ja-7.json"],"count":1282,"ranges":[["aadhaar-pan","css-validate"],["csv-chart-config","image-grayscale"],["image-invert","oc-csv-xlsx"],["oc-docx-html","placeholder-image"],["podcast-chapters","skill-superset-and-metrics-serving"],["skill-terraform-and-data-platform-infrastructure","xml-format"],["xml-json","zodiac"]]}

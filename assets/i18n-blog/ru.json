@@ -1,1 +1,1 @@
-{"v":2,"lang":"ru","parts":["ru-1.json","ru-2.json","ru-3.json","ru-4.json","ru-5.json","ru-6.json","ru-7.json","ru-8.json"],"count":1282}
+{"v":3,"lang":"ru","parts":["ru-1.json","ru-2.json","ru-3.json","ru-4.json","ru-5.json","ru-6.json","ru-7.json","ru-8.json"],"count":1282,"ranges":[["aadhaar-pan","cmos-delay-power"],["code-format-multi","file-hash"],["file-info","json-go"],["json-log-filter","oc-md-pptx"],["oc-md-xlsx","pdf-to-zip-page-images"],["pdf-toc","shadow-gen"],["sheet-studio","subnet"],["subnet-split","zodiac"]]}

@@ -1,1 +1,1 @@
-{"v":2,"lang":"tr","parts":["tr-1.json","tr-2.json","tr-3.json","tr-4.json","tr-5.json","tr-6.json"],"count":1282}
+{"v":3,"lang":"tr","parts":["tr-1.json","tr-2.json","tr-3.json","tr-4.json","tr-5.json","tr-6.json"],"count":1282,"ranges":[["aadhaar-pan","dca-calc"],["ddl-json","json-yaml"],["json5-tool","pdf-odd-even"],["pdf-pagenum","skill-delta-lake-and-medallion-architecture"],["skill-duckdb-local-analytics-and-dev","xml-codegen"],["xml-diff","zodiac"]]}

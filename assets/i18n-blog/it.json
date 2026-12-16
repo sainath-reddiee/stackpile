@@ -1,1 +1,1 @@
-{"v":2,"lang":"it","parts":["it-1.json","it-2.json","it-3.json","it-4.json","it-5.json","it-6.json"],"count":1282}
+{"v":3,"lang":"it","parts":["it-1.json","it-2.json","it-3.json","it-4.json","it-5.json","it-6.json"],"count":1282,"ranges":[["aadhaar-pan","ddl-json"],["dead-pixel","jwt"],["jwt-gen","pdf-pagenum"],["pdf-pagesizes","skill-duckdb-local-analytics-and-dev"],["skill-enterprise-etl-and-data-integration-modernization","xml-codegen"],["xml-diff","zodiac"]]}

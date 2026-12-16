@@ -341,20 +341,55 @@ function renderArticle(slug){
   /* Batch 3: localized article pack (de/fr/es/pt/ja) swaps the body. */
   var loc=window.__SP_LOCALE;
   if(loc&&{ar:1,de:1,es:1,fr:1,id:1,it:1,ja:1,ko:1,nl:1,pl:1,pt:1,ru:1,tr:1,uk:1,vi:1,zh:1}[loc]){
-    window.__SP_BLOG_PACK=window.__SP_BLOG_PACK||{};
-    var apply=function(pack){
-      var art=pack&&pack.articles&&pack.articles[slug];
+    /* Error 1102/bandwidth fix: fetch only the part whose sorted-slug
+       range holds this article and extract just its array from the
+       part text — never download/parse the whole 13-24MB locale pack.
+       Cache is per-article, bounded. */
+    window.__SP_BLOG_ART=window.__SP_BLOG_ART||{};
+    var apply=function(art){
       if(!art||!CURPAGE||CURPAGE.article!==slug)return;
       $("pageBody").innerHTML=art[2];
       document.title=art[0]+" — Stackpile";
     };
-    if(window.__SP_BLOG_PACK[loc])apply(window.__SP_BLOG_PACK[loc]);
+    var extractArt=function(text){
+      var needle=JSON.stringify(slug)+":[";
+      var at=text.indexOf(needle);if(at<0)return null;
+      var i=at+needle.length-1,depth=0,inStr=false,esc=false;
+      for(;i<text.length;i++){var c=text[i];
+        if(inStr){if(esc)esc=false;else if(c==="\\")esc=true;else if(c==='"')inStr=false;continue;}
+        if(c==='"')inStr=true;
+        else if(c==="{"||c==="[")depth++;
+        else if(c==="}"||c==="]"){depth--;if(depth===0){try{return JSON.parse(text.slice(at+needle.length-1,i+1));}catch(e){return null;}}}}
+      return null;
+    };
+    var cacheKey=loc+"/"+slug;
+    if(window.__SP_BLOG_ART[cacheKey])apply(window.__SP_BLOG_ART[cacheKey]);
     else fetch("/assets/i18n-blog/"+loc+".json").then(function(r){return r.ok?r.json():null;})
       .then(function(man){
-        if(!man||!man.parts){window.__SP_BLOG_PACK[loc]=man;apply(man);return;}
-        return Promise.all(man.parts.map(function(p){return fetch("/assets/i18n-blog/"+p).then(function(r){return r.ok?r.json():null;});}))
-          .then(function(parts){var pack={articles:{}};parts.forEach(function(pd){if(pd&&pd.articles)Object.assign(pack.articles,pd.articles);});
-            window.__SP_BLOG_PACK[loc]=pack;apply(pack);});
+        if(!man)return null;
+        if(man.articles)return man.articles[slug]||null;
+        if(!man.parts)return null;
+        var parts=man.parts;
+        if(man.ranges&&man.ranges.length===man.parts.length){
+          var idx=-1;
+          for(var i=0;i<man.ranges.length;i++){if(slug>=man.ranges[i][0]&&slug<=man.ranges[i][1]){idx=i;break;}}
+          parts=idx>=0?[man.parts[idx]]:[];
+        }
+        var chain=Promise.resolve(null);
+        parts.forEach(function(part){
+          chain=chain.then(function(found){
+            if(found)return found;
+            return fetch("/assets/i18n-blog/"+part).then(function(r){return r.ok?r.text():null;})
+              .then(function(text){return text?extractArt(text):null;});
+          });
+        });
+        return chain;
+      }).then(function(art){
+        if(!art)return;
+        var keys=Object.keys(window.__SP_BLOG_ART);
+        if(keys.length>=20)delete window.__SP_BLOG_ART[keys[0]];
+        window.__SP_BLOG_ART[cacheKey]=art;
+        apply(art);
       }).catch(function(){});
   }
 }

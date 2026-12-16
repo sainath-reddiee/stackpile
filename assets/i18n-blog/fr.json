@@ -1,1 +1,1 @@
-{"v":2,"lang":"fr","parts":["fr-1.json","fr-2.json","fr-3.json","fr-4.json","fr-5.json","fr-6.json"],"count":1282}
+{"v":3,"lang":"fr","parts":["fr-1.json","fr-2.json","fr-3.json","fr-4.json","fr-5.json","fr-6.json"],"count":1282,"ranges":[["aadhaar-pan","data-contract"],["data-mask","json-escape"],["json-fixer","pdf-cbz"],["pdf-changepw","screen-recorder"],["screenshot-studio","unit-price"],["upi-qr","zodiac"]]}
