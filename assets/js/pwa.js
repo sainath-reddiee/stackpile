@@ -1,11 +1,15 @@
-/* Stackpile PWA registration, update toast and install affordance.
+/* Stackpile PWA registration, auto-update and install affordance.
  *
  * Rules this file keeps:
  *   - Registration happens after load, never blocks boot, and only on
  *     https (or localhost for development). file:// is untouched.
- *   - A waiting update is NEVER applied silently. The toast offers
- *     Reload / Later; Reload posts SKIP_WAITING and the page reloads
- *     once the new worker controls it, so a session never mixes builds.
+ *   - Updates auto-apply (owner decision 16 Dec 2026): a waiting
+ *     worker gets SKIP_WAITING immediately, no Reload toast, and the
+ *     page reloads once the new worker controls it, so a session
+ *     never mixes builds or sits on a stale shell. Before reloading,
+ *     text inputs are snapshotted to sessionStorage and restored
+ *     after, so open work survives where possible (files/passwords
+ *     are never snapshotted).
  *   - Kill switch: localStorage stackpile_pwa_off=1 (or
  *     window.__SP_PWA_OFF before this script) skips registration and
  *     unregisters any existing worker, for support/rollback.
@@ -96,45 +100,80 @@
     return box;
   }
 
-  function showUpdateToast(worker) {
-    toast("spUpdateToast",
-      "A new version of Stackpile is ready. Reload to use it — your open work in this tab is not carried over.",
-      [
-        { label: "Reload", primary: true, onClick: function () {
-            /* Re-fetch the waiting worker at click time: an update
-               re-check can replace it, and SKIP_WAITING posted to the
-               now-redundant worker captured when the toast appeared
-               would silently do nothing. */
-            var tries = 0;
-            (function ask() {
-              navigator.serviceWorker.getRegistration().then(function (reg) {
-                var w = (reg && reg.waiting) || null;
-                if (w && w.state !== "redundant") {
-                  w.postMessage({ type: "SKIP_WAITING" });
-                } else if (tries === 0 && worker.state !== "redundant") {
-                  worker.postMessage({ type: "SKIP_WAITING" });
-                }
-                /* Idempotent retry: a re-check can swap the waiting
-                   worker between toast and click (waiting is briefly
-                   null while its replacement installs), losing the
-                   message. Keep asking until it activates;
-                   controllerchange then reloads the page. */
-                if (++tries < 8) setTimeout(ask, 1500);
-                else if (w) {
-                  /* The browser is holding the waiting worker despite
-                     skipWaiting (seen in the wild with other tabs
-                     open). A reload unloads this client, which lets
-                     activation proceed; if it still waits, the toast
-                     reappears and the user can close other tabs. */
-                  location.reload();
-                }
-              }).catch(function () { worker.postMessage({ type: "SKIP_WAITING" }); });
-            })();
-          } },
-        { label: "Later", onClick: function () {
-            try { sessionStorage.setItem("stackpile_update_later_v1", "1"); } catch (e) {}
-          } },
-      ]);
+  /* ---- preserve open work across the auto-update reload ---- */
+  var SNAP_KEY = "stackpile_update_snapshot_v1";
+  function fieldKey(el, i) {
+    return el.id || el.name || (el.tagName + ":" + (el.type || "") + ":" + i);
+  }
+  function snapshotInputs() {
+    try {
+      var fields = {};
+      var els = document.querySelectorAll("input, textarea, select, [contenteditable]");
+      els.forEach(function (el, i) {
+        var type = (el.type || "").toLowerCase();
+        if (type === "password" || type === "file" || type === "hidden") return;
+        var val = el.isContentEditable ? el.innerHTML
+          : (type === "checkbox" || type === "radio") ? (el.checked ? "1" : "0")
+          : el.value;
+        if (val != null && String(val) !== "") fields[fieldKey(el, i)] = String(val);
+      });
+      sessionStorage.setItem(SNAP_KEY, JSON.stringify({
+        path: location.pathname + location.search + location.hash,
+        scrollY: window.scrollY || 0, fields: fields, at: Date.now(),
+      }));
+    } catch (e) { /* snapshot is best-effort */ }
+  }
+  function restoreInputs() {
+    var snap = null;
+    try {
+      snap = JSON.parse(sessionStorage.getItem(SNAP_KEY) || "null");
+      if (snap) sessionStorage.removeItem(SNAP_KEY);
+    } catch (e) {}
+    if (!snap || Date.now() - snap.at > 10 * 60 * 1000) return;
+    if (snap.path !== location.pathname + location.search + location.hash) return;
+    var tries = 0;
+    (function apply() {
+      var els = document.querySelectorAll("input, textarea, select, [contenteditable]");
+      var restored = 0;
+      els.forEach(function (el, i) {
+        var val = snap.fields[fieldKey(el, i)];
+        if (val == null) return;
+        var type = (el.type || "").toLowerCase();
+        if (type === "password" || type === "file" || type === "hidden") return;
+        if (el.isContentEditable) el.innerHTML = val;
+        else if (type === "checkbox" || type === "radio") el.checked = val === "1";
+        else el.value = val;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+        restored++;
+      });
+      /* SPA tool UI may render after boot: retry briefly until fields land. */
+      if (restored === 0 && Object.keys(snap.fields).length && ++tries < 20)
+        setTimeout(apply, 500);
+      else if (snap.scrollY) window.scrollTo(0, snap.scrollY);
+    })();
+  }
+
+  var applying = false;
+  function applyUpdate(worker) {
+    if (applying) return;
+    applying = true;
+    snapshotInputs();
+    var tries = 0;
+    (function ask() {
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        var w = (reg && reg.waiting) || null;
+        if (w && w.state !== "redundant") w.postMessage({ type: "SKIP_WAITING" });
+        else if (tries === 0 && worker && worker.state !== "redundant")
+          worker.postMessage({ type: "SKIP_WAITING" });
+        /* Idempotent retry: a re-check can swap the waiting worker,
+           losing the message. controllerchange reloads the page. */
+        if (++tries < 8) setTimeout(ask, 1500);
+        else if (w) location.reload(); /* unload lets activation proceed */
+      }).catch(function () {
+        if (worker) worker.postMessage({ type: "SKIP_WAITING" });
+      });
+    })();
   }
 
   function watchRegistration(reg) {
@@ -142,22 +181,15 @@
     function track(worker) {
       if (!worker) return;
       worker.addEventListener("statechange", function () {
-        if (worker.state === "installed" && navigator.serviceWorker.controller) {
-          var later = false;
-          try { later = sessionStorage.getItem("stackpile_update_later_v1") === "1"; } catch (e) {}
-          if (!later) showUpdateToast(worker);
-        }
+        if (worker.state === "installed" && navigator.serviceWorker.controller)
+          applyUpdate(worker);
       });
     }
-    if (reg.waiting && navigator.serviceWorker.controller) {
-      var laterW = false;
-      try { laterW = sessionStorage.getItem("stackpile_update_later_v1") === "1"; } catch (e) {}
-      if (!laterW) showUpdateToast(reg.waiting);
-    }
+    if (reg.waiting && navigator.serviceWorker.controller) applyUpdate(reg.waiting);
     reg.addEventListener("updatefound", function () { track(reg.installing); });
-    /* Long-lived tabs: check for a new build hourly and when refocused.
-       The check only downloads sw.js; applying stays user-approved. */
-    setInterval(function () { reg.update().catch(function () {}); }, 60 * 60 * 1000);
+    /* Long-lived tabs: check for a new build every 15 minutes and
+       when refocused; a found update auto-applies (see applyUpdate). */
+    setInterval(function () { reg.update().catch(function () {}); }, 15 * 60 * 1000);
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible") reg.update().catch(function () {});
     });
@@ -320,6 +352,7 @@
   };
 
   function boot() {
+    restoreInputs();
     wireSettings();
     /* The install guide renders through the SPA, possibly after boot:
        watch for its placeholder and fill in the right action. */

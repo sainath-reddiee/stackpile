@@ -1,6 +1,6 @@
 /* B8 PWA/offline tests.
  * The real sw.js runs in a vm against fake Cache Storage + fetch:
- * install atomicity (404/quota), no silent skipWaiting, activate
+ * install atomicity (404/quota), auto-apply skipWaiting, activate
  * cleanup, fetch routing (api/prerender/POST/range/BYOK passthrough,
  * network-first navigation + offline shell + 503 honesty, stamped
  * cache-first, models cap eviction + quota retry, CDN SWR + large
@@ -86,12 +86,12 @@ function fetchEvt(url, opts = {}) {
 }
 const okRes = (body = "x", headers = {}) => new Response(body, { status: 200, headers });
 
-/* ---------- install: precaches shell, never skipWaiting ---------- */
+/* ---------- install: precaches shell, then auto-applies ---------- */
 {
   const fetched = [];
   const env = makeEnv(async (url) => { fetched.push(String(url)); return okRes("shell:" + url); });
   await fire(env, "install", evt());
-  eq(env.self.skipWaitingCalls, 0, "install must not skipWaiting");
+  eq(env.self.skipWaitingCalls, 1, "install skipWaiting after precache (auto-apply, no toast)");
   const names = await env.caches.keys();
   eq(names.length, 1, "one shell cache after install");
   ok(names[0].startsWith("sp-shell-"), "shell cache named by build");
@@ -139,7 +139,7 @@ for (const mode of ["404", "quota"]) {
   ok(status && status.build && status.precache > 50, "STATUS reports build + precache size");
   eq(env.self.skipWaitingCalls, 0, "STATUS does not skipWaiting");
   env.listeners.message({ data: { type: "SKIP_WAITING" }, ports: [] });
-  eq(env.self.skipWaitingCalls, 1, "SKIP_WAITING message skips waiting (user Reload only)");
+  eq(env.self.skipWaitingCalls, 1, "SKIP_WAITING message skips waiting (pwa applyUpdate path)");
   let cleared = null;
   const e = evt({ data: { type: "CLEAR_MODELS" }, ports: [{ postMessage: (m) => { cleared = m; } }] });
   await fire(env, "message", e);
@@ -354,9 +354,8 @@ for (const mode of ["404", "quota"]) {
     const file = e.url.slice(1).split("?")[0];
     eq(fs.statSync(new URL(file, root)).size, e.bytes, `precache bytes match file: ${file}`);
   }
-  ok(!/skipWaiting\(\)/.test(sw.replace(/self\.skipWaiting\(\)/, "")) || sw.includes('data.type === "SKIP_WAITING"'),
-    "skipWaiting only behind SKIP_WAITING message");
-  eq((sw.match(/skipWaiting/g) || []).length, 4, "skipWaiting mentions: comment + message handler only");
+  ok(sw.includes("await self.skipWaiting();"), "install auto-applies via skipWaiting after precache");
+  ok(sw.includes('data.type === "SKIP_WAITING"'), "SKIP_WAITING message path kept");
 }
 
 /* ---------- static: pwa.js update/install/kill-switch behaviour ---------- */
@@ -364,8 +363,11 @@ for (const mode of ["404", "quota"]) {
   const pwa = read("assets/js/pwa.js");
   ok(pwa.includes('register("/sw.js"'), "pwa.js registers /sw.js");
   ok(pwa.includes('updateViaCache: "none"'), "registration bypasses HTTP cache for sw.js");
-  ok(pwa.includes("SKIP_WAITING") && pwa.includes("Reload") && pwa.includes("Later"),
-    "update toast offers Reload/Later");
+  ok(pwa.includes("SKIP_WAITING") && pwa.includes("applyUpdate") && !pwa.includes("showUpdateToast"),
+    "updates auto-apply, no Reload toast");
+  ok(pwa.includes("snapshotInputs") && pwa.includes("restoreInputs") && pwa.includes("controllerchange"),
+    "inputs snapshotted/restored around controllerchange reload");
+  ok(pwa.includes('"password"') && pwa.includes('"file"'), "password/file inputs never snapshotted");
   ok(!/\.skipWaiting/.test(pwa), "page never calls skipWaiting directly");
   ok(pwa.includes("beforeinstallprompt") && pwa.includes("Add to Home Screen"),
     "install prompt captured; iOS honest hint present");
