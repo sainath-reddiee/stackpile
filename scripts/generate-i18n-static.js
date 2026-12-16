@@ -16,10 +16,12 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const { createLastmod, I18N_STATE } = require("./lib-sitemap-lastmod");
 
 const ROOT = path.join(__dirname, "..");
 const SRC = path.join(process.env.HOME, "workspace/stackpile-intl-src/out");
 const ORIGIN = "https://stackpile.dev";
+const i18nLm = createLastmod(I18N_STATE);
 
 /* Curated home/page strings per locale (accuracy over template MT).
    descSuffix is appended to page descriptions. */
@@ -268,11 +270,26 @@ function main() {
         .filter((s) => blogIndex[s].includes(lang)).sort()
         .map((s) => "/blog/" + s);
     } catch (e) { /* no blog index yet */ }
-    const today = new Date().toISOString().slice(0, 10);
+    /* Honest lastmod: hash static pack entry (or blog slug presence).
+       Blog body hashes are owned by generate-i18n-blog /
+       refresh-i18n-sitemap-lastmod — here we only re-stamp when the
+       static route strings change, and keep prior blog dates via state. */
     const xml = ['<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-      .concat(urls.concat(blogUrls).map((p) => "  <url><loc>" + ORIGIN + "/" + lang + (p === "/" ? "/" : p) +
-        "</loc><lastmod>" + today + "</lastmod></url>"))
+      .concat(urls.map((p) => {
+        const e = out[p] || [];
+        const key = "/" + lang + (p === "/" ? "/" : p);
+        const lastmod = i18nLm.lastmodFor(key, [e[0] || "", e[1] || "", e[2] || ""]);
+        return "  <url><loc>" + ORIGIN + key + "</loc><lastmod>" + lastmod + "</lastmod></url>";
+      }))
+      .concat(blogUrls.map((p) => {
+        const key = "/" + lang + p;
+        /* Preserve existing blog lastmod when regenerating static-only;
+           content hash unknown here — keep prior state date or today. */
+        const lastmod = (i18nLm.state[key] && i18nLm.state[key].d) || i18nLm.today;
+        if (!i18nLm.state[key]) i18nLm.state[key] = { h: "blog-pending", d: lastmod };
+        return "  <url><loc>" + ORIGIN + key + "</loc><lastmod>" + lastmod + "</lastmod></url>";
+      }))
       .concat(["</urlset>", ""]).join("\n");
     fs.writeFileSync(path.join(ROOT, "sitemap-i18n-" + lang + ".xml"), xml);
     active.push(lang);
@@ -290,7 +307,7 @@ function main() {
     "export default " + JSON.stringify(Object.fromEntries(allActive.map((l) => [l, {
       hreflang: LOCALES[l].hreflang, dir: LOCALES[l].dir || "ltr" }]))) + ";\n";
   fs.writeFileSync(path.join(ROOT, "functions/i18n-locales.js"), registry);
-  const today = new Date().toISOString().slice(0, 10);
+  i18nLm.save(true);
   const children = ["sitemap-pages.xml", "sitemap-tools.xml", "sitemap-blog.xml"]
     .concat(allActive.map((l) => "sitemap-i18n-" + l + ".xml"));
   /* Index lastmod per child = newest lastmod inside that child file.
@@ -302,7 +319,7 @@ function main() {
       for (const m of fs.readFileSync(path.join(ROOT, c), "utf8").matchAll(/<lastmod>([^<]+)<\/lastmod>/g))
         if (m[1] > maxDate) maxDate = m[1];
     } catch (e) {}
-    return maxDate || today;
+    return maxDate || i18nLm.today;
   };
   const index = ['<?xml version="1.0" encoding="UTF-8"?>',
     '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

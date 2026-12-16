@@ -1182,8 +1182,13 @@ function localizeHtml(html, lang, basePath, entry, onlyLangs, faqPairs) {
     '<html lang="' + (cfg.hreflang || lang) + '"' + (cfg.dir === "rtl" ? ' dir="rtl"' : ""));
   out = repOnce(out, /(<link rel="canonical"[^>]*>)/,
     "$1\n    " + hreflangLinks(basePath, onlyLangs));
+  /* Pin the edge locale for the SPA router. Only write localStorage when
+     empty or already this locale — never clobber an in-place-only language
+     (hi/te/…) the visitor chose, which has no /{lang}/ endpoint. */
   const boot = '<script>window.__SP_LOCALE=' + JSON.stringify(lang) +
-    ';try{localStorage.setItem("stackpile_lang_v1",' + JSON.stringify(lang) + ')}catch(e){}</script>';
+    ';try{var _k="stackpile_lang_v1",_v=localStorage.getItem(_k);if(!_v||_v===' +
+    JSON.stringify(lang) + ')localStorage.setItem(_k,' + JSON.stringify(lang) +
+    ')}catch(e){}</script>';
   out = repOnce(out, /(<meta charset="[^"]*" \/>)/, "$1\n    " + boot);
   if (entry) {
     out = out.replace('<h1 id="toolName"></h1>',

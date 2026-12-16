@@ -23,10 +23,12 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { createLastmod, I18N_STATE } = require("./lib-sitemap-lastmod");
 const ROOT = path.join(__dirname, "..");
 const SRC = path.join(process.env.HOME, "workspace/stackpile-blog-i18n-src");
 const T2 = path.join(SRC, "tranche2");
 const ORIGIN = "https://stackpile.dev";
+const i18nLm = createLastmod(I18N_STATE);
 const LANGS5 = ["de", "fr", "es", "pt", "ja"];
 const LANGS11 = ["id", "vi", "ar", "it", "nl", "pl", "tr", "ru", "uk", "zh", "ko"];
 const LANGS = LANGS5.concat(LANGS11);
@@ -110,13 +112,22 @@ for (const lang of LANGS) {
   }
   fs.writeFileSync(path.join(ROOT, "assets/i18n-blog", lang + ".json"),
     JSON.stringify({ v: 1, lang, articles }));
-  const today = new Date().toISOString().slice(0, 10);
-  const urls = Object.keys(stat.routes).sort()
-    .map((p) => ORIGIN + "/" + lang + (p === "/" ? "/" : p))
-    .concat(slugs.map((s) => ORIGIN + "/" + lang + "/blog/" + s));
+  const staticUrls = Object.keys(stat.routes).sort().map((p) => {
+    const e = (stat.routes[p] || []);
+    const key = "/" + lang + (p === "/" ? "/" : p);
+    const lastmod = i18nLm.lastmodFor(key, [e[0] || "", e[1] || "", e[2] || ""]);
+    return { loc: ORIGIN + key, lastmod };
+  });
+  const blogUrls = slugs.map((s) => {
+    const a = articles[s];
+    const key = "/" + lang + "/blog/" + s;
+    const lastmod = i18nLm.lastmodFor(key, [a[0] || "", a[1] || "", String((a[2] || "").length)]);
+    return { loc: ORIGIN + key, lastmod };
+  });
+  const urls = staticUrls.concat(blogUrls);
   const xml = ['<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    .concat(urls.map((u) => "  <url><loc>" + u + "</loc><lastmod>" + today + "</lastmod></url>"))
+    .concat(urls.map((u) => "  <url><loc>" + u.loc + "</loc><lastmod>" + u.lastmod + "</lastmod></url>"))
     .concat(["</urlset>", ""]).join("\n");
   fs.writeFileSync(path.join(ROOT, "sitemap-i18n-" + lang + ".xml"), xml);
   report.push(lang + ": articles=" + slugs.length + " sitemapUrls=" + urls.length);
@@ -130,17 +141,17 @@ fs.writeFileSync(path.join(ROOT, "functions/i18n-blog-index.js"),
    rewrites every sitemap-i18n-*.xml but previously never touched the
    index, so the index kept a stale lastmod and Google could skip
    recrawling children that had gained ~1,282 blog URLs each. */
+i18nLm.save(true);
 try {
   const children = ["sitemap-pages.xml", "sitemap-tools.xml", "sitemap-blog.xml"]
     .concat(fs.readdirSync(ROOT).filter((f) => /^sitemap-i18n-[a-z]+\.xml$/.test(f)).sort());
-  const today = new Date().toISOString().slice(0, 10);
   const childLastmod = (c) => {
     let maxDate = "";
     try {
       for (const m of fs.readFileSync(path.join(ROOT, c), "utf8").matchAll(/<lastmod>([^<]+)<\/lastmod>/g))
         if (m[1] > maxDate) maxDate = m[1];
     } catch (e) {}
-    return maxDate || today;
+    return maxDate || i18nLm.today;
   };
   const indexXml = ['<?xml version="1.0" encoding="UTF-8"?>',
     '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

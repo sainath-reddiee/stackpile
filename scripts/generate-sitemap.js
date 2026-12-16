@@ -3,9 +3,9 @@
  * Run: node scripts/generate-sitemap.js
  */
 const fs = require("fs");
-const crypto = require("crypto");
 const path = require("path");
 const { articleFiles } = require("./lib-registry");
+const { createLastmod, EN_STATE } = require("./lib-sitemap-lastmod");
 
 const ORIGIN = process.env.SITE_ORIGIN || "https://stackpile.dev";
 const ROOT = path.join(__dirname, "..");
@@ -165,23 +165,16 @@ function loc(pathname) {
    "today". scripts/sitemap-state.json remembers a content hash (route-meta
    title/description/kind) + date per path; the date only moves when that
    route's meta actually changes. New routes get today's date. */
-const STATE_PATH = path.join(__dirname, "sitemap-state.json");
 let routeMeta = {};
 try {
   const raw = fs.readFileSync(path.join(ROOT, "functions", "route-meta.js"), "utf8");
   routeMeta = JSON.parse(raw.replace(/^export default /, "").replace(/;\s*$/, "")).routes || {};
 } catch (e) {}
-let state = {};
-try { state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8")); } catch (e) {}
-const today = new Date().toISOString().slice(0, 10);
+const lm = createLastmod(EN_STATE);
+const today = lm.today;
 function lastmodFor(pathname) {
   const m = routeMeta[pathname] || {};
-  const hash = crypto.createHash("sha1")
-    .update([m.t || "", m.d || "", m.k || "", m.dm || ""].join("|")).digest("hex").slice(0, 12);
-  const prev = state[pathname];
-  if (prev && prev.h === hash) return prev.d;
-  state[pathname] = { h: hash, d: today };
-  return today;
+  return lm.lastmodFor(pathname, [m.t || "", m.d || "", m.k || "", m.dm || ""]);
 }
 
 function urlEntry(pathname, priority, changefreq) {
@@ -255,6 +248,6 @@ for (const entries of Object.values(groups))
     const m = e.match(/<loc>[^<]*?stackpile\.dev([^<]*)<\/loc>/);
     if (m) live.add(m[1] || "/");
   }
-for (const k of Object.keys(state)) if (!live.has(k)) delete state[k];
-fs.writeFileSync(STATE_PATH, JSON.stringify(state), "utf8");
+for (const k of Object.keys(lm.state)) if (!live.has(k)) delete lm.state[k];
+lm.save(true);
 console.log("Wrote sitemap.xml (index) —", total, "URLs,", toolIds.length, "tools");

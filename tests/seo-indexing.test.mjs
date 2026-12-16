@@ -64,6 +64,24 @@ const robots = fs.readFileSync(new URL("../robots.txt", import.meta.url), "utf8"
 ok(robots.includes("Disallow: /api/") && robots.includes("Disallow: /admin/"), "robots disallows api/admin");
 ok(robots.includes("Sitemap: https://stackpile.dev/sitemap.xml"), "robots sitemap line");
 ok(!/Disallow: \/(tool|blog|assets)/.test(robots), "robots keeps tools/blog/assets crawlable");
+// Honest i18n lastmod: shared helper + generators must not stamp every
+// locale URL "today" on every rebuild (trains Google to ignore lastmod).
+ok(fs.existsSync(new URL("../scripts/lib-sitemap-lastmod.js", import.meta.url)),
+  "i18n lastmod helper present");
+ok(fs.existsSync(new URL("../scripts/sitemap-i18n-state.json", import.meta.url)),
+  "i18n lastmod state seeded");
+const genStatic = fs.readFileSync(new URL("../scripts/generate-i18n-static.js", import.meta.url), "utf8");
+ok(genStatic.includes("lib-sitemap-lastmod") && genStatic.includes("lastmodFor"),
+  "generate-i18n-static uses honest lastmod");
+const genBlog = fs.readFileSync(new URL("../scripts/generate-i18n-blog.js", import.meta.url), "utf8");
+ok(genBlog.includes("lib-sitemap-lastmod") && genBlog.includes("lastmodFor"),
+  "generate-i18n-blog uses honest lastmod");
+// Untranslated locale blog: middleware 301s to English (no EN duplicate
+// under /{lang}/, no fake hreflang for missing packs).
+ok(mw.includes("langs.indexOf(lang) < 0") && mw.includes('action: "redirect"'),
+  "untranslated locale blog 301s to English");
+ok(mw.includes("i18nBlogArticleCache") && mw.includes("boundedSet"),
+  "edge blog article cache bounded");
 // Localized routes: baked English home grids stripped off-home and
 // internal links point at localized routes (not back to English).
 const locOut = __prerenderTest.localizeHtml(shell, "de", "/tool/pdf-merge", null, null, null);
