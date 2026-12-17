@@ -65,7 +65,7 @@ ok(!fs.readFileSync(path.join(ROOT, "assets/js/app-part-13.js"), "utf8").include
 
 /* Home pipelines revamp. */
 const pp2 = fs.readFileSync(path.join(ROOT, "assets/js/preset-pipelines.js"), "utf8");
-ok(/function flowCardHtml\(/.test(pp2) && /data-spp-hchip/.test(pp2) && /function buildCardHtml\(/.test(pp2), "flow card + filter + build tile present");
+ok(/function flowCardHtml\(/.test(pp2) && /data-spp-hchip/.test(pp2) && /function buildBtnHtml\(/.test(pp2), "flow card + filter + build button present");
 ok(/\.spp-ibtn\{[^}]*width:44px;height:44px/.test(pp2) && /\.spp-frun\{[^}]*min-height:44px/.test(pp2), "flow card tap targets are 44px");
 ok(/prefers-reduced-motion:reduce\)\{\.spp-fcard\{animation:none/.test(pp2), "flow card respects reduced motion");
 

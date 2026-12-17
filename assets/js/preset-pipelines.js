@@ -1089,8 +1089,7 @@
     + ".spp-frun .portal-ico{width:20px;height:20px;stroke:#fffaf0}.spp-frun .portal-ico .pi-ring,.spp-frun .portal-ico .pi-ok{stroke:#fffaf0}.spp-frun:hover .pi-file{animation:pi-thru 1.2s ease-in-out infinite}.spp-frun:active{transform:scale(.97)}"
     + ".spp-ibtn{flex:0 0 44px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line,#e2d6bd);border-radius:10px;background:transparent;color:var(--ink-2,#5b4a38);cursor:pointer;text-decoration:none;transition:background .15s ease,color .15s ease,transform .12s ease}"
     + ".spp-ibtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.spp-ibtn:hover{background:var(--yellow-soft,#fff1c9);color:var(--ink,#26190e)}.spp-ibtn:active{transform:scale(.93)}.spp-ibtn.is-done{color:#0e7a5f;border-color:#0e7a5f}"
-    + ".spp-fbuild{align-items:center;justify-content:center;text-align:center;gap:6px;min-height:230px;border:1.5px dashed var(--line,#cdbf9f);background:transparent;box-shadow:none;text-decoration:none;color:var(--ink,#26190e)}.spp-fbuild:hover{border-color:var(--ink,#26190e);background:var(--yellow-soft,#fff1c9)}"
-    + "@media(min-width:641px){.spp-hgrid .spp-fbuild,.spp-cards-all .spp-fbuild{grid-column:1/-1;flex-direction:row;min-height:0;padding:16px 20px;gap:14px;text-align:left;justify-content:flex-start}.spp-fbuild small{max-width:none}}.spp-fbuild .spp-plus{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink,#26190e);display:flex;align-items:center;justify-content:center}.spp-fbuild .spp-plus svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.spp-fbuild b{font-size:1rem;font-weight:800}.spp-fbuild small{font-size:.82rem;color:var(--ink-2,#5b4a38);max-width:24ch}"
+    + ".spp-hmore .spp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;line-height:1.2}.spp-hmore .spp-btn-ghost{background:var(--panel,#fffaf0)!important;color:var(--ink,#26190e)!important;border:1.5px solid var(--ink,#26190e);transition:background .15s ease,transform .12s ease}.spp-hmore .spp-btn-ghost:hover{background:var(--yellow-soft,#fff1c9)!important}.spp-hmore .spp-btn-ghost:active{transform:scale(.97)}.spp-hbuild svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.spp-hmore-note{font-size:.84rem;color:var(--ink-2,#5b4a38);flex:1 1 200px;min-width:0}@media(max-width:640px){.spp-hmore{gap:10px}.spp-hmore .spp-btn{flex:1 1 100%;padding:0 14px}.spp-hmore-note{flex-basis:100%}}"
     + "@media (prefers-reduced-motion:reduce){.spp-fcard{animation:none;transition:none}.spp-fcard:hover,.spp-fcard:focus-within{transform:none}.spp-fcard:hover .spp-node,.spp-frun:hover .pi-file{animation:none}.spp-frun,.spp-ibtn,.spp-hchip{transition:none}.spp-frun:active,.spp-ibtn:active,.spp-hchip:active{transform:none}}"
     + "@media (prefers-reduced-motion:reduce){.spp-steps li[data-state=running] .spp-ico,.spp-steps li[data-state=done] .spp-ico,.spp-steps li[data-state=error] .spp-ico,.spp-card:hover .pi-file,.spp-run:hover .pi-file{animation:none}.spp-run,.spp-card,.spp-cardwrap{transition:none}.spp-run:active,.spp-cardwrap:active{transform:none}}"
     + ".spp-note{display:block;font-size:.8rem;color:var(--ink-2,#5b4a38)}"
@@ -1750,10 +1749,12 @@
       (p.blog ? '<a class="spp-ibtn" href="/blog/' + p.blog + '" aria-label="Guide: ' + esc(p.short) + '" title="Guide">' + svgIco(ICON_BOOK) + "</a>" : "") +
       "</div></article>";
   }
-  function buildCardHtml() {
-    return '<a class="spp-fcard spp-fbuild" href="/tool/workflow-builder" data-goto-tool="workflow-builder">' +
-      '<span class="spp-plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>' +
-      "<b>Build your own</b><small>Chain any tools into a pipeline of your own.</small></a>";
+  /* "Build your own" is a secondary button that sits beside "See all pipelines"
+     (home) so it reads as an action, not as one more card in the grid. */
+  function buildBtnHtml() {
+    return '<a class="spp-btn spp-btn-ghost spp-hbuild" href="/tool/workflow-builder" data-goto-tool="workflow-builder" ' +
+      'title="Chain any tools into a pipeline of your own.">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Build your own</a>';
   }
   function cardHtml(p, i) { return flowCardHtml(p, i); }
   function bindCards(scope) {
@@ -1834,7 +1835,7 @@
     var grid = strip.querySelector("[data-spp-hgrid]");
     if (!grid) return;
     var pool = homePool(cat);
-    grid.innerHTML = pool.map(homeCardHtml).join("") + buildCardHtml();
+    grid.innerHTML = pool.map(homeCardHtml).join("");
     bindCards(strip);
     translateHomeStrip(grid);
     var live = strip.querySelector("[data-spp-hlive]");
@@ -1864,9 +1865,10 @@
           (c === "All" ? "Popular" : esc(c)) + "</button>";
       }).join("") + "</div>" +
       '<div class="spp-stats"><span>' + PRESETS.length + ' pipelines</span><span>Free</span><span>No sign-up</span></div></div>' +
-      '<div class="spp-hgrid" data-spp-hgrid>' + homePool("All").map(homeCardHtml).join("") + buildCardHtml() + "</div>" +
+      '<div class="spp-hgrid" data-spp-hgrid>' + homePool("All").map(homeCardHtml).join("") + "</div>" +
       '<span class="spp-sr" role="status" aria-live="polite" data-spp-hlive></span>' +
-      '<p class="spp-hmore"><a class="spp-btn" href="/page/pipelines">See all ' + PRESETS.length + ' pipelines →</a></p>';
+      '<p class="spp-hmore"><a class="spp-btn" href="/page/pipelines">See all ' + PRESETS.length + ' pipelines →</a>' +
+      buildBtnHtml() + '<span class="spp-hmore-note">Chain any tools into a pipeline of your own.</span></p>';
   }
   /* Tool outputs: pills under each staged download that fits a pipeline. */
   function decorateDownloads() {
@@ -1969,7 +1971,7 @@
       '<h3 class="spp-sec" data-spp-featured-head>Featured</h3>' +
       '<div class="spp-cards spp-cards-all" data-spp-featured>' + featuredPresets().map(cardHtml).join("") + "</div>" +
       '<h3 class="spp-sec">All pipelines</h3>' +
-      '<div class="spp-cards spp-cards-all" data-spp-all>' + PRESETS.map(cardHtml).join("") + buildCardHtml() + "</div>" +
+      '<div class="spp-cards spp-cards-all" data-spp-all>' + PRESETS.map(cardHtml).join("") + "</div>" +
       '<p class="spp-empty" data-spp-empty hidden>No pipeline matches — try another word or category.</p>' +
       '<section class="spp-faq"><h3 class="spp-sec">Questions</h3>' +
       "<details><summary>Are my files uploaded?</summary><p>No. Pipelines run in your browser on this device. " +
