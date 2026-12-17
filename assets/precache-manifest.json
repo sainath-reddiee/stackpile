@@ -1,11 +1,11 @@
 {
- "build": "454802800222",
- "totalBytes": 6036828,
+ "build": "2b42ce277a1a",
+ "totalBytes": 6038531,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 384620,
-   "hash": "001ad74522f8d069"
+   "bytes": 384708,
+   "hash": "4408a42e6e486143"
   },
   {
    "url": "/manifest.webmanifest",
@@ -78,9 +78,14 @@
    "hash": "70a19ca71e6c278c"
   },
   {
-   "url": "/assets/js/tool-lazy.js?v=8405c8f7",
-   "bytes": 6112,
-   "hash": "8405c8f735f82753"
+   "url": "/assets/js/tool-lazy.js?v=f1062f3c",
+   "bytes": 6368,
+   "hash": "f1062f3c0dec4bbd"
+  },
+  {
+   "url": "/assets/tools/data-and-formats/json-format.js?v=76565e18",
+   "bytes": 1011,
+   "hash": "76565e183ccc104e"
   },
   {
    "url": "/assets/js/boot-registry.js?v=7c7eb20e",
@@ -198,9 +203,9 @@
    "hash": "28e6a6e4b2972573"
   },
   {
-   "url": "/assets/js/tool-docs.js?v=64f4329c",
-   "bytes": 15508,
-   "hash": "64f4329ce39872ac"
+   "url": "/assets/js/tool-docs.js?v=d3eefea6",
+   "bytes": 15856,
+   "hash": "d3eefea6ff63b0e7"
   },
   {
    "url": "/assets/js/search-engine.js?v=980e1a75",

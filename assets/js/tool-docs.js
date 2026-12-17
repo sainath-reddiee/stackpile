@@ -235,5 +235,9 @@
       return r;
     };
   }
-  try{if(activeTool)render();}catch(err){}
+  /* Catch-up render for a tool selected before this script loaded. On the home view
+     the tool panel is hidden, so rendering would only pull the docs chunk through a
+     synchronous XHR (deprecated API) for nothing; gotoTool() -> selectTool() renders
+     it the moment a tool actually opens. */
+  try{if(activeTool&&document.body.classList.contains("focus"))render();}catch(err){}
 })();

@@ -79,7 +79,10 @@ window.__lt=function(path,meta,keys){
     Object.defineProperty(meta,k,{
       enumerable:true,configurable:true,
       get:function(){ensure(e);var d=Object.getOwnPropertyDescriptor(meta,k);return d&&!d.get?meta[k]:undefined;},
-      set:function(v){ensure(e);Object.defineProperty(meta,k,{value:v,writable:true,enumerable:true,configurable:true});}
+      /* Assigning a lazy field must not download the tool: a synchronous XHR at boot is
+         a deprecated-API warning (and blocks the main thread). The value is stored as a
+         plain data property, which apply() keeps when the tool file loads later. */
+      set:function(v){Object.defineProperty(meta,k,{value:v,writable:true,enumerable:true,configurable:true});}
     });
   });
   if(PENDING[meta.id]){var f=PENDING[meta.id];delete PENDING[meta.id];apply(e,f);}
