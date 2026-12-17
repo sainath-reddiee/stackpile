@@ -1070,7 +1070,7 @@
     + ".spp-steps li[data-state=done] .spp-ico{animation:spp-pop .32s cubic-bezier(.3,1.6,.5,1)}.spp-steps li[data-state=error] .spp-ico{animation:spp-shake .36s}"
     + "@keyframes spp-pop{0%{transform:scale(.4)}100%{transform:scale(1)}}@keyframes spp-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}"
     + ".spp-hsub{margin:0 0 12px;font-size:.92rem;color:var(--ink-2,#5b4a38);max-width:60ch}.spp-hrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}"
-    + ".spp-hrow .spp-stats{margin:0 0 0 auto}@media(max-width:640px){.spp-hrow .spp-stats{margin:0;flex-wrap:wrap}.spp-hfilter{flex-basis:100%}}.spp-hfilter{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;flex:1 1 320px}.spp-hfilter::-webkit-scrollbar{display:none}"
+    + ".spp-head .spp-stats{margin-left:auto}@media(max-width:640px){.spp-head .spp-stats{margin:4px 0 0;flex-basis:100%}}.spp-hfilter{display:flex;flex-wrap:wrap;gap:8px;padding:2px;flex:1 1 100%;min-width:0}"
     + ".spp-hchip{flex:0 0 auto;min-height:40px;padding:0 14px;border:2px solid var(--ink,#26190e);border-radius:999px;background:var(--panel,#fffaf0);color:var(--ink,#26190e);font:inherit;font-weight:800;font-size:.84rem;cursor:pointer;transition:transform .12s ease,background .15s ease}"
     + ".spp-hchip:active{transform:scale(.95)}.spp-hchip[aria-pressed=true]{background:var(--ink,#26190e);color:#fffaf0}"
     + ".spp-hgrid,.spp-cards-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}@media(max-width:640px){.spp-hgrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;gap:10px}.spp-hgrid .spp-fcard{flex:0 0 84%;scroll-snap-align:start}.spp-cards .spp-fcard{flex:0 0 84%;scroll-snap-align:start}}"
@@ -1090,6 +1090,11 @@
     + ".spp-ibtn{flex:0 0 44px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line,#e2d6bd);border-radius:10px;background:transparent;color:var(--ink-2,#5b4a38);cursor:pointer;text-decoration:none;transition:background .15s ease,color .15s ease,transform .12s ease}"
     + ".spp-ibtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.spp-ibtn:hover{background:var(--yellow-soft,#fff1c9);color:var(--ink,#26190e)}.spp-ibtn:active{transform:scale(.93)}.spp-ibtn.is-done{color:#0e7a5f;border-color:#0e7a5f}"
     + ".spp-hmore .spp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;line-height:1.2}.spp-hmore .spp-btn-ghost{background:var(--panel,#fffaf0)!important;color:var(--ink,#26190e)!important;border:1.5px solid var(--ink,#26190e);transition:background .15s ease,transform .12s ease}.spp-hmore .spp-btn-ghost:hover{background:var(--yellow-soft,#fff1c9)!important}.spp-hmore .spp-btn-ghost:active{transform:scale(.97)}.spp-hbuild svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.spp-hmore-note{font-size:.84rem;color:var(--ink-2,#5b4a38);flex:1 1 200px;min-width:0}@media(max-width:640px){.spp-hmore{gap:10px}.spp-hmore .spp-btn{flex:1 1 100%;padding:0 14px}.spp-hmore-note{flex-basis:100%}}"
+    + ".spp-wfhero{--c:#f6c453;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:center;margin:4px 0 6px;padding:24px;border-radius:18px;background:var(--ink,#26190e);color:#fffaf0;box-shadow:5px 5px 0 rgba(38,25,14,.25)}.spp-wfhero .spp-badge{background:#f6c453;color:#26190e}.spp-wfhero h2{margin:10px 0 8px;font-size:1.6rem;line-height:1.15;letter-spacing:-.01em;color:#fffaf0}.spp-wfhero p{margin:0 0 12px;color:#f3e7d3;font-size:.95rem;line-height:1.5;max-width:52ch}"
+    + ".spp-wfhero-points{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 16px;padding:0}.spp-wfhero-points li{border:1.5px solid rgba(255,250,240,.35);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:800;color:#fffaf0}.spp-wfhero-actions{display:flex;flex-wrap:wrap;gap:10px}"
+    + ".spp-wfhero .spp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;cursor:pointer;font:inherit;font-weight:900;background:#f6c453;color:#26190e!important}.spp-wfhero .spp-btn:hover{background:#ffd978}.spp-wfhero .spp-btn.spp-btn-ghost{background:transparent!important;color:#fffaf0!important;border:1.5px solid rgba(255,250,240,.6)}.spp-wfhero .spp-btn.spp-btn-ghost:hover{background:rgba(255,250,240,.12)!important}"
+    + ".spp-wfhero-viz{display:flex;flex-direction:column;align-items:center;gap:16px;padding:18px 12px;border:1.5px dashed rgba(255,250,240,.3);border-radius:16px}.spp-wfhero-viz .spp-flow{margin:0}.spp-wfhero-viz .spp-node{background:var(--ink,#26190e);animation:spp-lit 2.4s ease-in-out infinite;animation-delay:calc(var(--n,0)*.3s)}.spp-wfhero-viz .spp-node:last-child{background:#f6c453;color:#26190e}.spp-wfhero-viz .spp-wb-chain{justify-content:center}"
+    + ".spp-wf{margin-top:18px}.spp-wf .spp-sec{margin:0 0 6px}@media(max-width:760px){.spp-wfhero{grid-template-columns:1fr;padding:18px}.spp-wfhero h2{font-size:1.35rem}.spp-wfhero .spp-btn{flex:1 1 100%}}@media (prefers-reduced-motion:reduce){.spp-wfhero-viz .spp-node{animation:none}}"
     + "@media (prefers-reduced-motion:reduce){.spp-fcard{animation:none;transition:none}.spp-fcard:hover,.spp-fcard:focus-within{transform:none}.spp-fcard:hover .spp-node,.spp-frun:hover .pi-file{animation:none}.spp-frun,.spp-ibtn,.spp-hchip{transition:none}.spp-frun:active,.spp-ibtn:active,.spp-hchip:active{transform:none}}"
     + "@media (prefers-reduced-motion:reduce){.spp-steps li[data-state=running] .spp-ico,.spp-steps li[data-state=done] .spp-ico,.spp-steps li[data-state=error] .spp-ico,.spp-card:hover .pi-file,.spp-run:hover .pi-file{animation:none}.spp-run,.spp-card,.spp-cardwrap{transition:none}.spp-run:active,.spp-cardwrap:active{transform:none}}"
     + ".spp-note{display:block;font-size:.8rem;color:var(--ink-2,#5b4a38)}"
@@ -1857,14 +1862,15 @@
     var cats = SPP_CATS.filter(function (c) {
       return c === "All" || PRESETS.some(function (p) { return sppMeta(p).cat === c; });
     });
-    return '<div class="spp-head"><span class="spp-badge">' + PORTAL + ' 1-CLICK</span><h2>1-Click Pipelines</h2></div>' +
+    return '<div class="spp-head"><span class="spp-badge">' + PORTAL + ' 1-CLICK</span><h2>1-Click Pipelines</h2>' +
+      '<div class="spp-stats"><span>' + PRESETS.length + ' pipelines</span><span>Free</span><span>No sign-up</span></div></div>' +
       '<p class="spp-hsub">Drop a file, get the finished result. Every step runs on your device, and AI steps only with your own key.</p>' +
       '<div class="spp-hrow"><div class="spp-hfilter" role="group" aria-label="Filter pipelines">' +
       cats.map(function (c, i) {
         return '<button type="button" class="spp-hchip" data-spp-hchip="' + esc(c) + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' +
           (c === "All" ? "Popular" : esc(c)) + "</button>";
       }).join("") + "</div>" +
-      '<div class="spp-stats"><span>' + PRESETS.length + ' pipelines</span><span>Free</span><span>No sign-up</span></div></div>' +
+      '</div>' +
       '<div class="spp-hgrid" data-spp-hgrid>' + homePool("All").map(homeCardHtml).join("") + "</div>" +
       '<span class="spp-sr" role="status" aria-live="polite" data-spp-hlive></span>' +
       '<p class="spp-hmore"><a class="spp-btn" href="/page/pipelines">See all ' + PRESETS.length + ' pipelines →</a>' +
@@ -1924,21 +1930,53 @@
       return true;
     } catch (e) { return false; }
   }
+  /* Workflow Builder page: the builder leads. A hero introduces it, the builder
+     follows straight away, and a short strip of ready-made pipelines sits below
+     as starting points (the full list lives on /page/pipelines). */
+  function wfHeroHtml() {
+    var demo = ["Load file", "Compress", "Convert", "Download"];
+    return '<div class="spp-wfhero-copy"><span class="spp-badge">BUILD YOUR OWN</span>' +
+      "<h2>Chain any tools into your own pipeline</h2>" +
+      "<p>Pick a tool, add the next one, and your file flows through every step. " +
+      "Runs on your device, saved in this browser, exportable as JSON.</p>" +
+      '<ul class="spp-wfhero-points"><li>29 step types</li><li>Batch many files</li><li>Nothing uploaded</li></ul>' +
+      '<div class="spp-wfhero-actions"><button type="button" class="spp-btn" data-wf-start>Start building ↓</button>' +
+      '<a class="spp-btn spp-btn-ghost" href="/page/pipelines">Browse ' + PRESETS.length + " pipelines</a></div></div>" +
+      '<div class="spp-wfhero-viz" aria-hidden="true"><ol class="spp-flow">' + flowNodes(demo) + "</ol>" +
+      '<div class="spp-wb-chain"><span>Your file</span>→<span>Tool</span>→<span>Tool</span>→<span>Download</span></div></div>';
+  }
   function mountWorkflow() {
     var rootEl = document.getElementById("workflowRoot");
     if (!rootEl) return;
     seedWorkflow();
-    if (rootEl.querySelector(".spp-wf")) return;
-    var presetsHost = rootEl.querySelector(".wf-presets");
-    if (!presetsHost) return;
+    var wrap = rootEl.querySelector(".wf-wrap");
+    if (!wrap) return;
     injectCss();
-    var row = document.createElement("div");
+    if (!rootEl.querySelector(".spp-wfhero")) {
+      var hero = document.createElement("section");
+      hero.className = "spp-wfhero"; hero.setAttribute("aria-label", "Workflow Builder");
+      hero.innerHTML = wfHeroHtml();
+      rootEl.insertBefore(hero, wrap);
+      var go = hero.querySelector("[data-wf-start]");
+      if (go) go.addEventListener("click", function () {
+        var cards = rootEl.querySelectorAll(".wf-card h3"), t = null;
+        for (var i = 0; i < cards.length; i++) if (/^\s*1\./.test(cards[i].textContent)) { t = cards[i]; break; }
+        var target = t ? t.closest(".wf-card") : wrap;
+        target.style.scrollMarginTop = "84px";
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        haptic("tick");
+      });
+    }
+    if (rootEl.querySelector(".spp-wf")) return;
+    var wfStarters = featuredPresets();
+    var row = document.createElement("section");
     row.className = "spp-wf";
-    row.innerHTML = '<h3 style="margin:12px 0 6px">1-click pipelines</h3>' +
-      '<p class="wf-note">Whole chains that run themselves with carry-over and progress — ' +
-      "or keep building your own chain above.</p>" +
-      '<div class="spp-cards spp-cards-all">' + PRESETS.map(cardHtml).join("") + "</div>";
-    presetsHost.parentNode.insertBefore(row, presetsHost.nextSibling);
+    row.innerHTML = '<h3 class="spp-sec">Or start from a ready-made pipeline</h3>' +
+      '<p class="wf-note">Whole chains that run themselves with carry-over and progress. Run one as it is, ' +
+      "or use the presets above as a starting point for your own chain.</p>" +
+      '<div class="spp-cards spp-cards-all">' + wfStarters.map(cardHtml).join("") + "</div>" +
+      '<p class="spp-hmore"><a class="spp-btn" href="/page/pipelines">See all ' + PRESETS.length + " pipelines →</a></p>";
+    wrap.appendChild(row);
     bindCards(row);
   }
   /* /page/pipelines: all presets + guides in one place. */
