@@ -89,7 +89,7 @@ await t("drawer labels dictionary hi/te/es + open translates subtree", () => {
   assert.match(shell, /translatePage\(lang,drawer,\{quiet:true\}\)/);
   const src = fs.readFileSync(new URL("../assets/js/page-translate.js", import.meta.url), "utf8");
   assert.match(src, /withTimeout\(chromeTranslator\(lang\), 8000\)/);
-  assert.match(src, /clearLazy\(\); queue = \[\];/);
+  assert.match(src, /clearLazy\(\); (?:queue = \[\];|takeQueue\(\);)/);
 });
 
 console.log(`translate-article-pill: ${passed} passed`);

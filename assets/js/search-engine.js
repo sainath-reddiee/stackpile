@@ -402,6 +402,10 @@ function rank(t,q){
   for(var k=0;k<res.length;k++){if(res[k].tool===t||res[k].tool.id===t.id)return Math.max(1,Math.round(res[k].score));}
   return 0;
 }
-window.SmartSearch={search:search,rank:rank,stem:stem,tokens:queryTokens,ready:ensure};
+/* fresh(): true when the index is already built for the current tool
+   list and language, so cosmetic callers (the search-box demo) can skip
+   instead of forcing a ~300 ms rebuild on the main thread. */
+function fresh(){return !!INDEX&&INDEX.count===(window.TOOLS||[]).length&&INDEX.lang===curLang();}
+window.SmartSearch={search:search,rank:rank,stem:stem,tokens:queryTokens,ready:ensure,fresh:fresh};
 if(typeof window.toolSearchRank==="function"){window.toolSearchRank=function(t,q){return rank(t,q);};}
 })();

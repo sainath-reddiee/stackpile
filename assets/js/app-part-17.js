@@ -2255,11 +2255,18 @@ function syncRoute(){
      to /tool/json-format before the final pass could open the real tool.
      Until the final pass runs, never rewrite a held /tool/<id> URL to a
      different tool (or Home). */
+  var r=currentRoute();
   if(!ROUTE_FINAL_DONE){
     var held=readRouteRaw().split("?")[0];
     if(held.indexOf("tool/")===0&&(!activeTool||held!=="tool/"+activeTool.id))return;
+    /* Same rule for every other held deep link. A blog article whose
+       entry registers in a later script (skill-*, preset-*, med-* auto
+       articles) left the boot view on Home, and the body-class observer
+       pushed "/" over /blog/<slug> about 0.5 s after load. Googlebot
+       rendered that as a JS redirect to Home: the Search Console "Page
+       with redirect" bucket for those URLs. */
+    if(held&&spRoutePath(r)!=="/"+held)return;
   }
-  var r=currentRoute();
   var hashLeft=location.hash&&location.hash.indexOf("#/")===0&&location.hash!=="#/";
   if(locKey()===r&&!hashLeft&&SP_HIST.route===r&&(location.pathname+(location.search||""))===spLocaleUrl(r))return;
   ROUTE_SYNCING=true;
@@ -2395,7 +2402,24 @@ if($("statTools3"))$("statTools3").textContent=TOOLS.length;
 if($("statDir"))$("statDir").textContent=DIR.length;
 if($("statDir3"))$("statDir3").textContent=DIR.length;
 renderToolList();
-selectTool("json-format");
+/* CLS fix: on a /tool/<id> landing the edge has already rendered that
+   tool's UI. Selecting the json-format placeholder first emptied it and
+   showed the generic text UI, then the final pass rebuilt the real tool:
+   two large layout shifts (CLS ~0.5-0.9 on throttled mobile). Boot
+   straight into the deep-linked tool when it is registered. */
+(function(){
+  var bootId="json-format";
+  try{
+    var held=readRouteRaw().split("?")[0].split("/");
+    if(held[0]==="tool"&&held[1]){
+      if(typeof toolById==="function"&&toolById(held[1]))bootId=held[1];
+      /* Registered by a later script (studios-pro, bundles): leave the
+         edge-rendered tool on screen; the held route opens it shortly. */
+      else if(document.body.classList.contains("focus"))bootId=null;
+    }
+  }catch(e){}
+  if(bootId)selectTool(bootId);
+})();
 renderChips();
 renderDir();
 renderChrome();
@@ -2415,3 +2439,4 @@ if(sideToggleEl)sideToggleEl.addEventListener("click",function(){
   var sb=document.querySelector(".sidebar"),open=sb.classList.toggle("open");
   sideToggleEl.setAttribute("aria-expanded",open?"true":"false");
 });
+//# sourceMappingURL=app-part-17.js.map

@@ -103,7 +103,9 @@ export async function availability(env, params) {
     await cleanupExpired(env.SPONSORS_DB);
     conflicts = await findConflicts(env.SPONSORS_DB, v.slotId, v.startDate, v.endDate);
   } catch (err) {
-    return json({ ok: false, error: "db_error", detail: String((err && err.message) || err).slice(0, 300) }, 500);
+    // Public endpoint: never echo the raw D1 error (schema/table names).
+    console.error("sponsors availability db_error", err);
+    return json({ ok: false, error: "db_error" }, 500);
   }
   const invRows = await getInventory(env.SPONSORS_DB, todayUTC()).catch(() => []);
   const inventory = inventoryFor(v.slotId, invRows, todayUTC());

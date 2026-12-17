@@ -483,7 +483,10 @@ function ensurePdfJsWorker(){
   if(typeof pdfjsLib==="undefined")return;
   if(!pdfjsLib.GlobalWorkerOptions.workerSrc)pdfjsLib.GlobalWorkerOptions.workerSrc="/assets/vendor/pdf.worker.min.js"+(window.__SPV?"?v="+window.__SPV:"");
 }
-ensurePdfJsWorker();
+/* No boot-time call: reading pdfjsLib here forced a synchronous 313 KB
+   XHR + eval of PDF.js on every page load (Lighthouse "deprecated API:
+   synchronous XMLHttpRequest"), PDF tool or not. vendor-lazy.js now sets
+   workerSrc the moment PDF.js actually loads. */
 async function runPdfTool(mode,files){
   window.__SPB1_CANCEL=false;
   if(mode==="jpg"||mode==="png"||mode==="webp"){var fmtEl=$("fpText");if(fmtEl&&fmtEl.tagName==="SELECT")mode=fmtEl.value;}
@@ -3644,3 +3647,4 @@ async function runPdfTool(mode,files){
   }
   throw new Error("Unknown PDF mode.");
 }
+//# sourceMappingURL=app-part-12.js.map

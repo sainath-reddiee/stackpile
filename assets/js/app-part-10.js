@@ -298,13 +298,27 @@ function loadToolI18n(code,done){
    keep switching in place via the same instant dictionary + Bergamot
    native feature. English is the unprefixed canonical. */
 var SP_STATIC_LOCALES={ar:1,de:1,es:1,fr:1,id:1,it:1,ja:1,ko:1,nl:1,pl:1,pt:1,ru:1,tr:1,uk:1,vi:1,zh:1};
+/* Snapshot of the head the edge localized for this landing URL, taken
+   before any app script rewrites it (updateSiteMeta restores it). */
+if(typeof window!=="undefined"&&window.__SP_LOCALE&&SP_STATIC_LOCALES[window.__SP_LOCALE]&&!window.__SP_EDGE_META){
+  try{
+    var _spc=document.querySelector('link[rel="canonical"]'),_spd=document.querySelector('meta[name="description"]');
+    window.__SP_EDGE_META={lang:window.__SP_LOCALE,path:location.pathname,title:document.title,
+      desc:_spd?_spd.getAttribute("content"):"",canonical:_spc?_spc.getAttribute("href"):""};
+  }catch(e){}
+}
 function spStripLocalePrefix(path){
   var m=/^\/([a-z]{2})(\/.*)?$/.exec(path||"");
   if(m&&SP_STATIC_LOCALES[m[1]])return m[2]||"/";
   return path||"/";
 }
+/* Where picking `code` should land. Static locales get their /<code>/
+   endpoint; English and in-place-only languages (hi/te/...) get the
+   unprefixed route. Returning the unprefixed route for in-place codes
+   matters on a localized page: picking Hindi on /es/blog used to apply
+   Hindi in place while the URL and every link stayed /es/..., so the
+   next click or reload snapped back to Spanish (the /es/ pin wins). */
 function spLocaleTarget(code,path,search,hash){
-  if(code!=="en"&&!SP_STATIC_LOCALES[code])return null;
   var base=spStripLocalePrefix(path||"/"),q=search||"",h=hash||"";
   if(h.indexOf("#/")===0&&h!=="#/"){
     var hr=h.slice(1),qi=hr.indexOf("?");
@@ -314,7 +328,10 @@ function spLocaleTarget(code,path,search,hash){
   }
   if(base.length>1&&base.charAt(base.length-1)==="/")base=base.slice(0,-1);
   if(!base)base="/";
-  if(code==="en")return base+q+h;
+  /* "#/\\evil.com" or "//evil.com" would become a protocol-relative
+     (off-site) target for location.assign. Only same-site paths. */
+  if(base.charAt(0)!=="/"||/^\/[\/\\]/.test(base))base="/";
+  if(code==="en"||!SP_STATIC_LOCALES[code])return base+q+h;
   return "/"+code+(base==="/"?"/":base)+q+h;
 }
 function setLanguage(code,opts){
@@ -330,6 +347,7 @@ function setLanguage(code,opts){
       return;
     }
   }
+  if(!opts||!opts.inPlace)window.__SP_LANG_PICK=code;
   loadToolI18n(code,function(){applyLang(code);});
 }
 /* Belt-and-braces picker navigation: a delegated capture-phase
@@ -346,7 +364,9 @@ if(typeof document!=="undefined"&&!window.__SP_LANGNAV_DELEGATED){
     var b=t.closest("[data-lang-pick]");
     if(!b)return;
     var code=b.getAttribute("data-lang-pick");
-    if(code!=="en"&&!SP_STATIC_LOCALES[code])return;
+    /* In-place-only languages fall through to the per-button handler,
+       except on a localized URL, where they must leave the /xx/ prefix. */
+    if(code!=="en"&&!SP_STATIC_LOCALES[code]&&spStripLocalePrefix(location.pathname)===location.pathname)return;
     e.preventDefault();
     e.stopPropagation();
     setLanguage(code);
@@ -464,7 +484,10 @@ function routeQuery(){
   var parts=[],all={};
   function grab(state){if(state.tags&&state.tags.length)all.tag=state.tags.join(",");if(state.sort&&state.sort!=="rec")all.sort=state.sort;if(state.cat)all.cat=state.cat;}
   var cl=document.body.classList;
-  if(cl.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat)grab(CATVIEW);
+  /* Category view: the category is already the path (/pdf), so a
+     ?cat=PDF copy only turned every clean landing URL into a query
+     variant via replaceState. Keep tag/sort refinements only. */
+  if(cl.contains("catv")&&typeof CATVIEW!=="undefined"&&CATVIEW.cat){grab(CATVIEW);delete all.cat;}
   else if(cl.contains("wb")){grab(SEARCHF);if(typeof toolQuery!=="undefined"&&toolQuery)all.q=toolQuery;}
   Object.keys(all).forEach(function(k){parts.push(k+"="+encodeURIComponent(all[k]));});
   return parts.length?"?"+parts.join("&"):"";
@@ -474,7 +497,10 @@ function parseRouteQuery(qs){
   if(!qs)return out;
   qs.split("&").forEach(function(pr){
     var kv=pr.split("=");if(kv.length<2)return;
-    var k=decodeURIComponent(kv[0]),v=decodeURIComponent(kv.slice(1).join("="));
+    var k,v;
+    /* A stray "%" (e.g. ?q=%) made decodeURIComponent throw and the
+       whole route was never applied. Skip the malformed pair instead. */
+    try{k=decodeURIComponent(kv[0]);v=decodeURIComponent(kv.slice(1).join("="));}catch(e){return;}
     if(k==="tag")out.tags=v.split(",").filter(function(g){return TAG_LABELS[g];});
     if(k==="sort"&&["rec","pop","recent","new","az","za"].indexOf(v)>=0)out.sort=v;
     if(k==="q")out.q=v.slice(0,200);
@@ -10048,3 +10074,5 @@ function spB6Init(){
   if(activeTool.id==="print-size")spB6PrintInit();
   if(activeTool.id==="img-compare")spB6CompareInit();
 }
+
+//# sourceMappingURL=app-part-10.js.map
