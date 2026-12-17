@@ -297,3 +297,58 @@ img{max-width:100%;height:auto}
 @media (max-width:700px){.sp-home-section{min-height:152px}}
 
 .hero-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.hero-pills a{font:600 .72rem/1 'IBM Plex Mono',ui-monospace,monospace;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:6px 10px;text-decoration:none;background:var(--panel)}.hero-pills a:hover{color:var(--ink);border-color:var(--ink-2)}
+
+/* ===== Home UI polish (17 Dec 2026): balanced hero, no orphan chips, touch-first mobile ===== */
+
+/* Developer category glyph is "</>"; injected as raw HTML it parses as a stray tag and the badge
+   renders empty. Paint it from CSS so rail, deck, studios and quick actions all show it. */
+.cat-ico:empty::before{content:"</>";letter-spacing:-.04em}
+
+/* chips and pills in the hero fill their row instead of leaving a lone orphan on the last line */
+section.hero .size-row>button,section.hero .drop-more>a,section.hero .drop-more>button{flex:1 1 auto;justify-content:center;text-align:center}
+section.hero .size-row>.size-label,section.hero .drop-more>.dm-label{flex:0 0 auto}
+section.hero .drop-more>a{min-height:2.5rem}
+
+/* a single sponsor / house tile uses the full row instead of a half-width, truncated cell */
+.sp-home-grid>.sp-tile:only-child{grid-column:1/-1}
+
+/* pipeline cards: keep the Run button on one line */
+.spp-fcard .spp-frun{white-space:nowrap;min-width:0}
+
+@media (min-width:900px){
+  /* left column fills the drop card's height: headline card grows, note and pills sit at the bottom */
+  section.hero{align-items:stretch;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+  section.hero .hero-left{justify-content:space-between;gap:14px}
+  section.hero h1.hero.home-h{flex:1 1 auto;display:block;align-content:center;font-size:clamp(1.8rem,2.9vw,2.9rem);line-height:1.05;padding:18px 22px}
+  .hero-find{gap:10px}
+}
+
+@media (max-width:899px){
+  /* let the swipeable rows scroll inside the card instead of stretching it past the screen */
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+  section.hero,section.hero>*,section.hero .hero-left,.hero-find,.hero-pills,section.hero .drop-card{min-width:0;max-width:100%}
+  section.hero{padding:14px}
+  /* category pills: one swipeable row, so the drop zone starts higher on the screen */
+  .hero-pills{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -4px;padding:2px 4px 6px;-webkit-overflow-scrolling:touch}
+  .hero-pills::-webkit-scrollbar{display:none}
+  .hero-pills a{flex:none;white-space:nowrap}
+  /* size and tool shortcuts: label on its own line, chips share the rows evenly */
+  section.hero .size-row>.size-label,section.hero .drop-more>.dm-label{flex:1 0 100%}
+  section.hero .size-row>button{flex:1 1 calc(33.33% - 8px)}
+  /* primary actions: two equal buttons, never wrapped text */
+  section.hero .drop-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  section.hero .drop-actions .btn{width:100%;white-space:nowrap;justify-content:center;padding-left:12px;padding-right:12px}
+  section.hero .drop-actions .local-note{grid-column:1/-1;margin:0}
+}
+
+/* file-type shortcuts become one swipeable row on phones */
+@media (max-width:640px){
+  section.hero .ftypes{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;margin-right:-16px;padding-right:16px;-webkit-overflow-scrolling:touch}
+  section.hero .ftypes button{flex:none}
+  .spp-fcard .spp-frun{padding:0 10px;font-size:.9rem;gap:6px}
+}
+
+/* touch screens have no Ctrl+V hint and no drag and drop, so drop the keyboard hints */
+@media (hover:none),(pointer:coarse){
+  #pasteBtn kbd{display:none}
+}
