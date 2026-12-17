@@ -38,6 +38,11 @@
         var d = Object.getOwnPropertyDescriptor(window, name);
         value = d && "value" in d ? d.value : value;
         Object.defineProperty(window, name, { value: value, writable: true, configurable: true, enumerable: true });
+        /* PDF.js needs its worker path before the first getDocument();
+           set it here so no caller depends on a boot-time touch. */
+        if (name === "pdfjsLib" && value && value.GlobalWorkerOptions && !value.GlobalWorkerOptions.workerSrc) {
+          value.GlobalWorkerOptions.workerSrc = "/assets/vendor/pdf.worker.min.js" + (window.__SPV ? "?v=" + window.__SPV : "");
+        }
         return value;
       },
       set: function (v) { value = v; loaded = true; }

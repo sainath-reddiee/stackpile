@@ -933,20 +933,41 @@
      tool-ui block merging into it) rebuilds the merge. The lowercase
      index keeps tplTranslate lookup O(1) with thousands of keys. */
   var dictCache = {};
+  /* Freeze fix: Object.keys() over a ~9,400-key pack costs ~0.8 ms, and
+     this ran on EVERY dictTranslate call, so a page of ~10,000 strings
+     blocked the main thread for 8-10 s (the "Not now" / language-switch
+     freeze). Pack mutations (a new pack object, or the tool-UI block
+     Object.assign'd in by its own script) only happen in another task,
+     so counting once per task is enough: the "checked" mark clears on
+     the next macrotask. (A microtask reset was not: translateText awaits
+     between strings, so it recounted per string inside one long task.) */
+  var dictTickQueued = false;
+  function clearDictChecks() {
+    dictTickQueued = false;
+    for (var l in dictCache) if (dictCache[l]) dictCache[l].checked = false;
+  }
+  function markDictChecked(entry) {
+    entry.checked = true;
+    if (dictTickQueued) return;
+    dictTickQueued = true;
+    setTimeout(clearDictChecks, 0);
+  }
   function mergedDict(lang) {
     var lazy = global.__SP_PHRASES && global.__SP_PHRASES[lang];
     var bundled = PHRASES[lang];
     if (!lazy && !bundled) return null;
     var hit = dictCache[lang];
+    if (hit && hit.lazy === lazy && hit.checked) return hit.dict;
     var lazyCount = lazy ? Object.keys(lazy).length : 0;
-    if (hit && hit.lazy === lazy && hit.lazyCount === lazyCount) return hit.dict;
+    if (hit && hit.lazy === lazy && hit.lazyCount === lazyCount) { markDictChecked(hit); return hit.dict; }
     var dict = {};
     if (bundled) for (var k in bundled) dict[k] = bundled[k];
     if (lazy) for (var k2 in lazy) dict[k2] = lazy[k2];
     var lower = {};
     for (var k3 in dict) lower[k3.toLowerCase()] = dict[k3];
     Object.defineProperty(dict, "__lower", { value: lower });
-    dictCache[lang] = { lazy: lazy, lazyCount: lazyCount, dict: dict };
+    dictCache[lang] = { lazy: lazy, lazyCount: lazyCount, dict: dict, checked: false };
+    markDictChecked(dictCache[lang]);
     return dict;
   }
   function dictTranslate(text, lang) {
@@ -960,13 +981,26 @@
   }
 
   var chromeTranslators = {}; // lang -> Promise<translator|null>
+  /* Some Chromium builds expose Translator but availability() never
+     settles. Waiting out the 8 s engine timeout on every pick was the
+     "nothing happens after I tap a language" lag. Give availability a
+     short budget and remember a hang for this tab session, so later
+     picks and the reload onto a /xx/ page go straight to the next engine. */
+  var HANG_KEY = "sp_translator_hung_v1";
+  function translatorHung() {
+    try { return global.sessionStorage && global.sessionStorage.getItem(HANG_KEY) === "1"; } catch (e) { return false; }
+  }
+  function markTranslatorHung() {
+    try { if (global.sessionStorage) global.sessionStorage.setItem(HANG_KEY, "1"); } catch (e) {}
+  }
   function chromeTranslator(lang) {
     if (chromeTranslators[lang]) return chromeTranslators[lang];
     chromeTranslators[lang] = (async function () {
-      if (typeof global.Translator === "undefined") return null;
+      if (typeof global.Translator === "undefined" || translatorHung()) return null;
       try {
         var opts = { sourceLanguage: "en", targetLanguage: lang };
-        var avail = await global.Translator.availability(opts);
+        var avail = await withTimeout(global.Translator.availability(opts), 2000);
+        if (avail == null) { markTranslatorHung(); return null; }
         if (avail === "unavailable") return null;
         /* 'downloadable' needs a user gesture: language pick is one,
            so create() here is allowed and fetches the pack once. */
@@ -986,7 +1020,11 @@
     return Promise.race([promise,
       new Promise(function (res) { setTimeout(function () { res(null); }, ms); })]);
   }
-  async function pickEngine(lang) {
+  /* prompt: "force" = a fresh pick in the language picker, always offer
+     the download; "ask" = boot restore of an in-place language, offer
+     unless declined before on this device; "never" = quiet/dynamic passes
+     and static locale pages, use the model only if already on-device. */
+  async function pickEngine(lang, prompt) {
     /* Engine pick must always resolve: a hung availability/create
        left "translating…" on screen indefinitely. */
     var t = await withTimeout(chromeTranslator(lang), 8000);
@@ -1006,8 +1044,16 @@
       /* Consent + lazy download (~20-25 MB, ja ~64 MB) happens here,
          only because the visitor picked this language. Declining
          falls through to the dictionary, honestly labelled. */
-      var ready = false;
-      try { ready = await withTimeout(berg.ensure(lang), 180000); } catch (e) { ready = false; }
+      var ready = false, mayPrompt = prompt === "force" ||
+        (prompt === "ask" && !(berg.wasDeclined && berg.wasDeclined(lang)));
+      if (!mayPrompt) {
+        /* Adapter without isDownloaded: cannot tell, keep ensure(). */
+        if (typeof berg.isDownloaded !== "function") mayPrompt = true;
+        else { try { mayPrompt = !!(await berg.isDownloaded(lang)); } catch (e) { mayPrompt = false; } }
+      }
+      if (mayPrompt) {
+        try { ready = await withTimeout(berg.ensure(lang), 180000); } catch (e) { ready = false; }
+      }
       if (ready) {
         return {
           engine: "bergamot-wasm",
@@ -1281,35 +1327,56 @@
       return r;
     }
     var classCache = typeof Map !== "undefined" ? new Map() : null;
+    /* Ancestor flags, memoized per element: each element combines its
+       own flags with its parent's, so a page of ~10k strings costs one
+       visit per element instead of a 40-hop walk per element (that walk
+       was the largest remaining main-thread cost after a language
+       switch). Same rules as the walk it replaces: aria-hidden on an
+       ancestor is ignored when a dialog sits at or below it. */
+    var flagCache = typeof Map !== "undefined" ? new Map() : null;
+    function ownFlags(n) {
+      var tag = n.tagName || "", id = n.id, cls = typeof n.className === "string" ? n.className : "";
+      var ga = n.getAttribute ? function (a) { return n.getAttribute(a); } : function () { return null; };
+      var role = ga("role");
+      return {
+        main: tag === "MAIN" || tag === "ARTICLE" || id === "pageBody" || id === "pageContent" || role === "main",
+        /* Article/page body specifically (not generic main, which also
+           holds the hidden tool catalogue): its strings are the page
+           the reader opened and must never be scoped out. */
+        article: tag === "ARTICLE" || id === "pageBody" || id === "pageView" ||
+          id === "blogView" || /(^|\s)art-body(\s|$)/.test(cls),
+        chrome: tag === "FOOTER" || tag === "ASIDE" || tag === "NAV" || tag === "HEADER",
+        dialog: role === "dialog" || ga("aria-modal") === "true" ||
+          /(^|\s)(sp-pop|modal|drawer|sheet)(\s|$)/.test(cls),
+        hard: !!n.hidden,
+        aria: ga("aria-hidden") === "true"
+      };
+    }
+    function flagsOf(n) {
+      if (!n || n.nodeType !== 1) return null;
+      if (flagCache && flagCache.has(n)) return flagCache.get(n);
+      var o = ownFlags(n), p = flagsOf(n.parentNode);
+      var f = {
+        inMain: o.main || !!(p && p.inMain),
+        inArticle: o.article || !!(p && p.inArticle),
+        inChrome: o.chrome || !!(p && p.inChrome),
+        inDialog: o.dialog || !!(p && p.inDialog),
+        /* hidden ignoring aria-hidden (used under a dialog) */
+        hardHidden: o.hard || !!(p && p.hardHidden)
+      };
+      f.hidden = o.dialog ? f.hardHidden : (o.hard || o.aria || !!(p && p.hidden));
+      if (flagCache) flagCache.set(n, f);
+      return f;
+    }
     var keys = items.map(function (it) {
       if (it.kind === "title") return [1, 0, 0, 0];
       var el = it.node && it.node.nodeType === 3 ? it.node.parentNode : it.node;
       /* Thousands of items share ancestors: classify each element
          once, not once per text node (main-thread seconds on home). */
       if (classCache && el && classCache.has(el)) return classCache.get(el).slice();
-      var inMain = false, inChrome = false, inDialog = false, hidden = false, inArticle = false;
-      var n = el, hops = 0;
-      while (n && hops++ < 40) {
-        var tag = n.tagName || "";
-        if (tag === "MAIN" || tag === "ARTICLE" || n.id === "pageBody" ||
-            n.id === "pageContent" || (n.getAttribute && n.getAttribute("role") === "main"))
-          inMain = true;
-        /* Article/page body specifically (not generic main, which also
-           holds the hidden tool catalogue): its strings are the page
-           the reader opened and must never be scoped out. */
-        if (tag === "ARTICLE" || n.id === "pageBody" || n.id === "pageView" ||
-            n.id === "blogView" || /(^|\s)art-body(\s|$)/.test(n.className || ""))
-          inArticle = true;
-        if (tag === "FOOTER" || tag === "ASIDE" || tag === "NAV" || tag === "HEADER")
-          inChrome = true;
-        if (n.getAttribute && (n.getAttribute("role") === "dialog" ||
-            n.getAttribute("aria-modal") === "true" ||
-            /(^|\s)(sp-pop|modal|drawer|sheet)(\s|$)/.test(n.className || "")))
-          inDialog = true;
-        if (n.hidden || (n.getAttribute && n.getAttribute("aria-hidden") === "true" && !inDialog))
-          hidden = true;
-        n = n.parentNode;
-      }
+      var fl = flagsOf(el) || {};
+      var inMain = !!fl.inMain, inChrome = !!fl.inChrome, inDialog = !!fl.inDialog,
+        hidden = !!fl.hidden, inArticle = !!fl.inArticle;
       var r = rectOf(el);
       var offCanvas = false, zeroSize = false, top = 0, inView = false;
       if (r) {
@@ -1428,7 +1495,7 @@
     if (!opts.quiet && lang === "en") {
       /* Switching to English cancels everything synchronously:
          lazy registry and queued subtrees. */
-      clearLazy(); queue = [];
+      clearLazy(); takeQueue();
     }
     var token = opts.quiet ? runToken : ++runToken;
     var roots = root ? (Array.isArray(root) ? root : [root])
@@ -1441,7 +1508,10 @@
     }
     /* Language switch: restore English originals first, synchronously,
        so nothing from the previous language survives or is re-sourced. */
-    if (!opts.quiet && lang !== "en" && prevLang !== "en" && prevLang !== lang)
+    /* opts.restored: the applyLang wrapper already restored the whole
+       body a moment ago; a second full-body walk only cost main-thread
+       time on every switch. */
+    if (!opts.quiet && !opts.restored && lang !== "en" && prevLang !== "en" && prevLang !== lang)
       restoreOriginals(root ? roots : null);
     var items = [];
     if (opts.items) items = opts.items.slice();
@@ -1484,7 +1554,8 @@
       if (hit !== null) { itemSet(it, hit); return; }
     });
     if (opts.explicit) delete engineCache[lang];
-    if (!engineCache[lang]) engineCache[lang] = pickEngine(lang);
+    if (!engineCache[lang]) engineCache[lang] = pickEngine(lang,
+      opts.explicit ? (opts.userPick ? "force" : "ask") : "never");
     var engine = await engineCache[lang];
     /* Article trigger (browser retest 15 Dec): a cached dictionary
        engine from an earlier declined/not-ready pick was reused by
@@ -1497,7 +1568,7 @@
         try { haveModel = await bergNow.isDownloaded(lang); } catch (e) {}
         if (haveModel) {
           delete engineCache[lang];
-          engineCache[lang] = pickEngine(lang);
+          engineCache[lang] = pickEngine(lang, "never");
           engine = await engineCache[lang];
         }
       }
@@ -1721,9 +1792,19 @@
       debounce = setTimeout(flushQueue, 0);
     }
   }
+  /* Membership set for the queue: a language switch rewrites thousands
+     of nodes, and queue.indexOf per mutation made queueing O(n^2). */
+  var queued = typeof Set !== "undefined" ? new Set() : null;
+  function queueHas(node) { return queued ? queued.has(node) : queue.indexOf(node) >= 0; }
+  function takeQueue() {
+    var q = queue; queue = [];
+    if (queued) queued.clear();
+    return q;
+  }
   function queueRoot(node) {
     if (muteMutations || !node || inConsentOrStatus(node)) return;
-    if (queue.indexOf(node) >= 0) return;
+    if (queueHas(node)) return;
+    if (queued) queued.add(node);
     /* Newly opened dialogs/drawers (support popover) jump the queue:
        dictionary strings apply instantly, never behind a page run. */
     if (isDialogNode(node)) {
@@ -1740,16 +1821,23 @@
     debounce = 0;
     if (muteMutations || currentLang === "en" || !queue.length) {
       if (muteMutations) return;
-      queue = [];
+      takeQueue();
       return;
     }
-    var roots = queue; queue = [];
-    /* Drop roots already covered by an ancestor root in the batch. */
-    roots = roots.filter(function (r, i) {
-      return !roots.some(function (o, j) {
-        return j !== i && o !== r && o.contains && r.nodeType !== 3 && o.contains(r);
+    var roots = takeQueue();
+    /* Drop roots already covered by an ancestor root in the batch.
+       Walk each root's ancestors against a Set (O(n * depth)): the old
+       every-pair contains() check was O(n^2) and, with the thousands of
+       nodes a language switch rewrites, blocked the main thread for
+       ~2.5 s right after the switch. Text nodes are kept as before. */
+    if (roots.length > 1 && typeof Set !== "undefined") {
+      var rootSet = new Set(roots);
+      roots = roots.filter(function (r) {
+        if (r.nodeType === 3) return true;
+        for (var p = r.parentNode; p; p = p.parentNode) if (rootSet.has(p)) return false;
+        return true;
       });
-    });
+    }
     translatePage(currentLang, roots, { quiet: true });
   }
   function handleMutations(records) {
@@ -1934,6 +2022,10 @@
         restoreOriginals(null);
         var r = orig.apply(this, arguments);
         var next = code || global.CUR_LANG || "en";
+        /* setLanguage() flags a real picker choice; boot restores and
+           Clear data call it with inPlace and leave this unset. */
+        var userPick = global.__SP_LANG_PICK === next;
+        global.__SP_LANG_PICK = null;
         /* Edge-localized static pages already shipped chrome/meta for
            this locale. Skip the expensive explicit full-page pass that
            re-prompted Bergamot and re-scanned the whole blog DOM on
@@ -1955,7 +2047,7 @@
         }
         /* Explicit pick: offer the model download again even if it
            was declined before; dynamic re-renders never re-prompt. */
-        translatePage(next, null, { explicit: true });
+        translatePage(next, null, { explicit: true, userPick: userPick, restored: true });
         return r;
       };
       wrapped.__pageTranslate = true;
@@ -2036,3 +2128,5 @@
     document.addEventListener("DOMContentLoaded", install);
   }
 })(typeof window !== "undefined" ? window : globalThis);
+
+//# sourceMappingURL=page-translate.js.map

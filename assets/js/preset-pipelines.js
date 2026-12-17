@@ -2105,3 +2105,5 @@
     SPP_HINTS: SPP_HINTS, SPP_ORDER_LABELS: SPP_ORDER_LABELS, sampleFiles: sampleFiles, pipelineLink: pipelineLink, SPP_CATS: SPP_CATS, cardHtml: cardHtml, SUITE_PIPELINES: SUITE_PIPELINES, SUITE_TEMPLATES: SUITE_TEMPLATES, suitePipelines: suitePipelines, openPanel: typeof document !== "undefined" ? openPanel : null
   };
 });
+
+//# sourceMappingURL=preset-pipelines.js.map

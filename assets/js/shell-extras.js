@@ -159,7 +159,9 @@ function demoPhrase(i){var d=DEMO_I18N[curLang()];return d?d.phrases[i%DEMO.leng
 function demoPrefix(){var d=DEMO_I18N[curLang()];return d?d.try:"Try: ";}
 function reducedMotion(){return window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
 function topName(q){
-  try{var r=window.SmartSearch&&window.SmartSearch.search(q,1);return r&&r[0]?(typeof tName==="function"?tName(r[0].tool):r[0].tool.name):"";}catch(e){return "";}
+  /* Cosmetic hint only: never build the search index for it (that was a
+     ~300 ms main-thread block a few seconds after every page load). */
+  try{var S=window.SmartSearch;if(!S||(S.fresh&&!S.fresh()))return "";var r=S.search(q,1);return r&&r[0]?(typeof tName==="function"?tName(r[0].tool):r[0].tool.name):"";}catch(e){return "";}
 }
 function startDemo(input,prefix){
   if(!input||input.getAttribute("data-demo")||reducedMotion())return;

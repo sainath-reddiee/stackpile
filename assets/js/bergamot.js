@@ -88,6 +88,22 @@
     if (typeof caches === "undefined") return null;
     try { return await caches.open(CACHE); } catch (e) { return null; }
   }
+  /* "Not now" is remembered per language on this device, so a page load
+     or boot restore does not reopen the 25 MB sheet every time. A fresh
+     pick in the language picker (or the download icon / Settings) still
+     offers it. */
+  var DECLINE_KEY = "sp_bergamot_declined_v1";
+  function declinedMap() {
+    try { return JSON.parse(localStorage.getItem(DECLINE_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function setDeclined(lang, on) {
+    try {
+      var m = declinedMap();
+      if (on) m[lang] = Date.now(); else delete m[lang];
+      localStorage.setItem(DECLINE_KEY, JSON.stringify(m));
+    } catch (e) {}
+  }
+  function wasDeclined(lang) { return !!declinedMap()[lang]; }
   async function isDownloaded(lang) {
     var cache = await cacheOpen(); if (!cache || !MODELS[lang]) return false;
     if (!(await cache.match(WASM_URL))) return false;
@@ -412,7 +428,7 @@
     }
     state.finish = finish;
 
-    declineBtn.onclick = function () { finish(false); };
+    declineBtn.onclick = function () { setDeclined(lang, true); finish(false); };
 
     async function startDownload() {
       if (state.settled) return;
@@ -432,6 +448,7 @@
             mb(got) + " of " + mb(tot) + ")";
         }, ctl && ctl.signal);
         if (state.settled) return; /* replaced by another language */
+        setDeclined(lang, false);
         note.textContent = "Downloaded — translating on this device.";
         renderSettings();
         finish(true);
@@ -485,7 +502,7 @@
   var api = {
     MODELS: MODELS, WASM_URL: WASM_URL, WASM_BYTES: WASM_BYTES,
     modelBytes: modelBytes, mb: mb, fileUrl: fileUrl,
-    isDownloaded: isDownloaded, download: download,
+    isDownloaded: isDownloaded, download: download, wasDeclined: wasDeclined,
     deleteModel: deleteModel, deleteAll: deleteAll,
     ensure: ensure, translateBatch: translateBatch, friendlyError: friendlyError,
     renderSettings: renderSettings

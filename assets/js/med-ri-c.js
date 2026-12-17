@@ -1868,3 +1868,5 @@ UI.register({id:"med-query-templates",cat:CAT,name:"Compliant Physician Query Te
 UI.register({id:"med-code-list-cleaner",cat:CAT,name:"Code List Cleaner",widget:"medcodeclean",mount:mountCleaner,
   desc:"Paste a messy list of ICD-10, CPT, HCPCS, revenue or DRG codes in any mix of delimiters. Normalise decimals and case, remove duplicates, sort, validate the format only and see counts by code family."});
 })(typeof window!=="undefined"?window:globalThis);
+
+//# sourceMappingURL=med-ri-c.js.map

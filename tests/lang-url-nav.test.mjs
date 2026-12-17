@@ -39,9 +39,13 @@ test("picker target: every static locale navigates, route/query/hash preserved",
   assert.equal(sandbox.spLocaleTarget("en", "/zh/", "", ""), "/");
   assert.equal(sandbox.spLocaleTarget("de", "/", "", "#/tool/pdf-merge"), "/de/tool/pdf-merge");
   assert.equal(sandbox.spLocaleTarget("ar", "/page/pipelines", "", "#gst"), "/ar/page/pipelines#gst");
-  /* In-place-only languages: no static endpoint, native dictionary/Bergamot. */
+  /* In-place-only languages: no static endpoint, so they land on the
+     unprefixed route. From a localized page they must leave /xx/,
+     otherwise the /xx/ pin snaps the language back on the next load. */
   for (const l of ["hi", "te", "bn", "ta", "ur"]) {
-    assert.equal(sandbox.spLocaleTarget(l, "/tool/pdf-merge", "", ""), null, l);
+    assert.equal(sandbox.spLocaleTarget(l, "/tool/pdf-merge", "", ""), "/tool/pdf-merge", l);
+    assert.equal(sandbox.spLocaleTarget(l, "/es/blog", "", ""), "/blog", l);
+    assert.equal(sandbox.spLocaleTarget(l, "/de/blog/x", "?a=1", "#f"), "/blog/x?a=1#f", l);
   }
 });
 
@@ -65,6 +69,7 @@ test("setLanguage navigates on explicit pick, boot restore stays in place", () =
   assert.ok(app17.includes("spPinLocaleFromBoot"), "early CUR_LANG pin before syncRoute");
   const part13 = fs.readFileSync("assets/js/app-part-13.js", "utf8");
   assert.ok(part13.includes('setLanguage("en",{inPlace:true})'), "clear-data in place");
+  assert.ok(/onLocaleUrl[\s\S]{0,200}setLanguage\("en"\)/.test(part13), "clear-data leaves /xx/ prefix");
   assert.ok(part13.includes("spLocaleUrl(\"/blog/\"+a.slug)"), "blog cards keep locale href");
   assert.ok(part13.includes("pauseWatch"), "blog render pauses translate observer");
   assert.ok(part13.includes("fail open to English") || /paintEn[\s\S]*pauseWatch/.test(part13),

@@ -1338,7 +1338,12 @@ export async function onRequest(context) {
       url
     ) {
       const m0 = META.routes && META.routes[decision.path];
-      if (m0 && !m0.x && !decision.locale && prerenderAllowed(decision.path, m0)) {
+      /* Localized routes fetch the chunk too, but only for its view
+         class (see the locale branch below): without it /uk/tool/x and
+         /de/pdf were served with a bare <body>, so the home view showed
+         until the SPA opened the route (home flash on every language
+         switch). */
+      if (m0 && !m0.x && prerenderAllowed(decision.path, m0)) {
         chunkPromise = loadChunk(context.env, url.origin, chunkFileForPath(decision.path), decision.path);
       }
     }
@@ -1381,6 +1386,12 @@ export async function onRequest(context) {
     let out;
     let plainLocale = false;
     if (decision.locale && url) {
+      /* Class only: the English prerender body is never injected on a
+         localized route (it would show English text), but the body view
+         class (focus / studio-focus / catv / blogv / pagev) must be, or
+         the home view paints first. A translated article replaces this
+         with its own localized entry below. */
+      if (entry) entry = { bodyClass: entry.bodyClass, slots: [], faq: null };
       const cfgL = I18N_LOCALES[decision.locale] || {};
       if (decision.plain || (m.k === "article" && !(I18N_BLOG && I18N_BLOG[path.slice("/blog/".length)] &&
           I18N_BLOG[path.slice("/blog/".length)].indexOf(decision.locale) >= 0))) {

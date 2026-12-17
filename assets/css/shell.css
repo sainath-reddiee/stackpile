@@ -1557,6 +1557,15 @@
       body.studio-focus .tool-list{display:none}
       body.studio-focus.drawer-open .tool-list{display:block;position:fixed;left:14px;top:64px;bottom:14px;width:min(320px,calc(100vw - 28px));max-height:none;z-index:85;box-shadow:var(--shadow-lg)}
       .studio-drawer-btn{margin-left:auto;min-height:40px;padding:6px 13px;font-size:.84rem;white-space:nowrap}
+      /* CLS: the edge marks studio tools with body.studio-focus but ships
+         this button hidden until JS boots; unhiding it then wrapped the
+         header row (~0.1 CLS). selectTool keeps the class and the hidden
+         flag in step, so showing it from first paint is equivalent. */
+      body.studio-focus .panel-head .studio-drawer-btn[hidden]{display:inline-block}
+      /* Copy-link button ships in the shell (see shell-b9 buildShare);
+         its styles must be here too, not only in the JS-injected sheet. */
+      .sp-share-btn{flex:0 0 auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:var(--border);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-weight:800;font-size:.86rem;cursor:pointer;box-shadow:3px 3px 0 rgba(38,25,14,.12)}
+      @media (max-width:560px){.sp-share-btn{padding:7px 11px;font-size:.8rem}}
       .panel-head .studio-drawer-btn + .fav-btn{margin-left:6px}
       .st-drop{border:2px dashed var(--ink);border-radius:16px;background:var(--panel-2);padding:16px;text-align:center;cursor:pointer;transition:background .12s ease,border-color .12s ease}
       .st-drop:hover,.st-drop.over{background:var(--yellow-soft);border-color:var(--accent)}

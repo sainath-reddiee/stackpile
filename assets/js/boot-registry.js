@@ -744,3 +744,5 @@ __lt("civil-construction/civil-plot-area",{id:"civil-plot-area",cat:"Civil & Con
 __lt("civil-construction/civil-land-unit-converter",{id:"civil-land-unit-converter",cat:"Civil & Construction",name:"Land Unit Converter (Sq Ft, Cent, Guntha, Acre)",desc:"Convert land area between sq ft, sq m, sq yd, cent, guntha, acre and hectare. Bigha is excluded because it varies by state."},["sample","extras","run"]),
 __lt("civil-construction/civil-slope-gradient",{id:"civil-slope-gradient",cat:"Civil & Construction",name:"Slope & Gradient Calculator (Rise, Run, Ratio, Degrees)",desc:"Gradient percent, 1-in-x ratio, angle and slope length from rise and run - for ramps, roads, drains and roofs."},["sample","extras","run"])
 ];
+
+//# sourceMappingURL=boot-registry.js.map

@@ -205,8 +205,14 @@
   }
   function buildShare(){
     var fav=$("favBtn");
-    if(!fav||!fav.parentNode||$("spShareBtn"))return;
-    var b=document.createElement("button");
+    if(!fav||!fav.parentNode)return;
+    /* The shell now ships this button so its space exists from first
+       paint (inserting it late wrapped the header row: ~0.08 CLS on
+       every tool page). Adopt it and wire it once. */
+    var b=$("spShareBtn"),fresh=!b;
+    if(b&&b.getAttribute("data-wired"))return;
+    if(fresh)b=document.createElement("button");
+    b.setAttribute("data-wired","1");
     b.type="button";b.id="spShareBtn";b.className="sp-share-btn";
     b.setAttribute("aria-label","Copy a link to this tool, including its current mode and settings");
     b.title="Copy link to this tool (mode and settings included; your input is never included)";
@@ -215,7 +221,7 @@
       captureToolState();
       copyText(shareUrl(),"Link copied — it opens this tool with the same mode and settings.");
     });
-    fav.parentNode.insertBefore(b,fav);
+    if(fresh)fav.parentNode.insertBefore(b,fav);
   }
 
   /* ---------- URL tool-state: capture + apply ---------- */
@@ -294,9 +300,16 @@
           });
         }
       }
+      /* Only this tool's own controls (the set capture reads). A
+         document-wide $(id) let a shared link drive any control on the
+         page, e.g. ?s.langSel=ar switched the interface language and
+         ?s.setDefCat=... rewrote saved settings. */
+      var own={};
+      panelControls().forEach(function(el){if(el.id)own[el.id]=el;});
       Object.keys(params).forEach(function(k){
         if(k.indexOf("s.")!==0)return;
-        setControl($(k.slice(2)),params[k]);
+        var el=own[k.slice(2)];
+        if(el)setControl(el,params[k]);
       });
       if(typeof spSetToolState==="function")spSetToolState(toolId,params);
     })();
@@ -306,7 +319,7 @@
   /* Self-apply on boot: the final route pass may have run before this
      file loaded, so read the state straight from the URL once. */
   (function bootApply(){
-    var m=/^\/tool\/([a-z0-9-]+)$/.exec(location.pathname||"");
+    var m=/^(?:\/[a-z]{2})?\/tool\/([a-z0-9-]+)$/.exec(location.pathname||"");
     if(!m||!location.search||typeof parseRouteQuery!=="function")return;
     var q=parseRouteQuery(location.search.replace(/^\?/,""));
     if(q.toolState&&Object.keys(q.toolState).length){

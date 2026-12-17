@@ -918,7 +918,15 @@ function wireSearch(){
 
 /* ---------------- public hooks ---------------- */
 function afterMostUsed(){renderTile();syncMore();}
-function afterDeck(){wireDeck();syncDeck();}
+/* Deck re-renders run inside applyLang on every language switch;
+   reading scrollWidth right after the rewrite forced a full-page layout
+   mid-switch (~100 ms). Measure on the next frame instead, coalesced. */
+var deckSyncQueued=false;
+function syncDeckSoon(){
+  if(deckSyncQueued)return;deckSyncQueued=true;
+  (window.requestAnimationFrame||function(f){return setTimeout(f,16);})(function(){deckSyncQueued=false;syncDeck();});
+}
+function afterDeck(){wireDeck();syncDeckSoon();}
 function renderAll(){
   renderHomeStrip();
   renderHomeSection();

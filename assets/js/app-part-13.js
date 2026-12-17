@@ -1309,6 +1309,25 @@ function updateSiteMeta(){
     if(canon.charAt(0)!=="/")canon="/"+canon;
     url=SITE_ORIGIN+canon;
   }
+  /* Localized endpoints (/de/..., /es/...). The edge already shipped this
+     route's translated title, description and self-canonical; overwriting
+     them with English (and canonical /blog on /es/blog) told rendering
+     crawlers every locale page was a duplicate of the English one. On the
+     landing route restore the edge head as-is; on later SPA routes keep
+     canonical/og:url on the locale endpoint, except the noindex utility
+     routes, which the edge canonicalises to English. */
+  var spLoc=(typeof spActiveLocale==="function")?spActiveLocale():"";
+  if(spLoc&&typeof spLocaleUrl==="function"){
+    var em=window.__SP_EDGE_META;
+    if(em&&em.lang===spLoc&&em.path===location.pathname){
+      if(em.title)title=em.title;
+      if(em.desc)desc=em.desc;
+      if(em.canonical)url=em.canonical;
+    }else{
+      var rel=url.indexOf(SITE_ORIGIN)===0?(url.slice(SITE_ORIGIN.length)||"/"):"/";
+      if(!/^\/(recent|favorites|search|settings)(\/|$)/.test(rel))url=SITE_ORIGIN+spLocaleUrl(rel);
+    }
+  }
   document.title=title;
   ensureHeadMeta("name","description",desc);
   ensureHeadMeta("property","og:title",title);
@@ -5618,6 +5637,13 @@ $("setClearDataYes").addEventListener("click",function(){
   if(typeof renderPileDeck==="function")renderPileDeck();
   var c=$("clearDataConfirm");if(c)c.hidden=true;
   goHome();
+  /* On /de/... an in-place English switch left the URL (and the /de/
+     pin) behind, so the next reload came back German. */
+  var onLocaleUrl=typeof spStripLocalePrefix==="function"&&spStripLocalePrefix(location.pathname)!==location.pathname;
+  if(onLocaleUrl){
+    setTimeout(function(){try{localStorage.removeItem("stackpile_theme_v1");}catch(e){}setLanguage("en");},150);
+    return;
+  }
   if(CUR_LANG!=="en")setLanguage("en",{inPlace:true});
   /* shell-extras re-saves the theme when data-theme is removed above;
      remove it again so Clear data leaves no key behind. */
@@ -5793,3 +5819,5 @@ document.addEventListener("click",function(e){
     }).observe(document.body,{childList:true,subtree:true});
   }catch(e){}
 })();
+
+//# sourceMappingURL=app-part-13.js.map
