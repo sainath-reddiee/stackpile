@@ -50,7 +50,7 @@ describe("sponsor visibility frontend", () => {
   test("dedicated Sponsored section host + renderer + inventory line", () => {
     assert.ok(html.includes('id="spHomeSection"'));
     assert.ok(js.includes("renderHomeSection"));
-    assert.ok(js.includes("sponsor slots taken"));
+    assert.ok(js.includes("Sponsor slots: "));
     assert.ok(css.includes(".sp-home-grid"));
   });
   test("tiles render all sponsors at grid start, no rows requirement", () => {

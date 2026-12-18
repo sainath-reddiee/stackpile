@@ -15,7 +15,8 @@ for (const gone of ["slot-grid", "How booking works", "The rules in full", "Pref
   assert(!page.includes(gone), "removed duplicate: " + gone);
 assert(page.split("Sponsor questions").length - 1 === 1, "FAQ heading once");
 assert(!sponsors.includes("Sponsor questions"), "no dynamic FAQ duplicate");
-assert(page.includes("Online checkout is not switched on yet"), "checkout disabled copy");
+assert(page.includes("Book online via Dodo hosted checkout"), "online checkout copy");
+assert(!page.includes("Online checkout is not switched on yet"), "no stale checkout-disabled copy");
 for (const s of ["HOME STRIP","TOOL STRIP","GUIDE / CATEGORY","spx-mobile"]) assert(page.includes(s), s);
 assert(css.includes(".spx-frames") && css.includes(".sp-faq-item"), "responsive frames + FAQ styles");
 console.log("advertise-showcase: pass");

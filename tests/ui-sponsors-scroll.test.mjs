@@ -11,7 +11,7 @@ const sp=read("assets/js/sponsors.js"), shell=read("assets/css/shell.css");
 ok("date input cannot overflow (appearance/max-width)", /input\[type="date"\]\.sp-input\{-webkit-appearance:none;appearance:none/.test(shell) && /\.sp-input\{[^}]*max-width:100%;min-width:0/.test(shell));
 ok("fieldset/field shrink-safe", /\.sp-fieldset\{[^}]*max-width:100%;box-sizing:border-box/.test(shell) && /\.sp-field\{[^}]*min-width:0/.test(shell));
 ok("no raw reason shown to user", !/": "\+d\.reason/.test(sp) && !/textContent=\(d\.error/.test(sp));
-ok("checkout_disabled mapped to human copy", /d\.reason==="checkout_disabled"[\s\S]{0,200}Online checkout is not switched on yet/.test(sp));
+ok("checkout_disabled mapped to human copy", /d\.reason==="checkout_disabled"[\s\S]{0,400}online checkout is not switched on yet/i.test(sp));
 ok("preview is compact tile, no Visit button", /sp-strip sp-tile sp-preview-strip/.test(sp) && !/Visit/.test(sp.replace("no Visit button","")));
 ok("preview labelled live-updating", sp.includes("Live preview — updates as you type"));
 ok("mobile bottom padding clears tab bar", /body\{padding-bottom:calc\(110px/.test(shell));

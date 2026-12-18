@@ -447,8 +447,8 @@ function bkValues(){
   };
 }
 /* Owner-approved final prices (12 Dec 2026) are published publicly for
-   transparency/brand review. Checkout itself stays hard-disabled until
-   compliance approval + live keys; booking CTA remains email enquiry. */
+   transparency/brand review. Checkout is gated by the live API response; email remains the
+   questions/fallback route. */
 function pricesVisible(){return true;}
 function bkPrice(v){
   var p=state.prices[v.slotId];
@@ -753,7 +753,7 @@ function mountBooking(root){
     bk.durLabels[days]=t;
   });
   durFs.appendChild(durRow);
-  bk.f.start=field("Start date","spBkStart","date",{required:""},"Dates are confirmed by email reply; nothing is held until confirmed. When online checkout opens, booking holds your dates for 45 minutes while you pay.");
+  bk.f.start=field("Start date","spBkStart","date",{required:""},"Booking holds your dates for 45 minutes while you pay. Your sponsor goes live only after manual approval; a rejected booking is refunded in full.");
   bk.f.start.input.min=todayStr();
   bk.f.start.input.value=todayStr();
   durFs.appendChild(bk.f.start.wrap);
