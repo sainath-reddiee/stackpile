@@ -568,3 +568,37 @@ describe("static DB/handler contract", () => {
       "handler appears to read a client-supplied amount/price");
   });
 });
+
+describe("retry after abandoning checkout", { skip: skipReason }, () => {
+  test("a repeat booking by the same contact replaces their unpaid hold", async () => {
+    const { db, env } = await setup();
+    await withFakeDodo(async () => {
+      const start = isoToday(14);
+      const first = await createViaHandler(env, { startDate: start });
+      assert.equal(first.status, 200, JSON.stringify(first.body));
+      const second = await createViaHandler(env, { startDate: start });
+      assert.equal(second.status, 200, JSON.stringify(second.body));
+
+      assert.equal(bookingRow(db, first.body.bookingId).status, "expired");
+      assert.equal(bookingRow(db, second.body.bookingId).status, "pending_payment");
+      assert.equal(reservedDays(db, first.body.bookingId).length, 0,
+        "abandoned hold kept its days");
+      assert.equal(reservedDays(db, second.body.bookingId).length, 30);
+      // One unit held, not two: a different buyer can still take the other.
+      const other = await createViaHandler(env, {
+        startDate: start, email: "other@acme.example.com",
+      });
+      assert.equal(other.status, 200, JSON.stringify(other.body));
+    });
+  });
+
+  test("a different contact's hold is never touched", async () => {
+    const { db, env } = await setup();
+    await withFakeDodo(async () => {
+      const start = isoToday(14);
+      const a = await createViaHandler(env, { startDate: start });
+      await createViaHandler(env, { startDate: start, email: "b@acme.example.com" });
+      assert.equal(bookingRow(db, a.body.bookingId).status, "pending_payment");
+    });
+  });
+});

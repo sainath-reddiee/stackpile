@@ -20,7 +20,7 @@ import {
 import {
   approveBooking, cleanupExpired, createPendingBooking, deactivateBooking,
   findConflicts, getActiveSponsors, getBooking, getBookingByPaymentId, getInventory, inventoryFor,
-  isConstraintError, listBookings, markPaid, nowIso, recentBookingsByIp,
+  isConstraintError, listBookings, markPaid, nowIso, openHoldsFor, recentBookingsByIp,
   setCheckoutSession, transitionAndRelease, updateBooking,
 } from "./db.js";
 import { createCheckoutSession, createRefund } from "./dodo.js";
@@ -143,6 +143,17 @@ export async function createBooking(env, request, input) {
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   if ((await recentBookingsByIp(db, ipHash, since)) >= RATE_LIMIT_PER_HOUR) {
     return json({ ok: false, error: "rate_limited" }, 429);
+  }
+
+  /* A buyer who backs out of Dodo checkout and tries again must not hold a
+     second unit (every slot has capacity > 1): release their earlier unpaid
+     hold on this slot first. A late payment on the old session still lands
+     in the approval queue through the normal reservation-conflict path. */
+  const staleHolds = await openHoldsFor(db, v.email, v.slotId);
+  for (const holdId of staleHolds) {
+    await transitionAndRelease(db, holdId, "expired", {
+      failure_reason: "superseded_by_new_booking",
+    });
   }
 
   const booking = {

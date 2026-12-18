@@ -223,6 +223,17 @@ export async function recentBookingsByIp(db, ipHash, sinceIso) {
   return row ? row.n : 0;
 }
 
+/** Unpaid holds (pending_payment) one contact already has on one slot. */
+export async function openHoldsFor(db, email, slotId) {
+  const { results } = await db
+    .prepare(
+      "SELECT id FROM bookings WHERE contact_email = ? AND slot_id = ? AND status = 'pending_payment'",
+    )
+    .bind(email, slotId)
+    .all();
+  return (results || []).map((r) => r.id);
+}
+
 function reservationInserts(db, booking) {
   const cap = capacityFor(booking.slotId);
   return dateRange(booking.startDate, booking.durationDays).map((day) =>

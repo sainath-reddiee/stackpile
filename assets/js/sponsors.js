@@ -60,7 +60,9 @@ SLOT_DEFS.forEach(function(d){state.prices[d.id]={30:d.price30,90:d.price90};});
    visit only ever means "pending owner approval" — never paid or live. */
 var returnParams=null;
 try{
-  var qs=new URLSearchParams(window.location.search);
+  /* The router strips ?query while booting (before this script runs), so
+     prefer the copy index.html captured at first paint. */
+  var qs=new URLSearchParams(window.__spBootSearch||window.location.search);
   if(qs.has("booking")||qs.has("bookingId")||qs.has("payment")||qs.has("payment_id")||qs.has("status")||qs.has("cancelled")){
     returnParams={booking:qs.get("booking")||qs.get("bookingId")||"",payment:qs.get("payment")||qs.get("payment_id")||"",status:(qs.get("status")||"").toLowerCase(),cancelled:qs.has("cancelled")};
   }
@@ -577,15 +579,46 @@ function scheduleAvailability(){
 function validateBooking(v){
   var errs=[];
   function need(f,ok,msg){setFieldErr(f,ok?"":msg);if(!ok)errs.push({f:f,msg:msg});}
-  need(bk.f.brand,!!v.brand,"Add your brand name.");
-  need(bk.f.description,!!v.description&&v.description.length<=140,"Add a one-line description (140 characters max).");
+  need(bk.f.brand,v.brand.length>=2&&v.brand.length<=80,v.brand?"Brand name must be at least 2 characters.":"Add your brand name.");
+  need(bk.f.description,v.description.length>=5&&v.description.length<=140,(v.description&&v.description.length<5)?"Description must be at least 5 characters.":"Add a one-line description (140 characters max).");
   need(bk.f.url,!!safeUrl(v.url),"Add an https:// link for the card.");
   need(bk.f.logo,!v.logoUrl||!!safeLogo(v.logoUrl),"Logo must be an https:// image URL, or leave it empty.");
   need(bk.f.start,!!v.startDate&&v.startDate>=todayStr(),"Pick a start date that is today or later.");
-  need(bk.f.name,!!v.name,"Add your name so I know who is booking.");
-  need(bk.f.email,/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email),"Add a valid email for the booking confirmation.");
+  need(bk.f.name,v.name.length>=2&&v.name.length<=100,v.name?"Your name must be at least 2 characters.":"Add your name so I know who is booking.");
+  need(bk.f.email,/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)&&v.email.length<=254,"Add a valid email for the booking confirmation.");
   if(!bk.agree.checked)errs.push({f:null,msg:"Please tick the box confirming manual approval and the fixed term."});
   return errs;
+}
+/* Map API failures to something actionable instead of one generic line. */
+var FIELD_MSG={
+  brand:"Brand must be 2 to 80 characters.",
+  description:"Description must be 5 to 140 characters.",
+  url:"Link must be a full https:// address.",link:"Link must be a full https:// address.",
+  logoUrl:"Logo must be an https:// image URL, or leave it empty.",logo:"Logo must be an https:// image URL, or leave it empty.",
+  name:"Name must be 2 characters or more.",
+  email:"Enter a valid email address.",
+  note:"Note is too long.",
+  startDate:"Pick a start date from today up to one year ahead."
+};
+var FIELD_KEY={brand:"brand",description:"description",url:"url",link:"url",logoUrl:"logo",logo:"logo",name:"name",email:"email",note:"note",startDate:"start"};
+function showServerFieldErrors(fields){
+  Object.keys(fields||{}).forEach(function(k){
+    var f=bk.f[FIELD_KEY[k]];
+    if(f&&FIELD_MSG[k])setFieldErr(f,FIELD_MSG[k]);
+  });
+}
+function bookingErrorText(status,d){
+  var code=(d&&d.error)||"";
+  if(status===400||code==="validation_failed"){
+    var keys=Object.keys((d&&d.fields)||{});
+    for(var i=0;i<keys.length;i++)if(FIELD_MSG[keys[i]])return FIELD_MSG[keys[i]];
+    return "Some details were not accepted. Please check the form and try again.";
+  }
+  if(status===409||code==="dates_unavailable")return "Those dates were just taken for this slot. Pick a different start date, or email "+CONTACT_EMAIL+".";
+  if(status===429||code==="rate_limited")return "Too many booking attempts from this network. Please try again in an hour, or email "+CONTACT_EMAIL+".";
+  if(status===502||code==="checkout_failed")return "Our payment provider did not respond, and nothing was charged or held. Try again in a minute, or email "+CONTACT_EMAIL+".";
+  if(status===403)return "The booking was blocked by a security check. Reload the page and try again, or email "+CONTACT_EMAIL+".";
+  return "The booking could not be started. Check the details, or email "+CONTACT_EMAIL+" to book at the price shown.";
 }
 function submitBooking(e){
   e.preventDefault();
@@ -620,7 +653,9 @@ function submitBooking(e){
     }
     if(!r.ok||d.ok===false||!safeUrl(d.checkoutUrl||"")){
       bk.formErr.hidden=false;
-      bk.formErr.textContent="The booking could not be started. Check the details, or email "+CONTACT_EMAIL+" to book at the price shown.";
+      bk.formErr.textContent=bookingErrorText(r.status,d);
+      if(r.status===400&&d.fields)showServerFieldErrors(d.fields);
+      if(r.status===409){bk.unavailable=true;checkAvailability(false);}
       refreshBooking();return;
     }
     /* Hosted checkout only: redirect to the URL the API returned. */
@@ -677,7 +712,11 @@ function mountBooking(root){
     var banner=el("div","sp-return");
     banner.setAttribute("role","status");
     var failed=returnParams.cancelled||/fail|cancel|declin/.test(returnParams.status);
-    if(failed){
+    var inFlight=!failed&&/process|pending|requires|incomplete|await/.test(returnParams.status);
+    if(inFlight){
+      banner.appendChild(el("b",null,"Your payment is still processing."));
+      banner.appendChild(el("span",null," You will get a confirmation email once it settles. Returning from checkout never switches a placement on by itself; every booking is approved by hand first."));
+    }else if(failed){
       banner.appendChild(el("b",null,"Payment not completed — no charge was taken."));
       banner.appendChild(el("span",null," Your slot was not booked. You can try again below, or email "+CONTACT_EMAIL+" and I will help."));
     }else{
