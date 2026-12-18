@@ -1,5 +1,5 @@
 {
-  "build": "4132f984a544",
+  "build": "a63e0e1414d7",
   "chunks": {
     "chunk-0.json": {
       "sha256": "63f4a7de94e164cbb9db98eb913c4b83fd1c2d1bd33014618ba4fc7df4bb2092",
@@ -202,8 +202,8 @@
       "routes": 23
     },
     "chunk-45.json": {
-      "sha256": "1607aec5966840570ea56ab194a268fdb73a68d48652c3aaf321fa81dac6cb93",
-      "bytes": 252779,
+      "sha256": "afee3d259c89c2838752db6b3aa3a5e62edb2c06097c8a2f48d43fa84ad7dfe2",
+      "bytes": 252731,
       "routes": 21
     },
     "chunk-46.json": {
@@ -237,8 +237,8 @@
       "routes": 26
     },
     "chunk-51.json": {
-      "sha256": "e0597469981cc98b688a2e843424ba0bfb89f02ae3b80d261fb294e7b4a3d402",
-      "bytes": 300168,
+      "sha256": "c9d1e7d7bbb5d47c82ac3560d6a269791b16861cee9c059bd47258f2e19b288f",
+      "bytes": 314995,
       "routes": 25
     },
     "chunk-52.json": {
@@ -247,8 +247,8 @@
       "routes": 19
     },
     "chunk-53.json": {
-      "sha256": "5a38359b3e78231a6941d21fd1f9a719a0ca8e2a83c7b07ae985a6e05ea5c7ab",
-      "bytes": 177672,
+      "sha256": "5af8c9d0aaeb796501fc7578d86c49760f2f22dec03611508bb4fea0df81f91a",
+      "bytes": 177653,
       "routes": 15
     },
     "chunk-54.json": {
@@ -257,8 +257,8 @@
       "routes": 23
     },
     "chunk-55.json": {
-      "sha256": "26f52117f742617c01365252724d44b3b822eb8f8347e9751a77db668369cf65",
-      "bytes": 252824,
+      "sha256": "93ea410d171e93da8d549079afc7726d5c69c411bbcf2b9c3a9a184b132db7bc",
+      "bytes": 252839,
       "routes": 22
     },
     "chunk-56.json": {
@@ -282,8 +282,8 @@
       "routes": 23
     },
     "chunk-6.json": {
-      "sha256": "103c4cf09fc8b2ab3ea647660a23f2dd84227cb836f390a96e6e76f6c2f29859",
-      "bytes": 275485,
+      "sha256": "0589d25fa40ed5e157c8e0b2de87c08740a7d0d5e54fec59361416b3c2f3db2d",
+      "bytes": 275439,
       "routes": 23
     },
     "chunk-60.json": {
@@ -292,8 +292,8 @@
       "routes": 26
     },
     "chunk-61.json": {
-      "sha256": "0240ab14baaa8e22e9dd8a705e81450aa0ac84c25aa6b900654af1fd3e5567f9",
-      "bytes": 230504,
+      "sha256": "5e13da9f7b7ffe43638ce9909295615630569899800399519206d9d0ad427c48",
+      "bytes": 243210,
       "routes": 18
     },
     "chunk-62.json": {
@@ -312,8 +312,8 @@
       "routes": 34
     },
     "chunk-65.json": {
-      "sha256": "4c9ad59f660679047454d93628b1543f4aa5bb11ec4a9c2baddb17c7e84c65b0",
-      "bytes": 514930,
+      "sha256": "e36d6b2ad52da2dbd814a1ed4248d5c2fd699bc371b99c548b7ca6bfc6284df0",
+      "bytes": 598048,
       "routes": 35
     },
     "chunk-66.json": {
@@ -342,8 +342,8 @@
       "routes": 29
     },
     "chunk-70.json": {
-      "sha256": "d34c07f8568bda872a1a35b95c91b304c6a77d536a07e3f0121c686881b99fca",
-      "bytes": 318945,
+      "sha256": "bc896a90590b887f1a04b14d03d278249fc17aa14abebd08862782f69a5ecb01",
+      "bytes": 330149,
       "routes": 24
     },
     "chunk-71.json": {
@@ -377,8 +377,8 @@
       "routes": 18
     },
     "chunk-77.json": {
-      "sha256": "a0ff3774a2809b0d0df0fcbb0ec4483f3e816a6c9f9bb85e12ae472ff56cae02",
-      "bytes": 404806,
+      "sha256": "5479e05b473a6eec5ea76ea5cdad8560b4d609e67d950b53807e45e77656b75a",
+      "bytes": 404673,
       "routes": 32
     },
     "chunk-78.json": {
@@ -442,8 +442,8 @@
       "routes": 32
     },
     "chunk-89.json": {
-      "sha256": "c42b639e3a93cf7c55a2a99c8a7ff4697344314ccbc1171b89232fd65b3c7f32",
-      "bytes": 378642,
+      "sha256": "7e5c83260a2dc31df2a57560d1c2bd390356e304fa75ef2a7f1b2e56246c37b9",
+      "bytes": 378647,
       "routes": 31
     },
     "chunk-9.json": {
@@ -487,14 +487,14 @@
       "routes": 1
     },
     "chunk-home.json": {
-      "sha256": "b9f79b87943e729642831a9a83d6bcd08e95c9f0b6579647ea74844ed93d55f6",
-      "bytes": 581998,
+      "sha256": "942a6097398ca59a24be7d5b39d415dfc3cca5003b409bf2072da2c531cf7f65",
+      "bytes": 581932,
       "routes": 2
     }
   },
   "totals": {
-    "routes": 2468,
-    "bytes": 31173419,
-    "gzipBytes": 6697076
+    "bytes": 31294982,
+    "gzipBytes": 6700913,
+    "routes": 2468
   }
 }
