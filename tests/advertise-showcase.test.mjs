@@ -17,7 +17,12 @@ assert(page.split("Sponsor questions").length - 1 === 1, "FAQ heading once");
 assert(!sponsors.includes("Sponsor questions"), "no dynamic FAQ duplicate");
 assert(page.includes("Book online via Dodo hosted checkout"), "online checkout copy");
 assert(!page.includes("Online checkout is not switched on yet"), "no stale checkout-disabled copy");
-for (const s of ["HOME STRIP","TOOL STRIP","GUIDE / CATEGORY","spx-mobile"]) assert(page.includes(s), s);
+for (const s of ["Home strip · Sponsored","TOOL STRIP","GUIDE / CATEGORY","spx-mobile"]) assert(page.includes(s), s);
+// Home strip is a tile at the front of the Sponsored row, not a banner; only the tool strip rotates.
+assert(!page.includes("wide banner"), "no wide-banner claim for the home strip");
+assert(!page.includes("HOME STRIP · SPONSORED"), "no banner mock for the home strip");
+assert(page.split("daily rotation").length - 1 === 1, "daily rotation claimed only for the tool strip");
+assert(page.split("2 units · always shown").length - 1 === 2, "home strip and guide card show every sponsor");
 assert(css.includes(".spx-frames") && css.includes(".sp-faq-item"), "responsive frames + FAQ styles");
 console.log("advertise-showcase: pass");
 // Trim pass: rules stated once (Policies), stray dot + button wording fixed.

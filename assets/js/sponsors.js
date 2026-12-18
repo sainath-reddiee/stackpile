@@ -18,8 +18,8 @@
 window.STACKPILE_SPONSORS={
   enabled:true,
   slots:[
-    {id:"home-strip-1",placement:"home-strip",label:"Sponsored",name:"Your product here",tagline:"A slim strip right after Quick tools, seen by every Home visitor.",url:"https://example.com/",logo:"",active:false,price30:79,price90:199},
-    {id:"home-tile-1",placement:"home-tile",label:"Sponsored",name:"Your product here",tagline:"A native tile in the Most used grid.",url:"https://example.com/",logo:"",active:false,price30:49,price90:119},
+    {id:"home-strip-1",placement:"home-strip",label:"Sponsored",name:"Your product here",tagline:"A compact tile at the front of the Sponsored row, right after Quick tools.",url:"https://example.com/",logo:"",active:false,price30:79,price90:199},
+    {id:"home-tile-1",placement:"home-tile",label:"Sponsored",name:"Your product here",tagline:"A native tile in the Sponsored row on Home.",url:"https://example.com/",logo:"",active:false,price30:49,price90:119},
     {id:"tool-strip-1",placement:"tool-strip",label:"Sponsored",name:"Your product here",tagline:"A thin strip under the result area on every tool page.",url:"https://example.com/",logo:"",active:false,price30:99,price90:249},
     {id:"guide-category-1",placement:"guide-category",label:"Sponsored",name:"Your product here",tagline:"A card alongside the guides and category listings.",url:"https://example.com/",logo:"",active:false,price30:59,price90:149}
   ]
@@ -136,8 +136,8 @@ function currentSponsors(placement){
   return st?[st]:[];
 }
 function currentSponsor(placement){
-  /* Strips rotate daily among active sponsors so every buyer gets
-     first position on some days; tiles/cards show all at once. */
+  /* Only the tool strip rotates (daily, one sponsor at a time). Home
+     strip/tile and guide cards show every active sponsor at once. */
   var list=currentSponsors(placement);
   if(!list.length)return null;
   var day=Math.floor(Date.parse(todayStr()+"T00:00:00Z")/86400000);

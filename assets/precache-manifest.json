@@ -1,11 +1,11 @@
 {
- "build": "03c4a3d31212",
- "totalBytes": 6040436,
+ "build": "6af740692a4f",
+ "totalBytes": 6041334,
  "entries": [
   {
    "url": "/index.html",
    "bytes": 384938,
-   "hash": "f37be87e9142f337"
+   "hash": "f6d02fd99059cd7d"
   },
   {
    "url": "/manifest.webmanifest",
@@ -108,9 +108,9 @@
    "hash": "93a7a7179816ac8d"
   },
   {
-   "url": "/assets/js/app-part-13.js?v=144406fb",
-   "bytes": 832440,
-   "hash": "144406fb01bdc7ee"
+   "url": "/assets/js/app-part-13.js?v=232089f1",
+   "bytes": 832295,
+   "hash": "232089f12e38a013"
   },
   {
    "url": "/assets/js/app-part-14.js?v=4f2f60de",
@@ -188,9 +188,9 @@
    "hash": "ce8ee3a430447c3d"
   },
   {
-   "url": "/assets/js/sponsors.js?v=8f94fc8c",
-   "bytes": 49104,
-   "hash": "8f94fc8c23b50b4d"
+   "url": "/assets/js/sponsors.js?v=d45d1b68",
+   "bytes": 50147,
+   "hash": "d45d1b6855b2436e"
   },
   {
    "url": "/assets/js/docs-lazy-map.js?v=4985aa43",
