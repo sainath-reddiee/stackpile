@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "include": [
+    "/*"
+  ],
+  "exclude": [
+    "/assets/js/*",
+    "/assets/css/*",
+    "/assets/tools/*",
+    "/assets/vendor/*",
+    "/assets/prerender/*",
+    "/assets/i18n-static/*",
+    "/assets/i18n-blog/*",
+    "/assets/i18n-depth/*",
+    "/assets/i18n-*.js",
+    "/assets/img/*",
+    "/assets/data/*",
+    "/assets/precache-manifest.json",
+    "/assets/sql-wasm.wasm",
+    "/admin",
+    "/admin/*",
+    "/sw.js",
+    "/manifest.webmanifest",
+    "/robots.txt",
+    "/feed.xml",
+    "/llms.txt",
+    "/llms-full.txt",
+    "/tools.md",
+    "/ai.txt",
+    "/favicon.ico",
+    "/favicon.svg",
+    "/apple-touch-icon.png",
+    "/sitemap.xml",
+    "/sitemap-*.xml"
+  ]
+}
