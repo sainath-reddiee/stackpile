@@ -1,297 +1,1179 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://stackpile.dev/</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/"/>
   </url>
   <url>
     <loc>https://stackpile.dev/categories</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/categories"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/categories"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/categories"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/categories"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/categories"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/categories"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/categories"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/categories"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/categories"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/categories"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/categories"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/categories"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/categories"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/categories"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/categories"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/categories"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/categories"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/categories"/>
   </url>
   <url>
     <loc>https://stackpile.dev/blog</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/blog"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/blog"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/blog"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/blog"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/blog"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/blog"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/blog"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/blog"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/blog"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/blog"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/blog"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/blog"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/blog"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/blog"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/blog"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog"/>
   </url>
   <url>
     <loc>https://stackpile.dev/discovery</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/discovery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/discovery"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/discovery"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/discovery"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/discovery"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/discovery"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/discovery"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/discovery"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/discovery"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/discovery"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/discovery"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/discovery"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/discovery"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/discovery"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/discovery"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/discovery"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/discovery"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/discovery"/>
   </url>
   <url>
     <loc>https://stackpile.dev/directory</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/directory"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/directory"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/directory"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/directory"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/directory"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/directory"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/directory"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/directory"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/directory"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/directory"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/directory"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/directory"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/directory"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/directory"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/directory"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/directory"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/directory"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/directory"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/privacy</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/privacy"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/privacy"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/security</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/security"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/security"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/security"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/security"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/security"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/security"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/security"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/security"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/security"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/security"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/security"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/security"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/security"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/security"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/security"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/security"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/security"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/security"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/about</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/about"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/about"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/about"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/about"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/about"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/about"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/about"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/about"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/about"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/about"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/about"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/about"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/about"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/about"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/about"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/about"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/about"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/about"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/bug</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/bug"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/bug"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/feature</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/feature"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/feature"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/terms</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/terms"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/terms"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/refunds</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/refunds"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/refunds"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/cookies</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/cookies"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/cookies"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/contact</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/contact"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/contact"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/coffee</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/coffee"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/coffee"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/sponsors</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/sponsors"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/sponsors"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/install</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/install"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/install"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/install"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/install"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/install"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/install"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/install"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/install"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/install"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/install"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/install"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/install"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/install"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/install"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/install"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/install"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/install"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/install"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/pipelines</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/pipelines"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/pipelines"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/suites</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/suites"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/suites"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/suite-data-engineering</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/suite-data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/suite-data-engineering"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/suite-gst-business</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/suite-gst-business"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/suite-gst-business"/>
   </url>
   <url>
     <loc>https://stackpile.dev/page/suite-it-incident</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/suite-it-incident"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/suite-it-incident"/>
   </url>
   <url>
     <loc>https://stackpile.dev/data-formats</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/data-formats"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/data-formats"/>
   </url>
   <url>
     <loc>https://stackpile.dev/sql-databases</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/sql-databases"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/sql-databases"/>
   </url>
   <url>
     <loc>https://stackpile.dev/data-engineering</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/data-engineering"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/data-engineering"/>
   </url>
   <url>
     <loc>https://stackpile.dev/developer</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/developer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/developer"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/developer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/developer"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/developer"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/developer"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/developer"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/developer"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/developer"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/developer"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/developer"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/developer"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/developer"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/developer"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/developer"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/developer"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/developer"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/developer"/>
   </url>
   <url>
     <loc>https://stackpile.dev/ai-tools</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/ai-tools"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/ai-tools"/>
   </url>
   <url>
     <loc>https://stackpile.dev/agent-skills</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/agent-skills"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/agent-skills"/>
   </url>
   <url>
     <loc>https://stackpile.dev/medical-coding</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/medical-coding"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/medical-coding"/>
   </url>
   <url>
     <loc>https://stackpile.dev/health</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/health"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/health"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/health"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/health"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/health"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/health"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/health"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/health"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/health"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/health"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/health"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/health"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/health"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/health"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/health"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/health"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/health"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/health"/>
   </url>
   <url>
     <loc>https://stackpile.dev/pdf</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/pdf"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/pdf"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/pdf"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/pdf"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/pdf"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/pdf"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/pdf"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/pdf"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/pdf"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/pdf"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/pdf"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/pdf"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/pdf"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/pdf"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/pdf"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/pdf"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/pdf"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/pdf"/>
   </url>
   <url>
     <loc>https://stackpile.dev/images</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/images"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/images"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/images"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/images"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/images"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/images"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/images"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/images"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/images"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/images"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/images"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/images"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/images"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/images"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/images"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/images"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/images"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/images"/>
   </url>
   <url>
     <loc>https://stackpile.dev/media</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/media"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/media"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/media"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/media"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/media"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/media"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/media"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/media"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/media"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/media"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/media"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/media"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/media"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/media"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/media"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/media"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/media"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/media"/>
   </url>
   <url>
     <loc>https://stackpile.dev/files</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/files"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/files"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/files"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/files"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/files"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/files"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/files"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/files"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/files"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/files"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/files"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/files"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/files"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/files"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/files"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/files"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/files"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/files"/>
   </url>
   <url>
     <loc>https://stackpile.dev/text</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/text"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/text"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/text"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/text"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/text"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/text"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/text"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/text"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/text"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/text"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/text"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/text"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/text"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/text"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/text"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/text"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/text"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/text"/>
   </url>
   <url>
     <loc>https://stackpile.dev/security</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/security"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/security"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/security"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/security"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/security"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/security"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/security"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/security"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/security"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/security"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/security"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/security"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/security"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/security"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/security"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/security"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/security"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/security"/>
   </url>
   <url>
     <loc>https://stackpile.dev/design</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/design"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/design"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/design"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/design"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/design"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/design"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/design"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/design"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/design"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/design"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/design"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/design"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/design"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/design"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/design"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/design"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/design"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/design"/>
   </url>
   <url>
     <loc>https://stackpile.dev/business-finance</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/business-finance"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/business-finance"/>
   </url>
   <url>
     <loc>https://stackpile.dev/money</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/money"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/money"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/money"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/money"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/money"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/money"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/money"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/money"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/money"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/money"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/money"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/money"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/money"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/money"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/money"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/money"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/money"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/money"/>
   </url>
   <url>
     <loc>https://stackpile.dev/social-marketing</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/social-marketing"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/social-marketing"/>
   </url>
   <url>
     <loc>https://stackpile.dev/utilities</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/utilities"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/utilities"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/utilities"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/utilities"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/utilities"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/utilities"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/utilities"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/utilities"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/utilities"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/utilities"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/utilities"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/utilities"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/utilities"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/utilities"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/utilities"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/utilities"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/utilities"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/utilities"/>
   </url>
   <url>
     <loc>https://stackpile.dev/students</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/students"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/students"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/students"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/students"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/students"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/students"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/students"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/students"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/students"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/students"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/students"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/students"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/students"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/students"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/students"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/students"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/students"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/students"/>
   </url>
   <url>
     <loc>https://stackpile.dev/productivity</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/productivity"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/productivity"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/productivity"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/productivity"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/productivity"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/productivity"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/productivity"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/productivity"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/productivity"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/productivity"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/productivity"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/productivity"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/productivity"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/productivity"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/productivity"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/productivity"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/productivity"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/productivity"/>
   </url>
   <url>
     <loc>https://stackpile.dev/office</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/office"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/office"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/office"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/office"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/office"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/office"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/office"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/office"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/office"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/office"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/office"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/office"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/office"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/office"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/office"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/office"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/office"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/office"/>
   </url>
   <url>
     <loc>https://stackpile.dev/computer-science</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/computer-science"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/computer-science"/>
   </url>
   <url>
     <loc>https://stackpile.dev/electrical-engineering</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/electrical-engineering"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/electrical-engineering"/>
   </url>
   <url>
     <loc>https://stackpile.dev/civil-construction</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/civil-construction"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/civil-construction"/>
   </url>
   <url>
     <loc>https://stackpile.dev/vlsi-design</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/vlsi-design"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/vlsi-design"/>
   </url>
   <url>
     <loc>https://stackpile.dev/it-workplace</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/it-workplace"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/it-workplace"/>
   </url>
 </urlset>

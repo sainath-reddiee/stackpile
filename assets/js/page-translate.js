@@ -970,12 +970,92 @@
     markDictChecked(dictCache[lang]);
     return dict;
   }
+  /* ---- localized page-depth packs (assets/i18n-depth/<lang>/) ----
+     Server-built, hash-keyed translations of the English tool / category /
+     page prose (How to use, worked examples, FAQ, control labels). Same
+     segmentation and hash as functions/_lib/depth-segments.js (keep in
+     sync): this is what makes a tool page switch fully, not just its
+     title, in browsers with no on-device translation engine. Loaded for
+     the current route only; a miss falls through to the next stage. */
+  function depthHash(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  function depthFnv1a(str) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i) & 0xff; h = Math.imul(h, 0x01000193) >>> 0; }
+    return h >>> 0;
+  }
+  var depthIndex = null;       // {chunks, langs:{lang:[files]}} from assets/i18n-depth/index.json
+  var depthIndexP = null;
+  var depthMaps = {};          // lang -> {common:{}, own:{}, loaded:{file:true}}
+  var depthInflight = {};
+  function depthRoutePath() {
+    var p = (typeof location !== "undefined" && location.pathname) || "/";
+    var m = /^\/([a-z]{2})(\/.*)?$/.exec(p);
+    if (m && depthIndex && depthIndex.langs && depthIndex.langs[m[1]]) p = m[2] || "/";
+    if (p.length > 1 && p.charAt(p.length - 1) === "/") p = p.slice(0, -1);
+    return p;
+  }
+  function depthFetchJson(url) {
+    return global.fetch(url, { credentials: "same-origin" }).then(function (r) {
+      return r && r.ok ? r.json() : null;
+    }).catch(function () { return null; });
+  }
+  function ensureDepth(lang) {
+    if (typeof global.fetch !== "function" || lang === "en") return Promise.resolve();
+    if (!depthIndexP) depthIndexP = depthFetchJson("/assets/i18n-depth/index.json").then(function (j) { depthIndex = j; return j; });
+    return depthIndexP.then(function (idx) {
+      var files = idx && idx.langs && idx.langs[lang];
+      if (!files) return;
+      var dm = depthMaps[lang] || (depthMaps[lang] = { common: {}, own: {}, loaded: {} });
+      var path = depthRoutePath();
+      var rf = path === "/blog" ? "chunk-blog.json"
+        : (path === "/" || path === "/categories") ? "chunk-home.json"
+        : "chunk-" + (depthFnv1a(path) % idx.chunks) + ".json";
+      var jobs = [];
+      var want = function (file, apply) {
+        if (dm.loaded[file] || files.indexOf(file) < 0) return;
+        var key = lang + "/" + file;
+        if (!depthInflight[key]) {
+          depthInflight[key] = depthFetchJson("/assets/i18n-depth/" + lang + "/" + file).then(function (j) {
+            if (j) { dm.loaded[file] = true; apply(j); }
+          });
+        }
+        jobs.push(depthInflight[key]);
+      };
+      want("common.json", function (j) { dm.common = j.t || {}; });
+      want(rf, function (j) {
+        var r = j.routes && j.routes[path];
+        if (r) for (var k in r) dm.own[k] = r[k];
+      });
+      return Promise.all(jobs).then(function () {});
+    });
+  }
+  function depthLookup(text, lang) {
+    var dm = depthMaps[lang];
+    if (!dm) return null;
+    var norm = text.replace(/\s+/g, " ").trim();
+    var h = depthHash(norm);
+    var v = dm.own[h];
+    if (v === undefined) v = dm.common[h];
+    return v === undefined ? null : v;
+  }
   function dictTranslate(text, lang) {
     var d = mergedDict(lang);
-    if (!d) return null;
     var t = text.trim();
     var put = function (v) { return text.replace(t, function () { return v; }); };
-    if (d[t]) return put(d[t]);
+    if (d && d[t]) return put(d[t]);
+    var dv = depthLookup(t, lang);
+    if (dv !== null) return put(dv);
+    if (!d) return null;
     var tpl = tplTranslate(t, lang, d);
     return tpl ? put(tpl) : null;
   }
@@ -1513,6 +1593,8 @@
        time on every switch. */
     if (!opts.quiet && !opts.restored && lang !== "en" && prevLang !== "en" && prevLang !== lang)
       restoreOriginals(root ? roots : null);
+    /* Depth packs for this route (no-op for languages without one). */
+    if (lang !== "en") { try { await ensureDepth(lang); } catch (e) { /* dictionary + engine still run */ } }
     var items = [];
     if (opts.items) items = opts.items.slice();
     else {

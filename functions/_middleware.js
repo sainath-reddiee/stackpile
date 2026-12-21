@@ -41,6 +41,8 @@ import META from "./route-meta.js";
 import PRERENDER_META from "./prerender-meta.js";
 import I18N_LOCALES from "./i18n-locales.js";
 import I18N_BLOG from "./i18n-blog-index.js";
+import DEPTH_INDEX from "./i18n-depth-index.js";
+import { segHash, normSeg, translateSlot } from "./_lib/depth-segments.js";
 
 const ORIGIN = "https://stackpile.dev";
 const OG_IMAGE = ORIGIN + "/assets/img/og-image.png";
@@ -273,6 +275,16 @@ function escText(s) {
 function safeJson(v) {
   return JSON.stringify(v).replace(/<\//g, "<\\/");
 }
+/* hreflang tag -> Open Graph locale (language_TERRITORY). */
+const OG_LOCALES = {
+  en: "en_US", ar: "ar_AR", de: "de_DE", es: "es_ES", fr: "fr_FR", id: "id_ID",
+  it: "it_IT", ja: "ja_JP", ko: "ko_KR", nl: "nl_NL", pl: "pl_PL", "pt-BR": "pt_BR",
+  pt: "pt_BR", ru: "ru_RU", tr: "tr_TR", uk: "uk_UA", vi: "vi_VN", "zh-CN": "zh_CN",
+  zh: "zh_CN",
+};
+function ogLocale(lang) {
+  return OG_LOCALES[lang || "en"] || "en_US";
+}
 function repOnce(html, re, replacement) {
   if (!re.test(html)) return html;
   return html.replace(re, replacement);
@@ -309,7 +321,7 @@ function jsonLd(path, m, faq, lang) {
       name: "Stackpile",
       url: ORIGIN + "/",
       description: m.d,
-      inLanguage: "en",
+      inLanguage: lang || "en",
       publisher: { "@id": ORIGIN + "/#org" },
     });
     graph.push({
@@ -354,7 +366,7 @@ function jsonLd(path, m, faq, lang) {
       applicationCategory: m.c || "Utilities",
       operatingSystem: "Any (web browser)",
       browserRequirements: "Requires JavaScript. Runs on-device in a modern browser.",
-      inLanguage: "en",
+      inLanguage: lang || "en",
       isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       url,
@@ -398,10 +410,10 @@ function jsonLd(path, m, faq, lang) {
   if (m.k === "category") {
     const collection = {
       "@type": "CollectionPage",
-      name: m.n + " tools",
+      name: lang ? m.n : m.n + " tools",
       description: m.d,
       url,
-      inLanguage: "en",
+      inLanguage: lang || "en",
       isAccessibleForFree: true,
     };
     /* Top tools as an ItemList so crawlers see the category's contents,
@@ -464,6 +476,14 @@ function rewrite(html, path, m, faq, lang) {
   og("og:description", m.d);
   og("og:type", m.k === "article" ? "article" : "website");
   og("og:url", url);
+  /* og:locale per served language (the shell carries none, so it was
+     absent on every route). English = en_US; localized routes pass the
+     hreflang tag as `lang` (pt-BR, zh-CN, ...). */
+  out = repOnce(
+    out,
+    /(<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>)/,
+    '$1\n    <meta property="og:locale" content="' + ogLocale(lang) + '" />'
+  );
   og("og:image", OG_IMAGE);
   tw("twitter:title", m.t);
   tw("twitter:description", m.d);
@@ -1179,6 +1199,131 @@ function localizeInternalLinks(html, lang) {
     return 'href="/' + lang + p + '"';
   });
 }
+/* ================= Localized page depth =================
+   Translated "segment" packs (assets/i18n-depth/<lang>/, built by
+   scripts/generate-i18n-depth.js) turn the English prerender slots of a
+   tool / category / page into in-language How-to, Worked example, FAQ,
+   control labels and related links. Each slot is injected only when EVERY
+   segment in it is translated, so a localized page is never half English;
+   anything not translated yet keeps today's output (localized head + H1),
+   and nothing is removed. functions/i18n-depth-index.js lists the pack
+   files that exist per language so the edge never requests a missing
+   file (the SPA fallback would answer it with the 1.6MB shell). */
+const depthTextCache = new Map();    // lang+"\n"+file -> text|null
+const depthCommonCache = new Map();  // lang -> {hash: translation}
+async function fetchDepthFile(env, origin, lang, file) {
+  const files = DEPTH_INDEX && DEPTH_INDEX[lang];
+  if (!files || files.indexOf(file) < 0) return null;
+  const key = lang + "\n" + file;
+  const hit = depthTextCache.get(key);
+  if (hit !== undefined) return hit;
+  let text = null;
+  try {
+    const res = await env.ASSETS.fetch(new Request(origin + "/assets/i18n-depth/" + lang + "/" + file));
+    if (res && res.ok) {
+      const t = await res.text();
+      if (t.charCodeAt(0) === 123 && t.slice(0, 16).indexOf('"v"') > 0) text = t;
+    }
+  } catch (e) { text = null; }
+  boundedSet(depthTextCache, key, text, 6);
+  return text;
+}
+async function loadI18nDepth(env, origin, lang, path) {
+  const [ctext, rtext] = await Promise.all([
+    fetchDepthFile(env, origin, lang, "common.json"),
+    fetchDepthFile(env, origin, lang, chunkFileForPath(path)),
+  ]);
+  if (!ctext && !rtext) return null;
+  let common = depthCommonCache.get(lang);
+  if (!common) {
+    try { common = ctext ? JSON.parse(ctext).t || {} : {}; } catch (e) { common = {}; }
+    boundedSet(depthCommonCache, lang, common, 2);
+  }
+  let own = {};
+  if (rtext) {
+    try { own = extractKeyJson(rtext, path, "{") || {}; } catch (e) { own = {}; }
+  }
+  return { common, own: typeof own === "string" ? JSON.parse(own) : own };
+}
+const DEPTH_SKIP_SLOTS = new Set(["toolName", "toolDesc", "focusName", "focusCat", "catTitle", "headCats"]);
+/* English entry -> localized entry: {bodyClass, slots, faq}. */
+function localizeEntryDepth(enEntry, depth, lang, nameOf) {
+  const get = (seg) => {
+    const h = segHash(seg);
+    const v = depth.own[h];
+    return v !== undefined ? v : depth.common[h];
+  };
+  const slots = [];
+  let hit = 0, dropped = 0;
+  for (const slot of enEntry.slots) {
+    const id = slot[0], html = slot[1];
+    if (DEPTH_SKIP_SLOTS.has(id) || html == null) continue;
+    const r = translateSlot(html, get, nameOf);
+    if (r.missing) { dropped++; continue; }
+    hit += r.hit;
+    slots.push([id, localizeInternalLinks(r.html, lang), slot[2] || null]);
+  }
+  let faq = null;
+  if (enEntry.faq && enEntry.faq.length) {
+    const pairs = [];
+    for (const qa of enEntry.faq) {
+      const tq = get(normSeg(qa[0])), ta = get(normSeg(qa[1]));
+      if (tq == null || ta == null) { pairs.length = 0; break; }
+      pairs.push([tq, ta]);
+    }
+    if (pairs.length) faq = pairs;
+  }
+  return { bodyClass: enEntry.bodyClass, slots, faq, hit, dropped };
+}
+/* Tool-name lookup for related-tool links, from the already cached
+   static pack text (no extra fetch). */
+function packToolNamer(lang) {
+  const text = i18nTextCache.get(lang);
+  if (!text) return null;
+  return function (id) {
+    const key = lang + "\n/tool/" + id;
+    let e = i18nEntryCache.get(key);
+    if (e === undefined) { e = extractKeyJson(text, "/tool/" + id, "["); boundedSet(i18nEntryCache, key, e, 64); }
+    return e && e[2] ? e[2] : null;
+  };
+}
+
+/* Crawlable language links. The picker is JS-only, so on their own the
+   hreflang <link>s were the only English -> localized path. This adds a
+   real <nav> of <a hreflang> anchors in the footer of every indexable
+   route (English and localized), so each page links to its siblings in
+   the raw HTML. Articles list only locales that have the translation. */
+const LANG_NATIVE = {
+  en: "English", ar: "العربية", de: "Deutsch", es: "Español", fr: "Français",
+  id: "Bahasa Indonesia", it: "Italiano", ja: "日本語", ko: "한국어",
+  nl: "Nederlands", pl: "Polski", pt: "Português", ru: "Русский",
+  tr: "Türkçe", uk: "Українська", vi: "Tiếng Việt", zh: "中文",
+};
+function languageNav(basePath, onlyLangs, currentLang) {
+  const items = [];
+  const one = (code, href, hreflang, label) => {
+    const cur = (currentLang || "en") === code;
+    const pin = code === "en"
+      ? "try{localStorage.removeItem('stackpile_lang_v1')}catch(e){}"
+      : "try{localStorage.setItem('stackpile_lang_v1','" + code + "')}catch(e){}";
+    items.push('<a href="' + escAttr(href) + '" hreflang="' + escAttr(hreflang) + '" lang="' +
+      escAttr(hreflang) + '"' + (cur ? ' aria-current="true"' : "") +
+      ' onclick="' + pin + '" style="color:inherit">' + escText(label) + "</a>");
+  };
+  one("en", basePath, "en", LANG_NATIVE.en);
+  for (const [lang, cfg] of Object.entries(I18N_LOCALES)) {
+    if (onlyLangs && onlyLangs.indexOf(lang) < 0) continue;
+    one(lang, "/" + lang + (basePath === "/" ? "/" : basePath), cfg.hreflang, LANG_NATIVE[lang] || lang);
+  }
+  return '<nav class="sp-langnav" aria-label="Languages" data-no-translate ' +
+    'style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:14px 16px;font-size:12px;opacity:.85">' +
+    items.join("") + "</nav>";
+}
+function addLanguageNav(html, basePath, onlyLangs, currentLang) {
+  const at = html.indexOf("</footer>");
+  if (at < 0) return html;
+  return html.slice(0, at) + languageNav(basePath, onlyLangs, currentLang) + html.slice(at);
+}
 function localizeHtml(html, lang, basePath, entry, onlyLangs, faqPairs, plain) {
   const cfg = I18N_LOCALES[lang] || {};
   let out = html.replace(/<html lang="[^"]*"/,
@@ -1196,8 +1341,11 @@ function localizeHtml(html, lang, basePath, entry, onlyLangs, faqPairs, plain) {
   if (entry) {
     out = out.replace('<h1 id="toolName"></h1>',
       '<h1 id="toolName">' + escText(entry[2] || "") + "</h1>");
+    /* entry[3] = full translated description (entry[1] is the head
+       meta description, cut to snippet length). Older packs carry no
+       [3]: fall back to [1]. */
     out = out.replace('<p class="desc" id="toolDesc"></p>',
-      '<p class="desc" id="toolDesc">' + escText(entry[1] || "") + "</p>");
+      '<p class="desc" id="toolDesc">' + escText(entry[3] || entry[1] || "") + "</p>");
     out = out.replace('<h1 id="catTitle"></h1>',
       '<h1 id="catTitle">' + escText(entry[2] || "") + "</h1>");
   }
@@ -1391,6 +1539,7 @@ export async function onRequest(context) {
          class (focus / studio-focus / catv / blogv / pagev) must be, or
          the home view paints first. A translated article replaces this
          with its own localized entry below. */
+      const enEntry = entry;
       if (entry) entry = { bodyClass: entry.bodyClass, slots: [], faq: null };
       const cfgL = I18N_LOCALES[decision.locale] || {};
       if (decision.plain || (m.k === "article" && !(I18N_BLOG && I18N_BLOG[path.slice("/blog/".length)] &&
@@ -1426,8 +1575,26 @@ export async function onRequest(context) {
           ? await loadI18nEntry(context.env, url.origin, decision.locale, path, path === "/")
           : { entry: null, faq: null };
         const entryL = loc.entry;
-        const mL = entryL ? Object.assign({}, m, { t: entryL[0], d: entryL[1] }) : m;
-        out = rewritePage(html, "/" + decision.locale + (path === "/" ? "/" : path), mL, null);
+        /* Localized depth: translated How-to / FAQ / controls / related
+           links where a depth pack covers every segment of a slot. */
+        let depthFaq = null;
+        if (enEntry && entryL && m.k !== "home" && DEPTH_INDEX && DEPTH_INDEX[decision.locale]) {
+          try {
+            const depth = await loadI18nDepth(context.env, url.origin, decision.locale, path);
+            if (depth) {
+              const de = localizeEntryDepth(enEntry, depth, decision.locale, packToolNamer(decision.locale));
+              if (de.slots.length) entry = { bodyClass: de.bodyClass, slots: de.slots, faq: null };
+              depthFaq = de.faq;
+            }
+          } catch (e) { /* fail open to head + H1 only */ }
+        }
+        /* n = localized route name so schema/breadcrumb names are in the
+           page language; lang -> inLanguage + og:locale. */
+        const mL = entryL
+          ? Object.assign({}, m, { t: entryL[0], d: entryL[1], n: entryL[2] || m.n })
+          : m;
+        out = rewritePage(html, "/" + decision.locale + (path === "/" ? "/" : path), mL, depthFaq,
+          cfgL.hreflang || decision.locale);
         out = localizeHtml(out, decision.locale, path, entryL, null, loc.faq);
       }
     } else {
@@ -1447,6 +1614,17 @@ export async function onRequest(context) {
        edits, and injected article/blog H1s stay untouched. Running
        it after injection copied the ~930KB /blog response per edit. */
     try { out = demoteShellHeadings(out, path, m); } catch (e) { /* keep original */ }
+    /* Crawlable language links on every indexable route (not on
+       noindex utility routes or plain, untranslated locale shells). */
+    if (!m.x && !plainLocale) {
+      try {
+        const navOnly = m.k === "article"
+          ? (I18N_BLOG && I18N_BLOG[path.slice("/blog/".length)]) : null;
+        if (m.k !== "article" || (navOnly && navOnly.length)) {
+          out = addLanguageNav(out, path, navOnly, decision.locale || "en");
+        }
+      } catch (e) { /* nav is additive: fail open */ }
+    }
     let injected = false;
     if (entry) {
       try {
