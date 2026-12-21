@@ -26,6 +26,8 @@
  *   extract                 write work files for translators
  *   build [lang ...]        validate translations and write the packs
  *   status [lang ...]       per-language coverage report
+ *   glossary <lang ...>     write glossary-<lang>.json (existing UI wording)
+ *   retry <lang ...>        batches for segments with no valid translation yet
  *
  * Work directory (outside the repo, like the blog pipeline):
  *   $STACKPILE_DEPTH_SRC or ~/workspace/stackpile-depth-i18n-src
@@ -299,8 +301,59 @@ function cmdStatus(args) {
   }
 }
 
+/* glossary <lang...>: the site's EXISTING UI wording for the labels the
+   help text mentions (Run, Load sample, Copy output ...), taken from the
+   shipped assets/i18n-<lang>.js phrase pack. Translators must reuse these
+   exact words so the help text matches the interface. */
+const GLOSSARY_KEYS = ["Run", "Load sample", "Copy output", "Download output", "Input", "Output", "Example",
+  "Copy", "Download", "Clear", "Reset", "How to use", "Input:", "Output:", "Example:", "Upload", "Search",
+  "Settings", "Worked example", "Questions, answered", "Good habits", "Also useful for this kind of work",
+  "Browse", "Choose file", "Share", "Save", "Cancel", "Format", "Convert", "Preview", "Result", "Options",
+  "Sample", "Paste", "Open", "Close", "Next", "Back", "Delete", "Add", "Remove", "Export", "Import",
+  "Generate", "Validate", "Errors", "Warnings", "Notes", "Tool", "Tools", "Category", "Free", "Privacy",
+  "Pipelines", "Guide"];
+function cmdGlossary(args) {
+  fs.mkdirSync(WORK, { recursive: true });
+  for (const lang of args) {
+    const file = path.join(ROOT, "assets", "i18n-" + lang + ".js");
+    if (!fs.existsSync(file)) { console.log(lang + ": no assets/i18n-" + lang + ".js, skipped"); continue; }
+    const G = { TOOL_I18N: {}, I18N: { [lang]: {} }, CAT_I18N: {} };
+    G.window = G; G.globalThis = G;
+    vm.createContext(G);
+    vm.runInContext(fs.readFileSync(file, "utf8"), G);
+    const ph = (G.__SP_PHRASES || {})[lang] || {};
+    const gl = {};
+    for (const k of GLOSSARY_KEYS) if (ph[k]) gl[k] = ph[k];
+    fs.writeFileSync(path.join(WORK, "glossary-" + lang + ".json"), JSON.stringify(gl, null, 1));
+    console.log(lang + ": " + Object.keys(gl).length + " glossary terms");
+  }
+}
+
+/* retry <lang...>: batches of every segment that has no VALID translation
+   yet (never translated, dropped by a translator, or rejected by
+   validate()). Writes batches/retry-<lang>-NNN.json; translate those into
+   out/<lang>/retry-<lang>-NNN.json and run build again. */
+function cmdRetry(args) {
+  const { src } = loadSource();
+  for (const lang of langList(args)) {
+    const raw = loadTranslations(lang);
+    const todo = Object.keys(src.segments).filter((h) => raw[h] === undefined || validate(lang, src.segments[h], raw[h]));
+    let cur = {}, chars = 0, n = 0;
+    const flush = () => {
+      if (!Object.keys(cur).length) return;
+      fs.writeFileSync(path.join(WORK, "batches", "retry-" + lang + "-" + String(n++).padStart(3, "0") + ".json"), JSON.stringify(cur));
+      cur = {}; chars = 0;
+    };
+    for (const h of todo) { cur[h] = src.segments[h]; chars += src.segments[h].length; if (chars >= BATCH_CHARS) flush(); }
+    flush();
+    console.log(lang + ": " + todo.length + " segments still need a valid translation -> " + n + " retry batch(es)");
+  }
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 if (cmd === "extract") cmdExtract();
 else if (cmd === "build") cmdBuild(rest);
 else if (cmd === "status") cmdStatus(rest);
-else { console.error("usage: generate-i18n-depth.js extract | build [lang...] | status [lang...]"); process.exit(1); }
+else if (cmd === "glossary") cmdGlossary(rest);
+else if (cmd === "retry") cmdRetry(rest);
+else { console.error("usage: generate-i18n-depth.js extract | build [lang...] | status [lang...] | glossary <lang...> | retry <lang...>"); process.exit(1); }
