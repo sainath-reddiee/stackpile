@@ -199,6 +199,32 @@ function routeMeta() {
 }
 const catSlug = (c) => String(c).toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const trunc = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).trimEnd() + "…");
+/* Meta-description snippet. Whole sentences up to ~160 chars (Google's
+   display limit); only when the FIRST sentence is itself longer does it
+   cut at a word boundary with an ellipsis. The old 320-char hard cut
+   (applied to description + suffix, then reused as the on-page text)
+   ended pages mid-sentence ("... puis…"); the full text now ships as
+   entry[3] and the page body uses that. The generic suffix is appended
+   only when it still fits. */
+const SNIPPET_MAX = 160;
+function snippet(desc, suffix) {
+  const d = String(desc || "").replace(/\s+/g, " ").trim();
+  if (!d) return suffix || "";
+  const sentences = d.match(/[^.!?。！？]+[.!?。！？]+(?:["'”’)»]*)\s*|[^.!?。！？]+$/g) || [d];
+  let out = "";
+  for (const sen of sentences) {
+    const next = (out ? out + " " : "") + sen.trim();
+    if (next.length > SNIPPET_MAX) break;
+    out = next;
+  }
+  if (!out) {
+    const cut = d.slice(0, SNIPPET_MAX - 1);
+    const sp = cut.lastIndexOf(" ");
+    out = (sp > 80 ? cut.slice(0, sp) : cut).replace(/[\s,;:—-]+$/, "") + "…";
+  }
+  if (suffix && out.length + 1 + suffix.length <= SNIPPET_MAX + 40 && /[.!?。！？…]$/.test(out)) out += " " + suffix;
+  return out;
+}
 
 function main() {
   const wanted = process.argv.slice(2);
@@ -231,7 +257,8 @@ function main() {
         const id = p.slice("/tool/".length);
         const t = pack.tools[id];
         if (!t) { englishFallback++; continue; }
-        out[p] = [t[0] + " — Stackpile", trunc(t[1] + " " + cfg.suffix, 320), t[0]];
+        /* [title, meta description, name, FULL description for the body] */
+        out[p] = [t[0] + " — Stackpile", snippet(t[1], cfg.suffix), t[0], t[1]];
         continue;
       }
       if (m.k === "category") {

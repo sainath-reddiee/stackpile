@@ -40,6 +40,12 @@ Live origin: **https://stackpile.dev** (Cloudflare Pages). To change the domain,
 
   Push order for prerender data: `functions/prerender-meta.js` first (it lists the new build plus the previous build(s), so not-yet-updated chunks keep injecting), then `assets/prerender/chunk-*.json` in batches under the push size cap, with `manifest.json` last. If app JS changed, also run `node scripts/stamp-assets.js` and push `index.html` with the changed JS so browsers never pair a fresh shell with a stale bundle. Kill switch: empty both `PRERENDER_PATHS` and `PRERENDER_KINDS` in `functions/_middleware.js` and redeploy — injection stops entirely and output returns to the meta-only page (rollback-tested 11 Dec 2026).
 
+### Localized pages (16 languages)
+
+- `/<lang>/...` pages are edge-rendered by `functions/_middleware.js` from `assets/i18n-static/<lang>.json` (`[title, meta description, name, full description]` per route) and `assets/i18n-blog/`. Head tags carry self canonical, reciprocal hreflang, `lang`/`dir`, `og:locale` and a per-locale `inLanguage`; every indexable page also has a crawlable footer language `<nav>`.
+- Page depth (How to use, worked example, FAQ, control labels, related tools) comes from segment packs in `assets/i18n-depth/<lang>/`, built by `scripts/generate-i18n-depth.js` (`extract`, then translate the batches, then `build`, `status`). The edge injects a slot only when every segment in it is translated, so a localized page is never half English; untranslated tools keep the localized head and H1. `page-translate.js` reads the same packs in the browser. Pack files are listed in `functions/i18n-depth-index.js` and `assets/i18n-depth/index.json`.
+- Sitemaps: after `generate-sitemap.js`, `generate-i18n-static.js` and `generate-i18n-blog.js`, run `node scripts/add-sitemap-hreflang.js` last to add hreflang annotations to every child sitemap.
+
 ## Run it locally
 
 Open `index.html` in a browser (double-click works). No build step, no
