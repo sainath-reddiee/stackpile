@@ -42,6 +42,7 @@ import PRERENDER_META from "./prerender-meta.js";
 import I18N_LOCALES from "./i18n-locales.js";
 import I18N_BLOG from "./i18n-blog-index.js";
 import DEPTH_INDEX from "./i18n-depth-index.js";
+import DEPLOY_STAMP from "./deploy-stamp.js";
 import { segHash, normSeg, translateSlot } from "./_lib/depth-segments.js";
 
 const ORIGIN = "https://stackpile.dev";
@@ -635,6 +636,37 @@ const BODY_CLASSES = new Set([
   "wb", "focus", "pagev", "blogv", "catv", "catsv", "discv", "dirv",
   "library", "lib-fav", "lib-recent", "settings", "studio-focus",
 ]);
+const STUDIO_FOCUS_IDS = new Set([
+  "photo-editor", "screenshot-studio", "pdf-studio", "image-compress",
+  "image-redaction-studio", "csv-studio", "json-studio", "audio-studio",
+  "video-studio", "invoice-gen", "sql-playground", "er-diagrammer", "whiteboard",
+]);
+
+function staticBodyClass(path, m) {
+  if (!m) return null;
+  if (m.k === "home") return "";
+  if (m.k === "article") return "pagev";
+  if (m.k === "category") return "catv";
+  if (m.k === "tool") {
+    return path.startsWith("/tool/") && STUDIO_FOCUS_IDS.has(path.slice(6))
+      ? "focus studio-focus"
+      : "focus";
+  }
+  if (m.k === "page") {
+    if (path === "/blog") return "blogv";
+    if (path === "/categories") return "catsv";
+    if (path === "/discovery") return "discv";
+    if (path === "/directory") return "dirv";
+    if (path.startsWith("/page/")) return "pagev";
+  }
+  return null;
+}
+
+function localeNeedsPrerenderChunk(locale, plain, path, m) {
+  if (plain || m.k === "home" || m.k === "article") return false;
+  const files = DEPTH_INDEX && DEPTH_INDEX[locale];
+  return !!(files && files.indexOf(chunkFileForPath(path)) >= 0);
+}
 // Attribute edits ("a") are deliberately narrow: href only, site-local
 // path values only (focusCat's category link is the use case).
 const ATTR_VALUE_RE = /^\/[a-z0-9/-]*$/;
@@ -847,18 +879,33 @@ function validEntry(entry) {
 // (verified: each of the 33 ids occurs exactly once in the current
 // shell); the empty-inner check below still guards against splicing
 // into a script string.
-const slotOffsetCache = new Map(); // id -> {tagStart, tagEnd, openTag, newOpen, closeAt, closeTag}
-let bodyOffsetCache = null;        // {bodyAt, bodyTag, headEnd}
+const slotOffsetCache = new Map(); // id -> {relTagStart, relTagEnd, openTag, newOpen, relCloseAt, closeTag}
+let bodyOffsetCache = null;        // {relBodyAt, bodyTag}
+let slotCacheHits = 0;
+let slotCacheMisses = 0;
 
-function locateSlot(html, headEnd, id) {
+function locateSlot(html, headEnd, id, allowCacheWrite = true) {
   const cached = slotOffsetCache.get(id);
-  if (
-    cached &&
-    html.startsWith(cached.openTag, cached.tagStart) &&
-    html.startsWith(cached.closeTag, cached.closeAt)
-  ) {
-    return cached;
+  if (cached) {
+    const tagStart = headEnd + cached.relTagStart;
+    const closeAt = headEnd + cached.relCloseAt;
+    if (
+      tagStart >= headEnd &&
+      html.startsWith(cached.openTag, tagStart) &&
+      html.startsWith(cached.closeTag, closeAt)
+    ) {
+      slotCacheHits++;
+      return {
+        tagStart,
+        tagEnd: headEnd + cached.relTagEnd,
+        openTag: cached.openTag,
+        newOpen: cached.newOpen,
+        closeAt,
+        closeTag: cached.closeTag,
+      };
+    }
   }
+  slotCacheMisses++;
   const needle = 'id="' + id + '"';
   const idAt = html.indexOf(needle, headEnd);
   if (idAt < 0) return null;
@@ -899,16 +946,25 @@ function locateSlot(html, headEnd, id) {
   }
   if (closeAt < 0 || closeAt - tagEnd > 512 * 1024) return null;
   // calcGuide ships `hidden`; injected content must be visible pre-JS.
-  const loc = {
+  const newOpen = openTag.replace(/\shidden(?=[\s>])/, "");
+  if (allowCacheWrite) {
+    slotOffsetCache.set(id, {
+      relTagStart: tagStart - headEnd,
+      relTagEnd: tagEnd - headEnd,
+      openTag,
+      newOpen,
+      relCloseAt: closeAt - headEnd,
+      closeTag,
+    });
+  }
+  return {
     tagStart,
     tagEnd,
     openTag,
-    newOpen: openTag.replace(/\shidden(?=[\s>])/, ""),
+    newOpen,
     closeAt,
     closeTag,
   };
-  slotOffsetCache.set(id, loc);
-  return loc;
 }
 
 // Set/replace validated attributes on an opening tag. Values are
@@ -928,21 +984,26 @@ function applyAttrs(openTag, attrs) {
   return out;
 }
 
-function injectBody(html, entry) {
+function injectBody(html, entry, skipGridStrip = false) {
   const edits = []; // {start, end, text} replace html[start:end] with text
-  // body class (offset cached + verified, same scheme as slots)
+  // body class + slots (offsets cached relative to headEnd + verified)
+  const headEnd = html.indexOf("</head>");
+  if (headEnd < 0) return null;
   let bodyAt, bodyTag;
-  if (bodyOffsetCache && html.startsWith(bodyOffsetCache.bodyTag, bodyOffsetCache.bodyAt)) {
-    ({ bodyAt, bodyTag } = bodyOffsetCache);
+  if (
+    bodyOffsetCache &&
+    headEnd + bodyOffsetCache.relBodyAt >= headEnd &&
+    html.startsWith(bodyOffsetCache.bodyTag, headEnd + bodyOffsetCache.relBodyAt)
+  ) {
+    bodyAt = headEnd + bodyOffsetCache.relBodyAt;
+    bodyTag = bodyOffsetCache.bodyTag;
   } else {
-    const headEnd = html.indexOf("</head>");
-    if (headEnd < 0) return null;
     bodyAt = html.indexOf("<body", headEnd);
     if (bodyAt < 0) return null;
     const bodyTagEnd = html.indexOf(">", bodyAt);
     if (bodyTagEnd < 0 || bodyTagEnd - bodyAt > 256) return null;
     bodyTag = html.slice(bodyAt, bodyTagEnd + 1);
-    bodyOffsetCache = { bodyAt, bodyTag, headEnd };
+    bodyOffsetCache = { relBodyAt: bodyAt - headEnd, bodyTag };
   }
   let newBodyTag;
   const classMatch = bodyTag.match(/\sclass="([^"]*)"/);
@@ -957,9 +1018,8 @@ function injectBody(html, entry) {
     return null;
   }
   edits.push({ start: bodyAt, end: bodyAt + bodyTag.length, text: newBodyTag });
-  const headEnd = bodyOffsetCache.headEnd;
   for (const [id, slotHtml, attrs] of entry.slots) {
-    const loc = locateSlot(html, headEnd, id);
+    const loc = locateSlot(html, headEnd, id, !skipGridStrip);
     if (!loc) return null; // incl. headCats: abort all-or-nothing
     const newOpen = attrs ? applyAttrs(loc.newOpen, attrs) : loc.newOpen;
     if (slotHtml === null) {
@@ -975,7 +1035,8 @@ function injectBody(html, entry) {
   // plate. On injected non-home routes, drop the FAQ section entirely
   // and empty baked grids that are not this route's injected slots
   // (elements stay for hydration; the app re-renders them on boot).
-  if (entry.bodyClass) {
+  // Localized non-home routes already stripped these in localizeHtml.
+  if (entry.bodyClass && !skipGridStrip) {
     const slotIds = new Set(entry.slots.map(([id]) => id));
     const stripEdit = (start, end, text) => {
       if (edits.some((e) => start < e.end && e.start < end)) return;
@@ -1015,7 +1076,8 @@ function injectBody(html, entry) {
    instant dictionary pack. English prerender body is NOT injected on
    localized routes (it would show English body text). Data:
    assets/i18n-static/<lang>.json via ASSETS, cached per isolate. */
-const i18nTextCache = new Map();   // lang -> pack text (<=2 locales)
+const I18N_TEXT_CACHE_MAX = 6;
+const i18nTextCache = new Map();   // lang -> pack text (<=6 locales)
 const i18nEntryCache = new Map();  // lang+"\n"+path -> route entry|null
 const i18nFaqCache = new Map();    // lang -> faq pairs
 async function loadI18nText(env, origin, lang) {
@@ -1026,18 +1088,22 @@ async function loadI18nText(env, origin, lang) {
     const res = await env.ASSETS.fetch(new Request(origin + "/assets/i18n-static/" + lang + ".json"));
     if (res && res.ok) text = await res.text();
   } catch (e) { text = null; }
-  if (text) boundedSet(i18nTextCache, lang, text, 2);
+  if (text) boundedSet(i18nTextCache, lang, text, I18N_TEXT_CACHE_MAX);
   return text;
 }
 /* One route entry (+ FAQ pairs on home) extracted from the static
-   pack text — the whole 1186-route pack is never parsed. */
-async function loadI18nEntry(env, origin, lang, path, needFaq) {
+   pack text — the whole 1186-route pack is never parsed. When
+   needPackText is true (localized depth routes), also ensure the raw
+   pack text remains in i18nTextCache for packToolNamer(lang). */
+async function loadI18nEntry(env, origin, lang, path, needFaq, needPackText = false) {
   const key = lang + "\n" + path;
   let entry = i18nEntryCache.get(key);
   let faq = needFaq ? i18nFaqCache.get(lang) : null;
-  if (entry !== undefined && (!needFaq || faq !== undefined)) return { entry, faq };
+  if (entry !== undefined && (!needFaq || faq !== undefined) && (!needPackText || i18nTextCache.has(lang))) {
+    return { entry, faq };
+  }
   const text = await loadI18nText(env, origin, lang);
-  if (!text) return { entry: null, faq: null };
+  if (!text) return { entry: entry !== undefined ? entry : null, faq: faq !== undefined ? faq : null };
   if (entry === undefined) {
     entry = extractKeyJson(text, path, "[");
     boundedSet(i18nEntryCache, key, entry, 64);
@@ -1338,6 +1404,12 @@ function localizeHtml(html, lang, basePath, entry, onlyLangs, faqPairs, plain) {
     JSON.stringify(lang) + ')localStorage.setItem(_k,' + JSON.stringify(lang) +
     ')}catch(e){}</script>';
   out = repOnce(out, /(<meta charset="[^"]*" \/>)/, "$1\n    " + boot);
+  /* Strip baked home grids BEFORE #toolName/#toolDesc/#catTitle/FAQ edits
+     so body offsets relative to </head> match the unmodified shell and hit
+     slotOffsetCache without re-running balanced HTML scans. */
+  try {
+    if (basePath !== "/") out = stripBakedHomeGrids(out);
+  } catch (e) { /* fail open */ }
   if (entry) {
     out = out.replace('<h1 id="toolName"></h1>',
       '<h1 id="toolName">' + escText(entry[2] || "") + "</h1>");
@@ -1351,7 +1423,6 @@ function localizeHtml(html, lang, basePath, entry, onlyLangs, faqPairs, plain) {
   }
   try { out = localizeFaq(out, lang, basePath, faqPairs); } catch (e) { /* fail open */ }
   try {
-    if (basePath !== "/") out = stripBakedHomeGrids(out);
     out = localizeInternalLinks(out, lang);
   } catch (e) { /* fail open */ }
   return out;
@@ -1365,12 +1436,16 @@ export const __prerenderTest = {
     chunkCache.clear();
     slotOffsetCache.clear();
     bodyOffsetCache = null;
+    slotCacheHits = 0;
+    slotCacheMisses = 0;
     i18nTextCache.clear();
     i18nEntryCache.clear();
     i18nFaqCache.clear();
     i18nBlogManifestCache.clear();
     i18nBlogArticleCache.clear();
     faqSwapCache.clear();
+    depthTextCache.clear();
+    depthCommonCache.clear();
   },
   setAllowlists(paths, kinds) {
     PRERENDER_PATHS.clear();
@@ -1379,6 +1454,7 @@ export const __prerenderTest = {
     for (const k of kinds || []) PRERENDER_KINDS.add(k);
   },
   chunkFileForPath,
+  staticBodyClass,
   validEntry,
   decide,
   hreflangLinks,
@@ -1393,6 +1469,11 @@ export const __prerenderTest = {
       chunk: chunkCache.size, i18nText: i18nTextCache.size,
       i18nEntry: i18nEntryCache.size, blogArticle: i18nBlogArticleCache.size,
       faqSwap: faqSwapCache.size,
+      slotOffset: slotOffsetCache.size,
+      slotHits: slotCacheHits,
+      slotMisses: slotCacheMisses,
+      depthText: depthTextCache.size,
+      depthCommon: depthCommonCache.size,
     };
   },
   stripBakedHomeGrids,
@@ -1463,8 +1544,12 @@ export async function onRequest(context) {
         typeof caches !== "undefined" && caches.default) {
       const mC = META.routes && META.routes[decision.path];
       if (mC && !mC.x) {
+        const cacheStamp =
+          (PRERENDER_META.build || "0") +
+          "-" +
+          (typeof DEPLOY_STAMP === "string" && DEPLOY_STAMP ? DEPLOY_STAMP : "0");
         htmlCacheKey = new Request(ORIGIN + "/__sp-html/" +
-          encodeURIComponent(PRERENDER_META.build || "0") +
+          encodeURIComponent(cacheStamp) +
           (decision.locale ? "/" + decision.locale : "") +
           (decision.path === "/" ? "/__home" : decision.path));
         const hitRes = await caches.default.match(htmlCacheKey);
@@ -1486,12 +1571,16 @@ export async function onRequest(context) {
       url
     ) {
       const m0 = META.routes && META.routes[decision.path];
-      /* Localized routes fetch the chunk too, but only for its view
-         class (see the locale branch below): without it /uk/tool/x and
-         /de/pdf were served with a bare <body>, so the home view showed
-         until the SPA opened the route (home flash on every language
-         switch). */
-      if (m0 && !m0.x && prerenderAllowed(decision.path, m0)) {
+      /* Localized routes derive bodyClass statically and only fetch the
+         English prerender chunk when DEPTH_INDEX[locale] covers that
+         chunk (for localizeEntryDepth). Articles, home, plain shells and
+         locales/chunks without depth packs skip the chunk fetch entirely. */
+      if (
+        m0 &&
+        !m0.x &&
+        prerenderAllowed(decision.path, m0) &&
+        (!decision.locale || localeNeedsPrerenderChunk(decision.locale, decision.plain, decision.path, m0))
+      ) {
         chunkPromise = loadChunk(context.env, url.origin, chunkFileForPath(decision.path), decision.path);
       }
     }
@@ -1540,7 +1629,12 @@ export async function onRequest(context) {
          the home view paints first. A translated article replaces this
          with its own localized entry below. */
       const enEntry = entry;
-      if (entry) entry = { bodyClass: entry.bodyClass, slots: [], faq: null };
+      if (entry) {
+        entry = { bodyClass: entry.bodyClass, slots: [], faq: null };
+      } else if (!m.x && prerenderAllowed(path, m)) {
+        const bc = staticBodyClass(path, m);
+        if (bc !== null) entry = { bodyClass: bc, slots: [], faq: null };
+      }
       const cfgL = I18N_LOCALES[decision.locale] || {};
       if (decision.plain || (m.k === "article" && !(I18N_BLOG && I18N_BLOG[path.slice("/blog/".length)] &&
           I18N_BLOG[path.slice("/blog/".length)].indexOf(decision.locale) >= 0))) {
@@ -1571,8 +1665,9 @@ export async function onRequest(context) {
         entry = validEntry({ b: "pagev", s: { pageBody: artBody } });
         }
       } else {
+        const needDepthPackText = Boolean(m.k !== "home" && DEPTH_INDEX && DEPTH_INDEX[decision.locale]);
         const loc = context.env && context.env.ASSETS
-          ? await loadI18nEntry(context.env, url.origin, decision.locale, path, path === "/")
+          ? await loadI18nEntry(context.env, url.origin, decision.locale, path, path === "/", needDepthPackText)
           : { entry: null, faq: null };
         const entryL = loc.entry;
         /* Localized depth: translated How-to / FAQ / controls / related
@@ -1628,7 +1723,7 @@ export async function onRequest(context) {
     let injected = false;
     if (entry) {
       try {
-        const withBody = injectBody(out, entry);
+        const withBody = injectBody(out, entry, Boolean(decision.locale && path !== "/"));
         if (withBody) {
           out = withBody;
           injected = true;
@@ -1649,7 +1744,7 @@ export async function onRequest(context) {
     headers.delete("last-modified");
     if (m.x || plainLocale) headers.set("x-robots-tag", "noindex");
     if (htmlCacheKey && !m.x) {
-      headers.set("cache-control", "public, max-age=0, s-maxage=600");
+      headers.set("cache-control", "public, max-age=0, s-maxage=86400");
     }
     const finalRes = new Response(out, { status: res.status, statusText: res.statusText, headers });
     if (htmlCacheKey && !m.x) {

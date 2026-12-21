@@ -136,6 +136,7 @@ function middlewareSet(name) {
 }
 const MW_SLOT_IDS = middlewareSet("SLOT_IDS");
 const MW_BODY_CLASSES = middlewareSet("BODY_CLASSES");
+const MW_STUDIO_FOCUS_IDS = middlewareSet("STUDIO_FOCUS_IDS");
 const MW_ATTR_VALUE_RE = /^\/[a-z0-9/-]*$/;
 const MW_MAX_SLOTS = 30;
 assert(
@@ -174,6 +175,13 @@ const srcSpecials = [...isFileLine.matchAll(/activeTool\.special==="([^"]+)"/g)]
 assert(
   JSON.stringify([...srcSpecials].sort()) === JSON.stringify([...FILE_SPECIALS].sort()),
   "selectTool isFile specials drift: source has [" + srcSpecials.join(",") + "], generator replicates [" + FILE_SPECIALS.join(",") + "]"
+);
+const studioFocusLine = (part10.match(/var STUDIO_FOCUS_TOOLS=[^;]*;/) || [""])[0];
+const srcStudioFocus = [...studioFocusLine.matchAll(/"([^"]+)":1/g)].map((m) => m[1]);
+assert(
+  srcStudioFocus.length > 0 &&
+    JSON.stringify([...srcStudioFocus].sort()) === JSON.stringify([...MW_STUDIO_FOCUS_IDS].sort()),
+  "STUDIO_FOCUS_TOOLS drift: app-part-10.js has [" + srcStudioFocus.join(",") + "], middleware STUDIO_FOCUS_IDS has [" + [...MW_STUDIO_FOCUS_IDS].join(",") + "]"
 );
 
 /* ------------------------------------------------------------------ */

@@ -44,7 +44,7 @@ for (const lang of LANGS5.concat(LANGS11)) {
   ok(Object.keys(pack.articles).every((s) => BLOG_INDEX[s].includes(lang)),
     lang + " pack/index agree");
   const sm = fs.readFileSync(path.join(ROOT, "sitemap-i18n-" + lang + ".xml"), "utf8");
-  ok((sm.match(new RegExp("/" + lang + "/blog/", "g")) || []).length === want,
+  ok((sm.match(new RegExp("<loc>https://stackpile\\.dev/" + lang + "/blog/", "g")) || []).length === want,
     lang + " sitemap " + want + " blog urls");
 }
 
