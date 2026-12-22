@@ -8,6 +8,8 @@ import { fileURLToPath } from "url";
 import { onRequest, __prerenderTest } from "../functions/_middleware.js";
 import DEPLOY_STAMP from "../functions/deploy-stamp.js";
 import ROUTE_META from "../functions/route-meta.js";
+import DEPTH_INDEX from "../functions/i18n-depth-index.js";
+import I18N_LOCALES from "../functions/i18n-locales.js";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const shell = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
@@ -68,22 +70,41 @@ ok(fetches.filter((p) => p.endsWith("i18n-blog/ar.json")).length === 0, "manifes
 ok(fetches.filter((p) => /i18n-blog\/ar-\d+\.json/.test(p)).length === 1, "article 2 one part");
 ok(fetches.filter((p) => p.includes("/assets/prerender/")).length === 0, "article 2 0 prerender chunks");
 
-/* localized home & tool (incl. studio-focus): zero prerender chunk fetches */
+/* localized home always skips prerender chunk fetch (even when DEPTH_INDEX has the locale);
+   depth-enabled locale injects howTo; non-depth locale skips prerender chunk fetch and still
+   gets static focus / studio-focus body classes */
 fetches.length = 0;
 r = await get("/de/");
 ok(r.status === 200 && r.html.includes('lang="de"'), "de home 200 lang");
 ok(fetches.filter((p) => p.includes("/assets/prerender/")).length === 0, "de home 0 prerender chunks");
-fetches.length = 0;
 r = await get("/de/tool/pdf-merge");
 ok(r.status === 200 && r.html.includes('lang="de"') && r.html.includes('<body class="focus">'),
   "de tool 200 lang + focus class");
-ok(fetches.filter((p) => p.includes("/assets/prerender/")).length === 0, "de tool 0 prerender chunks");
 const deWithoutLangNav = r.html.replace(/<nav class="sp-langnav"[\s\S]*?<\/nav>/, "");
 ok(!deWithoutLangNav.includes('href="/tool/'), "de tool body links localized outside sp-langnav");
 ok(r.html.includes('href="/tool/pdf-merge" hreflang="en"'), "de tool sp-langnav keeps English sibling link");
-r = await get("/de/tool/photo-editor");
-ok(r.status === 200 && r.html.includes('<body class="focus studio-focus">'),
-  "de studio-focus tool gets static focus studio-focus class");
+if (DEPTH_INDEX && DEPTH_INDEX.de) {
+  ok(/id="howTo"[^>]*>\s*<h4/.test(r.html), "de depth tool injects translated howTo");
+}
+const noDepthLang = Object.keys(I18N_LOCALES).find((l) => !(DEPTH_INDEX && DEPTH_INDEX[l]));
+if (noDepthLang) {
+  fetches.length = 0;
+  r = await get("/" + noDepthLang + "/tool/pdf-merge");
+  ok(r.status === 200 && r.html.includes('<body class="focus">'),
+    noDepthLang + " non-depth tool gets static focus class");
+  ok(fetches.filter((p) => p.includes("/assets/prerender/")).length === 0,
+    noDepthLang + " non-depth tool 0 prerender chunks");
+  fetches.length = 0;
+  r = await get("/" + noDepthLang + "/tool/photo-editor");
+  ok(r.status === 200 && r.html.includes('<body class="focus studio-focus">'),
+    noDepthLang + " studio-focus tool gets static focus studio-focus class");
+  ok(fetches.filter((p) => p.includes("/assets/prerender/")).length === 0,
+    noDepthLang + " studio-focus tool 0 prerender chunks");
+} else {
+  r = await get("/de/tool/photo-editor");
+  ok(r.status === 200 && r.html.includes('<body class="focus studio-focus">'),
+    "de studio-focus tool gets focus studio-focus class");
+}
 
 /* English routes unchanged + headEnd-relative slotOffsetCache hits across different head lengths */
 await get("/tool/pdf-merge");
