@@ -99,9 +99,10 @@ test("json-schema-validate: null crash fixed, items/enum, not-checked note",()=>
   assert.match(run("json-schema-validate",'{"schema":{"type":"number","minimum":5},"data":1}'),/Not checked.*minimum/);
 });
 test("identifiers + dedupe: soda, ge, dq-sql",()=>{
-  assert.throws(()=>run("soda-gen","my table: order id"),/not a plain identifier/);
-  assert.throws(()=>run("soda-gen","t: ,"),/at least one column/);
-  assert.equal((run("soda-gen","t: id, id, placed_on").match(/missing_count\(id\)/g)||[]).length,1);
+  assert.throws(()=>run("soda-gen","my table: order id"),/not a plain/);
+  assert.throws(()=>run("soda-gen","t: ,"),/is not name/);
+  assert.throws(()=>run("soda-gen","t: id, id, placed_on"),/listed twice/); // duplicates fail loudly now
+  assert.equal((run("soda-gen","t: id, placed_on").match(/missing_count\(id\)/g)||[]).length,1);
   const ge=run("ge-generator","orders: order_id, total,"); pyOk(ge); assert.ok(!ge.includes('("")'));
   assert.throws(()=>run("ge-generator",'t: we"ird'),/not a plain identifier/);
   setVals({dqTable:"orders"});

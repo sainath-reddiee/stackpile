@@ -147,7 +147,7 @@ test("dbt-tests: footer is a YAML comment",()=>{
   setVals({dtModel:"orders"});
   const out=run("dbt-tests","order_id: bigint\nstatus: string");
   assert.ok(!/^--/m.test(out));
-  assert.match(out,/# Starter tests/);
+  assert.match(out,/^version: 2/m); // clean dbt YAML, no SQL comments
 });
 test("streaming-gen: PySpark compiles (all sinks), no SQL comments",()=>{
   for(const sink of ["console","kafka","iceberg","files"]){
