@@ -1,11 +1,11 @@
 {
- "build": "0b0acf6553b1",
- "totalBytes": 6008973,
+ "build": "c9c61af1d2b6",
+ "totalBytes": 6009018,
  "entries": [
   {
    "url": "/index.html",
    "bytes": 384718,
-   "hash": "03b44dd9d64ddc25"
+   "hash": "cdecb643d3d31a3b"
   },
   {
    "url": "/manifest.webmanifest",
@@ -88,9 +88,9 @@
    "hash": "29b3083cb6d19d5d"
   },
   {
-   "url": "/assets/js/boot-registry.js?v=fe722aa6",
-   "bytes": 194559,
-   "hash": "fe722aa62b759adb"
+   "url": "/assets/js/boot-registry.js?v=2254c176",
+   "bytes": 194604,
+   "hash": "2254c176e7040399"
   },
   {
    "url": "/assets/js/app-part-10.js?v=7c170ae9",
