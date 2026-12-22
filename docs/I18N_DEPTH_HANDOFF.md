@@ -30,7 +30,7 @@ Critical before running anything:
 - `build <lang>` deletes and rewrites `assets/i18n-depth/<lang>/` from `out/<lang>/`. Never run `build` with no arguments, and never name a language whose `out/<lang>` is missing or partial, or its committed packs are wiped.
 - `build ja` alone keeps the other languages in both index files, but `generate-i18n-static.js` rewrites every per-language sitemap. So the section 9 regeneration must name ALL finished languages: `build fr de es pt ja ...`.
 - `glossary-ja.json` in the work directory was hand-edited (`"Worked example": "実行例"`, matching the live UI). Do not regenerate it with `glossary ja`.
-- The working tree also holds unrelated, uncommitted blog UX work (`assets/css/shell.css`, `assets/css/tool-docs.css`, `assets/js/app-part-13.js(.map)`, most of `index.html`, `tests/blog-ux-redesign.test.mjs`). `stamp-assets.js` hashes whatever is on disk, so `sw.js`, `assets/precache-manifest.json` and the `?v=` stamps in `index.html` change with that work. Commit only i18n files (section 7b, step 6) unless that work lands first.
+- `stamp-assets.js` hashes whatever is on disk, so `sw.js`, `assets/precache-manifest.json` and the `?v=` stamps in `index.html` also change with any other in-progress work in the tree. Check `git status` before committing and commit only i18n files plus stamps (section 7b, step 6).
 
 ### 2b. Original pipeline handoff
 
