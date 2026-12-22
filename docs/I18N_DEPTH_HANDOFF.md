@@ -14,7 +14,27 @@ The decision: do NOT prune or noindex these URLs. Make each language a real page
 
 ## 2. State at handoff
 
-Branch `i18n-localized-depth-seo` (based on `main` at `2647c2c`). Not merged, not deployed.
+### 2a. Current status (updated 2026-12-22) - start here
+
+Committed to local `main` (via branch `feat/i18n-depth-fr`). NOT pushed: pushing `main` deploys production, so push or open a PR only after review.
+
+| Language | Status |
+|---|---|
+| fr, de, es, pt | **Complete.** 113/113 batches PASS, `status` = 52573/52573 segments and 1137/1137 tools, `build` = 1185/1185 routes, rejected `{}`. Packs committed in `assets/i18n-depth/<lang>/`. Edge test passed for tools, categories and pages. |
+| ja | **In progress.** `route-000`, `route-001`, `route-002` PASS. `common-000` 832/1037 and `common-001` 699/932 translated; the missing keys are exactly `tmp/ja/src_common-000_832.json` and `tmp/ja/src_common-001_699.json` (already sliced, do NOT re-run `prep` for these two). `route-003` to `route-110` not started. No ja packs built yet. |
+| id, vi, ar, it, nl, pl, tr, ru, uk, zh, ko | Not started (glossaries exist in the work directory). Suggested order: id, vi, ar, it, nl, pl, tr, ru, uk, zh, ko. |
+
+Critical before running anything:
+
+- Translator output (`out/<lang>/*.json`) exists only in the work directory on the original machine (`C:\Users\satyasainath.p\workspace\stackpile-depth-i18n-src`, about 27 MB, not in git). Back it up. Without `out/fr`, `out/de`, `out/es`, `out/pt` those languages cannot be rebuilt.
+- `build <lang>` deletes and rewrites `assets/i18n-depth/<lang>/` from `out/<lang>/`. Never run `build` with no arguments, and never name a language whose `out/<lang>` is missing or partial, or its committed packs are wiped.
+- `build ja` alone keeps the other languages in both index files, but `generate-i18n-static.js` rewrites every per-language sitemap. So the section 9 regeneration must name ALL finished languages: `build fr de es pt ja ...`.
+- `glossary-ja.json` in the work directory was hand-edited (`"Worked example": "実行例"`, matching the live UI). Do not regenerate it with `glossary ja`.
+- The working tree also holds unrelated, uncommitted blog UX work (`assets/css/shell.css`, `assets/css/tool-docs.css`, `assets/js/app-part-13.js(.map)`, most of `index.html`, `tests/blog-ux-redesign.test.mjs`). `stamp-assets.js` hashes whatever is on disk, so `sw.js`, `assets/precache-manifest.json` and the `?v=` stamps in `index.html` change with that work. Commit only i18n files (section 7b, step 6) unless that work lands first.
+
+### 2b. Original pipeline handoff
+
+Branch `i18n-localized-depth-seo` (based on `main` at `2647c2c`), since merged to `main` as PR #3.
 
 Done and tested locally:
 
@@ -25,7 +45,7 @@ Done and tested locally:
 - Per-language sitemap `lastmod`: a URL is dated only once it is fully translated in that language.
 - Local edge test: `scripts/test-i18n-depth-edge.mjs`.
 
-Translation coverage (the remaining work):
+Translation coverage at that original handoff (superseded by 2a):
 
 | Language | Done |
 |---|---|
@@ -56,7 +76,8 @@ The edge and the build script share `depth-segments.js`, so they cannot disagree
   - `batches/common-NNN.json`, `batches/route-NNN.json`: `{hash: english}`, about 40 KB each
   - `glossary-<lang>.json`: existing UI wording per language
   - `out/<lang>/<batch>.json`: translator output `{hash: translation}`
-- The French outputs already produced are in `out/fr/` there. If that folder is missing, `extract` recreates source and batches (same hashes as long as the English prerender is unchanged) but French output would need redoing.
+  - `tmp/<lang>/`: in-flight slice files made by `scripts/i18n-depth-batch-helper.js` (`src_<batch>_<offset>.json` to translate, `tr_*.json` translated parts awaiting merge). Delete the folder once a language is complete.
+- Finished outputs are in `out/fr`, `out/de`, `out/es`, `out/pt` there (113 files each; `out/fr` also has a non-canonical `pilot-000.json`, ignore it). If a folder is missing, `extract` recreates source and batches (same hashes as long as the English prerender is unchanged) but that language's output would need redoing.
 
 ## 5. Scale and cost
 
@@ -67,7 +88,7 @@ The edge and the build script share `depth-segments.js`, so they cannot disagree
 
 ## 6. Runbook (repeat per language)
 
-Run everything from the repo root, on a branch (do not commit to `main` directly).
+Run everything from the repo root, on a branch. Do not push `main` without review, because it deploys production.
 
 ```powershell
 # one time, or after English prerender content changes
@@ -114,6 +135,32 @@ Notes learned in the pilot:
 - Translator models occasionally drop a key or two. Always check the key count, or just run `build` then `retry`; the validator and `retry` catch it.
 - Run 8 to 15 batches in parallel. One 55 KB batch takes roughly 4 to 8 minutes for a mid-size model. A cheaper model (Sonnet class) is adequate with the glossary.
 - Use one consistent model per language where possible so wording stays uniform.
+
+## 7b. Agent workflow used for fr, de, es, pt (repeat for each remaining language)
+
+This is the exact loop that completed four languages. `scripts/i18n-depth-batch-helper.js` resolves the work directory the same way as `generate-i18n-depth.js` (`STACKPILE_DEPTH_SRC`, else `%USERPROFILE%\workspace\stackpile-depth-i18n-src`). You can run it from the repo or copy it into the work directory as `batch-helper.js`. PowerShell: chain with `;`, never `&&`.
+
+Batch list per language (113): `common-000`, `common-001`, `route-000` ... `route-110`.
+
+1. **One agent per batch, waves of 5.** Model `gemini-4-carbon`, effort `low` (Sonnet class also works). Finish the commons first, then routes in order.
+2. **The agent runs:**
+   - `node scripts/i18n-depth-batch-helper.js prep <lang> <batch>`: writes `tmp/<lang>/src_<batch>_<offset>.json` slices of about 250 keys.
+   - For each slice: write the translations to `tmp/<lang>/tr_<batch>_<offset>.json` with the same keys, then `merge <lang> <batch> <tr file>` (merges into `out/<lang>/<batch>.json` and deletes the part).
+   - `verify <lang> <batch>`. For each missing or invalid key, write a fix file `tmp/<lang>/tr_<short>_fix.json` (for example `tr_r012_fix.json` or `tr_c000_fix.json`), merge it, and verify again until it prints `PASS <batch>: n/n valid`.
+   - Delete its own `src_<batch>_*` slices when it passes.
+3. **Prompt template** (fill in `<LANG>`, `<Language>`, `<batch>`, `<WORK>`, `<REPO>`):
+
+   > Translate Stackpile depth batch `<batch>` into `<Language>` (`<LANG>`). Work dir `<WORK>`. Use `node <REPO>/scripts/i18n-depth-batch-helper.js`. Run `prep <LANG> <batch>`, then for each slice file listed, read it and write `<WORK>/tmp/<LANG>/tr_<batch>_<offset>.json` with EXACTLY the same keys and the translation as each value, then run `merge <LANG> <batch> <that file>`. Finally run `verify <LANG> <batch>`. Fix every missing or invalid key reported via a fix file plus merge, and repeat until PASS. Glossary: `<WORK>/glossary-<LANG>.json`; use its wording for UI labels. Rules: fluent, natural `<Language>` (formal register); plain text only, no HTML, never add `<` or `>`; keep every number exactly as ASCII digits as written in English, including the literal escape sequences `\u00d7` and `\u2026` if they appear in the source text; do not translate brand, product, file-format or code tokens (Stackpile, JSON, CSV, SQL, PDF, dbt, Snowflake, Ctrl+Enter, file extensions, URLs, identifiers); a string of 6+ words must not be left identical to English; if the English has a quoted label, keep quotes. Edit no other files. Report the final verify line.
+
+   Extra lines for **ja** (use the same pattern for ko and zh with their own script and politeness): polite です/ます for sentences; half-width ASCII digits only (never full-width or kanji numerals); never use ＜＞; quotes as 「…」 or "…"; any string of 3+ words MUST contain kana or kanji. For code-like strings, translate a comment, label or placeholder, or append a short word such as 変換, so the script check passes. For ar, ru and uk: the output must contain Arabic or Cyrillic script whenever the English has 3+ words. Keep ASCII digits.
+4. **Recovering from an agent "internal error" or timeout** (happens; the subagents depend on the Snowflake SSO session):
+   - `verify` the batch. If it already passes, move on.
+   - Otherwise merge any leftover `tmp/<lang>/tr_<batch>_*.json`, delete the `src_` slices whose keys are already in `out/`, and relaunch an agent with only the remaining slice file names, saying "DO NOT run prep".
+   - Small leftovers (a few untranslated titles) are quicker to fix by hand: write a fix file, then merge and verify.
+5. **Language done:** `verify <lang> common-000 common-001 route-000 ... route-110` (all 113 PASS), then `node scripts/generate-i18n-depth.js status <lang>` (expect 52573/52573 segments and 1137/1137 tools), then delete `tmp/<lang>`.
+6. **Build and test:** run section 9 with every finished language (for example `build fr de es pt ja`), then `node scripts/test-i18n-depth-edge.mjs /<lang>/tool/basic-auth /<lang>/tool/whiteboard /<lang>/tool/json-csv /<lang>/tool/snowflake-cost /<lang>/tool/pdf-rotate /<lang>/money /<lang>/data-engineering /<lang>/page/privacy /<lang>/page/pipelines` (expect exit 0). Commit `assets/i18n-depth/`, `functions/i18n-depth-index.js`, `sitemap-i18n-*.xml` and `scripts/sitemap-i18n-state.json`. Also commit `index.html`, `sw.js` and `assets/precache-manifest.json` if they changed only because of stamping and no unrelated work is in progress.
+
+Resume Japanese now: launch two agents for the leftover slices `src_common-000_832.json` and `src_common-001_699.json` ("DO NOT run prep"), then `route-003` onward in waves of 5.
 
 ## 8. Languages
 
