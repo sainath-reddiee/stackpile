@@ -5,11 +5,32 @@ __lazyFill("iceberg-maint",{id:"iceberg-maint",cat:"Data Engineering",name:"Iceb
  extras:'<label class="f" for="imEngine">Engine</label><select id="imEngine"><option value="iceberg-spark">Apache Iceberg — Spark SQL</option><option value="iceberg-trino">Apache Iceberg — Trino SQL</option><option value="delta">Delta Lake — Spark SQL</option></select>',
  run:function(inp){
    var eng=($("imEngine")&&$("imEngine").value)||"iceberg-spark";
-   var p=inp.split("|").map(function(x){return x.trim();});
-   if(p.length<3)throw new Error("Use: catalog.db.table | keep snapshots / retention (days) | target file size (MB) | optional ZORDER columns");
-   var parts=p[0].split("."),catName=parts[0],tbl=parts.slice(1).join("."),mb=parseInt(p[2],10),days=parseInt(p[1],10),zorder=(p[3]||"").split(",").map(function(x){return x.trim();}).filter(Boolean);
-   if(!(days>0))throw new Error("Retention days must be a positive number.");
-   if(!(mb>0))throw new Error("Target file size (MB) must be a positive number.");
+   if(["iceberg-spark","iceberg-trino","delta"].indexOf(eng)<0)throw new Error("Unknown engine \""+eng+"\" — pick Iceberg (Spark), Iceberg (Trino) or Delta Lake.");
+   var p=String(inp||"").split("|").map(function(x){return x.trim();});
+   if(p.length<3||p.length>4)throw new Error("Use: catalog.db.table | keep snapshots / retention (days) | target file size (MB) | optional ZORDER columns");
+   var parts=p[0].split(".").map(function(x){return x.trim();});
+   if(parts.length>3||parts.some(function(x){return !/^[A-Za-z_][\w]*$/.test(x);}))
+     throw new Error("Table name \""+p[0]+"\" is not a valid qualified identifier — use catalog.db.table with letters, digits and underscores only. Nothing unvalidated goes into generated SQL.");
+   if(eng==="iceberg-spark"&&parts.length!==3)
+     throw new Error("Iceberg on Spark needs the full catalog.db.table (got \""+p[0]+"\") — the maintenance procedures are called on the catalog and take db.table as an argument, so a shorter name would generate calls against the wrong (or an empty) table.");
+   p[0]=parts.join(".");
+   var catName=parts[0],tbl=parts.slice(1).join(".")||parts[0];
+   function whole(raw,label,min,max){
+     if(!/^\d+$/.test(raw))throw new Error(label+" must be a whole number, got \""+raw+"\" — fractional or non-numeric values are not silently truncated.");
+     var v=parseInt(raw,10);
+     if(v<min||v>max)throw new Error(label+" must be between "+min+" and "+max+", got "+v+".");
+     return v;
+   }
+   var days=whole(p[1],"Retention days",1,3650),mb=whole(p[2],"Target file size (MB)",16,4096);
+   if(eng==="delta"&&days<7)
+     throw new Error("Delta VACUUM retention of "+days+" day(s) is below Delta's 168-hour (7-day) safety floor — refusing to generate it. Files younger than that may still be referenced by running queries or streams; use at least 7 days.");
+   var zorder=(p[3]||"").split(",").map(function(x){return x.trim();}).filter(Boolean),zseen={};
+   zorder.forEach(function(c){
+     if(!/^[A-Za-z_][\w]*$/.test(c))throw new Error("ZORDER column \""+c+"\" is not a valid identifier (letters, digits, underscores). Nothing unvalidated goes into generated SQL.");
+     var k=c.toLowerCase(); if(zseen[k])throw new Error("ZORDER column \""+c+"\" is listed twice.");
+     zseen[k]=1;
+   });
+   if(zorder.length&&eng!=="delta")throw new Error("ZORDER columns only apply to Delta Lake — for Iceberg, sort order is a table property set at creation; remove the fourth section or switch the engine to Delta.");
    var cutoff=new Date(Date.now()-days*86400000).toISOString().slice(0,10);
    var out=[];
    if(eng==="delta"){

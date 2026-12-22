@@ -105,7 +105,9 @@ test("identifiers + dedupe: soda, ge, dq-sql",()=>{
   const ge=run("ge-generator","orders: order_id, total,"); pyOk(ge); assert.ok(!ge.includes('("")'));
   assert.throws(()=>run("ge-generator",'t: we"ird'),/not a plain identifier/);
   setVals({dqTable:"orders"});
-  const dq=run("dq-sql-gen","unit_price_usd\ncreated_at_ts\nunit_price_usd");
+  // duplicate column now fails loudly instead of silently deduping
+  assert.throws(()=>run("dq-sql-gen","unit_price_usd\ncreated_at_ts\nunit_price_usd"),/listed twice/);
+  const dq=run("dq-sql-gen","unit_price_usd\ncreated_at_ts");
   assert.match(dq,/non_negative_unit_price_usd/); assert.match(dq,/freshness_created_at_ts/);
   assert.equal((dq.match(/not_null_unit_price_usd/g)||[]).length,1);
 });
@@ -135,7 +137,7 @@ test("dbt-model: phantom column, quoted idents, key column, ENGINE, incremental"
 });
 test("dbt-schema candidate_name/uppercase; dbt-tests comments/comma/status",()=>{
   const sch=run("dbt-schema","orders: ORDER_ID, candidate_name, update_flag, placed_on");
-  assert.match(sch,/ORDER_ID\n        description: ""\n        data_tests: \[unique, not_null\]/);
+  assert.match(sch,/ORDER_ID\n        description: ""\n        data_tests:\n          - unique\n          - not_null/);
   assert.ok(!/candidate_name\n        description: ""\n        data_tests/.test(sch),sch);
   setVals({dtModel:"status"});
   const t=run("dbt-tests","# pasted from somewhere\norder_id, customer_id\nstatus: string");
@@ -153,7 +155,9 @@ test("dbt-ci runnable pipeline + adapter typo + branch quoting",()=>{
 });
 test("incremental-gen quoting/extra fields/ref source",()=>{
   assert.throws(()=>run("incremental-gen","fct | order'id | updated_at | raw.orders"),/unique_key/);
-  assert.throws(()=>run("incremental-gen","fct | order_id | updated_at | raw.orders | extra"),/Too many/);
+  // 5th field is now the options segment; a bare word there fails loudly
+  assert.throws(()=>run("incremental-gen","fct | order_id | updated_at | raw.orders | extra"),/must be key=value/);
+  assert.match(run("incremental-gen","fct | order_id | updated_at | raw.orders | lookback=3"),/where updated_at >= \{\{ dbt\.dateadd\('day', -3,/);
   assert.match(run("incremental-gen","fct | order_id | updated_at | ref('stg_orders')"),/\{\{ ref\('stg_orders'\) \}\}/);
 });
 test("sql-lineage phantom/case/perf + CTE column merge",()=>{
@@ -218,14 +222,18 @@ test("copy-into MATCH_BY, rbac views, scd2 guard, warehouse-compare, misc",()=>{
   const scd=run("scd2-merge","dim_customer | customer_id | name, city | src_customer");
   assert.match(scd,/FULL SNAPSHOT/); assert.match(scd,/greatest\(t\.effective_from/);
   setVals({wcTB:"-50",wcHrs:"200",wcStore:"10",wcSfRate:"2.50",wcBqRate:"6.25",wcDbRate:"0.12"});
-  const wc=run("warehouse-compare",""); assert.ok(!/BIGQUERY.*-\$/.test(wc),wc); assert.match(wc,/Gen1 at 4 credits/);
+  // negative workload now fails loudly instead of clamping to a plausible $0/negative
+  assert.throws(()=>run("warehouse-compare",""),/TB scanned \/ month must be a number >= 0/);
+  setVals({wcTB:"50",wcHrs:"200",wcStore:"10",wcSfRate:"2.50",wcBqRate:"6.25",wcDbRate:"0.12",wcSize:"Medium",wcGen:"gen1",wcBqMode:"ondemand",wcSlots:"100",wcSlotRate:"0.04",wcDbuHr:"10"});
+  const wc=run("warehouse-compare",""); assert.ok(!/BIGQUERY.*-\$/.test(wc),wc);
+  assert.match(wc,/SNOWFLAKE \(Medium Gen1\): {2}\$2,230/); assert.match(wc,/BIGQUERY \(on-demand\): \$513/);
   setVals({cpqCredits:"-10",cpqQueries:"100",cpqPrice:"2.5"});
   assert.throws(()=>run("cost-per-query",""),/above zero/);
   const sk=run("surrogate-key","snowflake | customer_id, region_code");
   assert.match(sk,/length\(coalesce/); assert.ok(!sk.includes("'~'"),sk);
-  setVals({ssGB:"100000",ssUsers:"100"});
+  setVals({ssGB:"100000",ssUsers:"100",ssWorkload:"etl",ssHours:"24",ssDays:"30",ssPrice:"2"});
   assert.match(run("snowflake-sizer",""),/3X-Large/);
-  assert.match(run("terraform-gen","ANALYTICS | COMPUTE_WH | medium | DATA_ENGINEER"),/warehouse_size  = "MEDIUM"/);
+  assert.match(run("terraform-gen","ANALYTICS | COMPUTE_WH | medium | DATA_ENGINEER"),/warehouse_size\s+= "MEDIUM"/);
   assert.throws(()=>run("terraform-gen","ANALYTICS | COMPUTE_WH | HUGE | DATA_ENGINEER"),/not a Snowflake size/);
   assert.ok(!run("sql-dedupe","orders | order_id | updated_at DESC").includes("DESC DESC"));
   assert.match(run("sql-to-csv-head","snowflake | acct | db | analytics | user@corp.com | ETL_WH | marts"),/warehouse=ETL_WH&schema=marts/);
