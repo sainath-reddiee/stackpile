@@ -71,8 +71,8 @@
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
     </style>
-    <link rel="stylesheet" href="/assets/css/shell.css?v=45ab4f46" />
-    <link rel="stylesheet" href="/assets/css/tool-docs.css?v=e085b4e5" />
+    <link rel="stylesheet" href="/assets/css/shell.css?v=02f46b22" />
+    <link rel="stylesheet" href="/assets/css/tool-docs.css?v=b8c36ba5" />
     <link rel="stylesheet" href="/assets/css/recent-files.css?v=ecdf48ea" />
     <link rel="stylesheet" href="/assets/css/rail.css?v=92a08099" />
   </head>
@@ -474,24 +474,30 @@
           </section>
 
           <section id="blogView" aria-label="Blog">
-            <div class="sec-head"><button type="button" class="act2 view-back" data-back>← Back</button><h1>Blog</h1><span class="rule"></span><span class="all" id="blogSub">Guides for every tool — deep dives for the data-engineering and finance bench, quick how-tos for everything else</span></div>
-            <div class="row" style="margin:0 0 14px;align-items:center;gap:12px;flex-wrap:wrap">
-              <input type="search" id="blogFilter" class="tsearch-input" placeholder="Filter guides by name or category…" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px;max-width:420px" />
-              <span id="blogCount" class="tpill" style="margin:0"></span>
+            <div class="sec-head" id="blogHead"><button type="button" class="act2 view-back" data-back>← Back</button><h1>Blog</h1><span class="rule"></span><span class="all" id="blogCount"></span></div>
+            <p class="blog-sub" id="blogSub">Practical guides for every tool and 1-click pipeline — deep dives on cost maths, SQL &amp; document workflows, plus honest limits before you run a file.</p>
+            <div class="blog-toolbar">
+              <input type="search" id="blogFilter" class="tsearch-input" placeholder="Filter guides by tool, topic or category…" aria-label="Filter guides" autocomplete="off" spellcheck="false" />
             </div>
+            <div class="blog-chips" id="blogCatChips" role="group" aria-label="Filter guides by category"></div>
             <div id="blogList"></div>
-            <div class="page-body" style="margin-top:20px">
+            <div class="page-body blog-foot-note">
               <p><strong>Data Engineering</strong> and <strong>Business &amp; Finance</strong> tools include long-form guides (cost maths, pipeline patterns, loan terminology). Every other tool has a short on-site guide with steps and a direct link to open the tool. Search above, or open any tool and use the guide from the Blog tab in the nav.</p>
             </div>
           </section>
 
           <section id="pageView" aria-label="Page">
-            <div class="panel">
-              <div id="pageBody" class="page-body"></div>
-              <noscript><div class="page-body"><p>Stackpile tools need JavaScript. Sponsor booking needs JavaScript for the online form; for questions email <a href="mailto:hello@stackpile.dev?subject=Stackpile%20sponsorship">hello@stackpile.dev</a>. General contact: <a href="mailto:contact@stackpile.dev">contact@stackpile.dev</a>.</p></div></noscript>
-              <div class="actions">
-                <button type="button" class="act" id="pageBack">← Back</button>
+            <div class="art-topbar" id="pageTopbar">
+              <div class="art-topbar-left">
+                <button type="button" class="act2 view-back" id="pageBack" data-i18n="back">← Back</button>
+                <nav class="art-trail" id="pageTrail" aria-label="Section navigation"><a class="art-trail-pill art-only" href="/blog" data-nav-page="blog">All guides</a></nav>
               </div>
+              <span class="art-read-pill" id="pageReadMeta" hidden></span>
+            </div>
+            <div class="panel" id="pageShell">
+              <div id="pageBody" class="page-body"></div>
+              <aside class="art-rail" id="artRail" aria-label="Article actions and outline" hidden></aside>
+              <noscript><div class="page-body"><p>Stackpile tools need JavaScript. Sponsor booking needs JavaScript for the online form; for questions email <a href="mailto:hello@stackpile.dev?subject=Stackpile%20sponsorship">hello@stackpile.dev</a>. General contact: <a href="mailto:contact@stackpile.dev">contact@stackpile.dev</a>.</p></div></noscript>
             </div>
           </section>
 
@@ -693,7 +699,7 @@ window.QRCode={toString:function(text,opts,cb){
   }catch(e){cb(e);}
 }};
 </script>
-<script>window.__SPV="20261221-1716";</script>
+<script>window.__SPV="20261222-0949";</script>
 <script defer src="/assets/js/cdn-lazy.js?v=70a19ca7"></script>
 <script defer src="/assets/js/tool-lazy.js?v=f1062f3c"></script>
 <script defer src="/assets/tools/data-and-formats/json-format.js?v=76565e18"></script>
@@ -724,7 +730,7 @@ var __MEDDATA_1="assets/data/med-cm27.js",__MEDDATA_2="assets/data/med-cm27.js",
 <script defer src="/assets/js/app-part-10.js?v=1c4c8839"></script>
 <script defer src="/assets/js/app-part-11.js?v=afa87e77"></script>
 <script defer src="/assets/js/app-part-12.js?v=93a7a717"></script>
-<script defer src="/assets/js/app-part-13.js?v=232089f1"></script>
+<script defer src="/assets/js/app-part-13.js?v=c8cb463d"></script>
 <script defer src="/assets/js/app-part-14.js?v=4f2f60de"></script>
 <script defer src="/assets/js/app-part-15.js?v=975e9e6f"></script>
 <script defer src="/assets/js/app-part-16.js?v=31d95905"></script>

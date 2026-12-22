@@ -89,12 +89,14 @@ a.td-relbtn{display:inline-flex;align-items:center;text-decoration:none}
    Loaded globally, so enriched blog articles (and .page-body pages) can use
    h2/h4, ordered lists, blockquotes, code blocks, tables, images and the
    callout / related classes below. Cream Pile Deck style throughout. */
-.art-body h2,.page-body h2{font-family:"Nunito","Inter",sans-serif;font-weight:900;font-size:1.35rem;line-height:1.25;margin:26px 0 8px}
+.art-body h2,.page-body h2{font-family:"Nunito","Inter",sans-serif;font-weight:900;font-size:1.38rem;line-height:1.25;letter-spacing:-.015em;margin:30px 0 10px;scroll-margin-top:84px}
+.art-body h3{scroll-margin-top:84px}
 .art-body h4,.page-body h4{font-family:"Nunito","Inter",sans-serif;font-weight:900;font-size:1rem;margin:18px 0 6px}
-.art-body ol,.page-body ol{margin:8px 0 8px 20px;padding:0}
+.art-body ol,.page-body ol{margin:10px 0 16px 22px;padding:0}
 .art-body strong,.page-body strong{font-weight:800;color:var(--ink)}
-.art-body a{font-weight:700;text-decoration:underline;text-underline-offset:2px}
-.art-lead{font-size:1.08rem;font-weight:600;line-height:1.55}
+.art-body a:not(.act):not(.act2):not(.spp-btn){color:var(--ink);font-weight:750;text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--accent);text-underline-offset:3px}
+.art-body a:not(.act):not(.act2):not(.spp-btn):hover{background:var(--yellow-soft)}
+.art-lead{font-size:1.12rem;font-weight:600;line-height:1.62;margin-bottom:18px}
 .art-body blockquote,.page-body blockquote{margin:14px 0;padding:10px 16px;border-left:8px solid var(--yellow);border-radius:0 12px 12px 0;background:var(--yellow-soft)}
 .art-body blockquote p,.page-body blockquote p{margin:4px 0}
 .art-body pre,.page-body pre{background:var(--code-bg);color:var(--code-ink,var(--ink));border:var(--border);border-radius:12px;padding:14px 16px;margin:14px 0;overflow-x:auto;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.85rem;line-height:1.55}
@@ -126,13 +128,14 @@ html[data-theme="dark"] .art-table-wrap{background:var(--panel-2)}
 .art-callout h3,.art-tip h3,.art-warn h3,.art-callout h4,.art-tip h4,.art-warn h4{margin-top:0}
 /* Related-links box at the foot of an article: heading + list of anchors,
    each optionally carrying a <span> description line. */
-.art-related{margin:22px 0 0;padding:16px;border:var(--border);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}
-.art-related h3,.art-related h4{margin-top:0}
-.art-related ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.art-related{margin:28px 0 0;padding:22px 0 0;border:0;border-top:2px dashed var(--line);border-radius:0;background:transparent;box-shadow:none}
+.art-related h3,.art-related h4{margin:0 0 12px}
+.art-related ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .art-related li{margin:0}
-.art-related a{display:block;text-decoration:none;font-weight:800;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--sidebar);color:var(--ink)}
-.art-related a:hover{background:var(--yellow-soft)}
-.art-related a span{display:block;font-weight:500;font-size:.84rem;color:var(--ink-2);margin-top:2px}
+.art-related a{display:block;text-decoration:none!important;font-weight:800;padding:12px 14px;border:var(--border);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:3px 3px 0 rgba(38,25,14,.08);transition:transform .08s ease,background .12s ease}
+.art-related a:hover{background:var(--yellow-soft);transform:translate(-1px,-1px)}
+.art-related a span{display:block;font-weight:500;font-size:.82rem;line-height:1.42;color:var(--ink-2);margin-top:3px}
+@media (max-width:640px){.art-related ul{grid-template-columns:1fr}}
 @media (max-width:560px){
   .art-body table,.page-body table{font-size:.84rem}
   .art-body th,.art-body td,.page-body table th,.page-body table td{padding:6px 8px}

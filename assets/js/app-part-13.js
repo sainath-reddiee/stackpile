@@ -309,10 +309,95 @@ install:{title:"Install Stackpile",desc:"Install Stackpile as an app on Android,
 "suite-it-incident":{title:"IT Incident Suite",desc:"HAR redaction, log triage, incident postmortems, env diffs, OpenAPI breaking changes and SBOM risk in one on-device suite.",body:'<p class="art-meta">Stackpile Suite · Free · On-device · No account</p><p>For support, SRE, QA and platform teams who get handed a HAR file, a log dump or a broken deploy. The IT Incident Suite turns raw evidence into a vendor ticket, a timeline and a blameless postmortem, with secrets masked before anything is shared. Evidence stays on this device.</p><div class="spp-stats"><span>Curated workflows</span><span>Files stay on this device</span><span>No sign-up</span></div><h2>Start with a workflow</h2><ol><li><strong>Prove the slow API:</strong> HAR to redacted evidence, slowest endpoints ranked, vendor-ready ticket drafted.</li><li><strong>Run the incident:</strong> logs to grouped errors, timeline, actions and a postmortem people will actually read.</li><li><strong>Prevent the repeat:</strong> env diff, OpenAPI breaking changes, dependency and SBOM risk before the next deploy.</li></ol><h2>1-click pipelines in this suite</h2><p>Tap Run and the whole chain carries your file through every step.</p><div data-suite-pipelines="it"></div><h2>Curated tools</h2><ul><li><a href="/tool/har-analyser" data-open-tool="har-analyser">HAR Analyser and Redactor</a></li><li><a href="/tool/log-triage-studio" data-open-tool="log-triage-studio">Log Triage Studio</a></li><li><a href="/tool/incident-postmortem" data-open-tool="incident-postmortem">Incident Timeline and Postmortem</a></li><li><a href="/tool/ticket-bug-builder" data-open-tool="ticket-bug-builder">Ticket and Bug Report Builder</a></li><li><a href="/tool/env-config-diff" data-open-tool="env-config-diff">Env and Config Diff with Masking</a></li><li><a href="/tool/openapi-breaking-diff" data-open-tool="openapi-breaking-diff">OpenAPI Breaking Changes Diff</a></li><li><a href="/tool/dependency-sbom-risk" data-open-tool="dependency-sbom-risk">Dependency and SBOM Risk</a></li><li><a href="/tool/ci-failure-analyser" data-open-tool="ci-failure-analyser">CI Failure Log Analyser</a></li><li><a href="/tool/security-headers-grader" data-open-tool="security-headers-grader">Security Headers Grader</a></li><li><a href="/tool/cloud-cost-bill-analyser" data-open-tool="cloud-cost-bill-analyser">Cloud Cost and Bill Analyser</a></li></ul><h2>Templates and checklists</h2><p>Download a starter file, fill it in, then run the matching pipeline. Templates are generated in your browser.</p><p><button type="button" class="spp-run" data-suite-template="it-incident-timeline">Incident timeline template (.md)</button> <button type="button" class="spp-run" data-suite-template="it-postmortem">Blameless postmortem template (.md)</button> </p><h2>Guides</h2><ul><li><a href="/blog/pipeline-it-har-redact-ticket">HAR to redacted vendor ticket</a></li><li><a href="/blog/pipeline-it-logs-incident-postmortem">Logs to incident postmortem</a></li><li><a href="/blog/pipeline-it-env-diff-deploy">Env diff to deploy checklist</a></li><li><a href="/blog/suite-it-incident-guide">IT Incident Suite guide</a></li></ul><h2>Limits, honestly</h2><ul><li>Redaction masks known secret patterns. Always eyeball the output before sharing, because unusual token formats can survive any pattern list.</li><li>SBOM output flags pinning and licence risk only. It makes no vulnerability-database claim.</li><li>Postmortems are drafts from your evidence. Owners, times and root cause still need human confirmation.</li></ul><section class="spp-cta"><h2>Reach this audience</h2><p>Sponsors reach IT, support and platform practitioners while they debug production evidence. Suite sponsorship is labelled, never influences rankings, and booking is manual-approved. Prices are on the Advertise page; book online via Dodo hosted checkout, with manual approval before going live.</p><p><a class="spp-btn" href="/page/sponsors" data-nav-page="sponsors">See sponsor slots</a> <a href="/page/suites" data-nav-page="suites">All Stackpile Suites</a></p></section><h2>Questions</h2><details><summary>Are HAR files and logs uploaded?</summary><p>No. Analysis and redaction run in your browser. Share only the redacted output you have reviewed.</p></details><details><summary>Does the SBOM check vulnerabilities?</summary><p>No. It lists components and flags pinning and licence risk; use your vulnerability scanner for CVEs.</p></details>'},
 suites:{title:"Stackpile Suites",desc:"Vertical suites for data engineering, GST business and IT incidents: curated pipelines, tools, templates and guides, free on-device.",body:'<p class="art-meta">Stackpile Suites · Free · On-device · No account</p><p>Suites package the pile by job, not by file type: curated pipelines, tools, templates and guides for one audience, with honest limits and a sponsor surface that names who is reached.</p><h2>Data Engineering Suite</h2><p>Snowflake, dbt, SodaCL and Airflow: source onboarding, lineage impact, cost savings and medallion packs.</p><p><a class="spp-btn" href="/page/suite-data-engineering" data-nav-page="suite-data-engineering">Open Data Engineering Suite</a></p><h2>GST Business Suite</h2><p>Indian invoicing and month-close: GST invoices, GSTR-1 summary, receipts, expenses and bank spend.</p><p><a class="spp-btn" href="/page/suite-gst-business" data-nav-page="suite-gst-business">Open GST Business Suite</a></p><h2>IT Incident Suite</h2><p>Production evidence to action: HAR redaction, log triage, postmortems, env and OpenAPI diffs, SBOM risk.</p><p><a class="spp-btn" href="/page/suite-it-incident" data-nav-page="suite-it-incident">Open IT Incident Suite</a></p><section class="spp-cta"><h2>Sponsor a suite audience</h2><p>Labelled placements, manual approval, no ranking influence. Reach data engineers, Indian small businesses, or IT practitioners by name.</p><p><a class="spp-btn" href="/page/sponsors" data-nav-page="sponsors">See sponsor slots</a></p></section>'},
 };
+function resetPageChrome(isArt404,blogHome){
+  var rail=$("artRail");if(rail){rail.hidden=true;rail.innerHTML="";}
+  var rm=$("pageReadMeta");if(rm){rm.hidden=true;rm.textContent="";}
+  var tr=$("pageTrail");
+  if(tr){
+    tr.innerHTML=isArt404?'<a class="art-trail-pill" href="'+esc(blogHome||"/blog")+'" data-nav-page="blog">All guides</a>':"";
+  }
+}
+function syncArticleChrome(a,date,isLoc){
+  var pb=$("pageBody");
+  var rawCat=(a&&a.cat)||"Data Engineering";
+  var t=a&&a.tool?toolById(a.tool):null;
+  var catDisp=(typeof tCat==="function")?tCat(rawCat):rawCat;
+  var readDisp=date+" · "+((a&&a.mins)||3)+" min read";
+  var metaEl=pb&&pb.querySelector?pb.querySelector(".art-meta"):null;
+  if(metaEl&&metaEl.textContent&&metaEl.textContent.indexOf(" · ")>=0){
+    var mParts=metaEl.textContent.split(" · ");
+    if(mParts.length>=3){
+      catDisp=mParts[1].trim()||catDisp;
+      readDisp=mParts.slice(2).join(" · ").trim()||readDisp;
+      metaEl.innerHTML='<span class="ed-cat-pill">'+esc(catDisp)+'</span><span class="ed-meta-txt">'+esc(readDisp)+'</span>';
+    }
+  }
+  var blogHome=(typeof spLocaleUrl==="function")?spLocaleUrl("/blog"):"/blog";
+  var allLbl=(isLoc&&typeof tStr==="function"&&tStr("navBlog"))?tStr("navBlog"):"All guides";
+  var tr=$("pageTrail");
+  if(tr){
+    var catLinkHtml="";
+    if(rawCat==="Pipelines"){
+      var pHref=(typeof spLocaleUrl==="function")?spLocaleUrl("/page/pipelines"):"/page/pipelines";
+      catLinkHtml='<span class="art-trail-sep hide-mob" aria-hidden="true">›</span><a class="art-trail-pill hide-mob" href="'+esc(pHref)+'" data-nav-page="pipelines">'+esc(catDisp)+'</a>';
+    }else{
+      var navCat=(rawCat==="Compare"&&t&&t.cat)?t.cat:(rawCat!=="Compare"?rawCat:"");
+      if(navCat){
+        var cLbl=(navCat===rawCat)?catDisp:((typeof tCat==="function")?tCat(navCat):navCat);
+        catLinkHtml='<span class="art-trail-sep hide-mob" aria-hidden="true">›</span><a class="art-trail-pill hide-mob" href="'+esc(artCatHref(navCat))+'" data-nav-cat="'+esc(navCat)+'">'+esc(cLbl)+'</a>';
+      }
+    }
+    tr.innerHTML='<a class="art-trail-pill" href="'+esc(blogHome)+'" data-nav-page="blog">'+esc(allLbl)+'</a>'+catLinkHtml;
+  }
+  var rm=$("pageReadMeta");
+  if(rm){rm.textContent=readDisp;rm.hidden=false;}
+  var ctaWrap=pb&&pb.querySelector?pb.querySelector(".art-cta"):null;
+  var ctaLink=ctaWrap&&ctaWrap.querySelector?ctaWrap.querySelector("a.act"):null;
+  if(!isLoc&&ctaWrap&&ctaLink&&ctaLink.textContent&&t&&!(ctaWrap.querySelector&&ctaWrap.querySelector(".ed-cta-copy"))){
+    var copyDiv=document.createElement("div");
+    copyDiv.className="ed-cta-copy";
+    copyDiv.innerHTML="<b>Ready to run "+esc(t.name)+"?</b><span>"+(artIsByok(t)?"Uses your own API key in your browser — Stackpile never sees your data.":"Runs in your browser tab — no upload, no account.")+"</span>";
+    ctaWrap.insertBefore(copyDiv,ctaLink);
+  }
+  var rail=$("artRail");
+  if(!rail)return;
+  var railHtml="";
+  if(t){
+    var toolHref=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
+    var byok=artIsByok(t);
+    var kicker=isLoc?"Stackpile":(byok?"BYOK · Your API key":"100% On-device");
+    var btnTxt=(ctaLink&&ctaLink.textContent&&ctaLink.textContent.trim())?ctaLink.textContent.trim():("Open "+tName(t)+" →");
+    var tDesc=(typeof toolI18nEntry==="function"&&toolI18nEntry(t))?toolI18nEntry(t)[1]:(t.desc||"");
+    var pipeBtn="";
+    if(a&&a.slug&&a.slug.indexOf("pipeline-")===0){
+      var pipeHref=(typeof spLocaleUrl==="function")?spLocaleUrl("/page/pipelines"):"/page/pipelines";
+      pipeBtn='<a class="act2 rail-sec-btn" href="'+esc(pipeHref)+'" data-nav-page="pipelines">1-Click Pipelines →</a>';
+    }
+    railHtml+='<div class="rail-card"><div class="rail-card-kicker'+(byok?" is-byok":"")+'">'+esc(kicker)+'</div><h4>'+esc(tName(t))+'</h4>'+(tDesc?'<p>'+esc(artTrunc(tDesc,115))+'</p>':'')+'<a class="act" href="'+esc(toolHref)+'" data-open-tool="'+esc(t.id)+'">'+esc(btnTxt)+'</a>'+pipeBtn+'</div>';
+  }
+  var ab=pb&&pb.querySelector?pb.querySelector(".art-body"):null;
+  var heads=ab&&ab.querySelectorAll?Array.prototype.slice.call(ab.querySelectorAll("h2")):[];
+  if(!heads.length&&ab&&ab.querySelectorAll){
+    heads=Array.prototype.slice.call(ab.querySelectorAll("h3")).filter(function(h){return !(h.closest&&h.closest(".art-related"));});
+  }
+  var relH=ab&&ab.querySelector?ab.querySelector(".art-related h3"):null;
+  if(relH&&relH.textContent&&heads.indexOf(relH)<0)heads.push(relH);
+  heads=heads.filter(function(h){return h&&h.textContent&&h.textContent.trim();});
+  if(heads.length>=2){
+    heads.forEach(function(h,idx){if(!h.id)h.id="art-sec-"+idx;});
+    var tocTitle=isLoc?"§":"On this page";
+    railHtml+='<div class="rail-card"><div class="rail-toc-head">'+esc(tocTitle)+'</div><ul class="toc-list">'+heads.map(function(h,idx){
+      return '<li><a href="#'+esc(h.id)+'" data-art-jump="'+esc(h.id)+'"'+(idx===0?' class="active"':'')+'>'+esc(h.textContent.trim())+'</a></li>';
+    }).join("")+'</ul></div>';
+  }
+  rail.innerHTML=railHtml;
+  rail.hidden=!railHtml;
+}
 function renderPage(key){
   var p=PAGES[key];if(!p)return;
   CURPAGE={v:"page",key:key};
   pageFrom="home";
+  resetPageChrome(false);
   $("pageBody").innerHTML='<h1 style="font-size:1.5rem;font-weight:900;letter-spacing:-.02em;margin:0 0 6px">'+esc(p.title)+'</h1>'+p.body;
   if(typeof spLocaleizeAnchors==="function")spLocaleizeAnchors($("pageBody"));
   if(key==="coffee"&&typeof window.fillSupportLinks==="function")window.fillSupportLinks();
@@ -332,6 +417,7 @@ function renderArticle(slug){
        article unreachable until a hard refresh. */
     pageFrom="blog";
     CURPAGE={v:"page",article:slug};
+    resetPageChrome(true,blogHome);
     $("pageBody").innerHTML='<p class="art-meta">Blog</p><h1 style="font-size:1.5rem;margin:0 0 6px">That article is not here</h1><div class="art-body"><p>There is no article at /blog/'+esc(slug)+' — the link may be from before the article moved, or the page may have loaded with files from before the latest update. A hard refresh (Ctrl+F5) usually fixes the second case.</p><p><a class="act" href="'+esc(blogHome)+'" data-nav-page="blog">Browse all guides →</a></p></div>';
     return;
   }
@@ -354,6 +440,7 @@ function renderArticle(slug){
     if(PT&&PT.pauseWatch)PT.pauseWatch();
     try{
       $("pageBody").innerHTML='<p class="art-meta">Blog · '+esc(a.cat||"Data Engineering")+' · '+esc(date)+' · '+a.mins+' min read</p><h1 style="font-size:1.5rem;margin:0 0 6px">'+esc(a.title)+'</h1><div class="art-body">'+body+(t?'<div class="art-cta"><a class="act" href="'+esc(toolHref)+'" data-open-tool="'+esc(t.id)+'">Open the '+esc(t.name)+' →</a></div>':"")+artRelatedBoxHtml(a)+'</div>';
+      syncArticleChrome(a,date,false);
       if(typeof spLocaleizeAnchors==="function")spLocaleizeAnchors($("pageBody"));
     }finally{
       if(PT&&PT.resumeWatch)PT.resumeWatch();
@@ -366,6 +453,7 @@ function renderArticle(slug){
     if(!edgeKeep){
       $("pageBody").innerHTML='<p class="art-meta">Blog · '+esc(a.cat||"Data Engineering")+' · '+esc(date)+'</p><h1 style="font-size:1.5rem;margin:0 0 6px">'+esc(a.title)+'</h1><div class="art-body" data-sp-art-pending></div>';
     }
+    syncArticleChrome(a,date,true);
   }
   if(locOk){
     /* Error 1102/bandwidth fix: fetch only the part whose sorted-slug
@@ -379,6 +467,7 @@ function renderArticle(slug){
       try{
         $("pageBody").innerHTML=art[2];
         document.title=art[0]+" — Stackpile";
+        syncArticleChrome(a,date,true);
         if(typeof spLocaleizeAnchors==="function")spLocaleizeAnchors($("pageBody"));
       }finally{
         if(PT&&PT.resumeWatch)PT.resumeWatch();
@@ -426,17 +515,46 @@ function renderArticle(slug){
       }).catch(function(){paintEn();});
   }
 }
-var BLOG_FILTER="";
+var BLOG_FILTER="",BLOG_CAT="";
 function renderBlog(){
   var wrap=$("blogList");if(!wrap)return;
-  var all=getAllArticles();
+  var rawAll=getAllArticles();
+  /* Identical-title cards (duplicate-tool guide twins) show once. */
+  var seenTitle={};
+  var all=rawAll.filter(function(a){var k=String(a.title||"").toLowerCase();if(seenTitle[k])return false;seenTitle[k]=1;return true;});
+  var catCounts={};
+  all.forEach(function(a){var c=a.cat||"Data Engineering";catCounts[c]=(catCounts[c]||0)+1;});
+  var chipsEl=$("blogCatChips");
+  if(chipsEl){
+    var orderedCats=[];
+    if(catCounts["Pipelines"])orderedCats.push("Pipelines");
+    if(typeof CATORDER!=="undefined"){
+      CATORDER.forEach(function(c){if(catCounts[c]&&orderedCats.indexOf(c)<0)orderedCats.push(c);});
+    }
+    Object.keys(catCounts).forEach(function(c){if(orderedCats.indexOf(c)<0)orderedCats.push(c);});
+    var allLbl=(typeof tStr==="function"&&tStr("allCats"))?tStr("allCats"):"All";
+    chipsEl.innerHTML='<button type="button" class="bchip'+(BLOG_CAT===""?" on":"")+'" data-blog-cat="">'+esc(allLbl)+' <span class="cnt">'+all.length+'</span></button>'+
+      orderedCats.map(function(c){
+        var lbl=(typeof tCat==="function")?tCat(c):c;
+        return '<button type="button" class="bchip'+(BLOG_CAT===c?" on":"")+'" data-blog-cat="'+esc(c)+'">'+esc(lbl)+' <span class="cnt">'+catCounts[c]+'</span></button>';
+      }).join("");
+    if(!chipsEl.getAttribute("data-wired")){
+      chipsEl.setAttribute("data-wired","1");
+      chipsEl.addEventListener("click",function(e){
+        var b=e.target&&e.target.closest?e.target.closest("[data-blog-cat]"):null;
+        if(!b)return;
+        BLOG_CAT=b.getAttribute("data-blog-cat")||"";
+        renderBlog();
+      });
+    }
+  }
   var q=(BLOG_FILTER||"").toLowerCase().trim();
-  var list=q?all.filter(function(a){
+  var list=all.filter(function(a){
+    if(BLOG_CAT&&(a.cat||"Data Engineering")!==BLOG_CAT)return false;
+    if(!q)return true;
     var hay=(a.title+" "+(a.excerpt||"")+" "+(a.cat||"")+" "+a.slug).toLowerCase();
     return hay.indexOf(q)>=0;
-  }):all;
-  /* Identical-title cards (duplicate-tool guide twins) show once. */
-  var seenTitle={};list=list.filter(function(a){var k=String(a.title||"").toLowerCase();if(seenTitle[k])return false;seenTitle[k]=1;return true;});
+  });
   var bc=$("blogCount");if(bc)bc.textContent=list.length+" guide"+(list.length===1?"":"s");
   var PT=window.StackpilePageTranslate;
   var lang=(typeof CUR_LANG!=="undefined"&&CUR_LANG)||window.__SP_LOCALE||"en";
@@ -444,7 +562,7 @@ function renderBlog(){
   try{
     wrap.innerHTML=list.length?'<div class="blog-grid">'+list.map(function(a,i){
       var href=(typeof spLocaleUrl==="function")?spLocaleUrl("/blog/"+a.slug):"/blog/"+a.slug;
-      return '<a class="blog-card'+(i===0&&!q?" feat":"")+'" style="text-decoration:none" href="'+esc(href)+'" data-article="'+a.slug+'"><span class="bc-tag">'+esc(a.cat||"Data Engineering")+'</span><b>'+esc(a.title)+'</b><span class="bc-ex">'+esc(a.excerpt)+'</span><span class="bc-meta">'+(a.auto?"Guide · ":"")+a.mins+' min read</span></a>';
+      return '<a class="blog-card'+(i===0&&!q&&!BLOG_CAT?" feat":"")+'" style="text-decoration:none" href="'+esc(href)+'" data-article="'+a.slug+'"><span class="bc-tag">'+esc(a.cat||"Data Engineering")+'</span><b>'+esc(a.title)+'</b><span class="bc-ex">'+esc(a.excerpt)+'</span><span class="bc-meta">'+(a.auto?"Guide · ":"")+a.mins+' min read</span></a>';
     }).join("")+'</div>':'<div class="empty" role="status">No guides match. <button type="button" class="fclear" id="blogClearFilter">Clear filter</button></div>';
   }finally{
     if(PT&&PT.resumeWatch)PT.resumeWatch();
@@ -453,7 +571,7 @@ function renderBlog(){
   /* One intentional pass after the wholesale grid replace — avoids the
      MutationObserver queuing every card as its own translate root. */
   if(lang!=="en"&&PT&&PT.translatePage)PT.translatePage(lang,wrap,{quiet:true});
-  var bcf=$("blogClearFilter");if(bcf)bcf.addEventListener("click",function(){BLOG_FILTER="";var bf2=$("blogFilter");if(bf2)bf2.value="";renderBlog();});
+  var bcf=$("blogClearFilter");if(bcf)bcf.addEventListener("click",function(){BLOG_FILTER="";BLOG_CAT="";var bf2=$("blogFilter");if(bf2)bf2.value="";renderBlog();});
   var bf=$("blogFilter");
   if(bf&&!bf.getAttribute("data-wired")){
     bf.setAttribute("data-wired","1");
@@ -462,6 +580,18 @@ function renderBlog(){
 }
 document.addEventListener("click",function(e){
   if(!e.target||typeof e.target.closest!=="function")return;
+  var jmp=e.target.closest("[data-art-jump]");
+  if(jmp){
+    e.preventDefault();
+    var tid=jmp.getAttribute("data-art-jump");
+    var sec=tid?document.getElementById(tid):null;
+    if(sec&&sec.scrollIntoView)sec.scrollIntoView({behavior:"smooth",block:"start"});
+    var rl=$("artRail");
+    if(rl&&rl.querySelectorAll){
+      Array.prototype.forEach.call(rl.querySelectorAll(".toc-list a"),function(x){x.classList.toggle("active",x===jmp);});
+    }
+    return;
+  }
   var a=e.target.closest("[data-article],[data-open-tool],[data-nav-page],[data-nav-view],[data-nav-cat]");
   if(!a)return;
   /* Real anchors now: let ctrl/cmd/shift/alt and middle clicks do what the
@@ -481,6 +611,26 @@ document.addEventListener("click",function(e){
     else if(w==="recent")openLibrary("recent");
     syncNav();}
 });
+(function wireArtTocScroll(){
+  var ticking=false;
+  window.addEventListener("scroll",function(){
+    if(ticking||!document.body||!document.body.classList.contains("pagev"))return;
+    var rl=$("artRail");if(!rl||rl.hidden)return;
+    ticking=true;
+    requestAnimationFrame(function(){
+      ticking=false;
+      var links=rl.querySelectorAll?Array.prototype.slice.call(rl.querySelectorAll(".toc-list a[data-art-jump]")):[];
+      if(!links.length)return;
+      var active=links[0];
+      for(var i=0;i<links.length;i++){
+        var id=links[i].getAttribute("data-art-jump");
+        var h=id?document.getElementById(id):null;
+        if(h&&h.getBoundingClientRect&&h.getBoundingClientRect().top<=120)active=links[i];
+      }
+      links.forEach(function(l){l.classList.toggle("active",l===active);});
+    });
+  },{passive:true});
+})();
 $("pageBack").addEventListener("click",function(){goBack();});
 /* ===== Article enrichment (W2-A) =====
    Auto and helper articles are built from window.TOOL_DOCS (assets/js/docs/*.js,
