@@ -49,11 +49,23 @@ function applyLang(code){
   if(typeof renderChips==="function")renderChips();
   if(typeof renderDir==="function")renderDir();
   if(activeTool){
-    document.getElementById("toolName").textContent=tName(activeTool);
-    document.getElementById("toolDesc").textContent=(CUR_LANG!=="en"&&TOOL_I18N[CUR_LANG]&&TOOL_I18N[CUR_LANG][activeTool.id])?tDesc(activeTool):activeTool.desc;
+    /* Edge-localized first open (see selectTool): the guide slots on
+       screen are already in this language; rebuilding them in English
+       here reintroduces the flash page-translate then has to undo.
+       A switch to any other language clears the preserve. */
+    var spPres=window.__SP_DEPTH_PRESERVED;
+    var spKeep=!!(spPres&&spPres.lang===CUR_LANG&&spPres.id===activeTool.id);
+    if(!spKeep&&spPres){
+      window.__SP_DEPTH_PRESERVED=null;
+      ["toolName","toolDesc","toolTags","toolExtras","calcGuide","howTo"].forEach(function(k){
+        var el=document.getElementById(k);if(el)el.removeAttribute("data-no-translate");
+      });
+    }
+    if(!spKeep)document.getElementById("toolName").textContent=tName(activeTool);
+    if(!spKeep)document.getElementById("toolDesc").textContent=(CUR_LANG!=="en"&&TOOL_I18N[CUR_LANG]&&TOOL_I18N[CUR_LANG][activeTool.id])?tDesc(activeTool):activeTool.desc;
     var ir=document.getElementById("imgRun");if(ir&&activeTool.special==="image")ir.textContent=imgRunLabel(activeTool.imgMode);
-    if(typeof buildHowTo==="function")buildHowTo();
-    if(typeof buildCalcGuide==="function")buildCalcGuide();
+    if(typeof buildHowTo==="function"&&!spKeep)buildHowTo();
+    if(typeof buildCalcGuide==="function"&&!spKeep)buildCalcGuide();
     var fn=document.getElementById("focusName");if(fn)fn.textContent=tName(activeTool);
     var fc=document.getElementById("focusCat");if(fc){fc.textContent=tStr("catPrefix")+tCat(activeTool.cat);fc.setAttribute("href","/"+(typeof spCatSlug==="function"?spCatSlug(activeTool.cat):"categories"));}
   }

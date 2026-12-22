@@ -2042,18 +2042,48 @@ function selectTool(id){
   if(drBtn){drBtn.hidden=!isStudioFocus;drBtn.setAttribute("aria-expanded","false");}
   trackRecent(activeTool.id);
   bumpUsage(activeTool.id,"open");
-  $("toolName").textContent=tName(activeTool);
+  /* Edge-localized first open: the served HTML already carries this
+     tool's guide/FAQ/extras in the locale language (depth injection).
+     Rebuilding them from the English JS data and letting page-translate
+     swap back after its pack fetch is the English first-paint flash.
+     Preserve the server slots on the first open of the deep-linked
+     tool; SPA navigation and language switches rebuild as before. */
+  var spPreserve=null;
+  try{
+    var spLoc=window.__SP_LOCALE;
+    if(spLoc&&spLoc!=="en"&&!window.__SP_DEPTH_PRESERVE_DONE&&
+       (location.pathname==="/"+spLoc+"/tool/"+activeTool.id||
+        location.pathname==="/"+spLoc+"/tool/"+activeTool.id+"/")){
+      spPreserve={};
+      ["toolName","toolDesc","toolTags","toolExtras","calcGuide","howTo"].forEach(function(k){
+        var el=$(k);if(el&&el.innerHTML.trim())spPreserve[k]=el.innerHTML;
+      });
+      if(!spPreserve.howTo&&!spPreserve.calcGuide)spPreserve=null;
+      else{
+        window.__SP_DEPTH_PRESERVED={lang:spLoc,id:activeTool.id};
+        /* Already in the page language: keep page-translate from
+           re-translating it as if it were English source. Removed
+           again on any rebuild below. */
+        Object.keys(spPreserve).forEach(function(k){var el=$(k);if(el)el.setAttribute("data-no-translate","");});
+      }
+    }
+    window.__SP_DEPTH_PRESERVE_DONE=1;
+  }catch(e){spPreserve=null;}
+  if(!spPreserve)["toolName","toolDesc","toolTags","toolExtras","calcGuide","howTo"].forEach(function(k){
+    var el=$(k);if(el)el.removeAttribute("data-no-translate");
+  });
+  if(!(spPreserve&&spPreserve.toolName))$("toolName").textContent=tName(activeTool);
   var fcEl=$("focusCat");if(fcEl)fcEl.setAttribute("href","/"+spCatSlug(activeTool.cat));
-  $("toolDesc").textContent=toolI18nEntry(activeTool)?toolI18nEntry(activeTool)[1]:activeTool.desc;
+  if(!(spPreserve&&spPreserve.toolDesc))$("toolDesc").textContent=toolI18nEntry(activeTool)?toolI18nEntry(activeTool)[1]:activeTool.desc;
   var ttEl=$("toolTags");
-  if(ttEl)ttEl.innerHTML=toolTags(activeTool).map(function(g){return "<span>"+esc(tagLabel(g))+"</span>";}).join("");
-  $("toolExtras").innerHTML=activeTool.extras||"";
+  if(ttEl&&!(spPreserve&&spPreserve.toolTags))ttEl.innerHTML=toolTags(activeTool).map(function(g){return "<span>"+esc(tagLabel(g))+"</span>";}).join("");
+  if(!(spPreserve&&spPreserve.toolExtras))$("toolExtras").innerHTML=activeTool.extras||"";
   if(activeTool.id==="snowflake-cost"&&typeof sfSyncUI==="function")sfSyncUI();
   /* Build the calculator guide FIRST among the render steps: it depends
      only on activeTool, and building it here means a hiccup in the sample
      auto-run, a widget init or the how-to can never leave #calcGuide
      sitting empty and hidden under a working calculator. */
-  if(typeof buildCalcGuide==="function")buildCalcGuide();
+  if(typeof buildCalcGuide==="function"&&!(spPreserve&&spPreserve.calcGuide))buildCalcGuide();
   var isImage=activeTool.special==="image";
   if(isImage){$("imgRun").textContent=imgRunLabel(activeTool.imgMode);$("imgFile").multiple=!!SP_IMG_MULTI[activeTool.id];spImgControls();if(typeof spB3Init==="function")spB3Init();if(typeof spB4Init==="function")spB4Init();}
   var isFile=(activeTool.special==="pdf"||activeTool.special==="pdfsig"||activeTool.special==="qpdf"||activeTool.special==="filecrypt"||activeTool.special==="exif"||activeTool.special==="file"||activeTool.special==="ocr"||activeTool.special==="docx"||activeTool.special==="xlsx"||activeTool.special==="pptx"||activeTool.special==="video"||activeTool.special==="aiimg"||activeTool.special==="aiaudio"||activeTool.special==="aipdf"||activeTool.special==="audiotool"||activeTool.special==="videotool"||activeTool.special==="batchimg"||activeTool.special==="spectro"||activeTool.special==="aicolor");
@@ -2102,7 +2132,7 @@ function selectTool(id){
   initWidget();
   if(typeof spB5Init==="function")spB5Init();
   if(typeof spB6Init==="function")spB6Init();
-  buildHowTo();
+  if(!(spPreserve&&spPreserve.howTo))buildHowTo();
   refreshDropzones();
   enhanceExtrasUploads();
 }
