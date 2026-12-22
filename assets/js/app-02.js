@@ -4338,7 +4338,7 @@ function p1ModelDictionary(model){
   return out.join("\n");
 }
 TOOLS.push(
-__lt("data-engineering/er-diagrammer",{id:"er-diagrammer",cat:"Data Engineering",name:"ER Diagrammer & Data Dictionary",desc:"Paste a schema as DBML, SQL CREATE TABLE statements or Prisma models and get the whole modelling workbench: a drawn ER diagram (download as SVG or PNG), the data dictionary as Markdown, and exports as Mermaid, DBML or DDL for five dialects. Paste a second, newer schema and it also writes the migration between the two — ALTER statements up and down, with lock warnings. Parsed and drawn entirely in this tab; the notation handling is written in-house from the public DBML spec, not lifted from any diagram tool."},["noInput","widget","extras"])
+__lt("data-engineering/er-diagrammer",{id:"er-diagrammer",cat:"Data Engineering",name:"ER Diagrammer & Data Dictionary",desc:"Paste a schema as DBML, SQL CREATE TABLE statements or Prisma models and get the whole modelling workbench: a drawn ER diagram (download as SVG or PNG), the data dictionary as Markdown, and exports as Mermaid, DBML or DDL for five dialects. Paste a second, newer schema and it also writes the migration between the two — ALTER statements up and down, with lock warnings. Parsed and drawn entirely in this tab; the notation handling is written in-house from the public DBML spec, not lifted from any diagram tool."},["noInput","widget","extras","hideTextUI"])
 );
 function erdLayout(model){
   var byName={};model.tables.forEach(function(t){byName[t.name]=t;});

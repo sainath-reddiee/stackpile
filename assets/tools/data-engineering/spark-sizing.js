@@ -2,7 +2,7 @@
 "use strict";
 __lazyFill("spark-sizing",{id:"spark-sizing",cat:"Data Engineering",name:"Spark Executor Sizing Calculator",desc:"The standard Spark executor recipe — 5 cores per executor, one core and ~1 GB per node left for the OS — from your cluster's nodes, cores and RAM.",
  sample:"",
- extras:'<div class="row"><div><label class="f" for="spkNodes">Worker nodes</label><input type="number" id="spkNodes" value="6"></div><div><label class="f" for="spkCores">Cores per node</label><input type="number" id="spkCores" value="16"></div><div><label class="f" for="spkRam">RAM per node (GB)</label><input type="number" id="spkRam" value="64"></div></div><div class="row"><div><label class="f" for="spkPerExec">Target cores / executor</label><select id="spkPerExec"><option value="5" selected>5 (standard)</option><option value="4">4</option><option value="3">3</option><option value="2">2 (memory-heavy)</option></select></div><div><label class="f" for="spkDyn">Dynamic allocation</label><select id="spkDyn"><option value="off" selected>Off — fixed instances</option><option value="on">On — min/max executors</option></select></div></div>',
+ extras:'<div class="row"><div><label class="f" for="spkNodes">Worker nodes</label><input type="number" id="spkNodes" value="6"></div><div><label class="f" for="spkCores">Cores per node</label><input type="number" id="spkCores" value="16"></div><div><label class="f" for="spkRam">RAM per node (GB)</label><input type="number" id="spkRam" value="64"></div></div><div class="row"><div><label class="f" for="spkPerExec">Target cores / executor</label><select id="spkPerExec"><option value="5" selected>5 (standard)</option><option value="4">4</option><option value="3">3</option><option value="2">2 (memory-heavy)</option></select></div><div><label class="f" for="spkDyn">Dynamic allocation</label><select id="spkDyn"><option value="off" selected>Off — fixed instances</option><option value="on">On — min/max executors</option></select></div></div><div class="row"><div><label class="f" for="spkPreset">Cloud instance preset (per worker)</label><select id="spkPreset"><option value="custom" selected>Custom cores/RAM above</option><option value="m5.4xlarge">AWS m5.4xlarge — 16 vCPU / 64 GiB</option><option value="r5.4xlarge">AWS r5.4xlarge — 16 vCPU / 128 GiB</option><option value="c5.9xlarge">AWS c5.9xlarge — 36 vCPU / 72 GiB</option><option value="m5.8xlarge">AWS m5.8xlarge — 32 vCPU / 128 GiB</option><option value="n2-standard-16">GCP n2-standard-16 — 16 vCPU / 64 GB</option><option value="n2-highmem-16">GCP n2-highmem-16 — 16 vCPU / 128 GB</option></select></div><div><label class="f" for="spkWorkload">Workload</label><select id="spkWorkload"><option value="etl" selected>ETL / SQL</option><option value="shuffle">Shuffle-heavy joins</option><option value="ml">ML / iterative (cache-heavy)</option><option value="stream">Streaming</option></select></div></div>',
  noInput:true,run:function(){
   function num(id,label,min,max,integer){
     var e=$(id),raw=e?String(e.value).trim():"";
@@ -13,9 +13,13 @@ __lazyFill("spark-sizing",{id:"spark-sizing",cat:"Data Engineering",name:"Spark 
     return v;
   }
   function sel(id,def){var e=$(id);return e&&e.value?String(e.value):def;}
+  var PRESETS={"m5.4xlarge":[16,64],"r5.4xlarge":[16,128],"c5.9xlarge":[36,72],"m5.8xlarge":[32,128],"n2-standard-16":[16,64],"n2-highmem-16":[16,128]};
+  var preset=sel("spkPreset","custom"), workload=sel("spkWorkload","etl");
+  if(preset!=="custom"&&!PRESETS[preset])throw new Error("Unknown instance preset '"+preset+"'.");
+  if(["etl","shuffle","ml","stream"].indexOf(workload)<0)throw new Error("Unknown workload '"+workload+"' — etl, shuffle, ml or stream.");
   var n=num("spkNodes","Worker nodes",1,10000,true),
-      c=num("spkCores","Cores per node",1,512,true),
-      r=num("spkRam","RAM per node (GB)",1,8192,false),
+      c=preset==="custom"?num("spkCores","Cores per node",1,512,true):PRESETS[preset][0],
+      r=preset==="custom"?num("spkRam","RAM per node (GB)",1,8192,false):PRESETS[preset][1],
       target=parseInt(sel("spkPerExec","5"),10),
       dyn=sel("spkDyn","off")==="on";
   if([2,3,4,5].indexOf(target)<0)throw new Error("Target cores / executor must be 2, 3, 4 or 5.");
@@ -30,7 +34,8 @@ __lazyFill("spark-sizing",{id:"spark-sizing",cat:"Data Engineering",name:"Spark 
   if(execCores<1)execCores=1;
   var execs=perNode*n;
   var memPer=usableRam/perNode;
-  var over=Math.max(0.384,memPer*0.1);
+  var overFrac={etl:0.1,shuffle:0.2,ml:0.15,stream:0.2}[workload];
+  var over=Math.max(0.384,memPer*overFrac);
   var heap=memPer-over;
   if(heap<0.5)throw new Error("Only "+memPer.toFixed(2)+" GB per executor fits on a "+r+" GB node — add RAM or use fewer, larger nodes. Minimum workable is ~1 GB heap + overhead per executor.");
   function gb(x){return x>=10?String(Math.floor(x)):x.toFixed(1).replace(/\.0$/,"");}
@@ -53,11 +58,24 @@ __lazyFill("spark-sizing",{id:"spark-sizing",cat:"Data Engineering",name:"Spark 
   }else{
     lines.push("--conf spark.executor.instances="+execs+" \\");
   }
+  var drvCores=Math.min(4,Math.max(1,execCores)), drvMem=Math.min(32,Math.max(2,Math.ceil(execs/25)*2));
   lines.push("--conf spark.executor.cores="+execCores+" \\",
     "--conf spark.executor.memory="+heapS+" \\",
     "--conf spark.executor.memoryOverhead="+overS+" \\",
+    "--conf spark.driver.cores="+drvCores+" \\",
+    "--conf spark.driver.memory="+drvMem+"g \\",
+    "--conf spark.driver.memoryOverhead="+Math.max(384,Math.round(drvMem*102.4))+"m \\",
     "--conf spark.sql.shuffle.partitions="+(execs*execCores*2),
     "");
+  if(preset!=="custom")lines.splice(3,0,"Instance preset: "+preset+" ("+c+" vCPU / "+r+" GB per worker) — cores/RAM fields ignored.");
+  lines.push("Memory split per executor: heap "+heapS+" (unified region ~"+(heap*0.6).toFixed(1)+" GB execution+storage at memory.fraction=0.6, storage share ~"+(heap*0.3).toFixed(1)+" GB) + overhead "+overS+" ("+Math.round(overFrac*100)+"% for "+workload+" — off-heap, shuffle buffers, native libs).",
+    "Driver: "+drvCores+" cores / "+drvMem+"g heap — sized for "+execs+" executors' task metadata"+(workload==="ml"?" and model broadcast; collect() of big results still OOMs any driver":"")+"; raise it if you collect() large results or run many concurrent jobs.",
+    heap>=8?"GC: heap ≥8 GB — use G1GC: --conf spark.executor.extraJavaOptions=\"-XX:+UseG1GC -XX:InitiatingHeapOccupancyPercent=35\" (and the same for the driver). Watch GC time in the Spark UI; >10% of task time = shrink heap per executor (more, smaller executors) before tuning flags."
+          :"GC: heap under 8 GB — default G1GC on modern JDKs is fine; watch GC time in the Spark UI before tuning flags.");
+  if(dyn)lines.push("Dynamic allocation needs shuffle data to survive executor removal: enable the external shuffle service (YARN) or spark.dynamicAllocation.shuffleTracking.enabled=true (Kubernetes/standalone), else removed executors force stage recomputation.",
+    "executorIdleTimeout defaults can thrash on bursty stages — set spark.dynamicAllocation.executorIdleTimeout=120s+ for shuffle-heavy jobs.");
+  if(workload==="stream")lines.push("Streaming: fixed executors usually beat dynamic allocation (state stores + receivers dislike churn) — if you keep dynamic allocation on, set minExecutors to cover peak state, not average load.");
+  lines.push("");
   warnings.forEach(function(w){lines.push("⚠ "+w);});
   if(warnings.length)lines.push("");
   lines.push("Why ~5 cores: storage throughput peaks around 5 concurrent tasks per executor;",

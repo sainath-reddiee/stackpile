@@ -64,9 +64,13 @@ test("mermaid-erd: decimal(10,2) and varchar(100) stay one valid column",()=>{
   const o=run("mermaid-erd","order_items: order_item_id bigint, qty decimal(10,2), name varchar(100), payload struct<a:int,b:string>");
   assert.match(o,/decimal qty/);
   assert.match(o,/varchar name/);
-  assert.match(o,/struct payload/);
+  // struct<a:int,b:string> becomes one valid Mermaid type token (letters/
+  // digits/underscores) that keeps the field detail instead of bare "struct".
+  assert.match(o,/struct_of_a_int_b_string payload/);
+  assert.equal((o.match(/payload/g)||[]).length,1);
   assert.ok(!o.includes("2)"),o);
   assert.ok(!o.includes("("),o);
+  assert.ok(!o.includes("<"),o);
 });
 test("mermaid-erd: irregular plurals are PK, self-references relate",()=>{
   const o=run("mermaid-erd","people: person_id bigint, name string\ncategories: category_id bigint, parent_category_id bigint, label string\nemployees: employee_id bigint, manager_id bigint");
@@ -75,10 +79,14 @@ test("mermaid-erd: irregular plurals are PK, self-references relate",()=>{
   assert.match(o,/categories \|\|--o\{ categories : "parent_category_id"/);
   assert.match(o,/employees \|\|--o\{ employees : "manager_id"/);
 });
-test("mermaid-erd: garbage, duplicates, quoted names throw",()=>{
+test("mermaid-erd: garbage, duplicates throw; quoted names sanitised",()=>{
   assert.throws(()=>run("mermaid-erd",""),/one line per table/);
   assert.throws(()=>run("mermaid-erd","not a table line"),/Cannot parse line/);
-  assert.throws(()=>run("mermaid-erd",'"weird name": id bigint'),/Cannot parse line/);
+  // Quoted names are now supported: sanitised to a valid entity + mapping note.
+  const quoted=run("mermaid-erd",'"weird name": id bigint');
+  assert.match(quoted,/%% weird name is drawn as weird_name/);
+  assert.match(quoted,/weird_name \{/);
+  assert.match(quoted,/bigint id PK/);
   assert.throws(()=>run("mermaid-erd","t: id bigint\nt: id bigint"),/defined twice/);
   assert.throws(()=>run("mermaid-erd","t: id bigint, id string"),/appears twice/);
   assert.throws(()=>run("mermaid-erd","t: qty decimal(10,2"),/Unbalanced/);

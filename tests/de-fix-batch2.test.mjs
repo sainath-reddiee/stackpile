@@ -82,15 +82,18 @@ test("csv-profile: 250k rows, null semantics, hex/semicolon honesty",()=>{
 test("dq-rule-gen: invalid guards, escaping, duplicate columns/rules",()=>{
   assert.throws(()=>run("dq-rule-gen","orders | status: values[]"),/empty/);
   assert.throws(()=>run("dq-rule-gen","orders | total: range 100..0"),/inverted/);
-  assert.throws(()=>run("dq-rule-gen","orders | total: range 1.2.3..5"),/plain decimal/);
+  // malformed bound is rejected as an unknown rule, naming the valid forms
+  assert.throws(()=>run("dq-rule-gen","orders | total: range 1.2.3..5"),/unknown rule 'range 1\.2\.3\.\.5'.*range=0\.\.100/);
   assert.throws(()=>run("dq-rule-gen","orders | placed_on: freshness 0h"),/above zero/);
   assert.throws(()=>run("dq-rule-gen","my table | id: unique"),/not a plain identifier/);
-  assert.throws(()=>run("dq-rule-gen","orders | total: range 0..5 | total: range 0..9"),/two 'range' rules/);
-  const out=run("dq-rule-gen","orders | name: values[o'brien, a: b] | id: unique | id: not_null");
+  assert.throws(()=>run("dq-rule-gen","orders | total: range 0..5, range 0..9"),/two 'range' rules/);
+  // a column declared in two segments now fails loudly instead of merging
+  assert.throws(()=>run("dq-rule-gen","orders | total: range 0..5 | total: range 0..9"),/listed twice/);
+  const out=run("dq-rule-gen","orders | name: values[o'brien, a: b] | id: unique, not_null");
   assert.match(out,/o''brien/); assert.equal((out.match(/- name: id/g)||[]).length,1);
-  assert.match(out,/having count\(\*\) > 0/);
+  assert.match(out,/GROUP BY id HAVING COUNT\(\*\) > 1/);
   const rangeOnly=run("dq-rule-gen","orders | total: range 0..5");
-  assert.match(rangeOnly,/# range rule/);
+  assert.match(rangeOnly,/-- total must stay within 0\.\.5/);
 });
 test("json-schema-validate: null crash fixed, items/enum, not-checked note",()=>{
   assert.match(run("json-schema-validate",'{"schema":{"type":"object","required":["id"]},"data":null}'),/INVALID/);
@@ -118,11 +121,12 @@ test("freshness-sla future/abc; odcs logicalType/owner/hours",()=>{
   assert.throws(()=>run("freshness-sla","2026-12-08T06:30:00 | abc"),/positive number/);
   assert.throws(()=>run("freshness-sla","2026-12-08T06:30:00 | -2"),/positive number/);
   setVals({odcsOwner:"team: core",odcsFresh:"24"});
-  const odcs=run("odcs-contract","orders: order_id bigint, pickup_point point, span interval, total decimal(10,2)");
+  const odcs=run("odcs-contract","orders: order_id bigint, pickup_point point, dropoff geography, span interval, total decimal(10,2)");
   assert.match(odcs,/logicalType: string\n        physicalType: point/);
-  assert.match(odcs,/username: 'team: core'/); yamlOk(odcs);
+  assert.match(odcs,/logicalType: string\n        physicalType: geography/);
+  assert.match(odcs,/username: ["']team: core["']/); yamlOk(odcs);
   setVals({odcsOwner:"data",odcsFresh:"-5"});
-  assert.throws(()=>run("odcs-contract","orders: id bigint"),/positive number/);
+  assert.throws(()=>run("odcs-contract","orders: id bigint"),/freshness_hours='-5' must be a plain number/);
 });
 
 /* ---------- dbt ---------- */
@@ -179,16 +183,20 @@ test("sql-lineage phantom/case/perf + CTE column merge",()=>{
 });
 
 /* ---------- snowflake ---------- */
-test("snowflake-cost clamps + simple storage sync",()=>{
-  const base={sfMode:"tech",sfEdition:"1",sfRegion:"0",sfSize:"2",sfGen:"gen1",sfClusters:"1",sfPattern:"hours",sfHours:"8",sfDays:"22",sfStorageTB:"10",sfDiscount:"0",sfCsHours:"0",sfSlCluster:"0",sfSlMv:"0",sfSlSearch:"0",sfSlRepl:"0",sfSlQas:"0",sfSlTasks:"0",sfSlFlex:"0",sfPipeGB:"0",sfEgRegionTB:"0",sfEgRegionRate:"20",sfEgCloudTB:"0",sfEgCloudRate:"90",sfAiCredits:"0",sfAiScope:"global"};
-  // SF globals live in boot-registry.js helpers slice
-  setVals({...base,sfHours:"100",sfSlCluster:"-100"});
-  const out=run("snowflake-cost","");
-  assert.match(out,/clamped to 24/); assert.ok(!/Serverless features: -/.test(out),out);
-  setVals({...base,sfMode:"simple",sfSDataTB:"100",sfSQueries:"500",sfSQuerySec:"20",sfSDays:"365",sfSLoadGB:"0",sfStorageTB:"10"});
+test("snowflake-cost loud bounds + simple storage",()=>{
+  const base={sfMode:"tech",sfEdition:"1",sfRegion:"0",sfContract:"ondemand",sfSize:"2",sfGen:"gen1",sfMinClusters:"1",sfMaxClusters:"1",sfClusters:"1",sfScalingPolicy:"standard",sfPattern:"hours",sfHours:"8",sfDays:"22",sfStartsPerDay:"1",sfAutoSuspendSec:"600",sfStorageTB:"10",sfStorageTTGB:"0",sfStorageFailGB:"0",sfStorageStageGB:"0",sfDiscount:"0",sfCustomCreditPrice:"0",sfGrowthPct:"0",sfCsHours:"0",sfSlCluster:"0",sfSlMv:"0",sfSlSearch:"0",sfSlRepl:"0",sfSlQas:"0",sfSlTasks:"0",sfSlFlex:"0",sfPipeGB:"0",sfPipeStreamingGB:"0",sfSlOptimaGB:"0",sfPeakConcurrency:"0",sfAvgQuerySec:"0",sfQueuePct:"0",sfEgRegionTB:"0",sfEgRegionRate:"20",sfEgCloudTB:"0",sfEgCloudRate:"90",sfAiCredits:"0",sfAiScope:"global",sfSBursts:"10",sfSAutoSuspendSec:"600"};
+  // out-of-range values now fail loudly instead of being silently clamped
+  setVals({...base,sfHours:"100"});
+  assert.throws(()=>run("snowflake-cost",""),/Busy query hours \/ day must be at most 24.*Nothing was clamped/);
+  setVals({...base,sfSlCluster:"-100"});
+  assert.throws(()=>run("snowflake-cost",""),/Automatic clustering.*must be at least 0.*Nothing was clamped/);
+  // Simple mode: sfSDataTB only sizes the warehouse; storage bills from sfStorageTB
+  setVals({...base,sfMode:"simple",sfSDataTB:"100",sfSQueries:"500",sfSQuerySec:"20",sfSDays:"22",sfSLoadGB:"0",sfStorageTB:"100"});
   const simple=run("snowflake-cost","");
-  assert.match(simple,/Storage: 100 TB/); assert.match(simple,/clamped to 31/);
+  assert.match(simple,/Storage: active 100 TB/);
   assert.match(simple,/not estimated in Simple mode/);
+  setVals({...base,sfMode:"simple",sfSDataTB:"100",sfSQueries:"500",sfSQuerySec:"20",sfSDays:"365",sfSLoadGB:"0",sfStorageTB:"100"});
+  assert.throws(()=>run("snowflake-cost",""),/Workdays \/ month must be at most 31.*Nothing was clamped/);
 });
 test("file-cost TSV/forced/BQ rate/by-user/tz/negative",()=>{
   function fc(vals){ setVals(Object.assign({fcKind:"auto",fcSize:"4",fcPrice:"3.00"},vals)); ctx.initFileCost(); el("fcRun").click();
@@ -231,7 +239,10 @@ test("copy-into MATCH_BY, rbac views, scd2 guard, warehouse-compare, misc",()=>{
   setVals({cpqCredits:"-10",cpqQueries:"100",cpqPrice:"2.5"});
   assert.throws(()=>run("cost-per-query",""),/above zero/);
   const sk=run("surrogate-key","snowflake | customer_id, region_code");
-  assert.match(sk,/length\(coalesce/); assert.ok(!sk.includes("'~'"),sk);
+  // length-prefix case-when form: NULL is '-1:', '' is '0:' — distinct keys
+  assert.match(sk,/case when customer_id is null then '-1:' else concat\(cast\(length\(cast\(customer_id as VARCHAR\)/);
+  assert.match(sk,/case when region_code is null then '-1:' else concat\(cast\(length\(cast\(region_code as VARCHAR\)/);
+  assert.ok(!sk.includes("'~'"),sk);
   setVals({ssGB:"100000",ssUsers:"100",ssWorkload:"etl",ssHours:"24",ssDays:"30",ssPrice:"2"});
   assert.match(run("snowflake-sizer",""),/3X-Large/);
   assert.match(run("terraform-gen","ANALYTICS | COMPUTE_WH | medium | DATA_ENGINEER"),/warehouse_size\s+= "MEDIUM"/);
@@ -291,7 +302,7 @@ test("avro-jsonschema mapping, json-schema merge, flatten collision, explainer l
 /* ---------- cross ---------- */
 test("cross generators",()=>{
   const py=run("pyspark-template","s3://lake/raw/orders | s3://lake/gold/orders | order_id, region | placed_on");
-  assert.match(py,/partitionBy\('order_id', 'region'\)/); pyOk(py);
+  assert.match(py,/partitionBy\(["']order_id["'], ["']region["']\)/); pyOk(py);
   const star=run("star-schema","fct_orders: total | date: day, month | customer: name");
   assert.equal((star.match(/date_key/g)||[]).length>=1,true);
   assert.ok(!/date_key int not null/.test(star),star);

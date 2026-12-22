@@ -82,17 +82,25 @@ test("api: cursor URL auto-detects cursor pagination; stale params stripped", ()
   const out = run("api-pipeline", "https://api.example.com/orders?cursor=abc&page=3 | id");
   pyOk(out);
   assert.match(out, /Detected cursor pagination/);
-  assert.match(out, /params\['cursor'\] = cursor/);
+  assert.match(out, /params\['cursor'\] = token/);
   assert.ok(!out.includes("cursor=abc"));
+  assert.ok(!out.includes("page=3"));
 });
 test("api: watermark variants, auth env vars, option validation", () => {
   const full = run("api-pipeline", "https://api.example.com/orders | none | auth=bearer");
   pyOk(full);
-  assert.ok(!full.includes("WATERMARK"));
-  assert.match(full, /os\.environ\['API_TOKEN'\]/);
+  // watermark=none: constants are explicitly None and the since param is
+  // guarded off (params only gets it when SINCE_PARAM is set) — full load
+  assert.match(full, /^SINCE_PARAM = None$/m);
+  assert.match(full, /^WATERMARK_FIELD = None$/m);
+  assert.match(full, /params = \{SINCE_PARAM: since\} if SINCE_PARAM and since is not None else \{\}/);
+  assert.match(full, /env\('API_TOKEN'\)/);
   const since = run("api-pipeline", "https://api.example.com/orders | updated_at | since_param=updated_after | page_size=250");
-  assert.match(since, /"updated_after": WATERMARK/);
-  assert.match(since, /'per_page': 250/);
+  pyOk(since);
+  assert.match(since, /^SINCE_PARAM = "updated_after"$/m);
+  assert.match(since, /params = \{SINCE_PARAM: since\}/);
+  assert.match(since, /^PAGE_SIZE = 250$/m);
+  assert.match(since, /'per_page': PAGE_SIZE/);
   assert.throws(() => run("api-pipeline", "https://a.com/x | id | pagination=sideways"), /must be page/);
   assert.throws(() => run("api-pipeline", "https://a.com/x | id | auth=oauth"), /must be none/);
   assert.throws(() => run("api-pipeline", "https://a.com/x | id | page_size=0"), /1-1000/);
@@ -151,7 +159,7 @@ test("contract: constraints parsed into fields, not folded into type", () => {
   assert.equal(byName.total.default, 0);
   assert.equal(byName.customer_id.references, "customers.id");
   assert.equal(byName.note.required, false);
-  assert.equal(byName.pan.pii, true);
+  assert.equal(byName.pan.classification, "pii");
   const rules = y.quality.map((q) => q.rule);
   assert.ok(rules.includes("no_duplicates_on(id)"));
   assert.ok(rules.includes("email is not null"));
@@ -170,7 +178,7 @@ test("contract: duplicates / missing type / unknown constraint fail loudly", () 
   assert.throws(() => run("data-contract", "orders: id, total"), /no type/);
   assert.throws(() => run("data-contract", "orders: id wibble"), /not a recognised SQL type/);
   assert.throws(() => run("data-contract", "orders: id bigint frobnicate"), /unrecognised constraint/);
-  assert.throws(() => run("data-contract", "orders: id bigint | freshness_hours=9999"), /0-720/);
+  assert.throws(() => run("data-contract", "orders: id bigint | freshness_hours=9999"), /out of range \(0 < value ≤ 8760\)/);
   assert.throws(() => run("data-contract", "garbage"), /CREATE TABLE/);
 });
 

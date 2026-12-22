@@ -2,7 +2,7 @@
 "use strict";
 __lazyFill("iceberg-table",{id:"iceberg-table",cat:"Data Engineering",name:"Iceberg / Lakehouse DDL",desc:"Generate an Apache Iceberg CREATE TABLE with partitioning in Spark SQL syntax (USING iceberg, days() transform) — from “table: col type, …”. Snowflake managed Iceberg tables use different DDL (CATALOG / EXTERNAL_VOLUME), so treat this output as Spark.",
  sample:"gold_orders: order_id bigint, customer_id bigint, total decimal(10,2), placed_on date",
- extras:'<div class="row"><div><label class="f" for="iceCatalog">Catalog.namespace (if table unqualified)</label><input type="text" id="iceCatalog" value="lake.analytics"></div><div><label class="f" for="icePart">Partition transform</label><select id="icePart"><option value="auto">Auto: days() on first date/timestamp</option><option value="days">days(col)</option><option value="months">months(col)</option><option value="years">years(col)</option><option value="hours">hours(col)</option><option value="identity">identity (col)</option><option value="bucket">bucket(16, col)</option><option value="truncate">truncate(10, col)</option><option value="none">No partitioning</option></select></div><div><label class="f" for="icePartCol">Partition column (optional)</label><input type="text" id="icePartCol" placeholder="first date column"></div></div>',
+ extras:'<div class="row"><div><label class="f" for="iceCatalog">Catalog.namespace (if table unqualified)</label><input type="text" id="iceCatalog" value="lake.analytics"></div><div><label class="f" for="icePart">Partition transform</label><select id="icePart"><option value="auto">Auto: days() on first date/timestamp</option><option value="days">days(col)</option><option value="months">months(col)</option><option value="years">years(col)</option><option value="hours">hours(col)</option><option value="identity">identity (col)</option><option value="bucket">bucket(16, col)</option><option value="truncate">truncate(10, col)</option><option value="none">No partitioning</option></select></div><div><label class="f" for="icePartCol">Partition column / spec (optional)</label><input type="text" id="icePartCol" placeholder="placed_on or days(placed_on), bucket(32, customer_id)"></div></div><div class="row"><div><label class="f" for="iceFormat">Format version</label><select id="iceFormat"><option value="2" selected>v2 (row-level deletes)</option><option value="3">v3 (deletion vectors, row lineage)</option><option value="1">v1 (append-only legacy)</option></select></div><div><label class="f" for="iceSort">Sort order columns (optional)</label><input type="text" id="iceSort" placeholder="customer_id, placed_on"></div><div><label class="f" for="iceWriteMode">Write mode</label><select id="iceWriteMode"><option value="append" selected>Append-mostly</option><option value="merge">Merge / upsert heavy</option><option value="stream">Streaming ingest</option></select></div></div>',
  run:function(inp){
    var m=String(inp||"").trim().match(/^([^:]+):\s*(.+)$/s); if(!m)throw new Error("Use: table_name: col1 type, col2 type");
    var IDENT=/^[A-Za-z_][\w]*$/, RESERVED=/^(select|from|where|table|order|group|user|check|primary|key|index|values|column|partition|using)$/i;
@@ -32,7 +32,7 @@ __lazyFill("iceberg-table",{id:"iceberg-table",cat:"Data Engineering",name:"Iceb
    if(cur.trim())cols.push(cur.trim());
    if(!cols.length||cols.some(function(c){return !c;}))throw new Error("List at least one column as: col_name type (e.g. order_id bigint).");
    // Recursive Iceberg/Spark type validation; returns the normalised type.
-   var BASE={boolean:1,byte:1,tinyint:1,short:1,smallint:1,int:1,integer:1,long:1,bigint:1,float:1,double:1,string:1,binary:1,date:1,timestamp:1,timestamptz:1};
+   var BASE={boolean:1,byte:1,tinyint:1,short:1,smallint:1,int:1,integer:1,long:1,bigint:1,float:1,double:1,string:1,binary:1,date:1,timestamp:1,timestamptz:1,uuid:1,time:1};
    function parseType(s,whole){
      s=s.trim();var low=s.toLowerCase();
      if(BASE[low])return low==="integer"?"int":low==="tinyint"?"byte":low==="smallint"?"short":low;
@@ -51,7 +51,7 @@ __lazyFill("iceberg-table",{id:"iceberg-table",cat:"Data Engineering",name:"Iceb
          if(seen[fm[1].toLowerCase()])throw new Error("Duplicate struct field '"+fm[1]+"' in '"+whole+"'.");
          seen[fm[1].toLowerCase()]=1;
          return fm[1]+": "+parseType(fm[2],whole);}).join(", ")+">";}
-     throw new Error("Type '"+s+"' in '"+whole+"' is not an Iceberg type I recognise — use boolean/byte/short/int/long/float/double/decimal(p,s)/string/binary/date/timestamp, or nested array<…>, map<k,v>, struct<name:type,…>.");
+     throw new Error("Type '"+s+"' in '"+whole+"' is not an Iceberg type I recognise — use boolean/byte/short/int/long/float/double/decimal(p,s)/string/binary/date/timestamp/uuid/time, or nested array<…>, map<k,v>, struct<name:type,…>.");
    }
    function splitTop(s){var out=[],d=0,c="";for(var j=0;j<s.length;j++){var ch=s[j];
      if(ch==="("||ch==="<")d++;else if(ch===")"||ch===">")d--;
@@ -73,29 +73,82 @@ __lazyFill("iceberg-table",{id:"iceberg-table",cat:"Data Engineering",name:"Iceb
    var partCol=(($("icePartCol")&&$("icePartCol").value)||"").trim();
    if(["auto","days","months","years","hours","identity","bucket","truncate","none"].indexOf(mode)<0)
      throw new Error("Unknown partition transform '"+mode+"' — choose auto, days, months, years, hours, identity, bucket, truncate or none.");
+   function findCol(n){return parsed.filter(function(x){return x.name.toLowerCase()===n.toLowerCase();})[0]||null;}
+   function transform(fn,col,n){
+     var temporal=col.type==="date"||col.type==="timestamp"||col.type==="timestamptz";
+     if((fn==="days"||fn==="months"||fn==="years"||fn==="hours")&&!temporal)
+       throw new Error(fn+"() only applies to date/timestamp columns — '"+col.name+"' is "+col.type+". Use bucket/truncate/identity for it.");
+     if(fn==="hours"&&col.type==="date")throw new Error("hours() needs a timestamp column — '"+col.name+"' is a date; use days().");
+     if(fn==="bucket"||fn==="truncate"){
+       if(!Number.isInteger(n)||n<1||n>100000)throw new Error(fn+" width/buckets must be a whole number 1–100000 — got "+n+".");
+       if(fn==="truncate"&&!(col.type==="string"||col.type==="binary"||/^(byte|short|int|long|decimal)/.test(col.type)))
+         throw new Error("truncate() applies to string/binary/integer/decimal columns — '"+col.name+"' is "+col.type+".");
+       return fn+"("+n+", "+qi(col.name)+")";
+     }
+     return fn==="identity"?qi(col.name):fn+"("+qi(col.name)+")";
+   }
    var part="";
-   if(mode!=="none"){
+   if(mode!=="none"&&partCol&&/[(),]/.test(partCol)){
+     // Full spec: days(placed_on), bucket(32, customer_id), region
+     var specs=splitTop(partCol).map(function(x){return x.trim();}).filter(Boolean);
+     if(specs.length>4)throw new Error("Partition spec has "+specs.length+" fields — past ~4, partition count multiplies faster than pruning helps. Keep the 2–3 columns queries actually filter by.");
+     var seenSpec={};
+     part=specs.map(function(sp){
+       var mm=sp.match(/^(days|months|years|hours|identity)\(\s*([A-Za-z_][\w]*)\s*\)$/i)
+             ||sp.match(/^(bucket|truncate)\(\s*(\d+)\s*,\s*([A-Za-z_][\w]*)\s*\)$/i);
+       var fn,colName,n=null;
+       if(mm&&mm.length===3){fn=mm[1].toLowerCase();colName=mm[2];}
+       else if(mm){fn=mm[1].toLowerCase();n=parseInt(mm[2],10);colName=mm[3];}
+       else if(/^[A-Za-z_][\w]*$/.test(sp)){fn="identity";colName=sp;}
+       else throw new Error("Partition field '"+sp+"' is not understood — use days(col), months(col), hours(col), bucket(32, col), truncate(10, col) or a bare column for identity.");
+       var col=findCol(colName);
+       if(!col)throw new Error("Partition column '"+colName+"' is not one of the columns ("+parsed.map(function(x){return x.name;}).join(", ")+").");
+       var rendered=transform(fn,col,n);
+       if(seenSpec[rendered])throw new Error("Partition field '"+sp+"' is listed twice.");
+       seenSpec[rendered]=1;
+       return rendered;
+     }).join(", ");
+   }else if(mode!=="none"){
      var col=null;
      if(partCol){validIdent(partCol,"Partition column");
-       col=parsed.filter(function(x){return x.name.toLowerCase()===partCol.toLowerCase();})[0];
+       col=findCol(partCol);
        if(!col)throw new Error("Partition column '"+partCol+"' is not one of the columns ("+parsed.map(function(x){return x.name;}).join(", ")+").");}
      else col=parsed.filter(function(x){return x.type==="date"||x.type==="timestamp"||x.type==="timestamptz";})[0]||null;
      if(mode==="auto"&&!col){/* no date column: unpartitioned, stated below */}
      else{
        if(!col)throw new Error("Transform "+mode+"() needs a partition column — name one, or add a date/timestamp column.");
-       var temporal=col.type==="date"||col.type==="timestamp"||col.type==="timestamptz";
-       if((mode==="days"||mode==="months"||mode==="years"||mode==="hours")&&!temporal)
-         throw new Error(mode+"() only applies to date/timestamp columns — '"+col.name+"' is "+col.type+". Use bucket/truncate/identity for it.");
-       if(mode==="hours"&&col.type==="date")throw new Error("hours() needs a timestamp column — '"+col.name+"' is a date; use days().");
-       var fn=mode==="auto"?"days":mode;
-       part=fn==="identity"?qi(col.name):fn==="bucket"?"bucket(16, "+qi(col.name)+")":fn==="truncate"?"truncate(10, "+qi(col.name)+")":fn+"("+qi(col.name)+")";
+       part=transform(mode==="auto"?"days":mode,col,mode==="bucket"?16:mode==="truncate"?10:null);
      }
    }
+   var fmt=(($("iceFormat")&&$("iceFormat").value)||"2").trim();
+   if(["1","2","3"].indexOf(fmt)<0)throw new Error("Format version must be 1, 2 or 3 — got '"+fmt+"'.");
+   var writeMode=(($("iceWriteMode")&&$("iceWriteMode").value)||"append").trim().toLowerCase();
+   if(["append","merge","stream"].indexOf(writeMode)<0)throw new Error("Write mode must be append, merge or stream — got '"+writeMode+"'.");
+   if(fmt==="1"&&writeMode==="merge")throw new Error("Format v1 has no row-level deletes — merge/upsert needs format-version 2 (or 3).");
+   var sortRaw=(($("iceSort")&&$("iceSort").value)||"").trim(),sortCols=[];
+   if(sortRaw){
+     sortCols=sortRaw.split(",").map(function(x){return x.trim();}).filter(Boolean);
+     var seenSort={};
+     sortCols=sortCols.map(function(n){validIdent(n,"Sort column");
+       var c=findCol(n); if(!c)throw new Error("Sort column '"+n+"' is not one of the columns.");
+       if(seenSort[c.name.toLowerCase()])throw new Error("Sort column '"+n+"' listed twice.");
+       seenSort[c.name.toLowerCase()]=1; return c.name;});
+     if(sortCols.length>4)throw new Error("Sort order on "+sortCols.length+" columns dilutes clustering — keep ≤4, most-filtered first.");
+   }
+   var props=["'format-version' = '"+fmt+"'","'write.parquet.compression-codec' = 'zstd'","'write.target-file-size-bytes' = '536870912'"];
+   if(writeMode==="merge")props.push("'write.delete.mode' = 'merge-on-read'","'write.update.mode' = 'merge-on-read'","'write.merge.mode' = 'merge-on-read'");
+   if(writeMode==="stream")props.push("'write.distribution-mode' = 'hash'","'commit.retry.num-retries' = '10'");
+   props.push("'history.expire.max-snapshot-age-ms' = '604800000'","'history.expire.min-snapshots-to-keep' = '10'","'write.metadata.delete-after-commit.enabled' = 'true'","'write.metadata.previous-versions-max' = '20'");
    var lines=["CREATE TABLE "+tparts.map(qi).join(".")+" (",
      parsed.map(function(x){return "    "+qi(x.name)+" "+x.type+x.suffix;}).join(",\n"),
      ") USING iceberg"];
    if(part)lines.push("PARTITIONED BY ("+part+")");
-   else lines.push("-- No partition spec: add PARTITIONED BY (days(<date_col>)) or bucket(16, <key>) before this table grows — retrofitting partitioning later means a rewrite.");
-   lines.push("TBLPROPERTIES ('format-version' = '2', 'write.parquet.compression-codec' = 'zstd');");
+   else lines.push("-- No partition spec: add PARTITIONED BY (days(<date_col>)) or bucket(16, <key>) before this table grows — retrofitting partitioning later means a rewrite (partition evolution exists, but old files keep the old spec).");
+   lines.push("TBLPROPERTIES ("+props.join(", ")+");");
+   if(sortCols.length)lines.push("","-- Sort order (clustering inside partitions; compaction honours it with strategy => 'sort'):",
+     "ALTER TABLE "+tparts.map(qi).join(".")+" WRITE ORDERED BY "+sortCols.map(qi).join(", ")+";");
+   if(fmt==="3")lines.push("-- Format v3: deletion vectors + row lineage; verify every engine that reads this table supports v3 before committing — older readers fail loudly, not gracefully.");
+   if(fmt==="1")lines.push("-- Format v1: append-only legacy. No row-level deletes; plan the v2 upgrade before the first MERGE lands.");
+   lines.push("-- Target file size 512 MB via write.target-file-size-bytes; maintenance (rewrite_data_files/expire_snapshots) keeps it there — see the Iceberg maintenance tool.");
    return lines.join("\n");
  }});

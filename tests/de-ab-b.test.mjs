@@ -72,14 +72,21 @@ test("scd2: composite key emits valid joins in every dialect",()=>{
   for(const d of ["generic","snowflake","postgres","bigquery","databricks"]){
     setVals({scdDialect:d});
     const out=run("scd2-merge","dim | id, region | name, tier | src");
-    assert.match(out,/s\.id = t\.id and s\.region = t\.region/,d+"\n"+out);
+    // expire join itself (MERGE ON, or generic's EXISTS) must pin BOTH keys;
+    // dedupe partitions by both; delete-expire + insert joins likewise
+    assert.match(out,/\) s on s\.id = t\.id and s\.region = t\.region and t\.is_current|_rn = 1\) s where s\.id = t\.id and s\.region = t\.region/,d+"\n"+out);
+    assert.match(out,/partition by s\.id, s\.region/,d);
+    assert.match(out,/not exists \(select 1 from src s where s\.id = t\.id and s\.region = t\.region\)/,d);
+    assert.match(out,/left join dim t on t\.id = s\.id and t\.region = s\.region and t\.is_current/,d);
     assert.ok(!/s\.id, region/.test(out),d+" invalid composite SQL:\n"+out);
     assert.match(out,/insert into dim \(id, region, name, tier,/,d);
     assert.match(out,/FULL SNAPSHOT/,d);
   }
   setVals({scdDialect:"snowflake"});
   const single=run("scd2-merge",tools["scd2-merge"].sample);
-  assert.match(single,/using src_customer s on s\.customer_id = t\.customer_id/);
+  // source is now a dedupe subquery aliased s, joined on the key + is_current
+  assert.match(single,/using \(select s\.customer_id,/);
+  assert.match(single,/\) s on s\.customer_id = t\.customer_id and t\.is_current/);
   assert.match(single,/greatest\(t\.effective_from/);
 });
 test("scd2: empty tracked, injection, key overlap fail loudly; variants",()=>{
@@ -185,33 +192,34 @@ test("pyspark: sample compiles, format/mode/updated honoured (audit input)",()=>
   setVals({});
   const py=run("pyspark-template",tools["pyspark-template"].sample);
   pyOk(py);
-  assert.match(py,/appName\('orders_job'\)/);
+  assert.match(py,/appName\("orders_job"\)/);
   assert.match(py,/partitionOverwriteMode', 'dynamic'/);
   assert.match(py,/WARNING: no updated-at/);
   // exact audit failure input: extra fields were silently ignored
   const csv=run("pyspark-template","a | b | id | dt | csv | append");
   pyOk(csv);
-  assert.match(csv,/format\('csv'\)/);
-  assert.match(csv,/mode\('append'\)/);
+  assert.match(csv,/format\("csv"\)/);
+  assert.match(csv,/mode\("append"\)/);
   assert.ok(!/parquet/.test(csv),csv);
   const upd=run("pyspark-template","s3://lake/raw/orders | s3://lake/gold/orders | order_id, region | placed_on | delta | overwrite | updated_at");
   pyOk(upd);
-  assert.match(upd,/Window\.partitionBy\('order_id', 'region'\)\.orderBy\(F\.col\('updated_at'\)\.desc_nulls_last\(\)\)/);
-  assert.match(upd,/format\('delta'\)/);
+  assert.match(upd,/Window\.partitionBy\("order_id", "region"\)\.orderBy\(F\.col\("updated_at"\)\.desc_nulls_last\(\)\)/);
+  assert.match(upd,/format\("delta"\)/);
   setVals({psFormat:"json",psMode:"errorifexists",psUpdated:"updated_at"});
   const viaExtras=run("pyspark-template","s3://x/in | s3://x/out | id | dt");
   pyOk(viaExtras);
-  assert.match(viaExtras,/format\('json'\)/); assert.match(viaExtras,/mode\('errorifexists'\)/);
+  assert.match(viaExtras,/format\("json"\)/); assert.match(viaExtras,/mode\("errorifexists"\)/);
 });
 test("pyspark: garbage fails loudly, paths escaped",()=>{
   setVals({});
   assert.throws(()=>run("pyspark-template","a | b | id"),/Use:/);
-  assert.throws(()=>run("pyspark-template","a | b | id | dt | parquet | append | u | extra"),/Use:/);
+  assert.throws(()=>run("pyspark-template","a | b | id | dt | parquet | append | u | extra"),/Too many positional fields/);
   assert.throws(()=>run("pyspark-template","a | b | id | dt | parquet2"),/Unknown format/);
   assert.throws(()=>run("pyspark-template","a | b | id | dt | parquet | clobber"),/Unknown write mode/);
   assert.throws(()=>run("pyspark-template","a | a | id | dt"),/same path/);
   assert.throws(()=>run("pyspark-template","a | b | id, id | dt"),/Duplicate dedupe key/);
   assert.throws(()=>run("pyspark-template","a | b | id;drop | dt"),/not a plain identifier/);
   const esc=run("pyspark-template","s3://lake/it's | s3://lake/gold/orders | order_id | placed_on");
-  pyOk(esc); assert.match(esc,/it\\'s/);
+  // apostrophe sits safely inside a double-quoted literal (pyOk proves it parses)
+  pyOk(esc); assert.match(esc,/load\("s3:\/\/lake\/it's"\)/);
 });

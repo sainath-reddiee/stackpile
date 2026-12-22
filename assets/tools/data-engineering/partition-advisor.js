@@ -2,9 +2,10 @@
 "use strict";
 __lazyFill("partition-advisor",{id:"partition-advisor",cat:"Data Engineering",name:"Table Partitioning Advisor",desc:"Rule-based partitioning / clustering advice from a table's size and query pattern — the questions a reviewer asks before approving a warehouse table design.",
  sample:"events | 2400000000 | event_date, region | daily append",
+ extras:'<div class="row"><div><label class="f" for="paRowBytes">Avg stored row size (bytes)</label><input type="number" id="paRowBytes" value="200"></div><div><label class="f" for="paSpanDays">Date span in table (days)</label><input type="number" id="paSpanDays" value="365"></div></div>',
  run:function(inp){
    var p=String(inp==null?"":inp).split("|").map(function(x){return x.trim();});
-   if(p.length<3||p.length>5)throw new Error("Use: table | approx rows (2400000000, 2.4B, 500M, 10k) | filter columns (comma list, optional cardinality like region(50)) | write pattern [| engine: snowflake|iceberg|bigquery|postgres]");
+   if(p.length<3||p.length>5)throw new Error("Use: table | approx rows (2400000000, 2.4B, 500M, 10k) | filter columns (comma list, optional cardinality like region(50)) | write pattern [| engine: snowflake|iceberg|delta|bigquery|postgres|spark]");
    var table=p[0];
    if(!table||!/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*){0,2}$/.test(table))
      throw new Error("Table name '"+table+"' is not a valid (optionally schema-qualified) identifier.");
@@ -14,11 +15,11 @@ __lazyFill("partition-advisor",{id:"partition-advisor",cat:"Data Engineering",na
    var rows=Math.round(parseFloat(rm[1])*mult);
    if(!(rows>0))throw new Error("Row count must be positive (got '"+p[1]+"').");
    // Filters, with optional cardinality annotation: region(50), user_id(high)
-   var filters=[],seen={};
+   var filters=[],seen={},dupFilters=[];
    p[2].split(",").map(function(x){return x.trim();}).filter(Boolean).forEach(function(f){
      var m=f.match(/^([A-Za-z_][A-Za-z0-9_]*)(?:\((\d+|low|medium|high)\))?$/i);
      if(!m)throw new Error("Filter column '"+f+"' is not a valid column name (optional cardinality: region(50) or user_id(high)).");
-     if(seen[m[1]])return; seen[m[1]]=1;
+     if(seen[m[1].toLowerCase()]){dupFilters.push(m[1]);return;} seen[m[1].toLowerCase()]=1;
      var card=m[2]?(/^\d+$/.test(m[2])?parseInt(m[2],10):m[2].toLowerCase()):null;
      filters.push({name:m[1],card:card});
    });
@@ -26,26 +27,37 @@ __lazyFill("partition-advisor",{id:"partition-advisor",cat:"Data Engineering",na
    var engine=(p[4]||"").toLowerCase();
    var engines=["snowflake","iceberg","bigquery","postgres","spark","delta"];
    if(engine&&engines.indexOf(engine)<0)throw new Error("Engine '"+p[4]+"' unknown — use one of: "+engines.join(", ")+" (or leave it out for generic advice).");
-   var estGB=rows*200/1e9; // stated assumption: ~200 bytes/row stored
-   var out=["Table: "+table+" · ~"+rows.toLocaleString("en-US")+" rows · ~"+(estGB>=100?Math.round(estGB):estGB.toFixed(1))+" GB at an assumed ~200 bytes/row"+(engine?" · engine: "+engine:""),
-     "Filters seen in queries: "+(filters.length?filters.map(function(f){return f.name+(f.card?" ("+f.card+")":"");}).join(", "):"(none given)"),""];
+   function extraNum(id,def,label,min,max){var e=$(id),raw=e?String(e.value).trim():"";if(raw==="")return def;
+     if(!/^\d+(\.\d+)?$/.test(raw))throw new Error(label+" must be a positive number — got '"+raw+"'.");
+     var v=parseFloat(raw); if(v<min||v>max)throw new Error(label+" must be between "+min+" and "+max+" — got "+v+"."); return v;}
+   var rowBytes=extraNum("paRowBytes",200,"Avg stored row size (bytes)",1,10000000);
+   var spanDays=extraNum("paSpanDays",365,"Date span (days)",1,36500);
+   var estGB=rows*rowBytes/1e9;
+   var out=["Table: "+table+" · ~"+rows.toLocaleString("en-US")+" rows · ~"+(estGB>=100?Math.round(estGB):estGB.toFixed(1))+" GB at ~"+rowBytes+" bytes/row"+(engine?" · engine: "+engine:""),
+     "Filters seen in queries: "+(filters.length?filters.map(function(f){return f.name+(f.card?" ("+f.card+")":"");}).join(", "):"(none given)")+(dupFilters.length?"  (duplicate filter(s) ignored: "+dupFilters.join(", ")+")":""),""];
    function isDate(c){return /(date|_at|_ts|day|month|timestamp)$/i.test(c);}
    function isHighCard(f){return f.card==="high"||(typeof f.card==="number"&&f.card>1000)||(!f.card&&/_id$|^id$/i.test(f.name)&&!isDate(f.name));}
    var dateF=filters.filter(function(f){return isDate(f.name);})[0];
    var highCard=filters.filter(isHighCard);
    var rest=filters.filter(function(f){return f!==dateF&&!isHighCard(f);});
-   if(rows<10000000){
-     out.push("VERDICT: Don't partition yet. Under ~10M rows (~"+(estGB>=1?estGB.toFixed(1)+" GB":Math.round(estGB*1000)+" MB")+" here), a full scan is cheap on every major warehouse; partitioning adds maintenance and small-file risk for no measurable win. Revisit at 50M+ rows or when scan cost shows up in the bill.");
+   if(rows<10000000&&estGB<50){
+     out.push("VERDICT: Don't partition yet. Under ~10M rows and ~50 GB (~"+(estGB>=1?estGB.toFixed(1)+" GB":Math.round(estGB*1000)+" MB")+" here), a full scan is cheap on every major warehouse; partitioning adds maintenance and small-file risk for no measurable win. Revisit at 50M+ rows / 50 GB+ or when scan cost shows up in the bill.");
      if(engine==="postgres")out.push("• Postgres: a plain index on "+(filters.length?filters.map(function(f){return f.name;}).join(", "):"your filter columns")+" beats partitioning at this size.");
      if(engine==="snowflake")out.push("• Snowflake: no clustering key needed yet either — micro-partition pruning handles this size.");
    }else{
      out.push("VERDICT: Partitioning/clustering is worth it at this size (~"+rows.toLocaleString("en-US")+" rows).");
      if(dateF){
        // Granularity from size: target ~0.5-5 GB per partition at 200B/row.
-       var perDayGB=null,gran="daily";
-       if(/hourly|stream/.test(writes)&&rows>=5e9)gran="hourly";
-       else if(rows<2e8)gran="monthly";
-       out.push("• Partition by "+dateF.name+" (date/time), "+gran+" granularity — it is in the filter list, roughly monotonic with ingestion, and prunes the most data per query. Aim for ~0.5-5 GB per partition; coarsen if partitions drop below ~100 MB.");
+       var gbPerDay=estGB/spanDays,gran,partsEst;
+       if(gbPerDay>=20){gran="hourly";partsEst=Math.round(spanDays*24);}
+       else if(gbPerDay>=0.5){gran="daily";partsEst=Math.round(spanDays);}
+       else if(gbPerDay*30>=0.5){gran="monthly";partsEst=Math.max(1,Math.round(spanDays/30));}
+       else{gran="yearly";partsEst=Math.max(1,Math.round(spanDays/365));}
+       if(/hourly|stream/.test(writes)&&gbPerDay>=5&&gran==="daily"){gran="hourly";partsEst=Math.round(spanDays*24);}
+       var gbPerPart=estGB/Math.max(1,partsEst);
+       out.push("• Partition by "+dateF.name+" (date/time), "+gran+" granularity — ~"+gbPerDay.toFixed(2)+" GB/day over "+spanDays+" days → ~"+partsEst.toLocaleString("en-US")+" partitions at ~"+gbPerPart.toFixed(2)+" GB each. Aim ~0.5-5 GB/partition; coarsen if partitions drop below ~100 MB, refine if a day exceeds ~20 GB.");
+       if(engine==="bigquery"&&partsEst>4000)out.push("⚠ BigQuery caps a table at 4,000 partitions — "+gran+" over "+spanDays+" days is ~"+partsEst.toLocaleString("en-US")+". Coarsen granularity or set partition expiration so old partitions drop.");
+       if(partsEst>10000)out.push("⚠ ~"+partsEst.toLocaleString("en-US")+" partitions: metadata/planning cost becomes the bottleneck on most engines. Coarsen or add retention.");
      }else if(rest.length){
        out.push("• No date column in the filters — partition by "+rest[0].name+" (lowest-risk filtered column), or better, add an ingestion date column and partition on that: date pruning is the most predictable win.");
      }else{
@@ -53,14 +65,24 @@ __lazyFill("partition-advisor",{id:"partition-advisor",cat:"Data Engineering",na
      }
      var clusterCols=rest.filter(function(f){return !dateF||f.name!==dateF.name;});
      if(dateF&&clusterCols.length)out.push("• Cluster / sort by "+clusterCols.map(function(f){return f.name;}).join(", ")+" inside partitions — secondary filters benefit from clustering without exploding partition counts.");
+     var cardCols=filters.filter(function(f){return typeof f.card==="number";});
+     if(cardCols.length){
+       var combos=cardCols.reduce(function(a,f){return a*f.card;},1);
+       out.push("• Cardinality math: "+cardCols.map(function(f){return f.name+"="+f.card.toLocaleString("en-US");}).join(" × ")+" = "+combos.toLocaleString("en-US")+" distinct combinations → ~"+Math.round(rows/combos).toLocaleString("en-US")+" rows / ~"+(estGB/combos*1024).toFixed(1)+" MB per combination. Partitioning on all of them only works if that stays ≥~100 MB; otherwise cluster/sort on the extra columns instead.");
+     }
      highCard.forEach(function(f){
        out.push("• Do NOT partition on "+f.name+" — high cardinality"+(typeof f.card==="number"?" (~"+f.card.toLocaleString("en-US")+" distinct)":"")+" means partition counts explode and metadata becomes the bottleneck. Cluster/index it instead.");
      });
-     if(engine==="snowflake")out.push("• Snowflake: there is no user partitioning — use CLUSTER BY ("+[dateF?dateF.name:null].concat(clusterCols.map(function(f){return f.name;})).filter(Boolean).slice(0,3).join(", ")+") and watch clustering depth; recluster cost is real, so only cluster tables with repeated selective filters.");
-     if(engine==="iceberg"||engine==="delta")out.push("• "+(engine==="iceberg"?"Iceberg":"Delta")+": use hidden partitioning (days("+(dateF?dateF.name:"event_date")+")) so queries prune without users filtering on the partition column; run compaction to keep files 100-500 MB.");
-     if(engine==="bigquery")out.push("• BigQuery: partition by day on "+(dateF?dateF.name:"the date column")+" and cluster on up to 4 columns ("+clusterCols.slice(0,4).map(function(f){return f.name;}).join(", ")+"); require partition filters on big tables to stop accidental full scans.");
-     if(engine==="postgres")out.push("• Postgres: declarative RANGE partitioning on "+(dateF?dateF.name:"the date column")+"; every unique index must include the partition key, and plan partition detach/drop for retention instead of DELETE.");
-     if(engine==="spark")out.push("• Spark/Hive layout: partition directories by "+(dateF?dateF.name:"date")+" only — each extra partition column multiplies small files; bucket or sort within partitions for joins.");
+     if(engine==="snowflake"){
+       var mpEst=Math.max(1,Math.round(estGB*1024/16));
+       out.push("• Snowflake: there is no user partitioning — data lands in ~16 MB compressed micro-partitions (~"+mpEst.toLocaleString("en-US")+" of them at this size). CLUSTER BY ("+[dateF?dateF.name:null].concat(clusterCols.map(function(f){return f.name;})).filter(Boolean).slice(0,3).join(", ")+") only pays when filters prune most micro-partitions; check SYSTEM$CLUSTERING_INFORMATION('"+table+"') — average_depth near 1-2 is healthy, >4 means overlap is eating pruning.");
+       out.push("• Automatic clustering bills credits in the background — on a merge-heavy table it can cost more than the scans it saves. Cluster the 1-3 columns in most WHERE clauses, in selectivity order, and re-measure depth monthly.");
+     }
+     if(engine==="iceberg")out.push("• Iceberg: use hidden partitioning (days("+(dateF?dateF.name:"event_date")+")) so queries prune without users filtering on the partition column; partition evolution lets you change granularity later without rewriting old files. Run compaction to keep files 100-500 MB.");
+     if(engine==="delta")out.push("• Delta: prefer liquid clustering (CLUSTER BY "+[dateF?dateF.name:null].concat(clusterCols.map(function(f){return f.name;})).filter(Boolean).slice(0,4).join(", ")+") over Hive-style partitioning + ZORDER on new tables — keys can evolve, OPTIMIZE is incremental, and there is no partition-count explosion. Partitioning still wins when retention drops whole date ranges or many engines read the raw layout.");
+     if(engine==="bigquery")out.push("• BigQuery: partition by day on "+(dateF?dateF.name:"the date column")+" (4,000-partition cap; set partition_expiration_days for retention) and cluster on up to 4 columns ("+clusterCols.slice(0,4).map(function(f){return f.name;}).join(", ")+", most-filtered first — order matters); require partition filters on big tables to stop accidental full scans.");
+     if(engine==="postgres")out.push("• Postgres: declarative RANGE partitioning on "+(dateF?dateF.name:"the date column")+"; every unique index must include the partition key, and plan partition detach/drop for retention instead of DELETE, and automate partition creation (pg_partman) — hundreds of partitions slow planning, thousands break it.");
+     if(engine==="spark")out.push("• Spark/Hive layout: partition directories by "+(dateF?dateF.name:"date")+" only — each extra partition column multiplies small files; bucket ("+(highCard.length?"bucket(64, "+highCard[0].name+") for join co-location":"bucket by the join key")+") or sort within partitions for joins, and compact to 128-512 MB files.");
    }
    if(/update|merge|upsert|delete/.test(writes))out.push("• Write pattern includes updates/merges: partitioning still helps pruning, but expect merge cost on touched partitions — keep partitions coarse (monthly) if merges are frequent, and make sure merge keys include the partition column so merges prune.");
    if(/append/.test(writes))out.push("• Append-only writes: partitioning is low-risk. Watch file sizes — target 100-500 MB files (Parquet/Iceberg) or the table fragments into small-file hell.");

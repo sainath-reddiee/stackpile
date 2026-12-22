@@ -108,7 +108,7 @@ test("warehouse: asymmetric workload is called out, not silently rigged", () => 
 test("star: sample gains natural keys, unknown members, grain note", () => {
   const out = run("star-schema", tools["star-schema"].sample);
   assert.match(out, /create table dim_customer/);
-  assert.match(out, /customer_id varchar not null {2}-- natural\/business key/);
+  assert.match(out, /customer_id varchar not null, {2}-- natural\/business key/);
   assert.match(out, /insert into dim_customer \(customer_key, customer_id, name, city, tier\) values \(-1, 'Unknown'/);
   assert.match(out, /date_key int not null/);
   assert.match(out, /total decimal\(18,2\)/);
@@ -132,8 +132,9 @@ test("star: typed attributes/measures, additivity and degenerate dimensions", ()
   assert.match(out, /Grain: one row per order_line/);
   assert.match(out, /name varchar\(100\)/);
   assert.match(out, /signup_date date/);
-  assert.match(out, /balance decimal\(12,2\) {2}-- semi-additive/);
-  assert.match(out, /margin_pct double {2}-- NON-additive/);
+  // Comma precedes the comment (a comma inside/after it would not separate).
+  assert.match(out, /balance decimal\(12,2\), {2}-- semi-additive/);
+  assert.match(out, /margin_pct double, {2}-- NON-additive/);
   assert.match(out, /order_number varchar {2}-- degenerate dimension/);
   assert.match(out, /Careful: balance \(semi-additive\), margin_pct \(non-additive\)/);
 });
@@ -149,7 +150,9 @@ test("star: garbage, duplicates, bad types and collisions fail loudly", () => {
   assert.throws(() => run("star-schema", "fct_orders: total:money | customer: name"), /not supported/);
   assert.throws(() => run("star-schema", "fct_orders: total:decimal(12,2):sometimes | customer: name"), /additive, semi-additive/);
   assert.throws(() => run("star-schema", "fct_orders: customer_key | customer: name"), /collides with the generated foreign key/);
-  assert.throws(() => run("star-schema", "fct_orders: total | customer[scd3]: name"), /\[scd1\] or \[scd2\]/);
+  // [scd3] is now supported but needs a :tracked attribute; unknown variants still throw.
+  assert.throws(() => run("star-schema", "fct_orders: total | customer[scd3]: name"), /no attribute is marked :tracked/);
+  assert.throws(() => run("star-schema", "fct_orders: total | customer[scd9]: name"), /dimension variant is \[scd1\], \[scd2\], \[scd3\]/);
   assert.throws(() => run("star-schema", "fct orders: total | customer: name"), /not a plain identifier/);
 });
 

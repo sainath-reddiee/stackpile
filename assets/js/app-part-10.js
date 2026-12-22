@@ -1893,7 +1893,7 @@ function resetToolPanel(){
   });
   dzPasteInto._armed=null;
 }
-var SELF_CONTAINED_WIDGETS={passport:1,svgpng:1,whiteboard:1,kbinspect:1,cssplay:1,jsplay:1,codeimg:1,ogimg:1,phimg:1,wstest:1,erdstudio:1,lineage:1,parquetview:1,sqlplay:1,pyplay:1,jspkg:1,voicerec:1,screenrec:1,tone:1,stopwatch:1,countdown:1,pomodoro:1,metronome:1,deadpixel:1,playground:1,scanpdf:1,webcam:1,csvstudio:1,jsonstudio:1,redactstudio:1,autoredactpii:1};
+var SELF_CONTAINED_WIDGETS={passport:1,svgpng:1,whiteboard:1,kbinspect:1,cssplay:1,jsplay:1,codeimg:1,ogimg:1,phimg:1,wstest:1,erdstudio:1,erdstudio-acc:1,lineage:1,parquetview:1,sqlplay:1,pyplay:1,jspkg:1,voicerec:1,screenrec:1,tone:1,stopwatch:1,countdown:1,pomodoro:1,metronome:1,deadpixel:1,playground:1,scanpdf:1,webcam:1,csvstudio:1,jsonstudio:1,redactstudio:1,autoredactpii:1};
 function isSelfContainedWidget(w){return typeof w==="string"&&!!(SELF_CONTAINED_WIDGETS[w]||w.indexOf("byok")===0);}
 /* Focus-layout set: tools that open in the wide focus workbench. NOT the
    studios list — the canonical studios are STACKPILE_STUDIOS (app-part-13),
@@ -2135,6 +2135,9 @@ function selectTool(id){
   if(!(spPreserve&&spPreserve.howTo))buildHowTo();
   refreshDropzones();
   enhanceExtrasUploads();
+  /* DE tools only: optional "Send context to AI" BYOK panel.
+     Guarded + self-gating; non-DE tools are unaffected. */
+  if(window.DeAiContext)try{window.DeAiContext.maybeMount(activeTool);}catch(e){}
 }
 function syncToolListActive(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"),function(b){b.classList.toggle("active",!!(activeTool&&b.getAttribute("data-tool")===activeTool.id));});

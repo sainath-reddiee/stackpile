@@ -160,15 +160,22 @@ test("streaming-gen: PySpark compiles (all sinks), no SQL comments",()=>{
 test("cron-airflow: valid Python, real expression in notes, ranges checked",()=>{
   const out=run("cron-airflow","0 0 * * 0");
   execFileSync("python3",["-c","import sys;compile(sys.stdin.read(),'dag.py','exec')"],{input:out});
-  assert.match(out,/schedule="@weekly"/);
-  assert.ok(out.includes('"0 0 * * 0"'),"note must quote the actual expression");
+  // preset is pinned via an explicit timetable now, not a bare schedule string
+  assert.match(out,/schedule=CronDataIntervalTimetable\("@weekly", timezone="UTC"\)/);
+  assert.ok(out.includes("Cron: 0 0 * * 0"),"report must show the actual expression: "+out);
+  // a non-preset expression reaches the timetable verbatim, still valid Python
+  const raw=run("cron-airflow","15 3 * * 2");
+  execFileSync("python3",["-c","import sys;compile(sys.stdin.read(),'dag.py','exec')"],{input:raw});
+  assert.match(raw,/CronDataIntervalTimetable\("15 3 \* \* 2"/);
   assert.throws(()=>run("cron-airflow","99 25 32 13 8"),/Invalid/);
 });
 test("data-mask: spaced/dashed Luhn cards masked, non-cards kept",()=>{
   const out=run("data-mask","card 4111 1111 1111 1111 and 4111-1111-1111-1111 and ref 1234 5678 9012 3456");
   assert.ok(!out.includes("4111 1111"),out);
   assert.ok(!out.includes("4111-1111"),out);
-  assert.ok(out.includes("************1111"),out);
+  assert.ok(!out.includes("4111"),out);
+  // generalize strategy now renders card…<last4> (was ************<last4>)
+  assert.equal((out.match(/card…1111/g)||[]).length,2,out);
   assert.ok(out.includes("1234 5678 9012 3456"),"non-Luhn grouping must stay: "+out);
 });
 test("airflow-validator: dict retries recognised, size guard, semicolon tasks",()=>{

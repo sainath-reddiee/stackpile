@@ -136,10 +136,13 @@ test("pii-classifier: audit false negatives fixed",()=>{
   assert.match(out,/device_id: CONFIDENTIAL/);
 });
 test("pii-classifier: sample values raise tier with evidence",()=>{
-  const out=run("pii-classifier","contact_ref = a@b.com\nref_code = ABCDE1234F\nmisc = 4111 1111 1111 1111");
+  // ABCPE1234F: 4th char P is a valid PAN holder type (individual).
+  const out=run("pii-classifier","contact_ref = a@b.com\nref_code = ABCPE1234F\nmisc = 4111 1111 1111 1111");
   assert.match(out,/contact_ref: CONFIDENTIAL \(high confidence\) — sample value looks like email/);
-  assert.match(out,/ref_code: RESTRICTED/);
+  assert.match(out,/ref_code: RESTRICTED \(high confidence\) — sample value looks like India PAN/);
   assert.match(out,/misc: RESTRICTED/);
+  // ABCDE1234F is PAN-shaped but D is not a holder type — not a real PAN.
+  assert.doesNotMatch(run("pii-classifier","ref_code = ABCDE1234F"),/ref_code: RESTRICTED/);
 });
 test("pii-classifier: empty/garbage fail loudly, regime variant",()=>{
   assert.throws(()=>run("pii-classifier",""),/Paste column/);

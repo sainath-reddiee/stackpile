@@ -11,86 +11,161 @@ __lazyFill("pii-classifier",{id:"pii-classifier",cat:"Data Engineering",name:"PI
      regime=lines.shift().replace(/^regime\s*:/i,"").trim().toLowerCase();
      if(["gdpr","dpdp","hipaa","ccpa"].indexOf(regime)<0)throw new Error("Regime '"+regime+"' unknown — use gdpr, dpdp, hipaa or ccpa (first line: regime: gdpr).");
    }
-   // Entries: name, or name = sample / name: sample (colon form only per-line).
+   /* Entries: one per line when a sample is present (samples may contain
+      commas — geo pairs, addresses), otherwise comma/semicolon/tab lists.
+      Forms: name · name = sample · name: sample · table.name · "quoted name" */
    var entries=[];
    lines.forEach(function(line){
-     line.split(",").forEach(function(part){
-       part=part.trim(); if(!part)return;
-       var m=part.match(/^([A-Za-z][A-Za-z0-9_ ]*?)\s*=\s*(.+)$/);
-       if(m)entries.push({name:m[1].trim(),sample:m[2].trim()});
-       else entries.push({name:part,sample:null});
-     });
+     var m=line.match(/^"?([A-Za-z][A-Za-z0-9_ .]*)"?\s*(?:=|:)\s*(.+)$/);
+     if(m){
+       entries.push({name:m[1].trim(),sample:m[2].trim()});
+     }else{
+       line.split(/[,;\t]+/).forEach(function(part){
+         part=part.trim().replace(/^"|"$/g,"");if(!part)return;
+         entries.push({name:part,sample:null});
+       });
+     }
    });
    if(!entries.length)throw new Error("No column names found — paste names like: order_id, customer_email, date_of_birth");
    entries.forEach(function(e){
-     if(!/^[A-Za-z][A-Za-z0-9_ ]*$/.test(e.name))throw new Error("'"+e.name+"' is not a column name — names are letters/digits/underscore. For samples use: column_name = sample_value");
+     if(!/^[A-Za-z][A-Za-z0-9_ .]*$/.test(e.name))
+       throw new Error("'"+e.name+"' is not a column name — names are letters/digits/underscore (table.column is fine). For samples use: column_name = sample_value");
+     e.col=e.name.split(".").pop().trim();
    });
+   /* ---- tokenisation: camelCase, snake_case, kebab, digits glued to words
+      (addr_line1 -> addr,line,1), then abbreviation expansion ---- */
+   var ABBR={mob:"phone",tel:"phone",ph:"phone",msisdn:"phone",addr:"address",dob:"dob",
+     dt:"date",nm:"name",usr:"user",cust:"customer",acct:"account",pwd:"password",
+     cc:"card",num:"number",no:"number",qty:"quantity",amt:"amount",yr:"year",
+     lat:"latitude",lng:"longitude",lon:"longitude",geo:"geo",ip:"ip",mac:"mac",
+     ssn:"ssn",pan:"pan",iban:"iban",cvv:"cvv",otp:"otp",pin:"pin",imei:"imei"};
    function tokens(name){
-     return name.replace(/([a-z0-9])([A-Z])/g,"$1_$2").replace(/([A-Z]+)([A-Z][a-z])/g,"$1_$2")
-       .toLowerCase().split(/[_\s]+/).filter(Boolean);
+     var raw=name.replace(/([a-z0-9])([A-Z])/g,"$1_$2").replace(/([A-Z]+)([A-Z][a-z])/g,"$1_$2")
+       .toLowerCase().split(/[_\-\s]+/).filter(Boolean),out=[];
+     raw.forEach(function(t){
+       var parts=t.match(/[a-z]+|\d+/g)||[t];
+       parts.forEach(function(p){out.push(ABBR[p]||p);});
+     });
+     return out;
    }
    function has(toks,words){return words.some(function(w){return toks.indexOf(w)>=0;});}
+   /* ---- value validators (same checksums as the scanner) ---- */
    function luhn(d){var s=0,a=false;for(var i=d.length-1;i>=0;i--){var n=+d[i];if(a){n*=2;if(n>9)n-=9;}s+=n;a=!a;}return d.length>=13&&s%10===0;}
+   function ibanOk(s){var r=s.slice(4)+s.slice(0,4),digits="";for(var i=0;i<r.length;i++){var c=r[i];digits+=/[0-9]/.test(c)?c:String(c.charCodeAt(0)-55);}var rem=0;for(var j=0;j<digits.length;j+=7)rem=parseInt(String(rem)+digits.slice(j,j+7),10)%97;return rem===1;}
+   var VD=[[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
+   var VP=[[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+   function verhoeff(s){var c=0,r=s.split("").reverse();for(var i=0;i<r.length;i++)c=VD[c][VP[i%8][+r[i]]];return c===0;}
+   /* Returns [category, tier, description] or null. Order = strongest first,
+      so a 15-digit Amex is a card, not an IMEI, and an IBAN is not a phone. */
    function valueSignal(v){
      if(!v)return null;
-     var s=v.replace(/^["']|["']$/g,"");
-     if(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s))return["email address","CONFIDENTIAL"];
-     if(/^\d{3}-\d{2}-\d{4}$/.test(s))return["US SSN format","RESTRICTED"];
-     if(/^[A-Z]{5}\d{4}[A-Z]$/.test(s))return["India PAN format","RESTRICTED"];
-     if(/^\d{4}\s?\d{4}\s?\d{4}$/.test(s))return["12-digit number (Aadhaar-shaped)","RESTRICTED"];
-     var digits=s.replace(/[\s-]/g,"");
-     if(/^\d{13,19}$/.test(digits)&&luhn(digits))return["payment card number (Luhn-valid)","RESTRICTED"];
-     if(/^(\d{1,3}\.){3}\d{1,3}$/.test(s)&&s.split(".").every(function(o){return +o<=255;}))return["IP address","CONFIDENTIAL"];
-     if(/^\+?\d[\d\s()-]{7,}\d$/.test(s)&&digits.replace(/\D/g,"").length>=10&&digits.replace(/\D/g,"").length<=15)return["phone-number-shaped","CONFIDENTIAL"];
-     if(/^\d{4}-\d{2}-\d{2}$/.test(s))return["a date (DOB if the column is birth-related)","CONFIDENTIAL"];
-     if(/^-?\d{1,3}\.\d{4,}$/.test(s)&&Math.abs(parseFloat(s))<=180)return["geo-coordinate-shaped","CONFIDENTIAL"];
+     var s=v.replace(/^["']|["']$/g,"").trim(),digits=s.replace(/[\s()-]/g,"");
+     if(/^(?:AKIA|ASIA)[0-9A-Z]{16}$/.test(s))return["credential","RESTRICTED","AWS access key"];
+     if(/^eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}$/.test(s))return["credential","RESTRICTED","JWT"];
+     if(/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,24}$/.test(s))return["contact","CONFIDENTIAL","email address"];
+     if(/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(digits)&&ibanOk(digits))return["financial","RESTRICTED","IBAN (mod-97 valid)"];
+     if(/^[A-Z]{3}[PCHFATBLJG][A-Z]\d{4}[A-Z]$/.test(s))return["government-id","RESTRICTED","India PAN (holder-type char valid)"];
+     if(/^[2-9]\d{11}$/.test(digits)&&verhoeff(digits))return["government-id","RESTRICTED","Aadhaar (Verhoeff valid)"];
+     var ssn=s.match(/^(\d{3})-(\d{2})-(\d{4})$/);
+     if(ssn&&+ssn[1]>0&&+ssn[1]!==666&&+ssn[1]<900&&+ssn[2]>0&&+ssn[3]>0)return["government-id","RESTRICTED","US SSN (area/group/serial valid)"];
+     if(/^\d{13,19}$/.test(digits)&&luhn(digits)&&/^(4|5[1-5]|2[2-7]|3[47]|6|35)/.test(digits))return["financial","RESTRICTED","payment card number (Luhn + IIN valid)"];
+     if(/^\d{15}$/.test(digits)&&luhn(digits))return["device","CONFIDENTIAL","IMEI-shaped (15-digit, Luhn-valid)"];
+     if(/^[0-9A-Fa-f]{2}(?:[:-][0-9A-Fa-f]{2}){5}$/.test(s))return["device","CONFIDENTIAL","MAC address"];
+     if(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/.test(s))return["device","CONFIDENTIAL","UUID identifier"];
+     if(/^(\d{1,3}\.){3}\d{1,3}$/.test(s)&&s.split(".").every(function(o){return +o<=255;}))return["device","CONFIDENTIAL","IPv4 address"];
+     if(/^(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}$/.test(s)||/^[0-9A-Fa-f:]*::[0-9A-Fa-f:]+$/.test(s))return["device","CONFIDENTIAL","IPv6 address"];
+     var geo=s.match(/^(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})$/);
+     if(geo&&Math.abs(+geo[1])<=90&&Math.abs(+geo[2])<=180)return["location","CONFIDENTIAL","precise geo pair"];
+     if(/^\+?\d[\d\s()-]{7,}\d$/.test(s)&&digits.replace(/\D/g,"").length>=10&&digits.replace(/\D/g,"").length<=15)return["contact","CONFIDENTIAL","phone-number-shaped"];
+     if(/^-?\d{1,3}\.\d{4,}$/.test(s)&&Math.abs(parseFloat(s))<=180)return["location","CONFIDENTIAL","geo-coordinate-shaped"];
+     if(/^\d{4}-\d{2}-\d{2}$/.test(s))return["quasi-identifier","CONFIDENTIAL","a date (DOB if the column is birth-related)"];
+     if(/^[A-Z][a-z]+(?: [A-Z][a-z]+){1,3}$/.test(s))return["direct-identifier","CONFIDENTIAL","person-name-shaped"];
      return null;
    }
+   /* ---- category metadata: sensitivity, regime mapping, masking advice ---- */
+   var CATS={
+     "government-id":{label:"government ID",gdpr:"personal data, Art 4(1); national-ID rules Art 87",dpdp:"personal data — consent/legitimate use; treat as high-risk",hipaa:"SSN is one of the 18 HIPAA identifiers when held with health data",mask:"redact or vault-tokenise; never in analytics/dev; audit every read"},
+     "credential":{label:"credential/secret",gdpr:"personal data if linkable to a person; security duty Art 32",dpdp:"personal data; reasonable security safeguards required",hipaa:"safeguard — never PHI-adjacent plaintext",mask:"do not store in analytics at all; hash (passwords) or vault (keys/tokens)"},
+     "financial":{label:"financial/payment",gdpr:"personal data, Art 4(1)",dpdp:"personal data — consent/legitimate use",hipaa:"account numbers are HIPAA identifiers when held with health data",mask:"tokenise (PCI scope for cards); show last-4 only"},
+     "contact":{label:"contact / direct identifier",gdpr:"personal data, Art 4(1)",dpdp:"personal data — consent/legitimate use",hipaa:"email/phone are HIPAA identifiers when held with health data",mask:"generalize (email domain, phone last-2) for analytics; salted hash for joins"},
+     "direct-identifier":{label:"direct identifier",gdpr:"personal data, Art 4(1)",dpdp:"personal data — consent/legitimate use",hipaa:"name is a HIPAA identifier when held with health data",mask:"tokenise or redact outside the system of record"},
+     "quasi-identifier":{label:"quasi-identifier",gdpr:"personal data when combinable (Recital 26)",dpdp:"personal data when it identifies a person in combination",hipaa:"dates are HIPAA identifiers; year-only is the de-id standard",mask:"generalize — DOB to year/age band, dates to month"},
+     "location":{label:"precise location",gdpr:"personal data, Art 4(1) (location data named explicitly)",dpdp:"personal data — consent/legitimate use",hipaa:"geography below state level is a HIPAA identifier",mask:"coarsen before sharing (round to ~1dp / aggregate to area)"},
+     "device":{label:"device/online identifier",gdpr:"personal data — online identifiers named in Art 4(1)/Recital 30",dpdp:"personal data when linkable to a person",hipaa:"IP/device IDs are HIPAA identifiers when held with health data",mask:"salted hash + rotate; truncate IPs to /24 or /16"},
+     "health":{label:"health data",gdpr:"special category, Art 9 — explicit condition needed",dpdp:"personal data — consent; high-risk in practice",hipaa:"PHI — minimum-necessary, safeguards, breach notification",mask:"restrict + redact; aggregate with small-cell suppression"},
+     "demographic":{label:"sensitive demographic",gdpr:"special category, Art 9 (race/religion/etc.)",dpdp:"personal data — consent/legitimate use",hipaa:"PHI only when held with health data",mask:"aggregate only; suppress small cells; never row-level sharing"},
+     "compensation":{label:"compensation",gdpr:"personal data, Art 4(1)",dpdp:"personal data — consent/legitimate use",hipaa:"not PHI by itself",mask:"restrict + band/bucket before any wider use"},
+     "non-personal":{label:"non-personal",gdpr:"not personal data on name evidence alone",dpdp:"not personal data on name evidence alone",hipaa:"not PHI on name evidence alone",mask:"no masking needed on name evidence — recheck if samples say otherwise"}
+   };
    var RANK={INTERNAL:0,CONFIDENTIAL:1,RESTRICTED:2};
    function classify(e){
-     var toks=tokens(e.name),joined=toks.join("_");
-     var tier="INTERNAL",why="no PII signal in the name",conf="low";
-     function set(t,w,c){if(RANK[t]>=RANK[tier]){tier=t;why=w;conf=c;}}
-     // Non-person "name" compounds first: file_name/hostname are not people.
+     var toks=tokens(e.col),joined=toks.join("_");
+     var tier="INTERNAL",cat="non-personal",why="no PII signal in the name",conf="low";
+     function set(t,c,w,cf){if(RANK[t]>=RANK[tier]){tier=t;cat=c;why=w;conf=cf;}}
      var nonPersonName=has(toks,["file","host","table","column","schema","database","db","product","company","brand","domain","service","app","job","task","bucket","folder","path","event","metric","tag","key","index","view","role","group","team","city","state","country","currency","language"])&&has(toks,["name"]);
-     if(has(toks,["ssn","aadhaar","aadhar","passport","voter"])||joined==="pan"||/_pan$|^pan_/.test(joined)||has(toks,["tax"])&&has(toks,["id","number","no"])||joined.indexOf("national_id")>=0||joined.indexOf("drivers_license")>=0||joined.indexOf("driving_licence")>=0)
-       set("RESTRICTED","government ID pattern: mask always, restrict access, audit reads","high");
-     if(has(toks,["password","passwd","pwd","otp","secret","token","credential","credentials","pin"])||joined.indexOf("api_key")>=0||joined.indexOf("private_key")>=0)
-       set("RESTRICTED","credential/secret: never store in analytics, hash or vault it","high");
-     if(has(toks,["card"])&&(has(toks,["number","no","num"])||joined.indexOf("credit")>=0||joined.indexOf("debit")>=0)||joined.indexOf("cvv")>=0||joined.indexOf("iban")>=0)
-       set("RESTRICTED","payment card/bank identifier: tokenise, PCI scope","high");
-     if(has(toks,["email","mail"])&&!has(toks,["sent","status","count","flag","verified"]))set("CONFIDENTIAL","email = direct identifier: mask in dev/analytics","high");
-     if(has(toks,["phone","mobile","msisdn","whatsapp","telephone","contact"])&&has(toks,["phone","mobile","msisdn","whatsapp","telephone","number","no"])||has(toks,["phone","mobile","msisdn"]))
-       set("CONFIDENTIAL","phone = direct identifier: mask in dev/analytics","high");
-     if(joined.indexOf("date_of_birth")>=0||has(toks,["dob","birthdate"])||has(toks,["birth"])&&has(toks,["date","day"]))
-       set("CONFIDENTIAL","date of birth: quasi-identifier, generalise to year/age band","high");
-     if(has(toks,["address","street","pincode","zipcode","postal"])||has(toks,["zip"])&&has(toks,["code"]))set("CONFIDENTIAL","postal address: direct identifier","medium");
-     if(has(toks,["latitude","longitude","lat","lng","lon","geo","gps"])&&(has(toks,["latitude","longitude","geo","gps"])||joined.indexOf("lat")>=0))
-       set("CONFIDENTIAL","precise location: quasi-identifier, coarsen before sharing","medium");
-     if(has(toks,["device","advertising","imei","imsi","mac"])&&has(toks,["id","identifier","address","imei","imsi"])||has(toks,["imei","imsi","udid","idfa","gaid"]))
-       set("CONFIDENTIAL","device identifier: trackable across sessions","medium");
-     if(has(toks,["ip"])&&has(toks,["address","addr"])||joined==="ip")set("CONFIDENTIAL","IP address: personal data under GDPR/DPDP","medium");
-     if(has(toks,["salary","income","compensation","ctc","wage","payroll"]))set("CONFIDENTIAL","compensation: restrict + mask","high");
-     if(has(toks,["balance","account"])&&(has(toks,["number","no","balance"])||joined.indexOf("bank")>=0))set("CONFIDENTIAL","financial account data: restrict + mask","medium");
-     if(has(toks,["diagnosis","disease","medical","health","patient","prescription","blood","disability","bmi","weight","height"])&&!has(toks,["status","check","count"]))
-       set(regime==="hipaa"?"RESTRICTED":"CONFIDENTIAL","health data"+(regime==="hipaa"?" (PHI under HIPAA)":"")+": restrict, minimise","medium");
-     if(has(toks,["gender","religion","caste","ethnicity","race","marital","nationality","citizenship"]))
-       set("CONFIDENTIAL","sensitive demographic attribute: aggregate only","medium");
-     if(has(toks,["name"])&&!nonPersonName)set("CONFIDENTIAL","person name = direct identifier","medium");
-     if(has(toks,["firstname","lastname","surname","fullname","username"])||joined==="first_name"||joined==="last_name"||joined==="full_name"||joined==="user_name")
-       set("CONFIDENTIAL","person name = direct identifier","high");
+     // Metadata about a PII thing is not the PII thing: email_sent_at, phone_verified_flag, card_brand.
+     var metadata=has(toks,["flag","count","status","sent","verified","brand","version","type","channel","source"])&&
+       !has(toks,["number","address","value","dob"]);
+     if(has(toks,["ssn","aadhaar","aadhar","passport","voter"])||joined==="pan"||/_pan$|^pan_/.test(joined)||
+        has(toks,["tax"])&&has(toks,["id","number"])||joined.indexOf("national_id")>=0||
+        joined.indexOf("drivers_license")>=0||joined.indexOf("driving_licence")>=0)
+       set("RESTRICTED","government-id","government ID pattern: mask always, restrict access, audit reads","high");
+     if(has(toks,["password","passwd","otp","secret","token","credential","credentials","pin"])||
+        joined.indexOf("api_key")>=0||joined.indexOf("private_key")>=0||joined==="jwt")
+       set("RESTRICTED","credential","credential/secret: never store in analytics, hash or vault it","high");
+     if(has(toks,["cvv","iban"])||has(toks,["card"])&&(has(toks,["number"])||joined.indexOf("credit")>=0||joined.indexOf("debit")>=0)||
+        has(toks,["bank"])&&has(toks,["account","number"]))
+       set("RESTRICTED","financial","payment card/bank identifier: tokenise, PCI scope","high");
+     if(has(toks,["diagnosis","disease","medical","patient","prescription","blood","disability","bmi"])||
+        has(toks,["health"])&&!has(toks,["status","check","count"]))
+       set(regime==="hipaa"?"RESTRICTED":"CONFIDENTIAL","health","health data"+(regime==="hipaa"?" (PHI under HIPAA)":"")+": restrict, minimise","medium");
+     if(!metadata){
+       if(has(toks,["email","mail"]))set("CONFIDENTIAL","contact","email = direct identifier: mask in dev/analytics","high");
+       if(has(toks,["phone","mobile","whatsapp","telephone"]))set("CONFIDENTIAL","contact","phone = direct identifier: mask in dev/analytics","high");
+       if(joined.indexOf("date_of_birth")>=0||has(toks,["dob","birthdate"])||has(toks,["birth"])&&has(toks,["date","day"]))
+         set("CONFIDENTIAL","quasi-identifier","date of birth: quasi-identifier, generalise to year/age band","high");
+       if(has(toks,["address","street","pincode","zipcode","postal"])||has(toks,["zip"])&&has(toks,["code"]))
+         set("CONFIDENTIAL","direct-identifier","postal address: direct identifier","medium");
+       if(has(toks,["latitude","longitude","geo","gps"]))
+         set("CONFIDENTIAL","location","precise location: quasi-identifier, coarsen before sharing","medium");
+       if(has(toks,["imei","imsi","udid","idfa","gaid"])||has(toks,["device","advertising","mac"])&&has(toks,["id","identifier","address","mac"]))
+         set("CONFIDENTIAL","device","device identifier: trackable across sessions","medium");
+       if(has(toks,["ip"])&&(has(toks,["address"])||joined==="ip"))set("CONFIDENTIAL","device","IP address: personal data under GDPR/DPDP","medium");
+       if(has(toks,["salary","income","compensation","ctc","wage","payroll"]))
+         set("CONFIDENTIAL","compensation","compensation: restrict + mask","high");
+       if(has(toks,["balance"])||has(toks,["account"])&&has(toks,["number"]))
+         set("CONFIDENTIAL","financial","financial account data: restrict + mask","medium");
+       if(has(toks,["gender","religion","caste","ethnicity","race","marital","nationality","citizenship"]))
+         set("CONFIDENTIAL","demographic","sensitive demographic attribute: aggregate only","medium");
+       if(has(toks,["firstname","lastname","surname","fullname","username"])||
+          ["first_name","last_name","full_name","user_name"].indexOf(joined)>=0)
+         set("CONFIDENTIAL","direct-identifier","person name = direct identifier","high");
+       else if(has(toks,["name"])&&!nonPersonName)
+         set("CONFIDENTIAL","direct-identifier","person name = direct identifier","medium");
+     }
      var vs=valueSignal(e.sample);
-     if(vs)set(vs[1],"sample value looks like "+vs[0],"high");
-     else if(e.sample&&tier!=="INTERNAL")conf=conf==="high"?"high":"medium";
-     return {tier:tier,why:why,conf:conf};
+     if(vs){
+       // A validated sample overrides a bland name (ref_code = PAN) and a
+       // metadata-looking name; it only ever raises, never lowers, the tier.
+       if(RANK[vs[1]]>=RANK[tier]){tier=vs[1];cat=vs[0];}
+       why="sample value looks like "+vs[2]+(tier===vs[1]?"":" (name suggests more — kept the higher tier)");
+       conf="high";
+     }else if(e.sample&&tier!=="INTERNAL"&&conf!=="high")conf="medium";
+     return {tier:tier,cat:cat,why:why,conf:conf};
    }
-   var counts={RESTRICTED:0,CONFIDENTIAL:0,INTERNAL:0};
-   var out=entries.map(function(e){
-     var c=classify(e);counts[c.tier]++;
-     return e.name+": "+c.tier+" ("+c.conf+" confidence) — "+c.why;
+   var counts={RESTRICTED:0,CONFIDENTIAL:0,INTERNAL:0},catCounts={},seen={};
+   var out=[];
+   entries.forEach(function(e){
+     var c=classify(e);counts[c.tier]++;catCounts[c.cat]=(catCounts[c.cat]||0)+1;
+     var dup=seen[e.name.toLowerCase()]?" (duplicate)":"";seen[e.name.toLowerCase()]=1;
+     var meta=CATS[c.cat];
+     out.push(e.name+": "+c.tier+" ("+c.conf+" confidence) — "+c.why+dup);
+     out.push("  category: "+meta.label+" · GDPR: "+meta.gdpr+" · DPDP: "+meta.dpdp+" · HIPAA: "+meta.hipaa);
+     out.push("  masking: "+meta.mask);
    });
    out.push("","Summary: "+counts.RESTRICTED+" restricted · "+counts.CONFIDENTIAL+" confidential · "+counts.INTERNAL+" internal, of "+entries.length+" columns.");
-   if(regime)out.push("Regime: "+regime.toUpperCase()+(regime==="gdpr"?" — email/IP/device IDs are personal data; lawful basis + erasure apply.":regime==="dpdp"?" — personal data needs consent/legitimate use; breach notification applies.":regime==="hipaa"?" — health columns are PHI; minimum-necessary + safeguards apply.":" — consumer personal information; sale/share opt-out applies."));
-   out.push("Name"+(entries.some(function(e){return e.sample;})?"+sample":"-based")+" first pass only — sample the data before final classification.");
+   out.push("By category: "+Object.keys(catCounts).sort().map(function(k){return CATS[k].label+" "+catCounts[k];}).join(" · ")+".");
+   if(regime)out.push("Regime focus: "+regime.toUpperCase()+(regime==="gdpr"?" — email/IP/device IDs are personal data; lawful basis + erasure apply.":regime==="dpdp"?" — personal data needs consent/legitimate use; breach notification applies. DPDP has no separate 'sensitive' tier — the RESTRICTED tier here is a handling recommendation, not a statutory class.":regime==="hipaa"?" — health columns are PHI; minimum-necessary + safeguards apply.":" — consumer personal information; sale/share opt-out applies."));
+   out.push("Name"+(entries.some(function(e){return e.sample;})?"+sample":"-based")+" first pass only — sample the data before final classification. Regime lines are orientation, not legal advice.");
    return out.join("\n");
  }});
