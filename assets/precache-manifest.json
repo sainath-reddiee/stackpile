@@ -1,11 +1,11 @@
 {
- "build": "19b15ab027c7",
- "totalBytes": 6029492,
+ "build": "2a31afe81d0c",
+ "totalBytes": 6029511,
  "entries": [
   {
    "url": "/index.html",
    "bytes": 384787,
-   "hash": "009a3fa9cc920740"
+   "hash": "5fcbd97bca680ac0"
   },
   {
    "url": "/manifest.webmanifest",
@@ -88,14 +88,14 @@
    "hash": "29b3083cb6d19d5d"
   },
   {
-   "url": "/assets/js/boot-registry.js?v=218b4632",
-   "bytes": 194757,
-   "hash": "218b46320b99d800"
+   "url": "/assets/js/boot-registry.js?v=81a715b3",
+   "bytes": 194774,
+   "hash": "81a715b339cfb6ff"
   },
   {
-   "url": "/assets/js/app-part-10.js?v=1c570ae7",
-   "bytes": 693298,
-   "hash": "1c570ae70b5f7c6e"
+   "url": "/assets/js/app-part-10.js?v=abc9c0e1",
+   "bytes": 693300,
+   "hash": "abc9c0e1b8e68f3f"
   },
   {
    "url": "/assets/js/de-ai-context.js?v=59b8a63e",
