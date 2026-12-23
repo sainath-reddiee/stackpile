@@ -249,7 +249,7 @@ test("multi-source join with dimensions from joined tables", () => {
 test("left join including zero counts joined key, not count(*)", () => {
   const all = P.generateAll("left join users to orders count orders per user including zero orders");
   assert.equal(all.intent.source.name, "users");
-  assert.match(all.dbtModel.code, /count\(b_orders\.user_id\) as order_count/);
+  assert.match(all.dbtModel.code, /count\(b_orders_user_id\) as order_count/);
   assert.match(all.dbtModel.code, /left join orders as b_orders on a\.user_id = b_orders\.user_id/);
 });
 
@@ -263,7 +263,7 @@ test("anti-join: customers with no orders", () => {
 test("reconciliation full outer join with mismatch/missing flags", () => {
   const all = P.generateAll("payments reconciliation: compare payments vs bank_settlements, flag amount mismatch and missing in bank");
   assert.match(all.dbtModel.code, /full join bank_settlements/);
-  assert.match(all.dbtModel.code, /a\.amount is distinct from b_bank_settlements\.amount/);
+  assert.match(all.dbtModel.code, /amount is distinct from b_bank_settlements_amount/);
   assert.match(all.dbtModel.code, /missing_in_bank_settlements_flag/);
 });
 
@@ -308,7 +308,7 @@ test("timezone transform rejects utc as source", () => {
 test("currency conversion joins fx_rates on named keys", () => {
   const all = P.generateAll("revenue in USD converting amount and currency using fx_rates table joined on currency and order_date");
   assert.deepEqual(all.intent.joins[0].keys, ["currency", "order_date"]);
-  assert.match(all.dbtModel.code, /amount \* b_fx_rates\.rate as amount_usd/);
+  assert.match(all.dbtModel.code, /amount \* rate as amount_usd/);
   assert.equal(all.intent.source.name, "source_table"); // honest: no source named
 });
 
@@ -368,4 +368,143 @@ test("backfill delete-and-reload in Snowflake SQL", () => {
   const all = P.generateAll("backfill fct_orders for Jan 2026 idempotently, delete and reload by order_date");
   assert.match(all.snowflakeSql.code, /delete from fct_orders where order_date between/);
   assert.match(all.snowflakeSql.code, /insert into fct_orders/);
+});
+
+test("entity join key: customers prompt joins on customer_id, not support_ticket_id", () => {
+  const it = P.parseIntent(
+    "flag at-risk customers joining subscriptions and support tickets if no login 14 days and tickets > 2");
+  assert.equal(it.joins.length, 1);
+  assert.equal(it.joins[0].table, "support_tickets");
+  assert.deepEqual(it.joins[0].keys, ["customer_id"]);
+  assert.ok(it.todos.some((t) => /customer_id.*assumed/.test(t)), JSON.stringify(it.todos));
+  const all = P.generateAll(
+    "flag at-risk customers joining subscriptions and support tickets if no login 14 days and tickets > 2");
+  assert.match(all.dbtModel.code, /customer_id/);
+  assert.ok(!/support_ticket_id/.test(all.dbtModel.code));
+  // users / accounts variants
+  assert.deepEqual(
+    P.parseIntent("active users joining sessions and purchases").joins[0].keys, ["user_id"]);
+  assert.deepEqual(
+    P.parseIntent("accounts joining billing and usage").joins[0].keys, ["account_id"]);
+});
+
+test("artifact routing: data contract with typed columns", () => {
+  const all = P.generateAll("dbt contract enforced schema for fct_orders order_id bigint not null primary key, amount decimal(10,2)");
+  assert.equal(all.intent.artifactType, "data_contract");
+  assert.match(all.dataContract.code, /contract:\n\s+enforced: true/);
+  assert.match(all.dataContract.code, /- name: order_id\n\s+data_type: bigint/);
+  assert.match(all.dataContract.code, /- type: primary_key/);
+  assert.match(all.dataContract.code, /data_type: decimal\(10,2\)/);
+  assert.equal(all.dbtSchemaYml, all.artifact); // routed into natural slot
+  assert.ok(all.dataContract.todos.some((t) => t.includes("every remaining")));
+});
+
+test("artifact routing: dbt unit test with mock input", () => {
+  const all = P.generateAll("unit test dbt model discount logic with mock orders");
+  assert.equal(all.intent.artifactType, "unit_test");
+  assert.match(all.unitTest.code, /unit_tests:/);
+  assert.match(all.unitTest.code, /model: discount_logic/);
+  assert.match(all.unitTest.code, /input: source\('raw', 'orders'\)/);
+  assert.match(all.unitTest.code, /expect:/);
+  assert.ok(all.unitTest.todos.some((t) => t.includes("mock rows are placeholders")));
+});
+
+test("artifact routing: semantic metric defined once", () => {
+  const all = P.generateAll("semantic metric monthly active users defined once for BI from user_activity");
+  assert.equal(all.intent.artifactType, "semantic_metric");
+  assert.match(all.semanticMetric.code, /semantic_models:/);
+  assert.match(all.semanticMetric.code, /agg: count_distinct\n\s+expr: user_id/);
+  assert.match(all.semanticMetric.code, /- name: monthly_active_users\n\s+type: simple/);
+  assert.ok(all.intent.assumptions.some((a) => a.includes("count(distinct")));
+});
+
+test("artifact routing: GDPR delete across tables with verification", () => {
+  const all = P.generateAll("GDPR delete user data across orders events and users for user_id list");
+  assert.equal(all.intent.artifactType, "gdpr_delete");
+  assert.deepEqual(all.intent.artifact.tables, ["orders", "events", "users"]);
+  assert.match(all.gdprDelete.code, /delete from orders where user_id in/);
+  assert.match(all.gdprDelete.code, /delete from users where user_id in/);
+  assert.match(all.gdprDelete.code, /remaining_rows/);
+  assert.match(all.gdprDelete.code, /REVIEW BEFORE RUNNING/);
+  assert.equal(all.snowflakeSql, all.artifact);
+});
+
+test("artifact routing: row access policy with mapping table", () => {
+  const all = P.generateAll("row level security policy restrict sales reps to own region in Snowflake");
+  assert.equal(all.intent.artifactType, "row_access_policy");
+  assert.match(all.rowAccessPolicy.code, /create or replace row access policy target_table_region_policy/);
+  assert.match(all.rowAccessPolicy.code, /role_name = current_role\(\)/);
+  assert.match(all.rowAccessPolicy.code, /alter table target_table add row access policy .* on \(region\)/);
+  assert.ok(all.rowAccessPolicy.todos.some((t) => t.includes("mapping table")));
+});
+
+test("artifact routing: clustering SQL with measurement, no invented saving", () => {
+  const all = P.generateAll("cluster fct_orders by order_date and region, estimate cost saving");
+  assert.equal(all.intent.artifactType, "clustering");
+  assert.deepEqual(all.intent.artifact.keys, ["order_date", "region"]);
+  assert.match(all.clusteringSql.code, /alter table fct_orders cluster by \(order_date, region\)/);
+  assert.match(all.clusteringSql.code, /system\$clustering_information/);
+  assert.match(all.clusteringSql.code, /query_history/);
+  assert.ok(all.clusteringSql.todos.some((t) => t.includes("cannot be estimated")));
+});
+
+test("artifact routing: pivot months to columns", () => {
+  const all = P.generateAll("pivot monthly sales by region columns Jan to Dec from sales");
+  assert.equal(all.intent.artifactType, "pivot");
+  assert.match(all.pivotSql.code, /pivot \(sum\(sales\) for month in \('jan', 'feb'/);
+  assert.match(all.pivotSql.code, /'dec'\)\)/);
+  assert.match(all.pivotSql.code, /select region, month, sales/);
+});
+
+test("artifact routing: unpivot wide months to rows", () => {
+  const all = P.generateAll("unpivot wide monthly columns to rows from budget_wide");
+  assert.equal(all.intent.artifactType, "unpivot");
+  assert.match(all.unpivotSql.code, /unpivot include nulls \(value for month in \(jan, feb/);
+  assert.match(all.unpivotSql.code, /create or replace table budget_long/);
+});
+
+test("artifact routing: recursive hierarchy with cycle guard", () => {
+  const all = P.generateAll("recursive org hierarchy manager chain from employees");
+  assert.equal(all.intent.artifactType, "recursive_hierarchy");
+  assert.match(all.recursiveSql.code, /with recursive hierarchy as/);
+  assert.match(all.recursiveSql.code, /where manager_id is null/);
+  assert.match(all.recursiveSql.code, /join hierarchy as h on e\.manager_id = h\.employee_id/);
+  assert.match(all.recursiveSql.code, /h\.level < 100/);
+});
+
+test("artifact routing: schema drift new-key alert vs baseline", () => {
+  const all = P.generateAll("detect schema drift in raw json payloads from events, new keys alert");
+  assert.equal(all.intent.artifactType, "schema_drift");
+  assert.match(all.schemaDrift.code, /object_keys\(parse_json\(payload\)\)/);
+  assert.match(all.schemaDrift.code, /left join schema_baseline_keys/);
+  assert.match(all.schemaDrift.code, /where b\.key_name is null/);
+  assert.ok(all.schemaDrift.todos.some((t) => t.includes("baseline")));
+});
+
+test("artifact routing: whole project scaffold outline", () => {
+  const all = P.generateAll("build dbt project staging intermediate marts for ecommerce orders customers products with tests and docs");
+  assert.equal(all.intent.artifactType, "project_scaffold");
+  assert.deepEqual(all.intent.artifact.entities, ["orders", "customers", "products"]);
+  assert.match(all.projectScaffold.code, /staging\/stg_orders\.sql/);
+  assert.match(all.projectScaffold.code, /marts\/fct_orders\.sql/);
+  assert.match(all.projectScaffold.code, /marts\/dim_customer\.sql/);
+  assert.match(all.projectScaffold.code, /intermediate: \{/);
+  assert.ok(all.projectScaffold.todos.some((t) => t.includes("not invented")));
+});
+
+test("join collision: explicit aliased columns, never b.* star", () => {
+  const all = P.generateAll("join orders to customers and products, revenue by customer segment and category");
+  assert.doesNotMatch(all.dbtModel.code, /b_customers\.\*|b_products\.\*|select a\.\*/);
+  assert.match(all.dbtModel.code, /b_customers\.segment as segment/);
+  assert.match(all.dbtModel.code, /b_products\.category as category/);
+  assert.match(all.dbtModel.code, /b_customers\.customer_id as b_customers_customer_id/);
+  assert.match(all.dbtModel.code, /a\.revenue as revenue/);
+  assert.doesNotMatch(all.snowflakeSql.code, /b_customers\.\*|b_products\.\*/);
+  assert.match(all.snowflakeSql.code, /b_customers\.segment as segment/);
+  // Row-level join with unknown schema: a.* kept with warning, joined
+  // side explicit aliased only.
+  const row = P.generateAll("join orders to customers");
+  assert.match(row.dbtModel.code, /WARNING: source schema unknown/);
+  assert.match(row.dbtModel.code, /select a\.\*, b_customers\.customer_id as b_customers_customer_id/);
+  assert.doesNotMatch(row.dbtModel.code, /b_customers\.\*/);
 });

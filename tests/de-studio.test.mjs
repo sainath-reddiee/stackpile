@@ -417,3 +417,44 @@ test("groundedGenerate: real DeGround API grounds placeholders, honest when abse
     /Could not recognise/);
   assert.throws(() => Studio.groundedGenerate("x", "", null, null), /did not load/);
 });
+
+test("validationBadges passes prompt: semantic coverage + missing concepts", () => {
+  const DeValidate = require("../assets/js/de-validate.js");
+  const prompt = "daily revenue by region from orders, exclude cancelled, incremental";
+  const bundle = DePrompt.generateAll(prompt);
+  const v = Studio.validationBadges(bundle, DeValidate, prompt);
+  assert.ok(v.semantic, "semantic attached when prompt passed");
+  assert.equal(typeof v.semantic.coverage, "number");
+  assert.match(Studio.semanticText(v), /Semantic coverage \d+% \(\d+\/\d+/);
+  // Prompt asking for concepts the bundle lacks names them as missing.
+  const v2 = Studio.validationBadges(bundle, DeValidate,
+    "flag at-risk customers joining subscriptions and support tickets if tickets > 2");
+  assert.ok(v2.semantic.missingLabels.length > 0);
+  assert.match(Studio.semanticText(v2), /missing: /);
+  // No prompt -> no semantic, empty text (back-compat).
+  const v3 = Studio.validationBadges(bundle, DeValidate);
+  assert.equal(v3.semantic, null);
+  assert.equal(Studio.semanticText(v3), "");
+});
+
+test("artifactCards: routed artifact first, duplicate slot skipped", () => {
+  const DeValidate = require("../assets/js/de-validate.js");
+  const prompt = "write a dbt unit test for fct_orders";
+  const bundle = DePrompt.generateAll(prompt);
+  assert.ok(bundle.artifact && bundle.artifact.code, "routed artifact present");
+  const cards = Studio.artifactCards(bundle);
+  assert.equal(cards[0].key, "artifact");
+  assert.match(cards[0].label, /Requested artifact/);
+  assert.equal(cards[0].code, bundle.artifact.code);
+  // Identical code appears exactly once across cards.
+  assert.equal(cards.filter((c) => c.code === bundle.artifact.code).length, 1);
+  // Artifact card gets a validation badge via its duplicate slot.
+  const v = Studio.validationBadges(bundle, DeValidate, prompt);
+  assert.ok(v.badges.artifact, "artifact badge present");
+  assert.equal(v.badges.artifact.ok, true,
+    JSON.stringify(v.badges.artifact.errors));
+  // Plain bundle: standard six cards, no artifact card.
+  const plain = Studio.artifactCards(DePrompt.generateAll(Studio.SAMPLE_PROMPT));
+  assert.equal(plain.length, 6);
+  assert.ok(!plain.some((c) => c.key === "artifact"));
+});

@@ -360,11 +360,48 @@
     "sum(amount) AS revenue\nFROM orders\n" +
     "WHERE status != 'cancelled'\nGROUP BY region\nORDER BY revenue DESC";
 
+  // Cards to render for a bundle: a routed bundle.artifact (unit
+  // test, semantic metric, GDPR delete, pivot...) is the thing the
+  // user actually asked for, so it gets its own card FIRST; the
+  // standard slot holding the identical code is then skipped so the
+  // same code is not shown twice.
+  function artifactCards(bundle) {
+    var cards = [];
+    var routed = bundle && codeOf(bundle.artifact).trim()
+      ? codeOf(bundle.artifact) : "";
+    if (routed) {
+      var type = bundle.intent && bundle.intent.artifactType;
+      cards.push({ key: "artifact",
+        label: "Requested artifact" + (type
+          ? " — " + String(type).replace(/_/g, " ") : ""),
+        code: routed, routed: true });
+    }
+    ARTIFACTS.forEach(function (a) {
+      var code = codeOf(bundle && bundle[a.key]);
+      if (!code.trim()) return;
+      if (routed && code === routed) return; // duplicate slot
+      cards.push({ key: a.key, label: a.label, code: code });
+    });
+    return cards;
+  }
+
+  // One-line semantic-coverage summary for the status line.
+  function semanticText(validation) {
+    var sem = validation && validation.semantic;
+    if (!sem) return "";
+    return " Semantic coverage " + sem.coverage + "% (" + sem.covered +
+      "/" + sem.total + " prompt concepts in code)" +
+      (sem.missingLabels && sem.missingLabels.length
+        ? "; missing: " + sem.missingLabels.join(", ") + "." : ".");
+  }
+
   // Bundle -> per-artifact validation badge data. Null when the
   // validator is unavailable (panel still renders, badge says so).
-  function validationBadges(bundle, validateApi) {
+  // Pass the prompt so semantic coverage is checked, not just syntax.
+  function validationBadges(bundle, validateApi, prompt) {
     if (!validateApi || !validateApi.validateArtifacts) return null;
-    var r = validateApi.validateArtifacts(bundle);
+    var r = validateApi.validateArtifacts(bundle,
+      prompt ? { prompt: prompt } : undefined);
     var badges = {};
     ARTIFACTS.forEach(function (a) {
       var res = r.results[a.key];
@@ -379,8 +416,20 @@
               ? " \u00b7 " + res.warnings.length + " warning(s)" : "")
       };
     });
+    // Routed artifact card reuses the badge of the slot holding the
+    // identical code (it was validated there).
+    if (bundle && codeOf(bundle.artifact).trim() && !badges.artifact) {
+      for (var i = 0; i < ARTIFACTS.length; i++) {
+        if (codeOf(bundle[ARTIFACTS[i].key]) === codeOf(bundle.artifact) &&
+            badges[ARTIFACTS[i].key]) {
+          badges.artifact = badges[ARTIFACTS[i].key];
+          break;
+        }
+      }
+    }
     return { ok: r.ok, checked: r.checked, errors: r.errors,
-      warnings: r.warnings, badges: badges };
+      warnings: r.warnings, badges: badges,
+      semantic: r.semantic || null };
   }
 
   function noteList(items, fmt) {
@@ -742,14 +791,12 @@
       }).join("");
   }
 
-  function renderBundle(bundle) {
+  function renderBundle(bundle, prompt) {
     var wrap = panel.querySelector("[data-des-results]");
     var validation = null;
-    try { validation = validationBadges(bundle, root.DeValidate); }
+    try { validation = validationBadges(bundle, root.DeValidate, prompt); }
     catch (e) { validation = null; }
-    var cards = ARTIFACTS.filter(function (a) {
-      return codeOf(bundle[a.key]).trim();
-    }).map(function (a) {
+    var cards = artifactCards(bundle).map(function (a) {
       var badge = validation && validation.badges[a.key];
       var badgeHtml = badge
         ? '<p class="des-badge" style="color:' +
@@ -769,7 +816,7 @@
         "</h3>" + badgeHtml +
         '<textarea class="out" readonly spellcheck="false" rows="12" ' +
         'data-des-artifact="' + escapeHtml(a.key) + '">' +
-        escapeHtml(codeOf(bundle[a.key])) + "</textarea>" +
+        escapeHtml(a.code) + "</textarea>" +
         '<div class="actions"><button type="button" class="act2" ' +
         'data-des-copy="' + escapeHtml(a.key) + '">Copy</button></div></section>';
     }).join("");
@@ -818,9 +865,9 @@
       return;
     }
     lastBundle = r.bundle;
-    renderBundle(lastBundle);
+    renderBundle(lastBundle, v.prompt);
     var val = null;
-    try { val = validationBadges(lastBundle, root.DeValidate); } catch (e) {}
+    try { val = validationBadges(lastBundle, root.DeValidate, v.prompt); } catch (e) {}
     setStatus("Generated locally from your prompt — deterministic draft, " +
       "nothing was sent anywhere." +
       (v.context.trim()
@@ -844,7 +891,7 @@
         : "") +
       (val ? " Validation: " + val.checked + " artifacts checked, " +
         val.errors.length + " error(s), " + val.warnings.length +
-        " warning(s) — badges on each card." : "") +
+        " warning(s) — badges on each card." + semanticText(val) : "") +
       " Resolve the TODOs before running.");
   }
 
@@ -975,14 +1022,15 @@
           aiStatus((e && e.message) || String(e), true);
           return;
         }
-        renderBundle(lastBundle);
+        renderBundle(lastBundle, promptValues().prompt);
         var val = null;
-        try { val = validationBadges(lastBundle, root.DeValidate); } catch (e) {}
+        try { val = validationBadges(lastBundle, root.DeValidate,
+          promptValues().prompt); } catch (e) {}
         aiStatus("Done. AI-generated artifacts below — verify before use" +
           (lastBundle.missing.length
             ? "; missing section(s): " + lastBundle.missing.join(", ") : "") +
           (val ? ". Validation: " + val.errors.length + " error(s), " +
-            val.warnings.length + " warning(s)." : "."));
+            val.warnings.length + " warning(s)." + semanticText(val) : "."));
         setStatus("AI-generated bundle ready — labelled on the cards, " +
           "validation badges applied, zip download enabled.");
       } else if (r.error) {
@@ -1877,6 +1925,8 @@
     PLAYGROUND_DDL: PLAYGROUND_DDL,
     PLAYGROUND_SQL: PLAYGROUND_SQL,
     validationBadges: validationBadges,
+    artifactCards: artifactCards,
+    semanticText: semanticText,
     migrateRun: migrateRun,
     perfRun: perfRun,
     playgroundRun: playgroundRun,

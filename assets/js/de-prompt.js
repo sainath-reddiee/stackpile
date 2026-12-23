@@ -432,6 +432,181 @@
         "(idempotent: re-running a date replaces it, never duplicates).");
     }
 
+    // ---- artifact routing: the ask is not always a model. Route first
+    // so generateAll emits the artifact actually requested (contract,
+    // unit test, policy, ...) instead of the same generic bundle.
+    var artifactType = "model", artifact = {};
+    var MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug",
+      "sep", "oct", "nov", "dec"];
+    function monthRange(a, b) {
+      var i = MONTHS.indexOf(a.slice(0, 3)), j = MONTHS.indexOf(b.slice(0, 3));
+      if (i === -1 || j === -1 || j < i) return MONTHS.slice();
+      return MONTHS.slice(i, j + 1);
+    }
+    if (eat(/\b(?:build|create|scaffold|generate) (?:a )?(?:whole )?(?:dbt )?project\b/) ||
+        eat(/\bdbt project\b[^.]*\bstaging\b[^.]*\bmarts?\b/)) {
+      artifactType = "project_scaffold";
+      artifact.layers = ["staging", "intermediate", "marts"]
+        .filter(function (l) { return text.indexOf(l) !== -1; });
+      if (!artifact.layers.length) artifact.layers = ["staging", "intermediate", "marts"];
+      var entM = text.match(/\bfor (?:ecommerce |e-commerce )?([a-z][a-z0-9_]*(?:[ ,]+(?:and )?[a-z][a-z0-9_]*)*?)(?: with tests| with docs|$)/);
+      artifact.entities = entM ? uniq(entM[1].split(/[ ,]+/).filter(function (w) {
+        return w && w !== "and" && !STOP[w] &&
+          ["staging", "intermediate", "marts", "tests", "docs"].indexOf(w) === -1;
+      })) : [];
+      eat(/\bstaging\b/); eat(/\bintermediate\b/); eat(/\bmarts?\b/);
+      eat(/\bwith tests and docs\b/); eat(/\becommerce\b/);
+      if (!artifact.entities.length) {
+        artifact.entities = ["orders"];
+        todos.push("Project entities not named; scaffold shows 'orders' as a " +
+          "placeholder entity — rename/add your real entities.");
+      }
+      assumptions.push("Project scaffold is an outline (folders, naming, config, " +
+        "test/doc placeholders), not invented business logic per model.");
+    } else if (eat(/\b(?:dbt )?contract(?: enforced)?\b/) || eat(/\benforced schema\b/)) {
+      artifactType = "data_contract";
+      artifact.enforced = /enforced/.test(text);
+      var colTypes = [];
+      eatAll(/\b([a-z][a-z0-9_]*) (bigint|integer|int|smallint|decimal(?:\(\d+,\d+\))?|numeric(?:\(\d+,\d+\))?|float|double|varchar(?:\(\d+\))?|string|text|boolean|bool|date|timestamp|timestamp_ntz)(?![a-z0-9_])/g)
+        .forEach(function (mm) {
+          if (mm[1] === "contract" || mm[1] === "schema") return;
+          colTypes.push({ name: snake(mm[1]), dataType: mm[2],
+            notNull: new RegExp("\\b" + mm[1] + " " + mm[2].replace(/[()]/g, "\\$&") +
+              "\\b[^,]*\\bnot null\\b").test(text),
+            primaryKey: new RegExp("\\b" + mm[1] + "\\b[^,]*\\bprimary key\\b").test(text) });
+        });
+      artifact.columns = colTypes;
+      if (!colTypes.length) todos.push("Contract columns/types not named — the " +
+        "contract lists TODO placeholder columns; a contract without real " +
+        "column names and types enforces nothing.");
+      if (!artifact.enforced) assumptions.push("Contract enforcement not stated; " +
+        "generated with enforced: true — set false if you only want documentation.");
+    } else if (eat(/\bunit tests?\b/)) {
+      artifactType = "unit_test";
+      var um = text.match(/\bunit tests? (?:for )?(?:dbt )?model ([a-z][a-z0-9_]*)/) ||
+        text.match(/\bunit tests? for ([a-z][a-z0-9_]*)/);
+      artifact.model = um && !STOP[um[1]] ? snake(um[1]) : null;
+      var logicM = text.match(/\bmodel ([a-z][a-z0-9_]*) logic\b/);
+      artifact.logic = logicM ? snake(logicM[1]) : null;
+      if (artifact.model === "discount" || artifact.logic) {
+        artifact.model = (artifact.logic || artifact.model) + "_logic";
+      }
+      var mockM = text.match(/\bmock ([a-z][a-z0-9_]*)/);
+      artifact.mockSource = mockM ? snake(mockM[1]) : null;
+      eat(/\bwith mock [a-z][a-z0-9_]*\b/); eat(/\blogic\b/);
+      todos.push("Unit test mock rows are placeholders: fill given/expect rows " +
+        "with the real input columns and the exact expected output — the " +
+        "generator will not invent the logic being tested.");
+    } else if (eat(/\bsemantic (?:layer |model )?metric\b/) || eat(/\bmetric defined once\b/)) {
+      artifactType = "semantic_metric";
+      var mau = /\bmonthly active users\b/.test(text);
+      var metM = text.match(/\bmetric ([a-z][a-z0-9_ ]*?)(?: defined| from| for bi|$)/);
+      artifact.metricName = mau ? "monthly_active_users"
+        : metM ? snake(metM[1]) : "my_metric";
+      artifact.entity = mau ? "user" : null;
+      artifact.measureColumn = mau ? "user_id" : null;
+      eat(/\bfor bi\b/); eat(/\bdefined once\b/);
+      if (mau) assumptions.push("'Monthly active users' read as count(distinct " +
+        "user_id) per calendar month — confirm the activity event and user key.");
+      else todos.push("Semantic metric measure not fully named — confirm entity, " +
+        "measure column and aggregation in the generated YAML.");
+    } else if (eat(/\bgdpr\b/) || eat(/\bright to be forgotten\b/) ||
+               eat(/\bdelete user data\b/)) {
+      artifactType = "gdpr_delete";
+      var acrossM = text.match(/\bacross ([a-z][a-z0-9_]*(?:[ ,]+(?:and )?[a-z][a-z0-9_]*)*?)(?: for |$)/);
+      artifact.tables = acrossM ? uniq(acrossM[1].split(/[ ,]+/).filter(function (w) {
+        return w && w !== "and" && !STOP[w];
+      })) : [];
+      var keyM = text.match(/\bfor ([a-z][a-z0-9_]*_id)\b/) ||
+        text.match(/\bby ([a-z][a-z0-9_]*_id)\b/);
+      artifact.keyColumn = keyM ? snake(keyM[1]) : "user_id";
+      if (!keyM) todos.push("GDPR delete key not named; 'user_id' assumed — confirm.");
+      if (!artifact.tables.length) {
+        artifact.tables = ["users"];
+        todos.push("GDPR tables not named; 'users' is a placeholder — list every " +
+          "table holding the person's data, including child/event tables.");
+      }
+      assumptions.push("GDPR delete is generated as a reviewed script (key list, " +
+        "counts, deletes, verification), never auto-run; legal hold/retention " +
+        "exceptions must be checked before executing.");
+    } else if (eat(/\brow (?:level )?security\b/) || eat(/\brow access policy\b/)) {
+      artifactType = "row_access_policy";
+      var ownM = text.match(/\bown ([a-z][a-z0-9_]*)\b/);
+      artifact.restrictColumn = ownM ? snake(ownM[1]) : "region";
+      var tblM = text.match(/\bpolicy (?:on|for) ([a-z][a-z0-9_]*)/) ||
+        text.match(/\bon table ([a-z][a-z0-9_]*)/) ||
+        text.match(/\brestrict [a-z ]*? in ([a-z][a-z0-9_]*)\b/);
+      artifact.table = tblM && ["snowflake", "bigquery"].indexOf(tblM[1]) === -1
+        ? snake(tblM[1]) : null;
+      eat(/\bin snowflake\b/); eat(/\bsales reps?\b/);
+      todos.push("Row access policy needs a role-to-" + artifact.restrictColumn +
+        " mapping table and a bypass/admin role decision — both are TODOs in " +
+        "the SQL, not invented.");
+      if (!artifact.table) todos.push("Policy table not named; 'target_table' " +
+        "is a placeholder — set the real table before applying.");
+    } else if (eat(/\bcluster(?:ing)?\b/)) {
+      artifactType = "clustering";
+      var clM = text.match(/\bcluster ([a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)?)/);
+      artifact.table = clM ? clM[1] : null;
+      var keysM = text.match(/\bby ([a-z][a-z0-9_]*(?:\s*(?:,|and)\s*[a-z][a-z0-9_]*)*)/);
+      artifact.keys = keysM ? keysM[1].split(/\s*(?:,|and)\s*/).map(snake)
+        .filter(function (k) { return isIdent(k) && !STOP[k] &&
+          ["estimate","cost","saving","savings"].indexOf(k) === -1; }) : [];
+      artifact.estimateCost = /cost|sav/.test(text);
+      eat(/\bestimate cost saving\b/);
+      if (!artifact.keys.length) todos.push("Clustering keys not named — pick " +
+        "low-cardinality filter/join columns; the SQL uses a TODO placeholder.");
+      if (artifact.estimateCost) todos.push("Cost saving cannot be estimated " +
+        "from the prompt alone (needs table size, pruning and query history); " +
+        "the generated SQL includes the measurement queries instead of a made-up number.");
+    } else if (eat(/\brecursive\b/) || eat(/\bhierarchy\b/)) {
+      artifactType = "recursive_hierarchy";
+      var idM = text.match(/\b([a-z][a-z0-9_]*_id)\b/);
+      artifact.idColumn = idM ? snake(idM[1]) : "employee_id";
+      var mgrM = text.match(/\b(manager|parent)(?:_id)?\b/);
+      artifact.parentColumn = mgrM ? mgrM[1] + "_id" : "manager_id";
+      eat(/\borg\b/); eat(/\bchain\b/);
+      if (!idM) todos.push("Hierarchy id/parent columns not named; '" +
+        artifact.idColumn + "'/'" + artifact.parentColumn + "' are placeholders.");
+      assumptions.push("Recursive hierarchy roots are rows where " +
+        artifact.parentColumn + " is null, with a depth guard against cycles.");
+    } else if (eat(/\bschema drift\b/) || eat(/\bnew keys alert\b/)) {
+      artifactType = "schema_drift";
+      var payM = text.match(/\bjson ([a-z][a-z0-9_]*)/) ||
+        text.match(/\b([a-z][a-z0-9_]*) (?:json )?payloads?\b/);
+      artifact.payloadColumn = payM && payM[1] !== "payload" && payM[1] !== "payloads"
+        ? snake(payM[1]) : "payload";
+      eat(/\braw\b/); eat(/\bdetect\b/); eat(/\balert\b/);
+      todos.push("Schema drift needs a baseline key set: the SQL compares " +
+        "current payload keys against a TODO baseline table you populate from " +
+        "a known-good snapshot — without it every key looks new.");
+      assumptions.push("Drift check extracts top-level JSON keys; nested key " +
+        "drift needs a recursive flatten (noted in the SQL).");
+    } else if (transforms.unpivot) {
+      artifactType = "unpivot";
+      var rangeM = text.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* to (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/);
+      artifact.valueColumns = rangeM ? monthRange(rangeM[1], rangeM[2])
+        : /monthly/.test(text) ? MONTHS.slice() : [];
+      artifact.nameColumn = /monthly|month/.test(text) ? "month" : "attribute";
+      artifact.valueColumn = "value";
+      eat(/\bwide\b/); eat(/\bmonthly columns\b/); eat(/\bto rows\b/);
+      if (!artifact.valueColumns.length) todos.push("Unpivot value columns not " +
+        "named — list the wide columns in the SQL TODO placeholder.");
+    } else if (transforms.pivot) {
+      artifactType = "pivot";
+      var prM = text.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* to (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/);
+      artifact.values = prM ? monthRange(prM[1], prM[2]) : [];
+      artifact.pivotColumn = /month|monthly|jan/.test(text) ? "month" : null;
+      eat(/\bcolumns\b/);
+      if (!artifact.values.length) todos.push("Pivot values not named (e.g. Jan " +
+        "to Dec, or status values) — the SQL lists a TODO value set.");
+      if (!artifact.pivotColumn) todos.push("Pivot column not named; 'month' " +
+        "placeholder used — confirm the column whose values become columns.");
+      artifact.pivotColumn = artifact.pivotColumn || "month";
+    }
+    if (transforms.exposure && artifactType === "model") artifactType = "exposure";
+    artifact.type = artifactType;
+
     // ---- source & target
     var source = { name: null, kind: "unknown", raw: null };
     function setSource(name, kind, rawS) {
@@ -491,11 +666,39 @@
     if (!source.name && transforms.exposure) {
       setSource(transforms.exposure.dependsOn[0], "table", "exposure");
     }
-    // join keys default: singular(join table)_id, stated not silent
+    if (!source.name && artifact.table) setSource(artifact.table, "table", "artifact");
+    if (!source.name && artifact.tables && artifact.tables.length) {
+      setSource(artifact.tables[0], "table", "artifact");
+    }
+    if (!source.name && artifact.mockSource) {
+      setSource(artifact.mockSource, "table", "artifact");
+    }
+    if (!source.name && artifact.entities && artifact.entities.length) {
+      setSource(artifact.entities[0], "table", "artifact");
+    }
+    // join keys default, stated not silent. A shared entity named in the
+    // prompt (customers/users/accounts) beats singular(join table)_id:
+    // subscriptions + support_tickets join on customer_id, not
+    // support_ticket_id, when the prompt is about customers.
+    var entityKey = /\bcustomers?\b/.test(text) ? "customer_id"
+      : /\busers?\b/.test(text) ? "user_id"
+      : /\baccounts?\b/.test(text) ? "account_id" : null;
+    // Only when the entity is the shared subject, not itself a joined/source
+    // table: "join orders to customers and products" must keep product_id
+    // for products; "customers joining subscriptions and support tickets"
+    // joins on customer_id.
+    if (entityKey) {
+      var entitySingular = entityKey.replace(/_id$/, "");
+      var namedTables = joins.map(function (j) { return singular(j.table); });
+      if (source.name) namedTables.push(singular(source.name));
+      if (namedTables.indexOf(entitySingular) !== -1) entityKey = null;
+    }
     joins.forEach(function (j) {
       if (!j.keys.length) {
         var srcKey = joinSourceHint ? singular(joinSourceHint) + "_id" : null;
-        j.keys = [(includeZero || j.type === "anti" || j.type === "full") && srcKey
+        var entityApplies = !!entityKey;
+        j.keys = [entityApplies ? entityKey
+          : (includeZero || j.type === "anti" || j.type === "full") && srcKey
           ? srcKey : singular(j.table) + "_id"];
         todos.push("Join key for " + j.table + " not named; '" + j.keys[0] +
           "' assumed — confirm the real join key(s).");
@@ -535,16 +738,36 @@
 
     // ---- dimensions: by/per/grouped by X (, Y and Z)
     var dimensions = [];
-    function addDimension(name) {
+    var DIM_TABLE_HINT = { segment: "customers", category: "products",
+      brand: "products", sku: "products" };
+    function addDimension(name, hintWord) {
       var d = snake(name);
       if (!d || STOP[d] || TIME_UNITS[d] || d === "distinct" || d === "unique") return;
       if (dimensions.some(function (x) { return x.name === d; })) return;
       var known = DIMENSION_WORDS.indexOf(d) !== -1 || /_id$/.test(d) || /_name$/.test(d);
-      dimensions.push({ name: d, known: known });
+      var dim = { name: d, known: known };
+      // "customer segment" names its table; category/segment conventionally
+      // live on products/customers when those tables are joined.
+      var hint = null;
+      if (hintWord) {
+        hint = joins.filter(function (j) {
+          return singular(j.table) === singular(snake(hintWord));
+        })[0];
+      }
+      if (!hint && DIM_TABLE_HINT[d]) {
+        hint = joins.filter(function (j) { return j.table === DIM_TABLE_HINT[d]; })[0];
+        if (hint) assumptions.push("Dimension '" + d + "' attributed to joined " +
+          "table " + hint.table + " (convention) — move it to the source if it lives there.");
+      }
+      if (hint) dim.tableHint = hint.table;
+      dimensions.push(dim);
       if (!known) todos.push("Dimension '" + d + "' was named in the prompt but is not a " +
         "recognised column name — confirm it exists on the source (rename in the model if not).");
     }
-    eatAll(/\b(?:grouped by|split by|broken down by|by|per) ([a-z][a-z0-9_]*(?: (?!(?:and|from|per|by|where|only|exclude)\b)[a-z][a-z0-9_]*)?(?:\s*(?:,|and)\s*[a-z][a-z0-9_]*(?: (?!(?:and|from|per|by|where|only|exclude)\b)[a-z][a-z0-9_]*)?)*)/)
+    var suppressDims = ["data_contract", "unit_test", "semantic_metric",
+      "gdpr_delete", "row_access_policy", "clustering", "schema_drift",
+      "project_scaffold"].indexOf(artifactType) !== -1;
+    if (!suppressDims) eatAll(/\b(?:grouped by|split by|broken down by|by|per) ([a-z][a-z0-9_]*(?: (?!(?:and|from|per|by|where|only|exclude)\b)[a-z][a-z0-9_]*)?(?:\s*(?:,|and)\s*[a-z][a-z0-9_]*(?: (?!(?:and|from|per|by|where|only|exclude)\b)[a-z][a-z0-9_]*)?)*)/)
       .forEach(function (mm) {
         // "by" is overloaded (order by, merge on handled earlier, "by 2am"
         // is schedule). Only accept lists of plausible column words.
@@ -553,7 +776,7 @@
           if (/^(asc|desc|the|a|an|distinct|unique)$/.test(part)) return;
           var pw = part.split(" ");
           if (pw.length === 1) addDimension(part);
-          else if (pw.length === 2 && DIMENSION_WORDS.indexOf(pw[1]) !== -1) addDimension(pw[1]);
+          else if (pw.length === 2 && DIMENSION_WORDS.indexOf(pw[1]) !== -1) addDimension(pw[1], pw[0]);
           else if (pw.length >= 2) addDimension(pw[0]);
         });
       });
@@ -646,8 +869,10 @@
         "count(distinct <id>) if rows can repeat.");
     });
     eatAll(/\b(?:sum|total|average|avg) ([a-z][a-z0-9_]*)\b/);
-    // bare metric nouns not already covered
-    METRIC_NOUNS.forEach(function (noun) {
+    // bare metric nouns not already covered (not for routed artifacts
+    // where a noun is a column/table name, not a measure to aggregate)
+    var suppressBare = suppressDims || artifactType === "recursive_hierarchy";
+    (suppressBare ? [] : METRIC_NOUNS).forEach(function (noun) {
       if (noun === "churn" && flags.length) return; // churn model + flag, not sum(churn)
       if (noun === "conversions" && windowSpec && windowSpec.kind === "funnel") return;
       if (joins.some(function (j) { return j.table === noun; }) && !includeZero) {
@@ -749,7 +974,8 @@
       filters.length + (scd ? 1 : 0) + (dedupe ? 1 : 0) +
       (incremental.enabled ? 1 : 0) + (freshness ? 1 : 0) + (grainTime ? 1 : 0) +
       joins.length + flags.length + rates.length + (windowSpec ? 1 : 0) +
-      (Object.keys(transforms).length ? 1 : 0) + (cdc ? 1 : 0) + (topN ? 1 : 0);
+      (Object.keys(transforms).length ? 1 : 0) + (cdc ? 1 : 0) + (topN ? 1 : 0) +
+      (artifactType !== "model" ? 1 : 0);
     if (!signals) {
       throw new Error("Could not find a source, metric, dimension or instruction in " +
         "that prompt, so nothing was generated. Try naming what to build, e.g. " +
@@ -784,6 +1010,39 @@
       assumptions.push("Incremental watermark assumed to be '" +
         incremental.watermarkColumn + "' — confirm it only moves forward.");
     }
+    if (!target.name && artifactType === "data_contract") {
+      target = { name: source.name.split(".").pop(), explicit: true };
+    }
+    if (!target.name && artifactType === "unit_test" && artifact.model) {
+      target = { name: artifact.model, explicit: true };
+    }
+    if (!target.name && artifactType === "semantic_metric") {
+      target = { name: artifact.metricName, explicit: true };
+    }
+    if (!target.name && artifactType === "clustering" && artifact.table) {
+      target = { name: artifact.table.split(".").pop(), explicit: true };
+    }
+    if (!target.name && artifactType === "gdpr_delete") {
+      target = { name: "gdpr_delete", explicit: false };
+    }
+    if (!target.name && artifactType === "schema_drift") {
+      target = { name: "schema_drift_alerts", explicit: false };
+    }
+    if (!target.name && artifactType === "row_access_policy") {
+      target = { name: artifact.table || "target_table", explicit: !!artifact.table };
+    }
+    if (!target.name && artifactType === "pivot") {
+      target = { name: source.name.split(".").pop() + "_pivot", explicit: false };
+    }
+    if (!target.name && artifactType === "unpivot") {
+      target = { name: source.name.split(".").pop().replace(/_wide$/, "") + "_long", explicit: false };
+    }
+    if (!target.name && artifactType === "recursive_hierarchy") {
+      target = { name: singular(source.name.split(".").pop()) + "_hierarchy", explicit: false };
+    }
+    if (!target.name && artifactType === "project_scaffold") {
+      target = { name: "dbt_project", explicit: false };
+    }
     if (!target.name) {
       var base = singular(source.name.split(".").pop());
       target.name = scd ? "dim_" + base
@@ -793,7 +1052,8 @@
       assumptions.push("Target name not given; derived '" + target.name + "'.");
     }
     if (!metrics.length && !scd && !dedupe && !flags.length && !rates.length &&
-        !windowSpec && !Object.keys(transforms).length && !cdc) {
+        !windowSpec && !Object.keys(transforms).length && !cdc &&
+        artifactType === "model") {
       unknowns.push("No metric found — generated output is a filtered row-level " +
         "model; add e.g. 'total amount' or 'number of orders' for an aggregate.");
     }
@@ -820,9 +1080,25 @@
      "conversion","converting","currency","timezone","top","rank","median","p95",
      "support","tickets","subscriptions","missing","mismatch","zero","including",
      "nested","json","array","lines","history","snapshot","closing","stock",
-     "churn","multi","accounts","growth","compare","same","aggregate","apply","hard"]
+     "churn","multi","accounts","growth","compare","same","aggregate","apply","hard",
+     "contract","enforced","bigint","decimal","numeric","varchar","boolean",
+     "unit","mock","semantic","metric","defined","gdpr","across","list",
+     "row","security","policy","restrict","own","cluster","clustering",
+     "estimate","saving","recursive","hierarchy","manager","chain","org",
+     "drift","detect","payload","payloads","keys","alert","wide","columns",
+     "rows","project","staging","intermediate","marts","tests","docs",
+     "ecommerce","active","monthly","users","jan","dec","values","user",
+     "region","discount","new","dbt","logic","level","data","schema",
+     "not","null","primary","key","enforced"]
       .forEach(function (w) { if (joins.length || flags.length || windowSpec ||
-        Object.keys(transforms).length || cdc || backfill || topN) explained[w] = 1; });
+        Object.keys(transforms).length || cdc || backfill || topN ||
+        artifactType !== "model") explained[w] = 1; });
+    (artifact.tables || []).forEach(function (t) { explained[t] = 1; });
+    (artifact.entities || []).forEach(function (t) { explained[t] = 1; });
+    (artifact.columns || []).forEach(function (c) { explained[c.name] = 1; });
+    (artifact.keys || []).forEach(function (k) { explained[k] = 1; });
+    if (artifact.keyColumn) explained[artifact.keyColumn] = 1;
+    if (artifact.model) explained[artifact.model] = 1;
     leftover = leftover.filter(function (w) { return !explained[w]; });
     if (leftover.length) {
       unknowns.push("Not understood (ignored, not guessed): " + leftover.join(", ") +
@@ -856,6 +1132,8 @@
       cdc: cdc,
       lookbackDays: lookbackDays,
       backfill: backfill,
+      artifactType: artifactType,
+      artifact: artifact,
       assumptions: assumptions,
       unknowns: unknowns,
       todos: todos
@@ -882,18 +1160,19 @@
       ? it.source.name
       : "{{ source('raw', '" + it.source.name + "') }}";
   }
-  function filterSql(it, indent) {
-    var pad = indent || "    ";
+  function filterSql(it, indent, qualifier) {
+    var pad = indent || "    ", q = qualifier || "";
     return it.filters.filter(function (f) { return f.op !== "exclude_value_unknown"; })
       .map(function (f) {
-        if (f.op === "exclude") return pad + "and " + f.column + " != '" + f.values[0] + "'";
-        if (f.op === "only") return pad + "and " + f.column + " = '" + f.values[0] + "'";
+        if (f.op === "exclude") return pad + "and " + q + f.column + " != '" + f.values[0] + "'";
+        if (f.op === "only") return pad + "and " + q + f.column + " = '" + f.values[0] + "'";
         var v = /^\d/.test(f.values[0]) ? f.values[0] : "'" + f.values[0] + "'";
-        return pad + "and " + f.column + " " + f.op + " " + v;
+        return pad + "and " + q + f.column + " " + f.op + " " + v;
       }).join("\n");
   }
-  function timeFilterSql(it, indent) {
-    var pad = indent || "    ", tw = it.timeWindow, col = it.timeColumn;
+  function timeFilterSql(it, indent, qualifier) {
+    var pad = indent || "    ", tw = it.timeWindow,
+      col = it.timeColumn ? (qualifier || "") + it.timeColumn : null;
     if (!tw || !col || tw.kind === "grain_only") return "";
     if (tw.kind === "last_n") {
       var unit = tw.unit === "day" ? "day" : tw.unit;
@@ -920,8 +1199,14 @@
       return pad + type + " join " + j.table + " as b_" + j.table + " on " + cond;
     }).join("\n");
   }
-  function flagSql(f) {
-    return "case when " + f.condition + " then true else false end as " + f.name;
+  function flagSql(f, dialect) {
+    var cond = f.condition;
+    if (dialect === "dbt") {
+      // Source CTE exposes explicit aliases, not a./b_.* star columns.
+      cond = cond.replace(/\bb_([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*)/g, "b_$1_$2")
+        .replace(/\ba\.([a-z][a-z0-9_]*)/g, "$1");
+    }
+    return "case when " + cond + " then true else false end as " + f.name;
   }
   function rateSql(r) {
     if (r.numerator) {
@@ -929,9 +1214,9 @@
     }
     return "count_if(/* TODO numerator condition */ true) / nullif(count(*), 0) as " + r.name;
   }
-  function extraSelectCols(it) {
+  function extraSelectCols(it, dialect) {
     var cols = [], tr = it.transforms || {};
-    (it.flags || []).forEach(function (f) { cols.push(flagSql(f)); });
+    (it.flags || []).forEach(function (f) { cols.push(flagSql(f, dialect)); });
     (it.rates || []).forEach(function (r) { cols.push(rateSql(r)); });
     if (tr.pii) {
       tr.pii.mask.forEach(function (c) {
@@ -948,16 +1233,20 @@
     if (tr.currency) {
       var fx = (it.joins || []).filter(function (j) { return /fx|rate/.test(j.table); })[0];
       cols.push(tr.currency.amountColumn + " * " +
-        (fx ? "b_" + fx.table + "." : "") + tr.currency.rateColumn +
+        (dialect === "dbt" ? "" : fx ? "b_" + fx.table + "." : "") + tr.currency.rateColumn +
         " as " + tr.currency.amountColumn + "_" + tr.currency.target.toLowerCase());
     }
     if (tr.flatten) {
-      cols.push("f.value as " + tr.flatten.column + "_line");
+      cols.push((dialect === "dbt" ? tr.flatten.column + "_line" : "f.value") +
+        " as " + tr.flatten.column + "_line");
     }
     return cols;
   }
-  function metricSql2(met) {
-    if (met.agg === "count_join") return "count(" + met.column + ") as " + met.alias;
+  function metricSql2(met, dialect) {
+    if (met.agg === "count_join") {
+      var col = dialect === "dbt" ? met.column.replace(".", "_") : met.column;
+      return "count(" + col + ") as " + met.alias;
+    }
     if (met.agg === "median") return "median(" + met.column + ") as " + met.alias;
     if (met.agg === "percentile") return "percentile_cont(" + (met.p || 0.95) +
       ") within group (order by " + met.column + ") as " + met.alias;
@@ -1032,8 +1321,8 @@
     var selectCols = [];
     if (it.grain.time) selectCols.push("date_trunc('" + it.grain.time + "', " + it.timeColumn + ") as " + it.grain.time + "_start");
     dims.forEach(function (d) { selectCols.push(d); });
-    it.metrics.forEach(function (met) { selectCols.push(metricSql2(met)); });
-    extraSelectCols(it).forEach(function (c) { selectCols.push(c); });
+    it.metrics.forEach(function (met) { selectCols.push(metricSql2(met, "dbt")); });
+    extraSelectCols(it, "dbt").forEach(function (c) { selectCols.push(c); });
     if (it.topN && it.topN.entity && !it.topN.per) {
       var ent = singular(it.topN.entity);
       if (dims.indexOf(ent) === -1 && dims.indexOf(it.topN.entity) === -1) {
@@ -1041,7 +1330,7 @@
         dims.unshift(ent);
       }
     }
-    if (!it.metrics.length && !it.scd && !extraSelectCols(it).length && !it.window)
+    if (!it.metrics.length && !it.scd && !extraSelectCols(it, "dbt").length && !it.window)
       selectCols.push("*  -- row-level: no metric was named");
     if (it.transforms && it.transforms.pii && selectCols.length &&
         selectCols[0].indexOf("*") === 0) selectCols.shift();
@@ -1071,13 +1360,99 @@
         it.incremental.uniqueKey + " — confirm the key and op values; " +
         "the model body excludes delete rows from the merge.");
     }
+    // Join source CTE: never a.* + b.* (duplicate column names collide
+    // silently). Known columns are explicit, qualified and aliased;
+    // joined tables contribute only named columns under prefixed aliases.
+    var hasJoin = (it.joins || []).length ||
+      (it.transforms && it.transforms.flatten);
+    var sourceSelect = "    select * from " + sourceRef(it);
+    if (hasJoin) {
+      var rowStar = selectCols.some(function (c) { return c.indexOf("*") === 0; });
+      var srcCols = [], joinedCols = [];
+      function addSrc(col) {
+        if (col && isIdent(col) && srcCols.indexOf(col) === -1) srcCols.push(col);
+      }
+      it.dimensions.forEach(function (d) { if (!d.tableHint) addSrc(d.name); });
+      it.metrics.forEach(function (met) {
+        if (met.column && met.column !== "*" && met.agg !== "count_join") addSrc(met.column);
+      });
+      it.filters.forEach(function (f) { addSrc(f.column); });
+      if (it.grain.time || it.timeWindow) addSrc(it.timeColumn);
+      if (it.dedupe) { addSrc(it.dedupe.key); addSrc(it.dedupe.orderBy); }
+      if (it.scd) {
+        addSrc(it.scd.key);
+        (it.scd.trackedColumns || []).forEach(addSrc);
+      }
+      (it.flags || []).forEach(function (f) {
+        (f.condition.match(/\b[a-z][a-z0-9_]*\b/g) || []).forEach(function (w) {
+          if (["and", "or", "true", "false", "current_date", "null", "is",
+               "not", "in", "case", "when", "then", "else", "end", "a"]
+              .indexOf(w) === -1 && w.indexOf("b_") !== 0) addSrc(w);
+        });
+      });
+      (it.rates || []).forEach(function () { addSrc("status"); });
+      var tr2 = it.transforms || {};
+      if (tr2.pii) { tr2.pii.mask.forEach(addSrc); tr2.pii.hash.forEach(addSrc); }
+      if (tr2.timezone) addSrc(tr2.timezone.column);
+      if (tr2.currency) addSrc(tr2.currency.amountColumn);
+      if (tr2.flatten) addSrc(tr2.flatten.column);
+      if (it.cdc && it.cdc.deletes) addSrc(it.cdc.opColumn);
+      if (it.incremental.enabled) {
+        addSrc(it.incremental.uniqueKey); addSrc(it.incremental.watermarkColumn);
+      }
+      if (it.topN && it.topN.entity) addSrc(singular(it.topN.entity));
+      if (it.window && it.window.kind === "funnel") addSrc("event_type");
+      if (it.window && it.window.kind === "cohort") { addSrc("user_id"); addSrc("event_at"); }
+      if (it.window && it.window.kind === "sessionize") {
+        addSrc(it.window.partition); addSrc("event_at");
+      }
+      (it.joins || []).forEach(function (j) {
+        j.keys.forEach(function (k) {
+          addSrc(k);
+          joinedCols.push("b_" + j.table + "." + k + " as b_" + j.table + "_" + k);
+        });
+        it.dimensions.forEach(function (d) {
+          if (d.tableHint === j.table) {
+            joinedCols.push("b_" + j.table + "." + d.name + " as " + d.name);
+          }
+        });
+        if (tr2.currency && /fx|rate/.test(j.table)) {
+          joinedCols.push("b_" + j.table + "." + tr2.currency.rateColumn +
+            " as " + tr2.currency.rateColumn);
+        }
+        if (it.recon && it.recon.table === j.table) {
+          addSrc("amount");
+          joinedCols.push("b_" + j.table + ".amount as b_" + j.table + "_amount");
+        }
+      });
+      if (tr2.flatten) {
+        joinedCols.push("f.value as " + tr2.flatten.column + "_line");
+      }
+      if (rowStar || !srcCols.length) {
+        // Schema unknown and row-level output requested: keep source
+        // columns, but joined side stays explicit/aliased so no
+        // duplicate-name collision can occur.
+        sourceSelect = "    -- WARNING: source schema unknown, so a.* is kept;\n" +
+          "    -- joined tables contribute only the explicit aliased columns\n" +
+          "    -- below. Add any other joined column qualified + aliased\n" +
+          "    -- (never b_<table>.*) to avoid duplicate-name collisions.\n" +
+          "    select a.*" + (joinedCols.length ? ", " + joinedCols.join(", ") : "") +
+          " from " + sourceRef(it) + " as a";
+        extra.push("Join output keeps a.* because the source schema is unknown; " +
+          "joined columns are explicit aliased — extend that list qualified, " +
+          "never with b_<table>.*.");
+      } else {
+        var explicit = srcCols.map(function (c) { return "a." + c + " as " + c; })
+          .concat(joinedCols);
+        sourceSelect = "    -- Explicit qualified columns only (no a.*/b.*):\n" +
+          "    -- duplicate column names across joined tables cannot collide.\n" +
+          "    -- Add any other needed column qualified + aliased here.\n" +
+          "    select " + explicit.join(", ") +
+          " from " + sourceRef(it) + " as a";
+      }
+    }
     var body = [header(it), "", cfg.join("\n"), "",
-      "with source as (",
-      ((it.joins || []).length || (it.transforms && it.transforms.flatten)
-        ? "    select a.*" + ((it.joins || []).length ? ", " +
-          it.joins.map(function (j) { return "b_" + j.table + ".*"; }).join(", ") : "") +
-          " from " + sourceRef(it) + " as a"
-        : "    select * from " + sourceRef(it))];
+      "with source as (", sourceSelect];
     var js = joinSql(it);
     if (js) body.push(js);
     if (it.transforms && it.transforms.flatten) {
@@ -1091,18 +1466,19 @@
     if (it.cdc && it.cdc.deletes) {
       body.push("    and " + ((it.joins || []).length ? "a." : "") + it.cdc.opColumn + " != '" + it.cdc.deleteValue + "'");
     }
-    var fs = filterSql(it), ts = timeFilterSql(it);
+    var qual = (it.joins || []).length || (it.transforms && it.transforms.flatten) ? "a." : "";
+    var fs = filterSql(it, null, qual), ts = timeFilterSql(it, null, qual);
     if (fs) body.push(fs);
     if (ts) body.push(ts);
     if (it.incremental.enabled) {
       if (it.lookbackDays) {
         body.push("    {% if is_incremental() %}",
-          "    and " + it.incremental.watermarkColumn + " >= (select dateadd(day, -" +
+          "    and " + qual + it.incremental.watermarkColumn + " >= (select dateadd(day, -" +
             it.lookbackDays + ", max(" + it.incremental.watermarkColumn + ")) from {{ this }})",
           "    {% endif %}  -- " + it.lookbackDays + "-day lookback restates late data");
       } else {
         body.push("    {% if is_incremental() %}",
-          "    and " + it.incremental.watermarkColumn + " > (select max(" +
+          "    and " + qual + it.incremental.watermarkColumn + " > (select max(" +
             it.incremental.watermarkColumn + ") from {{ this }})",
           "    {% endif %}");
       }
@@ -1336,8 +1712,14 @@
     }
     var dims = it.dimensions.map(function (d) { return d.name; });
     var cols = [];
-    if (it.grain.time) cols.push("date_trunc('" + it.grain.time + "', " + it.timeColumn + ") as " + it.grain.time + "_start");
-    dims.forEach(function (d) { cols.push(d); });
+    var sfJoin = (it.joins || []).length || (it.transforms && it.transforms.flatten);
+    if (it.grain.time) cols.push("date_trunc('" + it.grain.time + "', " +
+      (sfJoin ? "a." : "") + it.timeColumn + ") as " + it.grain.time + "_start");
+    it.dimensions.forEach(function (d) {
+      cols.push(sfJoin
+        ? (d.tableHint ? "b_" + d.tableHint + "." : "a.") + d.name + " as " + d.name
+        : d.name);
+    });
     it.metrics.forEach(function (met) { cols.push(metricSql2(met)); });
     extraSelectCols(it).forEach(function (c) { cols.push(c); });
     if (it.topN && it.topN.entity && !it.topN.per &&
@@ -1345,7 +1727,17 @@
       cols.splice(it.grain.time ? 1 : 0, 0, singular(it.topN.entity));
       dims.unshift(singular(it.topN.entity));
     }
-    if (!cols.length) cols.push("*");
+    if (!cols.length && sfJoin) {
+      // a.* + explicit aliased joined keys: never b_<table>.* (collisions).
+      cols.push("a.*");
+      (it.joins || []).forEach(function (j) {
+        j.keys.forEach(function (k) {
+          cols.push("b_" + j.table + "." + k + " as b_" + j.table + "_" + k);
+        });
+      });
+      extra.push("Join output keeps a.* (schema unknown) with explicit aliased " +
+        "joined keys; add other joined columns qualified + aliased, never b_<table>.*.");
+    } else if (!cols.length) cols.push("*");
     var inner = ["select"];
     cols.forEach(function (c, i) { inner.push("    " + c + (i < cols.length - 1 ? "," : "")); });
     if ((it.joins || []).length || (it.transforms && it.transforms.flatten)) {
@@ -1361,7 +1753,8 @@
       it.joins[0].keys[0] + " is null  -- anti-join");
     if (it.cdc && it.cdc.deletes) inner.push("and " + ((it.joins || []).length ? "a." : "") + it.cdc.opColumn +
       " != '" + it.cdc.deleteValue + "'");
-    var fs = filterSql(it, ""), ts = timeFilterSql(it, "");
+    var squal = (it.joins || []).length || (it.transforms && it.transforms.flatten) ? "a." : "";
+    var fs = filterSql(it, "", squal), ts = timeFilterSql(it, "", squal);
     if (fs) inner.push(fs);
     if (ts) inner.push(ts.replace("interval '", "interval '").replace(/current_date - interval '(\d+) (\w+)'/,
       "dateadd($2, -$1, current_date)"));
@@ -1521,10 +1914,382 @@
     return result(it, lines.join("\n"), extra);
   }
 
+  // ------------------------------------------------- routed artifacts
+  function toDataContract(x) {
+    var it = asIntent(x), a = it.artifact || {};
+    var cols = (a.columns && a.columns.length) ? a.columns
+      : [{ name: "todo_column", dataType: "varchar" }];
+    var lines = [header(it, "hash"), "version: 2", "", "models:",
+      "  - name: " + it.target.name,
+      "    config:",
+      "      contract:",
+      "        enforced: true",
+      "    columns:"];
+    cols.forEach(function (c) {
+      lines.push("      - name: " + c.name,
+        "        data_type: " + c.dataType);
+      var cons = [];
+      if (c.notNull) cons.push("not_null");
+      if (c.primaryKey) cons.push("primary_key");
+      if (cons.length) {
+        lines.push("        constraints:");
+        cons.forEach(function (k) { lines.push("          - type: " + k); });
+      }
+    });
+    lines.push("",
+      "# Contract notes:",
+      "# - enforced contracts fail the build on column name/type drift;",
+      "#   every model column must be listed here with its exact type.",
+      "# - TODO list ALL columns (only prompt-named columns are above) and",
+      "#   confirm types against the warehouse (decimal precision matters).",
+      "");
+    return result(it, lines.join("\n"),
+      ["Contract only lists prompt-named columns; add every remaining model " +
+       "column with its exact data_type before enforcing."]);
+  }
+
+  function toUnitTest(x) {
+    var it = asIntent(x), a = it.artifact || {};
+    var model = a.model || it.target.name;
+    var mock = a.mockSource || it.source.name;
+    var lines = [header(it, "hash"), "version: 2", "", "unit_tests:",
+      "  - name: test_" + model,
+      "    description: \"Unit test generated from prompt — fill mock/expect rows.\"",
+      "    model: " + model,
+      "    given:",
+      "      - input: source('raw', '" + mock + "')  # TODO ref() if " + mock + " is a model",
+      "        rows:",
+      "          # TODO mock input rows with real columns, e.g.",
+      "          # - {order_id: 1, amount: 100, discount_pct: 10}",
+      "          - {}",
+      "    expect:",
+      "      rows:",
+      "        # TODO exact expected output rows for the mock input above.",
+      "        - {}",
+      "",
+      "# Run: dbt test --select " + model + " (unit tests run on mocked inputs,",
+      "# no warehouse data is read). Add edge cases: nulls, zero, boundary values.",
+      ""];
+    return result(it, lines.join("\n"));
+  }
+
+  function toSemanticMetric(x) {
+    var it = asIntent(x), a = it.artifact || {};
+    var name = a.metricName || it.target.name;
+    var entity = a.entity || "user";
+    var measureCol = a.measureColumn ||
+      (it.metrics.length ? it.metrics[0].column : "todo_column");
+    var agg = name === "monthly_active_users" ? "count_distinct"
+      : it.metrics.length ? it.metrics[0].agg : "sum";
+    var lines = [header(it, "hash"), "version: 2", "", "semantic_models:",
+      "  - name: " + it.source.name.split(".").pop(),
+      "    model: ref('" + it.source.name.split(".").pop() + "')  # TODO ref/source as in your project",
+      "    entities:",
+      "      - name: " + entity,
+      "        type: primary",
+      "        expr: " + entity + "_id  # TODO confirm entity key",
+      "    dimensions:",
+      "      - name: metric_time",
+      "        type: time",
+      "        type_params: {time_granularity: month}",
+      "        expr: " + (it.timeColumn || "event_at") + "  # TODO confirm timestamp column",
+      "    measures:",
+      "      - name: " + name + "_measure",
+      "        agg: " + agg,
+      "        expr: " + measureCol,
+      "", "metrics:",
+      "  - name: " + name,
+      "    type: simple",
+      "    label: \"" + name.replace(/_/g, " ") + "\"",
+      "    type_params:",
+      "      measure: " + name + "_measure",
+      "",
+      "# Defined once here; BI tools query the metric instead of re-deriving it.",
+      "# TODO confirm entity key, timestamp column and aggregation semantics.",
+      ""];
+    return result(it, lines.join("\n"));
+  }
+
+  function toGdprDelete(x) {
+    var it = asIntent(x), a = it.artifact || {};
+    var tables = a.tables && a.tables.length ? a.tables : ["users"];
+    var key = a.keyColumn || "user_id";
+    var lines = [header(it), "",
+      "-- REVIEW BEFORE RUNNING: irreversible deletes. Check legal hold,",
+      "-- retention law and backups/exports outside the warehouse first.",
+      "create or replace temporary table gdpr_delete_keys (" + key + " varchar);",
+      "-- TODO populate from the verified erasure request (one row per person):",
+      "-- insert into gdpr_delete_keys values ('<user_id>');",
+      "",
+      "-- Pre-delete counts (save this output as the erasure record):"];
+    tables.forEach(function (t) {
+      lines.push("select '" + t + "' as table_name, count(*) as rows_to_delete",
+        "from " + t + " where " + key + " in (select " + key + " from gdpr_delete_keys);");
+    });
+    lines.push("", "begin transaction;");
+    tables.forEach(function (t) {
+      lines.push("delete from " + t + " where " + key +
+        " in (select " + key + " from gdpr_delete_keys);");
+    });
+    lines.push("commit;", "",
+      "-- Verification: every count must be 0 after the delete.");
+    tables.forEach(function (t) {
+      lines.push("select '" + t + "' as table_name, count(*) as remaining_rows",
+        "from " + t + " where " + key + " in (select " + key + " from gdpr_delete_keys);");
+    });
+    lines.push("",
+      "-- TODO anonymise instead of delete where rows must be kept for",
+      "-- accounting/audit; TODO purge downstream extracts, caches and backups",
+      "-- per your retention policy; TODO record request id + completion date.",
+      "");
+    return result(it, lines.join("\n"),
+      ["GDPR script deletes only from prompt-named tables; child/event/extract " +
+       "tables not named still hold the person's data."]);
+  }
+
+  function toRowAccessPolicy(x) {
+    var it = asIntent(x), a = it.artifact || {};
+    var table = a.table || "target_table";
+    var col = a.restrictColumn || "region";
+    var lines = [header(it), "",
+      "-- Role -> " + col + " mapping: who may see which " + col + ".",
+      "-- TODO create/populate this mapping and keep it maintained (HR/CRM sync).",
+      "create table if not exists role_" + col + "_access (",
+      "    role_name varchar,",
+      "    " + col + " varchar",
+      ");",
+      "-- insert into role_" + col + "_access values ('SALES_REP_EU', 'eu');  -- TODO",
+      "",
+      "create or replace row access policy " + table + "_" + col + "_policy",
+      "    as (" + col + "_value varchar) returns boolean ->",
+      "    exists (",
+      "        select 1 from role_" + col + "_access",
+      "        where role_name = current_role()",
+      "          and " + col + " = " + col + "_value",
+      "    )",
+      "    -- TODO decide bypass: or current_role() in ('ACCOUNTADMIN', 'DATA_ADMIN')",
+      ";",
+      "",
+      "-- TODO grant apply on the policy to the owning role if not owner-run:",
+      "-- grant apply on row access policy " + table + "_" + col + "_policy to role <owner_role>;",
+      "alter table " + table + " add row access policy " +
+        table + "_" + col + "_policy on (" + col + ");",
+      "",
+      "-- Test as a restricted role before announcing:",
+      "-- use role <sales_rep_role>; select distinct " + col + " from " + table + ";",
+      "-- Note: policies also filter joins/aggregates; BI service roles need",
+      "-- their own mapping rows or they will see zero rows.",
+      ""];
+    return result(it, lines.join("\n"));
+  }
+
+  function toClusteringSql(x) {
+    var it = asIntent(x), a = it.artifact || {};
+    var table = a.table || it.source.name;
+    var keys = a.keys && a.keys.length ? a.keys : ["todo_cluster_key"];
+    var lines = [header(it), "",
+      "-- Measure before changing anything:",
+      "select system$clustering_information('" + table + "', '(" +
+        keys.join(", ") + ")');",
+      "show tables like '" + table.split(".").pop() + "';  -- size / row count",
+      "",
+      "alter table " + table + " cluster by (" + keys.join(", ") + ");",
+      "alter table " + table + " resume recluster;  -- automatic clustering",
+      "",
+      "-- Re-measure after reclustering completes:",
+      "select system$clustering_information('" + table + "', '(" +
+        keys.join(", ") + ")');",
+      "",
+      "-- Cost/saving measurement (no saving is claimed without this data):",
+      "-- Compare partitions scanned + credits for representative queries",
+      "-- before/after via query history:",
+      "select query_id, partitions_scanned, partitions_total,",
+      "       bytes_scanned, total_elapsed_time / 1000 as seconds",
+      "from snowflake.account_usage.query_history",
+      "where query_text ilike '%" + table.split(".").pop() + "%'",
+      "  and start_time >= dateadd(day, -7, current_timestamp())",
+      "order by start_time desc limit 50;",
+      "",
+      "-- TODO clustering keys should match real filter/join predicates and",
+      "-- be low-to-medium cardinality; reclustering itself costs credits,",
+      "-- so cluster only large, frequently pruned tables.",
+      ""];
+    return result(it, lines.join("\n"));
+  }
+
+  function toPivotSql(x) {
+    var it = asIntent(x), a = it.artifact || {};
+    var values = a.values && a.values.length ? a.values : ["todo_value"];
+    var measure = it.metrics.length && it.metrics[0].column !== "*"
+      ? it.metrics[0].column : "sales";
+    var agg = it.metrics.length ? it.metrics[0].agg : "sum";
+    if (agg === "count") agg = "count";
+    var dims = it.dimensions.map(function (d) { return d.name; });
+    var lines = [header(it), "",
+      "create or replace table " + it.target.name + " as",
+      "select * from (",
+      "    select " + (dims.length ? dims.join(", ") + ", " : "") +
+        a.pivotColumn + ", " + measure,
+      "    from " + (it.source.name.indexOf(".") !== -1
+        ? it.source.name : "raw." + it.source.name),
+      ")",
+      "pivot (" + agg + "(" + measure + ") for " + a.pivotColumn + " in (" +
+        values.map(function (v) { return "'" + v + "'"; }).join(", ") + "));",
+      "",
+      "-- TODO confirm pivot column (" + a.pivotColumn + "), its exact values",
+      "-- (case/format, e.g. 'Jan' vs 1 vs '2026-01') and measure (" + measure + ").",
+      "-- New values will NOT appear automatically; add them to the IN list.",
+      ""];
+    return result(it, lines.join("\n"));
+  }
+
+  function toUnpivotSql(x) {
+    var it = asIntent(x), a = it.artifact || {};
+    var cols = a.valueColumns && a.valueColumns.length
+      ? a.valueColumns : ["todo_wide_column"];
+    var lines = [header(it), "",
+      "create or replace table " + it.target.name + " as",
+      "select * from " + (it.source.name.indexOf(".") !== -1
+        ? it.source.name : "raw." + it.source.name),
+      "unpivot include nulls (" + (a.valueColumn || "value") + " for " +
+        (a.nameColumn || "attribute") + " in (" + cols.join(", ") + "));",
+      "",
+      "-- TODO confirm the wide column list; include nulls keeps empty",
+      "-- months as rows (drop 'include nulls' to skip them).",
+      "-- All unpivoted columns must share one data type.",
+      ""];
+    return result(it, lines.join("\n"));
+  }
+
+  function toRecursiveSql(x) {
+    var it = asIntent(x), a = it.artifact || {};
+    var id = a.idColumn || "employee_id", parent = a.parentColumn || "manager_id";
+    var src = it.source.name.indexOf(".") !== -1 ? it.source.name : "raw." + it.source.name;
+    var lines = [header(it), "",
+      "create or replace table " + it.target.name + " as",
+      "with recursive hierarchy as (",
+      "    -- Anchor: roots have no manager.",
+      "    select " + id + ", " + parent + ",",
+      "        0 as level,",
+      "        cast(" + id + " as varchar) as path",
+      "    from " + src,
+      "    where " + parent + " is null",
+      "    union all",
+      "    -- Recursive step: children of the previous level.",
+      "    select e." + id + ", e." + parent + ",",
+      "        h.level + 1 as level,",
+      "        h.path || ' > ' || cast(e." + id + " as varchar) as path",
+      "    from " + src + " as e",
+      "    join hierarchy as h on e." + parent + " = h." + id,
+      "    where h.level < 100  -- cycle guard: TODO set above real max depth",
+      ")",
+      "select " + id + ", " + parent + ", level, path from hierarchy;",
+      "",
+      "-- TODO confirm id/parent columns (" + id + "/" + parent + ") and add",
+      "-- name/title columns; check for orphan parent ids and cycles in source.",
+      ""];
+    return result(it, lines.join("\n"));
+  }
+
+  function toSchemaDriftSql(x) {
+    var it = asIntent(x), a = it.artifact || {};
+    var payload = a.payloadColumn || "payload";
+    var src = it.source.name.indexOf(".") !== -1 ? it.source.name : "raw." + it.source.name;
+    var lines = [header(it), "",
+      "-- Baseline: populate once from a known-good snapshot, then review",
+      "-- every new key before adding it here.",
+      "create table if not exists schema_baseline_keys (key_name varchar);",
+      "-- insert into schema_baseline_keys",
+      "--   select distinct key_name from current_keys;  -- TODO first run only",
+      "",
+      "with current_keys as (",
+      "    select distinct f.value::varchar as key_name",
+      "    from " + src + ",",
+      "        lateral flatten(input => object_keys(parse_json(" + payload + "))) as f",
+      "    -- TODO if " + payload + " is already VARIANT, drop parse_json().",
+      ")",
+      "select c.key_name as new_key, current_timestamp() as first_seen_at",
+      "from current_keys as c",
+      "left join schema_baseline_keys as b on b.key_name = c.key_name",
+      "where b.key_name is null;",
+      "",
+      "-- Alert when this returns rows (schedule it; empty = no drift).",
+      "-- TODO nested keys: flatten recursively; TODO type drift: also compare",
+      "-- typeof(payload:key) per key against the baseline types.",
+      ""];
+    return result(it, lines.join("\n"));
+  }
+
+  function toProjectScaffold(x) {
+    var it = asIntent(x), a = it.artifact || {};
+    var entities = a.entities && a.entities.length ? a.entities : ["orders"];
+    var layers = a.layers && a.layers.length
+      ? a.layers : ["staging", "intermediate", "marts"];
+    function martName(e) {
+      return /customers|products|users|employees|stores/.test(e)
+        ? "dim_" + singular(e) : "fct_" + e;
+    }
+    var lines = [header(it, "hash"), "",
+      "# dbt project scaffold (outline — fill in real SQL per model)",
+      "",
+      "```text",
+      "dbt_project.yml",
+      "profiles.yml.example        # env_var() placeholders, never real secrets",
+      "models/"];
+    entities.forEach(function (e) {
+      if (layers.indexOf("staging") !== -1) lines.push("  staging/stg_" + e + ".sql");
+      if (layers.indexOf("intermediate") !== -1) lines.push("  intermediate/int_" + e + ".sql");
+      if (layers.indexOf("marts") !== -1) lines.push("  marts/" + martName(e) + ".sql");
+    });
+    lines.push("  sources.yml              # TODO declare raw sources + freshness",
+      "  schema.yml               # TODO descriptions + unique/not_null tests",
+      "tests/                     # singular tests",
+      "```", "",
+      "# dbt_project.yml (models section)",
+      "models:",
+      "  my_project:  # TODO project name",
+      "    staging: {+materialized: view}",
+      "    intermediate: {+materialized: ephemeral}",
+      "    marts: {+materialized: table}",
+      "",
+      "# Per-entity contract (repeat per entity):");
+    entities.forEach(function (e) {
+      lines.push("# - stg_" + e + ": rename/cast only, 1:1 with source, no joins",
+        "# - int_" + e + ": joins/business logic, grain TODO state it",
+        "# - " + martName(e) + ": consumer-ready, documented, unique/not_null on key");
+    });
+    lines.push("",
+      "# TODO source systems, grains, keys, freshness SLAs and owners per entity.",
+      "# Run: dbt build (models + tests), dbt docs generate.",
+      "");
+    return result(it, lines.join("\n"),
+      ["Scaffold is structure/config only; model SQL, sources and tests are " +
+       "TODO placeholders per entity, not invented business logic."]);
+  }
+
+  var ARTIFACT_GENERATORS = {
+    data_contract: ["dataContract", toDataContract],
+    unit_test: ["unitTest", toUnitTest],
+    semantic_metric: ["semanticMetric", toSemanticMetric],
+    gdpr_delete: ["gdprDelete", toGdprDelete],
+    row_access_policy: ["rowAccessPolicy", toRowAccessPolicy],
+    clustering: ["clusteringSql", toClusteringSql],
+    pivot: ["pivotSql", toPivotSql],
+    unpivot: ["unpivotSql", toUnpivotSql],
+    recursive_hierarchy: ["recursiveSql", toRecursiveSql],
+    schema_drift: ["schemaDrift", toSchemaDriftSql],
+    project_scaffold: ["projectScaffold", toProjectScaffold]
+  };
+  function toArtifact(x) {
+    var it = asIntent(x);
+    var gen = ARTIFACT_GENERATORS[it.artifactType];
+    return gen ? gen[1](it) : null;
+  }
+
   // ------------------------------------------------------------- bundle
   function generateAll(x) {
     var it = asIntent(x);
-    return {
+    var bundle = {
       intent: it,
       dbtModel: toDbtModel(it),
       dbtSchemaYml: toDbtSchemaYml(it),
@@ -1533,6 +2298,20 @@
       snowflakeSql: toSnowflakeSql(it),
       pyspark: toPySpark(it)
     };
+    var gen = ARTIFACT_GENERATORS[it.artifactType];
+    if (gen) {
+      var routed = gen[1](it);
+      bundle.artifact = routed;
+      bundle[gen[0]] = routed;
+      // Put the routed artifact in its natural bundle slot too, so
+      // existing cards/export show the thing actually asked for.
+      if (["data_contract", "unit_test", "semantic_metric"]
+          .indexOf(it.artifactType) !== -1) bundle.dbtSchemaYml = routed;
+      if (["gdpr_delete", "row_access_policy", "clustering", "pivot",
+           "unpivot", "recursive_hierarchy", "schema_drift"]
+          .indexOf(it.artifactType) !== -1) bundle.snowflakeSql = routed;
+    }
+    return bundle;
   }
 
   return {
@@ -1543,6 +2322,18 @@
     toAirflowDag: toAirflowDag,
     toSnowflakeSql: toSnowflakeSql,
     toPySpark: toPySpark,
+    toArtifact: toArtifact,
+    toDataContract: toDataContract,
+    toUnitTest: toUnitTest,
+    toSemanticMetric: toSemanticMetric,
+    toGdprDelete: toGdprDelete,
+    toRowAccessPolicy: toRowAccessPolicy,
+    toClusteringSql: toClusteringSql,
+    toPivotSql: toPivotSql,
+    toUnpivotSql: toUnpivotSql,
+    toRecursiveSql: toRecursiveSql,
+    toSchemaDriftSql: toSchemaDriftSql,
+    toProjectScaffold: toProjectScaffold,
     generateAll: generateAll
   };
 });
