@@ -258,7 +258,7 @@ function renderMostUsed(){
        unchanged (real opens/runs on this device, runs weigh double). */
     var th=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
     return '<a class="mu-row" href="'+th+'" data-mu-goto="'+t.id+'">'
-      +'<span class="mu-rank" aria-hidden="true">'+(i+1)+'</span>'
+      +'<span class="mu-rank" aria-hidden="true">'+(i+1)+'</span>'+spToolIcon(t,'cat-ico')
       +'<span class="mu-name">'+esc(tName(t))+'</span>'+(muScore(t.id)>0?'<span class="mu-n" title="Opens plus runs on this device">'+(USAGE[t.id].o+USAGE[t.id].r)+'\u00d7</span>':'')
       +'<span class="mu-cat" style="background:'+catColor(t.cat)+'">'+esc(tCat(t.cat))+'</span></a>';
   }).join("");
@@ -561,11 +561,11 @@ function catCardHTML(t){
   var tags=tagList.map(function(g){return "<span>"+esc(tagLabel(g))+"</span>";}).join("");
   var badge=(typeof sp5DeferredBadge==="function")?sp5DeferredBadge(t):"";
   var th=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
-  return '<a class="feat-card" href="'+th+'" data-goto="'+t.id+'"><span class="cat-ico" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span><b>'+esc(tName(t))+'</b>'+badge+'<span class="fc-d">'+esc(tDesc(t))+'</span>'+(tags?'<span class="fc-tags">'+tags+'</span>':"")+'</span></a>';
+  return '<a class="feat-card" href="'+th+'" data-goto="'+t.id+'">'+spToolIcon(t,'cat-ico')+'<span><b>'+esc(tName(t))+'</b>'+badge+'<span class="fc-d">'+esc(tDesc(t))+'</span>'+(tags?'<span class="fc-tags">'+tags+'</span>':"")+'</span></a>';
 }
 function catPopRowHTML(t,rank){
   var th=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
-  return '<a class="trow" href="'+th+'" data-goto="'+t.id+'"><b>'+rank+'. '+esc(tName(t))+'</b><span>'+esc(tCat(t.cat))+'</span></a>';
+  return '<a class="trow" href="'+th+'" data-goto="'+t.id+'">'+spToolIcon(t,'cat-ico')+'<b>'+rank+'. '+esc(tName(t))+'</b><span>'+esc(tCat(t.cat))+'</span></a>';
 }
 function openCategory(cat){
   pushNav();exitFocus();closeSettings();closeLibrary();clearViews();
@@ -1840,7 +1840,7 @@ function renderToolList(){
     var flat=sortToolsBy(toolsWithTags(scope,SEARCHF.tags),SEARCHF.sort);
     html=flat.map(function(t){
       var th=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
-      return '<a class="tool-btn'+(activeTool&&activeTool.id===t.id?" active":"")+'" href="'+th+'" data-tool="'+t.id+'"><span class="ticon" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span class="tb-text">'+esc(tName(t))+'<span class="n">'+esc(tCat(t.cat))+" · "+esc(tDesc(t))+'</span></span></a>';
+      return '<a class="tool-btn'+(activeTool&&activeTool.id===t.id?" active":"")+'" href="'+th+'" data-tool="'+t.id+'">'+spToolIcon(t,'ticon')+'<span class="tb-text">'+esc(tName(t))+'<span class="n">'+esc(tCat(t.cat))+" · "+esc(tDesc(t))+'</span></span></a>';
     }).join("");
     $("toolList").innerHTML=html||'<p style="padding:8px;color:var(--ink-2)">'+esc(tStr("noMatch"))+'</p>';
     Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"),function(b){b.addEventListener("click",function(e){if(spNavClick(e))gotoTool(b.getAttribute("data-tool"));});});
@@ -1856,7 +1856,7 @@ function renderToolList(){
     html+='<a class="tool-cat" href="'+catHref+'" data-cat-open="'+esc(c[0])+'">'+esc(tCat(c[0]))+'<span class="tc-arrow" aria-hidden="true">→</span></a>';
     inCat.forEach(function(t){
       var th=(typeof spLocaleUrl==="function")?spLocaleUrl("/tool/"+t.id):"/tool/"+t.id;
-      html+='<a class="tool-btn'+(activeTool&&activeTool.id===t.id?" active":"")+'" href="'+th+'" data-tool="'+t.id+'"><span class="ticon" style="background:'+catColor(t.cat)+'">'+catGlyph(t.cat)+'</span><span class="tb-text">'+esc(tName(t))+((typeof sp5DeferredBadge==="function")?sp5DeferredBadge(t):"")+'<span class="n">'+esc(tDesc(t))+"</span></span></a>";
+      html+='<a class="tool-btn'+(activeTool&&activeTool.id===t.id?" active":"")+'" href="'+th+'" data-tool="'+t.id+'">'+spToolIcon(t,'ticon')+'<span class="tb-text">'+esc(tName(t))+((typeof sp5DeferredBadge==="function")?sp5DeferredBadge(t):"")+'<span class="n">'+esc(tDesc(t))+"</span></span></a>";
     });
   });
   $("toolList").innerHTML=html||'<p style="padding:8px;color:var(--ink-2)">'+esc(tStr("noMatch"))+'</p>';
@@ -2075,6 +2075,7 @@ function selectTool(id){
     var el=$(k);if(el)el.removeAttribute("data-no-translate");
   });
   if(!(spPreserve&&spPreserve.toolName))$("toolName").textContent=tName(activeTool);
+  var tiEl=$("toolIco");if(tiEl&&typeof spToolIcon==="function")tiEl.innerHTML=spToolIcon(activeTool,"cat-ico tool-head-ico");
   var fcEl=$("focusCat");if(fcEl)fcEl.setAttribute("href","/"+spCatSlug(activeTool.cat));
   if(!(spPreserve&&spPreserve.toolDesc))$("toolDesc").textContent=toolI18nEntry(activeTool)?toolI18nEntry(activeTool)[1]:activeTool.desc;
   var ttEl=$("toolTags");

@@ -1305,7 +1305,7 @@
     }
     host.innerHTML = list.map(function (sc) {
       var toolUrl = toolShareUrl(sc, root.DeShare);
-      return '<section class="des-card"><h3>' + escapeHtml(sc.title) +
+      return '<section class="des-card"><h3>' + (sc.toolId && typeof spToolIcon === "function" ? spToolIcon(sc.toolId, "cat-ico", "Data Engineering") + " " : "") + escapeHtml(sc.title) +
         '</h3><p class="msg">' + escapeHtml(sc.category) + " · " +
         escapeHtml(sc.description || "") + "</p>" +
         '<p class="msg"><em>' + escapeHtml(sc.prompt) + "</em></p>" +
@@ -1709,7 +1709,7 @@
           escapeHtml(ex.toolId) + '">Try example</button>'
         : '<a class="act2" style="text-decoration:none" href="' +
           escapeHtml(plan.url) + '">Try example</a>';
-      return '<section class="des-card"><h3>' + escapeHtml(ex.title) +
+      return '<section class="des-card"><h3>' + (ex.toolId && typeof spToolIcon === "function" ? spToolIcon(ex.toolId, "cat-ico", "Data Engineering") + " " : "") + escapeHtml(ex.title) +
         '</h3><p class="msg">' + escapeHtml(ex.queryIntent || "") +
         " · tool: " + escapeHtml(ex.toolId) + "</p>" +
         '<p class="msg"><em>' + escapeHtml(ex.exampleInput || "") +

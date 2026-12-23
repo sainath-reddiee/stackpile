@@ -300,9 +300,7 @@ img{max-width:100%;height:auto}
 
 /* ===== Home UI polish (17 Dec 2026): balanced hero, no orphan chips, touch-first mobile ===== */
 
-/* Developer category glyph is "</>"; injected as raw HTML it parses as a stray tag and the badge
-   renders empty. Paint it from CSS so rail, deck, studios and quick actions all show it. */
-.cat-ico:empty::before{content:"</>";letter-spacing:-.04em}
+/* Direction A icons: letter-glyph tiles retired 23 Dec 2026 (tool-icons.css). */
 
 /* chips and pills in the hero fill their row instead of leaving a lone orphan on the last line */
 section.hero .size-row>button,section.hero .drop-more>a,section.hero .drop-more>button{flex:1 1 auto;justify-content:center;text-align:center}

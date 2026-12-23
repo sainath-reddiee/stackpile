@@ -58,7 +58,7 @@
   function relatedHtml(list){
     if(!list.length)return "";
     return '<div class="td-rel">'+list.map(function(x){
-      return '<a class="td-rel-card" href="/tool/'+esc(x.id)+'" data-td-goto="'+esc(x.id)+'" style="--cc:'+esc(catColor(x.cat))+'"><b>'+esc(tName(x))+'</b><span>'+esc((function(d){return d.length>92?d.slice(0,90).replace(/\s+\S*$/,"")+"…":d;})(typeof tDesc==="function"?tDesc(x):x.desc))+'</span></a>';
+      return '<a class="td-rel-card" href="/tool/'+esc(x.id)+'" data-td-goto="'+esc(x.id)+'" style="--cc:'+esc(catColor(x.cat))+'">'+(typeof spToolIcon==="function"?spToolIcon(x,"cat-ico"):"")+'<b>'+esc(tName(x))+'</b><span>'+esc((function(d){return d.length>92?d.slice(0,90).replace(/\s+\S*$/,"")+"…":d;})(typeof tDesc==="function"?tDesc(x):x.desc))+'</span></a>';
     }).join("")+'</div>';
   }
 

@@ -49,7 +49,7 @@ const WORK = process.env.STACKPILE_DEPTH_SRC ||
 const ORIGIN_URL = "https://stackpile.dev";
 const COMMON_MIN = 6;          // routes a segment must appear in to be "common"
 const BATCH_CHARS = 40000;     // English chars per translator batch
-const SKIP_SLOTS = new Set(["toolName", "toolDesc", "focusName", "focusCat", "catTitle", "headCats"]);
+const SKIP_SLOTS = new Set(["toolName", "toolDesc", "focusName", "focusCat", "catTitle", "headCats", "toolIco"]);
 
 /* ---- shared segment module (ESM source evaluated in a vm) ---- */
 const segSrc = fs.readFileSync(path.join(ROOT, "functions/_lib/depth-segments.js"), "utf8")
