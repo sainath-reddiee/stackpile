@@ -264,7 +264,56 @@
       toolInput: "CREATE TABLE patients (patient_id NUMBER, email VARCHAR, phone VARCHAR, diagnosis_code VARCHAR)",
       ddl: "CREATE TABLE patients (patient_id NUMBER, email VARCHAR, phone VARCHAR, diagnosis_code VARCHAR)",
       expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "ecommerce-warehouse-cost-review",
+      title: "Warehouse cost review for orders platform",
+      category: "ecommerce",
+      description: "Monthly credit bill is climbing: price the credits, auto-suspend savings, BigQuery compare and per-run cost in one chain.",
+      prompt: "daily revenue by region from orders, exclude cancelled, incremental",
+      chainId: "cost-review",
+      toolId: "snowflake-credit-cost",
+      toolInput: "credits=2500\nprice_per_credit=3",
+      ddl: "CREATE TABLE orders (order_id NUMBER PRIMARY KEY, customer_id NUMBER NOT NULL, total NUMBER(10,2), placed_on TIMESTAMP)",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "payments-airflow-pipeline-setup",
+      title: "Airflow setup for payments ingestion",
+      category: "payments",
+      description: "New payments DAG: masked connection URI, data interval in IST, retry budget that fits the schedule, SLA deadline math.",
+      prompt: "dedupe payments keep latest per payment_id",
+      chainId: "airflow-pipeline",
+      toolId: "airflow-retry-timeout",
+      toolInput: "retries=3, delay=5m, backoff=2, timeout=30m, runtime=12m, schedule=1h",
+      ddl: "CREATE TABLE payments (payment_id VARCHAR PRIMARY KEY, amount NUMBER(10,2), updated_at TIMESTAMP)",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "fraud-sql-quality-review",
+      title: "SQL quality review of fraud query",
+      category: "fraud",
+      description: "Slow fraud query: anti-pattern lint, plain-English explanation, naming lint and FK integrity checks before the rewrite.",
+      prompt: "daily number of orders by channel from orders, only completed, last 30 days",
+      chainId: "sql-quality",
+      toolId: "sql-anti-pattern-linter",
+      toolInput: "SELECT * FROM orders o, customers c WHERE upper(o.status) = 'PAID' ORDER BY rand() LIMIT 10",
+      ddl: "CREATE TABLE orders (order_id NUMBER PRIMARY KEY, customer_id NUMBER NOT NULL, status VARCHAR, total NUMBER(10,2))",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "healthcare-access-security-review",
+      title: "Access & security review (PHI tables)",
+      category: "healthcare",
+      description: "Quarterly access review: audit the grant matrix for PUBLIC/over-privileged roles, network policy, retention purge SQL.",
+      prompt: "daily revenue by region from orders, exclude cancelled, incremental",
+      chainId: "access-security",
+      toolId: "access-matrix-auditor",
+      toolInput: "user,role,resource,permission\nalice,ANALYST,PROD.HR.EMPLOYEES,SELECT\nfrank,PUBLIC,PROD.HR.EMPLOYEES,SELECT",
+      ddl: "CREATE TABLE employees (employee_id NUMBER PRIMARY KEY, department VARCHAR, updated_at TIMESTAMP)",
+      expectedArtifacts: ALL_ARTIFACTS
     }
+
   ];
 
   var CATEGORIES = [];

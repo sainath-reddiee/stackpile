@@ -373,6 +373,94 @@
         { q: "Can I describe the table in plain English?",
           a: "Yes: rows or GB/day, retention, filters and engine are parsed from a sentence, with estimates stated." }
       ]
+    },
+    {
+          "toolId": "bigquery-cost",
+          "queryIntent": "bigquery cost calculator on-demand vs capacity slots",
+          "title": "Price 120 TB/month BigQuery scans vs slot capacity",
+          "exampleInput": "tb_scanned_per_month=120\nprice_per_tb=6.25\nactive_storage_tb=20\nlongterm_storage_tb=80",
+          "exampleOutputSummary": "On-demand analysis and storage cost, capacity (slots) compare, and the break-even scan volume where capacity wins.",
+          "steps": [
+                "Enter TB scanned per month and price per TB (editable rate).",
+                "Add active/long-term storage TB for the storage line.",
+                "Read the break-even: below it on-demand wins, above it capacity."
+          ],
+          "faq": [
+                {
+                      "q": "Are rates live?",
+                      "a": "No \u2014 editable assumptions dated Dec 2026; verify against your bill/contract."
+                },
+                {
+                      "q": "What cuts billed bytes?",
+                      "a": "Partition pruning, clustering and selecting fewer columns; minimum 10 MB billed per query/table."
+                }
+          ]
+    },
+    {
+          "toolId": "airflow-retry-timeout",
+          "queryIntent": "airflow retry timeout worst case schedule overlap",
+          "title": "Check retries fit inside the schedule window",
+          "exampleInput": "retries=3, delay=5m, backoff=2, timeout=30m, runtime=12m, schedule=1h",
+          "exampleOutputSummary": "Attempts, per-attempt bound, retry waits, worst-case total and a warning when it exceeds the schedule interval.",
+          "steps": [
+                "Give retries, delay, backoff, timeout and typical runtime.",
+                "Compare worst-case total with your schedule interval.",
+                "Trim retries/delay or raise timeout until worst case fits."
+          ],
+          "faq": [
+                {
+                      "q": "Why worst case, not average?",
+                      "a": "Overlapping runs and SLA misses happen at the tail; budget for it."
+                },
+                {
+                      "q": "Runtime or timeout bound?",
+                      "a": "The smaller of the two bounds each attempt; both are shown."
+                }
+          ]
+    },
+    {
+          "toolId": "sql-anti-pattern-linter",
+          "queryIntent": "sql anti pattern linter select star not in comma join",
+          "title": "Lint a slow orders query for anti-patterns",
+          "exampleInput": "SELECT * FROM orders o, customers c WHERE upper(o.status) = 'PAID' ORDER BY rand() LIMIT 10",
+          "exampleOutputSummary": "Findings by severity (critical/major/minor) with line numbers and a rewrite suggestion per finding; no execution.",
+          "steps": [
+                "Paste the SQL exactly as it runs.",
+                "Fix critical findings first (comma joins, NOT IN subqueries).",
+                "Re-lint after the rewrite; findings should drop to zero."
+          ],
+          "faq": [
+                {
+                      "q": "Does it run my query?",
+                      "a": "No \u2014 deterministic static rules only, nothing is executed or uploaded."
+                },
+                {
+                      "q": "Which dialects?",
+                      "a": "Rules are dialect-light SQL; Snowflake/BigQuery/Postgres idioms are covered."
+                }
+          ]
+    },
+    {
+          "toolId": "access-matrix-auditor",
+          "queryIntent": "access matrix auditor over privileged roles public grants",
+          "title": "Audit grants for PUBLIC and admin sprawl",
+          "exampleInput": "user,role,resource,permission\nalice,ANALYST,PROD.SALES.ORDERS,SELECT\ncarol,ACCOUNTADMIN,*,ALL\nfrank,PUBLIC,PROD.HR.EMPLOYEES,SELECT",
+          "exampleOutputSummary": "Detected matrix mapping plus findings: wildcard/admin grants, PUBLIC access to sensitive tables, missing roles, SoD conflicts.",
+          "steps": [
+                "Export grants as CSV with user, role, resource, permission.",
+                "Review critical findings (PUBLIC, wildcard ALL) first.",
+                "Re-run after revoking to confirm findings clear."
+          ],
+          "faq": [
+                {
+                      "q": "What format?",
+                      "a": "Delimited CSV/TSV with a header; column names are mapped and stated."
+                },
+                {
+                      "q": "Is data uploaded?",
+                      "a": "No \u2014 runs in your browser tab."
+                }
+          ]
     }
   ];
 

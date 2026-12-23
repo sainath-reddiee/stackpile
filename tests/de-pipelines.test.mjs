@@ -14,10 +14,11 @@ const DDL = `CREATE TABLE orders (
   placed_on TIMESTAMP
 )`;
 
-test("chain definitions: 5 chains, every tool id exists in boot registry", () => {
-  assert.equal(P.CHAINS.length, 5);
+test("chain definitions: 9 chains, every tool id exists in boot registry", () => {
+  assert.equal(P.CHAINS.length, 9);
   assert.deepEqual(P.CHAINS.map(c => c.id),
-    ["table-onboarding", "new-dbt-model", "pipeline-from-scratch", "migration", "incident-checks"]);
+    ["table-onboarding", "new-dbt-model", "pipeline-from-scratch", "migration", "incident-checks",
+     "cost-review", "airflow-pipeline", "sql-quality", "access-security"]);
   const boot = fs.readFileSync(new URL("../assets/js/boot-registry.js", import.meta.url), "utf8");
   for (const chain of P.CHAINS) {
     assert.ok(chain.sample && chain.inputLabel, chain.id + " sample/label");
@@ -148,4 +149,23 @@ test("real tools: incident chain sample runs ok", async () => {
     (toolId, input) => load(toolId).run(input));
   assert.equal(res.status, "ok",
     res.steps.map(s => s.label + "=" + s.status + (s.error ? " (" + s.error + ")" : "")).join("; "));
+});
+
+test("real tools: 4 new chains (ported tools) run ok on samples", async () => {
+  const load = (id) => {
+    const src = fs.readFileSync(
+      new URL(`../assets/tools/data-engineering/${id}.js`, import.meta.url), "utf8");
+    let tool;
+    new Function("__lazyFill", "$", src)((name, obj) => { tool = obj; }, () => null);
+    return tool;
+  };
+  const cache = {};
+  const runner = (toolId, input) => (cache[toolId] ||= load(toolId)).run(input);
+  for (const id of ["cost-review", "airflow-pipeline", "sql-quality", "access-security"]) {
+    const chain = P.chainById(id);
+    const res = await P.runChain(id, chain.sample, runner);
+    assert.equal(res.status, "ok", id + ": " +
+      res.steps.map(s => s.label + "=" + s.status + (s.error ? " (" + s.error + ")" : "")).join("; "));
+    for (const s of res.steps) assert.ok(s.output && s.output.trim().length > 20, id + " " + s.label);
+  }
 });

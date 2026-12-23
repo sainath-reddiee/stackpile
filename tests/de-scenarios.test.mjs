@@ -70,7 +70,7 @@ test("every toolInput runs ok through the real tool", () => {
 });
 
 test("API: list filter, getScenario, search ranking, loud unknowns", () => {
-  assert.equal(S.listScenarios("payments").length, 2);
+  assert.equal(S.listScenarios("payments").length, 3);
   assert.ok(S.listScenarios({ toolId: "soda-gen" }).length >= 3);
   assert.ok(S.listScenarios({ chainId: "incident-checks" })
     .every(s => s.chainId === "incident-checks"));
