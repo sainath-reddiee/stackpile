@@ -107,3 +107,201 @@ test("chain export: DAG slot, duplicate models, empty chain throws", () => {
     { toolId: "soda-gen", label: "Soda checks", status: "error", output: "" }
   ], "x"), /run the pipeline first/);
 });
+
+const DeScenarios = require("../assets/js/de-scenarios.js");
+const DeAudit = require("../assets/js/de-audit.js");
+const DeShare = require("../assets/js/de-share.js");
+
+test("scenario -> state and tool share url (prefilled, plain fallback)", () => {
+  const sc = DeScenarios.getScenario("ecommerce-daily-revenue");
+  const state = Studio.scenarioToState(sc);
+  assert.equal(state.tab, "prompt");
+  assert.equal(state.prompt, sc.prompt);
+  assert.equal(state.chainId, sc.chainId);
+  assert.equal(state.toolId, sc.toolId);
+  assert.equal(state.input, sc.toolInput);
+  assert.throws(() => Studio.scenarioToState({}), /no prompt/);
+  assert.throws(() => Studio.scenarioToState(null), /no prompt/);
+
+  const url = Studio.toolShareUrl(sc, DeShare);
+  assert.ok(url.startsWith("/tool/" + sc.toolId + "?s=v1."));
+  const restored = DeShare.parseShareUrl("https://stackpile.dev" + url);
+  assert.equal(restored.toolId, sc.toolId);
+  assert.equal(restored.input, sc.toolInput);
+  // No share api / no input / no tool -> plain or null, never broken.
+  assert.equal(Studio.toolShareUrl(sc, null), "/tool/" + sc.toolId);
+  assert.equal(Studio.toolShareUrl({ toolId: "soda-gen" }, DeShare),
+    "/tool/soda-gen");
+  assert.equal(Studio.toolShareUrl({ prompt: "x" }, DeShare), null);
+  // Every scenario maps to a loadable prompt state.
+  for (const s of DeScenarios.SCENARIOS) {
+    assert.equal(Studio.scenarioToState(s).prompt, s.prompt);
+  }
+});
+
+test("audit sample is a bad project: low score, findings, fix zip", () => {
+  const result = DeAudit.auditProject(Studio.AUDIT_SAMPLE);
+  const sum = Studio.auditSummary(result);
+  assert.ok(sum.score < 75, "sample should score badly, got " + sum.score);
+  assert.ok(sum.findings > 0);
+  assert.equal(sum.models, 2);
+  assert.ok(sum.deductions.length > 0);
+  assert.ok(sum.assumptions.length > 0);
+  const withFix = result.findings.filter((f) => Studio.fixPreview(f));
+  assert.ok(withFix.length > 0);
+  const prev = Studio.fixPreview(withFix[0]);
+  assert.ok(prev.path && prev.content && prev.apply);
+  assert.equal(Studio.fixPreview({ fix: null }), null);
+  assert.throws(() => Studio.auditSummary(null), /run the audit first/);
+  const files = DeAudit.generateFixFiles(result.findings);
+  assert.ok(files["AUDIT_FIXES.md"]);
+  assert.ok(DeExport.zipStore(files).length > 0);
+});
+
+test("share restore mapping: prompt auto-generates, garbage tab warns", () => {
+  assert.equal(Studio.shareRestorePlan(null), null);
+  const plan = Studio.shareRestorePlan({
+    toolId: "dbt-model", tab: "prompt", prompt: "daily revenue from orders"
+  });
+  assert.equal(plan.tab, "prompt");
+  assert.equal(plan.autoGenerate, true);
+  assert.equal(plan.expand, true);
+  assert.equal(plan.tabWarning, "");
+
+  const pipe = Studio.shareRestorePlan({
+    tab: "pipelines", chainId: "table-onboarding", input: "CREATE TABLE t (id NUMBER)"
+  });
+  assert.equal(pipe.tab, "pipelines");
+  assert.equal(pipe.chainId, "table-onboarding");
+  assert.equal(pipe.autoGenerate, false);
+
+  const weird = Studio.shareRestorePlan({ tab: "nope", prompt: "x from y" });
+  assert.equal(weird.tab, "prompt");
+  assert.match(weird.tabWarning, /Unknown tab/);
+
+  // Round-trip: build state -> share url -> parse -> restore plan.
+  const state = Studio.buildStudioShareState({
+    toolId: "dbt-model", tab: "prompt",
+    prompt: "daily revenue by region from orders", chainId: "", input: "  "
+  });
+  assert.deepEqual(Object.keys(state).sort(), ["prompt", "tab", "toolId"]);
+  const url = DeShare.buildShareUrl("https://stackpile.dev/tool/dbt-model", state);
+  const back = Studio.shareRestorePlan(DeShare.parseShareUrl(url));
+  assert.equal(back.prompt, state.prompt);
+  assert.equal(back.autoGenerate, true);
+  // Invalid tab dropped at build time; garbage param throws loudly.
+  assert.equal(Studio.buildStudioShareState({ tab: "bogus", prompt: "p" }).tab,
+    undefined);
+  assert.throws(
+    () => DeShare.parseShareUrl("https://stackpile.dev/tool/x?s=garbage"),
+    /share|version|decode/i);
+});
+
+const DeValidate = require("../assets/js/de-validate.js");
+const DeMigrate = require("../assets/js/de-migrate.js");
+const DePerf = require("../assets/js/de-perf.js");
+const DePlayground = require("../assets/js/de-playground.js");
+const DeExamples = require("../assets/js/de-examples.js");
+
+test("tabs include migrate/perf/playground/examples; share state keeps them", () => {
+  for (const t of ["prompt", "pipelines", "scenarios", "audit",
+    "migrate", "perf", "playground", "examples"]) {
+    assert.ok(Studio.TABS.includes(t), t);
+    assert.equal(Studio.shareRestorePlan({ tab: t }).tab, t);
+    assert.equal(
+      Studio.buildStudioShareState({ tab: t, prompt: "p" }).tab, t);
+  }
+});
+
+test("validation badges per artifact from a real generated bundle", () => {
+  const bundle = DePrompt.generateAll(Studio.SAMPLE_PROMPT);
+  const v = Studio.validationBadges(bundle, DeValidate);
+  assert.equal(v.checked, 6);
+  for (const a of Studio.ARTIFACTS) {
+    assert.ok(v.badges[a.key], a.key);
+    assert.match(v.badges[a.key].label, /valid|error/);
+    assert.equal(typeof v.badges[a.key].ok, "boolean");
+  }
+  // Broken artifact surfaces errors, not a green badge.
+  const broken = Studio.validationBadges(
+    { dbtModel: { code: "select from where (((" } }, DeValidate);
+  assert.equal(broken.ok, false);
+  assert.ok(broken.badges.dbtModel.errors.length > 0);
+  assert.match(broken.badges.dbtModel.label, /error/);
+  assert.equal(Studio.validationBadges(bundle, null), null);
+});
+
+test("migrateRun normalizes dialect/proc/etl modes with notes", () => {
+  const d = Studio.migrateRun("dialect", Studio.MIGRATE_SAMPLES.dialect,
+    DeMigrate, "oracle");
+  assert.match(d.outputs[0].code, /COALESCE/);
+  assert.ok(d.groups.some((g) => g[0] === "Conversions applied"));
+
+  const p = Studio.migrateRun("proc", Studio.MIGRATE_SAMPLES.proc, DeMigrate);
+  assert.ok(p.outputs.some((o) => /dbt model fct_orders/.test(o.label)));
+  assert.ok(p.outputs.some((o) => /Reconciliation/.test(o.label)));
+  assert.ok(p.groups.length > 0);
+
+  const e = Studio.migrateRun("etl", Studio.MIGRATE_SAMPLES.etl, DeMigrate);
+  assert.match(e.outputs[0].code, /fct_orders/);
+  assert.ok(e.outputs.some((o) => /schema\.yml/.test(o.label)));
+  assert.ok(e.groups.some((g) => /Transformations/.test(g[0])));
+
+  assert.throws(() => Studio.migrateRun("nope", "x", DeMigrate), /Unknown migrate mode/);
+  assert.throws(() => Studio.migrateRun("dialect", "  ", DeMigrate), /Paste the legacy/);
+  assert.throws(() => Studio.migrateRun("dialect", "select 1", null), /did not load/);
+});
+
+test("perfRun: sample stats produce report + ranked recommendations", () => {
+  const r = Studio.perfRun(Studio.PERF_SAMPLE, DePerf);
+  assert.match(r.report, /Cost\/perf analysis/);
+  assert.match(r.report, /pruning/i);
+  assert.ok(r.recommendations.length > 0);
+  assert.ok(r.recommendations[0].title && r.recommendations[0].action);
+  assert.throws(() => Studio.perfRun("", DePerf), /Describe the query stats/);
+  assert.throws(() => Studio.perfRun("x", null), /did not load/);
+});
+
+test("playgroundRun: DDL sample rows + group-by SQL grid data", () => {
+  const r = Studio.playgroundRun(Studio.PLAYGROUND_DDL, 200,
+    Studio.PLAYGROUND_SQL, DePlayground);
+  assert.equal(r.table, "orders");
+  assert.equal(r.generated, 200);
+  assert.deepEqual(r.columns, ["region", "orders", "revenue"]);
+  assert.ok(r.rowCount > 0 && r.rowCount <= 10);
+  const total = r.rows.reduce((a, row) => a + row.orders, 0);
+  assert.ok(total <= 200);
+  // Deterministic: same run, same rows.
+  assert.deepEqual(
+    Studio.playgroundRun(Studio.PLAYGROUND_DDL, 200,
+      Studio.PLAYGROUND_SQL, DePlayground).rows, r.rows);
+  assert.throws(() => Studio.playgroundRun(Studio.PLAYGROUND_DDL, 0,
+    Studio.PLAYGROUND_SQL, DePlayground), /whole number/);
+  assert.throws(() => Studio.playgroundRun(Studio.PLAYGROUND_DDL, 10,
+    "SELECT * FROM orders UNION SELECT * FROM orders", DePlayground),
+    /unsupported/i);
+  assert.equal(Studio.formatCell(null), "NULL");
+  assert.equal(Studio.formatCell(1464.4099999), "1464.41");
+  assert.equal(Studio.formatCell(5), "5");
+});
+
+test("exampleTryPlan: fill on same tool, share-link elsewhere", () => {
+  const examples = DeExamples.listExamples();
+  assert.equal(examples.length, 12);
+  const ex = examples[0];
+  assert.ok(ex.steps.length > 0 && ex.faq.length > 0);
+  const fill = Studio.exampleTryPlan(ex, ex.toolId, DeShare);
+  assert.equal(fill.action, "fill");
+  assert.equal(fill.input, ex.exampleInput);
+  const link = Studio.exampleTryPlan(ex, "some-other-tool", DeShare);
+  assert.equal(link.action, "link");
+  assert.ok(link.url.startsWith("/tool/" + ex.toolId + "?s=v1."));
+  const restored = DeShare.parseShareUrl("https://stackpile.dev" + link.url);
+  assert.equal(restored.input, ex.exampleInput);
+  // No share api -> plain tool link, never broken.
+  assert.equal(Studio.exampleTryPlan(ex, "x", null).url, "/tool/" + ex.toolId);
+  assert.throws(() => Studio.exampleTryPlan({}, "x", DeShare), /no tool/);
+  for (const e of examples) {
+    assert.ok(Studio.exampleTryPlan(e, null, DeShare).url);
+  }
+});
