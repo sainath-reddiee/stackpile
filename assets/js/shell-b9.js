@@ -147,8 +147,8 @@
     your.className="rail-your";your.id="spRailYour";
     your.innerHTML=
       '<div class="rail-label">Your tools</div>'+
-      '<a class="hnav" id="spRailRecent" href="/recent" style="text-decoration:none"><span class="cat-ico" style="background:#fde68a" aria-hidden="true">◷</span><span>Recent</span><span class="sp-badge" id="spRailRecentBadge" hidden></span></a>'+
-      '<a class="hnav" id="spRailFav" href="/favorites" style="text-decoration:none"><span class="cat-ico" style="background:#fbcfe8" aria-hidden="true">★</span><span>Favorites</span><span class="sp-badge" id="spRailFavBadge" hidden></span></a>';
+      '<a class="hnav" id="spRailRecent" href="/recent" style="text-decoration:none"><span class="cat-ico si c-productivity" aria-hidden="true" data-no-translate><svg aria-hidden="true"><use href="#i-clock"/></svg></span><span>Recent</span><span class="sp-badge" id="spRailRecentBadge" hidden></span></a>'+
+      '<a class="hnav" id="spRailFav" href="/favorites" style="text-decoration:none"><span class="cat-ico si c-design" aria-hidden="true" data-no-translate><svg aria-hidden="true"><use href="#i-star"/></svg></span><span>Favorites</span><span class="sp-badge" id="spRailFavBadge" hidden></span></a>';
     scroll.insertBefore(your,scroll.firstChild);
     /* Group headers interleaved with the category links. Links keep
        their order; a header is inserted before each group's first link.

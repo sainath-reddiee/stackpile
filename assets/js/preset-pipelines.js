@@ -1771,7 +1771,7 @@
     var m = sppMeta(p);
     return '<article class="spp-fcard spp-saas-card" style="--i:' + (i || 0) + '" data-spp-cat="' + esc(m.cat) + '" data-spp-search="' +
       esc((p.short + " " + p.desc + " " + m.cat + " " + m.input + " " + m.output + " " + p.steps.join(" ")).toLowerCase()) + '">' +
-      '<div class="spp-ftop"><span class="spp-icon spp-fcat">' + esc(m.cat) + '</span><span class="spp-ftime"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="' + ICON_CLOCK + '"/></svg>' + esc(m.time) + "</span></div>" +
+      '<div class="spp-ftop">' + (typeof spCatIcon === "function" ? spCatIcon({PDF:"PDF",Image:"Images",Data:"Data Engineering",Business:"Business & Finance",Career:"Productivity",Dev:"Developer",Media:"Media",Civil:"Civil & Construction",VLSI:"VLSI Design",IT:"IT & Workplace",Medical:"Medical Coding"}[m.cat] || "Utilities", "cat-ico") : "") + '<span class="spp-icon spp-fcat">' + esc(m.cat) + '</span><span class="spp-ftime"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="' + ICON_CLOCK + '"/></svg>' + esc(m.time) + "</span></div>" +
       '<ol class="spp-flow" aria-hidden="true">' + flowNodes(p.steps) + "</ol>" +
       "<h3>" + esc(p.short) + "</h3>" +
       '<p class="spp-fdesc">' + esc(p.desc) + "</p>" +

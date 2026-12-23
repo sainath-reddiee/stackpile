@@ -5749,7 +5749,7 @@ function appendToolGuide(box,t,kind){
     +faqs.map(function(f){return "<details style='margin:6px 0'><summary style='cursor:pointer;font-weight:600'>"+esc(f[0])+"</summary><p style='margin:4px 0 2px'>"+esc(f[1])+"</p></details>";}).join("");
   if(rel.length){
     h+='<h4 style="margin-top:12px">Also useful for this kind of work</h4><div class="st-bar">'
-      +rel.map(function(r){return '<a class="act2" href="/tool/'+r.id+'" data-reltool="'+r.id+'">'+esc(tName(r))+"</a>";}).join("")+"</div>";
+      +rel.map(function(r){return '<a class="act2" href="/tool/'+r.id+'" data-reltool="'+r.id+'">'+(typeof spToolIcon==="function"?spToolIcon(r,"cat-ico"):"")+esc(tName(r))+"</a>";}).join("")+"</div>";
   }
   h+="</div>";
   box.innerHTML+=h;

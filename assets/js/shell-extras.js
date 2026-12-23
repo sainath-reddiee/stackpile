@@ -72,7 +72,7 @@ function renderRows(filter){
     var ex=catExamples(r[0]);
     var catPath="/"+String(r[0]).toLowerCase().replace(/[^a-z0-9]+/g,"-");
     var catHref=(typeof spLocaleUrl==="function")?spLocaleUrl(catPath):catPath;
-    return '<li><a class="bd-row" href="'+esc2(catHref)+'" data-bd-cat="'+esc2(r[0])+'"><span class="bd-card-top"><span class="bd-ico" style="background:'+color+'">'+esc2(glyph)+'</span><span class="bd-n">'+r[1]+'</span></span><span class="bd-name">'+esc2(typeof tCat==="function"?tCat(r[0]):r[0])+'</span>'+(ex?'<span class="bd-desc">'+esc2(ex)+'</span>':"")+'</a></li>';
+    return '<li><a class="bd-row" href="'+esc2(catHref)+'" data-bd-cat="'+esc2(r[0])+'"><span class="bd-card-top">'+spCatIcon(r[0],'bd-ico')+'<span class="bd-n">'+r[1]+'</span></span><span class="bd-name">'+esc2(typeof tCat==="function"?tCat(r[0]):r[0])+'</span>'+(ex?'<span class="bd-desc">'+esc2(ex)+'</span>':"")+'</a></li>';
   }).join(""):'<li class="bd-none">No category matches.</li>';
 }
 function build(){
@@ -245,7 +245,7 @@ window.StackpileDemo={start:startDemo,phrases:DEMO,phrasesI18n:DEMO_I18N,curLang
       if(n)el.textContent=(STATS[lang]||STATS.en)(n.toLocaleString(),c);
     }catch(e){}
   }
-  fill();setTimeout(fill,1500);setTimeout(fill,4500);window.addEventListener("load",function(){setTimeout(fill,300);});
+  fill();document.addEventListener("DOMContentLoaded",function(){setTimeout(fill,0);});setTimeout(fill,1500);setTimeout(fill,4500);window.addEventListener("load",function(){setTimeout(fill,300);});
   /* Refill at several points: CUR_LANG/localStorage may update after
      the click (modal close), which left the count one language behind. */
   document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("[data-lang-pick]")){setTimeout(fill,60);setTimeout(fill,350);setTimeout(fill,1200);setTimeout(fill,2500);}},true);

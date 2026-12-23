@@ -80,7 +80,7 @@ const crypto = require("crypto");
 const ROOT = path.join(__dirname, "..");
 const CHUNK_COUNT = 96;
 const MAX_ROUTE_BODY = 576 * 1024; // total slot HTML bytes per route (must match PRERENDER_MAX_BODY in functions/_middleware.js; /blog is the largest route)
-const MAX_CHUNK = 640 * 1024; // chunk JSON bytes (chunk-home is ~533 KB)
+const MAX_CHUNK = 768 * 1024; // chunk JSON bytes (chunk-home ~740 KB after Direction A icon tiles + catalogue growth; raised from 640 KB 23 Dec 2026, must match PRERENDER_MAX_CHUNK)
 /* Routes too big to share a hash chunk get a fixed own chunk and are
    excluded from the hash chunks. / and /categories share chunk-home. */
 const OWN_CHUNK = { "/blog": "chunk-blog.json", "/": "chunk-home.json", "/categories": "chunk-home.json" };
@@ -93,7 +93,7 @@ const ALL_SLOTS = [
   "catFeatured", "catPopular", "catAll", "catTagChips", "catFilterMeta",
   "discPicks", "discThemes", "discGuides", "dirGrid", "catChips", "headCats",
   "focusName", "focusCat", "quickGrid", "studioGrid", 
-  "pileDeck", "mostUsed",
+  "pileDeck", "mostUsed", "toolIco",
 ];
 /* Slots the browser fills via textContent: recorded raw, pre-escaped
    here so the middleware can splice every slot as innerHTML. */
@@ -157,6 +157,7 @@ const part10 = fs.readFileSync(path.join(ROOT, "assets/js/app-part-10.js"), "utf
 const part13 = fs.readFileSync(path.join(ROOT, "assets/js/app-part-13.js"), "utf8");
 for (const needle of [
   '$("toolName").textContent=tName(activeTool);',
+  'tiEl.innerHTML=spToolIcon(activeTool,"cat-ico tool-head-ico");',
   'fcEl.setAttribute("href","/"+spCatSlug(activeTool.cat));',
   '$("toolDesc").textContent=toolI18nEntry(activeTool)?toolI18nEntry(activeTool)[1]:activeTool.desc;',
   'toolTags(activeTool).map(function(g){return "<span>"+esc(tagLabel(g))+"</span>";}).join("");',
@@ -468,6 +469,7 @@ function renderRoute(p, meta) {
       slots.focusName=tName(t);
       slots.focusCat=tStr("catPrefix")+tCat(t.cat);
       slots.toolName=tName(t);
+      if(typeof spToolIcon==="function")slots.toolIco=spToolIcon(t,"cat-ico tool-head-ico");
       slots.toolDesc=toolI18nEntry(t)?toolI18nEntry(t)[1]:t.desc;
       var tags=toolTags(t).map(function(g){return "<span>"+esc(tagLabel(g))+"</span>";}).join("");
       if(tags)slots.toolTags=tags;

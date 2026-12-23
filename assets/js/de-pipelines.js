@@ -823,7 +823,7 @@ function (root, sniff) {
           (r.input ? '<textarea rows="4" spellcheck="false" data-dep-in="' + r.index +
             '">' + esc(r.input) + "</textarea>" : "");
       return '<section class="dep-card" data-status="' + esc(r.status) + '">' +
-        "<h3>" + (r.index + 1) + ". " + esc(r.label) + "</h3>" +
+        "<h3>" + (r.toolId && typeof spToolIcon === "function" ? spToolIcon(r.toolId, "cat-ico", "Data Engineering") + " " : "") + (r.index + 1) + ". " + esc(r.label) + "</h3>" +
         '<p class="dep-meta">' + esc(r.toolId || "generated locally") + " · " +
         esc(r.status) + (r.optional ? " · optional" : "") + "</p>" + body +
         '<div class="dep-actions">' +
