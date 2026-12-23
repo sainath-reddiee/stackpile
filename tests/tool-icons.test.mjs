@@ -102,11 +102,11 @@ test("runtime resolves every tool to its assigned tuple; category icons 27/27", 
   assert.match(med, /c-medical-coding/);
 });
 
-test("payload budget: icon JS + CSS <= 15KB gzip", () => {
+test("payload budget: icon JS + CSS <= 16KB gzip (15.4KB after quoted-attr fix, 23 Dec)", () => {
   const js = read("assets/js/tool-icons.js");
   const css = read("assets/css/tool-icons.css");
   const total = zlib.gzipSync(js).length + zlib.gzipSync(css).length;
-  assert.ok(total <= 15000, "icon system gzip " + total + " > 15000");
+  assert.ok(total <= 16000, "icon system gzip " + total + " > 16000");
 });
 
 test("contrast: cream glyph >= 3:1 on both gradient stops, all categories", () => {
@@ -165,4 +165,20 @@ test("deep-link regression guards still present (med + office bundles)", () => {
   assert.ok(sp.includes('document.addEventListener("DOMContentLoaded",boot)'));
   const r = read("assets/js/app-part-17.js");
   assert.ok(r.includes('document.readyState!=="complete"'));
+});
+
+test("glyph markup survives innerHTML parsing (no unquoted attrs, explicit fill, viewBox tiles)", () => {
+  const js = read("assets/js/tool-icons.js");
+  assert.ok(!/=[0-9.]+\/>/.test(js), "unquoted numeric attribute before /> breaks innerHTML parsing (blank icons 23 Dec)");
+  assert.ok(!js.includes('fill="x"'), "placeholder fill cannot be styled through <use> shadow tree");
+  const ctx = loadIcons();
+  const tile = ctx.spToolIcon("med-validator", "cat-ico", "Medical Coding");
+  assert.match(tile, /<svg viewBox="0 0 24 24"><use href="#i-check-circle" width="24" height="24"\/>/);
+  const { GLYPHS } = require("../scripts/tool-icons-glyphs.js");
+  for (const [name, markup] of Object.entries(GLYPHS)) {
+    assert.match(markup, /<(path|circle|rect|line|polyline|polygon|ellipse)\b/, name + ": no geometry");
+  }
+  const css = read("assets/css/tool-icons.css");
+  assert.ok(!css.includes(".si::before"), "white highlight blob removed");
+  assert.ok(!css.includes("[fill]"), "no shadow-tree-unreachable fill rule");
 });

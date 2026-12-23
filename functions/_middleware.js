@@ -620,7 +620,7 @@ function rewritePage(html, path, m, faq, lang) {
 const PRERENDER_PATHS = new Set([]);
 const PRERENDER_KINDS = new Set(["article", "category", "page", "home", "tool"]);
 const PRERENDER_MAX_BODY = 576 * 1024;  // total slot HTML per route (/blog index of 1,287 guides is the largest route; raised from 512KB 13 Dec 2026 when docs loading was restored)
-const PRERENDER_MAX_CHUNK = 768 * 1024; // chunk JSON size (raised from 640 KB 23 Dec 2026 for Direction A icon tiles; extractKeyJson + per-path cache bound the CPU cost)
+const PRERENDER_MAX_CHUNK = 832 * 1024; // chunk JSON size (640->768->832 KB 23 Dec 2026: explicit viewBox/use attrs on icon tiles; extractKeyJson + per-path cache bound CPU)
 const PRERENDER_MAX_SLOTS = 30;         // slot edits per route (incl. headCats)
 const PRERENDER_CACHE_MAX = 48;         // extracted route entries per isolate (LRU)
 const PRERENDER_FAIL_TTL_MS = 60 * 1000;

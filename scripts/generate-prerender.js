@@ -80,7 +80,7 @@ const crypto = require("crypto");
 const ROOT = path.join(__dirname, "..");
 const CHUNK_COUNT = 96;
 const MAX_ROUTE_BODY = 576 * 1024; // total slot HTML bytes per route (must match PRERENDER_MAX_BODY in functions/_middleware.js; /blog is the largest route)
-const MAX_CHUNK = 768 * 1024; // chunk JSON bytes (chunk-home ~740 KB after Direction A icon tiles + catalogue growth; raised from 640 KB 23 Dec 2026, must match PRERENDER_MAX_CHUNK)
+const MAX_CHUNK = 832 * 1024; // chunk JSON bytes (chunk-home ~820 KB after explicit icon tile attrs, 23 Dec 2026; must match PRERENDER_MAX_CHUNK)
 /* Routes too big to share a hash chunk get a fixed own chunk and are
    excluded from the hash chunks. / and /categories share chunk-home. */
 const OWN_CHUNK = { "/blog": "chunk-blog.json", "/": "chunk-home.json", "/categories": "chunk-home.json" };

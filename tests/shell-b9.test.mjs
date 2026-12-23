@@ -133,7 +133,7 @@ test("prerender chunks: cap respected, f pairs valid, intent faq=7", () => {
   let faqRoutes = 0, intentFaq = null;
   for (const f of fs.readdirSync(dir).filter((x) => x.startsWith("chunk-"))) {
     const buf = fs.readFileSync(path.join(dir, f));
-    assert.ok(buf.length <= 768 * 1024, f + " over chunk cap: " + buf.length);
+    assert.ok(buf.length <= 832 * 1024, f + " over chunk cap: " + buf.length);
     const chunk = JSON.parse(buf);
     for (const [p, rec] of Object.entries(chunk.routes)) {
       if (!rec.f) continue;
