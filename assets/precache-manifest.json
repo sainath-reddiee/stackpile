@@ -1,11 +1,11 @@
 {
- "build": "7df55b5b6ff2",
- "totalBytes": 6631491,
+ "build": "c9486e6e6ba7",
+ "totalBytes": 6672679,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 385713,
-   "hash": "432dc4b607385810"
+   "bytes": 385782,
+   "hash": "f08e60aaa2fe8690"
   },
   {
    "url": "/manifest.webmanifest",
@@ -88,14 +88,14 @@
    "hash": "29b3083cb6d19d5d"
   },
   {
-   "url": "/assets/js/boot-registry.js?v=fbd90102",
-   "bytes": 194792,
-   "hash": "fbd90102c37430ca"
+   "url": "/assets/js/boot-registry.js?v=66a18ffb",
+   "bytes": 207232,
+   "hash": "66a18ffbf8c76aca"
   },
   {
-   "url": "/assets/js/app-part-10.js?v=abc9c0e1",
+   "url": "/assets/js/app-part-10.js?v=79dd50ee",
    "bytes": 693300,
-   "hash": "abc9c0e1b8e68f3f"
+   "hash": "79dd50ee9a51a942"
   },
   {
    "url": "/assets/js/de-input-sniff.js?v=ac8c5fc1",
@@ -103,9 +103,9 @@
    "hash": "ac8c5fc1059dc0d1"
   },
   {
-   "url": "/assets/js/de-ai-context.js?v=09aba3b0",
-   "bytes": 24954,
-   "hash": "09aba3b0245ca05d"
+   "url": "/assets/js/de-ai-context.js?v=3bb8fc2f",
+   "bytes": 25096,
+   "hash": "3bb8fc2fc1fab9d2"
   },
   {
    "url": "/assets/js/de-prompt.js?v=6b048b84",
@@ -166,6 +166,11 @@
    "url": "/assets/js/de-ground.js?v=d996b832",
    "bytes": 34457,
    "hash": "d996b8320af82f97"
+  },
+  {
+   "url": "/assets/js/de-blog-links.js?v=a6699e0e",
+   "bytes": 6366,
+   "hash": "a6699e0e6c596b51"
   },
   {
    "url": "/assets/js/de-studio.js?v=0e2fe380",
@@ -268,9 +273,9 @@
    "hash": "e55d3ed2a3a3787c"
   },
   {
-   "url": "/assets/js/docs-lazy-map.js?v=af36e3f0",
-   "bytes": 485935,
-   "hash": "af36e3f05a7c5f43"
+   "url": "/assets/js/docs-lazy-map.js?v=5d6257dd",
+   "bytes": 508106,
+   "hash": "5d6257dd50a32703"
   },
   {
    "url": "/assets/js/docs-lazy.js?v=91174568",

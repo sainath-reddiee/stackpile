@@ -73,6 +73,30 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/access-log-parser"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/access-matrix-auditor</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/access-matrix-auditor"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/access-matrix-auditor"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/acronym</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -1033,6 +1057,30 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/ai-zeroshot"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/airflow-connection-uri-builder</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/airflow-connection-uri-builder"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/airflow-connection-uri-builder"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/airflow-dag</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -1055,6 +1103,54 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/airflow-dag"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/airflow-dag"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/airflow-dag"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/airflow-data-interval-calculator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/airflow-data-interval-calculator"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/airflow-data-interval-calculator"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/airflow-retry-timeout</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/airflow-retry-timeout"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/airflow-retry-timeout"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/airflow-validator</loc>
@@ -1151,6 +1247,30 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/amps-kw"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/amps-kw"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/amps-kw"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/anomaly-threshold-calculator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/anomaly-threshold-calculator"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/anomaly-threshold-calculator"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/api-docs-from-curl-openapi</loc>
@@ -1969,6 +2089,30 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/awg-converter"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/azure-fabric-capacity</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/azure-fabric-capacity"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/azure-fabric-capacity"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/backfill-planner</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -2375,6 +2519,54 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/bbcode-convert"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/bbcode-convert"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/bbcode-convert"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/bi-dashboard-query-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/bi-dashboard-query-cost"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/bi-dashboard-query-cost"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/bigquery-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/bigquery-cost"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/bigquery-cost"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/bingo-card</loc>
@@ -3169,6 +3361,30 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/ci-failure-analyser"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/cidr-network-policy-generator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/cidr-network-policy-generator"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/cidr-network-policy-generator"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/circuit-solver</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -3695,6 +3911,30 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/cloud-cost-bill-analyser"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/cloud-cost-bill-analyser"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/cloud-cost-bill-analyser"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/cloud-egress</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/cloud-egress"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/cloud-egress"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/cmos-delay-power</loc>
@@ -4801,6 +5041,30 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/csv-dedupe"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/csv-delimiter-encoding-detector</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/csv-delimiter-encoding-detector"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/csv-delimiter-encoding-detector"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/csv-escape</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -5353,6 +5617,54 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/curl-to-code"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/curl-to-python-converter</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/curl-to-python-converter"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/curl-to-python-converter"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/dag-dependency-visualiser</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/dag-dependency-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/dag-dependency-visualiser"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/data-contract</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -5425,6 +5737,30 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/data-vault-gen"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/databricks-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/databricks-cost"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/databricks-cost"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/date-add</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -5473,6 +5809,54 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/date-diff"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/date-format-code-converter</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/date-format-code-converter"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/date-format-code-converter"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/date-spine-generator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/date-spine-generator"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/date-spine-generator"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/dbms-normalisation</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -5519,6 +5903,54 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/dbt-ci"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/dbt-ci"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/dbt-ci"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/dbt-cloud-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/dbt-cloud-cost"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/dbt-cloud-cost"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/dbt-jinja-macro-playground</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/dbt-jinja-macro-playground"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/dbt-jinja-macro-playground"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/dbt-lineage</loc>
@@ -7081,6 +7513,30 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/file-base64"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/file-checksum-verifier</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/file-checksum-verifier"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/file-checksum-verifier"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/file-compare</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -8207,6 +8663,30 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/grid-gen"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/grid-gen"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/grid-gen"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/grok-log-pattern-builder</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/grok-log-pattern-builder"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/grok-log-pattern-builder"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/gst-calc</loc>
@@ -10033,6 +10513,30 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/inflation-calc"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/ingestion-tool-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/ingestion-tool-cost"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/ingestion-tool-cost"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/ini-json</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -10247,6 +10751,30 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/java-format"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/java-format"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/java-format"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/join-visualiser</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/join-visualiser"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/join-visualiser"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/jpg-pdf</loc>
@@ -11519,6 +12047,30 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/kubernetes-manifest-validator"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/kubernetes-manifest-validator"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/kubernetes-manifest-validator"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/kubernetes-pod-operator-calculator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/kubernetes-pod-operator-calculator"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/kubernetes-pod-operator-calculator"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/kvp-calc</loc>
@@ -13705,6 +14257,30 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/name-gen"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/naming-convention-linter</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/naming-convention-linter"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/naming-convention-linter"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/nanoid</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -13775,6 +14351,30 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/nda-gen"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/nda-gen"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/nda-gen"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/ndjson-converter</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/ndjson-converter"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/ndjson-converter"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/neobrutalism</loc>
@@ -15169,6 +15769,30 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/openapi-viewer"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/openlineage-event-generator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/openlineage-event-generator"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/openlineage-event-generator"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/opml-viewer</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -15359,6 +15983,30 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/palindrome"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/palindrome"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/palindrome"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/pandas-to-sql-ddl-generator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/pandas-to-sql-ddl-generator"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/pandas-to-sql-ddl-generator"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/pangram-check</loc>
@@ -18217,6 +18865,54 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/pin-gen"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/pipeline-cost-per-run</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/pipeline-cost-per-run"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/pipeline-cost-per-run"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/pipeline-sla-freshness-deadline</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/pipeline-sla-freshness-deadline"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/pipeline-sla-freshness-deadline"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/placeholder-image</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -19633,6 +20329,54 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/recipe-chainer"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/redshift-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/redshift-cost"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/redshift-cost"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/referential-integrity-checker</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/referential-integrity-checker"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/referential-integrity-checker"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/regex</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -19993,6 +20737,30 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/resume-keyword-check"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/retention-purge-sql-generator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/retention-purge-sql-generator"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/retention-purge-sql-generator"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/retirement-plan</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -20279,6 +21047,30 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/rust-format"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/rust-format"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/rust-format"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/s3-storage-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/s3-storage-cost"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/s3-storage-cost"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/salary-convert</loc>
@@ -22873,6 +23665,54 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/smart-quotes"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/snowflake-auto-suspend</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/snowflake-auto-suspend"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/snowflake-auto-suspend"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/snowflake-cortex-ai-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/snowflake-cortex-ai-cost"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/snowflake-cortex-ai-cost"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/snowflake-cost</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -22895,6 +23735,30 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/snowflake-cost"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/snowflake-cost"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/snowflake-cost"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/snowflake-credit-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/snowflake-credit-cost"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/snowflake-credit-cost"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/snowflake-merge</loc>
@@ -22967,6 +23831,54 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/snowflake-sizer"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/snowflake-sizer"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/snowflake-sizer"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/snowflake-time-travel-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/snowflake-time-travel-cost"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/snowflake-time-travel-cost"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/snowpipe-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/snowpipe-cost"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/snowpipe-cost"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/social-canvas</loc>
@@ -23185,6 +24097,30 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/spark-sizing"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/spark-skew-shuffle-estimator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/spark-skew-shuffle-estimator"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/spark-skew-shuffle-estimator"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/spectrogram</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -23279,6 +24215,54 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/sprite-sheet"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/sprite-sheet"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/sprite-sheet"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/sql-anti-pattern-linter</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/sql-anti-pattern-linter"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/sql-anti-pattern-linter"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/sql-case-when-generator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/sql-case-when-generator"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/sql-case-when-generator"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/sql-dedupe</loc>
@@ -23425,6 +24409,30 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/sql-in"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/tool/sql-in-list-builder</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/sql-in-list-builder"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/sql-in-list-builder"/>
+  </url>
+  <url>
     <loc>https://stackpile.dev/tool/sql-insert-convert</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -23543,6 +24551,30 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/sql-playground"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/sql-playground"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/sql-playground"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/sql-query-explainer</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/sql-query-explainer"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/sql-query-explainer"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/sql-to-csv-head</loc>
@@ -24023,6 +25055,30 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/stopwatch"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/stopwatch"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/stopwatch"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/tool/storage-lifecycle-savings</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stackpile.dev/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://stackpile.dev/ar/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stackpile.dev/de/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stackpile.dev/es/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stackpile.dev/fr/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://stackpile.dev/id/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://stackpile.dev/it/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://stackpile.dev/ja/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://stackpile.dev/ko/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://stackpile.dev/nl/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://stackpile.dev/pl/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://stackpile.dev/pt/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://stackpile.dev/ru/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://stackpile.dev/tr/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/tool/storage-lifecycle-savings"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/tool/storage-lifecycle-savings"/>
   </url>
   <url>
     <loc>https://stackpile.dev/tool/streaming-gen</loc>

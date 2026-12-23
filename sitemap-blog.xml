@@ -3577,6 +3577,12 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/access-log-parser"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/access-matrix-auditor</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/acronym</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -4537,6 +4543,12 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/ai-zeroshot"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/airflow-connection-uri-builder</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/airflow-dag</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -4559,6 +4571,18 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/airflow-dag"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/airflow-dag"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/airflow-dag"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/airflow-data-interval-calculator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/airflow-retry-timeout</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/airflow-validator</loc>
@@ -4655,6 +4679,12 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/amps-kw"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/amps-kw"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/amps-kw"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/anomaly-threshold-calculator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/api-docs-from-curl-openapi</loc>
@@ -5473,6 +5503,12 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/awg-converter"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/azure-fabric-capacity</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/backfill-planner</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -5879,6 +5915,18 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/bbcode-convert"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/bbcode-convert"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/bbcode-convert"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/bi-dashboard-query-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/bigquery-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/bingo-card</loc>
@@ -6673,6 +6721,12 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/ci-failure-analyser"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/cidr-network-policy-generator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/circuit-solver</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -7199,6 +7253,12 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/cloud-cost-bill-analyser"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/cloud-cost-bill-analyser"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/cloud-cost-bill-analyser"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/cloud-egress</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/cmos-delay-power</loc>
@@ -8305,6 +8365,12 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/csv-dedupe"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/csv-delimiter-encoding-detector</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/csv-escape</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -8857,6 +8923,18 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/curl-to-code"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/curl-to-python-converter</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/dag-dependency-visualiser</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/data-contract</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -8929,6 +9007,12 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/data-vault-gen"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/databricks-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/date-add</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -8977,6 +9061,18 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/date-diff"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/date-format-code-converter</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/date-spine-generator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/dbms-normalisation</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -9023,6 +9119,18 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/dbt-ci"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/dbt-ci"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/dbt-ci"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/dbt-cloud-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/dbt-jinja-macro-playground</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/dbt-lineage</loc>
@@ -10585,6 +10693,12 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/file-base64"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/file-checksum-verifier</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/file-compare</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -11711,6 +11825,12 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/grid-gen"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/grid-gen"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/grid-gen"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/grok-log-pattern-builder</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/gst-calc</loc>
@@ -13537,6 +13657,12 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/inflation-calc"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/ingestion-tool-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/ini-json</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -13751,6 +13877,12 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/java-format"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/java-format"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/java-format"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/join-visualiser</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/jpg-pdf</loc>
@@ -15023,6 +15155,12 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/kubernetes-manifest-validator"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/kubernetes-manifest-validator"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/kubernetes-manifest-validator"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/kubernetes-pod-operator-calculator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/kvp-calc</loc>
@@ -17209,6 +17347,12 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/name-gen"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/naming-convention-linter</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/nanoid</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -17279,6 +17423,12 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/nda-gen"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/nda-gen"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/nda-gen"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/ndjson-converter</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/neobrutalism</loc>
@@ -18673,6 +18823,12 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/openapi-viewer"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/openlineage-event-generator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/opml-viewer</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -18863,6 +19019,12 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/palindrome"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/palindrome"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/palindrome"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pandas-to-sql-ddl-generator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/pangram-check</loc>
@@ -21721,6 +21883,18 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/pin-gen"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/pipeline-cost-per-run</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-sla-freshness-deadline</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/placeholder-image</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -23137,6 +23311,18 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/recipe-chainer"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/redshift-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/referential-integrity-checker</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/regex</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -23497,6 +23683,12 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/resume-keyword-check"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/retention-purge-sql-generator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/retirement-plan</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -23783,6 +23975,12 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/rust-format"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/rust-format"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/rust-format"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/s3-storage-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/salary-convert</loc>
@@ -26377,6 +26575,24 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/smart-quotes"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/snowflake-auto-suspend</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/snowflake-cortex-ai-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/snowflake-credit-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/snowflake-merge</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -26447,6 +26663,18 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/snowflake-sizer"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/snowflake-sizer"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/snowflake-sizer"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/snowflake-time-travel-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/snowpipe-cost</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/social-canvas</loc>
@@ -26665,6 +26893,12 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/spark-sizing"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/spark-skew-shuffle-estimator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/spectrogram</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -26759,6 +26993,18 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/sprite-sheet"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/sprite-sheet"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/sprite-sheet"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/sql-anti-pattern-linter</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/sql-case-when-generator</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/sql-dedupe</loc>
@@ -26905,6 +27151,12 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/sql-in"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/sql-in-list-builder</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/sql-insert-convert</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -27023,6 +27275,12 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/sql-playground"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/sql-playground"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/sql-playground"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/sql-query-explainer</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/sql-to-csv-head</loc>
@@ -27503,6 +27761,12 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/blog/stopwatch"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/blog/stopwatch"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/stopwatch"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/storage-lifecycle-savings</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/blog/streaming-gen</loc>
