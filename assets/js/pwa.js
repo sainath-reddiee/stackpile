@@ -4,9 +4,13 @@
  *   - Registration happens after load, never blocks boot, and only on
  *     https (or localhost for development). file:// is untouched.
  *   - Updates auto-apply (owner decision 16 Dec 2026): a waiting
- *     worker gets SKIP_WAITING immediately, no Reload toast, and the
- *     page reloads once the new worker controls it, so a session
- *     never mixes builds or sits on a stale shell. Before reloading,
+ *     worker gets SKIP_WAITING immediately and the page reloads once
+ *     the new worker controls it, so a session never mixes builds or
+ *     sits on a stale shell. If auto-apply is suppressed by the
+ *     reload loop guard (many deploys in one session) or fails after
+ *     retries, a non-blocking "New version available" toast offers a
+ *     user-initiated Refresh instead of silently staying stale.
+ *     Before reloading,
  *     text inputs are snapshotted to sessionStorage and restored
  *     after, so open work survives where possible (files/passwords
  *     are never snapshotted).
@@ -155,6 +159,8 @@
   }
 
   var applying = false;
+  var userRefresh = false; /* user tapped Refresh: bypass guard once */
+  var promptedWorker = null; /* toast shown once per waiting worker */
   var RELOAD_KEY = "stackpile_update_reloaded_at_v1";
   function recentlyReloaded() {
     try {
@@ -162,19 +168,24 @@
       return at && Date.now() - at < 5 * 60 * 1000;
     } catch (e) { return false; }
   }
-  function claimReload() {
-    if (reloading || recentlyReloaded()) return false;
+  function claimReload(force) {
+    if (reloading || (!force && recentlyReloaded())) return false;
     reloading = true;
     try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())); } catch (e) {}
     return true;
   }
-  function applyUpdate(worker) {
-    /* Loop breaker: at most one auto-update reload per 5 minutes per
-       tab session. A second update in that window waits for the next
-       session instead of reloading indefinitely. */
-    if (applying || recentlyReloaded()) return;
-    applying = true;
-    snapshotInputs();
+  function showUpdateToast(worker) {
+    if (!worker || promptedWorker === worker) return;
+    if (document.getElementById("spUpdateToast")) { promptedWorker = worker; return; }
+    promptedWorker = worker;
+    toast("spUpdateToast",
+      "New version available — refresh to get the latest Stackpile.",
+      [
+        { label: "Refresh", primary: true, onClick: function () { userApplyUpdate(worker); } },
+        { label: "Later", onClick: function () {} },
+      ]);
+  }
+  function askSkipWaiting(worker, onGiveUp) {
     var tries = 0;
     (function ask() {
       navigator.serviceWorker.getRegistration().then(function (reg) {
@@ -185,11 +196,38 @@
         /* Idempotent retry: a re-check can swap the waiting worker,
            losing the message. controllerchange reloads the page. */
         if (++tries < 8) setTimeout(ask, 1500);
-        else applying = false; /* never force-reload: that can loop */
+        else onGiveUp(); /* never force-reload: that can loop */
       }).catch(function () {
         if (worker) worker.postMessage({ type: "SKIP_WAITING" });
+        if (++tries < 8) setTimeout(ask, 1500);
+        else onGiveUp();
       });
     })();
+  }
+  function applyUpdate(worker) {
+    /* Loop breaker: at most one auto-update reload per 5 minutes per
+       tab session. A second update in that window is not silently
+       dropped: the user gets a Refresh toast (once per worker). */
+    if (applying) return;
+    if (recentlyReloaded()) { showUpdateToast(worker); return; }
+    applying = true;
+    snapshotInputs();
+    askSkipWaiting(worker, function () {
+      applying = false;
+      showUpdateToast(worker);
+    });
+  }
+  function userApplyUpdate(worker) {
+    if (applying || reloading) return;
+    applying = true;
+    userRefresh = true; /* explicit tap bypasses the 5-min guard once */
+    snapshotInputs();
+    askSkipWaiting(worker, function () {
+      applying = false;
+      userRefresh = false;
+      promptedWorker = null; /* allow one re-prompt after failure */
+      showUpdateToast(worker);
+    });
   }
 
   function watchRegistration(reg) {
@@ -203,14 +241,16 @@
     }
     if (reg.waiting && navigator.serviceWorker.controller) applyUpdate(reg.waiting);
     reg.addEventListener("updatefound", function () { track(reg.installing); });
-    /* Long-lived tabs: check for a new build every 15 minutes and
-       when refocused; a found update auto-applies (see applyUpdate). */
-    var lastCheck = Date.now();
+    /* Long-lived tabs: check for a new build on register, every
+       15 minutes and when refocused (throttled to once per
+       5 minutes); a found update auto-applies (see applyUpdate). */
+    var lastCheck = 0;
     function checkUpdate() {
-      if (Date.now() - lastCheck < 30 * 60 * 1000) return;
+      if (Date.now() - lastCheck < 5 * 60 * 1000) return;
       lastCheck = Date.now();
       reg.update().catch(function () {});
     }
+    checkUpdate();
     setInterval(checkUpdate, 15 * 60 * 1000);
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible") checkUpdate();
@@ -233,7 +273,14 @@
       /* Only reload for an update this page initiated, and only once
          per session window. Initial claim / stray controller changes
          must not reload (infinite-loop guard). */
-      if (!applying || !claimReload()) return;
+      if (!applying) return;
+      if (!claimReload(userRefresh)) {
+        /* Suppressed by the loop guard: prompt instead of stranding
+           the session on the stale shell. */
+        applying = false;
+        showUpdateToast(registration && registration.waiting);
+        return;
+      }
       location.reload();
     });
   }
