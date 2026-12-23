@@ -67,9 +67,12 @@ function parseCSV(text,delim){
 }
 function csvCell(v){
   var s=v==null?"":String(v);
-  if(/^[=@\t\r]/.test(s)||/^[+\-][^0-9.\s]/.test(s))s="'"+s;   /* spreadsheet formula guard */
+  /* spreadsheet formula guard: = @ tab CR, +2+2 / -2+2 shapes and leading-space variants;
+     a plain signed number (-5, +5.25) stays numeric */
+  if(/^\s*[=@\t\r]/.test(s)||(/^\s*[+\-]/.test(s)&&!/^[+\-]?\d+(\.\d+)?$/.test(s.trim())))s="'"+s;
   return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
 }
+M.csvCell=csvCell;
 function toCSV(rows){return rows.map(function(r){return r.map(csvCell).join(",");}).join("\r\n")+"\r\n";}
 function downloadCSV(rows,name){download("﻿"+toCSV(rows),name,"text/csv;charset=utf-8");}
 M.parseCSV=parseCSV;M.toCSV=toCSV;
@@ -183,9 +186,10 @@ if(typeof initWidget==="function"){
 var STOP={};("a an the of in on at to for by and or due is are was were be been being has have had having this that these those it its as from into per via not no nor if than then there their they he she his her patient pt pts pt's who whom which also both either neither any each other others unspecified specified nec nos denies denied denying negative absent probable probably suspected suspect likely unlikely possible possibly versus vs rule ruled history hx family mother father sister brother".split(" ")).forEach(function(w){STOP[w]=1;});
 /* words that may not start or end a matched term (function words, boilerplate and context triggers) */
 var EDGE={};Object.keys(STOP).forEach(function(w){EDGE[w]=1;});EDGE["with"]=1;EDGE["without"]=1;
+"but however although though except yet whereas while otherwise which now currently today scheduled".split(" ").forEach(function(w){EDGE[w]=1;});
 /* generic words and body parts that are too common to be a term on their own (they can still sit inside a phrase) */
-var NOISE={};("acute chronic subacute left right bilateral lateral medial anterior posterior upper lower proximal distal initial subsequent sequela encounter site part area region level stage grade type form status use user usage test testing screening care service services procedure surgery surgical operation operative postoperative postprocedural intraoperative complication complications condition conditions disease diseases disorder disorders syndrome symptom symptoms problem problems issue injury injuries normal stable improved improving worse worsening better mild moderate severe history patient patients medication medications treatment therapy exam examination visit follow followup plan assessment present presents presenting admitted admission discharge discharged noted reports reported states stated evidence sign signs time day days week weeks month months year years old new first second one two three four five six seven eight nine ten with without due other unspecified specified knee hip shoulder ankle foot feet hand hands arm arms leg legs head neck back chest abdomen abdominal heart lung lungs kidney kidneys liver brain eye eyes ear ears nose skin bone bones joint joints muscle muscles artery arteries vein veins blood urine stool breast mouth tooth teeth throat face finger fingers toe toes wrist elbow spine pelvis thigh lip tongue".split(" ")).forEach(function(w){NOISE[w]=1;});
-var ANAT={};"knee hip shoulder ankle foot feet hand hands arm arms leg legs head neck back chest abdomen abdominal heart lung lungs kidney kidneys liver brain eye eyes ear ears nose skin bone bones joint joints muscle muscles artery arteries vein veins breast mouth tooth teeth throat face finger fingers toe toes wrist elbow spine pelvis thigh lip tongue".split(" ").forEach(function(w){ANAT[w]=1;});
+var NOISE={};("acute chronic subacute left right bilateral lateral medial anterior posterior upper lower proximal distal initial subsequent sequela encounter site part area region level stage grade type form status use user usage test testing screening care service services procedure surgery surgical operation operative postoperative postprocedural intraoperative complication complications condition conditions disease diseases disorder disorders syndrome symptom symptoms problem problems issue injury injuries normal stable improved improving worse worsening better mild moderate severe history patient patients medication medications treatment therapy exam examination visit follow followup plan assessment present presents presenting admitted admission discharge discharged noted reports reported states stated evidence sign signs time day days week weeks month months year years old new first second one two three four five six seven eight nine ten with without due other unspecified specified knee hip shoulder ankle foot feet hand hands arm arms leg legs head neck back chest abdomen abdominal heart lung lungs kidney kidneys liver brain eye eyes ear ears nose skin bone bones joint joints muscle muscles artery arteries vein veins blood urine stool breast mouth tooth teeth throat face finger fingers toe toes wrist elbow spine pelvis thigh lip tongue lobe lobes insulin synthetic example".split(" ")).forEach(function(w){NOISE[w]=1;});
+var ANAT={};"knee hip shoulder ankle foot feet hand hands arm arms leg legs head neck back chest abdomen abdominal heart lung lungs kidney kidneys liver brain eye eyes ear ears nose skin bone bones joint joints muscle muscles artery arteries vein veins breast mouth tooth teeth throat face finger fingers toe toes wrist elbow spine pelvis thigh lip tongue lobe lobes".split(" ").forEach(function(w){ANAT[w]=1;});
 var SYN=[[/\bcancers?\b/gi,"malignant neoplasm"],[/\bheart attack\b/gi,"myocardial infarction"],[/\bhigh blood pressure\b/gi,"hypertension"],[/\bbroken\b/gi,"fracture"]];
 function applySyn(s){SYN.forEach(function(x){s=String(s).replace(x[0],x[1]);});return s;}
 function stem(w){
@@ -345,22 +349,32 @@ function findTriggers(toks){
   }
   return out;
 }
+var TERM_NOW={}; "now currently today presents presenting admitted".split(" ").forEach(function(w){TERM_NOW[w]=1;});
 function termBetween(toks,from,to,cat){
-  for(var i=from;i<=to;i++){var w=toks[i].lw;if(TERM_STRONG[w])return true;if((cat==="neg"||cat==="unc")&&TERM_WEAK[w])return true;}
+  for(var i=from;i<=to;i++){
+    var w=toks[i].lw;
+    if(TERM_STRONG[w])return true;
+    if((cat==="neg"||cat==="unc")&&TERM_WEAK[w])return true;
+    /* "History of diabetes, now with hyperglycemia": the present-tense turn ends history/family scope */
+    if((cat==="hist"||cat==="fam")&&TERM_NOW[w])return true;
+  }
   return false;
 }
-var SCOPE=8;
+/* Scope in tokens. Negation/history/family run across comma lists in one sentence
+   ("Denies chest pain, shortness of breath, nausea, vomiting, fever, or cough"),
+   bounded by the sentence (cl) and the terminators above. */
+var SCOPE={neg:20,unc:12,fam:16,hist:16};
 /* Context flags for the token range [a,b]. */
 function flagsFor(toks,trigs,a,b,text){
   var best={neg:null,unc:null,fam:null,hist:null};
   trigs.forEach(function(tr){
     if(tr.t1>=a&&tr.t0<=b)return;                       /* trigger inside the term itself */
-    var dist=-1;
+    var dist=-1,scope=SCOPE[tr.cat]||8;
     if(tr.t1<a&&tr.dir!=="post"){
-      if(a-tr.t1<=SCOPE&&toks[tr.t1].cl===toks[a].cl&&!termBetween(toks,tr.t1+1,a-1,tr.cat))dist=a-tr.t1;
+      if(a-tr.t1<=scope&&toks[tr.t1].cl===toks[a].cl&&!termBetween(toks,tr.t1+1,a-1,tr.cat))dist=a-tr.t1;
     }
     if(dist<0&&tr.t0>b&&tr.dir!=="pre"){
-      if(tr.t0-b<=SCOPE&&toks[tr.t0].cl===toks[b].cl&&!termBetween(toks,b+1,tr.t0-1,tr.cat))dist=tr.t0-b;
+      if(tr.t0-b<=scope&&toks[tr.t0].cl===toks[b].cl&&!termBetween(toks,b+1,tr.t0-1,tr.cat))dist=tr.t0-b;
     }
     if(dist<0)return;
     var key=tr.cat;var cur=best[key];if(!cur||dist<cur.dist)best[key]={dist:dist,text:tr.text};
@@ -451,6 +465,28 @@ function candidates(phrase,opts){
     var score=0.55*rec+0.45*prec;
     if(qs.length>1&&(" "+ds.join(" ")+" ").indexOf(qJoin)>=0)score+=0.15;
     var low=e.d.toLowerCase();
+    /* Ranking for bare/common terms: the plain unspecified or category code should beat
+       family-history, maternal, congenital and "other" variants the note never mentioned. */
+    var qSet={};qs.forEach(function(w){qSet[w]=1;});
+    if(ds.join(" ")===qs.join(" "))score+=0.3;                       /* exact description */
+    else if(ds.slice(0,qs.length).join(" ")===qs.join(" "))score+=0.12; /* description starts with the phrase */
+    if(e.b)score+=0.08;
+    score-=Math.max(0,e.c.length-3)*0.012;                          /* shorter (less specific) code first for a bare term */
+    if(/unspecified/.test(low)&&!qSet.unspecified)score+=0.1;
+    if(/without complication/.test(low)&&!qSet.complication)score+=0.2;
+    if(/family history/.test(low)&&!qSet.family)score-=0.4;
+    if(/personal history/.test(low)&&!qSet.personal)score-=0.35;
+    if(/\bmaternal\b/.test(low)&&!qSet.maternal)score-=0.35;
+    if(/\bcongenital\b/.test(low)&&!qSet.congenital)score-=0.3;
+    if(/\bother\b/.test(low)&&!qSet.other)score-=0.3;
+    if(/\bsecondary\b/.test(low)&&!qSet.secondary)score-=0.25;
+    if(/pregnancy|childbirth|puerperium|postpartum/.test(low)&&!qSet.pregnancy&&!qSet.childbirth&&!qSet.puerperium&&!qSet.postpartum)score-=0.45;
+    if(/postprocedural|postoperative/.test(low)&&!qSet.postprocedural&&!qSet.postoperative)score-=0.3;
+    if(/neonatal|newborn/.test(low)&&!qSet.neonatal&&!qSet.newborn)score-=0.35;
+    /* bare common terms: the unspecified/default code a coder expects first (suggestion only) */
+    var bare={"hypertension":"I10","diabetes":"E119","pneumonia":"J189","cancer":"C801","malignant neoplasm":"C801"};
+    if(bare[qs.join(" ")]===e.c)score+=0.6;
+    if(/screening|encounter for/.test(low)&&!qSet.screening&&!qSet.encounter)score-=0.25;
     (opts.lat||[]).forEach(function(l){
       if(new RegExp("\\b"+l+"\\b").test(low))score+=0.12;
       else if((l==="left"&&/\bright\b/.test(low))||(l==="right"&&/\bleft\b/.test(low))||(l!=="bilateral"&&/\bbilateral\b/.test(low)))score-=0.3;
@@ -484,9 +520,15 @@ function findHits(toks,trigs,text){
   var isTrig={};trigs.forEach(function(tr){for(var k=tr.t0;k<=tr.t1;k++)isTrig[k]=1;});
   var hits=[],i=0;
   function valid(i,k){
-    var j=i+k-1,x,content=false;
-    for(x=i;x<=j;x++){var w=mt[x].lw;if(!EDGE[w]&&!noiseWord(w))content=true;}
-    if(!content)return false;
+    var j=i+k-1,x,content=false,anat=false;
+    for(x=i;x<=j;x++){var w=mt[x].lw;if(!EDGE[w]&&!noiseWord(w))content=true;if(ANAT[w])anat=true;}
+    /* A multi-word phrase that exists verbatim in descriptions is a term even when every
+       word is generic ("chronic kidney disease" class): require an anatomy word plus a
+       condition word, so anatomy alone ("lower lobe") does not become a hit.
+       Single generic words never are. */
+    var cond=false;
+    for(x=i;x<=j;x++)if(/^(disease|diseases|disorder|disorders|syndrome|failure|insufficiency)$/.test(mt[x].lw))cond=true;
+    if(!content&&!(k>=2&&anat&&cond))return false;
     if(k===1)return I.P1.has(mt[i].st);
     if(k===2)return I.P2.has(mt[i].st+" "+mt[j].st);
     for(x=i;x+2<=j;x++)if(!I.P3.has(mt[x].st+" "+mt[x+1].st+" "+mt[x+2].st))return false;
@@ -551,9 +593,19 @@ function findDnu(text){
   return out;
 }
 /* Full analysis of a note. Requires the ICD-10-CM data to be loaded (see M.ready()). */
+/* Ambiguous abbreviations that are plausibly diagnoses get a hit in an explicit
+   "ambiguous — pick meaning" state instead of no term at all (PE, MI, DM class). */
+var AMB_HIT={PE:1,MI:1,DM:1,CVA:1,CA:1,CP:1,AS:1,MR:1,AR:1,RA:1,RF:1,ARF:1,HD:1,PD:1,MG:1,AF:1,SI:1,HI:1};
 function analyze(text){
   text=String(text||"");
   var toks=tokenize(text),trigs=findTriggers(toks),hits=findHits(toks,trigs,text),spans=[];
+  toks.forEach(function(t,i){
+    if(t.abbr&&t.abbr.amb&&AMB_HIT[t.abbr.k]&&!hits.some(function(h){return i>=h.a&&i<=h.b;})){
+      hits.push({a:i,b:i,start:t.s,end:t.e,text:text.slice(t.s,t.e),q:t.abbr.m[0],
+        abbr:t.abbr,ambiguous:true,meanings:t.abbr.m.slice()});
+    }
+  });
+  hits.sort(function(x,y){return x.start-y.start;});
   hits.forEach(function(h,i){
     var f=flagsFor(toks,trigs,h.a,h.b,text),at=attrsFor(toks,h.a,h.b);
     h.neg=f.neg;h.unc=f.unc;h.fam=f.fam;h.hist=f.hist;h.trig=f.trig;h.lat=at.lat;h.acu=at.acu;h.i=i;
@@ -605,7 +657,8 @@ function renderNote(res){
       if(h.trig.length)tip.push("trigger: "+h.trig.join(", "));
       if(h.lat.length)tip.push("laterality: "+h.lat.join(", "));
       if(h.acu.length)tip.push("acuity: "+h.acu.join(", "));
-      if(h.abbr)tip.push(h.abbr.k+" = "+h.abbr.m[0]);
+      if(h.ambiguous)tip.push("Ambiguous abbreviation - pick meaning: "+h.meanings.join(" / "));
+      else if(h.abbr)tip.push(h.abbr.k+" = "+h.abbr.m[0]);
       out+='<span class="mrb-h '+st+'" data-h="'+sp.h+'" tabindex="0" title="'+esc(tip.join(" | "))+'">'+seg+'</span>';
     }else if(sp.k==="proc")out+='<span class="mrb-p" data-p="'+sp.h+'" tabindex="0" title="Possible procedure term (heuristic)">'+seg+'</span>';
     else if(sp.k==="dnu")out+='<span class="mrb-dnu" title="'+esc(sp.title)+'">'+seg+'</span>';
@@ -629,12 +682,20 @@ function summaryText(res){
     groups[k].forEach(function(h){
       var key=h.text.toLowerCase()+"|"+h.lat.join()+"|"+h.acu.join()+"|"+h.trig.join();if(seen[key])return;seen[key]=1;
       var line="  - "+h.text;
-      if(h.abbr)line+=" ("+h.abbr.m[0]+")";
+      if(h.ambiguous)line+=" [AMBIGUOUS abbreviation - pick meaning: "+h.meanings.join(" / ")+"]";
+      else if(h.abbr)line+=" ("+h.abbr.m[0]+")";
       if(h.trig.length)line+="  [trigger: "+h.trig.join(", ")+"]";
       if(h.lat.length)line+="  [laterality: "+h.lat.join(", ")+"]";
       if(h.acu.length)line+="  [acuity: "+h.acu.join(", ")+"]";
-      var cs=candidates(h.q,{lat:h.lat,acu:h.acu,limit:3});
-      if(cs.length)line+="\n      candidates: "+cs.map(function(c){return c.dot+" "+c.desc+(c.billable?"":" (not billable)");}).join(" ; ");
+      if(h.ambiguous){
+        h.meanings.forEach(function(mn){
+          var mc=candidates(mn,{limit:2});
+          if(mc.length)line+="\n      if "+mn+": "+mc.map(function(c){return c.dot+" "+c.desc+(c.billable?"":" (not billable)");}).join(" ; ");
+        });
+      }else{
+        var cs=candidates(h.q,{lat:h.lat,acu:h.acu,limit:3});
+        if(cs.length)line+="\n      candidates: "+cs.map(function(c){return c.dot+" "+c.desc+(c.billable?"":" (not billable)");}).join(" ; ");
+      }
       L.push(line);
     });
     L.push("");
@@ -662,13 +723,15 @@ function mountNote(rootEl){
    '<label class="mrb-small"><input type="checkbox" id="nrBill"> Billable codes only</label><div id="nrSel" class="mrb-small" style="margin:6px 0"></div><div id="nrCand"><span class="mrb-small">Select a highlighted term, or type a phrase.</span></div></div></div>'+
    '<div class="mrb-cols"><div class="mrb-card"><h4>Abbreviations in this note</h4><div id="nrAbb" class="mrb-small">Analyse a note to list them.</div></div>'+
    '<div class="mrb-card"><h4>Joint Commission Do Not Use flags</h4><div id="nrDnu" class="mrb-small">Analyse a note to check.</div></div></div>'+
-   '<div class="mrb-card"><h4>Abbreviation expander</h4><input type="text" id="nrAbQ" placeholder="Type an abbreviation or a word, for example MS, PT, d/c, afib" style="width:100%;max-width:420px"><div id="nrAbRes" class="mrb-scroll" style="margin-top:6px;max-height:260px"></div><p class="mrb-small">The list is a curated starter set (about '+ABBR.length+' entries). Ambiguous abbreviations show every meaning; the coder picks from context. Check your facility policy for approved and prohibited abbreviations.</p></div>';
+   '<div class="mrb-card"><h4>Abbreviation expander</h4><input type="text" id="nrAbQ" placeholder="Type an abbreviation or a word, for example MS, PT, d/c, afib" style="width:100%;max-width:420px"><div id="nrAbRes" class="mrb-scroll" style="margin-top:6px;max-height:260px"></div><p class="mrb-small">The list is a curated starter set (about '+ABBR.length+' entries). Ambiguous abbreviations show every meaning; the coder picks from context. Short clash abbreviations are matched case-sensitively, so lowercase dm, pt or ms are not expanded. Check your facility policy for approved and prohibited abbreviations.</p></div>';
   var st={res:null,sel:null,timer:null,busy:false};
   var inp=$("nrIn"),out=$("nrOut");
   function setStat(m,err){var e=$("nrStat");e.textContent=m;e.className="mrb-small"+(err?" mrb-bad":"");}
   function run(){
     var txt=inp.value;
-    if(!txt.trim()){out.innerHTML="";st.res=null;$("nrExp").disabled=$("nrCopy").disabled=true;setStat("");return;}
+    if(!txt.trim()){out.innerHTML="";st.res=null;st.sel=null;$("nrExp").disabled=$("nrCopy").disabled=true;setStat("");
+      $("nrAbb").innerHTML="Analyse a note to list them.";$("nrDnu").innerHTML="Analyse a note to check.";
+      $("nrCand").innerHTML='<span class="mrb-small">Select a highlighted term, or type a phrase.</span>';$("nrSel").innerHTML="";return;}
     setStat("Preparing the ICD-10-CM index (one time, about a second)...");
     ensureCM().then(function(){
       return new Promise(function(r){setTimeout(r,10);});
@@ -694,7 +757,8 @@ function mountNote(rootEl){
       if(h.trig.length)msg+=" (trigger: "+esc(h.trig.join(", "))+")";
       if(h.lat.length)msg+="<br>Laterality documented near the term: "+esc(h.lat.join(", "));
       if(h.acu.length)msg+="<br>Acuity documented near the term: "+esc(h.acu.join(", "));
-      if(h.abbr)msg+="<br>"+esc(h.abbr.k+" = "+h.abbr.m[0])+(h.abbr.n?" ("+esc(h.abbr.n)+")":"");
+      if(h.ambiguous)msg+="<br><b>Ambiguous abbreviation - pick the meaning from context:</b> "+esc(h.meanings.join(" / "));
+      else if(h.abbr)msg+="<br>"+esc(h.abbr.k+" = "+h.abbr.m[0])+(h.abbr.n?" ("+esc(h.abbr.n)+")":"");
       if(s==="neg")msg+="<br>Negated findings are not coded.";
       if(s==="unc")msg+="<br>Outpatient and professional claims: do not code an uncertain diagnosis; code the sign, symptom or abnormal finding instead. Inpatient facility: an uncertain diagnosis documented at discharge may be coded as if established (Official Guidelines, Section II.H). Confirm against the current guidelines.";
       if(s==="fam")msg+="<br>Family history is coded only with a family history (Z80-Z84) code, never as the patient's own condition.";
@@ -702,6 +766,15 @@ function mountNote(rootEl){
       sel.innerHTML=msg;
     }else sel.innerHTML="";
     ensureCM().then(function(){
+      if(h&&h.ambiguous){
+        box.innerHTML=h.meanings.map(function(mn){
+          var mc=candidates(mn,{billableOnly:$("nrBill").checked,limit:3});
+          return '<div class="mrb-small" style="margin-top:6px"><b>If '+esc(mn)+':</b></div>'+(mc.length?mc.map(function(c){
+            return '<div class="mrb-cand"><b>'+esc(c.dot)+'</b> '+esc(c.desc)+'<br>'+(c.billable?'<span class="mrb-badge g">billable</span>':'<span class="mrb-badge r">not billable: category header</span>')+'</div>';
+          }).join(""):'<span class="mrb-small">No description matches.</span>');
+        }).join("")+'<p class="mrb-small">Ambiguous abbreviation: candidates are shown per meaning. The coder picks from context; do not code from the abbreviation alone.</p>';
+        return;
+      }
       var cs=candidates(phrase,{lat:h?h.lat:[],acu:h?h.acu:[],billableOnly:$("nrBill").checked,limit:10});
       box.innerHTML=cs.length?cs.map(function(c){
         var more=c.kids?'<span class="mrb-badge y">'+c.kids+' more specific code'+(c.kids>1?'s':'')+' below ('+c.kidsBillable+' billable)</span>':(c.billable?'<span class="mrb-badge g">most specific available</span>':'');
@@ -727,7 +800,11 @@ function mountNote(rootEl){
   $("nrGo").addEventListener("click",run);
   inp.addEventListener("input",function(){clearTimeout(st.timer);st.timer=setTimeout(run,600);});
   $("nrSample").addEventListener("click",function(){inp.value=SAMPLE_NOTE;run();});
-  $("nrClear").addEventListener("click",function(){inp.value="";run();$("nrCand").innerHTML="";$("nrSel").innerHTML="";});
+  $("nrClear").addEventListener("click",function(){
+    inp.value="";$("nrQ").value="";clearTimeout(st.timer);run();
+    $("nrCand").innerHTML='<span class="mrb-small">Select a highlighted term, or type a phrase.</span>';$("nrSel").innerHTML="";
+    $("nrAbb").innerHTML="Analyse a note to list them.";$("nrDnu").innerHTML="Analyse a note to check.";
+  });
   $("nrExp").addEventListener("click",function(){if(st.res)download(summaryText(st.res),"note-highlight-summary.txt");});
   $("nrCopy").addEventListener("click",function(){
     if(!st.res)return;var t=summaryText(st.res);
@@ -750,6 +827,8 @@ var Z={90:1.6448536269514722,95:1.959963984540054,99:2.5758293035489004};
 /* n for estimating a proportion: n0 = z^2 p(1-p) / e^2, then finite population correction n = n0 / (1 + (n0-1)/N). */
 function sampleSize(conf,marginPct,N,p){
   p=p==null?0.5:p;var z=Z[conf];if(!z)throw new Error("Confidence must be 90, 95 or 99");
+  if(!(marginPct>0)||marginPct>=100)throw new Error("Margin of error must be between 0 and 100 percent");
+  if(!(p>0&&p<1))throw new Error("Expected rate must be between 0 and 100 percent");
   var e=marginPct/100,n0=z*z*p*(1-p)/(e*e),n=N?n0/(1+(n0-1)/N):n0;
   n=Math.ceil(n-1e-9);return N?Math.min(N,n):n;
 }
@@ -786,6 +865,29 @@ function allocate(sizes,n){
   }
   return a;
 }
+/* Allocation with disclosure: proportional share vs actual, and whether the
+   minimum-one-per-stratum rule distorted a tiny stratum. */
+function allocationInfo(sizes,labels,n){
+  var N=sizes.reduce(function(a,b){return a+b;},0),alloc=allocate(sizes,n);
+  var rows=sizes.map(function(sz,i){
+    return {label:labels?String(labels[i]):String(i),size:sz,proportional:N?Math.round(n*sz/N*10)/10:0,allocated:alloc[i]};
+  });
+  var minApplied=rows.some(function(r){return r.size>0&&r.allocated>=1&&r.proportional<0.5;});
+  var note=minApplied?"Minimum one per stratum is applied, so tiny strata are over-represented and the headline margin of error no longer holds for the pooled estimate.":"";
+  return {rows:rows,alloc:alloc,minApplied:minApplied,note:note};
+}
+/* Renaming error categories (same list length, edited in place) remaps existing marks;
+   a removed category clears the mark's category instead of orphaning the old label. */
+function remapCats(marks,oldCats,newCats){
+  var map={},changed=0;
+  if(oldCats.length===newCats.length)oldCats.forEach(function(c,i){if(c!==newCats[i])map[c]=newCats[i];});
+  marks.forEach(function(m){m.f.forEach(function(x){
+    if(!x.c)return;
+    if(map[x.c]){x.c=map[x.c];changed++;}
+    else if(newCats.indexOf(x.c)<0){x.c="";changed++;}
+  });});
+  return changed;
+}
 /* Reproducible sample: returns sorted row indices. strata (optional): array of keys, one per row. */
 function drawSample(nRows,n,seed,strata){
   n=Math.max(0,Math.min(n,nRows));var rand=rngFrom(seed),i,all=[];
@@ -803,19 +905,23 @@ var DEFAULT_CATS=["Not supported by documentation","Missed code (omission)","Low
 function blankMark(){var f=[];for(var i=0;i<AUDIT_FIELDS.length;i++)f.push({o:"",c:""});return {f:f,note:""};}
 /* marks: [{f:[{o:"c"|"x"|"n"|"",c:category}],note}] */
 function scoreAudit(marks){
-  var fields=AUDIT_FIELDS.map(function(name){return {name:name,c:0,i:0,na:0};}),rec={scored:0,full:0},par={},tc=0,ti=0;
+  var fields=AUDIT_FIELDS.map(function(name){return {name:name,c:0,i:0,na:0};}),rec={scored:0,full:0,partial:0,any:0},par={},tc=0,ti=0;
   marks.forEach(function(m){
-    var any=false,allOk=true;
+    var any=false,allOk=true,marked=0,scoredFields=0;
     m.f.forEach(function(x,k){
-      if(x.o==="c"){fields[k].c++;any=true;}
-      else if(x.o==="x"){fields[k].i++;any=true;allOk=false;var cat=x.c||"(no category chosen)";par[cat]=(par[cat]||0)+1;}
-      else if(x.o==="n")fields[k].na++;
+      if(x.o==="c"){fields[k].c++;any=true;marked++;scoredFields++;}
+      else if(x.o==="x"){fields[k].i++;any=true;marked++;scoredFields++;allOk=false;var cat=x.c||"(no category chosen)";par[cat]=(par[cat]||0)+1;}
+      else if(x.o==="n"){fields[k].na++;marked++;}
     });
-    if(any){rec.scored++;if(allOk)rec.full++;}
+    if(any)rec.any++;
+    /* record accuracy only over fully scored records: one correct field early in
+       scoring must not read as 100% record accuracy */
+    if(marked===m.f.length&&scoredFields>0){rec.scored++;if(allOk)rec.full++;}
+    else if(any)rec.partial++;
   });
   fields.forEach(function(f){f.n=f.c+f.i;f.acc=f.n?f.c/f.n:null;f.ci=f.n?wilson(f.c,f.n,95):null;tc+=f.c;ti+=f.i;});
   var overall={c:tc,i:ti,n:tc+ti,acc:(tc+ti)?tc/(tc+ti):null,ci:(tc+ti)?wilson(tc,tc+ti,95):null};
-  var record={n:rec.scored,full:rec.full,acc:rec.scored?rec.full/rec.scored:null,ci:rec.scored?wilson(rec.full,rec.scored,95):null};
+  var record={n:rec.scored,full:rec.full,partial:rec.partial,anyScored:rec.any,acc:rec.scored?rec.full/rec.scored:null,ci:rec.scored?wilson(rec.full,rec.scored,95):null};
   var list=Object.keys(par).map(function(k){return {cat:k,n:par[k]};}).sort(function(a,b){return (b.n-a.n)||(a.cat<b.cat?-1:1);}),cum=0;
   list.forEach(function(x){cum+=x.n;x.cum=ti?cum/ti:0;x.share=ti?x.n/ti:0;});
   return {fields:fields,overall:overall,record:record,pareto:list};
@@ -828,8 +934,8 @@ function verdict(res,targetPct){
   if(res.ci.hi<t)return {state:"fail",text:"Below the "+targetPct+"% target: accuracy "+pct(res.acc)+" and even the upper 95% bound ("+pct(res.ci.hi)+") is under target."};
   return {state:"below",text:"Accuracy "+pct(res.acc)+" is below the "+targetPct+"% target, though the interval ("+pct(res.ci.lo)+" to "+pct(res.ci.hi)+") still reaches it."};
 }
-M.audit={sampleSize:sampleSize,wilson:wilson,drawSample:drawSample,allocate:allocate,score:scoreAudit,verdict:verdict,fields:AUDIT_FIELDS,blankMark:blankMark,rng:rngFrom};
-var PHI_RE=/(^|[^a-z])(name|first.?name|last.?name|patient|mrn|dob|birth|ssn|social|address|street|phone|email|zip|postal|member|subscriber|insured|guarantor|acct|account|medical.?record)([^a-z]|$)/i;
+M.audit={sampleSize:sampleSize,wilson:wilson,drawSample:drawSample,allocate:allocate,allocationInfo:allocationInfo,remapCats:remapCats,score:scoreAudit,verdict:verdict,fields:AUDIT_FIELDS,blankMark:blankMark,rng:rngFrom};
+var PHI_RE=/(^|[^a-z])(name|first.?name|last.?name|patient|mrn|dob|birth|ssn|social|address|street|phone|email|zip|postal|member|subscriber|insured|guarantor|acct|account|medical.?record|dos|date|encounter.?id|visit.?id)([^a-z]|$)/i;
 
 var AUDIT_SAMPLE=(function(){
   var dx=["I10","E11.9","J44.9","N39.0","I50.9","J18.9"],em=["99213","99214","99203","194","291","292","690"],sl=["Inpatient","Outpatient","Pro-fee"],pc=["Commercial","Medicare","Medicaid"],cd=["Coder A","Coder B","Coder C"],rows=["Encounter ref,Service line,Payer class,Coder,Primary dx,E/M or DRG"];
@@ -857,17 +963,25 @@ function mountAudit(rootEl){
    '<label class="mrb-small">Show columns <select id="auCols" multiple size="4"></select></label>'+
    '<label class="mrb-small">Target accuracy % <input type="number" id="auTarget" min="1" max="100" value="95" style="width:70px"></label>'+
    '<button type="button" class="mrb-btn" id="auAllOk">Mark unset fields on this page correct</button><button type="button" class="mrb-btn" id="auPrev">Prev</button><span class="mrb-small" id="auPg"></span><button type="button" class="mrb-btn" id="auNext">Next</button></div>'+
-   '<details style="margin:6px 0"><summary class="mrb-small">Error categories (one per line, editable)</summary><textarea id="auCats" style="min-height:90px"></textarea></details>'+
+   '<details style="margin:6px 0"><summary class="mrb-small">Error categories (one per line, editable; renaming a line remaps existing marks)</summary><textarea id="auCats" style="min-height:90px"></textarea></details>'+
    '<div class="mrb-scroll" style="max-height:55vh"><table class="mrb-tbl" id="auGrid"></table></div></div>'+
    '<div class="mrb-card" id="auSum" hidden><h4>Live results</h4><div id="auKpi"></div><div id="auVerdict" style="margin:8px 0"></div><div class="mrb-cols"><div id="auFld"></div><div id="auPar"></div></div>'+
    '<div class="mrb-bar" style="margin-top:8px"><button type="button" class="mrb-btn" id="auExS">Export sample (CSV)</button><button type="button" class="mrb-btn" id="auExR">Export scored results (CSV)</button><button type="button" class="mrb-btn" id="auExM">Export summary (CSV)</button></div>'+
-   '<p class="mrb-small">Field accuracy counts only fields marked correct or incorrect (N/A is left out). Overall accuracy is field-level. Fields inside one record are not independent, so treat the interval as a guide. Record-level accuracy counts a record correct only when every scored field is correct.</p></div>';
+   '<p class="mrb-small">Exports include only the columns selected in Show columns above. Scoring is not saved: export before refreshing or closing the tab. Check the selected columns for identifiers before sharing the file; identifier-looking columns are flagged on load but free-text columns cannot be detected.</p>'+
+   '<p class="mrb-small">Field accuracy counts only fields marked correct or incorrect (N/A is left out). Overall accuracy is field-level. Fields inside one record are not independent, so treat the interval as a guide. Record-level accuracy is over fully scored records only and counts a record correct only when every scored field is correct.</p></div>';
   var S={head:[],rows:[],sample:[],marks:[],cats:DEFAULT_CATS.slice(),page:0,per:20,strata:null,seed:"",meta:""};
   function setMsg(m,err){var e=$("auMsg");e.textContent=m;e.className="mrb-msg"+(err?" err":" ok");}
   function parseData(){
     var rows=parseCSV($("auIn").value);
     if(rows.length<2){setMsg("Need a header row and at least one data row.",true);return;}
-    S.head=rows[0].map(function(h,i){return String(h).trim()||("Column "+(i+1));});S.rows=rows.slice(1).map(function(r){var o=r.slice(0,S.head.length);while(o.length<S.head.length)o.push("");return o;});
+    S.head=rows[0].map(function(h,i){return String(h).trim()||("Column "+(i+1));});
+    var raggedExtra=0,raggedShort=0;
+    S.rows=rows.slice(1).map(function(r){
+      if(r.length>S.head.length)raggedExtra++;
+      if(r.length<S.head.length)raggedShort++;
+      var o=r.slice(0,S.head.length);while(o.length<S.head.length)o.push("");return o;
+    });
+    S.ragged={extra:raggedExtra,short:raggedShort};
     var flagged=[];S.head.forEach(function(h,i){if(PHI_RE.test(h))flagged.push(i);});
     var box=$("auPhi");
     box.innerHTML=flagged.length?'<div class="mrb-warn" style="margin-top:8px"><b>Possible identifier columns:</b> '+flagged.map(function(i){return esc(S.head[i]);}).join(", ")+'. These column names suggest patient identifiers. <button type="button" class="mrb-btn" id="auDrop2">Remove these columns from memory</button></div>':"";
@@ -876,7 +990,9 @@ function mountAudit(rootEl){
       S.head=keep.map(function(i){return S.head[i];});S.rows=S.rows.map(function(r){return keep.map(function(i){return r[i];});});
       $("auIn").value="";box.innerHTML='<div class="mrb-small mrb-good">Removed '+flagged.length+' column(s). Remaining: '+esc(S.head.join(", "))+'</div>';fillSelectors();setMsg(S.rows.length+" rows, "+S.head.length+" columns.");
     });
-    fillSelectors();setMsg(S.rows.length+" rows, "+S.head.length+" columns loaded.");
+    fillSelectors();setMsg(S.rows.length+" rows, "+S.head.length+" columns loaded."+
+      (S.ragged.extra?" "+S.ragged.extra+" row(s) had extra cells beyond the header; the extra cells were dropped.":"")+
+      (S.ragged.short?" "+S.ragged.short+" row(s) were short and were padded with blanks.":""));
     S.sample=[];$("auGridCard").hidden=true;$("auSum").hidden=true;updateSize();
   }
   function fillSelectors(){
@@ -898,7 +1014,18 @@ function mountAudit(rootEl){
     if(!S.rows.length){$("auSize").textContent="";return;}
     var N=S.rows.length,n=sizeNow(),m=methodVal();
     var why=m==="stat"?(" Formula: n0 = z² p(1-p) / e² with finite population correction for N = "+N.toLocaleString()+"; confidence "+$("auC").value+"%, margin "+$("auE").value+"%, p = "+($("auR").value||50)+"%."):"";
-    $("auSize").textContent="Population "+N.toLocaleString()+" rows. Sample size: "+n.toLocaleString()+" ("+pct(n/N)+" of the population)."+why;
+    var allocTxt="";
+    var sc=$("auStr").value;
+    if(sc!==""&&S.rows.length){
+      var counts={},order=[];
+      S.rows.forEach(function(r){var k=String(r[+sc]);if(!(k in counts)){counts[k]=0;order.push(k);}counts[k]++;});
+      order.sort();
+      if(order.length<=50){
+        var info=allocationInfo(order.map(function(k){return counts[k];}),order,n);
+        allocTxt=" Stratified allocation by "+S.head[+sc]+": "+info.rows.map(function(r){return r.label+" "+r.allocated+" of "+r.size+" (proportional "+r.proportional+")";}).join("; ")+"."+(info.note?" "+info.note:"");
+      }
+    }
+    $("auSize").textContent="Population "+N.toLocaleString()+" rows. Sample size: "+n.toLocaleString()+" ("+pct(n/N)+" of the population)."+why+allocTxt;
   }
   function draw(){
     if(!S.rows.length)return;
@@ -937,8 +1064,8 @@ function mountAudit(rootEl){
     function ci(x){return x&&x.ci?pct(x.ci.lo)+" to "+pct(x.ci.hi):"n/a";}
     $("auKpi").innerHTML='<div class="mrb-kpi"><div><span class="mrb-small">Overall field accuracy</span><b>'+(o.acc==null?"n/a":pct(o.acc))+'</b><span class="mrb-small">'+o.c+' of '+o.n+' fields</span></div>'+
       '<div><span class="mrb-small">Wilson 95% interval</span><b>'+ci(o)+'</b></div>'+
-      '<div><span class="mrb-small">Record-level accuracy</span><b>'+(rc.acc==null?"n/a":pct(rc.acc))+'</b><span class="mrb-small">'+rc.full+' of '+rc.n+' records, '+ci(rc)+'</span></div>'+
-      '<div><span class="mrb-small">Scored records</span><b>'+rc.n+' / '+S.sample.length+'</b></div></div>';
+      '<div><span class="mrb-small">Record-level accuracy (fully scored only)</span><b>'+(rc.acc==null?"n/a":pct(rc.acc))+'</b><span class="mrb-small">'+rc.full+' of '+rc.n+' fully scored records, '+ci(rc)+'</span></div>'+
+      '<div><span class="mrb-small">Scored records</span><b>'+rc.n+' fully / '+S.sample.length+'</b><span class="mrb-small">'+rc.partial+' partially scored, not in record accuracy</span></div></div>';
     $("auVerdict").innerHTML='<span class="'+(v.state==="pass"?"mrb-good":v.state==="none"?"":"mrb-bad")+'">'+esc(v.text)+'</span>';
     $("auFld").innerHTML='<table class="mrb-tbl"><tr><th>Field</th><th>Correct</th><th>Incorrect</th><th>N/A</th><th>Accuracy</th><th>Wilson 95%</th></tr>'+res.fields.map(function(f){return '<tr><td>'+esc(f.name)+'</td><td>'+f.c+'</td><td>'+f.i+'</td><td>'+f.na+'</td><td>'+(f.acc==null?"-":pct(f.acc))+'</td><td>'+ci(f)+'</td></tr>';}).join("")+'</table>';
     $("auPar").innerHTML='<b class="mrb-small">Error categories (Pareto)</b>'+(res.pareto.length?res.pareto.map(function(p){return '<div class="mrb-bar-row"><span class="lbl">'+esc(p.cat)+'</span><span class="trk"><span class="fill" style="display:block;width:'+Math.round(p.share*100)+'%"></span></span><span>'+p.n+' ('+pct(p.share,0)+', cum '+pct(p.cum,0)+')</span></div>';}).join(""):'<div class="mrb-small">No incorrect fields marked yet.</div>');
@@ -961,30 +1088,31 @@ function mountAudit(rootEl){
   });
   $("auCats").addEventListener("change",function(){
     var l=this.value.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
-    if(l.length){S.cats=l;renderGrid();renderSummary();}
+    if(l.length){remapCats(S.marks,S.cats,l);S.cats=l;renderGrid();renderSummary();}
   });
   $("auCols").addEventListener("change",renderGrid);$("auTarget").addEventListener("input",renderSummary);
   $("auPrev").addEventListener("click",function(){if(S.page>0){S.page--;renderGrid();}});
   $("auNext").addEventListener("click",function(){if((S.page+1)*S.per<S.sample.length){S.page++;renderGrid();}});
-  ["auMeth","auN","auP","auC","auE","auR"].forEach(function(id){$(id).addEventListener("input",updateSize);$(id).addEventListener("change",updateSize);});
+  ["auMeth","auN","auP","auC","auE","auR","auStr"].forEach(function(id){$(id).addEventListener("input",updateSize);$(id).addEventListener("change",updateSize);});
   $("auDraw").addEventListener("click",draw);$("auParse").addEventListener("click",parseData);
   $("auNew").addEventListener("click",function(){$("auSeed").value=Math.random().toString(36).slice(2,8);});
   $("auSample").addEventListener("click",function(){$("auIn").value=AUDIT_SAMPLE;parseData();});
   dropzone($("auDrop"),$("auFile"),function(fl){readTableFile(fl[0]).then(function(t){$("auIn").value=t;parseData();}).catch(function(e){setMsg(e.message,true);});});
-  function sampleRows(){return S.sample.map(function(ix,r){return S.rows[ix];});}
+  function exportHead(){return shownCols().map(function(c){return S.head[c];});}
+  function exportRow(ix){return shownCols().map(function(c){return S.rows[ix][c];});}
   $("auExS").addEventListener("click",function(){
     if(!S.sample.length)return;
-    var sc=$("auStr").value,out=[["Sample #","Source row"].concat(S.head).concat(sc!==""?["Stratum"]:[])];
-    S.sample.forEach(function(ix,r){out.push([r+1,ix+2].concat(S.rows[ix]).concat(sc!==""?[S.rows[ix][+sc]]:[]));});
+    var sc=$("auStr").value,out=[["Sample #","Source row"].concat(exportHead()).concat(sc!==""?["Stratum"]:[])];
+    S.sample.forEach(function(ix,r){out.push([r+1,ix+2].concat(exportRow(ix)).concat(sc!==""?[S.rows[ix][+sc]]:[]));});
     downloadCSV(out,"audit-sample.csv");
   });
   $("auExR").addEventListener("click",function(){
     if(!S.sample.length)return;
-    var h=["Sample #","Source row"].concat(S.head);
+    var h=["Sample #","Source row"].concat(exportHead());
     AUDIT_FIELDS.forEach(function(f){h.push(f+" outcome");h.push(f+" error category");});h.push("Audit note");
     var out=[h],lab={c:"Correct",x:"Incorrect",n:"N/A","":""};
     S.sample.forEach(function(ix,r){
-      var row=[r+1,ix+2].concat(S.rows[ix]);
+      var row=[r+1,ix+2].concat(exportRow(ix));
       S.marks[r].f.forEach(function(x){row.push(lab[x.o]);row.push(x.c);});row.push(S.marks[r].note);out.push(row);
     });
     downloadCSV(out,"audit-scored.csv");
@@ -1008,25 +1136,44 @@ register({id:"med-audit-sampler",widget:"medauditsampler",name:"Coding Audit Sam
 var CODE_RE=/^[A-Z0-9]{3,7}$/;
 function goodCode(k){return CODE_RE.test(k)&&/[0-9]/.test(k);}
 /* Parses pasted or dropped code lists: delimited text with a header, CMS order files, "CODE description" lines, bare codes. */
+var HEADER_TOKENS={ICD10:1,ICD10CM:1,ICD10PCS:1,DX:1,HCPCS:1,CPT:1,CODE:1,PROCEDURECODE:1,DIAGNOSISCODE:1,DIAGNOSIS:1};
 function parseCodeSet(text){
   text=String(text||"").replace(/^﻿/,"");
-  var map=Object.create(null),n=0,skipped=0,fmt="lines";
+  var map=Object.create(null),n=0,skipped=0,dupes=0,dupeDiff=0,fmt="lines";
   function add(code,desc){
-    var k=normCode(code);if(!goodCode(k)){skipped++;return;}
-    if(!map[k])n++;map[k]={code:String(code).trim().toUpperCase(),desc:String(desc||"").replace(/\s+/g," ").trim()};
+    var k=normCode(code);
+    if(HEADER_TOKENS[k]){skipped++;return;}   /* a header token is never a code */
+    if(!goodCode(k)){skipped++;return;}
+    var d=String(desc||"").replace(/\s+/g," ").trim();
+    if(map[k]){dupes++;if(normDesc(map[k].desc)!==normDesc(d))dupeDiff++;}
+    else n++;
+    map[k]={code:String(code).trim().toUpperCase(),desc:d};
   }
   var firstLine=(text.split(/\r?\n/).filter(function(l){return l.trim();})[0])||"";
   var table=null;
   if(/[,\t;|]/.test(firstLine)){
     var rows=parseCSV(text),h=rows[0]||[],ci=-1,di=-1;
-    h.forEach(function(c,i){var s=String(c).trim();if(ci<0&&/code/i.test(s)&&!goodCode(normCode(s)))ci=i;});
     h.forEach(function(c,i){var s=String(c).trim();if(/desc/i.test(s)&&(di<0||/long/i.test(s)))di=i;});
+    h.forEach(function(c,i){
+      var s=String(c).trim();
+      if(ci<0&&(HEADER_TOKENS[normCode(s)]||(/code/i.test(s)&&!goodCode(normCode(s)))))ci=i;
+    });
+    /* header by shape: a description column plus a column whose data rows are mostly codes
+       (catches ICD10,Description and Dx,Description even without the word "code") */
+    if(ci<0&&di>=0){
+      for(var c2=0;c2<h.length&&ci<0;c2++){
+        if(c2===di)continue;
+        var tot=0,good=0;
+        rows.slice(1,51).forEach(function(r){var v=String(r[c2]||"").trim();if(v){tot++;if(goodCode(normCode(v))&&!HEADER_TOKENS[normCode(v)])good++;}});
+        if(tot&&good/tot>=0.5)ci=c2;
+      }
+    }
     if(ci>=0)table={rows:rows,ci:ci,di:di};
   }
   if(table){
     fmt="table";
     table.rows.slice(1).forEach(function(r){add(r[table.ci]||"",table.di>=0?r[table.di]:(r.slice(table.ci+1).join(" ")));});
-    return {map:map,n:n,skipped:skipped,fmt:fmt};
+    return {map:map,n:n,skipped:skipped,dupes:dupes,dupeDiff:dupeDiff,fmt:fmt};
   }
   text.split(/\r?\n/).forEach(function(line){
     if(!line.trim())return;
@@ -1038,9 +1185,26 @@ function parseCodeSet(text){
     if((m=/^\s*([A-Za-z0-9.]{3,9})\s*$/.exec(line))){add(m[1],"");return;}
     skipped++;
   });
-  return {map:map,n:n,skipped:skipped,fmt:fmt};
+  return {map:map,n:n,skipped:skipped,dupes:dupes,dupeDiff:dupeDiff,fmt:fmt};
 }
-function normDesc(s){return String(s||"").toLowerCase().replace(/\s+/g," ").trim();}
+/* Punctuation/abbreviation-insensitive, so files from different sources do not
+   report thousands of false "revised" descriptions. */
+function normDesc(s){
+  return String(s||"").toLowerCase()
+    .replace(/w\/o/g," without ").replace(/w\//g," with ").replace(/&/g," and ")
+    .replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim();
+}
+/* Split a code map into codes billable in the bundled set vs category headers,
+   for like-for-like comparison against the bundled billable-only year. */
+function billableFilter(map,cmMap){
+  var kept=Object.create(null),excluded=[];
+  Object.keys(map).forEach(function(k){
+    var e=cmMap?cmMap[k]:null;
+    if(e&&!e.b)excluded.push(k);
+    else kept[k]=map[k];
+  });
+  return {map:kept,excluded:excluded};
+}
 function compareSets(a,b){
   var added=[],removed=[],changed=[],same=0,k;
   Object.keys(b).sort().forEach(function(k){
@@ -1061,9 +1225,12 @@ function replacementFinder(added){
   };
 }
 function checkCodes(text,a,b,cmp){
-  var seen={},out=[],find=replacementFinder(cmp.added);
+  var seen={},out=[],ignored=[],find=replacementFinder(cmp.added);
   String(text||"").split(/[\s,;|]+/).forEach(function(tok){
-    var k=normCode(tok);if(!goodCode(k)||seen[k])return;seen[k]=1;
+    if(!tok)return;
+    var k=normCode(tok);
+    if(!goodCode(k)){ignored.push(tok);return;}
+    if(seen[k])return;seen[k]=1;
     var oa=a[k],nb=b[k],st,rep=[];
     if(!oa&&!nb)st="Not found in either file";
     else if(oa&&!nb){st="Deleted in the new year";rep=find(k);}
@@ -1072,9 +1239,10 @@ function checkCodes(text,a,b,cmp){
     else st="Unchanged";
     out.push({key:k,code:(nb||oa||{code:tok}).code,status:st,oldDesc:oa?oa.desc:"",newDesc:nb?nb.desc:"",repl:rep});
   });
+  out.ignored=ignored;
   return out;
 }
-M.diff={parse:parseCodeSet,compare:compareSets,check:checkCodes,replacements:replacementFinder};
+M.diff={parse:parseCodeSet,compare:compareSets,check:checkCodes,replacements:replacementFinder,billableFilter:billableFilter,normDesc:normDesc};
 function bundledSet(){
   var cx=cmIndex(),m=Object.create(null);
   cx.list.forEach(function(e){if(e.b)m[e.c]={code:dot(e.c),desc:e.d};});
@@ -1086,26 +1254,37 @@ function mountDiff(rootEl){
    '<div class="mrb-card"><h4>Where to get the files</h4><p class="mrb-small">This hub bundles only the current ICD-10-CM year, so bring the old and new year yourself. ICD-10-CM: download the annual code files from the CMS ICD-10 page (cms.gov, Medicare, Coding, ICD-10) or from CDC NCHS; the "code descriptions in tabular order" text file works as is. ICD-10-PCS comes from the same CMS page. HCPCS Level II: the quarterly update files on cms.gov. Paste or drop one file per box. Accepted layouts: a CSV or TSV with code and description columns, a CMS order file, or lines of "CODE description".</p></div>'+
    '<div class="mrb-cols"><div class="mrb-card"><h4>Old year</h4><div class="mrb-drop" id="cdDropA">Drop a file or <label style="text-decoration:underline;cursor:pointer">browse<input type="file" id="cdFileA" hidden></label></div><textarea id="cdA" spellcheck="false" style="margin-top:6px" placeholder="A000    Cholera due to Vibrio cholerae 01, biovar cholerae"></textarea><div class="mrb-small" id="cdSa"></div></div>'+
    '<div class="mrb-card"><h4>New year</h4><div class="mrb-drop" id="cdDropB">Drop a file or <label style="text-decoration:underline;cursor:pointer">browse<input type="file" id="cdFileB" hidden></label></div><textarea id="cdB" spellcheck="false" style="margin-top:6px"></textarea><div class="mrb-small" id="cdSb"></div>'+
-   '<label class="mrb-small"><input type="checkbox" id="cdBun"> Use the bundled FY2027 ICD-10-CM billable codes as the new year</label></div></div>'+
+   '<label class="mrb-small"><input type="checkbox" id="cdBun"> Use the bundled FY2027 ICD-10-CM billable codes as the new year</label>'+
+   '<label class="mrb-small" style="display:block"><input type="checkbox" id="cdBunFilter" checked> With the bundled year, exclude old-file category headers (non-billable in FY2027) so deleted counts are like-for-like. Untick to see the raw comparison, where every old-file header reports as Deleted.</label></div></div>'+
    '<div class="mrb-bar"><button type="button" class="mrb-btn pri" id="cdGo">Compare</button><span class="mrb-msg" id="cdMsg" aria-live="polite"></span></div>'+
    '<div class="mrb-card" id="cdRes" hidden><div class="mrb-kpi" id="cdKpi"></div><div class="mrb-bar" style="margin:8px 0"><label class="mrb-small">Show <select id="cdView"><option value="all">All changes</option><option value="added">New codes</option><option value="removed">Deleted codes</option><option value="changed">Revised descriptions</option></select></label>'+
    '<input type="text" id="cdQ" placeholder="Search code or words" style="min-width:200px"><button type="button" class="mrb-btn" id="cdExp">Export CSV</button></div><div class="mrb-scroll"><table class="mrb-tbl" id="cdTbl"></table></div><div class="mrb-small" id="cdMore"></div></div>'+
    '<div class="mrb-card"><h4>Check my frequently used codes</h4><p class="mrb-small">Paste your own code list (any separators). After comparing, each code is reported as deleted, revised, new, unchanged or not found.</p><textarea id="cdMine" spellcheck="false" style="min-height:90px"></textarea><div class="mrb-bar" style="margin-top:6px"><button type="button" class="mrb-btn" id="cdChk">Check codes</button><button type="button" class="mrb-btn" id="cdChkExp" disabled>Export CSV</button></div><div class="mrb-scroll" style="margin-top:6px" id="cdChkOut" hidden></div></div>';
   var S={a:null,b:null,cmp:null,rows:[],mine:[]};
-  function parseBox(id,statId){var p=parseCodeSet($(id).value);$(statId).textContent=p.n?(p.n.toLocaleString()+" codes read"+(p.skipped?" ("+p.skipped+" lines skipped)":"")+", layout: "+p.fmt):($(id).value.trim()?"No codes recognised. Check the layout.":"");return p;}
+  function parseBox(id,statId){var p=parseCodeSet($(id).value);$(statId).textContent=p.n?(p.n.toLocaleString()+" codes read"+(p.skipped?" ("+p.skipped+" lines skipped)":"")+(p.dupes?" ("+p.dupes+" duplicate code rows collapsed, last description kept"+(p.dupeDiff?", "+p.dupeDiff+" with a different description":"")+")":"")+", layout: "+p.fmt):($(id).value.trim()?"No codes recognised. Check the layout.":"");return p;}
   function compare(){
     var pa=parseBox("cdA","cdSa");S.a=pa.map;
     var pb;
     if($("cdBun").checked){
-      ensureCM().then(function(){S.b=bundledSet();$("cdSb").textContent=Object.keys(S.b).length.toLocaleString()+" bundled FY2027 billable codes";finish();}).catch(function(e){$("cdMsg").textContent=e.message;$("cdMsg").className="mrb-msg err";});
+      ensureCM().then(function(){
+        S.b=bundledSet();
+        var bf=billableFilter(S.a,cmIndex().map);
+        S.bundledExcluded=bf.excluded.length;
+        if($("cdBunFilter").checked)S.a=bf.map;
+        $("cdSb").textContent=Object.keys(S.b).length.toLocaleString()+" bundled FY2027 billable codes";
+        finish();
+      }).catch(function(e){$("cdMsg").textContent=e.message;$("cdMsg").className="mrb-msg err";});
       return;
     }
+    S.bundledExcluded=0;
     pb=parseBox("cdB","cdSb");S.b=pb.map;finish();
   }
   function finish(){
     var na=Object.keys(S.a).length,nb=Object.keys(S.b).length,m=$("cdMsg");
     if(!na||!nb){m.textContent="Both the old and the new year need codes.";m.className="mrb-msg err";return;}
-    S.cmp=compareSets(S.a,S.b);m.textContent="";m.className="mrb-msg ok";
+    S.cmp=compareSets(S.a,S.b);
+    m.textContent=S.bundledExcluded?("Bundled new year is billable-only: the old file contains "+S.bundledExcluded.toLocaleString()+" category header code(s) that are non-billable in FY2027. "+($("cdBunFilter").checked?"They were excluded from this comparison for a like-for-like count.":"They are included and report as Deleted, inflating that count.")):"";
+    m.className="mrb-msg"+(S.bundledExcluded?"":" ok");
     var find=replacementFinder(S.cmp.added);
     S.rows=[];
     S.cmp.removed.forEach(function(x){S.rows.push({t:"Deleted",code:x.code,o:x.oldDesc,n:"",r:find(x.key).map(function(a){return a.code;}).join(" ")});});
@@ -1141,10 +1320,11 @@ function mountDiff(rootEl){
     if(!S.cmp){$("cdMsg").textContent="Compare the two years first.";$("cdMsg").className="mrb-msg err";return;}
     S.mine=checkCodes($("cdMine").value,S.a,S.b,S.cmp);
     var box=$("cdChkOut");box.hidden=false;
+    var ignNote=S.mine.ignored&&S.mine.ignored.length?'<p class="mrb-small">'+S.mine.ignored.length+' token(s) were not recognised as codes and were ignored: '+esc(S.mine.ignored.slice(0,12).join(", "))+'</p>':"";
     box.innerHTML=S.mine.length?'<table class="mrb-tbl"><tr><th>Code</th><th>Status</th><th>Old description</th><th>New description</th><th>Possible replacements</th></tr>'+S.mine.map(function(r){
       var cls=r.status==="Deleted in the new year"?"r":r.status==="Description revised"?"y":r.status==="Unchanged"?"g":"";
       return '<tr><td>'+esc(r.code)+'</td><td><span class="mrb-badge '+cls+'">'+esc(r.status)+'</span></td><td>'+esc(r.oldDesc)+'</td><td>'+esc(r.newDesc)+'</td><td>'+esc(r.repl.map(function(x){return x.code;}).join(" "))+'</td></tr>';
-    }).join("")+'</table>':'No codes recognised in the list.';
+    }).join("")+'</table>'+ignNote:'No codes recognised in the list.'+ignNote;
     $("cdChkExp").disabled=!S.mine.length;
   });
   $("cdChkExp").addEventListener("click",function(){
@@ -1160,50 +1340,93 @@ register({id:"med-codeset-diff",widget:"medcodesetdiff",name:"Code Set Change Fi
 /* ================================================================== 4. SEVERITY AND RISK LOOKUP (bring your own file) */
 function classifySev(v){
   var s=String(v==null?"":v).toUpperCase().trim();
-  if(!s||/NON|NOT|NONE|^N$|^0$/.test(s))return "";
-  if(/MCC/.test(s))return "MCC";
-  if(/(^|[^A-Z])CC([^A-Z]|$)/.test(s))return "CC";
+  if(!s||/NON|NOT|NONE|^N$|^0$|^NO$/.test(s))return "";
+  if(/^CC\s*(\/|OR)\s*MCC$|^MCC\s*(\/|OR)\s*CC$/.test(s))return ""; /* either/or is not a severity */
+  if(/MCC/.test(s)||/MAJOR\s+(COMPLICATION|COMORBID)/.test(s))return "MCC";
+  if(/(^|[^A-Z])CC([^A-Z]|$)/.test(s)||/COMPLICATION OR COMORBIDITY/.test(s)||/^COMORBIDITY$/.test(s))return "CC";
   return "";
+}
+/* Collection keys compare equal across leading-zero / case / spacing differences
+   between CMS tables and Excel ("001" in one file, "1" in the other). */
+function normColl(c){
+  var s=String(c==null?"":c).trim().toUpperCase().replace(/[\s_-]+/g,"");
+  if(/^\d+$/.test(s))s=s.replace(/^0+(?=\d)/,"");
+  return s;
 }
 var SEV_RANK={"":0,CC:1,MCC:2};
 function colIndex(head,re){for(var i=0;i<head.length;i++)if(re.test(String(head[i])))return i;return -1;}
 /* cfg: {code, sev (column index or -1), allAs ("CC"|"MCC"|""), coll (column or -1)} */
-function buildCcSet(rows,cfg,name){
-  var map=Object.create(null),st={MCC:0,CC:0,ignored:0,values:{}},n=0;
+function buildCcSet(rows,cfg,name,fy){
+  var map=Object.create(null),st={MCC:0,CC:0,ignored:0,values:{},unrecognised:{}},n=0;
   rows.forEach(function(r){
     var k=normCode(r[cfg.code]);if(!goodCode(k)){st.ignored++;return;}
     var sev=cfg.allAs||classifySev(r[cfg.sev]);
     if(cfg.sev>=0){var raw=String(r[cfg.sev]||"").trim();if(raw&&Object.keys(st.values).length<12)st.values[raw]=1;}
-    if(!sev){st.ignored++;return;}
-    var coll=cfg.coll>=0?String(r[cfg.coll]||"").trim():"";
+    if(!sev){
+      st.ignored++;
+      var raw2=cfg.sev>=0?String(r[cfg.sev]||"").trim():"";
+      if(raw2&&!/^(non|not|none|no|n|0)$/i.test(raw2))st.unrecognised[raw2]=(st.unrecognised[raw2]||0)+1;
+      return;
+    }
+    var collRaw=cfg.coll>=0?String(r[cfg.coll]||"").trim():"";
+    var coll=normColl(collRaw);
     var cur=map[k];
-    if(!cur){map[k]={sev:sev,coll:coll};n++;}
-    else if(SEV_RANK[sev]>SEV_RANK[cur.sev])map[k]={sev:sev,coll:coll};
-    st[sev]++;
+    if(!cur){map[k]={sev:sev,coll:coll,collRaw:collRaw};n++;}
+    else if(SEV_RANK[sev]>SEV_RANK[cur.sev])map[k]={sev:sev,coll:coll,collRaw:collRaw};
   });
-  return {kind:"cc",name:name||"CC/MCC list",map:map,n:n,stats:st};
+  /* distinct-code stats, not row counts */
+  Object.keys(map).forEach(function(k){st[map[k].sev]++;});
+  return {kind:"cc",name:name||"CC/MCC list",fy:fy||"",map:map,n:n,stats:st};
 }
-function buildHccSet(rows,cfg,name){
-  var map=Object.create(null),n=0,ign=0;
+function buildHccSet(rows,cfg,name,fy){
+  var map=Object.create(null),n=0,ign=0,conflicts={};
   rows.forEach(function(r){
     var k=normCode(r[cfg.code]),h=String(r[cfg.hcc]||"").trim();
     if(!goodCode(k)||!h){ign++;return;}
     var raf=cfg.raf>=0&&String(r[cfg.raf]).trim()!==""&&!isNaN(parseFloat(r[cfg.raf]))?parseFloat(r[cfg.raf]):null;
     var arr=map[k]||(map[k]=[]);
+    var sameH=arr.filter(function(x){return x.h===h;});
+    if(sameH.length&&raf!=null&&sameH[0].r!=null&&sameH[0].r!==raf)conflicts[h]=[sameH[0].r,raf];
     if(!arr.some(function(x){return x.h===h&&x.r===raf;})){arr.push({h:h,r:raf});}
-    if(arr.length===1&&!map[k].__c){n++;}
   });
   n=Object.keys(map).length;
-  return {kind:"hcc",name:name||"HCC map",map:map,n:n,stats:{ignored:ign}};
+  return {kind:"hcc",name:name||"HCC map",fy:fy||"",map:map,n:n,stats:{ignored:ign,weightConflicts:conflicts}};
 }
-function buildPdxSet(rows,cfg,name){
+function buildPdxSet(rows,cfg,name,fy){
   var map=Object.create(null),n=0,ign=0;
   rows.forEach(function(r){
-    var c=String(r[cfg.coll]||"").trim(),k=normCode(r[cfg.code]);
+    var c=normColl(r[cfg.coll]),k=normCode(r[cfg.code]);
     if(!c||!goodCode(k)){ign++;return;}
-    (map[c]=map[c]||{})[k]=1;n++;
+    if(!(map[c]&&map[c][k]))n++;
+    (map[c]=map[c]||{})[k]=1;
   });
-  return {kind:"pdx",name:name||"PDX collections",map:map,n:n,stats:{ignored:ign,collections:Object.keys(map).length}};
+  return {kind:"pdx",name:name||"PDX collections",fy:fy||"",map:map,n:n,stats:{ignored:ign,collections:Object.keys(map).length}};
+}
+/* Validate a remembered mapping fully before it can render or look up. Thin or
+   corrupt sets are dropped (counted), never thrown on. */
+function validateSets(arr){
+  if(!Array.isArray(arr))return {sets:[],dropped:0};
+  var sets=[],dropped=0;
+  arr.forEach(function(s){
+    var ok=s&&typeof s==="object"&&typeof s.name==="string"&&s.map&&typeof s.map==="object"&&!Array.isArray(s.map)&&
+      s.stats&&typeof s.stats==="object"&&typeof s.n==="number";
+    if(ok&&s.kind==="cc"){
+      ok=typeof s.stats.MCC==="number"&&typeof s.stats.CC==="number"&&typeof s.stats.ignored==="number"&&
+        Object.keys(s.map).every(function(k){var e=s.map[k];return e&&(e.sev==="CC"||e.sev==="MCC")&&typeof e.coll==="string";});
+      if(ok)Object.keys(s.map).forEach(function(k){s.map[k].coll=normColl(s.map[k].coll);});
+    }else if(ok&&s.kind==="hcc"){
+      ok=typeof s.stats.ignored==="number"&&Object.keys(s.map).every(function(k){
+        return Array.isArray(s.map[k])&&s.map[k].every(function(x){return x&&typeof x.h==="string"&&(x.r==null||typeof x.r==="number");});
+      });
+    }else if(ok&&s.kind==="pdx"){
+      ok=typeof s.stats.ignored==="number"&&typeof s.stats.collections==="number"&&
+        Object.keys(s.map).every(function(k){return s.map[k]&&typeof s.map[k]==="object";});
+      if(ok){var nm=Object.create(null);Object.keys(s.map).forEach(function(k){nm[normColl(k)]=s.map[k];});s.map=nm;}
+    }else ok=false;
+    if(ok){if(typeof s.fy!=="string")s.fy="";sets.push(s);}
+    else dropped++;
+  });
+  return {sets:sets,dropped:dropped};
 }
 function parseEncounterCodes(text){
   var seen={},out=[],ignored=[];
@@ -1228,10 +1451,16 @@ function lookupCodes(text,sets,opts){
     if(r.sev&&!r.isPdx){
       if(r.coll){
         if(pdx&&pdxSets.length){
-          var inColl=pdxSets.some(function(s){return s.map[r.coll]&&s.map[r.coll][pdx];});
-          r.excluded=inColl;
-          if(inColl)r.notes.push("Excluded: principal diagnosis "+dot(pdx)+" is in exclusion collection "+r.coll+" in your PDX file, so it does not act as a "+r.sev+" for this principal diagnosis.");
-          else r.notes.push("Not excluded: "+dot(pdx)+" is not in collection "+r.coll+" in your PDX file.");
+          var collPresent=pdxSets.some(function(s){return !!s.map[r.coll];});
+          if(!collPresent){
+            r.excluded=null;
+            r.notes.push("Exclusion unverified: collection "+r.coll+" is not present in your PDX file at all, so this cannot be called not excluded. Check the collection numbering and table year in both files.");
+          }else{
+            var inColl=pdxSets.some(function(s){return s.map[r.coll]&&s.map[r.coll][pdx];});
+            r.excluded=inColl;
+            if(inColl)r.notes.push("Excluded: principal diagnosis "+dot(pdx)+" is in exclusion collection "+r.coll+" in your PDX file, so it does not act as a "+r.sev+" for this principal diagnosis.");
+            else r.notes.push("Not excluded: "+dot(pdx)+" is not in collection "+r.coll+" in your PDX file.");
+          }
         }else if(!pdx){r.excluded=null;r.notes.push("Has exclusion collection "+r.coll+". Enter the principal diagnosis (and load a PDX collection file) to check the exclusion.");}
         else{r.excluded=null;r.notes.push("Has exclusion collection "+r.coll+" but no PDX collection file is loaded, so the exclusion is unverified.");}
       }
@@ -1240,28 +1469,41 @@ function lookupCodes(text,sets,opts){
       else{cnt[r.sev]++;if(r.coll&&r.excluded===null)cnt.unverified++;}
     }else if(!r.sev&&ccSets.length){r.notes.push("Not on your CC/MCC list (treated as non-CC).");cnt.none++;}
     hccSets.forEach(function(s){(s.map[k]||[]).forEach(function(x){if(!r.hcc.some(function(y){return y.h===x.h&&y.r===x.r;}))r.hcc.push({h:x.h,r:x.r,src:s.name});});});
-    r.hcc.forEach(function(x){if(!hccAll[x.h])hccAll[x.h]={r:x.r,n:0};hccAll[x.h].n++;if(hccAll[x.h].r==null&&x.r!=null)hccAll[x.h].r=x.r;});
+    r.hcc.forEach(function(x){
+      if(!hccAll[x.h])hccAll[x.h]={r:x.r,n:0,weights:{}};
+      hccAll[x.h].n++;
+      if(x.r!=null)hccAll[x.h].weights[x.r]=1;
+      if(hccAll[x.h].r==null&&x.r!=null)hccAll[x.h].r=x.r;
+    });
     rows.push(r);
   });
   var highest=cnt.MCC?"MCC":cnt.CC?"CC":"none";
   var hl=Object.keys(hccAll).sort(),rafSum=0,rafMissing=0;
   hl.forEach(function(h){if(hccAll[h].r==null)rafMissing++;else rafSum+=hccAll[h].r;});
   var expl=[];
+  var fys={};sets.forEach(function(s){if(s.fy)fys[s.fy]=1;});
+  var fyList=Object.keys(fys);
+  if(fyList.length>1)expl.push("Mixed fiscal years: the loaded files are stamped "+fyList.join(", ")+". CC/MCC, PDX and HCC tables change by year; verify every file is the same fiscal year before relying on this.");
+  else if(sets.length&&sets.some(function(s){return !s.fy;}))expl.push("Fiscal year not recorded for every loaded file. Record it when adding each file so mixed-year tables cannot combine silently.");
   if(ccSets.length){
     var top=rows.filter(function(r){return r.eff===highest;}).map(function(r){return r.code;});
     if(highest==="none")expl.push("Highest severity: none. No code on this encounter is a CC or MCC in the file(s) you loaded"+(rows.some(function(r){return r.excluded===true;})?" after applying PDX exclusions":"")+".");
-    else expl.push("Highest severity: "+highest+", because "+top.join(", ")+" "+(top.length>1?"are":"is")+" listed as "+highest+" in "+ccSets.map(function(s){return s.name;}).join(" / ")+(pdx&&pdxSets.length?" and not excluded by the principal diagnosis "+dot(pdx):"")+".");
+    else expl.push("Highest severity: "+highest+", because "+top.join(", ")+" "+(top.length>1?"are":"is")+" listed as "+highest+" in "+ccSets.map(function(s){return s.name;}).join(" / ")+(pdx&&pdxSets.length&&!cnt.unverified?" and not excluded by the principal diagnosis "+dot(pdx):"")+".");
     if(cnt.unverified)expl.push(cnt.unverified+" CC/MCC code(s) have a PDX exclusion collection that could not be checked, so the result may be overstated.");
     if(cnt.excluded)expl.push(cnt.excluded+" code(s) would be CC/MCC but are excluded by the principal diagnosis.");
     expl.push("This is a lookup against the table you supplied. A DRG assignment also depends on the grouper, the principal diagnosis, discharge status and the table year.");
   }else expl.push("No CC/MCC list loaded.");
   if(hccSets.length){
+    hl.forEach(function(h){
+      var ws=Object.keys(hccAll[h].weights);
+      if(ws.length>1)expl.push("HCC "+h+" appears with different weights ("+ws.join(", ")+") in your file; the sum uses the first-seen weight. Verify the mapping file.");
+    });
     if(hl.length){expl.push(hl.length+" distinct HCC(s) found: "+hl.join(", ")+". "+(rafMissing?"Weights were not available for "+rafMissing+" of them. ":"")+"Sum of the weights listed in your file for these distinct HCCs: "+rafSum.toFixed(3)+". This is not a RAF score: hierarchies, interactions, demographic factors and normalisation are not applied.");}
     else expl.push("No code on this encounter maps to an HCC in the file(s) you loaded.");
   }
   return {rows:rows,counts:cnt,highest:highest,hccs:hl.map(function(h){return {h:h,r:hccAll[h].r};}),rafSum:rafSum,rafMissing:rafMissing,explanation:expl,ignored:pc.ignored,dupes:pc.dupes,total:pc.codes.length};
 }
-M.cc={buildCcSet:buildCcSet,buildHccSet:buildHccSet,buildPdxSet:buildPdxSet,lookup:lookupCodes,classify:classifySev,parseCodes:parseEncounterCodes};
+M.cc={buildCcSet:buildCcSet,buildHccSet:buildHccSet,buildPdxSet:buildPdxSet,lookup:lookupCodes,classify:classifySev,parseCodes:parseEncounterCodes,normColl:normColl,validateSets:validateSets};
 var CC_KEY="stackpile.medcc.mapping.v1";
 function mountCC(rootEl){
   rootEl.innerHTML=BANNER+
@@ -1302,7 +1544,8 @@ function mountCC(rootEl){
       if(p.kind==="pdx"){g.coll=Math.max(0,colIndex(h,/collection|exclu/i));g.code=colIndex(h,/pdx|code|dx/i);if(g.code===g.coll)g.code=Math.max(0,h.map(function(x,i){return i;}).filter(function(i){return i!==g.coll;})[0]);}
       return '<div class="mrb-card" style="margin-top:8px" data-p="'+p.id+'"><b>'+esc(p.name)+'</b> <span class="mrb-small">'+data.length.toLocaleString()+' rows</span>'+
        '<div class="mrb-bar" style="margin-top:6px"><label class="mrb-small">This file is <select data-k="kind"><option value="cc"'+(p.kind==="cc"?" selected":"")+'>CC/MCC list</option><option value="hcc"'+(p.kind==="hcc"?" selected":"")+'>HCC mapping</option><option value="pdx"'+(p.kind==="pdx"?" selected":"")+'>PDX exclusion collections</option></select></label>'+
-       '<label class="mrb-small"><input type="checkbox" data-k="head"'+(p.head?" checked":"")+'> first row is a header</label></div>'+
+       '<label class="mrb-small"><input type="checkbox" data-k="head"'+(p.head?" checked":"")+'> first row is a header</label>'+
+       '<label class="mrb-small">Fiscal year of this file <input type="text" data-k="fy" placeholder="FY2027" style="width:90px"></label></div>'+
        '<div class="mrb-bar" style="margin-top:6px">'+
        (p.kind==="pdx"?'<label class="mrb-small">Collection column <select data-k="coll">'+opts(h,g.coll,false)+'</select></label><label class="mrb-small">Principal dx code column <select data-k="code">'+opts(h,g.code,false)+'</select></label>':
         '<label class="mrb-small">Code column <select data-k="code">'+opts(h,g.code,false)+'</select></label>'+
@@ -1329,24 +1572,32 @@ function mountCC(rootEl){
     var card=b.closest("[data-p]"),id=card.getAttribute("data-p"),p=S.pending.filter(function(x){return x.id===id;})[0];if(!p)return;
     if(b.getAttribute("data-a")==="drop"){S.pending=S.pending.filter(function(x){return x.id!==id;});renderPending();return;}
     function val(k,def){var el=card.querySelector('select[data-k="'+k+'"]');return el?+el.value:def;}
+    var fyEl=card.querySelector('input[data-k="fy"]'),fy=fyEl?fyEl.value.trim():"";
     var data=p.head?p.rows.slice(1):p.rows,set;
     if(p.kind==="cc"){
-      var sv=val("sev",-1);set=buildCcSet(data,{code:val("code",0),sev:sv>=0?sv:-1,allAs:sv===-2?"MCC":sv===-3?"CC":"",coll:val("coll",-1)},p.name);
+      var sv=val("sev",-1);set=buildCcSet(data,{code:val("code",0),sev:sv>=0?sv:-1,allAs:sv===-2?"MCC":sv===-3?"CC":"",coll:val("coll",-1)},p.name,fy);
       if(!set.n){setMsg("No CC or MCC rows were recognised in '"+p.name+"'. Values seen in the severity column: "+(Object.keys(set.stats.values).join(", ")||"none")+". Choose the right column, or use 'All rows are MCC/CC' if the file is a single-severity list.",true);return;}
     }else if(p.kind==="hcc"){
-      set=buildHccSet(data,{code:val("code",0),hcc:val("hcc",1),raf:val("raf",-1)},p.name);
+      set=buildHccSet(data,{code:val("code",0),hcc:val("hcc",1),raf:val("raf",-1)},p.name,fy);
       if(!set.n){setMsg("No code to HCC rows were recognised in '"+p.name+"'. Check the code and HCC columns.",true);return;}
     }else{
-      set=buildPdxSet(data,{coll:val("coll",0),code:val("code",1)},p.name);
+      set=buildPdxSet(data,{coll:val("coll",0),code:val("code",1)},p.name,fy);
       if(!set.n){setMsg("No collection rows were recognised in '"+p.name+"'. Check the columns.",true);return;}
     }
     S.sets.push(set);S.pending=S.pending.filter(function(x){return x.id!==id;});renderPending();renderLoaded();persist();
-    setMsg("Added '"+p.name+"': "+set.n.toLocaleString()+" "+(set.kind==="pdx"?"collection entries":"codes")+".");
+    var extra="";
+    if(set.kind==="cc"&&set.stats.unrecognised&&Object.keys(set.stats.unrecognised).length)
+      extra=" Warning: severity values not recognised and treated as non-CC: "+Object.keys(set.stats.unrecognised).map(function(v){return "'"+v+"' ("+set.stats.unrecognised[v]+" rows)";}).join(", ")+". If Y/1 means CC or MCC in your file, re-add it with 'All rows are CC/MCC' or fix the column.";
+    if(!fy)extra+=" No fiscal year was recorded for this file.";
+    setMsg("Added '"+p.name+"': "+set.n.toLocaleString()+" "+(set.kind==="pdx"?"collection entries":"codes")+"."+extra,!!extra);
   });
   function renderLoaded(){
-    $("ccLoaded").innerHTML=S.sets.length?('<table class="mrb-tbl"><tr><th>Name</th><th>Type</th><th>Entries</th><th>Detail</th><th></th></tr>'+S.sets.map(function(s,i){
-      var d=s.kind==="cc"?("MCC "+s.stats.MCC+", CC "+s.stats.CC+", ignored rows "+s.stats.ignored):s.kind==="hcc"?("ignored rows "+s.stats.ignored):(s.stats.collections+" collections");
-      return '<tr><td>'+esc(s.name)+'</td><td>'+({cc:"CC/MCC",hcc:"HCC",pdx:"PDX collections"})[s.kind]+'</td><td>'+s.n.toLocaleString()+'</td><td>'+esc(d)+'</td><td><button type="button" class="mrb-btn" data-rm="'+i+'">Remove</button></td></tr>';
+    $("ccLoaded").innerHTML=S.sets.length?('<table class="mrb-tbl"><tr><th>Name</th><th>Type</th><th>Fiscal year</th><th>Entries</th><th>Detail</th><th></th></tr>'+S.sets.map(function(s,i){
+      var st=s.stats||{};
+      var d=s.kind==="cc"?("MCC "+(st.MCC||0)+" distinct, CC "+(st.CC||0)+" distinct, ignored rows "+(st.ignored||0)+
+          (st.unrecognised&&Object.keys(st.unrecognised).length?"; unrecognised severity: "+Object.keys(st.unrecognised).join(", "):""))
+        :s.kind==="hcc"?("ignored rows "+(st.ignored||0)) :((st.collections||0)+" collections");
+      return '<tr><td>'+esc(s.name)+'</td><td>'+({cc:"CC/MCC",hcc:"HCC",pdx:"PDX collections"})[s.kind]+'</td><td>'+esc(s.fy||"not recorded")+'</td><td>'+s.n.toLocaleString()+'</td><td>'+esc(d)+'</td><td><button type="button" class="mrb-btn" data-rm="'+i+'">Remove</button></td></tr>';
     }).join("")+'</table>'):'None yet.';
   }
   $("ccLoaded").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-rm]");if(!b)return;S.sets.splice(+b.getAttribute("data-rm"),1);renderLoaded();persist();});
@@ -1363,7 +1614,12 @@ function mountCC(rootEl){
     if(!raw)return;
     $("ccRemInfo").innerHTML='A remembered mapping exists. <button type="button" class="mrb-btn" id="ccLoadRem">Load it</button> <button type="button" class="mrb-btn" id="ccForget">Forget it</button>';
     $("ccLoadRem").addEventListener("click",function(){
-      try{var arr=JSON.parse(raw);if(Array.isArray(arr)){S.sets=arr.filter(function(s){return s&&s.kind&&s.map;});renderLoaded();$("ccRem").checked=true;$("ccRemInfo").textContent="Remembered mapping loaded.";}}catch(e){$("ccRemInfo").textContent="The remembered mapping could not be read.";}
+      try{
+        var v=validateSets(JSON.parse(raw));
+        S.sets=v.sets;renderLoaded();$("ccRem").checked=true;
+        $("ccRemInfo").textContent=v.sets.length?("Remembered mapping loaded ("+v.sets.length+" set(s)"+(v.dropped?", "+v.dropped+" incomplete set(s) dropped":"")+").")
+          :"The remembered mapping was incomplete and could not be used. Add the files again.";
+      }catch(e){$("ccRemInfo").textContent="The remembered mapping could not be read.";}
     });
     $("ccForget").addEventListener("click",function(){try{root.localStorage.removeItem(CC_KEY);}catch(e){}$("ccRemInfo").textContent="Remembered mapping removed.";});
   })();

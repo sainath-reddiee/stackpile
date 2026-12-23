@@ -73,11 +73,14 @@ function csvCell(v){
   if(v==null)return "";
   if(typeof v==="number")return isFinite(v)?String(v):"";
   var s=String(v);
-  if(/^[=+\-@\t\r]/.test(s)&&num(s)===null)s="'"+s;
+  /* formula guard, including leading-space and +2+2 / -2+2 shapes; plain signed numbers stay numeric */
+  if(/^\s*[=+\-@\t\r]/.test(s)&&num(s.trim())===null)s="'"+s;
   if(/[",\r\n]/.test(s))s='"'+s.replace(/"/g,'""')+'"';
   return s;
 }
-MR.toCSV=function(rows){return rows.map(function(r){return r.map(csvCell).join(",");}).join("\r\n")+"\r\n";};
+MR.csvCell=csvCell;
+/* BOM so Excel reads non-ASCII payer names as UTF-8 */
+MR.toCSV=function(rows){return "\uFEFF"+rows.map(function(r){return r.map(csvCell).join(",");}).join("\r\n")+"\r\n";};
 
 /* ---- dates (all UTC midnight milliseconds) ---- */
 var MONTHS=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
@@ -138,7 +141,14 @@ MR.parse835=function(text){
   if(!t){res.errors.push("The file or pasted text is empty.");return res;}
   var seps=res.seps=detectSeps(t,res);
   var segs=t.split(seps.seg).map(function(s){return s.replace(/^[\s]+|[\s]+$/g,"");}).filter(function(s){return s.length;});
-  var cur=null,claim=null,line=null,claimSeq=0;
+  var cur=null,claim=null,line=null,claimSeq=0,ignoredNdc=0;
+  /* DTM value: DTM*472*20261105 (no format) or DTM*472*D8*20261105 / DTM*472*RD8*20261105-20261106 */
+  function dtmVal(e){
+    var v=el_(e,2),fmt="";
+    if(/^(D8|RD8|D6|DT)$/i.test(v)){fmt=v.toUpperCase();v=el_(e,3);}
+    if(fmt==="RD8"||/^\d{8}-\d{8}$/.test(v)){var p=v.split("-");return{from:p[0]||"",to:p[1]||""};}
+    return{from:v,to:""};
+  }
   function newRemit(){
     return{n:res.remits.length+1,stType:"",stControl:"",payer:"",payerId:"",payee:"",payeeId:"",payeeIdQual:"",trn:"",trnOrigId:"",bpr:null,prodDate:"",
       claims:[],plb:[],warnings:[],paid:0,plbTotal:0,expected:0,bprTotal:null,diff:null,reconciled:null,skipped:false};
@@ -172,11 +182,12 @@ MR.parse835=function(text){
       case "MIA":if(claim){if(el_(e,5))claim.rarcs.push(el_(e,5));for(i=20;i<=24;i++)if(el_(e,i))claim.rarcs.push(el_(e,i));}break;
       case "REF":if(line&&el_(e,1)==="6R")line.ctl=el_(e,2);break;
       case "DTM":
-        var q=el_(e,1),dv=el_(e,2);
-        if(line){if(q==="472"||(!line.dos&&(q==="150"||q==="151")))line.dos=dv;}
-        else if(claim){if(q==="232")claim.from=dv;else if(q==="233")claim.to=dv;else if(q==="050")claim.received=dv;}
-        else if(q==="405"){ensure().prodDate=dv;}
+        var q=el_(e,1),dv=dtmVal(e);
+        if(line){if(q==="472"||(!line.dos&&(q==="150"||q==="151"))){line.dos=dv.from;line.dosTo=dv.to;}}
+        else if(claim){if(q==="232"){claim.from=dv.from;if(dv.to&&!claim.to)claim.to=dv.to;}else if(q==="233")claim.to=dv.from;else if(q==="050")claim.received=dv.from;}
+        else if(q==="405"){ensure().prodDate=dv.from;}
         break;
+      case "LIN":case "CTP":ignoredNdc++;break;
       case "CAS":
         tgt=line||claim;
         if(!tgt){res.warnings.push("CAS segment outside a claim was ignored.");break;}
@@ -191,7 +202,7 @@ MR.parse835=function(text){
         line={claimSeq:claim.seq,remit:claim.remit,pcn:claim.pcn,payerClaim:claim.payerClaim,qual:(c[0]||"").trim(),code:(c[1]||"").trim(),
           mods:c.slice(2,6).map(function(x){return x.trim();}).filter(Boolean),billed:num(el_(e,2))||0,paid:num(el_(e,3))||0,rev:el_(e,4),
           units:el_(e,5)!==""?num(el_(e,5)):null,origUnits:el_(e,7)!==""?num(el_(e,7)):null,origCode:(oc[1]||"").trim(),
-          dos:"",allowed:null,ctl:"",cas:[],rarcs:[],amt:{}};
+          dos:"",dosTo:"",allowed:null,ctl:"",cas:[],rarcs:[],amt:{}};
         claim.lines.push(line);break;
       case "AMT":
         tgt=line||claim;
@@ -210,7 +221,7 @@ MR.parse835=function(text){
     }
   });
   /* finalize */
-  var T={billed:0,paid:0,patResp:0,adjustments:0,prAdj:0,claims:0,denied:0,zeroPaid:0,plb:0,bprTotal:0,expected:0,diff:0,unbalanced:0,reconciled:true,hasBpr:false};
+  var T={billed:0,paid:0,patResp:0,adjustments:0,prAdj:0,interest:0,prMismatch:0,claims:0,denied:0,zeroPaid:0,plb:0,bprTotal:0,expected:0,diff:0,unbalanced:0,reconciled:true,hasBpr:false};
   res.remits=res.remits.filter(function(rm){return rm.claims.length||rm.plb.length||rm.bpr;});
   res.remits.forEach(function(rm,ri){
     rm.n=ri+1;
@@ -221,6 +232,9 @@ MR.parse835=function(text){
       var nonPr=0,pr=0,sum=0;
       all.forEach(function(x){sum+=x.amount;if(x.group==="PR")pr+=x.amount;else nonPr+=x.amount;});
       cl.adjTotal=r2(nonPr);cl.prCas=r2(pr);cl.casTotal=r2(sum);cl.allCas=all;
+      /* AMT*I interest: claim-level wins, else sum of line-level (never both, to avoid double counting) */
+      cl.interest=cl.amt&&cl.amt.I!=null?r2(cl.amt.I):r2(cl.lines.reduce(function(a,ln){return a+(ln.amt&&ln.amt.I!=null?ln.amt.I:0);},0));
+      cl.prMismatch=Math.abs(cl.patResp-cl.prCas)>=0.01&&(cl.prCas!==0||cl.patResp!==0);
       cl.hasCas=all.length>0;
       cl.balanced=!cl.hasCas||Math.abs(cl.billed-sum-cl.paid)<0.01;
       cl.denied=cl.status==="4";
@@ -246,14 +260,17 @@ MR.parse835=function(text){
     if(rm.reconciled===false)T.reconciled=false;
     rm.claims.forEach(function(cl){
       res.claims.push(cl);cl.lines.forEach(function(ln){res.lines.push(ln);});
-      T.claims++;T.billed+=cl.billed;T.paid+=cl.paid;T.patResp+=cl.patResp;T.adjustments+=cl.adjTotal;T.prAdj+=cl.prCas;
-      if(cl.denied)T.denied++;if(cl.zeroPaid)T.zeroPaid++;if(!cl.balanced)T.unbalanced++;
+      T.claims++;T.billed+=cl.billed;T.paid+=cl.paid;T.patResp+=cl.patResp;T.adjustments+=cl.adjTotal;T.prAdj+=cl.prCas;T.interest+=cl.interest;
+      if(cl.denied)T.denied++;if(cl.zeroPaid)T.zeroPaid++;if(!cl.balanced)T.unbalanced++;if(cl.prMismatch)T.prMismatch++;
     });
     rm.plb.forEach(function(p){res.plb.push(p);});
     rm.warnings.forEach(function(w){res.warnings.push("Remit "+rm.n+": "+w);});
   });
-  ["billed","paid","patResp","adjustments","prAdj","plb","bprTotal","expected"].forEach(function(k){T[k]=r2(T[k]);});
+  ["billed","paid","patResp","adjustments","prAdj","interest","plb","bprTotal","expected"].forEach(function(k){T[k]=r2(T[k]);});
   T.diff=r2(T.bprTotal-T.expected);
+  if(ignoredNdc)res.warnings.push(ignoredNdc+" LIN/CTP segment(s) (NDC / pricing detail) were present and are not decoded by this reader; the claim and line amounts above do not include that detail.");
+  if(T.interest)res.warnings.push("Interest of "+money(T.interest)+" was reported in AMT*I segments. It is shown separately and is not part of the billed-minus-adjustments-equals-paid check.");
+  if(T.prMismatch)res.warnings.push(T.prMismatch+" claim(s) where CLP05 patient responsibility does not equal the total PR adjustments. Check those claims before billing the patient.");
   if(T.unbalanced)res.warnings.push(T.unbalanced+" claim(s) where billed minus all adjustments does not equal paid. Check reversals, crossovers and interest on those claims.");
   res.totals=T;
   if(!res.claims.length)res.errors.push("No CLP (claim payment) segments were found. This does not look like an 835 remittance file"+(res.remits.length?"":" or it has no readable segments")+".");
@@ -262,36 +279,38 @@ MR.parse835=function(text){
 };
 MR.adjText=function(list){return list.map(function(x){return x.group+"-"+x.carc+" "+plain(x.amount);}).join("; ");};
 MR.claimRows835=function(res){
-  var head=["Remit","Payer","Payer ID","Trace / EFT number","Payment date","Patient control no.","Payer claim control no.","Status code","Status","Billed","Paid","Patient responsibility","Adjustments (non-PR)","Adjustment codes (group-CARC amount)","Remark codes (RARC)","Statement from","Statement to","Rendering NPI","Denied","Zero paid","Balances"];
+  var head=["Remit","Payer","Payer ID","Trace / EFT number","Payment date","Patient control no.","Payer claim control no.","Status code","Status","Billed","Paid","Patient responsibility (CLP05)","PR adjustments total","PR matches CLP05","Interest (AMT*I)","Adjustments (non-PR)","Adjustment codes (group-CARC amount)","Remark codes (RARC)","Statement from","Statement to","Rendering NPI","Denied","Zero paid","Balances"];
   var rows=[head];
   var rm={};res.remits.forEach(function(r){rm[r.n]=r;});
   res.claims.forEach(function(c){
     var r=rm[c.remit]||{};
-    rows.push([c.remit,r.payer||"",r.payerId||"",r.trn||"",r.bpr?fmtD(r.bpr.date):"",c.pcn,c.payerClaim,c.status,c.statusText,c.billed,c.paid,c.patResp,c.adjTotal,MR.adjText(c.allCas),c.allRarcs.join("; "),fmtD(c.from),fmtD(c.to),c.rendNpi,c.denied?"Y":"N",c.zeroPaid?"Y":"N",c.balanced?"Y":"N"]);
+    rows.push([c.remit,r.payer||"",r.payerId||"",r.trn||"",r.bpr?fmtD(r.bpr.date):"",c.pcn,c.payerClaim,c.status,c.statusText,c.billed,c.paid,c.patResp,c.prCas,c.prMismatch?"N":"Y",c.interest||0,c.adjTotal,MR.adjText(c.allCas),c.allRarcs.join("; "),fmtD(c.from),fmtD(c.to),c.rendNpi,c.denied?"Y":"N",c.zeroPaid?"Y":"N",c.balanced?"Y":"N"]);
   });
   return rows;
 };
 function fmtD(s){var m=MR.parseDate(s);return m==null?(s||""):MR.fmtDate(m);}
 MR.lineRows835=function(res){
-  var head=["Remit","Payer","Patient control no.","Payer claim control no.","Procedure qualifier","Procedure","Modifiers","Revenue code","Billed","Paid","Allowed","Units","Service date","Adjustment codes (group-CARC amount)","Remark codes (RARC)","Line control no."];
+  var head=["Remit","Payer","Patient control no.","Payer claim control no.","Procedure qualifier","Procedure","Modifiers","Revenue code","Billed","Paid","Allowed","Units","Service date","Service date to","Adjustment codes (group-CARC amount)","Remark codes (RARC)","Line control no."];
   var rows=[head],rm={};res.remits.forEach(function(r){rm[r.n]=r;});
   res.lines.forEach(function(l){
-    rows.push([l.remit,(rm[l.remit]||{}).payer||"",l.pcn,l.payerClaim,l.qual,l.code,l.mods.join(" "),l.rev,l.billed,l.paid,l.allowed,l.units!=null?l.units:l.origUnits,fmtD(l.dos),MR.adjText(l.cas),l.rarcs.join("; "),l.ctl]);
+    rows.push([l.remit,(rm[l.remit]||{}).payer||"",l.pcn,l.payerClaim,l.qual,l.code,l.mods.join(" "),l.rev,l.billed,l.paid,l.allowed,l.units!=null?l.units:l.origUnits,fmtD(l.dos),fmtD(l.dosTo||""),MR.adjText(l.cas),l.rarcs.join("; "),l.ctl]);
   });
   return rows;
 };
 /* One row per adjustment, for the denial analyzer */
 MR.adjustmentRows835=function(res){
-  var headers=["Claim","Payer","CPT","Group","CARC","RARC","Billed","Paid","Adjustment","DOS","Denial date","Status"],rows=[],rm={};
+  var headers=["Claim","Payer","CPT","Group","CARC","RARC","Billed","Paid","Adjustment","DOS","Denial date","Status","Adjustment level"],rows=[],rm={},claimLevel=0;
   res.remits.forEach(function(r){rm[r.n]=r;});
   res.claims.forEach(function(c){
     var r=rm[c.remit]||{},pay=r.bpr?fmtD(r.bpr.date):"";
-    c.cas.forEach(function(x){rows.push([c.pcn,r.payer||"",c.lines.length?"":"",x.group,x.carc,c.rarcs.join("; "),plain(c.billed),plain(c.paid),plain(x.amount),fmtD(c.from),pay,c.statusText]);});
+    /* claim-level CAS has no procedure: label it instead of a blank CPT bucket, and take DOS from the statement dates (or first line) */
+    var claimDos=fmtD(c.from||c.to||(c.lines.length?c.lines[0].dos:""));
+    c.cas.forEach(function(x){claimLevel++;rows.push([c.pcn,r.payer||"",'(claim level)',x.group,x.carc,c.rarcs.join("; "),plain(c.billed),plain(c.paid),plain(x.amount),claimDos,pay,c.statusText,"claim"]);});
     c.lines.forEach(function(l){
-      l.cas.forEach(function(x){rows.push([c.pcn,r.payer||"",l.code+(l.mods.length?"-"+l.mods.join("-"):""),x.group,x.carc,l.rarcs.concat(c.rarcs).join("; "),plain(l.billed),plain(l.paid),plain(x.amount),fmtD(l.dos||c.from),pay,c.statusText]);});
+      l.cas.forEach(function(x){rows.push([c.pcn,r.payer||"",l.code+(l.mods.length?"-"+l.mods.join("-"):""),x.group,x.carc,l.rarcs.concat(c.rarcs).join("; "),plain(l.billed),plain(l.paid),plain(x.amount),fmtD(l.dos||c.from),pay,c.statusText,"line"]);});
     });
   });
-  return{headers:headers,rows:rows};
+  return{headers:headers,rows:rows,claimLevelRows:claimLevel};
 };
 /* A small invented remit: every name, id and number is made up. */
 MR.sample835=function(o){
@@ -340,87 +359,145 @@ MR.sample835=function(o){
 
 /* ------------------------------------------------------------------ denial analyzer logic */
 var DCACHE={};
+/* unavailable:true means the decoder list could not be loaded/run at all. That is NOT cached,
+   so a later retry (once the bundle loads) can succeed, and the UI labels it distinctly from
+   a code that is genuinely not in the bundled list. */
 MR.decode=function(code){
   code=String(code||"").toUpperCase().trim();
   if(!code)return null;
   if(DCACHE[code])return DCACHE[code];
-  var out={known:false,meaning:"",next:""},tool=null;
+  var out={known:false,meaning:"",next:"",unavailable:false},tool=null,responded=false;
   try{tool=typeof toolById==="function"?toolById("med-denial-decoder"):null;}catch(e){tool=null;}
   if(tool&&typeof tool.run==="function"){
     try{
       if(/^[A-Z]\d{1,3}$/.test(code)){
-        var t=String(tool.run(code)),m=new RegExp("^"+code+"\\s+\\S+\\s+(.+)$","m").exec(t);
+        var t=String(tool.run(code)||"");responded=t.trim().length>0;
+        var m=new RegExp("^"+code+"\\s+\\S+\\s+(.+)$","m").exec(t);
         if(m){out.known=true;out.meaning=m[1].trim();var n=/^Next step:\s*(.+)$/m.exec(t);if(n)out.next=n[1].trim();}
       }else if(/^\d{1,3}$/.test(code)){
-        var a=String(tool.run("CO-"+code)),b=String(tool.run("PR-"+code)),m2=/^Reason:\s*(.+)$/m.exec(a);
+        var a=String(tool.run("CO-"+code)||""),b=String(tool.run("PR-"+code)||"");responded=a.trim().length>0;
+        var m2=/^Reason:\s*(.+)$/m.exec(a);
         if(m2){
           out.known=true;out.meaning=m2[1].trim();
           var na=/^Next step:\s*(.+)$/m.exec(a),nb=/^Next step:\s*(.+)$/m.exec(b);
           /* the decoder falls back to a generic group-level step; only keep a step that is the same under CO and PR (code specific) */
           if(na&&nb&&na[1]===nb[1])out.next=na[1].trim();
         }
-      }
-    }catch(e){}
+      }else responded=true; /* not a code shape the decoder knows: genuinely unlisted */
+    }catch(e){responded=false;}
   }
+  if(!responded){out.unavailable=true;return out;}
   DCACHE[code]=out;return out;
+};
+MR.decodeLabel=function(code){
+  var d=MR.decode(code);
+  if(!d)return "";
+  if(d.unavailable)return "decoder list could not load";
+  return d.known?d.meaning:"not in the bundled list";
 };
 var GCACHE={};
 MR.groupName=function(g){
   g=String(g||"").toUpperCase();if(!g)return "";
   if(GCACHE[g]!==undefined)return GCACHE[g];
-  var nm="";
+  var nm="",responded=false;
   try{
     var tool=typeof toolById==="function"?toolById("med-denial-decoder"):null;
-    if(tool&&/^[A-Z]{2}$/.test(g)){var m=/^Group\s+\S+\s+([^:]+):/m.exec(String(tool.run(g+"-45")));if(m)nm=m[1].trim();}
-  }catch(e){}
-  GCACHE[g]=nm;return nm;
+    if(tool&&/^[A-Z]{2}$/.test(g)){var t=String(tool.run(g+"-45")||"");responded=t.trim().length>0;var m=/^Group\s+\S+\s+([^:]+):/m.exec(t);if(m)nm=m[1].trim();}
+    else if(tool)responded=true;
+  }catch(e){responded=false;}
+  if(responded)GCACHE[g]=nm; /* never cache a load failure */
+  return nm;
 };
 
 function normHdr(h){return String(h||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+/* Scored header mapping: exact header names beat substring hits, a longer matched
+   fraction beats a short one (so "Expected Paid" maps to expected, not paid), and a
+   spec's `not` regex vetoes a header outright. Greedy by score, spec order breaks ties. */
 MR.autoMap=function(headers,specs){
-  var map={},used={},norm=headers.map(normHdr);
-  specs.forEach(function(sp){
+  var map={},used={},norm=headers.map(normHdr),pairs=[];
+  specs.forEach(function(sp,si){
     map[sp.k]=-1;
-    for(var i=0;i<norm.length;i++){
-      if(used[i])continue;
-      if(sp.re.test(norm[i])){map[sp.k]=i;used[i]=1;break;}
-    }
+    norm.forEach(function(h,i){
+      if(!h)return;
+      if(sp.not&&sp.not.test(h))return;
+      var score=-1;
+      if(sp.exact&&sp.exact.indexOf(h)>=0)score=100;
+      else{
+        var m=sp.re.exec(h);
+        if(m)score=50+(m[0].length/h.length)*20-(h.indexOf(m[0])>0?2:0);
+      }
+      if(score>=0)pairs.push({k:sp.k,i:i,score:score,si:si});
+    });
+  });
+  pairs.sort(function(a,b){return (b.score-a.score)||(a.si-b.si)||(a.i-b.i);});
+  pairs.forEach(function(p){
+    if(map[p.k]>=0||used[p.i])return;
+    map[p.k]=p.i;used[p.i]=1;
   });
   return map;
 };
 var DEN_SPECS=[
-  {k:"carc",re:/carc|reasoncode|adjustmentreason|adjreason|denialcode|denialreason|adjcode|^reason$|adjustmentcode|casreason|denialcarc/},
-  {k:"rarc",re:/rarc|remark/},
-  {k:"group",re:/groupcode|adjgroup|adjustmentgroup|^group$|casgroup|^grp/},
-  {k:"date",re:/denialdate|remitdate|paymentdate|checkdate|adjudicat|processed|posted|eradate|paiddate|dateofdenial|remitteddate/},
-  {k:"dos",re:/^dos|dateofservice|servicedate|svcdate|servicefrom|fromdate/},
-  {k:"adjustment",re:/adjustmentamount|adjamount|adjamt|^adjustment$|^adj$|deniedamount|denialamount|denied|writeoff|adjustments$/},
-  {k:"billed",re:/billed|charge|gross/},
-  {k:"paid",re:/paid|payment|pmt|remitted/},
-  {k:"cpt",re:/cpt|hcpcs|procedure|proccode|servicecode|^code$|^proc$/},
-  {k:"claim",re:/claim|account|acct|encounter|invoice|pcn|patientcontrol|visit/},
-  {k:"payer",re:/payer|payor|insurance|carrier|plan|financialclass/}
+  {k:"carc",exact:["carc","reasoncode","denialcode"],re:/carc|reasoncode|adjustmentreason|adjreason|denialcode|denialreason|adjcode|^reason$|adjustmentcode|casreason|denialcarc/},
+  {k:"rarc",exact:["rarc","remarkcode"],re:/rarc|remark/},
+  {k:"group",exact:["group","groupcode"],re:/groupcode|adjgroup|adjustmentgroup|^group$|casgroup|^grp/},
+  {k:"date",exact:["denialdate","remitdate"],re:/denialdate|remitdate|paymentdate|checkdate|adjudicat|processed|posted|eradate|paiddate|dateofdenial|remitteddate/},
+  {k:"dos",exact:["dos","dateofservice","servicedate"],re:/^dos|dateofservice|servicedate|svcdate|servicefrom|fromdate/},
+  {k:"adjustment",exact:["adjustment","adjustmentamount","deniedamount"],re:/adjustmentamount|adjamount|adjamt|^adjustment$|^adj$|deniedamount|denialamount|denied|writeoff|adjustments$/},
+  {k:"billed",exact:["billed","billedamount","charges"],re:/billed|charge|gross/,not:/denied|adjustment/},
+  {k:"paid",exact:["paid","paidamount","payment"],re:/paid|payment|pmt|remitted/,not:/expected|allowed|contract|fee|date/},
+  {k:"cpt",exact:["cpt","hcpcs","procedurecode"],re:/cpt|hcpcs|procedure|proccode|servicecode|^code$|^proc$/},
+  {k:"claim",exact:["claim","claimnumber","account"],re:/claim|account|acct|encounter|invoice|pcn|patientcontrol|visit/},
+  {k:"payer",exact:["payer","payor","insurance"],re:/payer|payor|insurance|carrier|plan|financialclass/}
 ];
 MR.DEN_SPECS=DEN_SPECS;
 function cell(r,i){return i>=0&&i<r.length?String(r[i]==null?"":r[i]).trim():"";}
-MR.parseCarcCell=function(s,groupDefault){
-  var out=[],re=/\b(CO|PR|OA|PI|CR)?\s*[-:]?\s*([A-Z]?\d{1,3})\b/gi,m;
-  s=String(s||"");
-  while((m=re.exec(s))){
-    var code=m[2].toUpperCase().replace(/^0+(?=\d)/,"");
-    out.push({group:(m[1]||groupDefault||"").toUpperCase(),code:code});
+/* Parse a reason-code cell into CARCs and RARCs.
+   - Letter+digit tokens (N20, MA130, M123) are RARCs, never phantom CARCs.
+   - Group-prefixed codes (CO-97) are CARCs wherever they appear.
+   - Bare numbers are CARCs only when the whole cell is code tokens, so free text
+     like "claim 123 denied" invents no code. */
+MR.parseReasonCell=function(s,groupDefault){
+  var carcs=[],rarcs=[],lastGroup=(groupDefault||"").toUpperCase();
+  var toks=String(s||"").toUpperCase().split(/[\s,;\/|]+/).filter(function(t){return t&&t!=="-"&&t!==":";});
+  var codeOnly=toks.length>0&&toks.every(function(t){
+    return /^(CO|PR|OA|PI|CR)[-:]?\d{1,3}$/.test(t)||/^\d{1,3}$/.test(t)||/^[A-Z]{1,2}\d{1,4}$/.test(t)||/^(CO|PR|OA|PI|CR)$/.test(t);
+  });
+  toks.forEach(function(t){
+    var m;
+    if((m=/^(CO|PR|OA|PI|CR)[-:]?(\d{1,3})$/.exec(t))){
+      lastGroup=m[1];
+      carcs.push({group:m[1],code:m[2].replace(/^0+(?=\d)/,"")});
+    }else if(/^(CO|PR|OA|PI|CR)$/.test(t)){
+      lastGroup=t;
+    }else if(/^[A-Z]{1,2}\d{1,4}$/.test(t)){
+      if(rarcs.indexOf(t)<0)rarcs.push(t);
+    }else if(codeOnly&&(m=/^(\d{1,3})$/.exec(t))){
+      carcs.push({group:lastGroup,code:m[1].replace(/^0+(?=\d)/,"")});
+    }
+  });
+  /* group-prefixed codes buried in free text, e.g. "denied CO-50 non-covered" */
+  if(!codeOnly){
+    var re=/\b(CO|PR|OA|PI|CR)\s*[-:]\s*(\d{1,3})\b/g,m2,seen={};
+    carcs.forEach(function(c){seen[c.group+"-"+c.code]=1;});
+    while((m2=re.exec(String(s||"").toUpperCase()))){
+      var key=m2[1]+"-"+m2[2].replace(/^0+(?=\d)/,"");
+      if(!seen[key]){seen[key]=1;carcs.push({group:m2[1],code:key.split("-")[1]});}
+    }
   }
-  return out;
+  return{carcs:carcs,rarcs:rarcs};
 };
+MR.parseCarcCell=function(s,groupDefault){return MR.parseReasonCell(s,groupDefault).carcs;};
 /* rows: arrays of cells (no header). map: field -> column index or -1.
    opt: {hideCO45, hidePR} */
 MR.analyzeRows=function(rows,map,opt){
   opt=opt||{};
-  var recs=[],skipped=0,multi=0;
+  var recs=[],skipped=0,multi=0,rarcExtracted=0;
+  var amountBasis=map.adjustment>=0?"adjustment":(map.billed>=0&&map.paid>=0?"billed-paid":"none");
   rows.forEach(function(r){
     if(!r.some(function(x){return String(x).trim()!=="";}))return;
     var grp=cell(r,map.group).toUpperCase().replace(/[^A-Z]/g,"").slice(0,2);
-    var ents=MR.parseCarcCell(cell(r,map.carc),grp);
+    var parsed=MR.parseReasonCell(cell(r,map.carc),grp),ents=parsed.carcs;
+    if(parsed.rarcs.length)rarcExtracted++;
     if(!ents.length)ents=[{group:grp,code:""}];
     var billed=num(cell(r,map.billed)),paid=num(cell(r,map.paid)),adj=num(cell(r,map.adjustment)),amount=0;
     if(adj!=null)amount=Math.abs(adj);
@@ -432,8 +509,9 @@ MR.analyzeRows=function(rows,map,opt){
     });
     if(!vis.length){skipped++;return;}
     if(ents.length>1&&ents[0].code!=="")multi++;
+    var rarcCell=cell(r,map.rarc);
     recs.push({payer:cell(r,map.payer)||"(blank)",cpt:cell(r,map.cpt).toUpperCase()||"(blank)",claim:cell(r,map.claim),amount:amount,ents:vis,
-      rarc:cell(r,map.rarc),dos:cell(r,map.dos),date:cell(r,map.date)});
+      rarc:rarcCell||parsed.rarcs.join("; "),dos:cell(r,map.dos),date:cell(r,map.date)});
   });
   function agg(){return{m:{},add:function(k,cnt,d,extra){var o=this.m[k]||(this.m[k]={key:k,count:0,dollars:0,payers:{},cpts:{},groups:{}});o.count+=cnt;o.dollars+=d;return o;}};}
   var A={carc:agg(),payer:agg(),cpt:agg(),group:agg()},total={rows:recs.length,dollars:0};
@@ -461,7 +539,7 @@ MR.analyzeRows=function(rows,map,opt){
     });
     return list;
   }
-  var out={records:recs.length,skippedRows:skipped,multiCode:multi,totalDollars:r2(total.dollars),views:{}};
+  var out={records:recs.length,skippedRows:skipped,multiCode:multi,rarcExtracted:rarcExtracted,amountBasis:amountBasis,totalDollars:r2(total.dollars),views:{}};
   ["carc","payer","cpt","group"].forEach(function(k){out.views[k]={dollars:pareto(A[k],"dollars"),count:pareto(A[k],"count")};});
   out.top5=out.views.carc.dollars.slice(0,5).map(function(o){
     function top(m){var b="",bv=-1;Object.keys(m).forEach(function(k){if(m[k]>bv){bv=m[k];b=k;}});return b;}
@@ -471,14 +549,23 @@ MR.analyzeRows=function(rows,map,opt){
 };
 
 /* ------------------------------------------------------------------ deadlines */
+/* Default rules are editable starting points, stamped Dec 2026. Only the Medicare
+   timely-filing rule is a named programme rule (calendar-year based); the rest are
+   examples with no payer source and must be replaced/confirmed per contract. */
+MR.RULES_STAMP="Defaults stamped Dec 2026. Confirm every rule against the current payer contract or manual before relying on it.";
 MR.DEFAULT_RULES=[
-  {name:"Medicare Part B",filingN:12,filingUnit:"months",appealN:120,appealUnit:"days",rcvDays:5,note:"Typical: file within 12 months of the date of service; first-level appeal (redetermination) within 120 days of the initial determination, receipt presumed 5 days after the notice date. Confirm with your MAC."},
-  {name:"Medicare Part A",filingN:12,filingUnit:"months",appealN:120,appealUnit:"days",rcvDays:5,note:"Typical: file within 12 months of the through date; redetermination within 120 days of the initial determination. Confirm with your MAC."},
-  {name:"Medicaid (varies by state)",filingN:12,filingUnit:"months",appealN:90,appealUnit:"days",rcvDays:0,note:"Placeholder only. Medicaid limits differ by state and plan. Replace with your state or MCO rule."},
-  {name:"Commercial (90 day filing)",filingN:90,filingUnit:"days",appealN:180,appealUnit:"days",rcvDays:0,note:"Typical, confirm in your payer contract. Many plans allow about 180 days from the denial to appeal."},
-  {name:"Commercial (180 day filing)",filingN:180,filingUnit:"days",appealN:180,appealUnit:"days",rcvDays:0,note:"Typical, confirm in your payer contract."},
-  {name:"Custom payer",filingN:365,filingUnit:"days",appealN:60,appealUnit:"days",rcvDays:0,note:"Edit to match your contract."}
+  {name:"Medicare Part B",filingRule:"medicare-timely",filingN:12,filingUnit:"months",appealN:120,appealUnit:"days",rcvDays:5,note:"Medicare timely filing is calendar-year based, not 12 months from service: services Jan 1-Sep 30 must be filed by Dec 31 of the following year; services Oct 1-Dec 31 by Dec 31 of the second following year (CMS Medicare timely-filing rule, default stamped Dec 2026; verify current CMS/MAC guidance). First-level appeal (redetermination) within 120 days of the initial determination, receipt presumed 5 days after the notice date. Editing the filing limit below replaces this rule with your own limit."},
+  {name:"Medicare Part A",filingRule:"medicare-timely",filingN:12,filingUnit:"months",appealN:120,appealUnit:"days",rcvDays:5,note:"Medicare timely filing is calendar-year based, not 12 months from service: services Jan 1-Sep 30 must be filed by Dec 31 of the following year; services Oct 1-Dec 31 by Dec 31 of the second following year (CMS Medicare timely-filing rule, default stamped Dec 2026; verify current CMS/MAC guidance). Use the through date as the date of service. Redetermination within 120 days of the initial determination. Editing the filing limit below replaces this rule with your own limit."},
+  {name:"Medicaid (varies by state)",filingN:12,filingUnit:"months",appealN:90,appealUnit:"days",rcvDays:0,note:"Example placeholder only, no state source (stamped Dec 2026). Medicaid limits differ by state and plan. Replace with your state or MCO rule."},
+  {name:"Commercial (90 day filing)",filingN:90,filingUnit:"days",appealN:180,appealUnit:"days",rcvDays:0,note:"Example only, no payer source (stamped Dec 2026). Confirm in your payer contract."},
+  {name:"Commercial (180 day filing)",filingN:180,filingUnit:"days",appealN:180,appealUnit:"days",rcvDays:0,note:"Example only, no payer source (stamped Dec 2026). Confirm in your payer contract."},
+  {name:"Custom payer",filingN:365,filingUnit:"days",appealN:60,appealUnit:"days",rcvDays:0,note:"Example only (stamped Dec 2026). Edit to match your contract."}
 ];
+/* Medicare timely filing: Dec 31 of following year, or second following year for Oct-Dec DOS. */
+MR.medicareTimelyFiling=function(dosMs){
+  var d=new Date(dosMs),y=d.getUTCFullYear()+(d.getUTCMonth()>=9?2:1);
+  return Date.UTC(y,11,31);
+};
 function addPeriod(ms,n,unit){return unit==="months"?MR.addMonths(ms,n):MR.addDays(ms,n);}
 MR.trafficLight=function(days,thr){
   thr=thr||{};var red=thr.red==null?7:thr.red,amber=thr.amber==null?30:thr.amber;
@@ -490,33 +577,83 @@ MR.trafficLight=function(days,thr){
 MR.deadline=function(rule,dosMs,remitMs,asOfMs,thr){
   var out={filing:null,appeal:null};
   function mk(date,anchor){var d=MR.daysBetween(asOfMs,date);return{date:date,days:d,status:MR.trafficLight(d,thr),anchor:anchor};}
-  if(rule&&dosMs!=null&&rule.filingN!=null)out.filing=mk(addPeriod(dosMs,+rule.filingN,rule.filingUnit),dosMs);
-  if(rule&&remitMs!=null&&rule.appealN!=null)out.appeal=mk(addPeriod(MR.addDays(remitMs,+rule.rcvDays||0),+rule.appealN,rule.appealUnit),remitMs);
+  if(rule&&dosMs!=null){
+    if(rule.filingRule==="medicare-timely")out.filing=mk(MR.medicareTimelyFiling(dosMs),dosMs);
+    else if(rule.filingN!=null&&+rule.filingN>0)out.filing=mk(addPeriod(dosMs,+rule.filingN,rule.filingUnit),dosMs);
+  }
+  if(rule&&remitMs!=null&&rule.appealN!=null&&+rule.appealN>0)out.appeal=mk(addPeriod(MR.addDays(remitMs,+rule.rcvDays||0),+rule.appealN,rule.appealUnit),remitMs);
   return out;
 };
+/* Exact payer match only (case/space-insensitive). A partial name like "Medicare" or
+   "Commercial" must never silently pick Part B or the 90-day rule. */
+function normRuleName(s){return String(s||"").trim().toLowerCase().replace(/\s+/g," ");}
 MR.findRule=function(rules,name){
-  var q=String(name||"").trim().toLowerCase(),i;
+  var q=normRuleName(name),i;
   if(!q)return null;
-  for(i=0;i<rules.length;i++)if(rules[i].name.toLowerCase()===q)return rules[i];
-  for(i=0;i<rules.length;i++){var n=rules[i].name.toLowerCase();if(n.indexOf(q)>=0||q.indexOf(n)>=0)return rules[i];}
+  for(i=0;i<rules.length;i++)if(normRuleName(rules[i].name)===q)return rules[i];
   return null;
+};
+MR.ruleSuggestions=function(rules,name){
+  var q=normRuleName(name);if(!q)return[];
+  return rules.filter(function(r){var n=normRuleName(r.name);return n.indexOf(q)===0||q.indexOf(n)===0||n.split(" ")[0]===q.split(" ")[0];}).map(function(r){return r.name;});
+};
+/* Validate stored/edited rules field by field; migrate the old Medicare 12-month default. */
+MR.sanitizeRules=function(arr){
+  if(!Array.isArray(arr))return null;
+  var out=[];
+  arr.forEach(function(x){
+    if(!x||typeof x.name!=="string"||!x.name.trim())return;
+    var fN=num(x.filingN),aN=num(x.appealN),rcv=num(x.rcvDays);
+    if(fN==null||fN<=0||aN==null||aN<=0)return;
+    var r={name:x.name.trim(),filingN:fN,filingUnit:x.filingUnit==="months"?"months":"days",
+      appealN:aN,appealUnit:x.appealUnit==="months"?"months":"days",rcvDays:rcv!=null&&rcv>0?rcv:0,
+      note:typeof x.note==="string"?x.note:""};
+    if(x.filingRule==="medicare-timely")r.filingRule="medicare-timely";
+    else if(/^medicare part [ab]$/i.test(r.name)&&fN===12&&r.filingUnit==="months")r.filingRule="medicare-timely"; /* pre-fix stored default */
+    out.push(r);
+  });
+  return out.length?out:null;
 };
 /* mode: "dos" (2 columns: DOS, payer), "remit" (2 columns: remit date, payer). 3 columns are always DOS, remit date, payer. */
 MR.batchDeadlines=function(text,rules,mode,asOfMs,thr){
   var rows=MR.parseCSV(text),out=[],bad=[];
   rows.forEach(function(r,idx){
     r=r.map(function(x){return String(x).trim();});
-    var first=MR.parseDate(r[0]);
-    if(idx===0&&first==null&&!(r.length>=3&&MR.parseDate(r[1])!=null))return;
-    var dos=null,remit=null,payer="";
-    if(r.length>=3){dos=MR.parseDate(r[0]);remit=MR.parseDate(r[1]);payer=r[2];}
-    else if(r.length===2){var d=MR.parseDate(r[0]);if(mode==="remit")remit=d;else dos=d;payer=r[1];}
+    /* skip only a recognisable header row, never a data row with an invalid date */
+    if(idx===0&&MR.parseDate(r[0])==null&&!(r.length>=3&&MR.parseDate(r[1])!=null)&&
+       r.some(function(c){return /^(dos|date|service|remit|denial|payer|rule|claim)/i.test(c);}))return;
+    var dos=null,remit=null,payer="",notes=[];
+    function dateCell(v,label){
+      if(v==null||v==="")return null;
+      var d=MR.parseDate(v);
+      if(d==null){var msg="Row "+(idx+1)+": "+label+" '"+v+"' is not a recognised date, so that deadline was not calculated.";bad.push(msg);notes.push(msg);}
+      return d;
+    }
+    if(r.length>=4&&MR.parseDate(r[0])==null&&MR.parseDate(r[1])!=null&&MR.parseDate(r[2])!=null){
+      /* Excel shape: claim, DOS, remit, payer */
+      notes.push("First column treated as a claim reference.");
+      dos=dateCell(r[1],"date of service");remit=dateCell(r[2],"remit date");payer=r[3];
+      if(r.length>4)bad.push("Row "+(idx+1)+": "+r.length+" columns; extra columns after the payer were ignored.");
+    }
+    else if(r.length>=3){
+      dos=dateCell(r[0],"date of service");remit=dateCell(r[1],"remit date");payer=r[2];
+      if(r.length>3)bad.push("Row "+(idx+1)+": "+r.length+" columns; expected date of service, remit date, payer. Extra columns were ignored.");
+    }
+    else if(r.length===2){
+      var d=dateCell(r[0],mode==="remit"?"remit date":"date of service");
+      if(mode==="remit")remit=d;else dos=d;
+      payer=r[1];
+    }
     else{bad.push("Row "+(idx+1)+": needs a date and a payer.");return;}
     var rule=MR.findRule(rules,payer);
     var o={row:idx+1,payer:payer,rule:rule?rule.name:"",dos:dos,remit:remit,filing:null,appeal:null,note:""};
-    if(!rule)o.note="No matching payer rule";
-    else if(dos==null&&remit==null)o.note="Date not recognised";
-    else{var dl=MR.deadline(rule,dos,remit,asOfMs,thr);o.filing=dl.filing;o.appeal=dl.appeal;}
+    if(!rule){
+      var sug=MR.ruleSuggestions(rules,payer);
+      notes.push("No exact payer rule match for '"+payer+"'."+(sug.length?" Did you mean: "+sug.join(", ")+"? Use the full rule name.":" Add a rule with that exact name or fix the payer name."));
+    }
+    else if(dos==null&&remit==null&&!notes.length)notes.push("Date not recognised");
+    if(rule){var dl=MR.deadline(rule,dos,remit,asOfMs,thr);o.filing=dl.filing;o.appeal=dl.appeal;}
+    o.note=notes.join(" ");
     out.push(o);
   });
   return{rows:out,problems:bad};
@@ -542,7 +679,7 @@ var KPI_IN=[
   {k:"rcCost",label:"Cost of the revenue cycle function",unit:"$"},
   {k:"badDebt",label:"Bad debt write-offs",unit:"$"}
 ];
-var BENCH="Commonly cited, varies by organisation. ";
+var BENCH="Illustrative range only: no source, year or setting (hospital vs pro-fee) is bundled with it. Confirm against a current sourced benchmark for your setting. ";
 var KPIS=[
   {key:"daysAR",label:"Days in A/R",unit:"days",d:1,needs:["netAR","netRev","days"],den:function(i){return [i.netRev,i.days];},
     sym:"Net A/R / (Net patient revenue / Days in period)",tpl:"{netAR} / ({netRev} / {days})",
@@ -601,6 +738,7 @@ var KPIS=[
     bench:BENCH+"Often 2% to 4% of net revenue, driven mostly by self-pay balances."}
 ];
 MR.KPI_IN=KPI_IN;MR.KPIS=KPIS;
+var KPI_PAIRS={clean:["cleanClaims","totalClaims"],fpr:["firstPass","totalClaims"],denialCount:["deniedClaims","totalClaims"],denialDollars:["deniedDollars","submittedDollars"]};
 MR.kpiInputs=function(raw){
   var i={};KPI_IN.forEach(function(f){i[f.k]=num(raw[f.k]);});
   if(i.submittedDollars==null&&i.grossCharges!=null)i.submittedDollars=i.grossCharges;
@@ -608,41 +746,63 @@ MR.kpiInputs=function(raw){
 };
 MR.kpis=function(raw){
   var i=MR.kpiInputs(raw),out={};
+  var labelOf={};KPI_IN.forEach(function(f){labelOf[f.k]=f.label;});
   KPIS.forEach(function(k){
-    var missing=k.needs.filter(function(n){return i[n]==null;}),v=null,formula="";
+    var missing=k.needs.filter(function(n){return i[n]==null;}),v=null,formula="",flags=[];
     var div0=false;
     if(!missing.length){
+      k.needs.forEach(function(n){if(i[n]<0)flags.push("Negative input: "+labelOf[n]+". Check the figures.");});
+      if(k.den(i).some(function(x){return x<0;}))flags.push("The denominator is negative (for example contractual adjustments above gross charges). Check the figures.");
       v=k.den(i).some(function(x){return x===0;})?NaN:k.calc(i);
       if(!isFinite(v)){v=null;div0=true;}
       formula=k.tpl.replace(/\{(\w+)\}/g,function(m,n){return fmtNum(i[n]);});
+      if(v!=null){
+        if(v<0)flags.push("Negative result. This usually means swapped or mismatched inputs, not a real KPI.");
+        if(k.unit==="%"&&v>100)flags.push("Over 100%. Check the numerator and denominator; a percent may have been pasted where a count belongs, or the period may not match.");
+        var pair=KPI_PAIRS[k.key];
+        if(pair&&i[pair[0]]>i[pair[1]])flags.push(labelOf[pair[0]]+" is larger than "+labelOf[pair[1]]+", which cannot be right for the same period.");
+        if(k.key==="ncr"&&i.payments>i.grossCharges-i.contractAdj)flags.push("Payments exceed the collectible amount (gross charges minus contractual adjustments). Check the period and figures.");
+      }
     }
-    out[k.key]={value:v,missing:missing,formula:formula,div0:div0};
+    out[k.key]={value:v,missing:missing,formula:formula,div0:div0,flags:flags};
   });
   return out;
+};
+MR.kpiRows=function(raw){
+  var res=MR.kpis(raw),rows=[["KPI","Value","Unit","Formula","Flags","Benchmark note"]];
+  KPIS.forEach(function(k){
+    var r=res[k.key];
+    rows.push([k.label,r.value==null?"":Math.round(r.value*100)/100,k.unit,k.sym,(r.flags||[]).join(" "),k.bench]);
+  });
+  return rows;
 };
 /* target: a desired value for the KPI. Returns {delta, impact:{label,value}|null} */
 MR.whatIf=function(key,raw,target){
   var i=MR.kpiInputs(raw),cur=MR.kpis(raw)[key];
   if(!cur||cur.value==null||target==null||!isFinite(target))return null;
   var out={delta:target-cur.value,impact:null};
-  if(key==="daysAR"&&i.netRev!=null&&i.days)out.impact={label:"Cash released from A/R",value:(cur.value-target)*i.netRev/i.days};
-  else if(key==="ncr"&&i.grossCharges!=null&&i.contractAdj!=null)out.impact={label:"Additional cash collected",value:(target-cur.value)/100*(i.grossCharges-i.contractAdj)};
-  else if(key==="denialDollars"&&i.submittedDollars!=null)out.impact={label:"Charges kept out of denial",value:(cur.value-target)/100*i.submittedDollars};
-  else if(key==="denialCount"&&i.totalClaims!=null)out.impact={label:"Fewer denied claims",value:(cur.value-target)/100*i.totalClaims,count:true};
-  else if(key==="dnfb"&&i.grossCharges!=null&&i.days)out.impact={label:"Billing released",value:(cur.value-target)*i.grossCharges/i.days};
+  if(key==="daysAR"&&i.netRev!=null&&i.days)out.impact={label:"Cash released from A/R",negLabel:"Additional cash tied up in A/R",value:(cur.value-target)*i.netRev/i.days};
+  else if(key==="ncr"&&i.grossCharges!=null&&i.contractAdj!=null)out.impact={label:"Additional cash collected",negLabel:"Less cash collected",value:(target-cur.value)/100*(i.grossCharges-i.contractAdj)};
+  else if(key==="denialDollars"&&i.submittedDollars!=null)out.impact={label:"Charges kept out of denial",negLabel:"More charges in denial",value:(cur.value-target)/100*i.submittedDollars};
+  else if(key==="denialCount"&&i.totalClaims!=null)out.impact={label:"Fewer denied claims",negLabel:"More denied claims",value:(cur.value-target)/100*i.totalClaims,count:true};
+  else if(key==="dnfb"&&i.grossCharges!=null&&i.days)out.impact={label:"Billing released",negLabel:"More billing held in DNFB",value:(cur.value-target)*i.grossCharges/i.days};
+  if(out.impact&&out.impact.value<0){out.impact.label=out.impact.negLabel;out.impact.value=Math.abs(out.impact.value);}
+  if(out.impact)delete out.impact.negLabel;
   return out;
 };
 
 /* ------------------------------------------------------------------ underpayment */
 var UP_SPECS=[
-  {k:"cpt",re:/cpt|hcpcs|procedure|proccode|servicecode|^code$|^proc$/},
-  {k:"units",re:/unit|qty|quantity/},
-  {k:"billed",re:/billed|charge/},
-  {k:"paid",re:/paid|payment|pmt|remitted/},
-  {k:"medicare",re:/medicare|cms|base|rvu|schedule/},
-  {k:"expected",re:/expected|allowed|contract|fee|rate/},
-  {k:"payer",re:/payer|payor|insurance|carrier|plan/},
-  {k:"claim",re:/claim|account|acct|encounter|invoice|pcn/}
+  {k:"cpt",exact:["cpt","hcpcs","procedurecode"],re:/cpt|hcpcs|procedure|proccode|servicecode|^code$|^proc$/},
+  {k:"units",exact:["units","qty","quantity"],re:/unit|qty|quantity/},
+  {k:"billed",exact:["billed","billedamount","charges"],re:/billed|charge/},
+  /* "Expected Paid" / "Allowed Amount" must never map to paid */
+  {k:"paid",exact:["paid","paidamount","payment","amountpaid"],re:/paid|payment|pmt|remitted/,not:/expected|allowed|contract|fee|schedule|rate/},
+  /* a contract "Fee Schedule" column is an expected amount, not a Medicare base rate */
+  {k:"medicare",exact:["medicare","medicaterate","cmsrate"],re:/medicare|cms|rvu/,not:/fee|schedule|contract/},
+  {k:"expected",exact:["expected","expectedpaid","expectedamount","allowed","allowedamount","contractrate","feeschedule","fee"],re:/expected|allowed|contract|feeschedule|fee|rate/},
+  {k:"payer",exact:["payer","payor","insurance"],re:/payer|payor|insurance|carrier|plan/},
+  {k:"claim",exact:["claim","claimnumber","account"],re:/claim|account|acct|encounter|invoice|pcn/}
 ];
 MR.UP_SPECS=UP_SPECS;
 MR.isHeaderRow=function(row,specs){
@@ -652,31 +812,45 @@ MR.isHeaderRow=function(row,specs){
 MR.underpay=function(rows,map,opt){
   opt=opt||{};
   var minD=opt.minDollar==null?1:opt.minDollar,minP=opt.minPct==null?0:opt.minPct;
-  var res={lines:[],totals:{lines:0,evaluated:0,skipped:0,flagged:0,over:0,expected:0,paid:0,shortfall:0,net:0},byCpt:[]},byc={};
+  var res={lines:[],totals:{lines:0,evaluated:0,skipped:0,invalid:0,flagged:0,over:0,expected:0,paid:0,shortfall:0,net:0},byCpt:[],warnings:[]},byc={};
+  var belowPaid=0;
   rows.forEach(function(r,idx){
     if(!r.some(function(x){return String(x).trim()!=="";}))return;
     res.totals.lines++;
-    var units=num(cell(r,map.units)),paid=num(cell(r,map.paid)),billed=num(cell(r,map.billed));
+    var unitsTxt=cell(r,map.units),units=num(unitsTxt),paid=num(cell(r,map.paid)),billed=num(cell(r,map.billed));
     var base=opt.mode==="pct"?num(cell(r,map.medicare)):num(cell(r,map.expected));
-    var u=units==null||units===0?1:units,exp=null;
-    if(base!=null){
+    var u=unitsTxt===""?1:units,exp=null,invalid="";
+    if(unitsTxt!==""&&(units==null||units<=0))invalid="units must be greater than zero (got '"+unitsTxt+"')";
+    else if(paid!=null&&paid<0)invalid="paid amount is negative";
+    else if(base!=null&&base<0)invalid=(opt.mode==="pct"?"Medicare/base rate":"expected amount")+" is negative";
+    else if(base===0&&paid!=null&&paid>0)invalid="expected amount is $0 while paid is above $0; check the rate or column mapping";
+    if(base!=null&&u!=null&&u>0){
       exp=opt.mode==="pct"?base*(num(opt.pct)==null?0:num(opt.pct))/100:base;
       if(opt.perUnit)exp=exp*u;
     }
-    var L={row:idx+1,claim:cell(r,map.claim),payer:cell(r,map.payer),cpt:cell(r,map.cpt).toUpperCase(),units:u,billed:billed,paid:paid,expected:exp==null?null:r2(exp),shortfall:null,status:"SKIPPED"};
+    var cptRaw=cell(r,map.cpt).toUpperCase();
+    var L={row:idx+1,claim:cell(r,map.claim),payer:cell(r,map.payer),cpt:cptRaw,
+      cptBase:opt.stripModifiers===false?cptRaw:cptRaw.split("-")[0],
+      units:u,billed:billed,paid:paid,expected:exp==null?null:r2(exp),shortfall:null,status:"SKIPPED",reason:""};
+    if(invalid){L.status="INVALID";L.reason=invalid;res.totals.invalid++;res.lines.push(L);return;}
     if(paid==null||exp==null||(opt.mode==="pct"&&num(opt.pct)==null)){res.totals.skipped++;res.lines.push(L);return;}
     L.expected=r2(exp);L.shortfall=r2(L.expected-paid);
     res.totals.evaluated++;res.totals.expected+=L.expected;res.totals.paid+=paid;res.totals.net+=L.shortfall;
+    if(L.expected<paid-0.004)belowPaid++;
     var need=Math.max(minD,L.expected*minP/100);
     if(L.shortfall>0.004&&L.shortfall+1e-9>=need){
       L.status="UNDER";res.totals.flagged++;res.totals.shortfall+=L.shortfall;
-      var k=L.cpt||"(blank)",o=byc[k]||(byc[k]={cpt:k,lines:0,shortfall:0});o.lines++;o.shortfall+=L.shortfall;
-    }else if(-L.shortfall>0.004&&-L.shortfall+1e-9>=Math.max(minD,0.01))L.status="OVER",res.totals.over++;
+      var k=L.cptBase||"(blank)",o=byc[k]||(byc[k]={cpt:k,lines:0,shortfall:0});o.lines++;o.shortfall+=L.shortfall;
+    }else if(-L.shortfall>0.004&&-L.shortfall+1e-9>=need)L.status="OVER",res.totals.over++;
     else L.status="OK";
     res.lines.push(L);
   });
   ["expected","paid","shortfall","net"].forEach(function(k){res.totals[k]=r2(res.totals[k]);});
   res.byCpt=Object.keys(byc).map(function(k){byc[k].shortfall=r2(byc[k].shortfall);return byc[k];}).sort(function(a,b){return b.shortfall-a.shortfall;});
+  if(res.totals.evaluated>=3&&belowPaid/res.totals.evaluated>0.8)
+    res.warnings.push("Expected is below paid on "+belowPaid+" of "+res.totals.evaluated+" evaluated lines. Check the Paid and Expected columns are not swapped.");
+  if(res.totals.invalid)
+    res.warnings.push(res.totals.invalid+" line(s) were rejected as invalid (units, negative amounts or $0 expected) and are excluded from every total. See the Status column in Show all lines.");
   return res;
 };
 
@@ -825,7 +999,7 @@ function mount835(el){
     {label:"Adjustments",num:true,val:function(c){return c.adjTotal;},fmt:function(c){return money(c.adjTotal);}},
     {label:"Adjustment codes",fmt:function(c){return c.allCas.map(function(x){return x.group+"-"+x.carc+" "+money(x.amount);}).join("; ");}},
     {label:"RARC",fmt:function(c){return c.allRarcs.join(", ");}},
-    {label:"Flags",fmt:function(c){var f=[];if(c.denied)f.push("Denied");if(c.zeroPaid)f.push("Zero paid");if(!c.balanced)f.push("Does not balance");return f.join(", ");}}
+    {label:"Flags",fmt:function(c){var f=[];if(c.denied)f.push("Denied");if(c.zeroPaid)f.push("Zero paid");if(!c.balanced)f.push("Does not balance");if(c.prMismatch)f.push("PR \u2260 CLP05");if(c.interest)f.push("Interest "+money(c.interest));return f.join(", ");}}
   ];
   var lineCols=[
     {label:"Patient control no.",val:function(l){return l.pcn;}},
@@ -836,7 +1010,7 @@ function mount835(el){
     {label:"Billed",num:true,val:function(l){return l.billed;},fmt:function(l){return money(l.billed);}},
     {label:"Paid",num:true,val:function(l){return l.paid;},fmt:function(l){return money(l.paid);}},
     {label:"Allowed",num:true,val:function(l){return l.allowed==null?-1:l.allowed;},fmt:function(l){return l.allowed==null?"":money(l.allowed);}},
-    {label:"Service date",fmt:function(l){return fmtD(l.dos);}},
+    {label:"Service date",fmt:function(l){return fmtD(l.dos)+(l.dosTo?" to "+fmtD(l.dosTo):"");}},
     {label:"Adjustment codes",fmt:function(l){return l.cas.map(function(x){return x.group+"-"+x.carc+" "+money(x.amount);}).join("; ");}},
     {label:"RARC",fmt:function(l){return l.rarcs.join(", ");}}
   ];
@@ -884,7 +1058,7 @@ function mount835(el){
     cards($('[data-r="cards"]'),[
       ["Claims",String(T.claims)],["Denied (status 4)",String(T.denied),"",T.denied?"bad":"good"],["Zero paid",String(T.zeroPaid),"",T.zeroPaid?"warn":""],
       ["Total billed",money(T.billed)],["Total paid",money(T.paid)],["Adjustments (non-PR)",money(T.adjustments),"CO, OA, PI, CR"],["Patient responsibility",money(T.patResp),"CLP05"],
-      ["PLB total",money(T.plb)],["BPR payment",T.hasBpr?money(T.bprTotal):"none",T.hasBpr?(T.reconciled?"reconciles":"does not reconcile"):"",T.hasBpr?(T.reconciled?"good":"bad"):"warn"]
+      ["PLB total",money(T.plb)],["Interest (AMT*I)",money(T.interest||0),"shown separately"],["BPR payment",T.hasBpr?money(T.bprTotal):"none",T.hasBpr?(T.reconciled?"reconciles":"does not reconcile"):"",T.hasBpr?(T.reconciled?"good":"bad"):"warn"]
     ]);
     var w=res.warnings.slice();
     $('[data-r="warns"]').innerHTML=(w.length?w.map(function(x){return '<div class="mr-warn">'+esc(x)+"</div>";}).join(""):"")+
@@ -904,6 +1078,7 @@ function mount835(el){
     if(!res)return;
     var d=MR.adjustmentRows835(res);
     if(!d.rows.length){UI.toast("No adjustments in this file to send.");return;}
+    if(d.claimLevelRows)UI.toast(d.claimLevelRows+" claim-level adjustment(s) are labelled (claim level) with no procedure; their DOS comes from the statement dates when present.");
     MR.handoff={headers:d.headers,rows:d.rows,source:"835 reader",fromRemit:true};
     if(typeof gotoTool==="function")gotoTool("med-denial-analyzer");
   });
@@ -931,7 +1106,7 @@ function mountAnalyzer(el){
   function cols(kind){
     var lab={carc:"CARC",payer:"Payer",cpt:"CPT / HCPCS",group:"Group code"}[kind];
     var c=[{label:lab,val:function(o){return o.key;}}];
-    if(kind==="carc")c.push({label:"Meaning (bundled Denial Decoder list)",fmt:function(o){var d=MR.decode(o.key);return d?(d.known?d.meaning:"not in the bundled list"):"";}});
+    if(kind==="carc")c.push({label:"Meaning (bundled Denial Decoder list)",fmt:function(o){return MR.decodeLabel(o.key);}});
     if(kind==="group")c.push({label:"Meaning",fmt:function(o){return MR.groupName(o.key)||"";}});
     c.push({label:"Count",num:true,val:function(o){return o.count;}},{label:"Dollars",num:true,val:function(o){return o.dollars;},fmt:function(o){return money(o.dollars);}},
       {label:"% of ranked",num:true,val:function(o){return o.pct;},fmt:function(o){return fmtNum(o.pct,1)+"%";}},{label:"Cumulative %",num:true,val:function(o){return o.cum;},fmt:function(o){return fmtNum(o.cum,1)+"%";}},
@@ -945,23 +1120,29 @@ function mountAnalyzer(el){
     out=MR.analyzeRows(rows,map,{hideCO45:$('[data-r="h45"]').checked,hidePR:$('[data-r="hpr"]').checked});
     var by=$('[data-r="by"]').value;
     ["carc","payer","cpt","group"].forEach(function(k){grids[k].set(out.views[k][by]);});
-    cards($('[data-r="cards"]'),[["Rows analyzed",String(out.records)],["Dollars",money(out.totalDollars)],["Distinct CARCs",String(out.views.carc.dollars.filter(function(o){return o.key!=="(no code)";}).length)],["Payers",String(out.views.payer.dollars.length)],["Rows hidden by filters",String(out.skippedRows)]]);
+    var basisLbl=out.amountBasis==="billed-paid"?"Dollars (billed \u2212 paid, incl. contractual/PR)":"Dollars";
+    cards($('[data-r="cards"]'),[["Rows analyzed",String(out.records)],[basisLbl,money(out.totalDollars),out.amountBasis==="billed-paid"?"not denial dollars alone":""],["Distinct CARCs",String(out.views.carc.dollars.filter(function(o){return o.key!=="(no code)";}).length)],["Payers",String(out.views.payer.dollars.length)],["Rows hidden by filters",String(out.skippedRows)]]);
     var w=[];
     if(map.carc==null||map.carc<0)w.push("No CARC / reason code column is mapped. Everything is grouped under (no code).");
     if(map.adjustment<0&&(map.billed<0||map.paid<0))w.push("No adjustment amount, and billed plus paid are not both mapped, so dollars are zero. Map an amount column.");
-    else if(map.adjustment<0)w.push("No adjustment column mapped: dollars are billed minus paid per row.");
+    else if(map.adjustment<0)w.push("No adjustment column mapped: dollars are billed minus paid per row, which includes CO-45 contractual and PR patient-responsibility amounts. Cards and rankings are labelled accordingly; CO-45 and PR are hidden by default in this mode (untick above to include them).");
+    if(map.adjustment>=0&&data.headers&&/count|qty|quantity|units/i.test(String(data.headers[map.adjustment]||"")))w.push("Check the mapping: the adjustment column header (\""+data.headers[map.adjustment]+"\") looks like a count, not an amount.");
+    if(out.rarcExtracted)w.push(out.rarcExtracted+" row(s) had RARC tokens (for example N20, MA130) inside the CARC column. They were treated as remark codes, not denial codes.");
+    var decProbe=out.views.carc.dollars.filter(function(o){return o.key!=="(no code)";})[0];
+    if(decProbe&&MR.decode(decProbe.key)&&MR.decode(decProbe.key).unavailable)w.push("The bundled Denial Decoder list could not load, so meanings and next steps are unavailable right now. This does not mean the codes are unlisted; reload the tool to retry.");
     if(out.multiCode)w.push(out.multiCode+" row(s) list more than one code. Counts include every code; the row's dollars are credited to its first code so nothing is double counted.");
     $('[data-r="warns"]').innerHTML=w.map(function(x){return '<div class="mr-warn">'+esc(x)+"</div>";}).join("");
     $('[data-r="top"]').innerHTML=out.top5.length?'<div class="mr-grid"><table class="mr-tbl"><thead><tr><th>#</th><th>CARC</th><th>Meaning</th><th class="n">Count</th><th class="n">Dollars</th><th class="n">Share</th><th>Top payer</th><th>Top CPT</th><th>Suggested next step (bundled list)</th></tr></thead><tbody>'+
       out.top5.map(function(t,i){
         var d=MR.decode(t.code)||{known:false};
-        return "<tr><td>"+(i+1)+"</td><td>"+esc((t.groups.length?t.groups.join("/")+"-":"")+t.code)+"</td><td>"+esc(d.known?d.meaning:"not in the bundled list")+'</td><td class="n">'+t.count+'</td><td class="n">'+esc(money(t.dollars))+'</td><td class="n">'+fmtNum(t.share,1)+'%</td><td>'+esc(t.topPayer)+"</td><td>"+esc(t.topCpt)+"</td><td>"+esc(d.next||"")+"</td></tr>";
+        return "<tr><td>"+(i+1)+"</td><td>"+esc((t.groups.length?t.groups.join("/")+"-":"")+t.code)+"</td><td>"+esc(MR.decodeLabel(t.code))+'</td><td class="n">'+t.count+'</td><td class="n">'+esc(money(t.dollars))+'</td><td class="n">'+fmtNum(t.share,1)+'%</td><td>'+esc(t.topPayer)+"</td><td>"+esc(t.topCpt)+"</td><td>"+esc(d.next||"")+"</td></tr>";
       }).join("")+"</tbody></table></div>":'<div class="of-note">No rows to rank.</div>';
   }
   function setData(headers,rows,hasHdr,source){
     data={headers:headers,rows:rows,hasHdr:hasHdr};
     map=hasHdr?MR.autoMap(headers,DEN_SPECS):{claim:0,payer:1,cpt:2,group:3,carc:4,rarc:5,billed:6,paid:7,adjustment:8,dos:9,date:10};
     $('[data-r="out"]').hidden=false;$('[data-r="msg"]').innerHTML=source?'<div class="mr-warn ok">Loaded '+rows.length+" rows from "+esc(source)+".</div>":"";
+    if(map.adjustment<0&&map.billed>=0&&map.paid>=0){$('[data-r="h45"]').checked=true;$('[data-r="hpr"]').checked=true;}
     mapper($('[data-r="map"]'),DEN_FIELDS,headers.map(function(h,i){return hasHdr?h:"Column "+(i+1);}),map,run);
     run();
   }
@@ -983,7 +1164,7 @@ function mountAnalyzer(el){
     var by=$('[data-r="by"]').value,rows=[["View","Key","Meaning","Count","Dollars","Percent","Cumulative percent","In top 80%"]];
     kinds.forEach(function(k){
       out.views[k][by].forEach(function(o){
-        var mean="";if(k==="carc"){var d=MR.decode(o.key);mean=d?(d.known?d.meaning:"not in the bundled list"):"";}else if(k==="group")mean=MR.groupName(o.key);
+        var mean="";if(k==="carc"){mean=MR.decodeLabel(o.key);}else if(k==="group")mean=MR.groupName(o.key);
         rows.push([k,o.key,mean,o.count,o.dollars,Math.round(o.pct*10)/10,Math.round(o.cum*10)/10,o.vital?"yes":""]);
       });
     });
@@ -1006,16 +1187,21 @@ var RULE_KEY="stackpile_medria_payer_rules";
 function loadRules(){
   try{
     var s=root.localStorage&&root.localStorage.getItem(RULE_KEY);
-    if(s){var r=JSON.parse(s);if(Array.isArray(r)&&r.length&&r.every(function(x){return x&&typeof x.name==="string";}))return r;}
+    if(s){var r=MR.sanitizeRules(JSON.parse(s));if(r)return r;}
   }catch(e){}
   return JSON.parse(JSON.stringify(MR.DEFAULT_RULES));
 }
-function saveRules(r){try{if(root.localStorage)root.localStorage.setItem(RULE_KEY,JSON.stringify(r));}catch(e){}}
+function saveRules(r){
+  try{
+    if(!root.localStorage)return false;
+    root.localStorage.setItem(RULE_KEY,JSON.stringify(r));return true;
+  }catch(e){return false;}
+}
 function mountDeadlines(el){
   css();
   var rules=loadRules();
   el.innerHTML=PRIV+
-  '<div class="mr-warn">The payer rules below are typical defaults that you can edit. Confirm each one in your payer contract or payer manual. This is a planning aid, not legal advice.</div>'+
+  '<div class="mr-warn">The payer rules below are editable defaults. '+esc(MR.RULES_STAMP)+' Medicare timely filing uses the calendar-year rule (Dec 31 of the following year, or second following year for Oct-Dec service), not 12 months from service. This is a planning aid, not legal advice.</div><div data-r="savewarn"></div>'+
   '<div class="mr-h">Deadline calculator</div>'+
   '<div class="mr-row"><label class="mr-fld">Payer rule<select class="of-sel" data-r="rule"></select></label>'+
   '<label class="mr-fld">Date of service<input type="date" class="of-in" data-r="dos"></label>'+
@@ -1026,11 +1212,15 @@ function mountDeadlines(el){
   '<div class="mr-cards" data-r="res"></div><div class="of-note" data-r="rnote"></div>'+
   '<div class="mr-h">Payer rules (editable)</div><div data-r="rules"></div>'+
   '<div class="of-bar"><button type="button" class="of-btn" data-r="addr">Add payer rule</button><button type="button" class="of-btn" data-r="resetr">Reset to defaults</button><span class="of-note">Rules are saved in this browser only. They contain no patient data.</span></div>'+
-  '<div class="mr-h">Batch mode</div><div class="of-note">One row per line: date, payer. Or three columns: date of service, remit date, payer. Payer must match a rule name (or part of it).</div>'+
+  '<div class="mr-h">Batch mode</div><div class="of-note">One row per line: date, payer. Or three columns: date of service, remit date, payer (a leading claim column is also accepted). The payer must match a rule name exactly, for example Medicare Part B, not just Medicare.</div>'+
   '<textarea class="mr-ta" data-r="batch" spellcheck="false" placeholder="2026-03-14, Medicare Part B&#10;2026-05-02, Commercial (90 day filing)"></textarea>'+
   '<div class="of-bar"><label class="of-note">Two-column dates are <select class="of-sel" data-r="bmode"><option value="dos">date of service (filing deadline)</option><option value="remit">remit or denial date (appeal deadline)</option></select></label><button type="button" class="of-btn pri" data-r="bgo">Calculate batch</button><button type="button" class="of-btn" data-r="bexp">Export CSV</button></div>'+
   '<div data-r="bmsg"></div><div data-r="bgrid"></div>';
   var $=function(s){return el.querySelector(s);},bres=null,bgrid;
+  function persistRules(){
+    var ok=saveRules(rules);
+    $('[data-r="savewarn"]').innerHTML=ok?"":'<div class="mr-warn err">Your rule edits could not be saved in this browser (storage full or blocked). They apply until you leave this page.</div>';
+  }
   $('[data-r="asof"]').value=MR.fmtDate(todayMs());
   function ruleOpts(){
     var sel=$('[data-r="rule"]'),cur=sel.value;
@@ -1049,7 +1239,7 @@ function mountDeadlines(el){
       var cls=o.status==="green"?"good":o.status==="amber"?"warn":"bad";
       return '<div class="mr-card '+cls+'"><span>'+esc(title)+"</span><b>"+esc(MR.fmtDate(o.date))+'</b><span style="text-transform:none;font-weight:700"><i class="mr-light '+o.status+'"></i>'+esc(lbl)+": "+(o.days<0?Math.abs(o.days)+" days past":o.days+" days left")+"</span><span style=\"text-transform:none;font-weight:600\">"+esc(rule_txt)+"</span></div>";
     }
-    h+=card("Timely filing deadline",d.filing,rule.filingN+" "+rule.filingUnit+" from date of service");
+    h+=card("Timely filing deadline",d.filing,rule.filingRule==="medicare-timely"?"Medicare calendar-year rule: Dec 31 of the following year (second following year for Oct-Dec service)":rule.filingN+" "+rule.filingUnit+" from date of service");
     h+=card("Appeal deadline",d.appeal,rule.appealN+" "+rule.appealUnit+" from "+(rule.rcvDays?"notice date plus "+rule.rcvDays+" days (presumed receipt)":"remit or denial date"));
     $('[data-r="res"]').innerHTML=h;
     $('[data-r="rnote"]').textContent=rule.note?"Rule note: "+rule.note:"";
@@ -1066,15 +1256,20 @@ function mountDeadlines(el){
   }
   $('[data-r="rules"]').addEventListener("change",function(e){
     var t=e.target,i=t.dataset.i,f=t.dataset.f;if(i==null||!f)return;
-    rules[+i][f]=(f==="name"||f==="note"||f==="filingUnit"||f==="appealUnit")?t.value:(num(t.value)==null?0:num(t.value));
-    saveRules(rules);ruleOpts();calc();
+    if(f==="filingN"||f==="appealN"||f==="rcvDays"){
+      var v=num(t.value),min=f==="rcvDays"?0:1;
+      if(v==null||v<min){$('[data-r="savewarn"]').innerHTML='<div class="mr-warn err">Limits must be positive numbers (presumed-receipt days may be zero). The previous value was kept.</div>';renderRules();calc();return;}
+      rules[+i][f]=v;
+    }else rules[+i][f]=t.value;
+    if((f==="filingN"||f==="filingUnit")&&rules[+i].filingRule)delete rules[+i].filingRule; /* user limit replaces the Medicare rule */
+    persistRules();ruleOpts();calc();
   });
   $('[data-r="rules"]').addEventListener("click",function(e){
     var b=e.target.closest("button[data-del]");if(!b||rules.length<2)return;
-    rules.splice(+b.dataset.del,1);saveRules(rules);renderRules();ruleOpts();calc();
+    rules.splice(+b.dataset.del,1);persistRules();renderRules();ruleOpts();calc();
   });
-  $('[data-r="addr"]').addEventListener("click",function(){rules.push({name:"New payer",filingN:180,filingUnit:"days",appealN:60,appealUnit:"days",rcvDays:0,note:""});saveRules(rules);renderRules();ruleOpts();calc();});
-  $('[data-r="resetr"]').addEventListener("click",function(){rules=JSON.parse(JSON.stringify(MR.DEFAULT_RULES));saveRules(rules);renderRules();ruleOpts();calc();});
+  $('[data-r="addr"]').addEventListener("click",function(){rules.push({name:"New payer",filingN:180,filingUnit:"days",appealN:60,appealUnit:"days",rcvDays:0,note:""});persistRules();renderRules();ruleOpts();calc();});
+  $('[data-r="resetr"]').addEventListener("click",function(){rules=JSON.parse(JSON.stringify(MR.DEFAULT_RULES));persistRules();renderRules();ruleOpts();calc();});
   ["rule","dos","remit","asof","red","amber"].forEach(function(k){$('[data-r="'+k+'"]').addEventListener("input",calc);$('[data-r="'+k+'"]').addEventListener("change",calc);});
   bgrid=grid($('[data-r="bgrid"]'),[
     {label:"Row",num:true,val:function(o){return o.row;}},{label:"Payer",val:function(o){return o.payer;}},{label:"Rule used",val:function(o){return o.rule||o.note;}},
@@ -1103,8 +1298,8 @@ function mountDeadlines(el){
 var KPI_EXAMPLE={netAR:1200000,netRev:900000,days:30,grossCharges:3000000,contractAdj:1800000,payments:1100000,totalClaims:4000,cleanClaims:3700,firstPass:3500,deniedClaims:400,deniedDollars:240000,submittedDollars:"",lagDays:9000,lagCount:3000,dnfb:150000,rcCost:44000,badDebt:27000};
 function mountKpis(el){
   css();
-  el.innerHTML=PRIV+'<div class="of-note">Enter plain numbers for one period (for example a month). Leave a field blank and the KPIs that need it are skipped. Benchmark ranges are commonly cited and vary by organisation.</div>'+
-  '<div class="of-bar"><button type="button" class="of-btn pri" data-r="ex">Load example numbers</button><button type="button" class="of-btn" data-r="clr">Clear</button></div>'+
+  el.innerHTML=PRIV+'<div class="of-note">Enter plain numbers for one period (for example a month). Leave a field blank and the KPIs that need it are skipped. Benchmark ranges are illustrative only, with no bundled source, year or setting. Use figures from the same period for every field.</div>'+
+  '<div class="of-bar"><button type="button" class="of-btn pri" data-r="ex">Load example numbers</button><button type="button" class="of-btn" data-r="clr">Clear</button><button type="button" class="of-btn" data-r="exp">Export KPI table CSV</button></div>'+
   '<div class="mr-in" data-r="ins"></div><div class="mr-h">Results</div><div data-r="outs" style="display:flex;flex-direction:column;gap:8px"></div>';
   var $=function(s){return el.querySelector(s);},wi={};
   $('[data-r="ins"]').innerHTML=KPI_IN.map(function(f){return '<label class="mr-fld">'+esc(f.label)+" ("+esc(f.unit)+')<input class="of-in" inputmode="decimal" data-k="'+f.k+'" style="min-width:0;width:100%"></label>';}).join("");
@@ -1119,6 +1314,7 @@ function mountKpis(el){
       h+='<div class="mr-kpi"><div><div><b>'+esc(k.label)+'</b></div><div class="big" data-v="'+k.key+'">'+esc(r.value==null?"n/a":fmtV(k,r.value))+"</div>"+
         '<div class="of-note">Formula: '+esc(k.sym)+"</div>"+
         '<div class="of-note"><code>'+esc(r.formula||(r.div0?"Cannot divide by zero":"Needs: "+r.missing.map(function(m){return(KPI_IN.filter(function(f){return f.k===m;})[0]||{label:m}).label;}).join("; ")))+"</code></div>"+
+        (r.flags&&r.flags.length?r.flags.map(function(f){return '<div class="mr-warn err">'+esc(f)+"</div>";}).join(""):"")+
         '<div class="of-note">'+esc(k.def)+'</div><div class="of-note"><i>'+esc(k.bench)+"</i></div></div>"+
         '<div><label class="mr-fld">What if: target '+esc(k.label)+' ('+esc(k.unit)+')<input class="of-in" data-w="'+k.key+'" value="'+esc(w)+'" inputmode="decimal" style="min-width:0;width:100%"></label>'+
         '<div class="of-note" data-wr="'+k.key+'">'+(wr?esc("Change from current: "+fmtNum(wr.delta,2)+" "+k.unit+(impact?". "+impact:"")):"")+"</div></div></div>";
@@ -1131,6 +1327,7 @@ function mountKpis(el){
   $('[data-r="outs"]').addEventListener("input",function(e){var k=e.target.dataset&&e.target.dataset.w;if(k){wi[k]=e.target.value;render();}});
   $('[data-r="ex"]').addEventListener("click",function(){Object.keys(KPI_EXAMPLE).forEach(function(k){var i=el.querySelector('[data-k="'+k+'"]');if(i)i.value=KPI_EXAMPLE[k];});render();});
   $('[data-r="clr"]').addEventListener("click",function(){Array.prototype.forEach.call(el.querySelectorAll("[data-k]"),function(i){i.value="";});wi={};render();});
+  $('[data-r="exp"]').addEventListener("click",function(){download(MR.kpiRows(vals()),"revenue-integrity-kpis.csv");});
   el.__ri={render:render};
   render();
 }
@@ -1149,7 +1346,8 @@ function mountUnderpay(el){
   '<label class="mr-fld">Rates are<select class="of-sel" data-r="unit"><option value="line">per line (total)</option><option value="unit">per unit (multiply by units)</option></select></label>'+
   '<label class="mr-fld">Flag if short by at least $<input class="of-in" data-r="mind" value="1.00" inputmode="decimal" style="min-width:90px"></label>'+
   '<label class="mr-fld">and at least % of expected<input class="of-in" data-r="minp" value="0" inputmode="decimal" style="min-width:90px"></label>'+
-  '<label class="of-note"><input type="checkbox" data-r="hdr" checked> First row is a header</label></div>'+
+  '<label class="of-note"><input type="checkbox" data-r="hdr" checked> First row is a header</label>'+
+  '<label class="of-note"><input type="checkbox" data-r="stripmod" checked> Group CPT modifiers together in Shortfall by CPT (99213-25 counts under 99213)</label></div>'+
   '<div class="mr-h">Column mapping</div><div class="mr-row" data-r="map"></div>'+
   '<div class="mr-cards" data-r="cards"></div><div data-r="warns"></div>'+
   '<div class="of-bar"><select class="of-sel" data-r="show"><option value="flag">Show underpaid lines</option><option value="all">Show all lines</option></select><button type="button" class="of-btn pri" data-r="exp">Export flagged CSV</button><button type="button" class="of-btn" data-r="expall">Export all lines CSV</button><span class="of-note" data-r="cn"></span></div>'+
@@ -1161,23 +1359,24 @@ function mountUnderpay(el){
     {label:"Paid",num:true,val:function(l){return l.paid==null?-1:l.paid;},fmt:function(l){return l.paid==null?"":money(l.paid);}},
     {label:"Expected",num:true,val:function(l){return l.expected==null?-1:l.expected;},fmt:function(l){return l.expected==null?"":money(l.expected);}},
     {label:"Shortfall",num:true,val:function(l){return l.shortfall==null?-1e12:l.shortfall;},fmt:function(l){return l.shortfall==null?"":money(l.shortfall);}},
-    {label:"Status",val:function(l){return l.status;}}
-  ],{rowCls:function(l){return l.status==="UNDER"?"r-bad":l.status==="SKIPPED"?"r-warn":"";},onRender:function(a,b){$('[data-r="cn"]').textContent=a+" of "+b+" lines";},empty:"Nothing flagged."});
+    {label:"Status",fmt:function(l){return l.status+(l.reason?" ("+l.reason+")":"");}}
+  ],{rowCls:function(l){return l.status==="UNDER"||l.status==="INVALID"?"r-bad":l.status==="SKIPPED"?"r-warn":"";},onRender:function(a,b){$('[data-r="cn"]').textContent=a+" of "+b+" lines";},empty:"Nothing flagged."});
   gc=grid($('[data-r="bycpt"]'),[{label:"CPT",val:function(o){return o.cpt;}},{label:"Underpaid lines",num:true,val:function(o){return o.lines;}},{label:"Shortfall",num:true,val:function(o){return o.shortfall;},fmt:function(o){return money(o.shortfall);}}],{empty:"No underpaid lines."});
-  function opts(){return{mode:$('[data-r="mode"]').value,pct:$('[data-r="pct"]').value,perUnit:$('[data-r="unit"]').value==="unit",minDollar:num($('[data-r="mind"]').value)==null?1:num($('[data-r="mind"]').value),minPct:num($('[data-r="minp"]').value)==null?0:num($('[data-r="minp"]').value)};}
+  function opts(){return{mode:$('[data-r="mode"]').value,pct:$('[data-r="pct"]').value,stripModifiers:$('[data-r="stripmod"]').checked,perUnit:$('[data-r="unit"]').value==="unit",minDollar:num($('[data-r="mind"]').value)==null?1:num($('[data-r="mind"]').value),minPct:num($('[data-r="minp"]').value)==null?0:num($('[data-r="minp"]').value)};}
   function run(){
     if(!data)return;
     var o=opts();$('[data-r="pctw"]').hidden=o.mode!=="pct";
     out=MR.underpay(data.rows,map,o);var T=out.totals;
-    cards($('[data-r="cards"]'),[["Lines",String(T.lines)],["Underpaid",String(T.flagged),"",T.flagged?"bad":"good"],["Total shortfall",money(T.shortfall),"flagged lines only",T.shortfall>0?"bad":"good"],["Expected",money(T.expected)],["Paid",money(T.paid)],["Net variance",money(T.net),"all evaluated lines"],["Overpaid lines",String(T.over)],["Skipped",String(T.skipped),"missing paid or expected",T.skipped?"warn":""]]);
+    cards($('[data-r="cards"]'),[["Lines",String(T.lines)],["Underpaid",String(T.flagged),"",T.flagged?"bad":"good"],["Total shortfall",money(T.shortfall),"flagged lines only",T.shortfall>0?"bad":"good"],["Expected",money(T.expected)],["Paid",money(T.paid)],["Net variance",money(T.net),"all evaluated lines"],["Overpaid lines",String(T.over)],["Skipped",String(T.skipped),"missing paid or expected",T.skipped?"warn":""],["Invalid",String(T.invalid||0),"rejected, excluded from totals",T.invalid?"bad":""]]);
     var w=[];
     if(o.mode==="pct"&&map.medicare<0)w.push("Map the Medicare (or base) rate column.");
     if(o.mode==="expected"&&map.expected<0)w.push("Map the expected / allowed column.");
     if(map.paid<0)w.push("Map the Paid column.");
-    $('[data-r="warns"]').innerHTML=w.map(function(x){return '<div class="mr-warn err">'+esc(x)+"</div>";}).join("");
+    $('[data-r="warns"]').innerHTML=w.map(function(x){return '<div class="mr-warn err">'+esc(x)+"</div>";}).join("")+
+      (out.warnings||[]).map(function(x){return '<div class="mr-warn">'+esc(x)+"</div>";}).join("");
     show();gc.set(out.byCpt);
   }
-  function show(){if(!out)return;var f=$('[data-r="show"]').value==="flag";gr.set(f?out.lines.filter(function(l){return l.status==="UNDER";}):out.lines);}
+  function show(){if(!out)return;var f=$('[data-r="show"]').value==="flag";gr.set(f?out.lines.filter(function(l){return l.status==="UNDER"||l.status==="INVALID";}):out.lines);}
   function setData(headers,rows,hasHdr,src){
     data={headers:headers,rows:rows};
     map=hasHdr?MR.autoMap(headers,UP_SPECS):{cpt:0,units:1,billed:2,paid:3,expected:4,medicare:4,payer:-1,claim:-1};
@@ -1200,7 +1399,7 @@ function mountUnderpay(el){
     if($('[data-r="hdr"]').checked)setData(raw[0],raw.slice(1),true);
     else{var n=Math.max.apply(null,raw.map(function(r){return r.length;}));var hd=[];for(var i=0;i<n;i++)hd.push("Column "+(i+1));setData(hd,raw,false);}
   });
-  ["mode","pct","unit","mind","minp"].forEach(function(k){$('[data-r="'+k+'"]').addEventListener("input",run);$('[data-r="'+k+'"]').addEventListener("change",run);});
+  ["mode","pct","unit","mind","minp","stripmod"].forEach(function(k){$('[data-r="'+k+'"]').addEventListener("input",run);$('[data-r="'+k+'"]').addEventListener("change",run);});
   $('[data-r="mode"]').addEventListener("change",function(){$('[data-r="unit"]').value=$('[data-r="mode"]').value==="pct"?"unit":"line";run();});
   $('[data-r="show"]').addEventListener("change",show);
   function exp(all){

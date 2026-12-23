@@ -120,7 +120,10 @@ function codeType(v){
   var m=/^([A-Z0-9.]{4,})((?:-[A-Z0-9]{2})+)$/.exec(t);
   if(m)t=m[1];
   if(/^\d{5}$/.test(t)||/^\d{4}[FTU]$/.test(t))return "CPT";
-  if(/^[A-V]\d{4}$/.test(t))return "HCPCS";
+  /* Letter + 4 digits (E1165, J1100) fits both a no-decimal ICD-10-CM code and HCPCS Level II.
+     Format alone cannot tell them apart, so never assert HCPCS: letters HCPCS does not use
+     (D,F,I,N,O,W,X,Y,Z) are ICD-10-CM, the rest are reported as ambiguous. */
+  if(/^[A-Z]\d{4}$/.test(t))return "ABCEGHJKLMPQRSTUV".indexOf(t[0])>=0?"ICD/HCPCS":"ICD10";
   if(/^[A-TV-Z]\d[0-9A-Z](\.[0-9A-Z]{1,4}|[0-9A-Z]{1,4})?$/.test(t))return "ICD10";
   if(/^\d{4}$/.test(t))return "REV";
   if(/^\d{3}$/.test(t))return "NUM3";
@@ -188,7 +191,7 @@ MS.detectSheet=function(rows,forceHeader){
   var cc=[];
   if(best>=0){
     cc.push(best);
-    info.forEach(function(x,idx){if(idx!==best&&idx!==modCol&&x.frac>=0.9&&x.hint>0&&x.score>=0.9)cc.push(idx);});
+    info.forEach(function(x,idx){if(idx!==best&&idx!==modCol&&x.frac>=0.69&&x.hint>0&&x.score>=0.9)cc.push(idx);});
     cc.sort(function(a,b){return a-b;});
   }
   return{headers:headers,dataStart:ds,hdrIdx:hi,maxc:maxc,info:info,codeCols:cc,modCol:modCol,nRows:Math.max(0,rows.length-ds)};
@@ -226,7 +229,9 @@ MS.parseQuery=function(text){
         if(parts.length>1){
           var rest=parts.slice(1),base=parts[0].replace(/\./g,"");
           if(base.length>=4&&rest.every(function(x){return MODRE.test(x);}))it={kind:"code",raw:tok,key:nk(parts[0]),mods:rest};
-          else if(parts.length===2&&parts[0]&&parts[1])it={kind:"range",raw:tok,lo:nk(parts[0]),hi:nk(parts[1]),mods:[]};
+          else if(parts.length===2&&parts[0]&&parts[1]){var lo=nk(parts[0]),hi=nk(parts[1]);
+            if((/^\d+$/.test(lo)&&/^\d+$/.test(hi)&&+lo>+hi)||(!/^\d+$/.test(lo)&&lo>hi))it={kind:"bad",raw:tok,mods:[],note:"Reversed range: "+tok+" ends before it starts. Swap the two codes."};
+            else it={kind:"range",raw:tok,lo:lo,hi:hi,mods:[]};}
           else it={kind:"bad",raw:tok,mods:[]};
         }else{var k=nk(t);it=k?{kind:"code",raw:tok,key:k,mods:[]}:{kind:"bad",raw:tok,mods:[]};}
       }
@@ -434,7 +439,8 @@ MS.newStore=function(){
       }
     });
     out.sort(function(a,b){return b.score-a.score||a.len-b.len||a.si-b.si||a.row-b.row;});
-    return out.slice(0,opt.max||200);
+    var seenF={},ded=[];out.forEach(function(x){var k=x.si+"|"+nk(x.code);if(x.code&&seenF[k])return;seenF[k]=1;ded.push(x);});
+    return ded.slice(0,opt.max||200);
   };
   return S;
 };
@@ -503,15 +509,18 @@ MS.autoMap=function(headers,specs){
 
 /* ------------------------------------------------------------------ charge capture and CDM audit */
 var CA_TYPES={
-  NOT_IN_CDM:"Charge code not in CDM",PRICE_MISMATCH:"Charge differs from CDM price",ZERO_CHARGE:"Zero or blank charge",
+  INVALID_LINE:"Invalid units or charge (excluded from dollar totals)",NOT_IN_CDM:"Charge code not in CDM",PRICE_MISMATCH:"Charge differs from CDM price",ZERO_CHARGE:"Zero or blank charge",
   DUPLICATE:"Possible duplicate charge",UNITS_OUTLIER:"Units outlier",ORPHAN_MODIFIER:"Orphan or malformed modifier",
   NO_REV_CODE:"Missing revenue code",REV_MISMATCH:"Revenue code differs from CDM"
 };
 MS.CA_TYPES=CA_TYPES;
+/* Linear-interpolation percentile. Nearest-rank at p99 returns the maximum itself on small
+   samples, so the outlier can never exceed its own threshold and is never flagged. */
 function percentileNR(sorted,p){
   var n=sorted.length;if(!n)return null;
-  var rank=Math.ceil(p/100*n);if(rank<1)rank=1;if(rank>n)rank=n;
-  return sorted[rank-1];
+  if(n===1)return sorted[0];
+  var rank=Math.max(0,Math.min(100,p))/100*(n-1),lo=Math.floor(rank),hi=Math.ceil(rank);
+  return sorted[lo]+(sorted[hi]-sorted[lo])*(rank-lo);
 }
 MS.percentile=percentileNR;
 function splitMods(s){return str(s).toUpperCase().split(/[\s,\/;&\-]+/).filter(Boolean);}
@@ -525,11 +534,11 @@ MS.chargeAudit=function(lines,cdm,o){
     var k=nk(c.code);if(!k)return;cdmRows++;
     var price=num(c.price),mods=splitMods(c.mod),mk=mods.length?k+"|"+mods[0]:null;
     var rec={price:price,rev:nk(str(c.rev)),desc:str(c.desc),key:k};
-    [mk,k].forEach(function(kk,ix){
-      if(!kk)return;
-      if(cmap.has(kk)){var old=cmap.get(kk);if(ix===1&&mk===null&&old.price!==price){cdmDup++;old.conflict=true;}}
-      else cmap.set(kk,rec);
-    });
+    /* A modifier-specific row prices only that modifier: it must never claim the base key,
+       or a plain line is priced from the modifier row whenever that row comes first. */
+    var kk=mk||k;
+    if(cmap.has(kk)){var old=cmap.get(kk);if(old.price!==price){cdmDup++;old.conflict=true;}}
+    else cmap.set(kk,rec);
   });
   var hasCdm=cmap.size>0,hasEnc=false,hasRev=false;
   var L=(lines||[]).map(function(l,i){
@@ -538,6 +547,7 @@ MS.chargeAudit=function(lines,cdm,o){
     var o2={i:i,row:l.row==null?i+1:l.row,enc:str(l.enc).trim(),code:code,key:pc?pc.key:nk(code),mods:mods.concat(pc?pc.mods:[]),units:u==null?1:u,unitsBlank:u==null,
       dept:str(l.dept).trim(),dateRaw:str(l.date).trim(),charge:num(l.charge),rev:nk(str(l.rev)),revRaw:str(l.rev).trim(),flags:[]};
     var dt=MS.parseDate(l.date);o2.date=dt==null?o2.dateRaw:MS.fmtDate(dt);
+    o2.invalid=(!o2.unitsBlank&&!(o2.units>0))||(o2.charge!=null&&o2.charge<0);
     if(o2.enc)hasEnc=true;if(o2.revRaw)hasRev=true;
     return o2;
   });
@@ -552,7 +562,7 @@ MS.chargeAudit=function(lines,cdm,o){
   var pctThr=null;
   if(o.unitsMode==="pct"){
     pctThr=new Map();var by={};
-    L.forEach(function(l){if(l.key&&!l.unitsBlank)(by[l.key]=by[l.key]||[]).push(l.units);});
+    L.forEach(function(l){if(l.key&&!l.unitsBlank&&!l.invalid)(by[l.key]=by[l.key]||[]).push(l.units);});
     var minS=o.minSample==null?10:o.minSample;
     Object.keys(by).forEach(function(k){var a=by[k];if(a.length>=minS){a.sort(function(x,y){return x-y;});pctThr.set(k,percentileNR(a,o.pct==null?99:o.pct));}});
   }
@@ -562,11 +572,16 @@ MS.chargeAudit=function(lines,cdm,o){
   L.forEach(function(l){
     if(!l.key&&!l.mods.length){skipped++;return;}
     if(!l.key){add(l,"ORPHAN_MODIFIER","Modifier "+l.mods.join(",")+" with no procedure or charge code on the line",0);return;}
+    if(l.invalid){
+      var why=[];if(!l.unitsBlank&&!(l.units>0))why.push("units is "+l.units);if(l.charge!=null&&l.charge<0)why.push("charge is "+money(l.charge));
+      add(l,"INVALID_LINE","Invalid line ("+why.join(", ")+"): check the source data. This line is excluded from the price, duplicate, outlier and dollar totals.",0);
+      return;
+    }
     var cd=cdmFor(l),bad=l.mods.filter(function(m){return !MODRE.test(m);});
     if(bad.length)add(l,"ORPHAN_MODIFIER","Modifier "+bad.join(",")+" is not a 2 character modifier",0);
     if(l.enc&&encCount[l.enc]===1){
       var comp=l.mods.filter(function(m){return companion.indexOf(m)>=0;});
-      if(comp.length)add(l,"ORPHAN_MODIFIER","Modifier "+comp.join(",")+" is the only coded line on this encounter, so no companion service is there to attach to",0);
+      if(comp.length)add(l,"ORPHAN_MODIFIER","Modifier "+comp.join(",")+" has no companion line in this file for this encounter (the companion service may be on another file): confirm it is documented",0);
     }
     var zero=l.charge==null||l.charge===0;
     if(hasCdm&&!cd)add(l,"NOT_IN_CDM","Code "+l.code+" was not found in the CDM list",l.charge||0);
@@ -594,7 +609,7 @@ MS.chargeAudit=function(lines,cdm,o){
       add(l,"UNITS_OUTLIER","Units "+l.units+" is above the limit of "+o.maxUnits,(l.units-o.maxUnits)*up);
     }else if(pctThr&&pctThr.has(l.key)&&l.units>pctThr.get(l.key)){
       var t=pctThr.get(l.key),up2=cd&&cd.price!=null?cd.price:(l.charge>0&&l.units>0?l.charge/l.units:0);
-      add(l,"UNITS_OUTLIER","Units "+l.units+" is above the "+(o.pct==null?99:o.pct)+"th percentile ("+t+") for this code",(l.units-t)*up2);
+      add(l,"UNITS_OUTLIER","Units "+l.units+" is above the "+(o.pct==null?99:o.pct)+"th percentile ("+(Math.round(t*100)/100)+", interpolated) for this code",(l.units-t)*up2);
     }
     if(hasRev&&!l.revRaw)add(l,"NO_REV_CODE","No revenue code on the line",0);
     else if(hasRev&&cd&&cd.rev&&l.rev&&cd.rev!==l.rev)add(l,"REV_MISMATCH","Revenue code "+l.revRaw+" on the line vs "+cd.rev+" in the CDM",0);
@@ -608,10 +623,10 @@ MS.chargeAudit=function(lines,cdm,o){
   var totalCharges=0,flagged=0;
   var deptMap={};
   L.forEach(function(l){
-    if(l.charge!=null)totalCharges+=l.charge;
+    if(l.charge!=null&&!l.invalid)totalCharges+=l.charge;
     if(l.flags.length)flagged++;
     var dn=l.dept||"(no dept)",d=deptMap[dn]||(deptMap[dn]={dept:dn,lines:0,flagged:0,findings:0,charges:0});
-    d.lines++;if(l.flags.length)d.flagged++;d.findings+=l.flags.length;d.charges=r2(d.charges+(l.charge||0));
+    d.lines++;if(l.flags.length)d.flagged++;d.findings+=l.flags.length;d.charges=r2(d.charges+(l.invalid?0:(l.charge||0)));
   });
   var sum={
     lines:L.length,skipped:skipped,flaggedLines:flagged,findings:findings.length,totalCharges:r2(totalCharges),cdmRows:cdmRows,cdmConflicts:cdmDup,
@@ -645,11 +660,13 @@ MS.parsePTP=function(rows){
   var c1=0,c2=1,ci=-1,ce=-1,cd=-1;
   for(c=0;c<hdr.length;c++){
     var h=str(hdr[c]);
-    if(/effective/i.test(h))ce=c;else if(/deletion|delete/i.test(h))cd=c;
+    if(/column\s*1/i.test(h))c1=c;
+    else if(/column\s*2/i.test(h))c2=c;
+    else if(/effective/i.test(h))ce=c;else if(/deletion|delete/i.test(h))cd=c;
     else if(/modifier/i.test(h)&&ci<0)ci=c;
   }
   if(ci<0){
-    for(c=2;c<maxc;c++){
+    for(c=0;c<maxc;c++){if(c===c1||c===c2)continue;
       var okc=0,tot=0;for(i=0;i<Math.min(data.length,200);i++){var v=str(data[i][c]).trim();if(v==="")continue;tot++;if(/^[019]$/.test(v))okc++;}
       if(tot&&okc/tot>=0.95&&c!==ce&&c!==cd){ci=c;break;}
     }
@@ -701,6 +718,7 @@ MS.parseMUE=function(rows){
     var k=MS.parseCell(r[c0]);if(!k)return;
     var v=num(r[cm]);if(v==null)return;
     if(!res.map.has(k.key)){res.map.set(k.key,{mue:v,mai:ca>=0?str(r[ca]).trim().replace(/^(\d).*$/,"$1"):""});res.count++;}
+    else if(res.map.get(k.key).mue!==v)res.warn.push("Duplicate MUE rows for "+k.key+" with different values ("+res.map.get(k.key).mue+" and "+v+"); the first is used.");
   });
   res.cols={code:c0,mue:cm,mai:ca};
   return res;
@@ -710,44 +728,83 @@ MS.parseEncounter=function(text){
   var out=[],warn=[];
   String(text||"").split(/\r?\n/).forEach(function(line,idx){
     var t=line.trim();if(!t)return;
+    /* "(2 units)" and "2 units" are units, not stray words to drop */
+    t=t.replace(/\(\s*(\d+)\s*units?\s*\)/gi," x$1").replace(/\b(\d+)\s*units?\b/gi,"x$1");
     var toks=t.split(/[\s,;]+/).filter(Boolean);
     var first=toks[0].toUpperCase().replace(/^["']|["']$/g,""),pc=MS.parseCell(first);
     if(!pc||!/\d/.test(pc.key)){warn.push("Line "+(idx+1)+": could not read a code from \""+first+"\"");return;}
+    if(/^[A-Z]\d{2}\./.test(first))
+      warn.push("Line "+(idx+1)+": "+first+" looks like an ICD-10-CM diagnosis code, not a procedure code. Encounter lines here are procedure codes; check this line.");
     var mods=pc.mods.slice(),units=1,unitsSet=false;
+    var letterCode=/^[A-Z]/.test(pc.key);
     toks.slice(1).forEach(function(x){
-      x=x.toUpperCase();
+      x=x.toUpperCase().replace(/^\(|\)$/g,"");
       if(/^X\d+$/.test(x)){units=+x.slice(1);unitsSet=true;}
-      else if(MODRE.test(x)){mods.push(x);}
+      else if(/^\d{2}$/.test(x)&&letterCode){
+        /* "J1100 12" is 12 units of a drug, not modifier 12. A hyphenated J1100-12 still reads as a modifier. */
+        units=+x;unitsSet=true;
+        warn.push("Line "+(idx+1)+": \""+x+"\" after "+pc.key+" was read as "+x+" units, not as modifier "+x+". Write x"+x+" for units, or "+pc.key+"-"+x+" if a modifier was meant.");
+      }
+      else if(MODRE.test(x)){mods.push(x);
+        if(/^\d{2}$/.test(x))warn.push("Line "+(idx+1)+": \""+x+"\" after "+pc.key+" was read as modifier "+x+". Write x"+x+" if "+x+" units were meant.");
+      }
       else if(/^\d+$/.test(x)){units=+x;unitsSet=true;}
       else warn.push("Line "+(idx+1)+": ignored \""+x+"\"");
     });
-    out.push({n:out.length+1,srcLine:idx+1,raw:t,code:first.replace(/-.*$/,""),key:pc.key,mods:mods,units:units});
+    if(!(units>0))warn.push("Line "+(idx+1)+": units is "+units+", which is not a positive number of units. Check this line.");
+    out.push({n:out.length+1,srcLine:idx+1,raw:line.trim(),code:first.replace(/-.*$/,""),key:pc.key,mods:mods,units:units});
   });
   return{lines:out,warn:warn};
 };
 var IND_TEXT={"0":"Indicator 0 in your table: a modifier does not bypass this edit (see CMS definition).","1":"Indicator 1 in your table: a modifier may bypass this edit when the documentation supports a separate service (see CMS definition).","9":"Indicator 9 in your table: edit not applicable (see CMS definition)."};
 function isEM(k){return /^\d+$/.test(k)&&+k>=99202&&+k<=99499;}
 MS.checkEncounter=function(lines,ptp,mue,o){
-  o=o||{};
+  o=o||{};lines=lines||[];
   var bypass=(o.bypass||BYPASS_DEFAULT).split(/[\s,;]+/).filter(Boolean).map(function(x){return x.toUpperCase();});
-  var dos=o.dos?MS.parseDate(o.dos):null;
-  if(dos==null)dos=MS.today();
-  var res={conflicts:[],mue:[],suggestions:[],dups:[],info:[],counts:{conflict:0,review:0,info:0}};
+  var res={conflicts:[],mue:[],suggestions:[],dups:[],info:[],warnings:[],counts:{conflict:0,review:0,info:0},error:"",dosNote:"",truncated:false};
+  /* A typed-but-unreadable date of service must never silently become today: that would
+     add or drop edits for an old encounter with no sign anything was wrong. */
+  var dosRaw=str(o.dos).trim(),dos=null;
+  if(dosRaw){
+    dos=MS.parseDate(dosRaw);
+    if(dos==null){
+      res.error="Date of service \""+dosRaw+"\" could not be read. Use YYYY-MM-DD (for example 2026-01-15), or clear the field to check edits as of today. Nothing was checked against today's date instead.";
+      res.counts.review++;
+      return res;
+    }
+  }else{
+    dos=MS.today();
+    res.dosNote="No date of service entered: edits are checked as of today ("+MS.fmtDate(dos)+"). Enter the date of service for an older encounter.";
+    res.warnings.push(res.dosNote);
+  }
   var sugSeen={};
   function sug(t){if(!sugSeen[t]){sugSeen[t]=1;res.suggestions.push(t);}}
   if(ptp&&ptp.map){
-    for(var i=0;i<lines.length;i++)for(var j=0;j<lines.length;j++){
-      if(i===j||lines[i].key===lines[j].key)continue;
-      var m=ptp.map.get(lines[i].key);if(!m)continue;
-      var rec0=m.get(lines[j].key);if(!rec0)continue;
+    /* Group identical lines (same code and modifiers) before pairing. A pasted month of
+       alternating lines is a handful of distinct pairs, not millions of conflict objects. */
+    var groups=[],gmap={};
+    lines.forEach(function(l){
+      var sig=l.key+"|"+l.mods.slice().sort().join("-"),g=gmap[sig];
+      if(!g){g={key:l.key,mods:l.mods,n:l.n,count:0,lines:[]};gmap[sig]=g;groups.push(g);}
+      g.count++;if(g.lines.length<5)g.lines.push(l.n);
+    });
+    var MAXC=1000;
+    for(var i=0;i<groups.length;i++)for(var j=0;j<groups.length;j++){
+      if(i===j||groups[i].key===groups[j].key)continue;
+      var m=ptp.map.get(groups[i].key);if(!m)continue;
+      var rec0=m.get(groups[j].key);if(!rec0)continue;
       var rec=ptpActive(rec0,dos);
-      if(!rec){res.info.push("Edit "+lines[i].key+" / "+lines[j].key+" is not active on the date of service entered, or today when none is entered (effective and deletion dates checked).");continue;}
-      var li=lines[i],lj=lines[j];
+      var li=groups[i],lj=groups[j];
+      if(!rec){res.info.push("Edit "+li.key+" / "+lj.key+" is not active on "+MS.fmtDate(dos)+" (effective and deletion dates checked).");continue;}
       var onJ=lj.mods.filter(function(x){return bypass.indexOf(x)>=0;}),onI=li.mods.filter(function(x){return bypass.indexOf(x)>=0;});
       var ind=rec.ind,sev,text;
       if(ind==="0"){sev="conflict";text="Pair "+li.key+" (column 1) with "+lj.key+" (column 2). "+IND_TEXT["0"];}
       else if(ind==="1"){
-        if(onJ.length||onI.length){sev="info";text="Pair "+li.key+" / "+lj.key+". "+IND_TEXT["1"]+" Modifier "+(onJ.length?onJ.join(","):onI.join(","))+" is on the "+(onJ.length?"column 2":"column 1")+" line: confirm the documentation supports it.";}
+        if(onJ.length){sev="info";text="Pair "+li.key+" / "+lj.key+". "+IND_TEXT["1"]+" Modifier "+onJ.join(",")+" is on the column 2 line: confirm the documentation supports it.";}
+        else if(onI.length){
+          /* A bypass modifier only on the column 1 line is not a resolved edit. */
+          sev="review";text="Pair "+li.key+" (column 1) with "+lj.key+" (column 2). "+IND_TEXT["1"]+" Modifier "+onI.join(",")+" is only on the column 1 line ("+li.key+"), with no bypass-list modifier on the column 2 line ("+lj.key+"). Bypass modifiers normally belong on the column 2 code: review the placement and the documentation before treating this edit as bypassed.";
+        }
         else{
           sev="review";text="Pair "+li.key+" (column 1) with "+lj.key+" (column 2). "+IND_TEXT["1"]+" No bypass-list modifier is on either line.";
           if(isEM(li.key)&&!isEM(lj.key))sug("Line "+li.n+" ("+li.key+") is an E/M code paired with "+lj.key+": review whether the documentation supports a significant, separately identifiable E/M and modifier 25 on the E/M line.");
@@ -757,9 +814,13 @@ MS.checkEncounter=function(lines,ptp,mue,o){
       }
       else if(ind==="9"){sev="info";text="Pair "+li.key+" / "+lj.key+". "+IND_TEXT["9"];}
       else{sev="review";text="Pair "+li.key+" / "+lj.key+" has indicator \""+ind+"\" in your table, which is not 0, 1 or 9. See CMS definition.";}
-      res.conflicts.push({sev:sev,line1:li.n,line2:lj.n,col1:li.key,col2:lj.key,ind:ind,text:text,bypassMods:onJ.concat(onI)});
+      var occ=li.count*lj.count;
+      if(occ>1)text+=" This pair occurs "+occ.toLocaleString("en-US")+" times across the pasted lines ("+li.key+" on "+li.count+" line(s), "+lj.key+" on "+lj.count+" line(s)); it is shown once.";
       res.counts[sev==="conflict"?"conflict":sev==="review"?"review":"info"]++;
+      if(res.conflicts.length<MAXC)res.conflicts.push({sev:sev,line1:li.n,line2:lj.n,col1:li.key,col2:lj.key,ind:ind,text:text,bypassMods:onJ.concat(onI),occurrences:occ});
+      else res.truncated=true;
     }
+    if(res.truncated)res.warnings.push("More than "+MAXC+" distinct edit pairs were found; only the first "+MAXC+" are listed. The counts above cover all of them. Narrow the pasted lines to see the rest.");
   }
   if(mue&&mue.map){
     var byKey={},korder=[];
@@ -769,7 +830,11 @@ MS.checkEncounter=function(lines,ptp,mue,o){
       var ls=byKey[k],tot=ls.reduce(function(s,l){return s+l.units;},0),mai=rec.mai;
       var lineEdit=mai==="1"||mai==="";
       if(lineEdit){
-        ls.forEach(function(l){if(l.units>rec.mue){res.mue.push({sev:"review",line:l.n,code:k,units:l.units,mue:rec.mue,mai:mai,text:"Line "+l.n+" ("+k+") reports "+l.units+" units, above the MUE of "+rec.mue+(mai?" (adjudication indicator "+mai+", see CMS definition)":" (no adjudication indicator in your table, see CMS definition)")+"."});res.counts.review++;}});
+        /* group identical exceedances so a month of lines stays one finding per units value */
+        var over={};ls.forEach(function(l){if(l.units>rec.mue){var g=over[l.units]||(over[l.units]={n:l.n,count:0});g.count++;}});
+        Object.keys(over).forEach(function(u){var g=over[u];
+          res.mue.push({sev:"review",line:g.n,code:k,units:+u,mue:rec.mue,mai:mai,count:g.count,text:"Line "+g.n+" ("+k+") reports "+u+" units, above the MUE of "+rec.mue+(mai?" (adjudication indicator "+mai+", see CMS definition)":" (no adjudication indicator in your table, see CMS definition)")+(g.count>1?". "+g.count+" lines report "+u+" units.":".")});
+          res.counts.review++;});
         if(mai===""&&ls.length>1&&tot>rec.mue&&!ls.some(function(l){return l.units>rec.mue;})){res.mue.push({sev:"info",line:ls[0].n,code:k,units:tot,mue:rec.mue,mai:mai,text:"Lines for "+k+" total "+tot+" units across "+ls.length+" lines, above the MUE of "+rec.mue+". Whether this applies depends on the adjudication indicator (see CMS definition)."});res.counts.info++;}
       }else if(mai==="2"||mai==="3"){
         if(tot>rec.mue){res.mue.push({sev:"review",line:ls[0].n,code:k,units:tot,mue:rec.mue,mai:mai,text:k+" totals "+tot+" units across "+ls.length+" line(s) for the encounter, above the MUE of "+rec.mue+" (adjudication indicator "+mai+": date of service edit, see CMS definition)."});res.counts.review++;}
@@ -778,11 +843,16 @@ MS.checkEncounter=function(lines,ptp,mue,o){
       }
     });
   }
-  var seen={};
+  var seenD={};
   lines.forEach(function(l){
-    var sig=l.key+"|"+l.mods.slice().sort().join("-");
-    if(seen[sig]){res.dups.push({line:l.n,first:seen[sig].n,text:"Line "+l.n+" repeats line "+seen[sig].n+" (same code "+l.key+" and modifiers). Confirm these are separate services, or combine the units."});res.counts.review++;}
-    else seen[sig]=l;
+    var sig=l.key+"|"+l.mods.slice().sort().join("-"),g=seenD[sig];
+    if(!g){seenD[sig]={first:l,count:1};return;}
+    g.count++;
+  });
+  Object.keys(seenD).forEach(function(sig){
+    var g=seenD[sig];if(g.count<2)return;
+    res.dups.push({line:g.first.n,first:g.first.n,count:g.count,text:g.count+" lines repeat the same code "+g.first.key+(g.first.mods.length?" with modifier(s) "+g.first.mods.join(","):" and no modifiers")+" (first on line "+g.first.n+"). Confirm these are separate services, or combine the units."});
+    res.counts.review++;
   });
   return res;
 };
@@ -794,13 +864,18 @@ MS.EM_LEVELS=["Straightforward","Low","Moderate","High"];
 MS.EM_TIME_DEFAULT={"99202":15,"99203":30,"99204":45,"99205":60,"99212":10,"99213":20,"99214":30,"99215":40};
 /* data element: counts of qualifying items. Returns 0 minimal/none, 1 limited, 2 moderate, 3 extensive */
 MS.dataLevel=function(d){
-  var notes=Math.max(0,+d.notes||0),results=Math.max(0,+d.results||0),orders=Math.max(0,+d.orders||0),hist=d.historian?1:0;
-  var cat1=notes+results+orders;
-  var c1mod=(cat1+hist)>=3,c2=!!d.interp,c3=!!d.discuss;
+  d=d||{};
+  /* Counts are whole items: a fractional count is a typing error, never half an item. */
+  function cnt(v){var n=Math.floor(+v);return isFinite(n)&&n>0?n:0;}
+  var notes=cnt(d.notes),results=cnt(d.results),orders=cnt(d.orders),hist=d.historian?1:0;
+  /* 2021+ Category 1: limited needs any combination of 2 items (external notes, results
+     reviewed, tests ordered, independent historian). A historian alone is not limited. */
+  var cat1=notes+results+orders+hist;
+  var c1mod=cat1>=3,c2=!!d.interp,c3=!!d.discuss;
   var cats=(c1mod?1:0)+(c2?1:0)+(c3?1:0);
   if(cats>=2)return 3;
   if(cats>=1)return 2;
-  if(cat1>=2||hist)return 1;
+  if(cat1>=2)return 1;
   return 0;
 };
 MS.mdmLevel=function(p,d,r){
@@ -808,33 +883,56 @@ MS.mdmLevel=function(p,d,r){
   return a[1];
 };
 MS.emCode=function(patient,level){return(patient==="new"?MS.EM_NEW:MS.EM_EST)[level];};
+/* An edited time table must stay usable: every threshold a positive whole number of
+   minutes, strictly increasing with level. Anything else is named, never silently used. */
+MS.timeTableErrors=function(patient,table){
+  var codes=patient==="new"?MS.EM_NEW:MS.EM_EST,errs=[],prev=0;
+  codes.forEach(function(c){
+    var t=table?+table[c]:NaN;
+    if(!isFinite(t)||t<=0)errs.push(c+" threshold is blank or not a positive number of minutes");
+    else if(Math.floor(t)!==t)errs.push(c+" threshold ("+t+") is not a whole number of minutes");
+    else if(t<=prev)errs.push(c+" threshold ("+t+" min) is not above the previous level ("+prev+" min): thresholds must increase with level");
+    if(isFinite(t)&&t>prev)prev=t;
+  });
+  return errs;
+};
 MS.timeCode=function(patient,minutes,table){
   var codes=patient==="new"?MS.EM_NEW:MS.EM_EST,best=-1;
-  if(minutes==null||!isFinite(minutes))return null;
-  codes.forEach(function(c,i){var t=+table[c];if(isFinite(t)&&minutes>=t)best=i;});
+  if(minutes==null||!isFinite(minutes)||minutes<0)return null;
+  if(MS.timeTableErrors(patient,table).length)return null;
+  codes.forEach(function(c,i){var t=+table[c];if(minutes>=t)best=i;});
   return best<0?null:{level:best,code:codes[best]};
 };
 
 /* ------------------------------------------------------------------ DRG weights, expected payment and CMI */
 /* table: [{drg,weight,gmlos,amlos}] encs: [{row,id,drg,los,charges,paid}] o: thresholds (blank = off) */
+/* "MS-DRG 001", "DRG-001" and "001" are the same DRG on either side of the match. */
+MS.drgKey=function(v){return nk(str(v).trim().toUpperCase().replace(/^(MS[-\s]?DRG|DRG)\s*[:#-]?\s*/,""));};
 MS.drgCalc=function(encs,table,o){
   o=o||{};
-  var base=num(o.baseRate)||0,tm=new Map();
+  var base=num(o.baseRate),hasBase=base!=null&&base>0,tm=new Map(),dupDrgs=[],dupSeen={};
   (table||[]).forEach(function(t){
-    var k=nk(t.drg);if(!k||tm.has(k))return;
+    var k=MS.drgKey(t.drg);if(!k)return;
+    if(tm.has(k)){
+      var old=tm.get(k);
+      if(!dupSeen[k]){dupSeen[k]=1;dupDrgs.push({drg:old.drg,weights:[old.weight]});}
+      var dd=dupDrgs.filter(function(x){return MS.drgKey(x.drg)===k;})[0];
+      if(dd&&dd.weights.indexOf(num(t.weight))<0)dd.weights.push(num(t.weight));
+      return;
+    }
     tm.set(k,{drg:str(t.drg).trim(),weight:num(t.weight),gmlos:num(t.gmlos),amlos:num(t.amlos)});
   });
   var out=[],unmatched={},byDrg={};
   var T={n:0,matched:0,sumW:0,exp:0,charges:0,los:0,gmlos:0,losVar:0,paid:0,paidN:0,expPaid:0,flagged:0,matchedCharges:0};
   var lDays=num(o.losDays),lMult=num(o.losMult),cRatio=num(o.chargeRatio),cAbs=num(o.chargeAbs),sMult=num(o.shortMult);
   (encs||[]).forEach(function(e,i){
-    var k=nk(e.drg),rec=k?tm.get(k):null,los=num(e.los),ch=num(e.charges),paid=num(e.paid);
+    var k=MS.drgKey(e.drg),rec=k?tm.get(k):null,los=num(e.los),ch=num(e.charges),paid=num(e.paid);
     var x={row:e.row==null?i+1:e.row,id:str(e.id),drg:str(e.drg).trim(),los:los,charges:ch,paid:paid,matched:!!(rec&&rec.weight!=null),flags:[]};
     T.n++;
     if(ch!=null)T.charges+=ch;
     if(x.matched){
-      x.weight=rec.weight;x.gmlos=rec.gmlos;x.expected=r2(rec.weight*base);
-      T.matched++;T.sumW+=rec.weight;T.exp+=rec.weight*base;
+      x.weight=rec.weight;x.gmlos=rec.gmlos;x.expected=hasBase?r2(rec.weight*base):null;
+      T.matched++;T.sumW+=rec.weight;if(hasBase)T.exp+=rec.weight*base;
       if(ch!=null)T.matchedCharges+=ch;
       if(los!=null&&rec.gmlos!=null){
         x.losVar=Math.round((los-rec.gmlos)*100)/100;T.los+=los;T.gmlos+=rec.gmlos;T.losVar+=los-rec.gmlos;
@@ -842,11 +940,11 @@ MS.drgCalc=function(encs,table,o){
         if(lMult!=null&&los>rec.gmlos*lMult)x.flags.push("LOS above "+lMult+" x GMLOS");
         if(sMult!=null&&los<rec.gmlos*sMult)x.flags.push("LOS below "+sMult+" x GMLOS");
       }
-      if(ch!=null&&cRatio!=null&&x.expected>0&&ch>cRatio*x.expected)x.flags.push("Charges above "+cRatio+" x expected payment");
+      if(ch!=null&&cRatio!=null&&x.expected!=null&&x.expected>0&&ch>cRatio*x.expected)x.flags.push("Charges above "+cRatio+" x expected payment");
       if(ch!=null&&cAbs!=null&&ch>cAbs)x.flags.push("Charges above "+money(cAbs));
-      if(paid!=null){T.paid+=paid;T.paidN++;T.expPaid+=rec.weight*base;x.paidVar=r2(paid-x.expected);}
+      if(paid!=null&&hasBase){T.paid+=paid;T.paidN++;T.expPaid+=rec.weight*base;x.paidVar=r2(paid-x.expected);}
       var b=byDrg[k]||(byDrg[k]={drg:rec.drg||x.drg,weight:rec.weight,gmlos:rec.gmlos,n:0,expected:0,charges:0,los:0,losN:0,losVar:0});
-      b.n++;b.expected+=rec.weight*base;b.charges+=ch||0;
+      b.n++;if(hasBase)b.expected+=rec.weight*base;b.charges+=ch||0;
       if(los!=null&&rec.gmlos!=null){b.los+=los;b.losN++;b.losVar+=los-rec.gmlos;}
     }else{
       var uk=x.drg||"(blank)";unmatched[uk]=(unmatched[uk]||0)+1;
@@ -857,16 +955,19 @@ MS.drgCalc=function(encs,table,o){
   var summary={
     encounters:T.n,matched:T.matched,unmatched:T.n-T.matched,unmatchedDrgs:Object.keys(unmatched).map(function(k){return{drg:k,count:unmatched[k]};}),
     sumWeight:Math.round(T.sumW*1e6)/1e6,cmi:T.matched?Math.round(T.sumW/T.matched*10000)/10000:null,
-    expectedTotal:r2(T.exp),chargesTotal:r2(T.charges),matchedCharges:r2(T.matchedCharges),
-    expectedToCharges:T.matchedCharges>0?Math.round(T.exp/T.matchedCharges*10000)/10000:null,
-    avgLos:T.matched&&T.los?Math.round(T.los/Math.max(1,out.filter(function(x){return x.matched&&x.losVar!=null;}).length)*100)/100:null,
+    expectedTotal:hasBase?r2(T.exp):null,chargesTotal:r2(T.charges),matchedCharges:r2(T.matchedCharges),
+    expectedToCharges:hasBase&&T.matchedCharges>0?Math.round(T.exp/T.matchedCharges*10000)/10000:null,
+    avgLos:null,hasBase:hasBase,dupDrgs:dupDrgs,
+    warnings:dupDrgs.map(function(d){return "DRG "+d.drg+" appears more than once in your weight table"+(d.weights.length>1?" with different weights ("+d.weights.join(", ")+")":"")+"; the first row is used. Check the table.";}),
     avgGmlos:null,losVarTotal:Math.round(T.losVar*100)/100,flagged:T.flagged,
     paidTotal:T.paidN?r2(T.paid):null,paidVsExpected:T.paidN?r2(T.paid-T.expPaid):null,paidN:T.paidN
   };
   var nl=out.filter(function(x){return x.matched&&x.losVar!=null;}).length;
+  /* Denominator is the case count, so an all-zero LOS average reads 0, not blank. */
+  summary.avgLos=nl?Math.round(T.los/nl*100)/100:null;
   summary.avgGmlos=nl?Math.round(T.gmlos/nl*100)/100:null;
   summary.avgLosVar=nl?Math.round(T.losVar/nl*100)/100:null;
-  var drgRows=Object.keys(byDrg).map(function(k){var b=byDrg[k];return{drg:b.drg,weight:b.weight,gmlos:b.gmlos,n:b.n,expected:r2(b.expected),charges:r2(b.charges),avgLos:b.losN?Math.round(b.los/b.losN*100)/100:null,avgLosVar:b.losN?Math.round(b.losVar/b.losN*100)/100:null};}).sort(function(a,b){return b.expected-a.expected;});
+  var drgRows=Object.keys(byDrg).map(function(k){var b=byDrg[k];return{drg:b.drg,weight:b.weight,gmlos:b.gmlos,n:b.n,expected:hasBase?r2(b.expected):null,charges:r2(b.charges),avgLos:b.losN?Math.round(b.los/b.losN*100)/100:null,avgLosVar:b.losN?Math.round(b.losVar/b.losN*100)/100:null};}).sort(function(a,b){return (b.expected||0)-(a.expected||0);});
   return{rows:out,summary:summary,byDrg:drgRows};
 };
 
@@ -878,18 +979,24 @@ function isClosedStatus(s){return s==="Resolved"||s==="Closed, no action";}
 MS.wlNew=function(){return{cols:[],rows:[],seq:0,dateCol:-1,amber:30,red:60,dirty:false};};
 MS.wlAdd=function(S,headers,rows,nowMs,opt){
   opt=opt||{};
+  var colsBefore=S.cols.length;
   var now=nowMs==null?todayMs():nowMs,map=headers.map(function(h){
     var idx=-1;for(var i=0;i<S.cols.length;i++)if(S.cols[i].toLowerCase()===str(h).toLowerCase()){idx=i;break;}
     if(idx<0){S.cols.push(str(h));idx=S.cols.length-1;}
     return idx;
   });
   var sig={},added=0,skipped=0;
-  S.rows.forEach(function(r){sig[r.cells.join("\u0001")]=1;});
+  /* Dedupe on the columns this file actually carries: a second file with an extra
+     column (or reordered columns) must not re-add the same account. */
+  var shared=map.filter(function(ti){return ti<colsBefore;});
+  if(!shared.length)shared=map;
+  function sigOf(cells){return shared.map(function(ti){return cells[ti]==null?"":cells[ti];}).join("\u0001");}
+  S.rows.forEach(function(r){sig[sigOf(r.cells)]=1;});
   rows.forEach(function(r){
     var cells=new Array(S.cols.length);for(var i=0;i<cells.length;i++)cells[i]="";
     map.forEach(function(ti,ci){cells[ti]=str(r[ci]).trim();});
     if(cells.every(function(x){return x==="";}))return;
-    var s=cells.join("\u0001");
+    var s=sigOf(cells);
     if(sig[s]){skipped++;return;}
     sig[s]=1;
     S.rows.push({id:++S.seq,cells:cells,category:opt.category||"",priority:opt.priority||"",owner:opt.owner||"",status:"Open",notes:"",added:MS.fmtDate(now),updated:MS.fmtDate(now),closed:""});
@@ -912,6 +1019,8 @@ MS.wlBand=function(S,r,nowMs){
   if(isClosedStatus(r.status))return "closed";
   var a=MS.wlAge(S,r,nowMs);
   if(a==null)return "none";
+  /* A future service date is a data problem to check, never a reassuring green. */
+  if(a<0)return "future";
   return a>=S.red?"red":a>=S.amber?"amber":"green";
 };
 MS.wlFilter=function(S,f,nowMs){
@@ -941,7 +1050,7 @@ MS.wlSet=function(S,ids,patch,nowMs){
 MS.wlRemove=function(S,ids){var set={};ids.forEach(function(i){set[i]=1;});var b=S.rows.length;S.rows=S.rows.filter(function(r){return !set[r.id];});if(b!==S.rows.length)S.dirty=true;return b-S.rows.length;};
 MS.wlCounts=function(S,nowMs){
   var now=nowMs==null?todayMs():nowMs,today=MS.fmtDate(now);
-  var c={total:S.rows.length,open:0,byStatus:{},byCategory:{},byPriority:{},byOwner:{},bands:{green:0,amber:0,red:0,none:0,closed:0},addedToday:0,closedToday:0,days:[]};
+  var c={total:S.rows.length,open:0,byStatus:{},byCategory:{},byPriority:{},byOwner:{},bands:{green:0,amber:0,red:0,none:0,closed:0,future:0},addedToday:0,closedToday:0,days:[]};
   var days={};
   S.rows.forEach(function(r){
     c.byStatus[r.status]=(c.byStatus[r.status]||0)+1;
@@ -967,10 +1076,24 @@ MS.wlBackup=function(S){return JSON.stringify({v:1,app:"stackpile-med-rev-workli
 MS.wlRestore=function(S,text){
   var o;try{o=JSON.parse(text);}catch(e){return{ok:false,error:"That file is not valid JSON."};}
   if(!o||o.app!=="stackpile-med-rev-worklist"||!Array.isArray(o.cols)||!Array.isArray(o.rows))return{ok:false,error:"That file is not a worklist backup from this tool."};
-  S.cols=o.cols.map(str);S.rows=o.rows.map(function(r){return{id:+r.id||0,cells:(r.cells||[]).map(str),category:str(r.category),priority:str(r.priority),owner:str(r.owner),status:MS.WL_STATUS.indexOf(r.status)>=0?r.status:"Open",notes:str(r.notes),added:str(r.added),updated:str(r.updated),closed:str(r.closed)};});
-  S.seq=+o.seq||S.rows.reduce(function(m,r){return Math.max(m,r.id);},0);
-  S.dateCol=typeof o.dateCol==="number"?o.dateCol:-1;S.amber=+o.amber||30;S.red=+o.red||60;S.dirty=false;
-  return{ok:true,count:S.rows.length};
+  var warnings=[];
+  S.cols=o.cols.map(str);
+  var usedIds={},nextId=1;
+  S.rows=o.rows.map(function(r){
+    var id=+r.id;
+    if(!id||id<0||usedIds[id]){while(usedIds[nextId])nextId++;id=nextId;warnings.push("A row had a missing or duplicate id and was renumbered.");}
+    usedIds[id]=1;if(id>=nextId)nextId=id+1;
+    var cells=(Array.isArray(r.cells)?r.cells:[]).map(str);
+    while(cells.length<S.cols.length)cells.push("");
+    return{id:id,cells:cells,category:str(r.category),priority:str(r.priority),owner:str(r.owner),status:MS.WL_STATUS.indexOf(r.status)>=0?r.status:"Open",notes:str(r.notes),added:str(r.added),updated:str(r.updated),closed:str(r.closed)};
+  });
+  S.seq=Math.max(+o.seq||0,S.rows.reduce(function(m,r){return Math.max(m,r.id);},0));
+  S.dateCol=(typeof o.dateCol==="number"&&o.dateCol>=0&&o.dateCol<S.cols.length)?o.dateCol:-1;
+  if(typeof o.dateCol==="number"&&o.dateCol>=S.cols.length)warnings.push("The backup's aging date column did not exist in its columns, so aging uses the date added.");
+  S.amber=+o.amber>0?+o.amber:30;S.red=+o.red>0?+o.red:60;
+  if(S.red<=S.amber){S.amber=30;S.red=60;warnings.push("The backup's amber/red day thresholds were not usable, so 30 and 60 days are used.");}
+  S.dirty=false;
+  return{ok:true,count:S.rows.length,warnings:warnings};
 };
 
 /* ------------------------------------------------------------------ physician query templates (original wording) */
@@ -1050,38 +1173,80 @@ MS.buildQuery=function(t,v){
   ln("This request asks for clarification only. Please use your independent clinical judgment. No particular answer is expected or preferred.");
   return lines.join("\n");
 };
-/* words that must never appear in a compliant query body */
-MS.QUERY_BANNED=/reimburs|payment|\bpaid\b|revenue|\bDRG\b|\bMCC\b|\bCC\b|severity of illness|financial|quality score|case mix|\bHCC\b|\bRAF\b/i;
+/* Words that must never appear in a compliant query. Standalone "CC" (carbon copy) and
+   "paid attention" are ordinary English, so they are not banned on their own; the
+   complication/comorbidity sense is caught as CC/MCC or MCC. */
+MS.QUERY_BANNED=/reimburs|payment|revenue|\bDRG\b|\bMCC\b|\bCC\s*\/\s*MCC\b|severity of illness|financial|quality score|case mix|\bHCC\b|\bRAF\b/i;
+/* Identifier-shaped text in a query. Bare clinical dates are legitimate indicators,
+   so this looks for labelled identifiers, contact details and long number runs. */
+MS.queryPHI=function(t){
+  t=str(t);
+  return /\b(mrn|ssn|dob|acct|account|claim|member\s*id)\b[^\d]{0,16}\d/i.test(t)
+    ||/\b\d{3}-\d{2}-\d{4}\b/.test(t)||/\b\d{7,}\b/.test(t)
+    ||/\b\d{3}[-. )]+\d{3}[-. ]+\d{4}/.test(t)||/@[A-Za-z0-9-]+\./.test(t);
+};
+/* Compliance gate for copy/download: errors block, warnings advise. */
+MS.queryCheck=function(t,v){
+  v=v||{};var errors=[],warnings=[];
+  var ind=str(v.indicators).split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+  if(!ind.length)errors.push("Add the clinical indicators from the record. A query without supporting indicators is not compliant practice.");
+  var opts=(Array.isArray(v.options)?v.options:t.options).map(str).map(function(x){return x.trim();}).filter(Boolean)
+    .filter(function(x){return !/^other\b/i.test(x)&&!/unable to determine/i.test(x);});
+  if(opts.length<2)errors.push("Offer at least two clinically supported options besides Other and Unable to determine. A single leading option is not a compliant multiple-choice query.");
+  var all=[v.date,v.to,v.from,v.subject,v.indicators,(v.options||[]).join("\n")].map(str).join("\n");
+  if(MS.QUERY_BANNED.test(all))errors.push("Wording that refers to payment, reimbursement, DRG, CC/MCC, quality scores or similar was found in your text. Remove it. A compliant query never mentions financial or severity impact.");
+  if(MS.queryPHI(str(v.subject)+"\n"+str(v.indicators)))errors.push("The indicators look like they may contain a patient identifier (MRN, account or claim number, date of birth, phone or email). Remove identifiers and use your facility reference process instead.");
+  return{errors:errors,warnings:warnings,ok:!errors.length,optionCount:opts.length,indicatorCount:ind.length};
+};
 
 /* ------------------------------------------------------------------ code list cleaner */
 MS.cleanCodes=function(text,o){
   o=o||{};
   var split=String(text||"").split(/[\r\n,;\t|]+|\s+/).map(function(x){return x.trim();}).filter(Boolean);
-  var items=[],seen={},dups=0;
+  var items=[],seen={},dups=0,ambiguous=[];
   var icdStyle=o.icd||"dotted";
+  /* Letter + 4 digits (E1165, J1100) fits both a no-decimal ICD-10-CM code and HCPCS
+     Level II; format alone cannot separate them. Default to the dotted ICD-10-CM form
+     and flag every such code as ambiguous, unless the caller says the list is HCPCS
+     (o.letterDigit:"hcpcs") or ICD-10-CM ("icd"). Letters HCPCS never uses are ICD. */
+  var HCPCS_LETTERS="ABCEGHJKLMPQRSTUV";
   split.forEach(function(raw){
     var t=raw.toUpperCase().replace(/^["'`]+|["'`,.:]+$/g,""),hadDot=/\./.test(t),mods="";
     var mm=/^([A-Z0-9.]{4,})((?:-[A-Z0-9]{2})+)$/.exec(t);
     if(mm){t=mm[1];mods=mm[2];}
-    var plain=t.replace(/[.\-_]/g,"");
+    var plain=t.replace(/[.\\-_]/g,"");
     var type="",fam="",valid=true,norm=plain,ambig=false;
     if(/^\d{5}$/.test(plain)){type="CPT";fam=cptFamily(plain);}
     else if(/^\d{4}[FTU]$/.test(plain)){type="CPT";fam=plain.slice(4)==="F"?"CPT Category II":plain.slice(4)==="T"?"CPT Category III":"CPT (U code)";}
-    else if(/^[A-V]\d{4}$/.test(plain)&&!hadDot){type="HCPCS II";fam="HCPCS II, letter "+plain[0];ambig=/^[A-TV]\d{4}$/.test(plain)&&false;}
-    else if(/^[A-TV-Z]\d[0-9A-Z][0-9A-Z]{0,4}$/.test(plain)&&plain.length>=3){
+    else if(/^[A-Z]\d{4}$/.test(plain)&&!hadDot){
+      if(HCPCS_LETTERS.indexOf(plain[0])<0||o.letterDigit==="icd"){
+        type="ICD-10-CM";fam="ICD-10-CM, "+plain[0];
+        norm=icdStyle==="dotted"?plain.slice(0,3)+"."+plain.slice(3):plain;
+      }else if(o.letterDigit==="hcpcs"){
+        type="HCPCS II";fam="HCPCS II, letter "+plain[0];norm=plain;
+      }else{
+        ambig=true;ambiguous.push(plain);
+        type="ICD-10-CM";fam="ICD-10-CM, "+plain[0];
+        norm=icdStyle==="dotted"?plain.slice(0,3)+"."+plain.slice(3):plain;
+      }
+    }
+    else if(/^[A-TV-Z]\d[0-9A-Z][0-9A-Z]{0,4}$/.test(plain)&&plain.length>=3&&plain.length<=7){
       type="ICD-10-CM";fam="ICD-10-CM, "+plain[0];
       norm=icdStyle==="dotted"&&plain.length>3?plain.slice(0,3)+"."+plain.slice(3):plain;
     }
+    /* ICD-10-PCS is 7 characters from its alphabet (no I or O); all-numeric PCS codes
+       such as 0016070 are valid format and must not be rejected for having no letter. */
+    else if(/^[0-9BCDFGHX][0-9A-HJ-NP-Z]{6}$/.test(plain)){type="ICD-10-PCS";fam="ICD-10-PCS, section "+plain[0];}
     else if(/^\d{4}$/.test(plain)){type="Revenue code (4 digit)";fam="Revenue code";}
     else if(/^\d{3}$/.test(plain)){type="3 digit number (DRG or revenue code)";fam="3 digit numeric";}
-    else if(/^[0-9A-HJ-NP-Z]{7}$/.test(plain)&&/^[0-9]/.test(plain)&&/[A-Z]/.test(plain.slice(1))){type="ICD-10-PCS";fam="ICD-10-PCS, section "+plain[0];}
     else{valid=false;type="Invalid format";fam="Invalid format";}
-    if(type==="ICD-10-CM"&&hadDot&&plain.length<=3){/* "E11." style */}
-    var dedupKey=(type==="ICD-10-CM"?plain:norm.replace(/\./g,""))+mods;
-    if(type==="CPT"||type==="HCPCS II")norm=plain;
+    if(type==="CPT"||type==="HCPCS II"||type==="ICD-10-PCS")norm=plain;
     if(/^\d+$/.test(plain)&&(type==="Revenue code (4 digit)"||type==="3 digit number (DRG or revenue code)"))norm=plain;
+    /* 0450 and 450 are the same code in two paddings: dedupe on the zero-stripped key,
+       keep the first padding for display. */
+    var dedupKey=(/^\d+$/.test(plain)?nk(plain):plain)+mods;
     var out=valid?norm+mods:raw;
-    var it={raw:raw,norm:out,type:type,family:fam,valid:valid,dup:false,mods:mods};
+    var it={raw:raw,norm:out,type:type,family:fam,valid:valid,dup:false,mods:mods,ambiguous:ambig};
     if(valid&&!(o.keepDups)){
       if(seen[dedupKey]){it.dup=true;dups++;}else seen[dedupKey]=1;
     }
@@ -1093,7 +1258,7 @@ MS.cleanCodes=function(text,o){
   else if(sort==="family")kept=kept.slice().sort(function(a,b){return a.family<b.family?-1:a.family>b.family?1:natCmp(a.norm.replace(/\./g,""),b.norm.replace(/\./g,""));});
   var counts={},fams={};
   items.forEach(function(x){if(x.dup)return;counts[x.type]=(counts[x.type]||0)+1;fams[x.family]=(fams[x.family]||0)+1;});
-  return{items:items,out:kept.map(function(x){return x.norm;}),invalid:items.filter(function(x){return !x.valid;}).map(function(x){return x.raw;}),counts:counts,families:fams,total:items.length,unique:items.filter(function(x){return x.valid&&!x.dup;}).length,dups:dups};
+  return{items:items,out:kept.map(function(x){return x.norm;}),invalid:items.filter(function(x){return !x.valid;}).map(function(x){return x.raw;}),counts:counts,families:fams,total:items.length,unique:items.filter(function(x){return x.valid&&!x.dup;}).length,dups:dups,ambiguous:ambiguous};
 };
 function cptFamily(k){
   var n=+k;
@@ -1153,7 +1318,7 @@ function css(){
     ".mc-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;align-items:start}",
     ".mc-chk{display:flex;gap:6px;align-items:flex-start;font-size:.82rem;font-weight:700;padding:2px 0}.mc-chk input{margin-top:3px}",
     ".mc-pill{display:inline-block;font-weight:900;font-size:.8rem;padding:2px 10px;border-radius:99px;border:2px solid var(--ink,#26190e);background:#fde68a;color:#26190e}",
-    ".mc-age-green td:first-child{box-shadow:inset 5px 0 #22c55e}.mc-age-amber td:first-child{box-shadow:inset 5px 0 #f59e0b}.mc-age-red td:first-child{box-shadow:inset 5px 0 #dc2626}",
+    ".mc-age-green td:first-child{box-shadow:inset 5px 0 #22c55e}.mc-age-amber td:first-child{box-shadow:inset 5px 0 #f59e0b}.mc-age-red td:first-child{box-shadow:inset 5px 0 #dc2626}.mc-age-future td:first-child{box-shadow:inset 5px 0 #7c3aed}.mc-age-future td{background:rgba(124,58,237,.10)}",
     ".mc-in{width:100%;min-width:70px;font:inherit;font-size:.78rem;padding:2px 4px;border:1px solid rgba(0,0,0,.35);border-radius:5px;background:#fff;color:#26190e;box-sizing:border-box}",
     "html[data-theme=dark] .mc-in{background:var(--panel);color:var(--ink)}"
   ].join("\n");
@@ -1332,7 +1497,7 @@ function mountMulti(el){
   $('[data-r="sample"]').addEventListener("click",function(){
     SAMPLE_FILES.forEach(function(f){store.removeFile(f.name);store.addSheet({file:f.name,name:"",rows:MS.parseCSV(f.text,null,true),firstRowNo:1});});
     store.reindex();renderSheets();msg($('[data-r="msg"]'),"Loaded 4 synthetic files. The prices and descriptions are made up for practice and are not real.","ok");
-    $('[data-r="codes"]').value="99213\n99213-25\n99214\nE11*\n93000-71046\n99999";
+    $('[data-r="codes"]').value="99213\n99213-25\n99214\nE11*\n71045-71046\n99999";
   });
   function groupHtml(g,title,it){
     var disSet={};
@@ -1364,7 +1529,7 @@ function mountMulti(el){
     $('[data-r="nf"]').innerHTML=res.notFound.length?'<div class="mc-msg err"><b>Not found in any loaded sheet ('+res.notFound.length+'):</b> '+esc(res.notFound.join(", "))+"</div>":"";
     var only=$('[data-r="issues"]').checked,h="",shown=0,CAP=200;
     res.items.forEach(function(it){
-      if(it.kind==="bad"){h+='<div class="mc-res bad"><b>'+esc(it.raw)+'</b> <span class="mc-b bad">Could not read</span></div>';return;}
+      if(it.kind==="bad"){h+='<div class="mc-res bad"><b>'+esc(it.raw)+'</b> <span class="mc-b bad">Could not read</span>'+(it.note?' <span>'+esc(it.note)+'</span>':"")+'</div>';return;}
       if(it.kind==="code"){
         var g=it.groups[0];
         if(only&&g.found&&!g.disagreements.length&&!g.missingFrom.length)return;
@@ -1437,7 +1602,7 @@ function mountCharge(el){
     {label:"Dept",val:function(f){return f.dept;}},{label:"Date",val:function(f){return f.date;}},{label:"Units",num:true,val:function(f){return f.units;}},
     {label:"Charge",num:true,val:function(f){return f.charge==null?-1:f.charge;},fmt:function(f){return f.charge==null?"":money(f.charge);}},
     {label:"Impact",num:true,val:function(f){return f.impact;},fmt:function(f){return f.impact?money(f.impact):"";}},{label:"Detail",val:function(f){return f.detail;}}
-  ],{rowCls:function(f){return f.type==="ZERO_CHARGE"||f.type==="PRICE_MISMATCH"||f.type==="DUPLICATE"?"r-bad":"r-warn";},onRender:function(a,b){$('[data-r="fc"]').textContent=a+" of "+b+" findings";},empty:"No findings."});
+  ],{rowCls:function(f){return f.type==="ZERO_CHARGE"||f.type==="PRICE_MISMATCH"||f.type==="DUPLICATE"||f.type==="INVALID_LINE"?"r-bad":"r-warn";},onRender:function(a,b){$('[data-r="fc"]').textContent=a+" of "+b+" findings";},empty:"No findings."});
   var gt=grid($('[data-r="bytype"]'),[{label:"Finding",val:function(r){return r.name;}},{label:"Lines",num:true,val:function(r){return r.count;}},{label:"Dollar impact",num:true,val:function(r){return r.impact;},fmt:function(r){return r.note?r.note:money(r.impact);}}],{empty:"Run the audit."});
   var gd=grid($('[data-r="bydept"]'),[{label:"Department",val:function(r){return r.dept;}},{label:"Lines",num:true,val:function(r){return r.lines;}},{label:"Lines flagged",num:true,val:function(r){return r.flagged;}},{label:"Findings",num:true,val:function(r){return r.findings;}},{label:"Charges",num:true,val:function(r){return r.charges;},fmt:function(r){return money(r.charges);}}],{empty:"Run the audit."});
   tableInput($('[data-r="inL"]'),{label:"Drop charge lines (CSV or xlsx)",sample:function(){return CH_SAMPLE_LINES;},onData:function(t){L=t;mapL=MS.autoMap(t.headers,CH_LINE_SPECS);mapper($('[data-r="mapL"]'),CH_LINE_SPECS,t.headers,mapL,run);run();},onClear:function(){L=null;out=null;$('[data-r="mapL"]').innerHTML="";}});
@@ -1495,7 +1660,7 @@ function mountModCheck(el){
   '<div class="mc-2"><div><div class="mc-h">1. Edit table (column 1, column 2, modifier indicator)</div><div data-r="inP"></div><div class="of-note" data-r="pst"></div></div>'+
   '<div><div class="mc-h">2. MUE table (code, MUE, adjudication indicator)</div><div data-r="inM"></div><div class="of-note" data-r="mst"></div></div></div>'+
   '<div class="mc-row">'+field("Date of service (optional, filters edits by effective and deletion date)",'<input class="of-in" data-r="dos" placeholder="2026-01-15" style="min-width:200px">')+field("Modifiers treated as bypass modifiers (editable)",'<input class="of-in" data-r="byp" style="min-width:320px">')+'</div>'+
-  '<div class="mc-h">3. Encounter lines</div><div class="of-note">One line per service: code, then any modifiers, then units. Examples: 99214-25, 36415 x3, J1100 x12, 93000 59 2. A bare one-digit or three-digit number is units. Use xNN for two-digit units.</div>'+
+  '<div class="mc-h">3. Encounter lines</div><div class="of-note">One line per service: code, then any modifiers, then units. Examples: 99214-25, 36415 x3, J1100 x12, 93000 59 2. After a letter code such as J1100, a bare two-digit number is read as units (J1100 12 = 12 units), never as a modifier; hyphenate a modifier (J1100-JW). Use xNN for two-digit units after a numeric code.</div>'+
   '<textarea class="mc-ta" data-r="enc" spellcheck="false" placeholder="99214-25&#10;93000&#10;36415 x3"></textarea>'+
   '<div class="of-bar"><button type="button" class="of-btn pri" data-r="go">Check encounter</button><button type="button" class="of-btn" data-r="fill">Fill synthetic sample lines</button><button type="button" class="of-btn" data-r="exp">Export results CSV</button></div>'+
   '<div data-r="msg"></div><div class="mc-cards" data-r="cards"></div><div data-r="out"></div>';
@@ -1513,7 +1678,9 @@ function mountModCheck(el){
     if(!ptp&&!mue){msg($('[data-r="msg"]'),"Load an edit table or an MUE table first. Nothing is bundled.","err");return;}
     lastLines=enc.lines;
     last=MS.checkEncounter(enc.lines,ptp,mue,{dos:$('[data-r="dos"]').value,bypass:$('[data-r="byp"]').value});
-    msg($('[data-r="msg"]'),enc.warn.join(" "),enc.warn.length?"":"");
+    if(last.error){msg($('[data-r="msg"]'),last.error,"err");$('[data-r="cards"]').innerHTML="";$('[data-r="out"]').innerHTML="";return;}
+    var allWarn=enc.warn.concat(last.warnings||[]);
+    msg($('[data-r="msg"]'),allWarn.join(" "),allWarn.length?"":"");
     var C=last.counts;
     cards($('[data-r="cards"]'),[["Lines read",String(enc.lines.length)],["Pair conflicts",String(C.conflict),"indicator 0",C.conflict?"bad":"good"],["To review",String(C.review),"",C.review?"warn":"good"],["Information",String(C.info)]]);
     var h='<div class="mc-h">Edit pairs</div>';
@@ -1557,7 +1724,7 @@ function mountEM(el){
   '<div class="mc-row">'+field("Patient type",'<select class="of-sel" data-r="pt"><option value="est">Established patient (99212 to 99215)</option><option value="new">New patient (99202 to 99205)</option></select>')+'</div>'+
   '<div class="mc-2"><div class="mc-res"><div class="mc-h">Problems addressed</div>'+checks(EM_PROB,"p")+'</div>'+
   '<div class="mc-res"><div class="mc-h">Data reviewed and analyzed</div>'+
-  '<div class="mc-row">'+field("Unique external notes reviewed (each source once)",'<input class="of-in" type="number" min="0" value="0" data-d="notes" style="width:90px">')+field("Unique test results reviewed",'<input class="of-in" type="number" min="0" value="0" data-d="results" style="width:90px">')+field("Unique tests ordered",'<input class="of-in" type="number" min="0" value="0" data-d="orders" style="width:90px">')+'</div>'+
+  '<div class="mc-row">'+field("Unique external notes reviewed (each source once)",'<input class="of-in" type="number" min="0" step="1" value="0" data-d="notes" style="width:90px">')+field("Unique test results reviewed",'<input class="of-in" type="number" min="0" step="1" value="0" data-d="results" style="width:90px">')+field("Unique tests ordered",'<input class="of-in" type="number" min="0" step="1" value="0" data-d="orders" style="width:90px">')+'</div>'+
   '<label class="mc-chk"><input type="checkbox" data-d="historian"><span>Assessment needed an independent historian</span></label>'+
   '<label class="mc-chk"><input type="checkbox" data-d="interp"><span>Independent interpretation of a test performed by another clinician (not separately reported)</span></label>'+
   '<label class="mc-chk"><input type="checkbox" data-d="discuss"><span>Discussion of management or test interpretation with an external clinician or appropriate source</span></label>'+
@@ -1574,28 +1741,34 @@ function mountEM(el){
   function dvals(){return{notes:+$('[data-d="notes"]').value||0,results:+$('[data-d="results"]').value||0,orders:+$('[data-d="orders"]').value||0,historian:$('[data-d="historian"]').checked,interp:$('[data-d="interp"]').checked,discuss:$('[data-d="discuss"]').checked};}
   function table(){var t={};$$('input[data-t]').forEach(function(i){t[i.dataset.t]=+i.value;});return t;}
   function run(){
-    var pt=$('[data-r="pt"]').value,P=lvl("p"),R=lvl("r"),D=MS.dataLevel(dvals()),M=MS.mdmLevel(P,D,R),code=MS.emCode(pt,M);
+    var pt=$('[data-r="pt"]').value,P=lvl("p"),R=lvl("r"),dv=dvals(),D=MS.dataLevel(dv),M=MS.mdmLevel(P,D,R),code=MS.emCode(pt,M);
+    var anyInput=ticked("p").length||ticked("r").length||dv.notes||dv.results||dv.orders||dv.historian||dv.interp||dv.discuss;
+    var frac=["notes","results","orders"].filter(function(k){return dv[k]&&Math.floor(dv[k])!==dv[k];});
     var met=[["Problems",P],["Data",D],["Risk",R]];
     var atLeast=met.filter(function(x){return x[1]>=M;}).map(function(x){return x[0];});
     var dl_=["None or minimal","Limited","Moderate","Extensive"];
-    var h='<div class="mc-cards">'+met.map(function(x,i){var names=i===2?LV[x[1]]:i===1?dl_[x[1]]:LV[x[1]];return '<div class="mc-card'+(x[1]>=M?" good":"")+'"><span>'+x[0]+"</span><b>"+esc(names)+"</b></div>";}).join("")+'<div class="mc-card warn"><span>MDM level</span><b>'+esc(LV[M])+'</b></div><div class="mc-card warn"><span>Code by MDM</span><b>'+code+"</b></div></div>";
-    h+='<div class="mc-res"><b>How it maps.</b> Two of the three elements must reach a level for that level to count. Here, '+atLeast.join(" and ")+" reach "+esc(LV[M].toLowerCase())+" or higher, so the MDM level is "+esc(LV[M].toLowerCase())+" and the code is "+code+".";
-    if(M<3){var nxt=met.filter(function(x){return x[1]<=M;}).map(function(x){return x[0];});h+=" To reach the next level, at least two elements would need to reach "+esc(LV[M+1].toLowerCase())+" in the documentation.";}
-    h+="</div>";
+    var h="";
+    if(frac.length)h+='<div class="mc-msg err">Data counts must be whole numbers of items. Fractional counts ('+frac.join(", ")+') were rounded down; enter the number of unique items.</div>';
+    if(!anyInput)h+='<div class="mc-msg">Nothing ticked yet. Tick the problems, data and risk elements documented for this visit; no MDM code is shown until something is ticked.</div>';
+    h+='<div class="mc-cards">'+met.map(function(x,i){var names=i===2?LV[x[1]]:i===1?dl_[x[1]]:LV[x[1]];return '<div class="mc-card'+(anyInput&&x[1]>=M?" good":"")+'"><span>'+x[0]+"</span><b>"+esc(names)+"</b></div>";}).join("")+'<div class="mc-card warn"><span>MDM level</span><b>'+(anyInput?esc(LV[M]):"not yet")+'</b></div><div class="mc-card warn"><span>Code by MDM</span><b>'+(anyInput?code:"none yet")+"</b></div></div>";
+    if(anyInput)h+='<div class="mc-res"><b>How it maps.</b> Two of the three elements must reach a level for that level to count. Here, '+atLeast.join(" and ")+" reach "+esc(LV[M].toLowerCase())+" or higher, so the MDM level is "+esc(LV[M].toLowerCase())+" and the code is "+code+".";
+    if(anyInput&&M<3){h+=" To reach the next level, at least two elements would need to reach "+esc(LV[M+1].toLowerCase())+" in the documentation.";}
+    if(anyInput)h+="</div>";
     var tk=ticked("p");if(tk.length)h+='<div class="of-note"><b>Problems ticked:</b> '+tk.map(esc).join("; ")+"</div>";
     tk=ticked("r");if(tk.length)h+='<div class="of-note"><b>Risk ticked:</b> '+tk.map(esc).join("; ")+"</div>";
     h+='<div class="of-note">Nothing ticked counts as the lowest level for that element. Code 99211 is not chosen by MDM and is not covered here.</div>';
     $('[data-r="res"]').innerHTML=h;
-    var mins=MS.num($('[data-r="mins"]').value),tc=null;
-    if(mins!=null)tc=MS.timeCode(pt,mins,table());
+    var mins=MS.num($('[data-r="mins"]').value),tc=null,terr=MS.timeTableErrors(pt,table());
+    if(mins!=null&&!terr.length)tc=MS.timeCode(pt,mins,table());
     var th="";
-    if(mins==null)th='<div class="of-note">Enter total minutes to see the time-based code.</div>';
+    if(terr.length)th='<div class="mc-msg err"><b>Time table not usable:</b> '+esc(terr.join("; "))+". Fix the thresholds; no time-based code is shown from an invalid table.</div>";
+    else if(mins==null)th='<div class="of-note">Enter total minutes to see the time-based code.</div>';
     else if(!tc)th='<div class="mc-res warn">'+mins+" minutes is below the lowest time threshold for this patient type, so time does not support a listed level.</div>";
     else{th='<div class="mc-res good">Time supports <b>'+tc.code+"</b> ("+mins+" minutes, threshold "+table()[tc.code]+").</div>";
       if(tc.level>M)th+='<div class="of-note">Time reaches a higher level than MDM. Either MDM or total time may be used to select the level, if documented and allowed by your payer and the current AMA CPT.</div>';
       else if(tc.level<M)th+='<div class="of-note">MDM reaches a higher level than time. Either may be used, if documented.</div>';}
     $('[data-r="tres"]').innerHTML=th;
-    last={patient:pt,problems:P,data:D,risk:R,mdm:M,code:code,time:tc&&tc.code};
+    last={patient:pt,problems:P,data:D,risk:R,mdm:anyInput?M:null,code:anyInput?code:null,time:tc&&tc.code};
   }
   el.addEventListener("change",run);el.addEventListener("input",run);
   run();
@@ -1629,7 +1802,7 @@ function mountDrg(el){
     {label:"Paid minus expected",num:true,val:function(r){return r.paidVar==null?-1e9:r.paidVar;},fmt:function(r){return r.paidVar==null?"":money(r.paidVar);}},
     {label:"Flags",val:function(r){return r.matched?r.flags.join("; "):"DRG not in your table";}}
   ],{rowCls:function(r){return !r.matched?"r-grey":r.flags.length?"r-warn":"";},empty:"Nothing to show."});
-  var g2=grid($('[data-r="bydrg"]'),[{label:"DRG",val:function(r){return r.drg;}},{label:"Cases",num:true,val:function(r){return r.n;}},{label:"Weight",num:true,val:function(r){return r.weight;},fmt:function(r){return r.weight.toFixed(4);}},{label:"Expected payment",num:true,val:function(r){return r.expected;},fmt:function(r){return money(r.expected);}},{label:"Avg LOS",num:true,val:function(r){return r.avgLos==null?-1:r.avgLos;},fmt:function(r){return r.avgLos==null?"":String(r.avgLos);}},{label:"GMLOS",num:true,val:function(r){return r.gmlos==null?-1:r.gmlos;},fmt:function(r){return r.gmlos==null?"":String(r.gmlos);}},{label:"Avg LOS minus GMLOS",num:true,val:function(r){return r.avgLosVar==null?-1e9:r.avgLosVar;},fmt:function(r){return r.avgLosVar==null?"":(r.avgLosVar>0?"+":"")+r.avgLosVar;}}],{empty:"Run the calculation."});
+  var g2=grid($('[data-r="bydrg"]'),[{label:"DRG",val:function(r){return r.drg;}},{label:"Cases",num:true,val:function(r){return r.n;}},{label:"Weight",num:true,val:function(r){return r.weight;},fmt:function(r){return r.weight.toFixed(4);}},{label:"Expected payment",num:true,val:function(r){return r.expected==null?-1:r.expected;},fmt:function(r){return r.expected==null?"":money(r.expected);}},{label:"Avg LOS",num:true,val:function(r){return r.avgLos==null?-1:r.avgLos;},fmt:function(r){return r.avgLos==null?"":String(r.avgLos);}},{label:"GMLOS",num:true,val:function(r){return r.gmlos==null?-1:r.gmlos;},fmt:function(r){return r.gmlos==null?"":String(r.gmlos);}},{label:"Avg LOS minus GMLOS",num:true,val:function(r){return r.avgLosVar==null?-1e9:r.avgLosVar;},fmt:function(r){return r.avgLosVar==null?"":(r.avgLosVar>0?"+":"")+r.avgLosVar;}}],{empty:"Run the calculation."});
   tableInput($('[data-r="inT"]'),{label:"Drop your DRG weight table (CSV or xlsx)",sample:function(){return DRG_SAMPLE_T;},onData:function(t){T=t;mT=MS.autoMap(t.headers,DRG_T_SPECS);mapper($('[data-r="mapT"]'),DRG_T_SPECS,t.headers,mT,run);run();},onClear:function(){T=null;$('[data-r="mapT"]').innerHTML="";}});
   tableInput($('[data-r="inE"]'),{label:"Drop encounters (CSV or xlsx)",sample:function(){return DRG_SAMPLE_E;},onData:function(t){E=t;mE=MS.autoMap(t.headers,DRG_E_SPECS);mapper($('[data-r="mapE"]'),DRG_E_SPECS,t.headers,mE,run);run();},onClear:function(){E=null;$('[data-r="mapE"]').innerHTML="";}});
   function c(r,i){return i>=0?r[i]:"";}
@@ -1640,11 +1813,12 @@ function mountDrg(el){
     var encs=E.rows.map(function(r,i){return{row:i+2,id:c(r,mE.id),drg:c(r,mE.drg),los:c(r,mE.los),charges:c(r,mE.charges),paid:c(r,mE.paid)};});
     out=MS.drgCalc(encs,tbl,{baseRate:base,losDays:$('[data-r="ld"]').value,losMult:$('[data-r="lm"]').value,shortMult:$('[data-r="sm"]').value,chargeRatio:$('[data-r="cr"]').value,chargeAbs:$('[data-r="ca"]').value});
     var S=out.summary,w=[];
-    if(base==null||base<=0)w.push("Enter your base rate to see expected payments. CMI and LOS results do not need it.");
+    if(base==null||base<=0)w.push("Enter your base rate to see expected payments. CMI and LOS results do not need it. Expected payment is left blank, not $0, until a base rate is entered.");
+    (S.warnings||[]).forEach(function(x){w.push(x);});
     if(mT.drg<0||mT.weight<0)w.push("Map the DRG and weight columns of the table.");
     if(mE.drg<0)w.push("Map the DRG column of the encounters.");
     msg($('[data-r="msg"]'),w.join(" "),"");
-    cards($('[data-r="cards"]'),[["Encounters",String(S.encounters),S.matched+" matched a DRG in your table"],["Case mix index",S.cmi==null?"":S.cmi.toFixed(4),"total weight "+S.sumWeight,S.cmi==null?"":"good"],["Expected payment",money(S.expectedTotal),"weight x base rate"],
+    cards($('[data-r="cards"]'),[["Encounters",String(S.encounters),S.matched+" matched a DRG in your table"],["Case mix index",S.cmi==null?"":S.cmi.toFixed(4),"total weight "+S.sumWeight,S.cmi==null?"":"good"],["Expected payment",S.expectedTotal==null?"":money(S.expectedTotal),S.expectedTotal==null?"enter a base rate":"weight x base rate"],
       ["Charges",money(S.chargesTotal),S.expectedToCharges==null?"":"expected is "+(S.expectedToCharges*100).toFixed(1)+"% of matched charges"],["Average LOS",S.avgLos==null?"":String(S.avgLos),S.avgGmlos==null?"":"GMLOS "+S.avgGmlos],
       ["Total days over or under GMLOS",S.avgLosVar==null?"":String(S.losVarTotal),S.avgLosVar==null?"":"average "+(S.avgLosVar>0?"+":"")+S.avgLosVar+" days",S.losVarTotal>0?"warn":"good"],["Flagged",String(S.flagged),"by your thresholds",S.flagged?"warn":"good"]].concat(S.paidN?[["Paid minus expected",money(S.paidVsExpected),S.paidN+" encounter(s) with paid amounts",S.paidVsExpected<0?"bad":"good"]]:[]));
     $('[data-r="unm"]').innerHTML=S.unmatched?'<div class="mc-msg err"><b>DRG not in your table ('+S.unmatched+" encounter(s)):</b> "+S.unmatchedDrgs.map(function(u){return esc(u.drg)+" ("+u.count+")";}).join(", ")+". They are left out of the CMI and the expected payment.</div>":"";
@@ -1658,13 +1832,13 @@ function mountDrg(el){
     if(!out)return;
     var rows=[["Row","Encounter","DRG","Weight","Expected payment","LOS","GMLOS","LOS minus GMLOS","Charges","Paid","Paid minus expected","Flags"]];
     out.rows.forEach(function(r){rows.push([r.row,r.id,r.drg,r.weight==null?"":r.weight,r.expected==null?"":r.expected,r.los==null?"":r.los,r.gmlos==null?"":r.gmlos,r.losVar==null?"":r.losVar,r.charges==null?"":r.charges,r.paid==null?"":r.paid,r.paidVar==null?"":r.paidVar,r.matched?r.flags.join("; "):"DRG not in your table"]);});
-    var S=out.summary;rows.push([]);rows.push(["Case mix index",S.cmi==null?"":S.cmi]);rows.push(["Expected payment total",S.expectedTotal]);
+    var S=out.summary;rows.push([]);rows.push(["Case mix index",S.cmi==null?"":S.cmi]);rows.push(["Expected payment total",S.expectedTotal==null?"":S.expectedTotal]);
     dl(rows,"drg-expected-payment.csv");
   });
   $('[data-r="ex2"]').addEventListener("click",function(){
     if(!out)return;
     var rows=[["DRG","Cases","Weight","Expected payment","Charges","Avg LOS","GMLOS","Avg LOS minus GMLOS"]];
-    out.byDrg.forEach(function(r){rows.push([r.drg,r.n,r.weight,r.expected,r.charges,r.avgLos==null?"":r.avgLos,r.gmlos==null?"":r.gmlos,r.avgLosVar==null?"":r.avgLosVar]);});
+    out.byDrg.forEach(function(r){rows.push([r.drg,r.n,r.weight,r.expected==null?"":r.expected,r.charges,r.avgLos==null?"":r.avgLos,r.gmlos==null?"":r.gmlos,r.avgLosVar==null?"":r.avgLosVar]);});
     dl(rows,"drg-summary.csv");
   });
   el.__drg={run:run,result:function(){return out;}};
@@ -1688,7 +1862,7 @@ function mountWorklist(el){
   '<div data-r="msg"></div><div class="mc-cards" data-r="cards"></div><div class="mc-h">Daily counts</div><div data-r="days"></div>'+
   '<div class="mc-h">Worklist</div><div class="mc-row">'+field("Category",'<select class="of-sel" data-r="fcat">'+optList(MS.WL_CATS.concat(["(none)"]),"All")+"</select>")+field("Priority",'<select class="of-sel" data-r="fpri">'+optList(MS.WL_PRI.concat(["(none)"]),"All")+"</select>")+
   field("Owner",'<select class="of-sel" data-r="fown"><option value="">All</option></select>')+field("Status",'<select class="of-sel" data-r="fsta">'+optList(MS.WL_STATUS,"All")+"</select>")+
-  field("Age",'<select class="of-sel" data-r="fage"><option value="">All</option><option value="green">Green</option><option value="amber">Amber</option><option value="red">Red</option></select>')+field("Search",'<input class="of-in" data-r="ftx" placeholder="account, payer, note">')+
+  field("Age",'<select class="of-sel" data-r="fage"><option value="">All</option><option value="green">Green</option><option value="amber">Amber</option><option value="red">Red</option><option value="future">Future date (check)</option></select>')+field("Search",'<input class="of-in" data-r="ftx" placeholder="account, payer, note">')+
   '<label class="of-note"><input type="checkbox" data-r="fop"> Open only</label></div>'+
   '<div class="of-bar"><span class="of-note" data-r="selc">0 selected</span><select class="of-sel" data-r="bcat">'+optList(MS.WL_CATS,"Category...")+'</select><select class="of-sel" data-r="bpri">'+optList(MS.WL_PRI,"Priority...")+'</select><input class="of-in" data-r="bown" placeholder="Owner..." style="width:110px"><select class="of-sel" data-r="bsta">'+optList(MS.WL_STATUS,"Status...")+'</select>'+
   '<button type="button" class="of-btn pri" data-r="bsel">Apply to selected</button><button type="button" class="of-btn" data-r="ball">Apply to all filtered</button><button type="button" class="of-btn" data-r="brm">Remove selected</button></div>'+
@@ -1702,7 +1876,7 @@ function mountWorklist(el){
   function refreshDateCols(){var cur=S.dateCol;$('[data-r="dcol"]').innerHTML='<option value="-1">(date added)</option>'+S.cols.map(function(c,i){return '<option value="'+i+'">'+esc(c)+"</option>";}).join("");$('[data-r="dcol"]').value=String(cur);}
   function counts(){
     var C=MS.wlCounts(S,now());
-    cards($('[data-r="cards"]'),[["Accounts",String(C.total),C.open+" open"],["Added today",String(C.addedToday)],["Closed today",String(C.closedToday),"","good"],["Green",String(C.bands.green),"under "+S.amber+" days","good"],["Amber",String(C.bands.amber),S.amber+" to "+(S.red-1)+" days",C.bands.amber?"warn":""],["Red",String(C.bands.red),S.red+" days or more",C.bands.red?"bad":""]].concat(MS.WL_CATS.concat(["(none)"]).filter(function(k){return C.byCategory[k];}).map(function(k){return[k==="(none)"?"No category":k,String(C.byCategory[k])];})));
+    cards($('[data-r="cards"]'),[["Accounts",String(C.total),C.open+" open"],["Added today",String(C.addedToday)],["Closed today",String(C.closedToday),"","good"],["Green",String(C.bands.green),"under "+S.amber+" days","good"],["Amber",String(C.bands.amber),S.amber+" to "+(S.red-1)+" days",C.bands.amber?"warn":""],["Red",String(C.bands.red),S.red+" days or more",C.bands.red?"bad":""],["Future date",String(C.bands.future||0),"service date after today: check the date",C.bands.future?"bad":"good"]].concat(MS.WL_CATS.concat(["(none)"]).filter(function(k){return C.byCategory[k];}).map(function(k){return[k==="(none)"?"No category":k,String(C.byCategory[k])];})));
     var h='<div class="mc-grid"><table class="mc-tbl"><thead><tr><th>Date</th><th>Added</th><th>Closed</th></tr></thead><tbody>'+C.days.slice(0,14).map(function(d){return "<tr><td>"+esc(d.date)+'</td><td class="n">'+d.added+'</td><td class="n">'+d.closed+"</td></tr>";}).join("")+"</tbody></table></div>";
     $('[data-r="days"]').innerHTML=C.days.length?h:'<div class="of-note">No accounts yet.</div>';
     return C;
@@ -1716,9 +1890,9 @@ function mountWorklist(el){
       var band=MS.wlBand(S,r,now()),age=MS.wlAge(S,r,now());
       h+='<tr class="'+(band==="closed"?"r-grey":"mc-age-"+band)+'" data-id="'+r.id+'"><td><input type="checkbox" data-a="sel"'+(sel[r.id]?" checked":"")+' aria-label="Select row"></td><td>'+r.id+"</td>"+show.map(function(c,i){return "<td>"+esc(r.cells[i])+"</td>";}).join("")+
         '<td><select class="mc-in" data-f="category">'+optList(MS.WL_CATS,"")+"</select></td><td><select class=\"mc-in\" data-f=\"priority\">"+optList(MS.WL_PRI,"")+"</select></td>"+
-        '<td><input class="mc-in" data-f="owner" value="'+esc(r.owner)+'"></td><td><select class="mc-in" data-f="status">'+optList(MS.WL_STATUS)+'</select></td><td><input class="mc-in" data-f="notes" value="'+esc(r.notes)+'" style="min-width:140px"></td><td class="n">'+(age==null?"":age+" d")+"</td></tr>";
+        '<td><input class="mc-in" data-f="owner" value="'+esc(r.owner)+'"></td><td><select class="mc-in" data-f="status">'+optList(MS.WL_STATUS)+'</select></td><td><input class="mc-in" data-f="notes" value="'+esc(r.notes)+'" style="min-width:140px"></td><td class="n">'+(age==null?"":band==="future"?"future date ("+(-age)+" d ahead)":age+" d")+"</td></tr>";
     });
-    h+="</tbody></table></div>"+(rows.length?"":'<div class="mc-foot">No accounts match the filters.</div>');
+    h+="</tbody></table></div>"+(S.cols.length>6?'<div class="mc-foot">Showing the first 6 of '+S.cols.length+' columns. The other '+(S.cols.length-6)+' column(s) are in the CSV/XLSX export.</div>':"")+(rows.length?"":'<div class="mc-foot">No accounts match the filters.</div>');
     $('[data-r="tbl"]').innerHTML=h;
     Array.prototype.forEach.call($('[data-r="tbl"]').querySelectorAll("tr[data-id]"),function(tr){
       var r=S.rows.filter(function(x){return x.id===+tr.dataset.id;})[0];
@@ -1765,7 +1939,7 @@ function mountWorklist(el){
   function stamp(){return MS.fmtDate(now());}
   $('[data-r="bk"]').addEventListener("click",function(){UI.download(new Blob([MS.wlBackup(S)],{type:"application/json"}),"worklist-backup-"+stamp()+".json");S.dirty=false;});
   $('[data-r="rs"]').addEventListener("click",function(){$('[data-r="rsf"]').click();});
-  function restore(text){var r=MS.wlRestore(S,text);if(!r.ok){msg($('[data-r="msg"]'),r.error,"err");return;}sel={};page=0;$('[data-r="amb"]').value=S.amber;$('[data-r="red"]').value=S.red;msg($('[data-r="msg"]'),"Restored "+r.count+" account(s) from the backup.","ok");refreshDateCols();render();}
+  function restore(text){var r=MS.wlRestore(S,text);if(!r.ok){msg($('[data-r="msg"]'),r.error,"err");return;}sel={};page=0;$('[data-r="amb"]').value=S.amber;$('[data-r="red"]').value=S.red;msg($('[data-r="msg"]'),"Restored "+r.count+" account(s) from the backup."+((r.warnings&&r.warnings.length)?" "+r.warnings.join(" "):""),(r.warnings&&r.warnings.length)?"":"ok");refreshDateCols();render();}
   $('[data-r="rsf"]').addEventListener("change",function(){var f=$('[data-r="rsf"]').files[0];if(f)UI.readText(f).then(restore);$('[data-r="rsf"]').value="";});
   $('[data-r="xc"]').addEventListener("click",function(){dl(MS.wlExportRows(S,now(),MS.wlFilter(S,filt(),now())),"revenue-integrity-worklist-"+stamp()+".csv");S.dirty=false;});
   $('[data-r="xx"]').addEventListener("click",function(){
@@ -1798,34 +1972,36 @@ function mountQuery(el){
   '<label class="mc-fld" style="margin-top:6px">Clinical indicators from the record (one per line, with date and source)<textarea class="mc-ta" data-r="ind" spellcheck="false"></textarea></label><div class="of-note" data-r="hint"></div>'+
   '<label class="mc-fld" style="margin-top:6px">Response options (one per line, editable; other and unable to determine are added for you)<textarea class="mc-ta" data-r="opts" spellcheck="false"></textarea></label></div>'+
   '<div><div class="mc-h">Formatted query</div><div data-r="warn"></div><textarea class="mc-pre" data-r="out" readonly style="width:100%;box-sizing:border-box;min-height:380px"></textarea>'+
-  '<div class="of-bar"><button type="button" class="of-btn pri" data-r="copy">Copy query</button><button type="button" class="of-btn" data-r="dlt">Download .txt</button></div></div></div>';
+  '<div class="of-bar"><button type="button" class="of-btn pri" data-r="copy">Copy query</button><button type="button" class="of-btn" data-r="dlt">Download .txt</button></div>'+
+  '<label class="of-note"><input type="checkbox" data-r="override"> I have checked this query against our organization policy and want to copy or download it anyway</label></div></div>';
   var $=function(s){return el.querySelector(s);};
-  var cur=0;
+  var cur=0,check=null;
   function load(i){cur=i;var t=T[i];$('[data-r="opts"]').value=t.options.join("\n");$('[data-r="hint"]').textContent=t.hint;$('[data-r="subj"]').placeholder=t.ph;render();}
   function render(){
     var t=T[cur],opts=$('[data-r="opts"]').value.split(/\r?\n/);
     var text=MS.buildQuery(t,{date:$('[data-r="date"]').value,to:$('[data-r="to"]').value,from:$('[data-r="from"]').value,subject:$('[data-r="subj"]').value,indicators:$('[data-r="ind"]').value,options:opts});
     $('[data-r="out"]').value=text;
-    var w=[],body=$('[data-r="ind"]').value+"\n"+$('[data-r="opts"]').value+"\n"+$('[data-r="subj"]').value;
-    if(MS.QUERY_BANNED.test(body))w.push("Wording that refers to payment, reimbursement, DRG, CC or MCC, quality scores or similar was found in your text. Remove it. A compliant query never mentions financial or severity impact.");
-    if(opts.filter(function(x){return x.trim();}).length<2)w.push("A multiple choice query normally offers at least two clinically supported options besides other and unable to determine.");
-    if(!$('[data-r="ind"]').value.trim())w.push("Add the clinical indicators from the record. A query without supporting indicators is not compliant practice.");
-    $('[data-r="warn"]').innerHTML=w.map(function(x){return '<div class="mc-msg">'+esc(x)+"</div>";}).join("");
+    check=MS.queryCheck(t,{date:$('[data-r="date"]').value,to:$('[data-r="to"]').value,from:$('[data-r="from"]').value,subject:$('[data-r="subj"]').value,indicators:$('[data-r="ind"]').value,options:opts});
+    var blocked=check.errors.length&&!el.querySelector('[data-r="override"]').checked;
+    $('[data-r="copy"]').disabled=!!blocked;$('[data-r="dlt"]').disabled=!!blocked;
+    $('[data-r="warn"]').innerHTML=check.errors.map(function(x){return '<div class="mc-msg err">'+esc(x)+(blocked?" Copy and download are blocked until this is fixed, or tick the policy-check box below.":"")+"</div>";}).join("");
   }
   $('[data-r="tpl"]').addEventListener("change",function(){load(+$('[data-r="tpl"]').value);});
   ["date","to","from","subj","ind","opts"].forEach(function(k){$('[data-r="'+k+'"]').addEventListener("input",render);});
+  $('[data-r="override"]').addEventListener("change",render);
   $('[data-r="copy"]').addEventListener("click",function(){copyText($('[data-r="out"]').value,$('[data-r="out"]'));});
   $('[data-r="dlt"]').addEventListener("click",function(){dlText($('[data-r="out"]').value,"physician-query-"+T[cur].id+".txt");});
   load(0);
-  el.__q={load:load,text:function(){return $('[data-r="out"]').value;}};
+  el.__q={load:load,render:render,check:function(){return check;},text:function(){return $('[data-r="out"]').value;}};
 }
 
 /* ================================================================== 8. Code list cleaner */
 function mountCleaner(el){
   css();
   el.innerHTML=PRIV+'<div class="of-note">Paste codes separated by new lines, commas, spaces, semicolons or tabs. The tool normalises, removes duplicates and sorts. It checks format only: it does not know whether a code is valid or current.</div>'+
-  '<textarea class="mc-ta" data-r="in" spellcheck="false" style="min-height:120px" placeholder="e11.9, I10 E119&#10;99213-25&#10;j1100"></textarea>'+
+  '<textarea class="mc-ta" data-r="in" spellcheck="false" style="min-height:120px" placeholder="e11.9, I10 E119&#10;99213-25&#10;E1165"></textarea>'+
   '<div class="mc-row">'+field("ICD-10 format",'<select class="of-sel" data-r="icd"><option value="dotted">With decimal point (E11.9)</option><option value="plain">Without decimal point (E119)</option></select>')+
+  field("Letter + 4 digits (E1165 or J1100)",'<select class="of-sel" data-r="ld"><option value="auto">Auto: dotted ICD-10-CM, flagged ambiguous</option><option value="icd">ICD-10-CM (E11.65)</option><option value="hcpcs">HCPCS Level II (J1100)</option></select>')+
   field("Sort",'<select class="of-sel" data-r="sort"><option value="alpha">Code order</option><option value="family">By code family, then code</option><option value="none">As entered</option></select>')+
   field("Output separator",'<select class="of-sel" data-r="sep"><option value="\\n">New line</option><option value=",">Comma</option><option value=", ">Comma and space</option><option value=" ">Space</option><option value=";">Semicolon</option><option value="\\t">Tab</option></select>')+
   '<label class="of-note"><input type="checkbox" data-r="dd" checked> Remove duplicates</label><label class="of-note"><input type="checkbox" data-r="kinv"> Keep invalid entries in the output</label></div>'+
@@ -1836,13 +2012,13 @@ function mountCleaner(el){
   var gf=grid($('[data-r="fam"]'),[{label:"Code family",val:function(r){return r[0];}},{label:"Count",num:true,val:function(r){return r[1];}}],{empty:"Nothing yet."});
   function sepv(){var v=$('[data-r="sep"]').value;return v==="\\n"?"\n":v==="\\t"?"\t":v;}
   function run(){
-    last=MS.cleanCodes($('[data-r="in"]').value,{icd:$('[data-r="icd"]').value,sort:$('[data-r="sort"]').value,keepDups:!$('[data-r="dd"]').checked,keepInvalid:$('[data-r="kinv"]').checked});
+    last=MS.cleanCodes($('[data-r="in"]').value,{icd:$('[data-r="icd"]').value,letterDigit:$('[data-r="ld"]').value,sort:$('[data-r="sort"]').value,keepDups:!$('[data-r="dd"]').checked,keepInvalid:$('[data-r="kinv"]').checked});
     $('[data-r="out"]').value=last.out.join(sepv());
     cards($('[data-r="cards"]'),[["Entries read",String(last.total)],["Unique valid",String(last.unique),"",last.unique?"good":""],["Duplicates removed",String(last.dups)],["Invalid format",String(last.invalid.length),"",last.invalid.length?"bad":"good"]]);
-    $('[data-r="inv"]').innerHTML=last.invalid.length?'<div class="mc-msg err"><b>Invalid format:</b> '+last.invalid.map(esc).join(", ")+"</div>":"";
+    $('[data-r="inv"]').innerHTML=(last.ambiguous&&last.ambiguous.length?'<div class="mc-msg"><b>Ambiguous format:</b> '+last.ambiguous.map(esc).join(", ")+' could be no-decimal ICD-10-CM or HCPCS Level II; format alone cannot tell. They are shown dotted as ICD-10-CM. If this list is HCPCS, change "Letter + 4 digits" above to HCPCS Level II.</div>':"")+(last.invalid.length?'<div class="mc-msg err"><b>Invalid format:</b> '+last.invalid.map(esc).join(", ")+"</div>":"");
     gf.set(Object.keys(last.families).sort().map(function(k){return[k,last.families[k]];}));
   }
-  ["in","icd","sort","sep","dd","kinv"].forEach(function(k){var e=$('[data-r="'+k+'"]');e.addEventListener("input",run);e.addEventListener("change",run);});
+  ["in","icd","ld","sort","sep","dd","kinv"].forEach(function(k){var e=$('[data-r="'+k+'"]');e.addEventListener("input",run);e.addEventListener("change",run);});
   $('[data-r="copy"]').addEventListener("click",function(){copyText($('[data-r="out"]').value,$('[data-r="out"]'));});
   $('[data-r="dlt"]').addEventListener("click",function(){dlText($('[data-r="out"]').value,"cleaned-code-list.txt");});
   $('[data-r="clr"]').addEventListener("click",function(){$('[data-r="in"]').value="";run();});
