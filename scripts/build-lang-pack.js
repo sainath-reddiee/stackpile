@@ -27,7 +27,60 @@ const out =
   "if(typeof CAT_I18N!==\"undefined\")CAT_I18N[L]=" + JSON.stringify(cats) + ";\n" +
   "})();\n";
 const dest = path.join(__dirname, "..", "assets", "i18n-" + lang + ".js");
-fs.writeFileSync(dest, out);
+/* Clobber guard (23 Dec 2026): c179c20 regenerated packs whole-file and
+   silently deleted the phrases/chrome/categories + appended tool-UI
+   tranche blocks runtime expects. Never drop existing blocks: preserve
+   any trailing blocks after the generated pack verbatim, and fail
+   loudly if the new segment counts shrink below the existing pack's
+   or the existing structure is not recognised. To intentionally
+   shrink a pack, delete the file first so the drop is explicit. */
+let finalOut = out;
+if (fs.existsSync(dest)) {
+  const existing = fs.readFileSync(dest, "utf8");
+  const vm = require("vm");
+  const sandbox = { window: {}, TOOL_I18N: {}, I18N: { [lang]: {} }, CAT_I18N: {}, __SP_PHRASES: {} };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  try { vm.runInContext(existing, sandbox); }
+  catch (e) { console.error("build-lang-pack: existing " + dest + " does not evaluate (" + e.message + "); refusing to overwrite"); process.exit(1); }
+  const n = (o) => (o ? Object.keys(o).length : 0);
+  const before = { tools: n(sandbox.TOOL_I18N[lang]), phrases: n(sandbox.__SP_PHRASES[lang]),
+    chrome: n(sandbox.I18N[lang]), cats: n(sandbox.CAT_I18N[lang]) };
+  const after = { tools: n(tools), phrases: n(phrases), chrome: n(chrome), cats: n(cats) };
+  /* Trailing appended blocks (tool-UI tranches) merge phrases on top of
+     the generated segment, so phrase count is judged after preserving
+     them, below; the other segments must not shrink at all. */
+  for (const k of ["tools", "chrome", "cats"])
+    if (after[k] < before[k]) {
+      console.error("build-lang-pack: refusing to shrink " + lang + " " + k + " " + before[k] + " -> " + after[k] +
+        " in " + dest + " (would drop existing entries; delete the pack first if intentional)");
+      process.exit(1);
+    }
+  const mainEnd = existing.indexOf("\n})();\n");
+  if (mainEnd < 0) {
+    console.error("build-lang-pack: existing " + dest + " has no recognised generated-pack ending; refusing to overwrite and risk dropping blocks");
+    process.exit(1);
+  }
+  const trailing = existing.slice(mainEnd + "\n})();\n".length);
+  if (trailing.trim()) {
+    finalOut = out + trailing.replace(/^\n+/, "");
+    const check = { window: {}, TOOL_I18N: {}, I18N: { [lang]: {} }, CAT_I18N: {}, __SP_PHRASES: {} };
+    check.window = check;
+    vm.createContext(check);
+    vm.runInContext(finalOut, check);
+    if (n(check.__SP_PHRASES[lang]) < before.phrases) {
+      console.error("build-lang-pack: refusing to shrink " + lang + " phrases " + before.phrases + " -> " +
+        n(check.__SP_PHRASES[lang]) + " in " + dest + " (would drop existing entries)");
+      process.exit(1);
+    }
+    console.log(lang + ": preserved " + trailing.trim().split("\n").length + " trailing block line(s) from existing pack");
+  } else if (after.phrases < before.phrases) {
+    console.error("build-lang-pack: refusing to shrink " + lang + " phrases " + before.phrases + " -> " + after.phrases +
+      " in " + dest + " (would drop existing entries; delete the pack first if intentional)");
+    process.exit(1);
+  }
+}
+fs.writeFileSync(dest, finalOut);
 console.log(lang, "tools", Object.keys(tools).length, "phrases", Object.keys(phrases).length,
   "chrome", Object.keys(chrome).length, "cats", Object.keys(cats).length,
-  "bytes", out.length, "->", dest);
+  "bytes", finalOut.length, "->", dest);

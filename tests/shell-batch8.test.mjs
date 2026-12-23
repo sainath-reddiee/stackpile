@@ -7,16 +7,22 @@
    IndexedDB/Cache Storage are recording fakes (jsdom has neither), so
    those assertions cover "Clear data asks for deletion", not the
    browser's own deletion. Mobile/dark are checked statically.
-   Run:  npm i jsdom (anywhere) && node tests/shell-batch8.test.mjs
-         (set JSDOM_PATH=<...>/node_modules/jsdom/lib/api.js if jsdom
-         is not resolvable from the repo)                                    */
+   Run:  npm ci (once, installs the pinned jsdom devDependency)
+         node tests/shell-batch8.test.mjs
+   jsdom is pinned in package.json/package-lock.json. If it is not
+   installed this suite hard-fails — it must never silently skip.    */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 let JSDOM, VirtualConsole;
 try { ({ JSDOM, VirtualConsole } = await import("jsdom")); }
-catch { ({ JSDOM, VirtualConsole } = await import(process.env.JSDOM_PATH || "/tmp/b8test/node_modules/jsdom/lib/api.js")); }
+catch (e) {
+  console.error("FATAL: jsdom is not installed. Run `npm ci` in the repo root " +
+    "(jsdom is pinned in package.json), then re-run this test. " +
+    "Original error: " + e.message);
+  process.exit(1);
+}
 const vc = new VirtualConsole();
 vc.on("jsdomError", e => { if (!/Could not load|Could not parse CSS/.test(e.message)) console.log("PAGE-ERR", e.message.slice(0, 200)); });
 
@@ -57,9 +63,12 @@ async function load(route, seed = {}) {
   for (const [k, v] of Object.entries(seed.session || {})) w.sessionStorage.setItem(k, v);
   /* jsdom's own script loading stalls on this page's subresources, so run
      the page's scripts in document order ourselves (local files only;
-     data:/CDN bundles are not shell code). */
+     data:/CDN bundles are not shell code). Snapshot the list first:
+     document.scripts is a live collection, and a boot script that
+     appends a <script> to <head> (loadToolI18n on a locale URL) shifts
+     the indices and makes a live iteration re-run scripts forever. */
   const ctx = dom.getInternalVMContext();
-  for (const s of w.document.scripts) {
+  for (const s of [...w.document.scripts]) {
     const src = s.getAttribute("src") || "";
     if (src.startsWith("data:") || /^https?:/.test(src)) continue;
     const code = src ? fs.readFileSync(path.join(ROOT, src.split("?")[0]), "utf8") : s.textContent;
@@ -118,16 +127,27 @@ await sleep(200);
 check("settings saved", (() => { const v = JSON.parse(w.localStorage.getItem("stackpile_settings_v1") || "{}");
   return v.imgQ === "92" && v.aiAuto === true; })(), w.localStorage.getItem("stackpile_settings_v1"));
 
-/* language save + honesty */
+/* language save + honesty. Picking a static locale no longer switches
+   in place: setLanguage saves the choice and navigates to the locale
+   endpoint (/es/, owner rule 16 Dec 2026). jsdom cannot navigate to
+   another document, so assert the saved key, the exact target the
+   picker computes, and that the note honestly describes the deal. */
 w.setLanguage("es"); await sleep(300);
 check("language saved", w.localStorage.getItem("stackpile_lang_v1") === "es");
-check("lang note honest (es)", /inglés/.test(d.querySelector('[data-i18n="langModalNote"]').textContent),
-  d.querySelector('[data-i18n="langModalNote"]').textContent);
+check("spanish pick targets /es/ endpoint", w.spLocaleTarget("es", "/", "", "") === "/es/",
+  w.spLocaleTarget("es", "/", "", ""));
+check("lang note honest (es)", (() => {
+  const note = d.querySelector('[data-i18n="langModalNote"]').textContent;
+  return /remembered/.test(note) && /Spanish/.test(note) &&
+    /results stay/.test(note);
+})(), d.querySelector('[data-i18n="langModalNote"]').textContent);
 check("tool names stay English", w.tName(w.toolById("pdf-merge")) === w.toolById("pdf-merge").name);
 const seed1 = dump(w); close();
 
-/* reload: settings + language restored */
-({ w, d, close } = await load("/", { local: seed1 }));
+/* reload at the locale endpoint the pick navigates to: settings +
+   language restored (locale is pinned by the /es/ URL, not by
+   localStorage on the unprefixed home page) */
+({ w, d, close } = await load("/es/", { local: seed1 }));
 check("settings restored after reload", w.SETTINGS.imgQ === "92" && w.SETTINGS.aiAuto === true && d.getElementById("setImgQ").value === "92");
 check("language restored after reload", w.CUR_LANG === "es" && d.getElementById("langSel").value === "es" && d.documentElement.lang === "es",
   w.CUR_LANG + "/" + d.getElementById("langSel").value);
@@ -211,7 +231,11 @@ check("dark theme restored", dark.d.documentElement.getAttribute("data-theme") =
 dark.close();
 const css = html + fs.readFileSync(path.join(ROOT, "assets/js/shell-batch8.js"), "utf8");
 check("mobile crumb CSS present", /@media \(max-width:720px\)\{\.sp-crumbs/.test(css));
-check("focus-visible global rule present", /a:focus-visible,button:focus-visible/.test(html));
+/* The global focus ring moved out of index.html into the external
+   shell stylesheet; assert it there, with its outline intact. */
+const shellCss = fs.readFileSync(path.join(ROOT, "assets/css/shell.css"), "utf8");
+check("focus-visible global rule present",
+  /a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,\[tabindex\]:focus-visible\{outline:3px solid var\(--teal\);outline-offset:2px\}/.test(shellCss));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 server.kill();

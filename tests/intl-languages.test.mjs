@@ -25,9 +25,13 @@ for (const lang of LANGS) {
     for (const id of toolIds) {
       assert.ok(tools[id] && tools[id][0] && tools[id][1], `${lang} ${id} name+desc`);
     }
-    /* 774 base phrases; fr/de/pt also carry the 460 tool-internal UI block */
-    assert.equal(Object.keys(s.__SP_PHRASES[lang]).length,
-      ["fr", "de", "pt"].includes(lang) ? 774 + 460 : 774);
+    /* 774 base phrases + 8,586 tool-internal UI phrases = 9,360 in every
+       pack (restored 23 Dec 2026 after c179c20 whole-pack clobber deleted
+       them; the old 774/1,234 exact counts predated the tool-UI tranches).
+       Floor, not exact, so added phrases pass but any drop below the
+       restored coverage fails. */
+    assert.ok(Object.keys(s.__SP_PHRASES[lang]).length >= 9360,
+      `${lang} phrases ${Object.keys(s.__SP_PHRASES[lang]).length} < 9360`);
     assert.ok(Object.keys(s.I18N[lang]).length >= 67);
     assert.equal(Object.keys(s.CAT_I18N[lang]).length, 27);
     // prices / email survive verbatim somewhere in phrases

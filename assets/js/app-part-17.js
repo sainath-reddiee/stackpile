@@ -2275,8 +2275,9 @@ function syncRoute(){
        (SP_HIST.route===null&&ROUTE_FINAL_DONE&&!SP_HIST.seeded)){
       /* Boot canonicalisation (incl. unknown-route landing), popstate
          restore, or in-app-Back restore: current entry only. Note a
-         home start never runs the final boot pass, so this must not
-         key off ROUTE_FINAL_DONE alone or no entry would ever push. */
+         home start's final boot pass only completes on window load,
+         so this must not key off ROUTE_FINAL_DONE alone or a
+         pre-load navigation would never push. */
       history.replaceState(spHistState(r,SP_POPPING?SP_POP_SCROLL:(history.state&&history.state.sp?history.state.scroll||0:0)),"",spLocaleUrl(r));
     }else if(SP_HIST.route===null||spRoutePath(r)!==spRoutePath(SP_HIST.route)){
       /* Real navigation: save where this entry was left, then push. */
@@ -2293,10 +2294,30 @@ function syncRoute(){
   ROUTE_SYNCING=false;
 }
 var ROUTE_FINAL_DONE=false;
-/* Safety net: if a late script fails to load, still open the held route once everything has loaded. */
+/* Safety net: if a late script fails to load, still open the held route once everything has loaded.
+   The final pass must also COMPLETE on a home start: routeNeedsApply()
+   is false there, so applyRoute(true) never ran, ROUTE_FINAL_DONE stayed
+   false forever, and syncRoute's deep-link hold guard then blocked every
+   navigation after the first in the session (home -> category worked,
+   category -> tool never updated the URL; same for search -> tool and
+   categories -> favorites/settings/...). By window load every deferred
+   boot script has registered, so the hold has nothing left to protect.
+   SP_HIST.route distinguishes the two cases at load: null means a boot
+   deep link is still held and must be applied; non-null means a route
+   already committed (user navigated before load, or an early boot pass
+   canonicalised it), so applying the URL again would clobber the
+   current view — instead mark final and sync the view the user is on. */
 window.addEventListener("load",function(){
-  if(!ROUTE_FINAL_DONE&&typeof routeNeedsApply==="function"&&routeNeedsApply())applyRoute(true);
+  if(!ROUTE_FINAL_DONE&&SP_HIST.route===null&&typeof routeNeedsApply==="function"&&routeNeedsApply())applyRoute(true);
+  if(!ROUTE_FINAL_DONE&&SP_HIST.route===null&&typeof routeNeedsApply==="function"&&routeNeedsApply()){
+    /* applyRoute re-held the URL (late-registered tool, readyState not
+       complete): keep the guard until a later pass applies it. */
+    spSeedDeepLink();
+    return;
+  }
+  ROUTE_FINAL_DONE=true;
   spSeedDeepLink();
+  syncRoute();
 });
 function applyRoute(finalPass){
   if(finalPass)ROUTE_FINAL_DONE=true;

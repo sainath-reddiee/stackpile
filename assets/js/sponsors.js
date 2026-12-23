@@ -418,11 +418,12 @@ function field(labelText,id,type,attrs,hint){
   if(type!=="textarea")input.type=type;
   if(attrs)Object.keys(attrs).forEach(function(k){input.setAttribute(k,attrs[k]);});
   wrap.appendChild(input);
-  if(hint)wrap.appendChild(el("span","sp-hint",hint));
+  var hintEl=null;
+  if(hint){hintEl=el("span","sp-hint",hint);wrap.appendChild(hintEl);}
   var err=el("span","sp-field-err");err.id=id+"Err";err.hidden=true;
   wrap.appendChild(err);
   input.setAttribute("aria-describedby",err.id);
-  return {wrap:wrap,input:input,err:err};
+  return {wrap:wrap,input:input,err:err,hint:hintEl};
 }
 function setFieldErr(f,msg){
   if(!f)return;
@@ -529,6 +530,11 @@ function refreshBooking(){
   }else{
     bk.checkoutNote.textContent="Prices are in USD, plus any tax Dodo adds at checkout. See Policies below for approval, refund and labelling rules.";
   }
+  /* The 45-minute hold only exists when online checkout can actually
+     take a booking; in email mode nothing is held, so never claim it. */
+  if(bk.f.start.hint)bk.f.start.hint.textContent=state.checkoutEnabled
+    ?"Booking holds your dates for 45 minutes while you pay. Your sponsor goes live only after manual approval; a rejected booking is refunded in full."
+    :"Nothing is held while online checkout is off \u2014 your dates are confirmed by email reply, first-come. Your sponsor goes live only after manual approval.";
   if(bk.f.start.input&&!bk.f.start.input.min)bk.f.start.input.min=todayStr();
   updatePreview();
 }
@@ -793,7 +799,7 @@ function mountBooking(root){
     bk.durLabels[days]=t;
   });
   durFs.appendChild(durRow);
-  bk.f.start=field("Start date","spBkStart","date",{required:""},"Booking holds your dates for 45 minutes while you pay. Your sponsor goes live only after manual approval; a rejected booking is refunded in full.");
+  bk.f.start=field("Start date","spBkStart","date",{required:""},"Nothing is held while online checkout is off — your dates are confirmed by email reply, first-come. Your sponsor goes live only after manual approval.");
   bk.f.start.input.min=todayStr();
   bk.f.start.input.value=todayStr();
   durFs.appendChild(bk.f.start.wrap);

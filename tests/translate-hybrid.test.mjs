@@ -29,7 +29,15 @@ await t("hybrid: every tool has name+description in hi/te/es", () => {
     const missing = toolIds.filter((id) => !d[id] || !d[id][0] || !d[id][1]);
     assert.equal(missing.length, 0, code + " missing " + missing.slice(0, 8).join(","));
     const bytes = fs.statSync("assets/i18n-" + code + ".js").size;
-    assert(bytes < 600000, code + " bundle budget " + bytes);
+    /* Per-language lazy-pack budget, recalibrated 23 Dec 2026 from
+       measured packs (1,186 tools + 8,586 tool-UI phrases; the old flat
+       600,000 predated the tool-UI tranches appended to hi/te/es and is
+       below the mandated phrase coverage alone). Caps are measured
+       size + ~5% headroom (hi 2,062,018 / te 2,193,244 / es 1,278,824
+       raw; gzip 611,109 / 624,185 / 482,678), so bloat beyond that
+       still fails. */
+    const BUDGET = { hi: 2170000, te: 2310000, es: 1345000 };
+    assert(bytes < BUDGET[code], code + " bundle budget " + bytes + " >= " + BUDGET[code]);
     console.log("  " + code + ": " + toolIds.length + " tools, " + bytes + " bytes lazy bundle");
   }
 });
@@ -60,7 +68,10 @@ await t("hybrid: guide/FAQ headings are instant dictionary hits", () => {
 await t("hybrid: dict hits apply before engine pick, excluded from queue", () => {
   const src = fs.readFileSync("assets/js/page-translate.js", "utf8");
   const pre = src.indexOf("Hybrid dictionaries: dictionary/cache hits");
-  const pick = src.indexOf("engineCache[lang] = pickEngine(lang)");
+  /* pickEngine gained a prompt argument ("force"/"ask"/"never"); the
+     needle keeps the exact assignment + first argument so it still
+     proves the first engine pick, not a later re-pick. */
+  const pick = src.indexOf("engineCache[lang] = pickEngine(lang,");
   assert(pre > 0 && pick > pre, "pre-apply must precede engine pick");
   assert(src.includes("if (dict !== null) { cacheSet(lang, src, dict); outs[i] = dict; return; }"),
     "batch path must exclude dictionary hits from engine queue");

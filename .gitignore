@@ -1,0 +1,3 @@
+# Test tooling only (see package.json). Never commit installed deps;
+# `npm ci` recreates them from package-lock.json.
+node_modules/

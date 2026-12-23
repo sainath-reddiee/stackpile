@@ -42,22 +42,35 @@ await t("search: Hindi/Telugu/Spanish queries match translated names", () => {
   assert.equal(top("merge pdf"), "pdf-merge", "English regression");
 });
 
-await t("sponsor copy: email booking open, checkout disabled, counts current", () => {
+await t("sponsor copy: Dodo checkout + email fallback, counts current", () => {
   const index = read("index.html");
   const app13 = read("assets/js/app-part-13.js");
   const sponsors = read("assets/js/sponsors.js");
   const service = read("functions/_lib/sponsors/service.js");
   assert(!index.includes("sponsor booking is on hold"), "home FAQ no longer says on hold");
-  assert(index.includes("booking is by email enquiry to hello@stackpile.dev"));
+  /* Checkout is Dodo hosted checkout with manual approval; email is
+     the fallback when checkout is off/unreachable, never the only path
+     claimed while checkout copy exists. */
+  assert(index.includes("Sponsor slots can be booked online via Dodo hosted checkout"),
+    "home FAQ names Dodo checkout");
+  assert(!index.includes("booking is by email enquiry"), "email-only booking copy retired");
   assert(!index.includes("seven interface languages"), "language FAQ updated");
   assert(index.includes("22 interface languages"));
-  assert(!app13.includes("1,137 free on-device tools"), "sponsor tool count current");
-  assert(app13.includes("1,142 free on-device tools"));
-  assert(!app13.includes("Book with the form below"), "form is email enquiry");
-  assert(!sponsors.includes('"Book by email instead"'), "email is primary path");
-  assert(sponsors.includes("Online checkout not open yet"));
+  assert(!app13.includes("1,137 free on-device tools"), "old sponsor tool count gone");
+  assert(!app13.includes("1,142 free on-device tools"), "previous sponsor tool count gone");
+  assert(app13.includes("1,186 free on-device tools"), "sponsor tool count current");
+  assert(!app13.includes("Book with the form below"), "no stale form copy");
+  assert(sponsors.includes('"Book by email — pre-filled"'), "email fallback button present");
+  assert(sponsors.includes("Online checkout not open yet"), "checkout-off state copy");
+  assert(sponsors.includes("plus any tax Dodo adds at checkout"), "Dodo tax disclosure");
+  /* Hold copy renders only when checkout is enabled: the field is
+     created with email-mode copy and refresh swaps by state. */
   assert(!sponsors.includes('field("Start date","spBkStart","date",{required:""},"Booking holds'),
-    "45-minute hold not claimed in email mode");
+    "45-minute hold not claimed at field creation (email mode default)");
+  assert(sponsors.includes("Nothing is held while online checkout is off"),
+    "email-mode start-date hint");
+  assert(/bk\.f\.start\.hint\.textContent=state\.checkoutEnabled\s*\?"Booking holds your dates for 45 minutes/.test(sponsors),
+    "hold copy gated on checkoutEnabled");
   assert(service.includes('reason: "checkout_disabled", datesFree'),
     "availability never claims bookable while checkout disabled");
   assert(index.includes("<noscript>") && index.includes("hello@stackpile.dev"),

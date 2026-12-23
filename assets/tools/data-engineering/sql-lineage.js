@@ -349,7 +349,7 @@ function runLineage(inp){
   return graphReport(g).report;
 }
 /* Widget: same ids as before (linIn/linRun/linGraph/linImpact/linImpactBtn/linOut/linMsg). */
-function escHtml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function escHtml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function initLineageAcc(){
   var d={g:null};
   try{if(typeof WIDGET!=="undefined")WIDGET.data.lin=d;}catch(e){}

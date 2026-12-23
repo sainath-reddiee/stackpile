@@ -12,6 +12,14 @@
  *     cached per route.
  *   - /api/* (sponsors, P2P signalling) and /assets/prerender/* (crawler
  *     payloads) are network-only, never cached.
+ *   - Burst guard (Error 1015): on install, stamped (?v=, immutable)
+ *     precache entries already in any cache are copied into the new
+ *     shell instead of refetched, so a deploy only downloads what
+ *     actually changed plus the unstamped entries. Unstamped
+ *     same-origin assets are stale-while-revalidate with a 1-hour
+ *     freshness window (matching _headers): a fresh entry is served
+ *     with no network hit at all, a stale one revalidates once in
+ *     the background.
  *   - Updates auto-apply (owner decision 16 Dec 2026): install calls
  *     skipWaiting() once the new shell is fully precached, activate
  *     claims clients, and pwa.js reloads on controllerchange (after
@@ -28,8 +36,8 @@
 "use strict";
 
 /* __SP_BUILD_START__ */
-const BUILD = "77730e223e5f";
-const PRECACHE = ["/index.html","/manifest.webmanifest","/icon-192.png","/icon-512.png","/icon-maskable-512.png","/assets/img/favicon.svg?v=4d7efbf3","/assets/img/icon-32.png?v=9de9be37","/assets/img/icon-192.png?v=bad9ac03","/assets/img/apple-touch-icon.png?v=74a02952","/assets/css/shell.css?v=8bb0b8a7","/assets/css/tool-docs.css?v=e932630f","/assets/css/recent-files.css?v=302d2c60","/assets/css/rail.css?v=d1c86fe7","/assets/css/tool-icons.css?v=41536e31","/assets/js/vendor-lazy.js?v=9d3bdcad","/assets/js/cdn-lazy.js?v=7fea60b2","/assets/js/tool-lazy.js?v=bebcd55d","/assets/tools/data-and-formats/json-format.js?v=29b3083c","/assets/js/boot-registry.js?v=bcecff1e","/assets/js/tool-icons.js?v=6d1cccee","/assets/js/app-part-10.js?v=5c19381f","/assets/js/de-input-sniff.js?v=ac8c5fc1","/assets/js/de-ai-context.js?v=3bb8fc2f","/assets/js/de-prompt.js?v=80318ad2","/assets/js/de-pipelines.js?v=b5da01cf","/assets/js/de-export.js?v=c7df67f0","/assets/js/de-scenarios.js?v=554077d6","/assets/js/de-audit.js?v=67792cce","/assets/js/de-share.js?v=ed8c11f8","/assets/js/de-validate.js?v=a4f9d5ee","/assets/js/de-migrate.js?v=678ee937","/assets/js/de-perf.js?v=76ac4240","/assets/js/de-playground.js?v=5186e20e","/assets/js/de-examples.js?v=5a8082dd","/assets/js/de-ground.js?v=d996b832","/assets/js/de-blog-links.js?v=a6699e0e","/assets/js/de-studio.js?v=ea783f19","/assets/js/app-part-11.js?v=12cd9758","/assets/js/app-part-12.js?v=9ea7645c","/assets/js/app-part-13.js?v=3c512999","/assets/js/app-part-14.js?v=de8312c5","/assets/js/app-part-15.js?v=26236e5e","/assets/js/app-part-16.js?v=13c4cfff","/assets/js/app-part-18.js?v=de73b226","/assets/js/app-part-19.js?v=0a0b7b28","/assets/js/app-part-20.js?v=c23be2f0","/assets/js/app-part-17.js?v=158789af","/assets/js/app-02.js?v=d9a7cffc","/assets/js/lang-extra.js?v=0a249ffb","/assets/js/bergamot.js?v=4dcc2c7a","/assets/js/page-translate.js?v=c4bac847","/assets/js/studios-pro.js?v=c7ffb27a","/assets/js/pdf-extras.js?v=294f44dd","/assets/js/convert-extras.js?v=e86ed709","/assets/js/bundle-stubs.js?v=b53aed2d","/assets/js/sponsors.js?v=3191812e","/assets/js/docs-lazy-map.js?v=d8feb0da","/assets/js/docs-lazy.js?v=63fe5015","/assets/js/tool-docs.js?v=faa13569","/assets/js/search-engine.js?v=a5828ed4","/assets/js/recent-files.js?v=79043830","/assets/js/shell-extras.js?v=8561e7d1","/assets/js/support.js?v=27a4d283","/assets/js/rail.js?v=a909cf0a","/assets/js/shell-batch8.js?v=269d8ff6","/assets/js/shell-b9.js?v=0569aaf9","/assets/js/preset-wave1.js?v=4692c502","/assets/js/preset-wave2.js?v=7ae074bc","/assets/js/preset-wave3.js?v=15205cc4","/assets/js/preset-de-wavea.js?v=d64abf83","/assets/js/preset-cse-ee.js?v=02b5907f","/assets/js/preset-civil-wave1.js?v=78c0a404","/assets/js/preset-vlsi.js?v=5733fd3c","/assets/js/preset-it.js?v=19038937","/assets/js/preset-med.js?v=99606d10","/assets/js/preset-soon.js?v=247e3aa9","/assets/js/haptics.js?v=96dbcaaa","/assets/js/preset-pipelines.js?v=9b180191","/assets/js/pwa.js?v=db7d543b"];
+const BUILD = "e0757e05eb17";
+const PRECACHE = ["/index.html","/manifest.webmanifest","/icon-192.png","/icon-512.png","/icon-maskable-512.png","/assets/img/favicon.svg?v=4d7efbf3","/assets/img/icon-32.png?v=9de9be37","/assets/img/icon-192.png?v=bad9ac03","/assets/img/apple-touch-icon.png?v=74a02952","/assets/css/shell.css?v=867019c4","/assets/css/tool-docs.css?v=e932630f","/assets/css/recent-files.css?v=302d2c60","/assets/css/rail.css?v=4579f531","/assets/css/tool-icons.css?v=41536e31","/assets/js/vendor-lazy.js?v=9d3bdcad","/assets/js/cdn-lazy.js?v=7fea60b2","/assets/js/tool-lazy.js?v=bebcd55d","/assets/tools/data-and-formats/json-format.js?v=29b3083c","/assets/js/boot-registry.js?v=bcecff1e","/assets/js/tool-icons.js?v=6d1cccee","/assets/js/app-part-10.js?v=5c19381f","/assets/js/de-input-sniff.js?v=ac8c5fc1","/assets/js/de-ai-context.js?v=3bb8fc2f","/assets/js/de-prompt.js?v=80318ad2","/assets/js/de-pipelines.js?v=b5da01cf","/assets/js/de-export.js?v=c7df67f0","/assets/js/de-scenarios.js?v=554077d6","/assets/js/de-audit.js?v=67792cce","/assets/js/de-share.js?v=ed8c11f8","/assets/js/de-validate.js?v=a4f9d5ee","/assets/js/de-migrate.js?v=678ee937","/assets/js/de-perf.js?v=76ac4240","/assets/js/de-playground.js?v=5186e20e","/assets/js/de-examples.js?v=5a8082dd","/assets/js/de-ground.js?v=d996b832","/assets/js/de-blog-links.js?v=a6699e0e","/assets/js/de-studio.js?v=ea783f19","/assets/js/app-part-11.js?v=12cd9758","/assets/js/app-part-12.js?v=9ea7645c","/assets/js/app-part-13.js?v=3c512999","/assets/js/app-part-14.js?v=de8312c5","/assets/js/app-part-15.js?v=26236e5e","/assets/js/app-part-16.js?v=13c4cfff","/assets/js/app-part-18.js?v=de73b226","/assets/js/app-part-19.js?v=0a0b7b28","/assets/js/app-part-20.js?v=c23be2f0","/assets/js/app-part-17.js?v=f6140c70","/assets/js/app-02.js?v=d9a7cffc","/assets/js/lang-extra.js?v=0a249ffb","/assets/js/bergamot.js?v=4dcc2c7a","/assets/js/page-translate.js?v=8140c787","/assets/js/studios-pro.js?v=c7ffb27a","/assets/js/pdf-extras.js?v=294f44dd","/assets/js/convert-extras.js?v=e86ed709","/assets/js/bundle-stubs.js?v=b53aed2d","/assets/js/sponsors.js?v=60c5875b","/assets/js/docs-lazy-map.js?v=d8feb0da","/assets/js/docs-lazy.js?v=63fe5015","/assets/js/tool-docs.js?v=faa13569","/assets/js/search-engine.js?v=a5828ed4","/assets/js/recent-files.js?v=79043830","/assets/js/shell-extras.js?v=8561e7d1","/assets/js/support.js?v=27a4d283","/assets/js/rail.js?v=a909cf0a","/assets/js/shell-batch8.js?v=269d8ff6","/assets/js/shell-b9.js?v=0569aaf9","/assets/js/preset-wave1.js?v=4692c502","/assets/js/preset-wave2.js?v=7ae074bc","/assets/js/preset-wave3.js?v=15205cc4","/assets/js/preset-de-wavea.js?v=d64abf83","/assets/js/preset-cse-ee.js?v=02b5907f","/assets/js/preset-civil-wave1.js?v=78c0a404","/assets/js/preset-vlsi.js?v=5733fd3c","/assets/js/preset-it.js?v=19038937","/assets/js/preset-med.js?v=99606d10","/assets/js/preset-soon.js?v=247e3aa9","/assets/js/haptics.js?v=96dbcaaa","/assets/js/preset-pipelines.js?v=85ee4beb","/assets/js/pwa.js?v=db7d543b"];
 /* __SP_BUILD_END__ */
 
 const SHELL_CACHE = "sp-shell-" + BUILD;
@@ -66,6 +74,23 @@ self.addEventListener("install", (event) => {
       try {
         for (const url of PRECACHE) {
           const stamped = url.indexOf("?v=") >= 0;
+          if (stamped) {
+            /* Delta precache: a stamped URL is immutable (the ?v= is a
+               content hash), so a copy in any existing cache — the old
+               shell being replaced, or the runtime cache — is byte-for-
+               byte what the network would return. Copy it instead of
+               refetching the whole shell on every deploy (the burst that
+               tripped Cloudflare's rate limit, Error 1015). Only a
+               usable (ok) copy counts; anything else falls through to
+               the network fetch below. Unstamped entries (index,
+               manifest, icons) can change under the same URL, so they
+               are always refetched. */
+            const hit = await caches.match(url);
+            if (hit && hit.ok) {
+              await cache.put(url, hit);
+              continue;
+            }
+          }
           const res = await fetch(url, {
             cache: stamped ? "default" : "no-cache",
             credentials: "same-origin",
@@ -299,12 +324,54 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
+/* Freshness window for unstamped same-origin assets, matching the
+ * _headers policy for language packs (max-age=3600, then
+ * stale-while-revalidate). Entries we store carry an x-sp-cached-at
+ * timestamp; while it is fresh the cached copy is served with zero
+ * network traffic, so rapid language switching cannot burst the
+ * origin. Entries stored before this stamp existed (no header) are
+ * treated as stale: they revalidate once and gain the stamp. */
+const SWR_FRESH_MS = 3600 * 1000;
+
+function swrIsFresh(res) {
+  const at = Number(res.headers.get("x-sp-cached-at"));
+  if (!at) return false;
+  const age = Date.now() - at;
+  return age >= 0 && age < SWR_FRESH_MS;
+}
+
+/* Copy of a network response with the cached-at stamp added. The body
+ * is materialised and content-encoding/length dropped, because fetch
+ * hands us the decoded body while the original headers may still
+ * describe the compressed wire form. */
+async function swrStampedCopy(res) {
+  const headers = {};
+  res.headers.forEach((value, key) => {
+    const k = key.toLowerCase();
+    if (k !== "content-encoding" && k !== "content-length") headers[key] = value;
+  });
+  headers["x-sp-cached-at"] = String(Date.now());
+  const body = await res.arrayBuffer();
+  return new Response(body.byteLength ? body : null, {
+    status: res.status,
+    statusText: res.statusText,
+    headers: headers,
+  });
+}
+
 async function staleWhileRevalidateSameOrigin(request) {
   const cache = await caches.open(RUNTIME_CACHE);
-  const hit = (await caches.match(request)) || null;
+  /* Runtime first: the shell also holds unstamped manifest/icons
+     (unstamped, so never fresh), and caches.match would keep
+     returning that copy ahead of a fresh runtime revalidation. */
+  const hit = (await cache.match(request)) || (await caches.match(request)) || null;
+  if (hit && swrIsFresh(hit)) return hit;
   const network = fetch(request)
     .then(async (res) => {
-      if (res && res.ok) await cache.put(request, res.clone()).catch(() => {});
+      if (res && res.ok) {
+        const stamped = await swrStampedCopy(res.clone()).catch(() => null);
+        if (stamped) await cache.put(request, stamped).catch(() => {});
+      }
       return res;
     })
     .catch(() => null);

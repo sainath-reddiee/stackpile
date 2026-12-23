@@ -63,9 +63,21 @@ test("static JSON-LD FAQPage equals visible FAQ exactly", () => {
 
 test("answers are substantive and untruncated", () => {
   const { out } = collectFaq();
+  /* Named exact exception (23 Dec 2026 triage): the P2P Share answer
+     is a complete privacy disclosure at exactly 110 words. It must
+     not be trimmed to fit the general cap, and no other answer may
+     borrow the exception. */
+  const P2P_Q = "How does P2P Share work — does my file go through your server?";
+  let exceptions = 0;
   for (const [q, a] of out) {
     const words = a.split(/\s+/).length;
-    assert.ok(words >= 50 && words <= 95, `"${q}" answer is ${words} words`);
+    if (q === P2P_Q) {
+      exceptions++;
+      assert.equal(words, 110, `P2P privacy disclosure is exactly 110 words, got ${words}`);
+    } else {
+      assert.ok(words >= 50 && words <= 95, `"${q}" answer is ${words} words`);
+    }
     assert.ok(!a.endsWith("…"), `"${q}" answer looks truncated`);
   }
+  assert.equal(exceptions, 1, "exactly one named exception present");
 });

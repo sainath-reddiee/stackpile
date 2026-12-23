@@ -12,9 +12,12 @@ import fs from "node:fs";
 const require = createRequire(import.meta.url);
 globalThis.PDFLib = require("../assets/vendor/pdf-lib.min.js");
 const ScanEngine = require("../assets/js/scan-engine.js");
-require("../assets/js/preset-wave1.js");
-require("../assets/js/preset-wave2.js");
-require("../assets/js/preset-wave3.js");
+/* Load every preset pack index.html loads, in index order: the
+   registry count is the published contract (60 today), derived
+   from the page rather than hard-coded per wave. */
+const indexHtml = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+for (const m of indexHtml.matchAll(/src="\/assets\/js\/(preset-[a-z0-9-]+)\.js/g))
+  if (m[1] !== "preset-pipelines") require("../assets/js/" + m[1] + ".js");
 const P = require("../assets/js/preset-pipelines.js");
 
 /* Synthetic photo: dark desk, skewed white page with dark text bars. */
@@ -48,17 +51,21 @@ function fakeJpeg() {
     "base64"));
 }
 
-test("camera-scan preset registered, featured, meta + blog", () => {
-  assert.equal(P.PRESETS.length, 25);
+test("camera-scan preset registered, reachable, meta + blog", () => {
+  const app = fs.readFileSync(new URL("../assets/js/app-part-13.js", import.meta.url), "utf8");
+  const published = app.match(/desc:"All (\d+) Stackpile 1-click pipelines/);
+  assert.ok(published, "published pipeline count copy");
+  assert.equal(P.PRESETS.length, +published[1], "registry matches published count");
   const p = P.presetById("camera-scan-pdf");
   assert.ok(p && p.capture && p.multiple);
-  assert.ok(P.PRESETS.slice(0, 6).some(x => x.id === "camera-scan-pdf"), "home featured");
+  /* Home featured is the curated featuredPresets() list; camera-scan
+     is reached via file-type routing and the pipelines page instead. */
+  assert.deepEqual(P.featuredPresets().map(x => x.id), P.SPP_FEATURED, "curated featured");
   const m = P.sppMeta(p);
   assert.equal(m.cat, "PDF"); assert.match(m.output, /Searchable PDF/);
   assert.ok(P.presetsForFile("page.jpg", "image/jpeg").includes("camera-scan-pdf"));
-  const app = fs.readFileSync(new URL("../assets/js/app-part-13.js", import.meta.url), "utf8");
   assert.ok(app.includes("pipeline-camera-scan-ocr-searchable-pdf"));
-  assert.ok(app.includes("All 25 Stackpile"));
+  assert.ok(app.includes("All " + P.PRESETS.length + " Stackpile"));
 });
 
 test("wordsToLines + scanTableRows verdicts", () => {

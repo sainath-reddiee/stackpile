@@ -6,8 +6,11 @@
    back/forward through: home -> search (typed) -> tool -> back ->
    back -> forward; category -> tool -> back; deep-link tool/page ->
    back to parent; in-app Back consistency; no duplicate entries.
-   Run: node tests/nav-history.test.mjs
-        (JSDOM_PATH=<...>/node_modules/jsdom/lib/api.js if needed) */
+   Run: npm ci (once, installs the pinned jsdom devDependency)
+        node tests/nav-history.test.mjs
+   jsdom is pinned in package.json/package-lock.json. If it is not
+   installed this suite hard-fails — it must never silently skip,
+   which is how ~36 history checks went unverified before. */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +18,12 @@ import vm from "node:vm";
 import { spawn } from "node:child_process";
 let JSDOM, VirtualConsole;
 try { ({ JSDOM, VirtualConsole } = await import("jsdom")); }
-catch { ({ JSDOM, VirtualConsole } = await import(process.env.JSDOM_PATH || "/tmp/b8test/node_modules/jsdom/lib/api.js")); }
+catch (e) {
+  console.error("FATAL: jsdom is not installed. Run `npm ci` in the repo root " +
+    "(jsdom is pinned in package.json), then re-run this test. " +
+    "Original error: " + e.message);
+  process.exit(1);
+}
 const vc = new VirtualConsole();
 vc.on("jsdomError", e => { if (!/Could not load|Could not parse CSS/.test(e.message)) console.log("PAGE-ERR", e.message.slice(0, 200)); });
 
@@ -44,7 +52,9 @@ async function load(route) {
   w.Element.prototype.scrollIntoView = () => {};
   if (!w.URL.createObjectURL) w.URL.createObjectURL = () => "blob:fake";
   const ctx = dom.getInternalVMContext();
-  for (const s of w.document.scripts) {
+  /* Snapshot: document.scripts is live, and a boot script appending a
+     <script> to <head> would shift indices and re-run scripts. */
+  for (const s of [...w.document.scripts]) {
     const src = s.getAttribute("src") || "";
     if (src.startsWith("data:") || /^https?:/.test(src)) continue;
     const code = src ? fs.readFileSync(path.join(ROOT, src.split("?")[0]), "utf8") : s.textContent;

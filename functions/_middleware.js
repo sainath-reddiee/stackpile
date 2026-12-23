@@ -261,6 +261,15 @@ function notFoundResponse(method) {
   });
 }
 
+/* HTML responses must declare UTF-8 explicitly: the static host's
+   content-type is not guaranteed to carry a charset, and _headers
+   cannot set Content-Type per content type. Middleware owns it. */
+function ensureHtmlCharset(headers) {
+  const ct = headers.get("content-type") || "";
+  if (ct.indexOf("text/html") >= 0 && !/charset=/i.test(ct)) {
+    headers.set("content-type", "text/html; charset=utf-8");
+  }
+}
 function escAttr(s) {
   return String(s)
     .replace(/&/g, "&amp;")
@@ -1742,6 +1751,7 @@ export async function onRequest(context) {
     // shell did not. Drop them on every rewritten response.
     headers.delete("etag");
     headers.delete("last-modified");
+    ensureHtmlCharset(headers);
     if (m.x || plainLocale) headers.set("x-robots-tag", "noindex");
     if (htmlCacheKey && !m.x) {
       headers.set("cache-control", "public, max-age=0, s-maxage=86400");
@@ -1762,6 +1772,7 @@ export async function onRequest(context) {
       const headers = new Headers(res.headers);
       headers.delete("content-length");
       headers.delete("content-encoding");
+      ensureHtmlCharset(headers);
       return new Response(html, { status: res.status, statusText: res.statusText, headers });
     } catch (e2) {
       return res;

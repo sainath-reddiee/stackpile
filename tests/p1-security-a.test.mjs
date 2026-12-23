@@ -120,8 +120,10 @@ function lazyTool(path, fields) {
 /* ---- 2. No inline sponsor admin panel/token on the public page ---- */
 {
   const sp = read("assets/js/sponsors.js");
-  ok(sp.includes('"/admin/sponsors/"') && sp.includes('"Sponsor admin"'),
-     "sponsors page links to /admin/sponsors/");
+  /* Intentional hardening (23 Dec 2026 triage): no public link to the
+     admin console at all — it is reached directly, never advertised. */
+  ok(!sp.includes("/admin/sponsors/") && !sp.includes("Sponsor admin"),
+     "sponsors page has NO public /admin/sponsors/ link");
   ok(!sp.includes("spAdminToken") && !sp.includes("buildAdmin"),
      "sponsors page: no admin token field/panel code");
   ok(!sp.includes("/api/sponsors/admin/"), "sponsors page: no admin API calls");
@@ -133,7 +135,7 @@ function lazyTool(path, fields) {
   const css = read("assets/css/shell.css");
   ok(!/\.sp-admin-(summary|body|row|card|head|state|meta|btn|status|empty)\b/.test(css),
      "shell.css: dead admin panel styles removed");
-  ok(css.includes(".sp-admin-link"), "shell.css: admin link style present");
+  ok(!css.includes(".sp-admin-link"), "shell.css: dead admin link style removed");
   // The real console is untouched: HttpOnly cookie, no storage.
   const admin = read("assets/js/sponsors-admin.js");
   ok(!admin.includes("sessionStorage") && !admin.includes("localStorage"),

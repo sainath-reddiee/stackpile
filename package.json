@@ -1,0 +1,1 @@
+{"description":"Stackpile static site. This manifest exists only to pin test tooling (jsdom for tests/nav-history.test.mjs and tests/shell-batch8.test.mjs); the site itself has no build step and no runtime dependencies. Run `npm ci` once, then `node tests/nav-history.test.mjs`.","devDependencies":{"jsdom":"31.3.0"},"name":"stackpile","private":true,"version":"1.0.0"}

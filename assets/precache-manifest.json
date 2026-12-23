@@ -1,11 +1,11 @@
 {
- "build": "77730e223e5f",
- "totalBytes": 6975037,
+ "build": "e0757e05eb17",
+ "totalBytes": 7010516,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 492312,
-   "hash": "55e89714129fb4b4"
+   "bytes": 492410,
+   "hash": "90aea3959b91af55"
   },
   {
    "url": "/manifest.webmanifest",
@@ -48,9 +48,9 @@
    "hash": "74a02952f156029c"
   },
   {
-   "url": "/assets/css/shell.css?v=8bb0b8a7",
-   "bytes": 176608,
-   "hash": "8bb0b8a735d7768e"
+   "url": "/assets/css/shell.css?v=867019c4",
+   "bytes": 176410,
+   "hash": "867019c4fe6fd42c"
   },
   {
    "url": "/assets/css/tool-docs.css?v=e932630f",
@@ -63,9 +63,9 @@
    "hash": "302d2c60d048bdae"
   },
   {
-   "url": "/assets/css/rail.css?v=d1c86fe7",
-   "bytes": 21379,
-   "hash": "d1c86fe7246efaaa"
+   "url": "/assets/css/rail.css?v=4579f531",
+   "bytes": 21494,
+   "hash": "4579f5312dee69b9"
   },
   {
    "url": "/assets/css/tool-icons.css?v=41536e31",
@@ -233,9 +233,9 @@
    "hash": "c23be2f0dddf051c"
   },
   {
-   "url": "/assets/js/app-part-17.js?v=158789af",
-   "bytes": 247793,
-   "hash": "158789aff06bddf4"
+   "url": "/assets/js/app-part-17.js?v=f6140c70",
+   "bytes": 249035,
+   "hash": "f6140c701051e69d"
   },
   {
    "url": "/assets/js/app-02.js?v=d9a7cffc",
@@ -253,9 +253,9 @@
    "hash": "4dcc2c7aa24d1708"
   },
   {
-   "url": "/assets/js/page-translate.js?v=c4bac847",
-   "bytes": 564555,
-   "hash": "c4bac847635e659d"
+   "url": "/assets/js/page-translate.js?v=8140c787",
+   "bytes": 598193,
+   "hash": "8140c78771301007"
   },
   {
    "url": "/assets/js/studios-pro.js?v=c7ffb27a",
@@ -278,9 +278,9 @@
    "hash": "b53aed2d7e09290e"
   },
   {
-   "url": "/assets/js/sponsors.js?v=3191812e",
-   "bytes": 49264,
-   "hash": "3191812ecdc80a93"
+   "url": "/assets/js/sponsors.js?v=60c5875b",
+   "bytes": 49850,
+   "hash": "60c5875b6e02432a"
   },
   {
    "url": "/assets/js/docs-lazy-map.js?v=d8feb0da",
@@ -388,9 +388,9 @@
    "hash": "96dbcaaa86915a1b"
   },
   {
-   "url": "/assets/js/preset-pipelines.js?v=9b180191",
-   "bytes": 146767,
-   "hash": "9b18019141fe162b"
+   "url": "/assets/js/preset-pipelines.js?v=85ee4beb",
+   "bytes": 146765,
+   "hash": "85ee4beb32f81299"
   },
   {
    "url": "/assets/js/pwa.js?v=db7d543b",

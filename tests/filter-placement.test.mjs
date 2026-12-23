@@ -8,6 +8,10 @@ test('categories dock opens popup panel, distinct from home',()=>{
  assert.ok(idx.includes('<button type="button" class="mtab" data-mob="cats" aria-haspopup="dialog"'));
  assert.ok(a13.includes('function openCategoriesPopup()'));
  assert.ok(a13.includes('else if(k==="cats"){openCategoriesPopup();return;}'));
- assert.ok(sh.includes('<b>Categories</b>'));assert.ok(sh.includes('bd-ico'));assert.ok(sh.includes("+' tools</span>"));
+ assert.ok(sh.includes('<b>Categories</b>'));assert.ok(sh.includes('bd-ico'));
+ /* Count is a bare-number pill (bd-n), not "N tools" text. */
+ assert.ok(sh.includes(`'<span class="bd-n">'+r[1]+'</span>`),'bare-number count pill');
+ assert.ok(!sh.includes("+' tools</span>"),'no "N tools" suffix');
+ assert.ok(css.includes('.bd-n{background:var(--panel);border:1.5px solid var(--line);border-radius:999px'),'count pill styled');
  assert.ok(css.includes('grid-template-columns:1fr 1fr'));});
 test('search still wired',()=>{assert.ok(a13.includes('$("topSearch")'));assert.ok(idx.includes('id="topSearch"')||idx.includes('topSearch'));});

@@ -106,8 +106,16 @@ const sponsors = read("assets/js/sponsors.js");
 ok(sponsors.includes("sp_sponsors_api_v1") && sponsors.includes("5*60*1000"),
   "sponsors API session-cached for 5 minutes across language navigations");
 const pwa = read("assets/js/pwa.js");
-ok(pwa.includes("lastUpdateCheck") && pwa.includes("checkUpdate"),
-  "pwa update checks throttled to a 15-minute floor");
+/* Deliberate contract (pwa.js watchRegistration): checkUpdate runs on
+   register, on a 15-minute interval and on refocus, but a 5-minute
+   floor (lastCheck) throttles the actual reg.update() network check,
+   so refocus bursts cannot hammer /sw.js. Assert the whole contract,
+   not just a variable name. */
+ok(pwa.includes("function checkUpdate()") &&
+   pwa.includes("Date.now() - lastCheck < 5 * 60 * 1000") &&
+   pwa.includes("lastCheck = Date.now()") &&
+   pwa.includes("setInterval(checkUpdate, 15 * 60 * 1000)"),
+  "pwa update checks throttled to a 5-minute floor (15-minute interval)");
 const headers = read("_headers");
 for (const p of ["/assets/i18n-blog/*", "/assets/i18n-static/*", "/assets/i18n-*"])
   ok(headers.includes(p), "_headers caches " + p);
