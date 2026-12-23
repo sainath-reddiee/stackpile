@@ -18,8 +18,12 @@
  * restores state and regenerates. Garbage share params fail loudly
  * in the status line, never crash the tool.
  *
- * Deterministic and local only: no network, no auto-send, no AI.
- * Nothing runs until the user clicks Generate / Run all / Download.
+ * Deterministic mode is local only: no network, no auto-send.
+ * Optional AI (BYOK) prompt mode reuses the AiByokUI provider bar:
+ * exact prompt preview first, explicit Send click only, user's own
+ * key direct to their provider, no key -> nothing sent. AI output
+ * is labelled AI-generated and validated with the same badges.
+ * Nothing runs until the user clicks Generate / Send / Run all.
  * Generated code is a draft: placeholders stay labelled TODO in the
  * artifacts themselves and in the assumptions list above them.
  *
@@ -482,6 +486,192 @@
         toolInput: example.exampleInput }, shareApi) };
   }
 
+
+  /* ------------------------------------------------ AI prompt mode */
+
+  var AI_SECTIONS = [
+    { key: "dbtModel", heading: "dbt model", fence: "sql" },
+    { key: "dbtSchemaYml", heading: "dbt schema.yml", fence: "yaml" },
+    { key: "sodaChecks", heading: "Soda checks", fence: "yaml" },
+    { key: "airflowDag", heading: "Airflow DAG", fence: "python" }
+  ];
+  var AI_MAX_CONTEXT = 60000;
+
+  function capText(text, label) {
+    var t = String(text == null ? "" : text);
+    if (t.length <= AI_MAX_CONTEXT) return t;
+    return t.slice(0, AI_MAX_CONTEXT) + "\n[... " + label +
+      " truncated at " + AI_MAX_CONTEXT + " characters for this prompt ...]";
+  }
+
+  /*
+   * Exact AI prompt for free-form prompt-to-code. Grounded schema /
+   * context (DDL, schema.yml, conventions) is included verbatim and
+   * visible in the preview; the model is told to use only those
+   * columns and mark everything else TODO, never invent.
+   */
+  function buildAiPrompt(opts) {
+    opts = opts || {};
+    var prompt = String(opts.prompt || "").trim();
+    if (!prompt) {
+      throw new Error("Describe the pipeline first, e.g. \"" +
+        SAMPLE_PROMPT + "\" — nothing was sent.");
+    }
+    var context = String(opts.context || "").trim();
+    var system = [
+      "You are a senior data engineer generating a production-minded dbt + Soda + Airflow bundle for a Stackpile user.",
+      "Never invent table names, column names, keys, or numbers. If the request or the grounded schema does not name something you need, write a clearly marked TODO placeholder in the code and list it under Assumptions and TODOs.",
+      context
+        ? "A grounded project schema/context is provided below. Use ONLY the tables and columns it names, with their exact spelling and types. Anything not in it is a TODO, not a guess."
+        : "No grounded schema was provided, so source tables/columns you cannot know must be TODO placeholders, not invented names presented as real.",
+      "Handle production edge cases explicitly where relevant: late/duplicate data, CDC deletes, timezone boundaries, idempotent backfills, PII. State what you assumed.",
+      "Output EXACTLY these sections, in this order, each code section containing ONE fenced code block and nothing else:",
+      "## dbt model",
+      "```sql",
+      "...",
+      "```",
+      "## dbt schema.yml",
+      "```yaml",
+      "...",
+      "```",
+      "## Soda checks",
+      "```yaml",
+      "...",
+      "```",
+      "## Airflow DAG",
+      "```python",
+      "...",
+      "```",
+      "## Assumptions and TODOs",
+      "- one bullet per assumption or TODO",
+      "No prose outside those sections. Your output will be labelled AI-generated, parsed into artifact cards, and validated before use."
+    ].join("\n");
+    var lines = ["Request:", prompt, ""];
+    lines.push("Project schema/context (grounding, provided by the user):");
+    lines.push(context ? capText(context, "project context")
+      : "(none provided — use TODO placeholders for unknown schema)");
+    return { system: system, user: lines.join("\n"), grounded: !!context };
+  }
+
+  var AI_HEADING_KEYS = [
+    [/dbt\s*model/i, "dbtModel"],
+    [/schema\.?ya?ml|dbt\s*schema/i, "dbtSchemaYml"],
+    [/soda/i, "sodaChecks"],
+    [/airflow|dag/i, "airflowDag"],
+    [/assumption|todo/i, "notes"]
+  ];
+
+  /*
+   * Parse the sectioned AI response into the same bundle shape the
+   * deterministic generator returns, so cards/badges/zip reuse one
+   * path. Missing sections are named, never fabricated; a response
+   * with no recognisable artifact section throws loudly.
+   */
+  function parseAiArtifacts(text) {
+    var raw = String(text == null ? "" : text);
+    if (!raw.trim()) {
+      throw new Error("AI returned an empty response — no artifacts parsed.");
+    }
+    var sections = {}, notes = [], current = null;
+    raw.split(/\r?\n/).forEach(function (line) {
+      var h = line.match(/^#{1,4}\s+(.+?)\s*#*\s*$/);
+      if (h) {
+        current = null;
+        for (var i = 0; i < AI_HEADING_KEYS.length; i++) {
+          if (AI_HEADING_KEYS[i][0].test(h[1])) {
+            current = AI_HEADING_KEYS[i][1];
+            break;
+          }
+        }
+        if (current && current !== "notes" && !sections[current]) {
+          sections[current] = [];
+        }
+        return;
+      }
+      if (current === "notes") notes.push(line);
+      else if (current) sections[current].push(line);
+    });
+    var bundle = { aiGenerated: true, intent: {
+      assumptions: [], todos: [], unknowns: [],
+      target: { name: "ai_model" } } };
+    var missing = [];
+    AI_SECTIONS.forEach(function (sec) {
+      var body = (sections[sec.key] || []).join("\n");
+      var fence = body.match(/```[a-zA-Z0-9_-]*\n([\s\S]*?)(?:```|$)/);
+      var code = (fence ? fence[1] : body).trim();
+      if (code) bundle[sec.key] = { code: code };
+      else missing.push(sec.heading);
+    });
+    if (!bundle.dbtModel && !bundle.dbtSchemaYml &&
+        !bundle.sodaChecks && !bundle.airflowDag) {
+      throw new Error("Could not parse any artifact section (dbt model / " +
+        "schema.yml / Soda / Airflow DAG) from the AI response — the raw " +
+        "answer is shown above; ask again or switch to Deterministic mode.");
+    }
+    notes.forEach(function (line) {
+      var item = line.replace(/^\s*[-*]\s*/, "").trim();
+      if (!item) return;
+      if (/todo/i.test(item)) bundle.intent.todos.push(item);
+      else bundle.intent.assumptions.push(item);
+    });
+    if (missing.length) {
+      bundle.intent.todos.push("AI response missing section(s): " +
+        missing.join(", ") + " — generate those separately.");
+    }
+    bundle.missing = missing;
+    if (bundle.dbtModel) {
+      bundle.intent.target.name =
+        deriveModelName(bundle.dbtModel.code, "ai_model");
+    }
+    return bundle;
+  }
+
+  // Send gate (testable): no key and not keyless Ollama -> refuse.
+  function aiSendGate(selection, hasKey) {
+    var provider = selection && selection.provider;
+    if (provider === "ollama") return { ok: true };
+    if (typeof hasKey === "function" && hasKey(provider)) return { ok: true };
+    return { ok: false, error: { code: "no-key",
+      message: "No API key configured for this provider — nothing was " +
+        "sent. Add your own key (BYOK) to use AI mode, or use " +
+        "Deterministic mode (no key needed)." } };
+  }
+
+  /*
+   * Deterministic generation with optional grounding, via the real
+   * DeGround API: parseContext(text) -> groundIntent(intent, ctx) ->
+   * DePrompt.generateAll(groundedIntent) -> applyConventions(bundle,
+   * ctx). generateAll accepts an intent object (asIntent). Unparseable
+   * context throws loudly from parseContext. Without context (or
+   * without the module) generate ungrounded and say so
+   * (contextUsed:false) instead of pretending the context applied.
+   */
+  function groundedGenerate(prompt, context, promptApi, groundApi) {
+    if (!promptApi || !promptApi.generateAll) {
+      throw new Error("Prompt engine did not load — reload the page and retry.");
+    }
+    var ctxText = String(context || "").trim();
+    if (ctxText && groundApi &&
+        typeof groundApi.parseContext === "function" &&
+        typeof groundApi.groundIntent === "function" &&
+        typeof groundApi.applyConventions === "function" &&
+        typeof promptApi.parseIntent === "function") {
+      var ctx = groundApi.parseContext(ctxText);
+      var grounded = groundApi.groundIntent(
+        promptApi.parseIntent(prompt), ctx);
+      var bundle = groundApi.applyConventions(
+        promptApi.generateAll(grounded), ctx);
+      var grounding = grounded.grounding || {};
+      return { bundle: bundle, contextUsed: true,
+        detected: ctx.detected || [],
+        replacements: grounding.replacements || [],
+        unmatched: grounding.unmatched || [],
+        conventionsApplied: bundle.conventionsApplied || [] };
+    }
+    return { bundle: promptApi.generateAll(prompt), contextUsed: false,
+      replacements: [], unmatched: [] };
+  }
+
   function isDeTool(tool) {
     return !!(tool && tool.cat === DE_CAT &&
       typeof tool.id === "string" && tool.id);
@@ -583,7 +773,10 @@
         '<div class="actions"><button type="button" class="act2" ' +
         'data-des-copy="' + escapeHtml(a.key) + '">Copy</button></div></section>';
     }).join("");
-    wrap.innerHTML = notesHtml(bundle) + cards;
+    wrap.innerHTML = (bundle.aiGenerated
+      ? '<p class="msg"><strong>AI-generated — verify before use.</strong> ' +
+        "Validation badges are structural checks, not proof of correctness.</p>"
+      : "") + notesHtml(bundle) + cards;
     wrap.querySelectorAll("[data-des-copy]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var ta = wrap.querySelector(
@@ -603,33 +796,218 @@
     if (dl) dl.disabled = false;
   }
 
-  function onGenerate() {
+  function promptValues() {
     var input = panel.querySelector("[data-des-prompt]");
-    var prompt = input ? input.value.trim() : "";
-    if (!root.DePrompt || !root.DePrompt.generateAll) {
-      setStatus("Prompt engine did not load — reload the page and retry.", true);
-      return;
-    }
-    if (!prompt) {
+    var ctx = panel.querySelector("[data-des-context]");
+    return { prompt: input ? input.value.trim() : "",
+      context: ctx ? ctx.value : "" };
+  }
+
+  function onGenerate() {
+    var v = promptValues();
+    if (!v.prompt) {
       setStatus("Describe the pipeline first, e.g. \"" + SAMPLE_PROMPT + "\".", true);
       return;
     }
+    var r;
     try {
-      lastBundle = root.DePrompt.generateAll(prompt);
+      r = groundedGenerate(v.prompt, v.context, root.DePrompt, root.DeGround);
     } catch (e) {
       lastBundle = null;
       setStatus((e && e.message) || String(e), true);
       return;
     }
+    lastBundle = r.bundle;
     renderBundle(lastBundle);
-    var v = null;
-    try { v = validationBadges(lastBundle, root.DeValidate); } catch (e) {}
+    var val = null;
+    try { val = validationBadges(lastBundle, root.DeValidate); } catch (e) {}
     setStatus("Generated locally from your prompt — deterministic draft, " +
       "nothing was sent anywhere." +
-      (v ? " Validation: " + v.checked + " artifacts checked, " +
-        v.errors.length + " error(s), " + v.warnings.length +
+      (v.context.trim()
+        ? (r.contextUsed
+            ? " Project context applied via grounding" +
+              (r.detected && r.detected.length
+                ? " (" + r.detected.join("; ") + ")" : "") +
+              (r.replacements && r.replacements.length
+                ? ". Grounded: " + r.replacements.map(function (x) {
+                    return x.from + " → " + x.to;
+                  }).join(", ") + "."
+                : ". No placeholder replacements were needed.") +
+              (r.unmatched && r.unmatched.length
+                ? " Unmatched in context: " + r.unmatched.join("; ") + "."
+                : "") +
+              (r.conventionsApplied && r.conventionsApplied.length
+                ? " " + r.conventionsApplied.join(" ") : "")
+            : " Note: project context was NOT used in Deterministic mode " +
+              "(grounding module unavailable) — AI mode includes it in " +
+              "the prompt.")
+        : "") +
+      (val ? " Validation: " + val.checked + " artifacts checked, " +
+        val.errors.length + " error(s), " + val.warnings.length +
         " warning(s) — badges on each card." : "") +
       " Resolve the TODOs before running.");
+  }
+
+  /* ------------------------------------------------ AI mode (BYOK) */
+
+  var aiProviderBar = null, aiNoKeyCard = null, aiByokReady = null;
+
+  function loadByokUi() {
+    if (root.AiByokUI) return Promise.resolve(root.AiByokUI);
+    return new Promise(function (resolve, reject) {
+      var sc = root.document.createElement("script");
+      sc.src = "assets/js/ai-byok-ui.js" +
+        (root.__SPV ? "?v=" + encodeURIComponent(String(root.__SPV)) : "");
+      sc.async = true;
+      sc.onload = function () {
+        if (root.AiByokUI) resolve(root.AiByokUI);
+        else reject(new Error("The BYOK module loaded but did not start."));
+      };
+      sc.onerror = function () {
+        reject(new Error("Could not load the BYOK module — nothing was sent."));
+      };
+      (root.document.head || root.document.documentElement).appendChild(sc);
+    });
+  }
+
+  function ensureAiByok() {
+    if (!aiByokReady) {
+      aiByokReady = loadByokUi()
+        .then(function (UI) { return UI.loadCore().then(function () { return UI; }); })
+        .catch(function (e) { aiByokReady = null; throw e; });
+    }
+    return aiByokReady;
+  }
+
+  function mountAiControls(UI) {
+    var barEl = panel.querySelector("[data-des-ai-bar]");
+    var noKeyEl = panel.querySelector("[data-des-ai-nokey]");
+    // Provider bar renders its own "Uses your API key" line; no
+    // separate badge (that duplicated the line — fixed 23 Dec).
+    if (!aiProviderBar && barEl) {
+      aiProviderBar = UI.mountProviderBar(barEl, {
+        onChange: function (sel) {
+          if (aiNoKeyCard) aiNoKeyCard.update(sel.provider);
+        }
+      });
+    }
+    if (!aiNoKeyCard && noKeyEl && aiProviderBar) {
+      aiNoKeyCard = UI.mountNoKeyCard(noKeyEl,
+        { provider: aiProviderBar.getSelection().provider });
+    }
+  }
+
+  function aiStatus(msg, isError) {
+    var el = panel.querySelector("[data-des-ai-status]");
+    if (el) {
+      el.textContent = msg || "";
+      el.style.color = isError ? "#b3261e" : "";
+      el.style.fontWeight = isError ? "700" : "";
+    }
+    if (isError) setStatus(msg, true);
+  }
+
+  function currentAiPrompt() {
+    var v = promptValues();
+    return buildAiPrompt(v);
+  }
+
+  function showAiPreview() {
+    var p = currentAiPrompt();
+    var pre = panel.querySelector("[data-des-ai-preview]");
+    if (pre) {
+      pre.hidden = false;
+      pre.value = "SYSTEM:\n" + p.system + "\n\nUSER:\n" + p.user;
+    }
+    return p;
+  }
+
+  function onAiPreview() {
+    try {
+      var p = showAiPreview();
+      aiStatus("Exact prompt shown below — nothing sent yet." +
+        (p.grounded ? " Project context is included verbatim."
+          : " No project context: unknown schema will come back as TODOs."));
+    } catch (e) {
+      aiStatus((e && e.message) || String(e), true);
+    }
+  }
+
+  function onAiSend() {
+    var prompt;
+    try { prompt = showAiPreview(); }
+    catch (e) { aiStatus((e && e.message) || String(e), true); return; }
+    var sendBtn = panel.querySelector("[data-des-ai-send]");
+    var rawWrap = panel.querySelector("[data-des-ai-raw-wrap]");
+    var rawEl = panel.querySelector("[data-des-ai-raw]");
+    if (sendBtn) sendBtn.disabled = true;
+    aiStatus("Loading your provider settings…");
+    ensureAiByok().then(function (UI) {
+      mountAiControls(UI);
+      var selection = aiProviderBar ? aiProviderBar.getSelection() : {};
+      var core = root.AiByok;
+      var gate = aiSendGate(selection, function (p) {
+        return !!(core && core.hasKey && core.hasKey(p));
+      });
+      if (!gate.ok) {
+        if (aiNoKeyCard) aiNoKeyCard.refresh();
+        aiStatus(gate.error.message, true);
+        return null;
+      }
+      if (rawWrap) rawWrap.hidden = false;
+      return UI.runChat({
+        selection: selection,
+        system: prompt.system,
+        messages: [{ role: "user",
+          parts: [{ type: "text", text: prompt.user }] }],
+        outputEl: rawEl,
+        statusEl: panel.querySelector("[data-des-ai-status]"),
+        stopBtn: panel.querySelector("[data-des-ai-stop]"),
+        filename: "stackpile-de-studio-ai.txt"
+      });
+    }).then(function (r) {
+      if (!r) return;
+      if (r.ok) {
+        try {
+          lastBundle = parseAiArtifacts(r.text);
+        } catch (e) {
+          lastBundle = null;
+          aiStatus((e && e.message) || String(e), true);
+          return;
+        }
+        renderBundle(lastBundle);
+        var val = null;
+        try { val = validationBadges(lastBundle, root.DeValidate); } catch (e) {}
+        aiStatus("Done. AI-generated artifacts below — verify before use" +
+          (lastBundle.missing.length
+            ? "; missing section(s): " + lastBundle.missing.join(", ") : "") +
+          (val ? ". Validation: " + val.errors.length + " error(s), " +
+            val.warnings.length + " warning(s)." : "."));
+        setStatus("AI-generated bundle ready — labelled on the cards, " +
+          "validation badges applied, zip download enabled.");
+      } else if (r.error) {
+        aiStatus(r.error.message || "The AI request failed. Nothing else was sent.", true);
+        if (r.error.code === "no-key" && aiNoKeyCard) aiNoKeyCard.refresh();
+      }
+    }).catch(function (e) {
+      aiStatus((e && e.message) || "Could not load the BYOK module — nothing was sent.", true);
+    }).then(function () {
+      if (sendBtn) sendBtn.disabled = false;
+    });
+  }
+
+  function onModeChange() {
+    var mode = panel.querySelector("[data-des-mode]");
+    var ai = mode && mode.value === "ai";
+    var aiBox = panel.querySelector("[data-des-ai]");
+    var gen = panel.querySelector("[data-des-generate]");
+    if (aiBox) aiBox.hidden = !ai;
+    if (gen) gen.hidden = !!ai;
+    if (ai) {
+      ensureAiByok().then(mountAiControls).catch(function (e) {
+        aiStatus((e && e.message) || "Could not load the BYOK module — nothing was sent.", true);
+      });
+    }
   }
 
   function downloadSpec(spec, doneMsg) {
@@ -1207,8 +1585,9 @@
       "<div data-des-body hidden>" +
         '<p class="msg">Start from intent or run an end-to-end click ' +
         "pipeline, then download the whole dbt project as a zip. " +
-        "Everything is generated deterministically on this device — " +
-        "no network, no AI, nothing sent anywhere. Output is a draft: " +
+        "Deterministic mode runs on this device — no network, nothing " +
+        "sent. Optional AI (BYOK) mode previews the exact prompt and " +
+        "sends only on your click, with your own key. Output is a draft: " +
         "assumptions and TODO placeholders are listed, never hidden.</p>" +
         '<div class="actions" role="tablist">' +
           '<button type="button" class="act2 des-tab" data-des-tab="prompt" ' +
@@ -1234,6 +1613,42 @@
           'spellcheck="false" placeholder="e.g. ' +
           escapeHtml(SAMPLE_PROMPT) + '">' +
           escapeHtml(SAMPLE_PROMPT) + "</textarea>" +
+          '<label class="f" for="deStudioContext">Project schema/context ' +
+          "(optional DDL/schema.yml)</label>" +
+          '<textarea id="deStudioContext" data-des-context rows="4" ' +
+          'spellcheck="false" placeholder="Paste CREATE TABLE DDL, ' +
+          "dbt schema.yml, manifest.json, or dbt_project.yml — both " +
+          "modes ground on exactly these columns; unknown columns " +
+          'stay TODO"></textarea>' +
+          '<label class="f" for="deStudioMode">Mode</label>' +
+          '<select id="deStudioMode" data-des-mode>' +
+            '<option value="deterministic">Deterministic (local, no key)</option>' +
+            '<option value="ai">AI (BYOK — your key, preview first)</option>' +
+          "</select>" +
+          "<div data-des-ai hidden>" +
+            '<p class="msg">Free-form prompt via your own API key: ' +
+            "content goes directly from your browser to the provider " +
+            "you choose, not to Stackpile. Nothing is sent until you " +
+            "preview the exact prompt and click Send. No key = " +
+            "nothing sent. Result is labelled AI-generated and " +
+            "validated like deterministic output.</p>" +
+            "<div data-des-ai-bar></div>" +
+            "<div data-des-ai-nokey></div>" +
+            '<div class="actions">' +
+              '<button type="button" class="act2" data-des-ai-preview-btn>' +
+              "Preview exact prompt</button>" +
+              '<button type="button" class="act" data-des-ai-send>Send to AI</button>' +
+              '<button type="button" class="act2" data-des-ai-stop hidden>Stop</button>' +
+            "</div>" +
+            '<label class="f" for="deStudioAiPreview">Exact prompt that will be sent</label>' +
+            '<textarea id="deStudioAiPreview" data-des-ai-preview class="out" ' +
+            'readonly spellcheck="false" rows="12" hidden></textarea>' +
+            '<div class="msg" data-des-ai-status role="status" aria-live="polite"></div>' +
+            "<div data-des-ai-raw-wrap hidden>" +
+              "<h3>AI-generated — verify before use (raw answer)</h3>" +
+              "<div data-des-ai-raw></div>" +
+            "</div>" +
+          "</div>" +
           '<div class="actions">' +
             '<button type="button" class="act" data-des-generate>Generate</button>' +
             '<button type="button" class="act2" data-des-download disabled>' +
@@ -1390,6 +1805,12 @@
       .addEventListener("click", onPlayground);
     el.querySelector("[data-des-generate]")
       .addEventListener("click", onGenerate);
+    el.querySelector("[data-des-mode]")
+      .addEventListener("change", onModeChange);
+    el.querySelector("[data-des-ai-preview-btn]")
+      .addEventListener("click", onAiPreview);
+    el.querySelector("[data-des-ai-send]")
+      .addEventListener("click", onAiSend);
     el.querySelector("[data-des-download]")
       .addEventListener("click", onDownloadPrompt);
     el.querySelector("[data-des-download-chain]")
@@ -1461,6 +1882,11 @@
     playgroundRun: playgroundRun,
     formatCell: formatCell,
     exampleTryPlan: exampleTryPlan,
+    AI_SECTIONS: AI_SECTIONS,
+    buildAiPrompt: buildAiPrompt,
+    parseAiArtifacts: parseAiArtifacts,
+    aiSendGate: aiSendGate,
+    groundedGenerate: groundedGenerate,
     maybeMount: maybeMount
   };
 });

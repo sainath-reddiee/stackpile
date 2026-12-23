@@ -225,3 +225,147 @@ test("no source named: placeholder + TODO, still generates", () => {
   assert.ok(it.todos.some((t) => t.includes("'source_table' is a placeholder")));
   assert.match(P.toDbtModel(it).code, /source\('raw', 'source_table'\)/);
 });
+
+test("join + conditional flag: churn subscriptions/support tickets", () => {
+  const all = P.generateAll("build churn model joining subscriptions and support tickets, flag at-risk if no login 14 days and tickets > 2");
+  assert.equal(all.intent.source.name, "subscriptions");
+  assert.deepEqual(all.intent.joins.map((j) => j.table), ["support_tickets"]);
+  assert.match(all.dbtModel.code, /left join support_tickets/);
+  assert.match(all.dbtModel.code, /case when last_login < current_date - 14 and ticket_count > 2 then true else false end as at_risk_flag/);
+  assert.doesNotMatch(all.dbtModel.code, /sum\(churn\)/);
+  assert.ok(all.intent.todos.some((t) => t.includes("last_login")));
+});
+
+test("multi-source join with dimensions from joined tables", () => {
+  const all = P.generateAll("join orders to customers and products, revenue by customer segment and category");
+  assert.equal(all.intent.source.name, "orders");
+  assert.deepEqual(all.intent.joins.map((j) => j.table), ["customers", "products"]);
+  assert.deepEqual(all.intent.dimensions.map((d) => d.name), ["segment", "category"]);
+  assert.match(all.dbtModel.code, /left join customers as b_customers on a\.customer_id/);
+  assert.match(all.dbtModel.code, /left join products as b_products on a\.product_id/);
+  assert.match(all.dbtModel.code, /group by 1, 2/);
+});
+
+test("left join including zero counts joined key, not count(*)", () => {
+  const all = P.generateAll("left join users to orders count orders per user including zero orders");
+  assert.equal(all.intent.source.name, "users");
+  assert.match(all.dbtModel.code, /count\(b_orders\.user_id\) as order_count/);
+  assert.match(all.dbtModel.code, /left join orders as b_orders on a\.user_id = b_orders\.user_id/);
+});
+
+test("anti-join: customers with no orders", () => {
+  const all = P.generateAll("anti join customers with no orders in last 90 days");
+  assert.equal(all.intent.source.name, "customers");
+  assert.equal(all.intent.joins.length, 1);
+  assert.match(all.dbtModel.code, /b_orders\.customer_id is null  -- anti-join/);
+});
+
+test("reconciliation full outer join with mismatch/missing flags", () => {
+  const all = P.generateAll("payments reconciliation: compare payments vs bank_settlements, flag amount mismatch and missing in bank");
+  assert.match(all.dbtModel.code, /full join bank_settlements/);
+  assert.match(all.dbtModel.code, /a\.amount is distinct from b_bank_settlements\.amount/);
+  assert.match(all.dbtModel.code, /missing_in_bank_settlements_flag/);
+});
+
+test("rolling window and YoY lag/growth", () => {
+  const roll = P.generateAll("rolling 7 day average daily revenue from daily_sales");
+  assert.match(roll.dbtModel.code, /avg\(total_revenue\) over \(order by day_start rows between 6 preceding and current row\)/);
+  const yoy = P.generateAll("YoY growth monthly revenue compare same month last year from monthly_sales");
+  assert.match(yoy.dbtModel.code, /lag\(total_revenue, 12\)/);
+  assert.match(yoy.dbtModel.code, /as growth_rate/);
+});
+
+test("top N per entity and rank per group", () => {
+  const top = P.generateAll("top 10 products by revenue last 30 days from order_items");
+  assert.match(top.dbtModel.code, /order by total_revenue desc limit 10/);
+  assert.match(top.dbtModel.code, /\bproduct,/);
+  const rank = P.generateAll("top 3 products per region by revenue from order_items");
+  assert.match(rank.dbtModel.code, /row_number\(\) over \(partition by region order by total_revenue desc\)/);
+  assert.match(rank.dbtModel.code, /rank_in_region <= 3/);
+});
+
+test("funnel, cohort, sessionize windows", () => {
+  const funnel = P.generateAll("funnel conversion signup to purchase by day from events");
+  assert.match(funnel.dbtModel.code, /count_if\(event_type = 'signup'\)/);
+  assert.match(funnel.dbtModel.code, /as conversion_rate/);
+  const cohort = P.generateAll("cohort retention by signup month, active users in month 1,2,3 from user_activity");
+  assert.match(cohort.dbtModel.code, /cohort_month/);
+  assert.match(cohort.dbtModel.code, /months_since_cohort/);
+  assert.match(cohort.dbtModel.code, /count\(distinct user_id\) as active_users/);
+  const sess = P.generateAll("sessionize events with 30 minute inactivity gap per user");
+  assert.equal(sess.intent.source.name, "events");
+  assert.match(sess.dbtModel.code, /lag\(event_at\) over \(partition by user_id/);
+  assert.match(sess.dbtModel.code, /> 30/);
+  assert.match(sess.dbtModel.code, /as session_number/);
+});
+
+test("timezone transform rejects utc as source", () => {
+  const all = P.generateAll("convert order timestamps from UTC to IST and aggregate daily orders from orders");
+  assert.equal(all.intent.source.name, "orders");
+  assert.match(all.dbtModel.code, /convert_timezone\('UTC', 'Asia\/Kolkata', event_at\)/);
+});
+
+test("currency conversion joins fx_rates on named keys", () => {
+  const all = P.generateAll("revenue in USD converting amount and currency using fx_rates table joined on currency and order_date");
+  assert.deepEqual(all.intent.joins[0].keys, ["currency", "order_date"]);
+  assert.match(all.dbtModel.code, /amount \* b_fx_rates\.rate as amount_usd/);
+  assert.equal(all.intent.source.name, "source_table"); // honest: no source named
+});
+
+test("PII mask and hash, no invented share rate", () => {
+  const all = P.generateAll("mask email and phone for PII-safe share of users table, hash user_id");
+  assert.equal(all.intent.source.name, "users");
+  assert.match(all.dbtModel.code, /as email_masked/);
+  assert.match(all.dbtModel.code, /sha2\(cast\(user_id as varchar\), 256\) as user_id_hash/);
+  assert.doesNotMatch(all.dbtModel.code, /users_share/);
+  pythonCompiles(all.pyspark.code, "spark-pii");
+});
+
+test("flatten nested JSON array", () => {
+  const all = P.generateAll("flatten nested json items array from orders_raw to order lines");
+  assert.equal(all.intent.source.name, "orders_raw");
+  assert.match(all.dbtModel.code, /lateral flatten\(input => a\.items\) as f/);
+  assert.match(all.dbtModel.code, /f\.value as items_line/);
+});
+
+test("CDC hard deletes with op flag and derived key", () => {
+  const all = P.generateAll("CDC deletes: apply deletes from orders_cdc to dim_orders, hard delete when op = D");
+  assert.equal(all.intent.source.name, "orders_cdc");
+  assert.equal(all.intent.target.name, "dim_orders");
+  assert.match(all.dbtModel.code, /post_hook="delete from dim_orders where order_id/);
+  assert.match(all.dbtModel.code, /op != 'D'/);
+  assert.match(all.snowflakeSql.code, /delete from dim_orders where order_id in/);
+});
+
+test("late data lookback restate", () => {
+  const all = P.generateAll("late arriving data up to 3 days, restate daily sales by store from pos_sales");
+  assert.equal(all.intent.lookbackDays, 3);
+  assert.match(all.dbtModel.code, /dateadd\(day, -3, max\(event_at\)\)/);
+  assert.match(all.dbtModel.code, /lookback restates late data/);
+});
+
+test("refund rate is count_if share, test accounts excluded", () => {
+  const all = P.generateAll("multi currency refund rate by country from payments exclude test accounts");
+  assert.match(all.dbtModel.code, /count_if\(status = 'refunded'\) \/ nullif\(count\(\*\), 0\) as refund_rate/);
+  assert.match(all.dbtModel.code, /status != 'test'/);
+  assert.match(all.sodaChecks.code, /refund_rate between 0 and 1/);
+});
+
+test("median and p95 percentile metrics", () => {
+  const all = P.generateAll("median and p95 latency by endpoint hourly from api_logs");
+  assert.match(all.dbtModel.code, /median\(latency_ms\) as median_latency_ms/);
+  assert.match(all.dbtModel.code, /percentile_cont\(0\.95\) within group \(order by latency_ms\)/);
+});
+
+test("quoted source and stopword source rejection", () => {
+  assert.equal(P.parseIntent("daily revenue by region from `raw_orders`").source.name, "raw_orders");
+  assert.equal(P.parseIntent("daily orders from orders").source.name, "orders");
+  const it = P.parseIntent("convert timestamps from UTC to IST, daily revenue by region");
+  assert.equal(it.source.name, "source_table");
+});
+
+test("backfill delete-and-reload in Snowflake SQL", () => {
+  const all = P.generateAll("backfill fct_orders for Jan 2026 idempotently, delete and reload by order_date");
+  assert.match(all.snowflakeSql.code, /delete from fct_orders where order_date between/);
+  assert.match(all.snowflakeSql.code, /insert into fct_orders/);
+});

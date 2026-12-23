@@ -58,7 +58,14 @@
     create: 1, build: 1, make: 1, generate: 1, write: 1, give: 1,
     model: 1, table: 1, pipeline: 1, job: 1, report: 1, data: 1,
     dimension: 1, run: 1, runs: 1, running: 1, schedule: 1, scheduled: 1,
-    total: 1, sum: 1, count: 1, average: 1, latest: 1, keep: 1 };
+    total: 1, sum: 1, count: 1, average: 1, latest: 1, keep: 1,
+    using: 1, join: 1, joining: 1, joined: 1, flag: 1, convert: 1,
+    converting: 1, build: 1, check: 1, checks: 1, daily: 1 };
+  // Words that follow "from/in" but are never a table name.
+  var SOURCE_STOP = { utc: 1, ist: 1, raw: 1, write: 1, kafka: 1,
+    iceberg: 1, snowflake: 1, dbt: 1, soda: 1, airflow: 1, table: 1,
+    model: 1, jan: 1, january: 1, looker: 1, dashboard: 1, no: 1, without: 1, the: 1,
+    a: 1, an: 1, staging: 0 };
 
   function snake(s) {
     return String(s == null ? "" : s).trim().toLowerCase()
@@ -185,19 +192,321 @@
     if (eat(/\bappend[- ]only\b/)) { incremental.enabled = true; incremental.strategy = "append"; }
     if (eat(/\bfull refresh\b/)) { incremental.enabled = false; incremental.strategy = "full_refresh"; }
 
+
+    // ---- joins / anti-join / reconciliation (before source: join tables
+    // must not be mistaken for the source)
+    var joins = [], joinSourceHint = null, antiJoin = null, recon = null;
+    function addJoin(table, type, keys, rawJ) {
+      table = snake(table);
+      if (!table || SOURCE_STOP[table] || STOP[table]) return;
+      if (joins.some(function (j) { return j.table === table; })) return;
+      joins.push({ table: table, type: type || "left", keys: keys || [], raw: rawJ });
+    }
+    function joinKeysFrom(textAfter) {
+      var km = textAfter.match(/\bon ([a-z][a-z0-9_]*(?:\s*(?:,|and)\s*[a-z][a-z0-9_]*)*)/);
+      if (!km) return [];
+      return km[1].split(/\s*(?:,|and)\s*/).map(snake).filter(function (k) {
+        return isIdent(k) && !STOP[k] && k !== "order" && k !== "date" || /_id$|_date$/.test(k);
+      });
+    }
+    if ((m = eat(/\banti[- ]join ([a-z][a-z0-9_]*) with no ([a-z][a-z0-9_]*)\b/)) ||
+        (m = eat(/\b([a-z][a-z0-9_]*) (?:with no|without any|that have no) ([a-z][a-z0-9_]*)\b/)) ||
+        (m = eat(/\bin ([a-z][a-z0-9_]*) not in ([a-z][a-z0-9_]*)\b/))) {
+      joinSourceHint = snake(m[1]); antiJoin = { table: snake(m[2]) };
+      addJoin(m[2], "anti", [], m[0].trim());
+      assumptions.push("Anti-join read as left join " + snake(m[2]) +
+        " where the joined key is null (rows in " + snake(m[1]) + " with no match).");
+    }
+    if ((m = eat(/\bcompare ([a-z][a-z0-9_]*) (?:vs|versus|against|to) ([a-z][a-z0-9_]*)\b/)) ||
+        (m = eat(/\breconciliation[:\s]+([a-z][a-z0-9_]*) (?:vs|and) ([a-z][a-z0-9_]*)\b/))) {
+      joinSourceHint = snake(m[1]); recon = { table: snake(m[2]) };
+      addJoin(m[2], "full", [], m[0].trim());
+      assumptions.push("Reconciliation read as full outer join so missing rows on " +
+        "either side surface instead of disappearing.");
+    }
+    // "joining A and B", "join A to B and C", "left join A to B"
+    eatAll(/\b(left |inner |right |full )?(?:join|joining) ([a-z][a-z0-9_]*) (?:to|with|and) ([a-z][a-z0-9_]*(?: (?:tickets|items|events|records))?)(?: and ([a-z][a-z0-9_]*))?/g)
+      .forEach(function (mm) {
+        if (!joinSourceHint) joinSourceHint = snake(mm[2]);
+        var type = (mm[1] || "left ").trim();
+        addJoin(mm[3], type, joinKeysFrom(text.slice(mm.index)), mm[0].trim());
+        if (mm[4]) addJoin(mm[4], type, [], mm[0].trim());
+        if (!mm[1]) assumptions.push("Join type not stated for " + snake(mm[3]) +
+          "; left join assumed so source rows are never silently dropped.");
+      });
+    // "A joined with B", "using X table joined on k"
+    eatAll(/\b([a-z][a-z0-9_]*)(?: table)? joined (?:with|to) ([a-z][a-z0-9_]*)/g)
+      .forEach(function (mm) {
+        if (!joinSourceHint && !SOURCE_STOP[snake(mm[1])]) joinSourceHint = snake(mm[1]);
+        addJoin(mm[2], "left", joinKeysFrom(text.slice(mm.index)), mm[0].trim());
+      });
+    eatAll(/\busing ([a-z][a-z0-9_]*)(?: table)? joined on ([a-z][a-z0-9_]*(?:\s*(?:,|and)\s*[a-z][a-z0-9_]*)*)/g)
+      .forEach(function (mm) {
+        addJoin(mm[1], "left", mm[2].split(/\s*(?:,|and)\s*/).map(snake), mm[0].trim());
+      });
+    // "join B on key" (source named elsewhere)
+    eatAll(/\b(left |inner )?join ([a-z][a-z0-9_]*) on ([a-z][a-z0-9_]*)/g)
+      .forEach(function (mm) {
+        addJoin(mm[2], (mm[1] || "left ").trim(), [snake(mm[3])], mm[0].trim());
+      });
+    if (eat(/\bmissing in ([a-z][a-z0-9_]*)\b/) && recon) { /* recon flag below */ }
+    var includeZero = !!eat(/\bincluding zero(?:s| [a-z]+)?\b/);
+    if (includeZero) assumptions.push("'Including zero' read as left join + count of " +
+      "the joined key (not count(*)), so unmatched rows show 0.");
+
+    // ---- conditional flags and rates
+    var flags = [], rates = [];
+    function condSql(cond) {
+      cond = cond.trim().replace(/[.,;]+$/, "");
+      var cm;
+      if ((cm = cond.match(/^no ([a-z][a-z0-9_ ]*?) (?:in )?(?:the )?(?:last )?(\d+) days?$/))) {
+        var col = "last_" + snake(cm[1]);
+        todos.push("Flag condition 'no " + cm[1] + " " + cm[2] + " days' read as " +
+          col + " < current_date - " + cm[2] + " — confirm the recency column name.");
+        return col + " < current_date - " + cm[2];
+      }
+      if ((cm = cond.match(/^([a-z][a-z0-9_]*) (?:>|>=|<|<=|=|!=) ?(\d+(?:\.\d+)?)$/))) {
+        var cname = /s$/.test(cm[1]) && !/_/.test(cm[1]) ? singular(cm[1]) + "_count" : snake(cm[1]);
+        if (cname !== snake(cm[1])) todos.push("Flag condition column '" + cm[1] +
+          "' read as aggregate '" + cname + "' — confirm it is computed before the flag.");
+        return cname + " " + cond.match(/(>=|<=|!=|>|<|=)/)[1] + " " + cm[2];
+      }
+      if ((cm = cond.match(/^([a-z][a-z0-9_]*) (?:is|=) ([a-z][a-z0-9_]*)$/))) {
+        return snake(cm[1]) + " = '" + cm[2] + "'";
+      }
+      todos.push("Flag condition '" + cond + "' could not be translated safely — " +
+        "the CASE condition is a TODO placeholder, not a guess.");
+      return "/* TODO condition: " + cond + " */ true";
+    }
+    eatAll(/\bflag ([a-z][a-z0-9\- ]*?) (?:if|when) ([^,.;]+(?: and [^,.;]+)?)/g)
+      .forEach(function (mm) {
+        var fname = snake(mm[1]) + "_flag";
+        var parts = mm[2].split(/\s+and\s+/).map(condSql);
+        flags.push({ name: fname, condition: parts.join(" and "), raw: mm[0].trim() });
+      });
+    if (recon) {
+      if (eat(/\bflag ([a-z][a-z0-9_ ]*?) mismatch\b/)) {
+        flags.push({ name: "amount_mismatch_flag",
+          condition: "a.amount is distinct from b_" + recon.table + ".amount", raw: "flag amount mismatch" });
+        todos.push("Reconciliation compares 'amount' on both sides — confirm the " +
+          "amount column name on each table.");
+      }
+      flags.push({ name: "missing_in_" + recon.table + "_flag",
+        condition: "b_" + recon.table + "." + singular(joinSourceHint || "record") +
+          "_id is null", raw: "missing in " + recon.table });
+    }
+    eatAll(/\b([a-z][a-z0-9_]*) rate\b/g).forEach(function (mm) {
+      var w = mm[1];
+      if (w === "conversion" || w === "exchange" || w === "fx") return;
+      var statusVal = STATUS_VALUES.indexOf(w) !== -1 ? w :
+        STATUS_VALUES.indexOf(w + "ed") !== -1 ? w + "ed" : null;
+      rates.push({ name: w + "_rate", numerator: statusVal, raw: mm[0].trim() });
+      if (statusVal) assumptions.push("'" + w + " rate' read as share of rows with " +
+        "status = '" + statusVal + "' (count_if / count) — confirm the status column/value.");
+      else todos.push("'" + w + " rate': numerator condition not stated — the rate " +
+        "uses a TODO count_if condition instead of guessing.");
+    });
+    if (!/\bmask\b/.test(text) && (m = eat(/\bshare of ([a-z][a-z0-9_]*)(?! table)\b/))) {
+      rates.push({ name: snake(m[1]) + "_share", numerator: null, raw: m[0].trim() });
+      todos.push("'Share of " + m[1] + "': numerator condition not stated — TODO in code.");
+    }
+
+    // ---- window analytics
+    var windowSpec = null;
+    if ((m = eat(/\brolling (\d+) ?(day|week|month)s? (average|avg|sum|total)?\b/))) {
+      windowSpec = { kind: "rolling", n: parseInt(m[1], 10), unit: m[2],
+        agg: m[3] === "sum" || m[3] === "total" ? "sum" : "avg", raw: m[0].trim() };
+    } else if (eat(/\b(?:yoy|year over year|same month last year|compare (?:to )?last year)\b/)) {
+      windowSpec = { kind: "yoy", lag: 12, raw: "yoy" };
+      assumptions.push("YoY read as lag(12) over monthly grain — confirm the grain is monthly.");
+    } else if (eat(/\b(?:previous period|prior period|month over month|mom)\b/)) {
+      windowSpec = { kind: "lag", lag: 1, raw: "previous period" };
+    } else if ((m = eat(/\bsessionize\b[^.]*?(\d+) ?minute[^.]*?\bper ([a-z][a-z0-9_]*)\b/)) ||
+               (m = eat(/\bsessions? with (\d+) ?minute (?:inactivity )?gap per ([a-z][a-z0-9_]*)\b/))) {
+      windowSpec = { kind: "sessionize", gapMinutes: parseInt(m[1], 10),
+        partition: /_id$/.test(snake(m[2])) ? snake(m[2]) : snake(m[2]) + "_id",
+        raw: m[0].trim() };
+      if (!joinSourceHint && /\bsessionize ([a-z][a-z0-9_]*)/.test(text)) {
+        joinSourceHint = snake(text.match(/\bsessionize ([a-z][a-z0-9_]*)/)[1]);
+      }
+      todos.push("Sessionize orders by 'event_at' placeholder — point it at the real event timestamp.");
+    } else if ((m = eat(/\bfunnel (?:conversion )?([a-z][a-z0-9_]*) to ([a-z][a-z0-9_]*)\b/))) {
+      windowSpec = { kind: "funnel", steps: [m[1], m[2]], raw: m[0].trim() };
+      assumptions.push("Funnel steps read as event_type values '" + m[1] + "' -> '" + m[2] +
+        "' counted with count_if — confirm the event-type column and values; " +
+        "ordered within-user funnel needs a user key + timestamps.");
+    } else if (eat(/\bcohort\b/)) {
+      windowSpec = { kind: "cohort", raw: "cohort" };
+      eat(/\bretention\b/); eat(/\bsignup month\b/);
+      assumptions.push("Cohort read as first-activity month per user_id with " +
+        "months-since-cohort retention — confirm user key and activity timestamp.");
+      todos.push("Cohort user key 'user_id' and timestamp 'event_at' are placeholders — confirm both.");
+    }
+    var topN = null;
+    if ((m = eat(/\btop (\d+) ([a-z][a-z0-9_]*)(?: per ([a-z][a-z0-9_]*))?\b/))) {
+      topN = { n: parseInt(m[1], 10), entity: snake(m[2]),
+        per: m[3] ? snake(m[3]) : null, raw: m[0].trim() };
+    } else if ((m = eat(/\brank(?:ed)? (?:by [a-z][a-z0-9_]* )?per ([a-z][a-z0-9_]*)\b/))) {
+      topN = { n: null, entity: null, per: snake(m[1]), rankOnly: true, raw: m[0].trim() };
+    }
+    var percentile = null;
+    if ((m = eat(/\bmedian\b/))) percentile = { p: 0.5, label: "median" };
+    if ((m = eat(/\bp(\d{2})\b/))) {
+      percentile = percentile || {};
+      percentile.p95 = parseInt(m[1], 10) / 100;
+    }
+
+    // ---- transforms: timezone, currency, PII, flatten, pivot
+    var transforms = {};
+    var TZ = { ist: "Asia/Kolkata", utc: "UTC", est: "America/New_York",
+      pst: "America/Los_Angeles", cet: "Europe/Berlin", gmt: "UTC" };
+    if ((m = eat(/\bconvert (?:[a-z_ ]*? )?from (utc|ist|est|pst|cet|gmt) to (utc|ist|est|pst|cet|gmt)\b/)) ||
+        (m = eat(/\btimezone (utc|ist|est|pst|cet|gmt) to (utc|ist|est|pst|cet|gmt)\b/))) {
+      transforms.timezone = { from: TZ[m[1]], to: TZ[m[2]], column: "event_at" };
+      todos.push("Timezone conversion applies convert_timezone('" + TZ[m[1]] + "', '" +
+        TZ[m[2]] + "', event_at) — 'event_at' is a placeholder for the real timestamp column.");
+    }
+    if ((m = eat(/\b(?:revenue|amount|sales|price) in (usd|eur|gbp|inr)\b/)) ||
+        eat(/\bcurrency conversion\b/) || eat(/\bconverting ([a-z][a-z0-9_]*) and currency\b/)) {
+      transforms.currency = { target: (m && m[1] ? m[1] : "usd").toUpperCase(),
+        amountColumn: "amount", rateColumn: "rate" };
+      todos.push("Currency conversion multiplies amount by the joined fx rate column " +
+        "'rate' — confirm amount/rate column names and that the fx join is as-of dated.");
+      if (!joins.length) addJoin("fx_rates", "left", ["currency"], "currency conversion");
+    }
+    var maskCols = [], hashCols = [];
+    eatAll(/\bmask ([a-z][a-z0-9_]*(?:\s*(?:,|and)\s*[a-z][a-z0-9_]*)*)/g)
+      .forEach(function (mm) {
+        mm[1].split(/\s*(?:,|and)\s*/).forEach(function (c) {
+          c = snake(c); if (c && !STOP[c] && c !== "for") maskCols.push(c);
+        });
+      });
+    eatAll(/\bhash ([a-z][a-z0-9_]*)/g).forEach(function (mm) { hashCols.push(snake(mm[1])); });
+    if (maskCols.length || hashCols.length) {
+      transforms.pii = { mask: uniq(maskCols), hash: uniq(hashCols) };
+      assumptions.push("PII masking uses a fixed '***' suffix mask and sha2(...,256) " +
+        "for hashed ids — confirm your masking standard (salt/tokenisation) before sharing.");
+      eat(/\bpii[- ]safe share\b/);
+    }
+    if ((m = eat(/\bflatten (?:nested )?json ([a-z][a-z0-9_]*)?(?: array)?\b/))) {
+      transforms.flatten = { column: m[1] ? snake(m[1]) : "items" };
+      assumptions.push("Flatten uses Snowflake lateral flatten on '" +
+        transforms.flatten.column + "' — confirm the variant column name.");
+    }
+    if ((m = eat(/\bexposure\b[^.]*?depends on ([a-z][a-z0-9_]*) and ([a-z][a-z0-9_]*)(?: for ([a-z][a-z0-9_]*))?/))) {
+      transforms.exposure = { dependsOn: [snake(m[1]), snake(m[2])],
+        tool: m[3] ? snake(m[3]) : "bi" };
+    }
+    if (eat(/\bpivot\b/)) transforms.pivot = true;
+    if (eat(/\bunpivot\b/)) transforms.unpivot = true;
+
+    // ---- CDC deletes / late data / backfill
+    var cdc = null;
+    if ((m = eat(/\bapply deletes from ([a-z][a-z0-9_]*) to ([a-z][a-z0-9_]*)\b/)) ||
+        eat(/\bcdc deletes?\b/) || eat(/\bhard delete\b/)) {
+      cdc = { deletes: true, opColumn: "op", deleteValue: "D" };
+      if (m) { joinSourceHint = snake(m[1]); cdc.target = snake(m[2]); }
+      if ((m = eat(/\bwhen ([a-z][a-z0-9_]*) = '?([a-z])'?\b/))) {
+        cdc.opColumn = snake(m[1]); cdc.deleteValue = m[2].toUpperCase();
+      }
+      incremental.enabled = true;
+      assumptions.push("CDC deletes: rows with " + cdc.opColumn + " = '" + cdc.deleteValue +
+        "' delete from the target; other ops merge. Confirm op column/values.");
+    }
+    var lookbackDays = null;
+    if ((m = eat(/\blate (?:arriving )?data up to (\d+) days?\b/)) ||
+        (m = eat(/\brestate\b[^.]*?(\d+) days?\b/)) ||
+        (m = eat(/\blookback (\d+) days?\b/))) {
+      lookbackDays = parseInt(m[1], 10);
+      incremental.enabled = true;
+      eat(/\brestate\b/); eat(/\blate arriving\b/);
+      assumptions.push("Late data: incremental watermark re-reads a " + lookbackDays +
+        "-day lookback and merges/restates those partitions instead of append-only.");
+    }
+    var backfill = null;
+    if ((m = eat(/\bbackfill ([a-z][a-z0-9_]*)\b/))) {
+      backfill = { target: snake(m[1]) };
+      eat(/\bidempotent(?:ly)?\b/); eat(/\bdelete and reload\b/);
+      eat(/\bfor (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{4}\b/);
+      assumptions.push("Backfill read as delete-and-reload by partition date " +
+        "(idempotent: re-running a date replaces it, never duplicates).");
+    }
+
     // ---- source & target
     var source = { name: null, kind: "unknown", raw: null };
-    if ((m = eat(/\btopic[:\s]+([a-z][a-z0-9_.\-]*)/))) {
-      source = { name: m[1], kind: "topic", raw: m[0].trim() };
-    } else if ((m = eat(/\bfrom (?:the )?([a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)?)(?: table)?\b/)) ||
-               (m = eat(/\bsource[:\s]+([a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)?)\b/)) ||
-               (m = eat(/\b([a-z][a-z0-9_]*) table\b/))) {
-      if (!STOP[m[1]]) source = { name: m[1], kind: "table", raw: m[0].trim() };
+    function setSource(name, kind, rawS) {
+      name = String(name || "").replace(/["'`]/g, "");
+      var leaf = name.split(".").pop();
+      if (!name || SOURCE_STOP[leaf] || STOP[leaf]) return false;
+      if (joins.some(function (j) { return j.table === leaf; }) &&
+          joinSourceHint !== leaf) return false;
+      source = { name: name, kind: kind || "table", raw: rawS };
+      return true;
+    }
+    if ((m = eat(/\btopic[:\s]+["'`]?([a-z][a-z0-9_.\-]*)/))) {
+      setSource(m[1], "topic", m[0].trim());
+    }
+    if (!source.name) {
+      // quoted names first, then from X (skipping stopwords like utc/raw:
+      // "from UTC to IST ... from orders" must land on orders)
+      var fromMatches = eatAll(/\bfrom (?:the )?["'`]?([a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)?)["'`]?(?: table)?\b/g);
+      for (var fi = 0; fi < fromMatches.length && !source.name; fi++) {
+        setSource(fromMatches[fi][1], "table", fromMatches[fi][0].trim());
+      }
+    }
+    if (!source.name && joinSourceHint) setSource(joinSourceHint, "table", "join");
+    if (!source.name && (m = eat(/\bsource[:\s]+["'`]?([a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)?)/))) {
+      setSource(m[1], "table", m[0].trim());
+    }
+    if (!source.name && (m = eat(/\b(?:share of|checks for|quality checks for|freshness sla|snapshot [a-z_ ]*?from|in) ([a-z][a-z0-9_]*) table\b/))) {
+      setSource(m[1], "table", m[0].trim());
+    }
+    if (!source.name && (m = eat(/\b([a-z][a-z0-9_]*) table\b/))) {
+      setSource(m[1], "table", m[0].trim());
     }
     if (!source.name && (m = eat(/\b(?:dedupe|deduplicate|de-duplicate) ([a-z][a-z0-9_]*)\b/))) {
-      if (!STOP[m[1]]) source = { name: m[1], kind: "table", raw: m[0].trim() };
+      setSource(m[1], "table", m[0].trim());
     }
+    if (!source.name && (m = eat(/\bmerge ([a-z][a-z0-9_]*) into ([a-z][a-z0-9_]*)\b/))) {
+      setSource(m[1], "table", m[0].trim());
+      incremental.enabled = true; incremental.strategy = "merge";
+      var mergeTarget = snake(m[2]);
+    }
+    if (!source.name && (m = eat(/\b(?:read|ingest) ([a-z][a-z0-9_]*) (?:topic|table|stream)\b/))) {
+      setSource(m[1], "table", m[0].trim());
+    }
+    if (!source.name && backfill) setSource(backfill.target, "table", "backfill");
+    if (!source.name && (m = eat(/\bfor ([a-z][a-z0-9_]*):/))) {
+      setSource(m[1], "table", m[0].trim());
+    }
+    if (!source.name && (m = eat(/\b(?:cluster|contract(?: enforced)?(?: schema)? for|schema for|across) ([a-z][a-z0-9_]*)/))) {
+      setSource(m[1], "table", m[0].trim());
+    }
+    if (!source.name && (m = eat(/\b(?:read|ingest) (?:kafka )?([a-z][a-z0-9_]*) topic\b/))) {
+      setSource(m[1], "topic", m[0].trim());
+    }
+    if (!source.name && (m = eat(/\bdedupe (?:kafka )?([a-z][a-z0-9_]*)\b/))) {
+      setSource(m[1], "table", m[0].trim());
+    }
+    if (!source.name && transforms.exposure) {
+      setSource(transforms.exposure.dependsOn[0], "table", "exposure");
+    }
+    // join keys default: singular(join table)_id, stated not silent
+    joins.forEach(function (j) {
+      if (!j.keys.length) {
+        var srcKey = joinSourceHint ? singular(joinSourceHint) + "_id" : null;
+        j.keys = [(includeZero || j.type === "anti" || j.type === "full") && srcKey
+          ? srcKey : singular(j.table) + "_id"];
+        todos.push("Join key for " + j.table + " not named; '" + j.keys[0] +
+          "' assumed — confirm the real join key(s).");
+      }
+    });
     var target = { name: null, explicit: false };
+    if (cdc && cdc.target) target = { name: cdc.target, explicit: true };
+    if (backfill) target = { name: backfill.target, explicit: true };
+    if (typeof mergeTarget !== "undefined" && mergeTarget) {
+      target = { name: mergeTarget, explicit: true };
+    }
     if ((m = eat(/\b(?:into\s+|target[:\s]+|called\s+|named\s+|output[:\s]+|create (?:a )?(?:model|table|view)[:\s]+)([a-z][a-z0-9_]*)\b/))) {
       if (!STOP[m[1]]) target = { name: snake(m[1]), explicit: true };
     }
@@ -213,9 +522,9 @@
       timeWindow = { kind: "today", column: null, raw: "today" };
     }
     var grainTime = null;
-    eatAll(/\b(hourly|daily|weekly|monthly|quarterly|yearly|per hour|per day|per week|per month|each day|each hour)\b/)
+    eatAll(/\b(hourly|daily|weekly|monthly|quarterly|yearly|per hour|per day|per week|per month|each day|each hour|by day|by month|by hour|by week)\b/)
       .forEach(function (mm) {
-        var w = mm[1].replace("per ", "").replace("each ", "");
+        var w = mm[1].replace("per ", "").replace("each ", "").replace("by ", "");
         if (!grainTime && TIME_UNITS[w]) grainTime = TIME_UNITS[w];
       });
     if ((m = eat(/\btime (?:column|col)[:\s]+([a-z][a-z0-9_]*)\b/)) ||
@@ -235,14 +544,17 @@
       if (!known) todos.push("Dimension '" + d + "' was named in the prompt but is not a " +
         "recognised column name — confirm it exists on the source (rename in the model if not).");
     }
-    eatAll(/\b(?:grouped by|split by|broken down by|by|per) ([a-z][a-z0-9_]*(?:\s*(?:,|and)\s*[a-z][a-z0-9_]*)*)/)
+    eatAll(/\b(?:grouped by|split by|broken down by|by|per) ([a-z][a-z0-9_]*(?: (?!(?:and|from|per|by|where|only|exclude)\b)[a-z][a-z0-9_]*)?(?:\s*(?:,|and)\s*[a-z][a-z0-9_]*(?: (?!(?:and|from|per|by|where|only|exclude)\b)[a-z][a-z0-9_]*)?)*)/)
       .forEach(function (mm) {
         // "by" is overloaded (order by, merge on handled earlier, "by 2am"
         // is schedule). Only accept lists of plausible column words.
         mm[1].split(/\s*(?:,|and)\s*/).forEach(function (part) {
           part = part.trim();
           if (/^(asc|desc|the|a|an|distinct|unique)$/.test(part)) return;
-          if (part.split(" ").length === 1) addDimension(part);
+          var pw = part.split(" ");
+          if (pw.length === 1) addDimension(part);
+          else if (pw.length === 2 && DIMENSION_WORDS.indexOf(pw[1]) !== -1) addDimension(pw[1]);
+          else if (pw.length >= 2) addDimension(pw[0]);
         });
       });
     if ((m = eat(/\bone row per ([a-z][a-z0-9_]*(?:\s*(?:,|and)\s*[a-z][a-z0-9_]*)*)/))) {
@@ -266,7 +578,7 @@
         addFilter(snake(mm[1]), mm[2], [mm[3].replace(/'/g, "")], mm[0].trim());
       });
     // exclude/excluding/without <status> [orders/rows/records]
-    eatAll(/\b(?:exclude|excluding|without|drop|remove|filter out|no) ([a-z][a-z0-9_]*)(?: (?:orders|rows|records|users|customers|payments|transactions|events))?\b/)
+    eatAll(/\b(?:exclude|excluding|without|drop|remove|filter out|no) ([a-z][a-z0-9_]*)(?: (?:orders|rows|records|users|customers|payments|transactions|events|accounts))?\b/)
       .forEach(function (mm) {
         var v = mm[1];
         if (v === "duplicates") return; // dedupe, handled above
@@ -336,6 +648,13 @@
     eatAll(/\b(?:sum|total|average|avg) ([a-z][a-z0-9_]*)\b/);
     // bare metric nouns not already covered
     METRIC_NOUNS.forEach(function (noun) {
+      if (noun === "churn" && flags.length) return; // churn model + flag, not sum(churn)
+      if (noun === "conversions" && windowSpec && windowSpec.kind === "funnel") return;
+      if (joins.some(function (j) { return j.table === noun; }) && !includeZero) {
+        // noun is a joined table, not a metric (unless counting it)
+        var nounCount = (text.match(new RegExp("\\b" + noun + "\\b", "g")) || []).length;
+        if (nounCount < 2) return;
+      }
       var re = new RegExp("\\b" + noun + "\\b");
       var mm = text.match(re);
       if (!mm) return;
@@ -363,6 +682,36 @@
         addMetric("sum", noun, "total_" + noun, false, noun);
       }
     });
+
+    if (windowSpec && (windowSpec.kind === "cohort" || windowSpec.kind === "sessionize")) {
+      metrics = metrics.filter(function (x) { return x.agg !== "count"; });
+      dimensions = dimensions.filter(function (d) {
+        return d.name !== "signup" && d.name !== (windowSpec.partition || "") &&
+          d.name + "_id" !== (windowSpec.partition || "");
+      });
+    }
+    if (topN) {
+      dimensions = dimensions.filter(function (d) {
+        return !metrics.some(function (x) { return x.column === d.name; });
+      });
+    }
+    if (includeZero && joins.length && metrics.length) {
+      metrics.forEach(function (x) {
+        if (x.agg === "count") { x.agg = "count_join"; x.column = "b_" + joins[0].table + "." + joins[0].keys[0]; }
+      });
+    }
+    if (includeZero && joins.length && !metrics.length) {
+      var j0 = joins[0];
+      metrics.push({ agg: "count_join", column: "b_" + j0.table + "." + j0.keys[0],
+        alias: singular(j0.table) + "_count", known: true, raw: "including zero" });
+    }
+    if (percentile && !metrics.length) {
+      var latCol = /latency/.test(text) ? "latency_ms" : "value";
+      if (percentile.p) metrics.push({ agg: "median", column: latCol, alias: "median_" + latCol, known: false, raw: "median" });
+      if (percentile.p95) metrics.push({ agg: "percentile", column: latCol, alias: "p95_" + latCol, known: false, raw: "p95", p: percentile.p95 });
+      todos.push("Percentile column '" + latCol + "' is a placeholder — confirm the latency/value column and unit.");
+      eat(/\blatency\b/);
+    }
 
     // ---- SCD key / tracked columns
     if (scd) {
@@ -398,7 +747,9 @@
     // ---- recognisable? garbage is loud
     var signals = (source.name ? 1 : 0) + metrics.length + dimensions.length +
       filters.length + (scd ? 1 : 0) + (dedupe ? 1 : 0) +
-      (incremental.enabled ? 1 : 0) + (freshness ? 1 : 0) + (grainTime ? 1 : 0);
+      (incremental.enabled ? 1 : 0) + (freshness ? 1 : 0) + (grainTime ? 1 : 0) +
+      joins.length + flags.length + rates.length + (windowSpec ? 1 : 0) +
+      (Object.keys(transforms).length ? 1 : 0) + (cdc ? 1 : 0) + (topN ? 1 : 0);
     if (!signals) {
       throw new Error("Could not find a source, metric, dimension or instruction in " +
         "that prompt, so nothing was generated. Try naming what to build, e.g. " +
@@ -418,6 +769,11 @@
       todos.push("Time column not named; 'event_at' is a placeholder — point it at " +
         "the real event/created timestamp column.");
     }
+    if (cdc && cdc.target && !incremental.uniqueKey) {
+      incremental.uniqueKey = singular(cdc.target.replace(/^dim_|^fct_/, "")) + "_id";
+      todos.push("CDC key derived as '" + incremental.uniqueKey +
+        "' from the target name — confirm the real key.");
+    }
     if (incremental.enabled && !incremental.uniqueKey && !scd) {
       incremental.uniqueKey = "unique_key_column";
       todos.push("Incremental unique key not named; 'unique_key_column' is a " +
@@ -436,7 +792,8 @@
         : "fct_" + base;
       assumptions.push("Target name not given; derived '" + target.name + "'.");
     }
-    if (!metrics.length && !scd && !dedupe) {
+    if (!metrics.length && !scd && !dedupe && !flags.length && !rates.length &&
+        !windowSpec && !Object.keys(transforms).length && !cdc) {
       unknowns.push("No metric found — generated output is a filtered row-level " +
         "model; add e.g. 'total amount' or 'number of orders' for an aggregate.");
     }
@@ -455,6 +812,17 @@
     metrics.forEach(function (x) { explained[x.column] = 1; explained[x.alias] = 1; });
     dimensions.forEach(function (x) { explained[x.name] = 1; });
     filters.forEach(function (x) { explained[x.column] = 1; x.values.forEach(function (v) { explained[v] = 1; }); });
+    joins.forEach(function (j) { explained[j.table] = 1; j.keys.forEach(function (k) { explained[k] = 1; }); });
+    flags.forEach(function (f) { explained[f.name] = 1; });
+    rates.forEach(function (r) { explained[r.name] = 1; });
+    ["left","inner","anti","rolling","funnel","cohort","sessionize","mask","hash",
+     "flatten","pivot","unpivot","delete","deletes","backfill","restate","late",
+     "conversion","converting","currency","timezone","top","rank","median","p95",
+     "support","tickets","subscriptions","missing","mismatch","zero","including",
+     "nested","json","array","lines","history","snapshot","closing","stock",
+     "churn","multi","accounts","growth","compare","same","aggregate","apply","hard"]
+      .forEach(function (w) { if (joins.length || flags.length || windowSpec ||
+        Object.keys(transforms).length || cdc || backfill || topN) explained[w] = 1; });
     leftover = leftover.filter(function (w) { return !explained[w]; });
     if (leftover.length) {
       unknowns.push("Not understood (ignored, not guessed): " + leftover.join(", ") +
@@ -476,6 +844,18 @@
       scd: scd,
       schedule: schedule,
       freshness: freshness,
+      joins: joins,
+      antiJoin: antiJoin,
+      recon: recon,
+      includeZero: includeZero,
+      flags: flags,
+      rates: rates,
+      window: windowSpec,
+      topN: topN,
+      transforms: transforms,
+      cdc: cdc,
+      lookbackDays: lookbackDays,
+      backfill: backfill,
       assumptions: assumptions,
       unknowns: unknowns,
       todos: todos
@@ -529,6 +909,109 @@
     return met.agg + "(" + met.column + ") as " + met.alias;
   }
 
+
+  function joinSql(it, indent) {
+    var pad = indent || "    ";
+    return (it.joins || []).map(function (j) {
+      var type = j.type === "anti" ? "left" : j.type;
+      var cond = j.keys.map(function (k) {
+        return "a." + k + " = b_" + j.table + "." + k;
+      }).join(" and ");
+      return pad + type + " join " + j.table + " as b_" + j.table + " on " + cond;
+    }).join("\n");
+  }
+  function flagSql(f) {
+    return "case when " + f.condition + " then true else false end as " + f.name;
+  }
+  function rateSql(r) {
+    if (r.numerator) {
+      return "count_if(status = '" + r.numerator + "') / nullif(count(*), 0) as " + r.name;
+    }
+    return "count_if(/* TODO numerator condition */ true) / nullif(count(*), 0) as " + r.name;
+  }
+  function extraSelectCols(it) {
+    var cols = [], tr = it.transforms || {};
+    (it.flags || []).forEach(function (f) { cols.push(flagSql(f)); });
+    (it.rates || []).forEach(function (r) { cols.push(rateSql(r)); });
+    if (tr.pii) {
+      tr.pii.mask.forEach(function (c) {
+        cols.push("case when " + c + " is null then null else '***' || right(" + c + ", 2) end as " + c + "_masked");
+      });
+      tr.pii.hash.forEach(function (c) {
+        cols.push("sha2(cast(" + c + " as varchar), 256) as " + c + "_hash");
+      });
+    }
+    if (tr.timezone) {
+      cols.push("convert_timezone('" + tr.timezone.from + "', '" + tr.timezone.to +
+        "', " + tr.timezone.column + ") as " + tr.timezone.column + "_local");
+    }
+    if (tr.currency) {
+      var fx = (it.joins || []).filter(function (j) { return /fx|rate/.test(j.table); })[0];
+      cols.push(tr.currency.amountColumn + " * " +
+        (fx ? "b_" + fx.table + "." : "") + tr.currency.rateColumn +
+        " as " + tr.currency.amountColumn + "_" + tr.currency.target.toLowerCase());
+    }
+    if (tr.flatten) {
+      cols.push("f.value as " + tr.flatten.column + "_line");
+    }
+    return cols;
+  }
+  function metricSql2(met) {
+    if (met.agg === "count_join") return "count(" + met.column + ") as " + met.alias;
+    if (met.agg === "median") return "median(" + met.column + ") as " + met.alias;
+    if (met.agg === "percentile") return "percentile_cont(" + (met.p || 0.95) +
+      ") within group (order by " + met.column + ") as " + met.alias;
+    return metricSql(met);
+  }
+  // Window final-CTE SQL given the aggregated/base CTE name and metric alias.
+  function windowFinal(it, baseCte, timeCol, metricAlias) {
+    var w = it.window, lines = [];
+    if (!w) return null;
+    if (w.kind === "rolling") {
+      var frame = (w.n - 1) + " preceding";
+      lines.push("select *, " + w.agg + "(" + metricAlias + ") over (order by " + timeCol +
+        " rows between " + frame + " and current row) as rolling_" + w.n + w.unit + "_" + w.agg + "_" + metricAlias,
+        "from " + baseCte);
+    } else if (w.kind === "yoy" || w.kind === "lag") {
+      var lag = w.lag || 12;
+      lines.push("select *, lag(" + metricAlias + ", " + lag + ") over (order by " + timeCol +
+        ") as previous_period_" + metricAlias + ",",
+        "    (" + metricAlias + " - lag(" + metricAlias + ", " + lag + ") over (order by " + timeCol +
+        ")) / nullif(lag(" + metricAlias + ", " + lag + ") over (order by " + timeCol +
+        "), 0) as growth_rate",
+        "from " + baseCte);
+    } else if (w.kind === "sessionize") {
+      lines.push("select *, sum(is_new_session) over (partition by " + w.partition +
+        " order by event_at rows unbounded preceding) as session_number",
+        "from (",
+        "    select *, case when lag(event_at) over (partition by " + w.partition +
+        " order by event_at) is null",
+        "        or datediff(minute, lag(event_at) over (partition by " + w.partition +
+        " order by event_at), event_at) > " + w.gapMinutes,
+        "        then 1 else 0 end as is_new_session",
+        "    from " + baseCte + ")");
+    } else if (w.kind === "funnel") {
+      var dayCol = it.grain.time ? it.grain.time + "_start" : "day_start";
+      lines.push("select " + dayCol + ",",
+        "    count_if(event_type = '" + w.steps[0] + "') as " + w.steps[0] + "_count,",
+        "    count_if(event_type = '" + w.steps[1] + "') as " + w.steps[1] + "_count,",
+        "    count_if(event_type = '" + w.steps[1] + "') / nullif(count_if(event_type = '" +
+        w.steps[0] + "'), 0) as conversion_rate",
+        "from " + baseCte + " group by 1");
+    } else if (w.kind === "cohort") {
+      lines.push("select cohort_month, months_since_cohort,",
+        "    count(distinct user_id) as active_users",
+        "from (",
+        "    select user_id,",
+        "        date_trunc('month', min(event_at) over (partition by user_id)) as cohort_month,",
+        "        datediff(month, date_trunc('month', min(event_at) over (partition by user_id)),",
+        "            date_trunc('month', event_at)) as months_since_cohort",
+        "    from " + baseCte + ")",
+        "group by 1, 2");
+    }
+    return lines;
+  }
+
   // ------------------------------------------------------------- dbt model
   function toDbtModel(x) {
     var it = asIntent(x), extra = [];
@@ -549,8 +1032,19 @@
     var selectCols = [];
     if (it.grain.time) selectCols.push("date_trunc('" + it.grain.time + "', " + it.timeColumn + ") as " + it.grain.time + "_start");
     dims.forEach(function (d) { selectCols.push(d); });
-    it.metrics.forEach(function (met) { selectCols.push(metricSql(met)); });
-    if (!it.metrics.length && !it.scd) selectCols.push("*  -- row-level: no metric was named");
+    it.metrics.forEach(function (met) { selectCols.push(metricSql2(met)); });
+    extraSelectCols(it).forEach(function (c) { selectCols.push(c); });
+    if (it.topN && it.topN.entity && !it.topN.per) {
+      var ent = singular(it.topN.entity);
+      if (dims.indexOf(ent) === -1 && dims.indexOf(it.topN.entity) === -1) {
+        selectCols.splice(it.grain.time ? 1 : 0, 0, ent);
+        dims.unshift(ent);
+      }
+    }
+    if (!it.metrics.length && !it.scd && !extraSelectCols(it).length && !it.window)
+      selectCols.push("*  -- row-level: no metric was named");
+    if (it.transforms && it.transforms.pii && selectCols.length &&
+        selectCols[0].indexOf("*") === 0) selectCols.shift();
     if (it.scd) {
       var tracked = it.scd.trackedColumns.length ? it.scd.trackedColumns : ["tracked_attribute"];
       selectCols = [it.scd.key].concat(tracked);
@@ -567,18 +1061,51 @@
       var n = (it.grain.time ? 1 : 0) + dims.length;
       for (var i = 1; i <= n; i++) groupBy.push(i);
     }
+    if (it.cdc && it.cdc.deletes) {
+      cfg.splice(cfg.length - 1, 0,
+        "    , post_hook=\"delete from " + it.target.name + " where " + it.incremental.uniqueKey +
+        " in (select " + it.incremental.uniqueKey + " from " +
+        (it.source.name.indexOf(".") !== -1 ? it.source.name : "raw." + it.source.name) +
+        " where " + it.cdc.opColumn + " = '" + it.cdc.deleteValue + "')\"");
+      extra.push("CDC hard deletes run as a post_hook delete on " +
+        it.incremental.uniqueKey + " — confirm the key and op values; " +
+        "the model body excludes delete rows from the merge.");
+    }
     var body = [header(it), "", cfg.join("\n"), "",
       "with source as (",
-      "    select * from " + sourceRef(it),
-      "    where 1 = 1"];
+      ((it.joins || []).length || (it.transforms && it.transforms.flatten)
+        ? "    select a.*" + ((it.joins || []).length ? ", " +
+          it.joins.map(function (j) { return "b_" + j.table + ".*"; }).join(", ") : "") +
+          " from " + sourceRef(it) + " as a"
+        : "    select * from " + sourceRef(it))];
+    var js = joinSql(it);
+    if (js) body.push(js);
+    if (it.transforms && it.transforms.flatten) {
+      body.push("    , lateral flatten(input => a." + it.transforms.flatten.column + ") as f");
+    }
+    body.push("    where 1 = 1");
+    if (it.antiJoin) {
+      body.push("    and b_" + it.antiJoin.table + "." +
+        it.joins[0].keys[0] + " is null  -- anti-join: no match in " + it.antiJoin.table);
+    }
+    if (it.cdc && it.cdc.deletes) {
+      body.push("    and " + ((it.joins || []).length ? "a." : "") + it.cdc.opColumn + " != '" + it.cdc.deleteValue + "'");
+    }
     var fs = filterSql(it), ts = timeFilterSql(it);
     if (fs) body.push(fs);
     if (ts) body.push(ts);
     if (it.incremental.enabled) {
-      body.push("    {% if is_incremental() %}",
-        "    and " + it.incremental.watermarkColumn + " > (select max(" +
-          it.incremental.watermarkColumn + ") from {{ this }})",
-        "    {% endif %}");
+      if (it.lookbackDays) {
+        body.push("    {% if is_incremental() %}",
+          "    and " + it.incremental.watermarkColumn + " >= (select dateadd(day, -" +
+            it.lookbackDays + ", max(" + it.incremental.watermarkColumn + ")) from {{ this }})",
+          "    {% endif %}  -- " + it.lookbackDays + "-day lookback restates late data");
+      } else {
+        body.push("    {% if is_incremental() %}",
+          "    and " + it.incremental.watermarkColumn + " > (select max(" +
+            it.incremental.watermarkColumn + ") from {{ this }})",
+          "    {% endif %}");
+      }
     }
     body.push(")");
     if (it.dedupe) {
@@ -595,7 +1122,31 @@
     });
     body.push("    from " + (it.dedupe ? "deduped" : "source"));
     if (groupBy.length) body.push("    group by " + groupBy.join(", "));
-    body.push(")", "", "select * from final", "");
+    body.push(")");
+    var metricAlias = it.metrics.length ? it.metrics[0].alias : "value";
+    var timeCol = it.grain.time ? it.grain.time + "_start" : (it.timeColumn || "event_at");
+    var win = windowFinal(it, "final", timeCol, metricAlias);
+    if (win && (it.window.kind === "funnel" || it.window.kind === "cohort" ||
+        it.window.kind === "sessionize")) {
+      // these windows read row-level source, not the aggregate
+      win = windowFinal(it, it.dedupe ? "deduped" : "source", timeCol, metricAlias);
+    }
+    if (win) {
+      body.push(", windowed as (");
+      win.forEach(function (l) { body.push("    " + l); });
+      body.push(")", "", "select * from windowed");
+    } else if (it.topN && it.topN.per) {
+      body.push(", ranked as (",
+        "    select *, row_number() over (partition by " + it.topN.per +
+          " order by " + metricAlias + " desc) as rank_in_" + it.topN.per,
+        "    from final)", "",
+        "select * from ranked" + (it.topN.n ? " where rank_in_" + it.topN.per + " <= " + it.topN.n : ""));
+    } else if (it.topN && it.topN.n) {
+      body.push("", "select * from final order by " + metricAlias + " desc limit " + it.topN.n);
+    } else {
+      body.push("", "select * from final");
+    }
+    body.push("");
     return result(it, body.join("\n"), extra);
   }
 
@@ -617,6 +1168,17 @@
       }
     }
     it.metrics.forEach(function (met) { cols.push({ name: met.alias, tests: ["not_null"] }); });
+    (it.flags || []).forEach(function (f) { cols.push({ name: f.name, tests: ["not_null"] }); });
+    (it.rates || []).forEach(function (r) { cols.push({ name: r.name, tests: [] }); });
+    if (it.transforms && it.transforms.pii) {
+      it.transforms.pii.mask.forEach(function (c) { cols.push({ name: c + "_masked", tests: [] }); });
+      it.transforms.pii.hash.forEach(function (c) { cols.push({ name: c + "_hash", tests: ["not_null"] }); });
+    }
+    if (it.window && it.window.kind === "funnel") {
+      cols.push({ name: it.window.steps[0] + "_count", tests: ["not_null"] },
+        { name: it.window.steps[1] + "_count", tests: ["not_null"] },
+        { name: "conversion_rate", tests: [] });
+    }
     if (!cols.length) cols.push({ name: "id", tests: ["unique", "not_null"] });
     // accepted_values only where the prompt said "only X": an exclusion
     // cannot be expressed as accepted_values without inventing the domain.
@@ -646,6 +1208,16 @@
         });
       }
     });
+    if (it.transforms && it.transforms.exposure) {
+      var ex = it.transforms.exposure;
+      lines.push("", "exposures:",
+        "  - name: " + ex.tool + "_dashboard",
+        "    type: dashboard",
+        "    owner: {name: data-engineering}  # TODO owner",
+        "    depends_on:",
+        "      - ref('" + ex.dependsOn[0] + "')",
+        "      - ref('" + ex.dependsOn[1] + "')");
+    }
     if (it.freshness) {
       lines.push("", "# Freshness SLA from the prompt: data no older than " +
         it.freshness.maxAgeHours + "h — enforce it on the source in sources.yml:",
@@ -673,6 +1245,10 @@
     }
     it.dimensions.forEach(function (d) { lines.push("  - missing_count(" + d.name + ") = 0"); });
     it.metrics.forEach(function (met) { lines.push("  - missing_count(" + met.alias + ") = 0"); });
+    (it.flags || []).forEach(function (f) { lines.push("  - missing_count(" + f.name + ") = 0"); });
+    (it.rates || []).forEach(function (r) {
+      lines.push("  - " + r.name + " between 0 and 1");
+    });
     it.filters.filter(function (f) { return f.op === "only"; }).forEach(function (f) {
       lines.push("  - invalid_count(" + f.column + ") = 0:",
         "      valid values: [" + f.values.join(", ") + "]");
@@ -762,11 +1338,29 @@
     var cols = [];
     if (it.grain.time) cols.push("date_trunc('" + it.grain.time + "', " + it.timeColumn + ") as " + it.grain.time + "_start");
     dims.forEach(function (d) { cols.push(d); });
-    it.metrics.forEach(function (met) { cols.push(metricSql(met)); });
+    it.metrics.forEach(function (met) { cols.push(metricSql2(met)); });
+    extraSelectCols(it).forEach(function (c) { cols.push(c); });
+    if (it.topN && it.topN.entity && !it.topN.per &&
+        dims.indexOf(singular(it.topN.entity)) === -1) {
+      cols.splice(it.grain.time ? 1 : 0, 0, singular(it.topN.entity));
+      dims.unshift(singular(it.topN.entity));
+    }
     if (!cols.length) cols.push("*");
     var inner = ["select"];
     cols.forEach(function (c, i) { inner.push("    " + c + (i < cols.length - 1 ? "," : "")); });
-    inner.push("from " + src, "where 1 = 1");
+    if ((it.joins || []).length || (it.transforms && it.transforms.flatten)) {
+      inner.push("from " + src + " as a");
+      var sjs = joinSql(it, "");
+      if (sjs) inner.push(sjs);
+      if (it.transforms && it.transforms.flatten) {
+        inner.push(", lateral flatten(input => a." + it.transforms.flatten.column + ") as f");
+      }
+    } else inner.push("from " + src);
+    inner.push("where 1 = 1");
+    if (it.antiJoin) inner.push("and b_" + it.antiJoin.table + "." +
+      it.joins[0].keys[0] + " is null  -- anti-join");
+    if (it.cdc && it.cdc.deletes) inner.push("and " + ((it.joins || []).length ? "a." : "") + it.cdc.opColumn +
+      " != '" + it.cdc.deleteValue + "'");
     var fs = filterSql(it, ""), ts = timeFilterSql(it, "");
     if (fs) inner.push(fs);
     if (ts) inner.push(ts.replace("interval '", "interval '").replace(/current_date - interval '(\d+) (\w+)'/,
@@ -794,6 +1388,12 @@
         "    -- TODO list insert columns",
         "    " + it.incremental.uniqueKey + ", " + it.incremental.watermarkColumn,
         ") values (src." + it.incremental.uniqueKey + ", src." + it.incremental.watermarkColumn + ");", "");
+      if (it.cdc && it.cdc.deletes) {
+        lines.push("-- CDC hard deletes (op = '" + it.cdc.deleteValue + "'):",
+          "delete from " + it.target.name + " where " + it.incremental.uniqueKey +
+          " in (select " + it.incremental.uniqueKey + " from " + src +
+          " where " + it.cdc.opColumn + " = '" + it.cdc.deleteValue + "');", "");
+      }
       extra.push("MERGE column lists are TODOs: the prompt did not name the columns, " +
         "so they were not invented.");
     } else {
@@ -802,8 +1402,36 @@
           it.incremental.watermarkColumn + " and merge on the grain; a plain " +
           "create-or-replace is emitted because the prompt named no merge columns.");
       }
-      lines.push("create or replace table " + it.target.name + " as",
-        inner.join("\n") + ";", "");
+      var baseSql = inner.join("\n");
+      var mAlias = it.metrics.length ? it.metrics[0].alias : "value";
+      var tCol = it.grain.time ? it.grain.time + "_start" : (it.timeColumn || "event_at");
+      var winS = windowFinal(it, "base", tCol, mAlias);
+      if (it.backfill) {
+        lines.push("-- Idempotent backfill: delete the partition, then reload it.",
+          "-- TODO set the backfill date range; re-running replaces, never duplicates.",
+          "delete from " + it.target.name +
+          " where order_date between '<start_date>' and '<end_date>';  -- TODO dates/column",
+          "insert into " + it.target.name, baseSql + ";", "");
+      } else if (winS) {
+        lines.push("create or replace table " + it.target.name + " as",
+          "with base as (", baseSql, ")",
+          winS.join("\n") + ";", "");
+      } else if (it.topN && it.topN.per) {
+        lines.push("create or replace table " + it.target.name + " as",
+          "with base as (", baseSql, "), ranked as (",
+          "    select *, row_number() over (partition by " + it.topN.per +
+          " order by " + mAlias + " desc) as rank_in_" + it.topN.per + " from base)",
+          "select * from ranked" + (it.topN.n ? " where rank_in_" + it.topN.per + " <= " + it.topN.n : "") + ";", "");
+      } else {
+        lines.push("create or replace table " + it.target.name + " as",
+          baseSql + (it.topN && it.topN.n ? "\norder by " + mAlias + " desc limit " + it.topN.n : "") + ";", "");
+      }
+      if (it.cdc && it.cdc.deletes) {
+        lines.push("-- CDC hard deletes (op = '" + it.cdc.deleteValue + "'):",
+          "delete from " + it.target.name + " where " + it.incremental.uniqueKey +
+          " in (select " + it.incremental.uniqueKey + " from " + src +
+          " where " + it.cdc.opColumn + " = '" + it.cdc.deleteValue + "');", "");
+      }
     }
     return result(it, lines.join("\n"), extra);
   }
@@ -833,6 +1461,30 @@
         "F.date_sub(F.current_date(), " + it.timeWindow.value + "))  # last " +
         it.timeWindow.value + " " + it.timeWindow.unit + "s");
     }
+    (it.joins || []).forEach(function (j) {
+      var how = j.type === "anti" ? "left_anti" : j.type === "full" ? "full_outer" : j.type;
+      lines.push("df = df.join(spark.table(\"" + j.table + "\"), on=[" +
+        j.keys.map(function (k) { return "\"" + k + "\""; }).join(", ") +
+        "], how=\"" + how + "\")  # TODO confirm join key(s)");
+    });
+    (it.flags || []).forEach(function (f) {
+      lines.push("# Flag " + f.name + ": SQL condition was: " + f.condition,
+        "df = df.withColumn(\"" + f.name + "\", F.expr(\"" +
+        f.condition.replace(/"/g, "'") + "\"))");
+    });
+    if (it.transforms && it.transforms.pii) {
+      it.transforms.pii.mask.forEach(function (c) {
+        lines.push("df = df.withColumn(\"" + c + "_masked\", F.concat(F.lit(\"***\"), F.right(F.col(\"" + c + "\"), 2)))");
+      });
+      it.transforms.pii.hash.forEach(function (c) {
+        lines.push("df = df.withColumn(\"" + c + "_hash\", F.sha2(F.col(\"" + c + "\").cast(\"string\"), 256))");
+      });
+    }
+    if (it.window && it.window.kind === "rolling") {
+      lines.push("# Rolling window: apply after aggregation below.",
+        "rolling_w = Window.orderBy(\"" + (it.grain.time ? it.grain.time + "_start" : "event_at") +
+        "\").rowsBetween(-" + (it.window.n - 1) + ", 0)");
+    }
     if (it.dedupe) {
       lines.push("w = Window.partitionBy(\"" + it.dedupe.key + "\").orderBy(" +
         "F.col(\"" + it.dedupe.orderBy + "\")." + (it.dedupe.keep === "latest" ? "desc" : "asc") + "())",
@@ -847,7 +1499,8 @@
       }
       it.dimensions.forEach(function (d) { groupCols.push("\"" + d.name + "\""); });
       var aggExprs = it.metrics.map(function (met) {
-        if (met.agg === "count") return "F.count(\"*\").alias(\"" + met.alias + "\")";
+        if (met.agg === "count" || met.agg === "count_join") return "F.count(\"" + met.column + "\").alias(\"" + met.alias + "\")";
+        if (met.agg === "median" || met.agg === "percentile") return "F.expr(\"percentile_approx(" + met.column + ", " + (met.p || 0.5) + ")\").alias(\"" + met.alias + "\")";
         if (met.agg === "count_distinct") return "F.countDistinct(\"" + met.column + "\").alias(\"" + met.alias + "\")";
         return "F." + met.agg + "(\"" + met.column + "\").alias(\"" + met.alias + "\")";
       });

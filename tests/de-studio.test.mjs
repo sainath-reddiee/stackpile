@@ -305,3 +305,115 @@ test("exampleTryPlan: fill on same tool, share-link elsewhere", () => {
     assert.ok(Studio.exampleTryPlan(e, null, DeShare).url);
   }
 });
+
+test("buildAiPrompt: grounded context verbatim, sections, never-invent rules", () => {
+  const ctx = "CREATE TABLE raw.orders (order_id NUMBER, gross_amount NUMERIC(10,2), status VARCHAR)";
+  const p = Studio.buildAiPrompt({ prompt: "daily revenue by region", context: ctx });
+  assert.equal(p.grounded, true);
+  assert.ok(p.user.includes(ctx));
+  assert.match(p.system, /senior data engineer/);
+  assert.match(p.system, /Never invent table names, column names/);
+  assert.match(p.system, /ONLY the tables and columns/);
+  for (const h of ["## dbt model", "## dbt schema.yml", "## Soda checks",
+                   "## Airflow DAG", "## Assumptions and TODOs"]) {
+    assert.ok(p.system.includes(h), h);
+  }
+  const bare = Studio.buildAiPrompt({ prompt: "churn flag model" });
+  assert.equal(bare.grounded, false);
+  assert.match(bare.user, /none provided/);
+  assert.match(bare.system, /TODO placeholders/);
+  assert.throws(() => Studio.buildAiPrompt({ prompt: "  " }), /nothing was sent/);
+  assert.throws(() => Studio.buildAiPrompt({}), /Describe the pipeline/);
+});
+
+test("parseAiArtifacts: sectioned response -> bundle cards shape + notes", () => {
+  const text = [
+    "## dbt model", "```sql",
+    "{{ config(materialized='incremental', unique_key='order_id') }}",
+    "select order_id, gross_amount from {{ source('raw', 'orders') }}",
+    "```",
+    "## dbt schema.yml", "```yaml",
+    "version: 2", "models:", "  - name: ai_model", "```",
+    "## Soda checks", "```yaml",
+    "checks for orders:", "  - duplicate_count(order_id) = 0", "```",
+    "## Airflow DAG", "```python",
+    "from airflow import DAG", "```",
+    "## Assumptions and TODOs",
+    "- Assumed status values are final",
+    "- TODO: confirm watermark column"
+  ].join("\n");
+  const b = Studio.parseAiArtifacts(text);
+  assert.equal(b.aiGenerated, true);
+  assert.deepEqual(b.missing, []);
+  assert.match(b.dbtModel.code, /unique_key='order_id'/);
+  assert.match(b.dbtSchemaYml.code, /version: 2/);
+  assert.match(b.sodaChecks.code, /duplicate_count/);
+  assert.match(b.airflowDag.code, /from airflow/);
+  assert.deepEqual(b.intent.assumptions, ["Assumed status values are final"]);
+  assert.deepEqual(b.intent.todos, ["TODO: confirm watermark column"]);
+  // Zip path reuses the same export mapping.
+  const spec = Studio.artifactsToExportSpec(b);
+  assert.equal(spec.models[0].sql, b.dbtModel.code);
+  assert.equal(spec.sodaChecks, b.sodaChecks.code);
+});
+
+test("parseAiArtifacts: missing sections named, garbage loud", () => {
+  const b = Studio.parseAiArtifacts(
+    "## dbt model\n```sql\nselect 1 as order_id\n```\n");
+  assert.deepEqual(b.missing, ["dbt schema.yml", "Soda checks", "Airflow DAG"]);
+  assert.match(b.intent.todos.join(" "), /missing section/);
+  assert.throws(() => Studio.parseAiArtifacts("Sure! Here is a model..."),
+    /Could not parse any artifact section/);
+  assert.throws(() => Studio.parseAiArtifacts(""), /empty response/);
+  assert.throws(() => Studio.parseAiArtifacts(null), /empty response/);
+});
+
+test("aiSendGate: no key refuses, key/ollama pass", () => {
+  const no = Studio.aiSendGate({ provider: "gemini" }, () => false);
+  assert.equal(no.ok, false);
+  assert.equal(no.error.code, "no-key");
+  assert.match(no.error.message, /nothing was sent/);
+  assert.equal(Studio.aiSendGate({ provider: "gemini" }, () => true).ok, true);
+  assert.equal(Studio.aiSendGate({ provider: "ollama" }, () => false).ok, true);
+  assert.equal(Studio.aiSendGate({}, null).ok, false);
+});
+
+test("groundedGenerate: real DeGround API grounds placeholders, honest when absent", () => {
+  const DeGround = require("../assets/js/de-ground.js");
+  const ctx = "CREATE TABLE raw.orders (order_id NUMBER PRIMARY KEY, " +
+    "customer_id NUMBER, region VARCHAR, status VARCHAR, " +
+    "total_amount NUMERIC(10,2), placed_at TIMESTAMP)";
+  const absent = Studio.groundedGenerate(Studio.SAMPLE_PROMPT, ctx, DePrompt, null);
+  assert.equal(absent.contextUsed, false);
+  assert.ok(absent.bundle.dbtModel.code);
+
+  const used = Studio.groundedGenerate(
+    Studio.SAMPLE_PROMPT, ctx, DePrompt, DeGround);
+  assert.equal(used.contextUsed, true);
+  assert.deepEqual(
+    used.replacements.map((r) => r.from + "->" + r.to).sort(),
+    ["event_at->placed_at", "revenue->total_amount",
+     "unique_key_column->order_id"]);
+  assert.deepEqual(used.unmatched, []);
+  assert.match(used.detected.join(";"), /DDL \(1 table\(s\): raw\.orders\)/);
+  // Real columns in every artifact; no placeholder TODOs remain.
+  for (const key of ["dbtModel", "dbtSchemaYml", "sodaChecks",
+      "airflowDag", "snowflakeSql", "pyspark"]) {
+    const art = used.bundle[key];
+    assert.match(art.code, /total_amount/, key);
+    assert.match(art.code, /placed_at/, key);
+    assert.match(art.code, /order_id/, key);
+    assert.ok(!art.todos.some((t) => /placeholder/i.test(t)),
+      key + " placeholder TODO: " + art.todos.join(" | "));
+  }
+  assert.deepEqual(used.bundle.intent.todos, []);
+  assert.match(used.bundle.dbtModel.code, /sum\(total_amount\)/);
+  assert.match(used.bundle.dbtModel.code, /unique_key='order_id'/);
+
+  const noCtx = Studio.groundedGenerate(Studio.SAMPLE_PROMPT, "", DePrompt, DeGround);
+  assert.equal(noCtx.contextUsed, false);
+  assert.throws(
+    () => Studio.groundedGenerate(Studio.SAMPLE_PROMPT, "hello world", DePrompt, DeGround),
+    /Could not recognise/);
+  assert.throws(() => Studio.groundedGenerate("x", "", null, null), /did not load/);
+});
