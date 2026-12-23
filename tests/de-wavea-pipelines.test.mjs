@@ -52,7 +52,7 @@ test("DE Wave A: 52 presets total (31 at Wave A + 21 later packs), Data cards, b
   assert.equal(W.PRESETS.length, 6);
   const app = fs.readFileSync(new URL("../assets/js/app-part-13.js", import.meta.url), "utf8");
   const src = fs.readFileSync(new URL("../assets/js/preset-pipelines.js", import.meta.url), "utf8");
-  assert.ok(app.includes("All 52 Stackpile"), "pipelines page count");
+  assert.ok(app.includes("All 60 Stackpile"), "pipelines page count");
   for (const p of W.PRESETS) {
     assert.ok(P.presetById(p.id), p.id + " registered");
     assert.ok(p.blog && app.includes(p.blog), p.id + " blog " + p.blog);

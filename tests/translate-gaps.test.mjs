@@ -21,7 +21,7 @@ await t("gaps: pipeline descriptions + buttons are dictionary hits hi/te/es", ()
     const src = fs.readFileSync("assets/js/" + f, "utf8");
     for (const m of src.matchAll(/desc:\s*"([^"]+)"/g)) descs.push(m[1]);
   }
-  assert.equal(descs.length, 52, "pipeline desc count " + descs.length);
+  assert.equal(descs.length, 60, "pipeline desc count " + descs.length);
   for (const code of ["hi", "te", "es"]) {
     for (const d of descs)
       assert(PT.dictTranslate(d, code) && PT.dictTranslate(d, code) !== d,

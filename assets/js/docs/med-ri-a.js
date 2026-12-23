@@ -26,7 +26,7 @@ TOOL_DOCS["med-denial-analyzer"]={
   {t:"Reading the Pareto",c:["Column","Meaning"],r:[["Count","Rows or codes in the group"],["Dollars","Adjustment dollars credited to the group"],["Cumulative %","Running share of the total"],["Top 80%","Items needed to reach 80 percent of the total"]]}
  ],
  faq:[["Does it work with a file that has no header?","Yes. Untick First row is a header and the columns are read in the order claim, payer, CPT, group, CARC, RARC, billed, paid, adjustment, DOS, date. You can remap any of them."],["Where do the code meanings come from?","From the Denial Decoder tool in this hub. If a code is not in that curated subset the analyzer says so."],["Is anything stored?","No. The data stays in the tab and disappears when you close or clear it."]],
- related:["med-denial-decoder","med-835-reader","med-ri-kpis","csv-profile","csv-pivot"]
+ related:["med-denial-decoder","med-835-reader","med-ri-kpis","csv-profile","med-rev-worklist","med-denial-code-map"]
 };
 
 TOOL_DOCS["med-appeal-deadlines"]={
@@ -51,7 +51,7 @@ TOOL_DOCS["med-ri-kpis"]={
   {t:"Formulas",c:["KPI","Formula"],r:[["Days in A/R","Net A/R / (Net revenue / Days)"],["Net collection rate","Payments / (Gross charges - Contractual adjustments)"],["Gross collection rate","Payments / Gross charges"],["Clean claim rate","Clean claims / Claims submitted"],["First pass resolution","Paid on first submission / Claims submitted"],["Denial rate","Denied claims / Claims submitted, or denied charges / charges submitted"],["Charge lag","Total lag days / Encounters"],["DNFB days","DNFB balance / (Gross charges / Days)"],["Cost to collect","Revenue cycle cost / Payments"],["Bad debt rate","Bad debt / Net revenue"]]}
  ],
  faq:[["Where do the benchmark ranges come from?","They are commonly cited ranges, shown as a guide only. They vary by organisation, specialty and payer mix."],["Does it save my numbers?","No. Inputs live in the tab only."],["Can I use it for professional and facility billing?","Yes. The inputs are plain numbers, so use whichever basis your team reports."]],
- related:["med-denial-analyzer","med-appeal-deadlines","med-productivity","percentage","revenue-calc"]
+ related:["med-denial-analyzer","med-appeal-deadlines","med-productivity","med-underpayment-check","revenue-calc","med-drg-weight-calc"]
 };
 
 TOOL_DOCS["med-underpayment-check"]={
@@ -64,5 +64,5 @@ TOOL_DOCS["med-underpayment-check"]={
   {t:"Columns it looks for",c:["Field","Header examples"],r:[["CPT","cpt, hcpcs, procedure"],["Units","units, qty"],["Paid","paid, payment"],["Expected","expected, allowed, contract"],["Rate","medicare, base rate"]]}
  ],
  faq:[["Can it use my contract rates?","Yes. Put them in an expected column, or put the Medicare rate in a column and enter your contract percent."],["Does it change my file?","No. It only reads the rows you provide and creates a CSV when you export."],["Is data stored?","No. Everything stays in the tab."]],
- related:["med-denial-analyzer","med-835-reader","med-cpt","csv-validate","csv-sort"]
+ related:["med-denial-analyzer","med-835-reader","med-cpt","csv-validate","csv-sort","med-rev-worklist"]
 };

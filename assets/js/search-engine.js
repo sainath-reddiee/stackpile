@@ -66,7 +66,8 @@ archive:"zip archive unzip unpack tar gz rar",
 sign:"sign signature esign autograph initial",
 watermark:"watermark stamp overlay",
 rotate:"rotate flip mirror orient upside",
-ai:"ai gpt llm prompt chatbot agent assistant"
+ai:"ai gpt llm prompt chatbot agent assistant",
+medical:"icd icd10 cpt hcpcs carc rarc 835 era remittance denial denials modifier modifiers drg pcs"
 };
 
 var ACTION={shrink:1,enlarge:1,merge:1,split:1,convert:1,format:1,minify:1,encode:1,decode:1,encrypt:1,decrypt:1,compare:1,remove:1,dedupe:1,sort:1,blur:1,crop:1,rotate:1,ocr:1,translate:1,summarize:1,sign:1,watermark:1};
@@ -282,6 +283,7 @@ function search(raw,limit){
         }
       }
     }
+    var hasMedTok=function(w){return toks.indexOf(w)>=0;};
     var nm=String(t.name||"").toLowerCase();
     var tnm="";try{if(typeof tName==="function")tnm=String(tName(t)||"").toLowerCase();}catch(e){}
     if(nm===q||tnm===q)score+=12;
@@ -303,6 +305,39 @@ function search(raw,limit){
     }
     if(toks.indexOf("workflow")>=0||q.indexOf("all in one")>=0||q.indexOf("all-in-one")>=0){
       if(t.id==="workflow-builder")score+=16;
+    }
+    /* Medical Coding intent pins, same pattern: the code-set / remit
+       words coders actually type land on the flagship tool for that job
+       first, with the nearest sibling second. */
+    if(hasMedTok("835")||hasMedTok("era")||hasMedTok("remittance")){
+      if(t.id==="med-835-reader")score+=16;
+      else if(t.id==="med-denial-analyzer")score+=6;
+    }
+    if(hasMedTok("carc")||hasMedTok("rarc")){
+      if(t.id==="med-denial-decoder")score+=16;
+      else if(t.id==="med-denial-code-map")score+=8;
+    }else if(hasMedTok("denial")||hasMedTok("denials")){
+      if(t.id==="med-denial-decoder")score+=12;
+      else if(t.id==="med-denial-analyzer")score+=8;
+    }
+    if(hasMedTok("pcs")){
+      if(t.id==="med-pcs-builder")score+=16;
+    }else if(hasMedTok("icd")||hasMedTok("icd10")){
+      if(t.id==="med-cm-lookup")score+=12;
+      else if(t.id==="med-validator")score+=6;
+    }
+    if(hasMedTok("cpt")){
+      if(t.id==="med-cpt")score+=14;
+      else if(t.id==="med-modifier-guide")score+=5;
+    }
+    if(hasMedTok("hcpcs")&&t.id==="med-hcpcs-lookup")score+=16;
+    if(hasMedTok("modifier")||hasMedTok("modifiers")){
+      if(t.id==="med-modifier-guide")score+=14;
+      else if(t.id==="med-modifier-check")score+=8;
+    }
+    if(hasMedTok("drg")){
+      if(t.id==="med-drg-weight-calc")score+=16;
+      else if(t.id==="med-cc-mcc-lookup")score+=6;
     }
     /* Image UX B6: image intent, mirroring the PDF pin above. A bare
        "image" is a browse of the everyday image jobs — compress, resize,

@@ -7,7 +7,7 @@ import vm from "node:vm";
 // (unquoted erdstudio-acc key, 22 Dec 2026) broke tool hydration sitewide
 // while unit tests stayed green.
 test("all shipped JS parses", () => {
-  const dirs = ["../assets/js/", "../assets/tools/data-engineering/"];
+  const dirs = ["../assets/js/", "../assets/tools/data-engineering/", "../assets/tools/medical-coding/"];
   for (const d of dirs) {
     const dir = new URL(d, import.meta.url);
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".js") && !x.endsWith(".min.js"))) {

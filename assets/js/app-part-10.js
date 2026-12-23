@@ -589,8 +589,9 @@ function renderCatView(){
      (which put Image to Base64 in the flagship row). */
   /* Featured revamp (12 Dec): every category's Featured row is curated by
      everyday-job frequency, not registry order (which led PDF with
-     text-pdf and AI with a token counter). Medical Coding is paused and
-     deliberately left on the registry-order fallback. */
+     text-pdf and AI with a token counter). Medical Coding featured is
+     the homepage deck top-6 (lookup, validator, booklet, codebook,
+     compare, 7th character). */
   var SP_B6_FEATURED={
   "PDF":["scan-pdf","pdf-merge","pdf-compress","pdf-split","pdf-word","jpg-pdf"],
   "Images":["image-compress","image-resize","image-convert","photo-editor","img-bgremove","passport-photo"],
@@ -612,7 +613,8 @@ function renderCatView(){
   "Productivity":["workflow-builder","interval-timer","alarm-clock","shopping-list","tally-counter","cooking-converter"],
   "Agent Skills":["agent-skills-explorer","agent-skills-starter-packs","agent-skills-lifecycle","agent-personas","agent-skills-templates","agent-skills-mcp-templates"],
   "Students":["mental-maths","multiplication-tables","speed-distance-time","roman-numerals"],
-  "Health":["water-intake","bp-checker","body-fat","protein-intake","heart-rate-zones","eye-break-timer"]};
+  "Health":["water-intake","bp-checker","body-fat","protein-intake","heart-rate-zones","eye-break-timer"],
+  "Medical Coding":["med-cm-lookup","med-validator","med-icd-booklet","med-my-codebook","med-code-compare","med-7th-char"]};
   var featIds=SP_B6_FEATURED[cat];
   var feat=featIds?featIds.map(function(id){return tools.filter(function(x){return x.id===id;})[0];}).filter(Boolean):tools.slice(0,3);
   $("catFeatured").innerHTML=feat.map(catCardHTML).join("");

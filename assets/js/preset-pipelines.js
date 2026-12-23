@@ -353,8 +353,9 @@
   ];
   /* Batch 1 (13 Dec 2026): 18 more pipelines from wave modules loaded
      before this file (preset-wave1/2/3.js). Home shows the top 6;
-     /page/pipelines and Workflow Builder show all 52. */
-  ["StackpilePipelinesWave1","StackpilePipelinesWave2","StackpilePipelinesWave3","StackpilePipelinesDEWaveA","StackpilePipelinesCSEEE","StackpilePipelinesCivilWave1","StackpilePipelinesVLSI","StackpilePipelinesIT","StackpilePipelinesSoon"].forEach(function (g) {
+     /page/pipelines and Workflow Builder show all 60 (incl. 8 Medical
+     Coding pipelines from preset-med.js, 23 Dec 2026). */
+  ["StackpilePipelinesWave1","StackpilePipelinesWave2","StackpilePipelinesWave3","StackpilePipelinesDEWaveA","StackpilePipelinesCSEEE","StackpilePipelinesCivilWave1","StackpilePipelinesVLSI","StackpilePipelinesIT","StackpilePipelinesMed","StackpilePipelinesSoon"].forEach(function (g) {
     var w = root[g];
     var list = w && (w.PRESETS || w.PRESETS_WAVE1); if (list) list.forEach(function (pr) {
       if (!PRESETS.some(function (x) { return x.id === pr.id; })) PRESETS.push(pr);
@@ -366,6 +367,9 @@
   }
   function presetsForFile(name, type) {
     var nm = String(name || "").toLowerCase(), tp = String(type || "").toLowerCase();
+    if (/\.(835|edi)$/.test(nm)) return ["med-835-denial-pareto", "med-denial-worklist-appeal"];
+    if (/(denial|remit|835)/.test(nm) && /\.(csv|tsv|txt)$/.test(nm))
+      return ["med-denial-worklist-appeal", "med-835-denial-pareto", "med-rev-worklist-aging"];
     if (/\.pdf$/.test(nm) || tp === "application/pdf")
       return ["scan-ocr-csv", "merge-protect", "invoice-sql", "pdf-images-zip", "sign-flatten-protect", "split-bookmarks-zip", "resume-jd", "receipts-expense"];
     if (/^image\//.test(tp) || /\.(png|jpe?g|webp|gif|bmp|avif)$/.test(nm)) return ["camera-scan-pdf", "image-pdf", "photos-pdf-album", "batch-images-zip", "passport-print-sheet", "product-bg-sizes-zip", "logo-brand-kit-zip"];
@@ -1015,7 +1019,7 @@
     }
     var chains = stepChains(eng || engines);
     if (!chains[id]) {
-      var waves = [root.StackpilePipelinesWave1, root.StackpilePipelinesWave2, root.StackpilePipelinesWave3, root.StackpilePipelinesDEWaveA, root.StackpilePipelinesCSEEE, root.StackpilePipelinesCivilWave1, root.StackpilePipelinesVLSI, root.StackpilePipelinesIT, root.StackpilePipelinesSoon];
+      var waves = [root.StackpilePipelinesWave1, root.StackpilePipelinesWave2, root.StackpilePipelinesWave3, root.StackpilePipelinesDEWaveA, root.StackpilePipelinesCSEEE, root.StackpilePipelinesCivilWave1, root.StackpilePipelinesVLSI, root.StackpilePipelinesIT, root.StackpilePipelinesMed, root.StackpilePipelinesSoon];
       for (var wi = 0; wi < waves.length; wi++) {
         var w = waves[wi];
         var sc = w && (w.stepChains || w.stepChainsWave1);
@@ -1168,7 +1172,8 @@
   var SPP_ORDER_LABELS = {
     "it-openapi-breaking-migration": ["v1 spec (old)", "v2 spec (new)"],
     "it-env-diff-deploy": ["Stage config", "Prod config"],
-    "job-pack-jd": ["Job description", "Your profile / résumé text"]
+    "job-pack-jd": ["Job description", "Your profile / résumé text"],
+    "med-codeset-diff-clean": ["Old code list (before)", "New code list (after)"]
   };
   var SPP_HINTS = {
     "scan-ocr-csv": "Scanned/image PDF. English OCR; the first 20 pages are read. Takes about a minute — keep this tab open.",
@@ -1208,7 +1213,15 @@
     "nda-pack": "Details text/JSON naming the parties, purpose and term. Output is a draft to review, not legal advice.",
     "qr-menu-poster": "Menu CSV/text, one item per line with the price last:\nMasala Dosa,120\nFilter Coffee,40",
     "citations-assignment": "One source per line:\nTitle | Author | Year | URL",
-    "product-bg-sizes-zip": "Product photo on a plain background (corner-colour keying). Busy backgrounds: use the AI background remover tool instead."
+    "product-bg-sizes-zip": "Product photo on a plain background (corner-colour keying). Busy backgrounds: use the AI background remover tool instead.",
+    "med-835-denial-pareto": "An X12 835 remittance file (.835/.edi/.txt) from your clearinghouse or payer. Parsed on this device; nothing is uploaded.",
+    "med-codelist-clean-validate": "A code list as CSV/TXT — one code per line or comma-separated. Shape-check only; confirm validity in the ICD-10 Validator.",
+    "med-denial-worklist-appeal": "Denial export CSV with a CARC/reason column and ideally denied amount, claim and payer columns.",
+    "med-charge-underpayment": "Charges CSV with billed, allowed/expected and paid columns (code column optional).",
+    "med-encounter-query-pack": "Encounter note as .txt/.md with labelled sections if you have them. Draft queries only — review before sending.",
+    "med-audit-sample-score": "Audit export CSV, one encounter per row; a correct/result column enables the accuracy score.",
+    "med-codeset-diff-clean": "Pick the OLD code list first, then the NEW one. Order matters — you review it before running.",
+    "med-rev-worklist-aging": "Revenue worklist CSV with balance/amount and ideally age (days), status and owner columns."
   };
   function sampleTextFile(name, text, type) {
     return new File([text], name, { type: type || "text/plain" });
@@ -1253,6 +1266,13 @@
           { id: 2, customer: "Rahul", total: 1299, paid: false }], null, 2), "application/json")]);
       case "sql-dbt-tests": return Promise.resolve([sampleTextFile("sample-model.sql",
         "select order_id, customer_id, amount, ordered_at\nfrom raw.orders\nwhere amount > 0\n")]);
+      case "med-835-denial-pareto": return Promise.resolve([sampleTextFile("sample-remit.835",
+        "ISA*00*          *00*          *ZZ*PAYER          *ZZ*CLINIC         *261223*1200*^*00501*000000001*0*P*:~" +
+        "CLP*CLM1001*1*150*100**12*PAYERREF~CAS*CO*45*40~CAS*PR*1*10~" +
+        "CLP*CLM1002*4*220*0**12*PAYERREF~CAS*CO*97*220~" +
+        "CLP*CLM1003*4*90*0**12*PAYERREF~CAS*CO*97*90~")]);
+      case "med-denial-worklist-appeal": return Promise.resolve([sampleTextFile("sample-denials.csv",
+        "claim,carc,denied,payer\nCLM1002,CO-97,220,Example Payer\nCLM1003,CO-97,90,Example Payer\nCLM1004,CO-45,40,Example Payer\n", "text/csv")]);
       case "qr-menu-poster": return Promise.resolve([sampleTextFile("sample-menu.csv",
         "item,price\nMasala Dosa,120\nIdli Sambar,60\nFilter Coffee,40\nPaneer Butter Masala,240\n", "text/csv")]);
       case "screenshot-share-pack": case "social-sizes-pack": case "image-pdf":
@@ -1695,9 +1715,17 @@
     "qr-menu-poster":["Business","QR","Menu CSV/TXT","QR poster + price sheet","~10 sec"],
     "citations-assignment":["Career","CITE","Sources TXT","Citations + outline pack","~10 sec"],
     "social-sizes-pack":["Image","SOC","Photo","7 social sizes","~20 sec"],
-    "screenshot-share-pack":["Image","SHOT","Screenshot","Compressed share widths","~10 sec"]
+    "screenshot-share-pack":["Image","SHOT","Screenshot","Compressed share widths","~10 sec"],
+    "med-835-denial-pareto":["Medical","835","835 remit .835","Denial Pareto + appeal checklist","~10 sec"],
+    "med-codelist-clean-validate":["Medical","CODE","Code list CSV/TXT","Cleaned codes + shape report","~5 sec"],
+    "med-denial-worklist-appeal":["Medical","CARC","Denial worklist CSV","Appeal tracker CSV","~10 sec"],
+    "med-charge-underpayment":["Medical","VAR","Charges CSV","Underpayment report","~10 sec"],
+    "med-encounter-query-pack":["Medical","NOTE","Encounter note .txt","Query pack MD","~5 sec"],
+    "med-audit-sample-score":["Medical","AUDIT","Audit CSV","Sample + score sheet","~5 sec"],
+    "med-codeset-diff-clean":["Medical","DIFF","2 code lists","Diff report + cleaned list","~5 sec"],
+    "med-rev-worklist-aging":["Medical","AGE","Worklist CSV","Aging summary + priorities","~10 sec"]
   };
-  var SPP_CATS = ["All","PDF","Image","Data","Business","Career","Dev","Media","Civil","VLSI","IT"];
+  var SPP_CATS = ["All","PDF","Image","Data","Business","Career","Dev","Media","Civil","VLSI","IT","Medical"];
   function sppMeta(p){ var m = SPP_META[p.id] || ["PDF","1-CLICK","File","Download","~1 min"];
     return {cat:m[0], icon:m[1], input:m[2], output:m[3], time:m[4]}; }
   /* Step glyphs: tiny stroke icons chosen from the step's own wording, so each
@@ -2069,7 +2097,8 @@
   var SUITE_PIPELINES = {
     de: ["csv-snowflake-loadpack","sql-lineage-dbt-pack","dbt-manifest-impact","snowflake-cost-savings","medallion-pack","airflow-dag-hardening","csv-dq-parquet-sql","sql-dbt-tests","json-schema-mock-ddl"],
     gst: ["gst-gstr1-summary","invoice-sql","receipts-expense","bank-statement-spend","merge-dedupe-report","excel-report","csv-report"],
-    it: ["it-har-redact-ticket","it-logs-incident-postmortem","it-env-diff-deploy","it-openapi-breaking-migration","it-deps-sbom-risk","it-diff-pr-release","it-cloud-bill-savings","it-meeting-actions-standup"]
+    it: ["it-har-redact-ticket","it-logs-incident-postmortem","it-env-diff-deploy","it-openapi-breaking-migration","it-deps-sbom-risk","it-diff-pr-release","it-cloud-bill-savings","it-meeting-actions-standup"],
+    med: ["med-835-denial-pareto","med-denial-worklist-appeal","med-charge-underpayment","med-codelist-clean-validate","med-encounter-query-pack","med-audit-sample-score","med-codeset-diff-clean","med-rev-worklist-aging"]
   };
   var SUITE_TEMPLATES = {
     "de-source-onboarding": ["source-onboarding-checklist.md","# Source onboarding checklist\n\n- [ ] Owner, SLA and refresh cadence named\n- [ ] Sample file profiled (rows, nulls, duplicates, types)\n- [ ] Primary key and freshness column agreed\n- [ ] SodaCL / dbt tests drafted and reviewed\n- [ ] Snowflake DDL, COPY and grants reviewed\n- [ ] dbt source + staging model committed\n- [ ] Lineage impact checked before merge\n- [ ] Cost: warehouse size and auto-suspend set\n"],
@@ -2077,7 +2106,9 @@
     "gst-invoice-register": ["gst-invoice-register.csv","invoice_no,date,customer,gstin,place_of_supply,taxable_value,rate,cgst,sgst,igst,total\nINV-001,2026-12-01,Example Customer,29ABCDE1234F1Z5,Karnataka,10000,18,900,900,0,11800\n"],
     "gst-month-close": ["gst-month-close-checklist.md","# GST month-close checklist\n\n- [ ] Invoice register complete, no duplicate numbers\n- [ ] GSTINs validated, place of supply checked\n- [ ] B2B / B2C and rate-wise totals cross-footed\n- [ ] Credit/debit notes entered\n- [ ] Receipts and expenses captured\n- [ ] Bank statement categorised, large rows reviewed\n- [ ] Summary verified against books before portal filing\n"],
     "it-incident-timeline": ["incident-timeline.md","# Incident timeline\n\n- Detected (IST):\n- Impact:\n- First evidence (HAR/log link, redacted):\n- Mitigation:\n- Resolved:\n- Owner:\n- Follow-up actions with dates:\n"],
-    "it-postmortem": ["blameless-postmortem.md","# Blameless postmortem\n\n## Summary\n## Impact\n## Timeline\n## Root cause (evidence-linked)\n## What went well / poorly\n## Actions: owner + due date\n## Prevention checks added (env/OpenAPI/SBOM)\n"]
+    "it-postmortem": ["blameless-postmortem.md","# Blameless postmortem\n\n## Summary\n## Impact\n## Timeline\n## Root cause (evidence-linked)\n## What went well / poorly\n## Actions: owner + due date\n## Prevention checks added (env/OpenAPI/SBOM)\n"],
+    "med-denial-tracker": ["denial-appeal-tracker.csv","claim,payer,carc,rarc,denied_amount,date_of_service,denial_date,timely_filing_deadline,owner,next_step,appeal_sent_date,outcome\nCLM1002,Example Payer,CO-97,,220,2026-12-01,2026-12-20,,Coder name,Decode CARC and appeal with documentation,,\n"],
+    "med-coding-audit-checklist": ["coding-audit-checklist.md","# Coding audit checklist\n\n- [ ] Principal diagnosis supported by clinical indicators\n- [ ] CC/MCC documented, not just listed\n- [ ] Code specificity: laterality, acuity, episode, 7th character\n- [ ] CPT/HCPCS + modifiers match procedure note and payer policy\n- [ ] Units and drug wastage (JW/JZ) checked where relevant\n- [ ] Denials decoded (CARC/RARC) and timely filing verified\n- [ ] Query issued where documentation is ambiguous (non-leading)\n"]
   };
   function suitePipelines(key){ return (SUITE_PIPELINES[key]||[]).map(presetById).filter(Boolean); }
   function mountSuites(){

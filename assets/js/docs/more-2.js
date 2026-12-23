@@ -1399,7 +1399,7 @@ TOOL_DOCS["med-checklists"]={
   {t:"Conditions and code families",c:["Condition","Typical code family"],r:[["Diabetes mellitus","E08 to E13"],["Sepsis","A40 and A41 families, with R65.2- for severe sepsis"],["Myocardial infarction","I21 and I22"],["Heart failure","I50"],["Chronic kidney disease","N18"],["Fractures","S and T codes with a 7th character"],["Neoplasm","C and D00 to D49"],["Pregnancy","O chapter"],["COVID-19","U07.1"]]}
  ],
  faq:[["Is this a coding guideline substitute?","No. It condenses what the guidelines look for. Use the guidelines for rulings."],["Does it store anything?","It takes no patient information."]],
- related:["med-cm-lookup","med-7th-char","med-validator","med-code-compare"]
+ related:["med-cm-lookup","med-7th-char","med-validator","med-code-compare","med-audit-sampler"]
 };
 
 TOOL_DOCS["med-cpt"]={
@@ -1499,7 +1499,7 @@ TOOL_DOCS["med-productivity"]={
   {t:"Session metrics",c:["Metric","How it is calculated"],r:[["Charts logged","Number of Log chart presses"],["Charts per hour","Charts logged divided by hours since the first chart"],["Average per chart","Total chart seconds divided by charts, in minutes"],["Self-check accuracy","Charts passed divided by charts logged"]]}
  ],
  faq:[["Is anything saved?","No, nothing is stored. Closing the tab clears the session."],["Can I export results?","The tool shows counts in the page only, so copy them before closing."]],
- related:["med-checklists","med-validator","stopwatch","pomodoro-timer"]
+ related:["med-checklists","med-validator","stopwatch","pomodoro-timer","med-audit-sampler"]
 };
 
 TOOL_DOCS["agent-personas"]={
