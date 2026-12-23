@@ -1,0 +1,26 @@
+name: apply-med
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/apply-med.yml"]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          set -e
+          git config user.name "sainath-reddiee"
+          git config user.email "37265003+sainath-reddiee@users.noreply.github.com"
+          cat .github/medprod/chunk-* | base64 -d > /tmp/med.bundle
+          git bundle verify /tmp/med.bundle
+          git fetch /tmp/med.bundle feat/med-coding-prod:med-coding-prod
+          git merge --no-edit med-coding-prod
+          git rm -r --quiet .github/medprod .github/workflows/apply-med.yml
+          git commit -m "chore: remove med-coding transfer"
+          git push origin main
