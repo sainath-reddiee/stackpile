@@ -1838,7 +1838,7 @@ $("topSearch").addEventListener("input",function(){
         var idx=items.length;
         items.push(a);
         html.push('<button type="button" class="cmd-item'+(idx===0?' sel':'')+'" data-cmd-idx="'+idx+'">'
-          +'<span class="ticon si c-utilities" aria-hidden="true" data-no-translate><svg aria-hidden="true"><use href="#i-bolt"/></svg></span>'
+          +'<span class="ticon si c-utilities" aria-hidden="true" data-no-translate><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt" width="24" height="24"/></svg></span>'
           +'<span class="ci-main"><b>'+esc(a.name)+'</b><span>'+esc(a.desc)+'</span></span>'
           +'<span class="ci-cat">'+esc(a.cat)+'</span></button>');
       });
