@@ -1,11 +1,11 @@
 name: apply-iconsfix
 on:
-  workflow_dispatch:
+ workflow_dispatch:
   push:
-    branches: [main]
-    paths: [".github/workflows/apply-iconsfix.yml"]
+   branches: [main]
+   paths: [".github/workflows/apply-iconsfix.yml"]
 permissions:
-  contents: write
+ contents: write
 jobs:
   apply:
     runs-on: ubuntu-latest
@@ -14,8 +14,8 @@ jobs:
         with:
           fetch-depth: 0
       - run: |
-            set -e
-        git config user.name "sainath-reddiee"
+          set -e
+          git config user.name "sainath-reddiee"
           git config user.email "37265003+sainath-reddiee@users.noreply.github.com"
           cat .github/iconsfix/chunk-* | base64 -d > /tmp/iconsfix.bundle
           git bundle verify /tmp/iconsfix.bundle
@@ -24,4 +24,3 @@ jobs:
           git rm -r --quiet .github/iconsfix .github/workflows/apply-iconsfix.yml
           git commit -m "chore: remove icons fix transfer"
           git push origin main
-    
