@@ -121,12 +121,11 @@ test("generator order: business blog excerpts use deep docs, not thin shadow", (
   assert.equal(routes["/blog/gst-invoice"].t, "GST Invoice Generator: how to use it — Stackpile");
 });
 
-test("validate-docs --all: 0 errors, known shadows are warnings", () => {
+test("validate-docs --all: 0 errors, no duplicates", () => {
   const out = execFileSync("node", ["scripts/validate-docs.js", "--all"],
     { cwd: ROOT, encoding: "utf8" });
   assert.match(out, /0 errors/);
-  assert.match(out, /16 known shadowed|known shadowed duplicate/);
-  assert.ok(!/NEW duplicate/.test(out));
+  assert.ok(!/duplicate/i.test(out), "no duplicate output expected: " + out);
 });
 
 test("prerender chunks: cap respected, f pairs valid, intent faq=7", () => {

@@ -3,6 +3,12 @@ import { createRequire } from "node:module"; import fs from "node:fs";
 const require = createRequire(import.meta.url);
 require("../assets/js/preset-wave1.js"); require("../assets/js/preset-wave2.js");
 require("../assets/js/preset-wave3.js"); require("../assets/js/preset-de-wavea.js");
+/* Later packs (cse-ee/civil/vlsi/it/soon) took the registry from the
+   Wave-A-era 31 to 52; load them all, in browser order, so the total
+   below is the real registry count the pipelines page advertises. */
+require("../assets/js/preset-cse-ee.js"); require("../assets/js/preset-civil-wave1.js");
+require("../assets/js/preset-vlsi.js"); require("../assets/js/preset-it.js");
+require("../assets/js/preset-soon.js");
 const P = require("../assets/js/preset-pipelines.js");
 const W = require("../assets/js/preset-de-wavea.js");
 
@@ -41,12 +47,12 @@ const SAMPLES = {
     "    t = PythonOperator(task_id='extract', python_callable=f)\n")
 };
 
-test("DE Wave A: 31 presets total (25 + 6), Data cards, blog guides present", () => {
-  assert.equal(P.PRESETS.length, 31);
+test("DE Wave A: 52 presets total (31 at Wave A + 21 later packs), Data cards, blog guides present", () => {
+  assert.equal(P.PRESETS.length, 52);
   assert.equal(W.PRESETS.length, 6);
   const app = fs.readFileSync(new URL("../assets/js/app-part-13.js", import.meta.url), "utf8");
   const src = fs.readFileSync(new URL("../assets/js/preset-pipelines.js", import.meta.url), "utf8");
-  assert.ok(app.includes("All 31 Stackpile"), "pipelines page count");
+  assert.ok(app.includes("All 52 Stackpile"), "pipelines page count");
   for (const p of W.PRESETS) {
     assert.ok(P.presetById(p.id), p.id + " registered");
     assert.ok(p.blog && app.includes(p.blog), p.id + " blog " + p.blog);
@@ -55,8 +61,12 @@ test("DE Wave A: 31 presets total (25 + 6), Data cards, blog guides present", ()
   }
   /* camera 25th pipeline must survive */
   assert.ok(P.presetById("camera-scan-pdf"), "camera-scan-pdf preserved");
-  /* home featured stays the original top 6 */
-  assert.ok(src.includes("PRESETS.slice(0, 6)"), "home top 6 unchanged");
+  /* home featured is the explicit SPP_FEATURED re-pick (launch UX),
+     no longer PRESETS.slice(0, 6); all six must resolve */
+  assert.deepEqual(P.featuredPresets().map(p => p.id),
+    ["screenshot-share-pack", "image-pdf", "csv-report",
+     "logo-brand-kit-zip", "social-sizes-pack", "email-list-clean"],
+    "home featured 6");
 });
 
 test("DE Wave A sample chains run end-to-end (pure paths)", async () => {

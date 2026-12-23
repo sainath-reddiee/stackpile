@@ -287,7 +287,7 @@ test("playgroundRun: DDL sample rows + group-by SQL grid data", () => {
 
 test("exampleTryPlan: fill on same tool, share-link elsewhere", () => {
   const examples = DeExamples.listExamples();
-  assert.equal(examples.length, 32);
+  assert.equal(examples.length, 43); // de-examples.test.mjs is the count owner
   const ex = examples[0];
   assert.ok(ex.steps.length > 0 && ex.faq.length > 0);
   const fill = Studio.exampleTryPlan(ex, ex.toolId, DeShare);
@@ -468,4 +468,132 @@ test("semantic coverage rendered as dedicated visible element in results", () =>
   assert.match(src, /var semLine = semanticText\(validation\)\.trim\(\)/);
   assert.ok(src.indexOf("data-des-semantic") < src.indexOf("notesHtml(bundle) + cards"),
     "semantic element precedes notes/cards in results DOM");
+});
+
+test("companionLinks: prompt bundle shape -> /tool links + deduped chains", () => {
+  const bundle = DePrompt.generateAll(Studio.SAMPLE_PROMPT);
+  assert.ok(bundle.companionTools.length > 0, "bundle carries companions");
+  const view = Studio.companionLinks(bundle.companionTools, null);
+  assert.equal(view.tools.length, bundle.companionTools.length);
+  for (const t of view.tools) {
+    assert.equal(t.href, "/tool/" + t.id);
+    assert.ok(t.why.length > 0, t.id + " why kept");
+  }
+  // Chains deduped in first-seen order, from the tools' own chainId.
+  const expectChains = [...new Set(
+    bundle.companionTools.map((c) => c.chainId).filter(Boolean))];
+  assert.deepEqual(view.chains, expectChains);
+  assert.ok(view.chains.includes("cost-review"));
+});
+
+test("companionLinks: audit finding + roll-up shapes, chain beside tools", () => {
+  const result = DeAudit.auditProject(Studio.AUDIT_SAMPLE);
+  for (const f of result.findings) {
+    const view = Studio.companionLinks(f.companionTools, f.chainId);
+    assert.deepEqual(view.tools.map((t) => t.id),
+      f.companionTools.map((c) => c.id), f.rule);
+    assert.deepEqual(view.chains, f.chainId ? [f.chainId] : [], f.rule);
+  }
+  const roll = Studio.companionLinks(result.companionTools,
+    result.findings.map((f) => f.chainId));
+  assert.equal(roll.tools.length, result.companionTools.length);
+  assert.ok(roll.tools.some((t) => t.findings > 1),
+    "roll-up findings count carried through");
+  assert.deepEqual(roll.chains,
+    [...new Set(result.findings.map((f) => f.chainId).filter(Boolean))]);
+});
+
+test("companionLinks: malformed ids/chains dropped, dupes keep first why", () => {
+  const view = Studio.companionLinks([
+    { id: "sql-anti-pattern-linter", why: "first", chainId: "sql-quality" },
+    { id: "sql-anti-pattern-linter", why: "second", chainId: "sql-quality" },
+    { id: "javascript:alert(1)", why: "x" },
+    { id: "../etc/passwd", why: "x" },
+    { id: 'x" onclick="evil()', why: "x" },
+    { id: "", why: "x" }, null, { why: "no id" }
+  ], ["bad chain!", null, "incident-checks", "incident-checks"]);
+  assert.deepEqual(view.tools, [{
+    id: "sql-anti-pattern-linter",
+    href: "/tool/sql-anti-pattern-linter", why: "first", findings: 0 }]);
+  assert.deepEqual(view.chains, ["incident-checks", "sql-quality"]);
+  assert.deepEqual(Studio.companionLinks(null, null),
+    { tools: [], chains: [] });
+  assert.deepEqual(Studio.companionLinks([], ""), { tools: [], chains: [] });
+});
+
+// Minimal fake DOM: records structure; innerHTML setter throws so the
+// test proves companionSection builds with safe DOM only.
+function fakeDoc() {
+  class El {
+    constructor(tag) {
+      this.tagName = tag.toUpperCase(); this.children = [];
+      this.attrs = {}; this.className = ""; this._text = "";
+      this.listeners = {};
+    }
+    set textContent(v) { this._text = String(v); this.children = []; }
+    get textContent() {
+      return this._text + this.children.map((c) => c.textContent).join("");
+    }
+    set innerHTML(v) { throw new Error("innerHTML used: " + v); }
+    appendChild(c) { this.children.push(c); return c; }
+    setAttribute(k, v) { this.attrs[k] = String(v); }
+    getAttribute(k) { return this.attrs[k]; }
+    addEventListener(ev, fn) { this.listeners[ev] = fn; }
+  }
+  return {
+    createElement: (tag) => new El(tag),
+    createTextNode: (t) => {
+      const n = new El("#text"); n._text = String(t); return n;
+    }
+  };
+}
+function findAll(el, tag, out = []) {
+  if (el.tagName === tag) out.push(el);
+  for (const c of el.children) findAll(c, tag, out);
+  return out;
+}
+
+test("companionSection: safe-DOM links, why as text, chain button", () => {
+  const doc = fakeDoc();
+  const sec = Studio.companionSection(doc, [
+    { id: "join-visualiser", why: "See <b>fan-out</b> & unmatched keys.",
+      chainId: "sql-quality" },
+    { id: "naming-convention-linter", why: "Lint names.", findings: 4 }
+  ], null, "Companion tools for this finding");
+  assert.ok(sec);
+  assert.equal(sec.className, "des-companions");
+  assert.equal(findAll(sec, "H4")[0].textContent,
+    "Companion tools for this finding");
+  const links = findAll(sec, "A");
+  assert.deepEqual(links.map((a) => a.getAttribute("href")),
+    ["/tool/join-visualiser", "/tool/naming-convention-linter"]);
+  assert.deepEqual(links.map((a) => a.textContent),
+    ["join-visualiser", "naming-convention-linter"]);
+  // Markup in why stays literal text; findings count shown for roll-up.
+  assert.match(sec.textContent, /See <b>fan-out<\/b> & unmatched keys\./);
+  assert.equal(findAll(sec, "B").length, 0, "why markup not parsed");
+  assert.match(sec.textContent, /recommended by 4 findings/);
+  const btns = findAll(sec, "BUTTON");
+  assert.equal(btns.length, 1);
+  assert.equal(btns[0].getAttribute("data-des-chain"), "sql-quality");
+  assert.match(sec.textContent, /Pipeline chain: /);
+  assert.equal(typeof btns[0].listeners.click, "function");
+  // Nothing valid -> null, so callers append nothing.
+  assert.equal(Studio.companionSection(doc, [], null), null);
+  assert.equal(Studio.companionSection(doc, [{ id: "bad id" }], "no chain"),
+    null);
+  assert.equal(Studio.companionSection(null,
+    [{ id: "join-visualiser", why: "x" }], null), null);
+});
+
+test("companion sections wired into prompt + audit render paths", () => {
+  const fs = require("node:fs");
+  const src = fs.readFileSync(
+    new URL("../assets/js/de-studio.js", import.meta.url), "utf8");
+  assert.match(src,
+    /companionSection\(root\.document, bundle\.companionTools/);
+  assert.match(src,
+    /companionSection\(root\.document, result\.companionTools/);
+  assert.match(src,
+    /companionSection\(root\.document, f\.companionTools,\s*f\.chainId/);
 });

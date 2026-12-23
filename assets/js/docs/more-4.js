@@ -167,101 +167,6 @@ TOOL_DOCS["pdf-flip"]={
   "pdf-reorder"
  ]
 };
-TOOL_DOCS["pdf-flip"]={
- "lead": "Mirror PDF pages horizontally, vertically or both, for transfer printing, iron-on designs and fixing mirrored scans. Flip all, odd, even or typed pages. Flipped text reads backwards, as it will print.",
- "steps": [
-  "Choose a PDF.",
-  "Pick Horizontal, Vertical or Both.",
-  "Pick which pages to flip: all, odd, even, or a range like 2,4-6.",
-  "Run and download the flipped copy.",
-  "Print one test page before committing a transfer sheet."
- ],
- "tips": [
-  "Worked example: a fictional one-page T-shirt design with a wordmark. Horizontal flip makes the wordmark read backwards on screen, which is correct: pressed onto fabric it reads forwards. Flipping the instruction page in the same file would make the instructions unreadable, so a range covering only the design page is the right scope.",
-  "Horizontal is the iron-on and T-shirt transfer setting.",
-  "Both is a half turn plus a mirror, which fixes scans that came out upside down and mirrored.",
-  "Odd or even scope suits duplex scans where only the back sides came out mirrored."
- ],
- "traps": [
-  "Symptom: flipped text reads backwards on screen. Cause: that is what mirroring means, and it is correct for transfer printing. Fix: if you wanted the page turned, use Rotate PDF instead.",
-  "Symptom: links and annotations vanished. Cause: pages are rebuilt as embedded copies, so interactive elements do not carry over. Fix: flip a copy for print and keep the original for screen use.",
-  "Symptom: the whole document flipped when only one page should. Cause: scope was left on All pages. Fix: rerun with a typed range naming only the design pages.",
-  "Symptom: a flipped scan still looks wrong. Cause: the scan was rotated, not mirrored. Fix: try Rotate, or Both, and compare one page each way.",
-  "Limits: flipping cannot un-mirror text that was baked into a scanned image in a way that restores selectability. The image mirrors as a picture."
- ],
- "cheat": [
-  {
-   "t": "Flip choices",
-   "c": [
-    "Choice",
-    "Result"
-   ],
-   "r": [
-    [
-     "Horizontal",
-     "Left and right swap"
-    ],
-    [
-     "Vertical",
-     "Top and bottom swap"
-    ],
-    [
-     "Both",
-     "Left-right and top-bottom swap"
-    ]
-   ]
-  },
-  {
-   "t": "Scope",
-   "c": [
-    "Scope",
-    "Use"
-   ],
-   "r": [
-    [
-     "All pages",
-     "Whole document mirrored"
-    ],
-    [
-     "Odd / even",
-     "Duplex scan fixes"
-    ],
-    [
-     "Typed range",
-     "Design pages only"
-    ]
-   ]
-  }
- ],
- "faq": [
-  [
-   "Is this the same as rotate?",
-   "No. Rotating turns the page and text still reads normally. Mirroring reverses it, like a reflection."
-  ],
-  [
-   "Does flipped text stay selectable?",
-   "Yes, but it reads backwards, exactly as it will print. Copying it gives reversed text."
-  ],
-  [
-   "Which setting is for iron-on transfers?",
-   "Horizontal, applied to the design pages only. Print a test on plain paper first."
-  ],
-  [
-   "Can I flip only some pages?",
-   "Yes. Choose odd, even, or type a range like 2,4-6. Other pages are copied unchanged."
-  ],
-  [
-   "Are links and form fields kept?",
-   "No. Pages are rebuilt as embedded copies, so links, annotations and fields do not carry over."
-  ]
- ],
- "related": [
-  "pdf-rotate",
-  "pdf-rotate-custom",
-  "pdf-crop",
-  "pdf-reorder"
- ]
-};
 
 
 TOOL_DOCS["pdf-watermark"]={
@@ -446,15 +351,6 @@ TOOL_DOCS["pin-gen"]={
 ["Which length should I choose?","Pick the longest the system accepts: 6 digits for everyday locks, 8 or 10 where offered. Length matters more than cleverness, since each extra digit multiplies the guessing work by ten for an attacker."]],
  related:["random-string","api-key-gen","bip39","encrypt-text"],compare:[["Stackpile vs IT-Tools","vs-it-tools"]]};
 
-TOOL_DOCS["encrypt-text"]={
- lead:"Encrypt text with a password using AES-256-GCM and PBKDF2 key derivation, or decrypt it again. It uses the browser's Web Crypto API and runs entirely locally.",
- steps:["Type or paste the text in the input box.","Enter a password.","Press Run to get a Base64 ciphertext.","To decrypt, paste the Base64 text, enter the same password and tick Decrypt instead."],
- tips:["Use a long passphrase. Strength depends on it.","Share the password through a different channel than the ciphertext."],
- traps:["A forgotten password cannot be recovered.","Tick Decrypt instead only when the input is ciphertext from this tool, or it will fail."],
- cheat:[{t:"Scheme details",c:["Item","Value"],r:[["Cipher","AES-256-GCM"],["Key derivation","PBKDF2, SHA-256, 100,000 iterations"],["Salt","16 random bytes"],["IV","12 random bytes"],["Output","Base64 of salt, IV and ciphertext"]]}],
- faq:[["Can I decrypt with another tool?","Only if it follows this layout. For files use Encrypt File, which has its own format."]],
- related:["file-encrypt","file-decrypt","random-string","pdf-protect"]};
-
 TOOL_DOCS["zip-creator"]={
  lead:"Bundle multiple files into one .zip, compressed locally with JSZip. Nothing is uploaded.",
  steps:["Choose several files with the file picker.","Press Run to compress them into one archive.","Download the result, which is always named files.zip.","Open it in Archive Browser to confirm every file is inside."],
@@ -521,15 +417,6 @@ TOOL_DOCS["pdf-split-half"]={
 ["Does splitting reduce quality or upload the file?","Neither. Pages are copied into two new PDFs in your browser without re-rendering, so text, images and page sizes stay as they were, and the source never leaves this device during the split."]],
  related:["pdf-split","pdf-chunks","pdf-divide","pdf-split-size"],
  compare:["vs-pdf2go","vs-sodapdf"]};
-
-TOOL_DOCS["api-key-gen"]={
- lead:"Generate prefixed API keys with crypto-grade randomness, in the Stripe-style prefix plus random body format.",
- steps:["Set a Prefix such as sk_live_ or sk_test_.","Set How many (1 to 20).","Press Run and copy the keys."],
- tips:["Use distinct prefixes for live and test keys so they are easy to spot.","Store only a hash of each key on the server and show the full key once."],
- traps:["The body is 32 alphanumeric characters after your prefix. The length is not configurable.","Prefix defaults to key_ if left blank."],
- cheat:[{t:"Key format",c:["Part","Detail"],r:[["Prefix","Your text, for example sk_live_"],["Body","32 random characters, A to Z, a to z, 0 to 9"],["Count","1 to 20 keys per run"]]}],
- faq:[["Is a prefix secret?","No. Prefixes only help identify the kind of key."]],
- related:["random-string","jwt-gen","pin-gen","sri-hash"]};
 
 TOOL_DOCS["jwt-gen"]={
  lead:"Create a signed JWT from a JSON payload and a secret using HS256, HS384 or HS512. Signing runs locally via Web Crypto, so the secret stays in your tab.",

@@ -72,7 +72,7 @@ test("API: listExamples copies, exampleForTool loud on unknown", () => {
 });
 
 test("ported batches: worked examples beyond the first four", () => {
-  assert.equal(X.EXAMPLES.length, 32);
+  assert.equal(X.EXAMPLES.length, 43);
   const ids = X.EXAMPLES.map(e => e.toolId);
   const ported = ["bigquery-cost", "databricks-cost", "redshift-cost",
     "azure-fabric-capacity", "snowflake-auto-suspend",
@@ -83,9 +83,27 @@ test("ported batches: worked examples beyond the first four", () => {
     "curl-to-python-converter", "ndjson-converter",
     "spark-skew-shuffle-estimator", "anomaly-threshold-calculator",
     "dbt-jinja-macro-playground", "openlineage-event-generator",
-    "grok-log-pattern-builder"];
+    "grok-log-pattern-builder", "bi-dashboard-query-cost", "cloud-egress",
+    "date-format-code-converter", "dbt-cloud-cost", "ingestion-tool-cost",
+    "pipeline-cost-per-run", "s3-storage-cost", "snowflake-cortex-ai-cost",
+    "snowflake-time-travel-cost", "snowpipe-cost",
+    "storage-lifecycle-savings"];
   for (const id of ported) assert.ok(ids.includes(id), `example for ${id}`);
   // Every ported example id is one of the 44 (de-blog-links keys).
   const links = require("../assets/js/de-blog-links.js");
   for (const id of ported) assert.ok(links.LINKS[id], `${id} in the 44`);
+});
+
+test("coverage: examples ∪ scenarios cover all 44 ported tools", () => {
+  const portedIds = Object.keys(
+    require("../assets/js/de-blog-links.js").LINKS);
+  assert.equal(portedIds.length, 44, "44 ported ids in de-blog-links");
+  const covered = new Set([
+    ...X.EXAMPLES.map(e => e.toolId),
+    ...require("../assets/js/de-scenarios.js")
+      .listScenarios().map(s => s.toolId)
+  ]);
+  const missing = portedIds.filter(id => !covered.has(id));
+  assert.deepEqual(missing, [],
+    `ported tools without example/scenario: ${missing.join(", ")}`);
 });

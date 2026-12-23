@@ -41,21 +41,6 @@ TOOL_DOCS["regex"]={
  compare:[["Stackpile vs IT-Tools","vs-it-tools"]]
 };
 
-TOOL_DOCS["jwt"]={
- lead:"Decode a JSON Web Token to read its header, claims and expiry without sending it anywhere.",
- steps:["Paste the full token (three parts separated by dots) into Input.","Read the header for the signing algorithm and the payload for the claims.","Check the exp, nbf and iat lines to see when the token is valid.","To check the signature, use JWT Verify with the secret or public key."],
- tips:["A JWT is encoded, not encrypted. Anyone holding it can read the payload.","Treat a real token like a password: rotate it if it was pasted anywhere public.","Compare exp to the current time in UTC, not local time."],
- traps:["Decoding is not verifying. A token that decodes cleanly can still be forged.","Never accept alg: none in your own code.","exp, nbf and iat are seconds since 1970, not milliseconds."],
- cheat:[
-  {t:"Registered claims",c:["Claim","Name","Meaning"],r:[["iss","Issuer","Who created and signed the token"],["sub","Subject","Who the token is about, usually a user id"],["aud","Audience","Who the token is meant for"],["exp","Expiration","Seconds since 1970 after which it is invalid"],["nbf","Not before","Not valid until this time"],["iat","Issued at","When the token was created"],["jti","JWT id","Unique id, useful to block replays"]]},
-  {t:"Header fields",c:["Field","Meaning","Common values"],r:[["alg","Signing algorithm","HS256, RS256, ES256"],["typ","Token type","JWT"],["kid","Key id, picks the right key from a key set","any string"]]},
-  {t:"Algorithms",c:["alg","Type","Key"],r:[["HS256","HMAC with SHA-256","One shared secret"],["RS256","RSA signature with SHA-256","Private key signs, public key verifies"],["ES256","ECDSA P-256 with SHA-256","Private key signs, public key verifies"],["none","No signature","Never accept this"]]}
- ],
- recipes:[{t:"Decode the sample token",note:"Shows header, payload and the validity window.",input:"@sample"}],
- faq:[["Is it safe to paste a token here?","The decoding runs in your browser and nothing is uploaded. Even so, a live production token is a credential, so prefer a test token or rotate a real one after debugging."],["Why does it say expired?","The exp claim is earlier than the current time. The issuing service must give you a new token."],["Does this check the signature?","No. Use JWT Verify to check an HS256 token against a secret."]],
- related:["jwt-verify","jwt-sign","base64","timestamp"]
-};
-
 TOOL_DOCS["base64"]={
  lead:"Encode text to Base64 or decode it back, with full UTF-8 support so accents and emoji survive the round trip, entirely in the browser.",
  steps:["Paste the string you want converted into the Input box.","Leave Decode unchecked to encode, or tick Decode instead of encode to turn Base64 back into text.","Press Run, then copy the converted string from the result. Empty input simply returns empty output."],
@@ -134,18 +119,6 @@ TOOL_DOCS["timestamp"]={
  ["How precise is the conversion?","To the millisecond. Microsecond and nanosecond inputs are divided down and the remainder is dropped, and the relative line rounds to whole seconds, minutes, days, 30-day months or years. For sub-millisecond work, keep the raw integer and do the arithmetic in code."],
  ["Can I convert a date back to a timestamp?","Yes. Type a date instead of digits and the bottom lines give epoch seconds and milliseconds for that moment. Add Z or an offset such as +05:30 to pin the timezone; without one, your device local timezone is assumed, which changes the result between machines."]],
  related:["cron","cron-builder","number-base","semver"]
-};
-
-TOOL_DOCS["hash"]={
- lead:"Compute SHA-1, SHA-256 and SHA-512 digests of text, locally, using the browser's crypto engine.",
- steps:["Paste the text.","Press Run.","Copy the digest you need."],
- tips:["Use SHA-256 for checksums and integrity checks.","Hashing is deterministic: the same input always gives the same digest. Any change gives a completely different one."],
- traps:["Do not store passwords as a plain SHA hash. Use bcrypt, scrypt or Argon2, which are slow on purpose.","SHA-1 has known collision attacks. Keep it for legacy checks only.","A trailing newline or space changes the digest."],
- cheat:[{t:"Digest sizes",c:["Algorithm","Bits","Hex length"],r:[["SHA-1","160","40"],["SHA-256","256","64"],["SHA-512","512","128"]]},
-  {t:"Choosing",c:["Goal","Use","Avoid"],r:[["File or message integrity","SHA-256 or SHA-512","MD5, SHA-1"],["Password storage","Argon2id, bcrypt, scrypt","Any plain SHA"],["Keyed authentication","HMAC-SHA-256","Hash of secret + message"]]}],
- recipes:[{t:"Hash a word",note:"The SHA-256 starts with 2cf24dba.",input:"hello"},{t:"See the avalanche effect",note:"One capital letter changes every character of the digest.",input:"Hello"}],
- faq:[["Can a hash be reversed?","Not directly. Short or common inputs can still be guessed by trying candidates, which is why passwords need a slow hash."],["Why is there no MD5?","MD5 is broken for security use. Use SHA-256, or open the Legacy Hash tool if you need MD5 for compatibility."]],
- related:["sha3-hash","file-hash","legacy-hash","crc32"]
 };
 
 TOOL_DOCS["cron"]={

@@ -370,20 +370,10 @@ presentation plus `localStorage` on the device; no network, no tracking.
   the run; warnings (FAQ depth under 5, missing cheat table, dash
   style, long lead) are reported only. Current state: 1,142 entries,
   0 errors, 228 warnings.
-- **Shadowed docs disposition (owner decision pending)**: 18 ids were
-  audited with duplicate `TOOL_DOCS` assignments; `pos-bill` and
-  `gst-filing` were already single when B9 re-checked. The remaining 16
-  — `gst-invoice`, `invoice-gen`, `receipt-gen`, `credit-note`,
-  `proforma-invoice`, `quote-gen`, `timesheet-invoice`, `vat-calc`
-  (thin copies in `more-7.js` shadowed by `business-design.js`), `jwt`,
-  `hash`, `encrypt-text`, `api-key-gen` (shadowed by
-  `security-utilities.js`), `whiteboard` and `pdf-flip` (byte-identical
-  duplicates), `file-hash` and `thumbnail-outline` (both sides carry
-  unique depth) — are named in `SHADOWED_DOCS` in
-  `scripts/lib-registry.js` and reported as warnings. Nothing was
-  deleted or merged in B9: deleting the 14 clear losers and merging
-  `file-hash` / `thumbnail-outline` on a diff is the owner's call. Any
-  new duplicate is a validator error.
+- **Shadowed docs resolved (2026-12-23)**: the 16 duplicate `TOOL_DOCS`
+  assignments were deduped keeping the runtime winner (verified
+  hash-identical for all 1,186 entries); `validate-docs --all` now
+  errors on any duplicate.
 - **Languages**: the interface chrome (headings, buttons, categories)
   switches across 22 languages; tool names and descriptions stay in
   English, and the settings copy says so plainly. Translating 1,142
