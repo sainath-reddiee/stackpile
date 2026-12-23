@@ -19,7 +19,7 @@ TOOL_DOCS["med-my-codebook"]={
  traps:["Do not put patient identifiers in notes. Notes that look like a date, a long number, an email or an MRN, SSN or DOB are refused.","The book lives in this browser on this device. Clearing site data deletes it, and it does not sync between computers.","Format checks only confirm that a code looks right, not that it is valid for a date of service."],
  cheat:[{t:"What is stored",c:["Item","Kept"],r:[["Code and system","Yes"],["Tags","Yes, up to 8 per code"],["Your note","Yes, up to 240 characters"],["Descriptions","No, looked up from bundled data each time"],["Your CPT sheet","Memory only, unless you tick remember on this device"]]}],
  faq:[["Can I load my CPT file?","Yes. Drop your own licensed CSV or XLSX in My code sheets, check the detected code and description columns, and press Use this sheet. By default it is gone when you close the tab."],["What does the remember option do?","If you tick it, your sheet is saved in this browser on your computer only. It is your licensed copy, is never uploaded, and you can untick the box to forget it."]],
- related:["med-icd-booklet","med-booklet-print","med-denial-code-map","med-hcpcs-lookup"]
+ related:["med-icd-booklet","med-booklet-print","med-denial-code-map","med-hcpcs-lookup","med-codeset-diff"]
 };
 
 TOOL_DOCS["med-denial-code-map"]={

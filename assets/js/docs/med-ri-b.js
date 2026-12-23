@@ -12,7 +12,7 @@ TOOL_DOCS["med-note-reader"]={
   {t:"Colours and marks",c:["Mark","Meaning"],r:[["Green underline","Diagnosis term, no negation or uncertainty found"],["Red, struck through","Negated: denies, no, without, negative for, ruled out"],["Amber, dashed","Uncertain: probable, suspected, rule out, likely, consistent with"],["Grey, dotted","History of or family history context"],["Blue","Laterality: left, right, bilateral"],["Orange","Acuity: acute, chronic, acute on chronic"],["Red outline","Joint Commission Do Not Use pattern"]]}
  ],
  faq:[["Is the note stored or uploaded?","No. The note stays in this tab, is analysed by script on your device, and is gone when you close or reload the page. Nothing is written to browser storage."],["Why was a diagnosis I can see not highlighted?","The term must appear as wording in an ICD-10-CM code description. Brand names, slang and Index-only synonyms are not matched. Type the phrase in the side box to test other wording."],["Can it pick the code for me?","No. It ranks candidates by shared words. Choosing the code needs the Alphabetic Index, the Tabular instructions, the guidelines and the full record."],["How current is the code data?","It uses the same bundled FY2027 ICD-10-CM file as the lookup tool, with the version stamp shown there."]],
- related:["med-cm-lookup","med-validator","med-denial-decoder"]
+ related:["med-cm-lookup","med-validator","med-denial-decoder","med-cc-mcc-lookup","med-query-templates"]
 };
 
 TOOL_DOCS["med-audit-sampler"]={
@@ -25,7 +25,7 @@ TOOL_DOCS["med-audit-sampler"]={
   {t:"Formulas used",c:["Quantity","Formula"],r:[["Base size","n0 = z squared x p x (1 - p) / e squared"],["Finite population correction","n = n0 / (1 + (n0 - 1) / N), rounded up, never above N"],["z values","1.645 for 90, 1.960 for 95, 2.576 for 99 percent"],["Wilson interval","centre = (p + z squared / 2n) / (1 + z squared / n), half-width = z x sqrt(p(1-p)/n + z squared / 4n squared) / (1 + z squared / n)"]]}
  ],
  faq:[["Is the sample really random and repeatable?","Yes. A seeded pseudo-random generator picks the rows, so the same data, size, seed and stratify column always give the same sample. Change the seed to draw a different one."],["Are my encounter rows saved anywhere?","No. They live in memory in this tab only and are gone when you close or reload it. Nothing is uploaded."],["What does meets target mean?","The point estimate must be at or above your target. The tool also tells you whether the lower end of the Wilson interval clears the target, which is the stronger statement."],["Can I score fewer than six fields?","Yes. Leave unused fields unmarked or mark them N/A and they are ignored."]],
- related:["med-validator","med-denial-decoder","med-productivity"]
+ related:["med-validator","med-denial-decoder","med-productivity","med-query-templates"]
 };
 
 TOOL_DOCS["med-codeset-diff"]={
@@ -38,7 +38,7 @@ TOOL_DOCS["med-codeset-diff"]={
   {t:"Accepted layouts",c:["Layout","Example"],r:[["Delimited with header","Code,Description"],["Tab separated","A000 then a tab then the description"],["CMS order file","Order number, code, header flag, short and long description"],["Plain lines","A000 Cholera due to Vibrio cholerae 01"]]}
  ],
  faq:[["Where do I get the files?","From the CMS ICD-10 pages on cms.gov (and CDC NCHS for ICD-10-CM), and the quarterly HCPCS files on cms.gov. The tool shows a short pointer at the top."],["Does it upload my files?","No. Files are read in the tab and discarded when you leave."],["Why did the count of changes look huge?","Usually the two files use different layouts or one includes category headers and the other does not. Load comparable lists."]],
- related:["med-cm-lookup","med-code-compare","med-hcpcs-lookup"]
+ related:["med-cm-lookup","med-code-compare","med-hcpcs-lookup","med-code-list-cleaner"]
 };
 
 TOOL_DOCS["med-cc-mcc-lookup"]={
@@ -51,5 +51,5 @@ TOOL_DOCS["med-cc-mcc-lookup"]={
   {t:"Mapping file types",c:["Type","Columns you map"],r:[["CC/MCC list","Code, severity (or all rows MCC or CC), optional PDX exclusion collection"],["HCC mapping","Code, HCC, optional RAF weight"],["PDX exclusion collections","Collection, principal diagnosis code"]]}
  ],
  faq:[["Why is nothing bundled?","CC, MCC, HCC and weight tables change every year and are published by CMS. Using your own copy keeps the answer tied to the year you are working in."],["Are encounter codes saved?","No. Only the optional remembered mapping can be saved, and only if you tick the box."],["What if my file has no header row?","Untick first row is a header in the mapping card and pick columns by position."]],
- related:["med-cm-lookup","med-validator","med-denial-decoder"]
+ related:["med-cm-lookup","med-validator","med-denial-decoder","med-drg-weight-calc"]
 };

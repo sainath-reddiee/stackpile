@@ -113,9 +113,20 @@ document.addEventListener("click",function(){document.querySelectorAll(".of-menu
 var HANDLERS={};
 UI.register=function(spec){
   /* spec: {id, name, desc, widget, mount(rootEl, tool), cat, sample} */
-  if(typeof toolById==="function"&&toolById(spec.id))return;
-  TOOLS.push({id:spec.id,cat:spec.cat||"Office",name:spec.name,desc:spec.desc,widget:spec.widget,noInput:true,sample:"",
-    extras:'<div class="of-root" id="'+spec.widget+'Root" data-office="1"></div>',officePreset:spec.preset||null});
+  var existing=typeof toolById==="function"?toolById(spec.id):null;
+  if(existing&&!existing.__bundle)return; /* real duplicate: keep first */
+  var extras='<div class="of-root" id="'+spec.widget+'Root" data-office="1"></div>';
+  if(existing){ /* lazy stub from bundle-stubs.js: fill it in place so TOOLS order/identity hold */
+    existing.cat=spec.cat||existing.cat;existing.name=spec.name||existing.name;
+    if(spec.desc)existing.desc=spec.desc;
+    existing.widget=spec.widget;existing.noInput=true;existing.sample="";
+    existing.officePreset=spec.preset||existing.officePreset||null;
+    Object.defineProperty(existing,"extras",{value:extras,writable:true,configurable:true,enumerable:true});
+    delete existing.__bundle;
+  }else{
+    TOOLS.push({id:spec.id,cat:spec.cat||"Office",name:spec.name,desc:spec.desc,widget:spec.widget,noInput:true,sample:"",
+      extras:extras,officePreset:spec.preset||null});
+  }
   if(typeof SELF_CONTAINED_WIDGETS!=="undefined")SELF_CONTAINED_WIDGETS[spec.widget]=1;
   HANDLERS[spec.widget]=spec.mount;
 };

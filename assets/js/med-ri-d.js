@@ -112,9 +112,18 @@ function ensurePCS(){
 }
 function ensureHC(){
   if(root.MED_HCPCS27)return Promise.resolve(root.MED_HCPCS27);
-  try{var t=typeof toolById==="function"?toolById("med-hcpcs-lookup"):null;
-    if(t&&typeof t.run==="function")return Promise.resolve(t.run("A4253")).then(function(){return root.MED_HCPCS27||null;},function(){return root.MED_HCPCS27||null;});}catch(e){}
-  return Promise.resolve(null);
+  function fallback(){
+    if(root.MED_HCPCS27)return Promise.resolve(root.MED_HCPCS27);
+    try{var t=typeof toolById==="function"?toolById("med-hcpcs-lookup"):null;
+      if(t&&typeof t.run==="function")return Promise.resolve(t.run("A4253")).then(function(){return root.MED_HCPCS27||null;},function(){return root.MED_HCPCS27||null;});}catch(e){}
+    return Promise.resolve(null);
+  }
+  if(typeof medLoad==="function"&&typeof __MEDDATA_6!=="undefined"){
+    return medLoad(__MEDDATA_6,"MED_HCPCS27").then(function(v){
+      return (v&&v.codes)||root.MED_HCPCS27?root.MED_HCPCS27||v:fallback();
+    },function(){return fallback();});
+  }
+  return fallback();
 }
 function ensureAll(){return ensureCM().then(function(){cmIdx();return Promise.all([ensurePCS(),ensureHC()]);}).then(function(){pcsMap();hcMap();return true;});}
 function ensureSys(list){
@@ -156,7 +165,7 @@ function hcMap(){
   if(D.hc||!root.MED_HCPCS27||!root.MED_HCPCS27.codes)return D.hc;
   var m=Object.create(null);root.MED_HCPCS27.codes.forEach(function(r){var p=r.split("|");m[p[0]]={l:p[1],s:p[2],term:p[4]};});D.hc=m;return m;
 }
-M.cmIdx=cmIdx;M.ensureCM=ensureCM;M.ensureAll=ensureAll;M.ensureSys=ensureSys;M.guessSys=guessSys;
+M.cmIdx=cmIdx;M.ensureCM=ensureCM;M.ensurePCS=ensurePCS;M.ensureHC=ensureHC;M.ensureAll=ensureAll;M.ensureSys=ensureSys;M.guessSys=guessSys;
 function childrenOf(code){return (cmIdx().kids[code]||[]);}
 function descendants(code,cap){var I=cmIdx(),out=[];cap=cap||1e9;(function rec(c){var ks=I.kids[c]||[];for(var i=0;i<ks.length&&out.length<cap;i++){out.push(ks[i]);rec(ks[i]);}})(code);return out;}
 /* every billable code under this header runs to 7 characters (7th character required) */
@@ -263,7 +272,7 @@ M.describe=describe;
 
 /* ------------------------------------------------------------------ My code book: the only thing persisted for pins */
 var CB_KEY="stackpile_my_codebook_v1",CB_MAX=5000;
-var CB={items:null,ls:[],err:""};
+var CB={items:null,ls:[],err:"",loadErr:""};
 function cleanTags(t){
   if(typeof t==="string")t=t.split(/[;,]/);if(!Array.isArray(t))return [];
   var out=[];t.forEach(function(x){x=String(x==null?"":x).toLowerCase().replace(/\s+/g," ").trim().slice(0,24);if(x&&out.indexOf(x)<0&&out.length<8)out.push(x);});return out;
@@ -275,33 +284,50 @@ function cleanItem(x,sysHint){
   return {code:code,sys:sys,tags:cleanTags(typeof x==="object"?x.tags:[]),note:cleanNote(typeof x==="object"?x.note:"")};
 }
 function cbLoad(){
-  if(CB.items)return;var items=[],seen=Object.create(null);
-  try{var o=JSON.parse(lsGet(CB_KEY)||"null");if(o&&Array.isArray(o.items))o.items.forEach(function(x){var it=cleanItem(x);if(it&&!seen[it.code]&&items.length<CB_MAX){seen[it.code]=1;items.push(it);}});}catch(e){}
+  if(CB.items)return;var items=[],seen=Object.create(null),raw=lsGet(CB_KEY);
+  if(raw){
+    try{
+      var o=JSON.parse(raw);
+      if(!o||!Array.isArray(o.items))throw new Error("unexpected shape");
+      o.items.forEach(function(x){var it=cleanItem(x);if(it&&!seen[it.code]&&items.length<CB_MAX){seen[it.code]=1;items.push(it);}});
+    }catch(e){
+      /* Corrupt storage must be loud: silently showing an empty book reads as data loss with no explanation. */
+      CB.loadErr="Your saved code book could not be read (the stored data is corrupt), so it is shown empty. Nothing was overwritten yet: export a backup if you have one, or add a code to start a fresh book on this device.";
+    }
+  }
   CB.items=items;
 }
-function cbSave(){CB.err="";if(!lsSet(CB_KEY,JSON.stringify({v:1,items:CB.items})))CB.err="This browser would not save the code book (storage full or blocked).";}
+function cbSave(){
+  if(lsSet(CB_KEY,JSON.stringify({v:1,items:CB.items}))){CB.err="";CB.loadErr="";return true;}
+  CB.err="This browser would not save the code book (storage full or blocked). Changes are in memory only and will be lost when this tab closes. Export a backup now.";
+  return false;
+}
 function cbEmit(){CB.ls.slice().forEach(function(f){try{f();}catch(e){}});}
 function cbFind(code){cbLoad();code=norm(code);for(var i=0;i<CB.items.length;i++)if(CB.items[i].code===code)return i;return -1;}
 function cp(it){return {code:it.code,sys:it.sys,tags:it.tags.slice(),note:it.note};}
 var CBK=M.codebook=root.StackpileCodebook={
-  add:function(code,o){o=o||{};cbLoad();var it=cleanItem({code:code,sys:o.sys,tags:o.tags,note:o.note},o.sys);if(!it||CB.items.length>=CB_MAX&&cbFind(it.code)<0)return false;
+  add:function(code,o){o=o||{};cbLoad();if(looksPHI(o.note)||looksPHI((o.tags||[]).join(" ")))return false;var it=cleanItem({code:code,sys:o.sys,tags:o.tags,note:o.note},o.sys);if(!it||CB.items.length>=CB_MAX&&cbFind(it.code)<0)return false;
     var i=cbFind(it.code);if(i>=0)return false;CB.items.push(it);cbSave();cbEmit();return true;},
   remove:function(code){var i=cbFind(code);if(i<0)return false;CB.items.splice(i,1);cbSave();cbEmit();return true;},
   has:function(code){return cbFind(code)>=0;},
   get:function(code){var i=cbFind(code);return i<0?null:cp(CB.items[i]);},
   list:function(){cbLoad();return CB.items.map(cp);},
   count:function(){cbLoad();return CB.items.length;},
-  update:function(code,patch){var i=cbFind(code);if(i<0)return false;var it=CB.items[i];if(patch.note!=null)it.note=cleanNote(patch.note);if(patch.tags!=null)it.tags=cleanTags(patch.tags);if(patch.sys&&SYS.indexOf(patch.sys)>=0)it.sys=patch.sys;cbSave();cbEmit();return true;},
+  update:function(code,patch){var i=cbFind(code);if(i<0)return false;if(looksPHI(patch.note)||looksPHI((patch.tags||[]).join(" ")))return false;var it=CB.items[i];if(patch.note!=null)it.note=cleanNote(patch.note);if(patch.tags!=null)it.tags=cleanTags(patch.tags);if(patch.sys&&SYS.indexOf(patch.sys)>=0)it.sys=patch.sys;cbSave();cbEmit();return true;},
   move:function(code,to){var i=cbFind(code);if(i<0)return false;to=Math.max(0,Math.min(CB.items.length-1,to));var it=CB.items.splice(i,1)[0];CB.items.splice(to,0,it);cbSave();cbEmit();return true;},
   clear:function(){cbLoad();CB.items=[];cbSave();cbEmit();},
   onchange:function(f){CB.ls.push(f);return function(){CB.ls=CB.ls.filter(function(x){return x!==f;});};},
-  error:function(){return CB.err;},
+  error:function(){cbLoad();return CB.loadErr||CB.err;},
   merge:function(items,mode){
-    cbLoad();var add=0,upd=0;if(mode==="replace"){CB.items=[];}
-    (items||[]).forEach(function(x){var it=cleanItem(x);if(!it)return;var i=cbFind(it.code);
-      if(i<0){if(CB.items.length<CB_MAX){CB.items.push(it);add++;}}
+    cbLoad();var add=0,upd=0,phi=0,skipped=0;if(mode==="replace"){CB.items=[];}
+    (items||[]).forEach(function(x){
+      /* Imports get the same identifier check as typed notes: a backup file must not
+         smuggle MRNs, dates or account numbers into storage unchecked. */
+      if(x&&typeof x==="object"&&(looksPHI(x.note)||looksPHI(Array.isArray(x.tags)?x.tags.join(" "):x.tags))){phi++;return;}
+      var it=cleanItem(x);if(!it){skipped++;return;}var i=cbFind(it.code);
+      if(i<0){if(CB.items.length<CB_MAX){CB.items.push(it);add++;}else skipped++;}
       else{var cur=CB.items[i];it.tags.forEach(function(t){if(cur.tags.indexOf(t)<0&&cur.tags.length<8)cur.tags.push(t);});if(!cur.note&&it.note)cur.note=it.note;upd++;}});
-    cbSave();cbEmit();return {added:add,updated:upd};
+    cbSave();cbEmit();return {added:add,updated:upd,phiSkipped:phi,skipped:skipped,error:CBK.error()};
   },
   exportJSON:function(){cbLoad();return JSON.stringify({app:"stackpile-my-codebook",v:1,items:CB.items},null,1);},
   importJSON:function(text,mode){
@@ -335,12 +361,13 @@ function wordHits(I,words,prefix){
       if(bp===0)sc+=14;else if(bp>0){sc+=6;var nx=lc.charAt(bp+w.length);if(!nx||/[^a-z0-9]/.test(nx))sc+=3;}else sc+=2;
     }
     if(sc<0)continue;
-    sc+=(e.b?4:0)+Math.min(1,sum/lc.length)*10+(prefix?100:0);
+    sc+=(e.b?8:0)+Math.min(1,sum/lc.length)*10+(prefix?100:0);
     out.push({e:e,s:sc});
   }
   out.sort(function(a,b){return (b.s-a.s)||(a.e.i-b.e.i);});
   return out.map(function(x){return x.e;});
 }
+var SEARCH_MAX_WORDS=8;
 function searchCM(q){
   var I=cmIdx();q=String(q||"").trim();
   if(!q)return {mode:"none",label:"",list:[]};
@@ -351,15 +378,22 @@ function searchCM(q){
     if(ex&&res[0]!==ex)res=[ex].concat(res.filter(function(e){return e!==ex;}));
     if(res.length)return {mode:"code",label:"Codes starting with "+dot(compact)+" ("+res.length+")",list:res};
   }
+  /* Cap the words actually searched: a pasted paragraph must not freeze the tab
+     scanning every description once per word. Extra words are named, not silent. */
+  function capWords(words){
+    var seen=Object.create(null),out=[];
+    words.forEach(function(w){if(!seen[w]){seen[w]=1;out.push(w);}});
+    return {words:out.slice(0,SEARCH_MAX_WORDS),dropped:Math.max(0,out.length-SEARCH_MAX_WORDS)};
+  }
   var t0=(tokens[0]||"").replace(/\./g,"").toUpperCase();
   if(tokens.length>1&&/^[A-Z][0-9][0-9A-Z]{0,6}$/.test(t0)){
-    var w1=wordsOf(tokens.slice(1).join(" "));
-    if(w1.length){res=wordHits(I,w1,t0);if(res.length)return {mode:"hybrid",label:"Codes starting with "+dot(t0)+" that also contain: "+w1.join(", ")+" ("+res.length+")",list:res};}
+    var cw=capWords(wordsOf(tokens.slice(1).join(" ")));
+    if(cw.words.length){res=wordHits(I,cw.words,t0);if(res.length)return {mode:"hybrid",label:"Codes starting with "+dot(t0)+" that also contain: "+cw.words.join(", ")+" ("+res.length+")"+(cw.dropped?". Only the first "+SEARCH_MAX_WORDS+" search words were used ("+cw.dropped+" ignored): shorten the search to narrow it.":""),list:res,truncatedWords:cw.dropped};}
   }
-  var words=wordsOf(q);
-  if(!words.length)return {mode:"none",label:"",list:[]};
-  res=wordHits(I,words,"");
-  return {mode:"words",label:"Descriptions containing all of: "+words.join(", ")+" ("+res.length+")",list:res};
+  var cw2=capWords(wordsOf(q));
+  if(!cw2.words.length)return {mode:"none",label:"",list:[]};
+  res=wordHits(I,cw2.words,"");
+  return {mode:"words",label:"Descriptions containing all of: "+cw2.words.join(", ")+" ("+res.length+"), billable codes first, then by word position and description length, not by how common a code is"+(cw2.dropped?". Only the first "+SEARCH_MAX_WORDS+" search words were used ("+cw2.dropped+" ignored): shorten the search to narrow it.":""),list:res,truncatedWords:cw2.dropped};
 }
 M.searchCM=searchCM;
 
@@ -720,6 +754,7 @@ function mountCodebook(el){
   }
   function paint(){
     var all=CBK.list(),vis=visible(),tags=PRESET_TAGS.slice();
+    var storageErr=CBK.error();if(storageErr)msg(storageErr,true);
     all.forEach(function(it){it.tags.forEach(function(t){if(tags.indexOf(t)<0)tags.push(t);});});
     r("count").textContent=vis.length+" of "+all.length+" codes";
     r("tagbar").innerHTML='<button type="button" class="mbk-chip'+(F.tag?"":" on")+'" data-tf="">all</button>'+tags.map(function(t){return '<button type="button" class="mbk-chip'+(F.tag===t?" on":"")+'" data-tf="'+esc(t)+'">'+esc(t)+'</button>';}).join("");
@@ -755,6 +790,8 @@ function mountCodebook(el){
       if(!fmtOk(s,c)&&!(c in US.map)){bad(raw.trim()+" does not look like a valid "+SYS_LABEL[s]+" code. This checks the format only.");return;}
       if(CBK.has(c)){bad(c+" is already in your book.");return;}
       if(!CBK.add(c,{sys:s})){bad("Could not add that code.");return;}
+      var serr=CBK.error();
+      if(serr){bad("Added "+(s==="CM"?dot(c):c)+" for this tab only. "+serr);r("code").value="";r("prev").textContent="";return;}
       m.textContent="Added "+(s==="CM"?dot(c):c)+".";m.className="mbk-msg ok";r("code").value="";r("prev").textContent="";
     });
   }
@@ -798,7 +835,7 @@ function mountCodebook(el){
       var mode=r("mode").value,res;
       if(mode==="replace"&&CBK.count()&&typeof root.confirm==="function"&&!root.confirm("Replace your whole book with this file?"))return;
       res=/^\s*[\[{]/.test(text)?CBK.importJSON(text,mode):CBK.importCSV(text,mode);
-      msg("Imported: "+res.added+" added, "+res.updated+" already in the book (tags merged).");
+      msg("Imported: "+res.added+" added, "+res.updated+" already in the book (tags merged)"+(res.phiSkipped?", "+res.phiSkipped+" skipped because a note or tag looked like a patient identifier":"")+(res.skipped?", "+res.skipped+" skipped as unreadable or over the limit":"")+"."+(res.error?" "+res.error:""),!!res.error);
     }).catch(function(e){msg(e.message||String(e),true);});
   });
   var unsub=CBK.onchange(function(){if(!el.isConnected){unsub();return;}if(self)return;paint();});
@@ -809,7 +846,7 @@ function mountCodebook(el){
 }
 
 /* ================================================================== 3. DENIAL TO CODE MAP */
-var DM_KEY="stackpile_denial_map_v1",DM={rows:null,ls:[]};
+var DM_KEY="stackpile_denial_map_v1",DM={rows:null,ls:[],err:"",loadErr:""};
 function parseReason(s){
   s=String(s||"").trim().toUpperCase().replace(/\s+/g," ");
   var m=/^(CO|PR|OA|PI|CR)[\s\-_:]*([A-Z]?\d{1,3})$/.exec(s);if(m)return {g:m[1],n:m[2],kind:"carc"};
@@ -829,11 +866,24 @@ function cleanRow(x){
   return {reason:reason,dx:codeList(x.dx,"dx"),px:codeList(x.px,"px"),mod:codeList(x.mod,"mod"),note:String(x.note==null?"":x.note).replace(/[\r\n\t]+/g," ").trim().slice(0,400)};
 }
 function dmLoad(){
-  if(DM.rows)return;var rows=[];
-  try{var o=JSON.parse(lsGet(DM_KEY)||"null");if(o&&Array.isArray(o.rows))o.rows.forEach(function(x){var c=cleanRow(x);if(c&&rows.length<2000)rows.push(c);});}catch(e){}
+  if(DM.rows)return;var rows=[],raw=lsGet(DM_KEY);
+  if(raw){
+    try{
+      var o=JSON.parse(raw);
+      if(!o||!Array.isArray(o.rows))throw new Error("unexpected shape");
+      o.rows.forEach(function(x){var c=cleanRow(x);if(c&&rows.length<2000)rows.push(c);});
+    }catch(e){
+      DM.loadErr="Your saved denial map could not be read (the stored data is corrupt), so it is shown empty. Nothing was overwritten yet: import a backup if you have one, or add a row to start a fresh map on this device.";
+    }
+  }
   DM.rows=rows;
 }
-function dmSave(){lsSet(DM_KEY,JSON.stringify({v:1,rows:DM.rows}));}
+function dmSave(){
+  if(lsSet(DM_KEY,JSON.stringify({v:1,rows:DM.rows}))){DM.err="";DM.loadErr="";return true;}
+  DM.err="This browser would not save the denial map (storage full or blocked). Changes are in memory only and will be lost when this tab closes. Export a backup now.";
+  return false;
+}
+function dmSig(c){return [c.reason.toLowerCase(),c.dx.slice().sort().join(" "),c.px.slice().sort().join(" "),c.mod.slice().sort().join(" "),c.note.toLowerCase()].join("|");}
 function dmEmit(){DM.ls.slice().forEach(function(f){try{f();}catch(e){}});}
 function rcp(x){return {reason:x.reason,dx:x.dx.slice(),px:x.px.slice(),mod:x.mod.slice(),note:x.note};}
 function dmLookup(q){
@@ -856,7 +906,21 @@ var DMAP=M.denialMap=root.StackpileDenialMap={
   clear:function(){DM.rows=[];dmSave();dmEmit();},
   lookup:dmLookup,parseReason:parseReason,normReason:normReason,
   onchange:function(f){DM.ls.push(f);return function(){DM.ls=DM.ls.filter(function(x){return x!==f;});};},
-  merge:function(rows,mode){dmLoad();if(mode==="replace")DM.rows=[];var n=0;rows.forEach(function(x){var c=cleanRow(x);if(c&&DM.rows.length<2000){DM.rows.push(c);n++;}});dmSave();dmEmit();return {added:n};},
+  error:function(){dmLoad();return DM.loadErr||DM.err;},
+  merge:function(rows,mode){
+    dmLoad();if(mode==="replace")DM.rows=[];
+    var n=0,dup=0,phi=0,skipped=0,seen=Object.create(null);
+    DM.rows.forEach(function(c){seen[dmSig(c)]=1;});
+    (rows||[]).forEach(function(x){
+      if(x&&typeof x==="object"&&(looksPHI(x.note)||looksPHI(x.reason))){phi++;return;}
+      var c=cleanRow(x);if(!c){skipped++;return;}
+      /* Re-importing the same file must not duplicate every row. */
+      var sig=dmSig(c);if(seen[sig]){dup++;return;}
+      if(DM.rows.length>=2000){skipped++;return;}
+      seen[sig]=1;DM.rows.push(c);n++;
+    });
+    dmSave();dmEmit();return {added:n,duplicates:dup,phiSkipped:phi,skipped:skipped,error:DMAP.error()};
+  },
   exportJSON:function(){dmLoad();return JSON.stringify({app:"stackpile-denial-map",v:1,rows:DM.rows},null,1);},
   importJSON:function(text,mode){var o;try{o=JSON.parse(text);}catch(e){throw new Error("That file is not valid JSON.");}var a=Array.isArray(o)?o:(o&&Array.isArray(o.rows)?o.rows:null);if(!a)throw new Error("No rows found in that file.");return DMAP.merge(a,mode);},
   exportCSV:function(){dmLoad();var rows=[["denial reason","diagnosis codes","procedure codes","modifiers","checks and notes"]];DM.rows.forEach(function(x){rows.push([x.reason,x.dx.join(" "),x.px.join(" "),x.mod.join(" "),x.note]);});return toCSV(rows);},
@@ -876,7 +940,7 @@ if(HAS_DOC&&root.addEventListener)root.addEventListener("storage",function(e){if
 function decoderRun(q){try{var t=typeof toolById==="function"?toolById("med-denial-decoder"):null;var o=t&&typeof t.run==="function"?t.run(q):"";return typeof o==="string"?o:"";}catch(e){return "";}}
 var DL=null;
 function decoderList(){
-  if(DL)return DL;DL=[];var n,o,m;
+  if(DL&&DL.length)return DL;DL=[];var n,o,m;
   for(n=1;n<=300;n++){o=decoderRun("CO-"+n);m=/(?:^|\n)Reason: ([^\n]+)/.exec(o);if(m)DL.push({k:String(n),text:plainTitle(m[1])});}
   ["A","B"].forEach(function(l){for(n=0;n<=30;n++){o=decoderRun(l+n);m=/(?:^|\n)([A-Z]\d{1,3}) \u2014 ([^\n]+)/.exec(o);if(m&&m[1]===l+n)DL.push({k:l+n,text:plainTitle(m[2])});}});
   return DL;
@@ -903,7 +967,7 @@ function mountDenial(el){
    '<div data-r="picker" hidden class="mbk-card" style="margin-top:8px"><div class="mbk-bar"><input type="search" data-r="pq" placeholder="Search the booklet: E11, e119, chronic kidney" style="flex:1 1 220px"><label class="mbk-small"><input type="checkbox" data-r="pinonly"> only my code book</label></div><div data-r="pres" class="mbk-list" style="max-height:260px;overflow:auto"></div></div>'+
    '<div class="mbk-msg" data-r="fmsg" role="status"></div></div>'+
    '<div class="mbk-card"><div class="mbk-bar"><input type="search" data-r="filter" placeholder="Filter my map: reason, code or word" style="flex:1 1 220px"><span class="mbk-small" data-r="cnt"></span></div><div data-r="table" style="overflow:auto;margin-top:6px"></div></div>'+
-   '<details class="mbk-card"><summary>Optional starter: reasons the Denial Decoder knows</summary><p class="mbk-small">This lists the CARC numbers the Denial Decoder tool already explains, with its own wording. Adding one only creates an empty row with the reason; you attach your own codes and notes. The decoder text is not copied into your map.</p><div class="mbk-bar"><input type="search" data-r="sf" placeholder="Filter, e.g. 50 or duplicate" style="flex:1 1 200px"><label class="mbk-small">Group<select data-r="sg"><option>CO</option><option>PR</option><option>OA</option><option>PI</option><option>CR</option></select></label></div><div data-r="starter" style="max-height:300px;overflow:auto;margin-top:6px"></div></details>'+
+   '<details class="mbk-card" data-r="starterbox"><summary>Optional starter: reasons the Denial Decoder knows</summary><p class="mbk-small">This lists the CARC numbers the Denial Decoder tool already explains, with its own wording. Adding one only creates an empty row with the reason; you attach your own codes and notes. The decoder text is not copied into your map.</p><div class="mbk-bar"><input type="search" data-r="sf" placeholder="Filter, e.g. 50 or duplicate" style="flex:1 1 200px"><label class="mbk-small">Group<select data-r="sg"><option>CO</option><option>PR</option><option>OA</option><option>PI</option><option>CR</option></select></label></div><div data-r="starter" style="max-height:300px;overflow:auto;margin-top:6px"></div></details>'+
    '<div class="mbk-card"><h4>Backup and restore</h4><div class="mbk-bar"><button type="button" class="mbk-btn" data-r="ej">Export JSON</button><button type="button" class="mbk-btn" data-r="ec">Export CSV</button>'+
    '<label class="mbk-small">Import<select data-r="mode"><option value="merge">add to my map</option><option value="replace">replace my map</option></select></label><div class="mbk-drop" data-r="drop" style="margin:0;padding:6px 12px">Drop a JSON or CSV file, or <label style="text-decoration:underline;cursor:pointer">choose<input type="file" data-r="file" accept=".json,.csv,.txt" style="display:none"></label></div><button type="button" class="mbk-btn" data-r="clear">Clear all</button></div><div class="mbk-msg" data-r="msg" role="status"></div></div>';
   function r(k){return el.querySelector('[data-r="'+k+'"]');}
@@ -939,7 +1003,7 @@ function mountDenial(el){
     var q=r("sf").value.trim().toLowerCase(),list=decoderList().filter(function(d){return !q||(d.k.toLowerCase()===q||d.text.toLowerCase().indexOf(q)>=0||d.k.toLowerCase().indexOf(q)===0);});
     r("starter").innerHTML=list.length?'<table class="mbk-table"><tbody>'+list.slice(0,80).map(function(d){return '<tr><td><b>'+d.k+'</b></td><td>'+esc(d.text)+'</td><td><button type="button" class="mbk-btn" data-sa="'+d.k+'">Add</button></td></tr>';}).join("")+'</tbody></table>'+(list.length>80?'<p class="mbk-small">Showing 80 of '+list.length+'. Filter to narrow.</p>':''):'<p class="mbk-small">No decoder reasons match.</p>';
   }
-  function paintAll(){paintTable();paintSee();}
+  function paintAll(){paintTable();paintSee();var e=DMAP.error();if(e)msg(e,true);}
   function readForm(){return {reason:r("reason").value,dx:r("dx").value,px:r("px").value,mod:r("mod").value,note:r("note").value};}
   function fillForm(x){r("reason").value=x?x.reason:"";r("dx").value=x?x.dx.map(dot).join(" "):"";r("px").value=x?x.px.join(" "):"";r("mod").value=x?x.mod.join(" "):"";r("note").value=x?x.note:"";}
   function setEditing(i){editing=i;r("ftitle").textContent=i>=0?"Edit row":"Add a row";r("save").textContent=i>=0?"Save changes":"Add row";r("cancel").hidden=i<0;}
@@ -948,7 +1012,8 @@ function mountDenial(el){
     if(looksPHI(f.note)||looksPHI(f.reason)){msg("Not saved: that text looks like it may contain an identifier. Keep to codes and your own reminders.",true,"fmsg");return;}
     var ok=editing>=0?DMAP.update(editing,f):DMAP.add(f);
     if(!ok){msg("Type a denial reason first.",true,"fmsg");return;}
-    msg(editing>=0?"Row saved.":"Row added.",false,"fmsg");fillForm(null);setEditing(-1);
+    var derr=DMAP.error();
+    msg(derr?(editing>=0?"Row saved for this tab only. ":"Row added for this tab only. ")+derr:(editing>=0?"Row saved.":"Row added."),!!derr,"fmsg");fillForm(null);setEditing(-1);
   });
   r("cancel").addEventListener("click",function(){fillForm(null);setEditing(-1);msg("",false,"fmsg");});
   r("pick").addEventListener("click",function(){r("picker").hidden=!r("picker").hidden;if(!r("picker").hidden){r("pq").focus();paintPick();}});
@@ -997,11 +1062,14 @@ function mountDenial(el){
     readText(fl[0]).then(function(text){
       var mode=r("mode").value;
       if(mode==="replace"&&DMAP.count()&&typeof root.confirm==="function"&&!root.confirm("Replace your whole map with this file?"))return;
-      var res=/^\s*[\[{]/.test(text)?DMAP.importJSON(text,mode):DMAP.importCSV(text,mode);msg("Imported "+res.added+" rows.");
+      var res=/^\s*[\[{]/.test(text)?DMAP.importJSON(text,mode):DMAP.importCSV(text,mode);
+      msg("Imported "+res.added+" rows"+(res.duplicates?", "+res.duplicates+" duplicate row(s) skipped":"")+(res.phiSkipped?", "+res.phiSkipped+" skipped because text looked like a patient identifier":"")+(res.skipped?", "+res.skipped+" skipped as unreadable or over the limit":"")+"."+(res.error?" "+res.error:""),!!res.error);
     }).catch(function(e){msg(e.message||String(e),true);});
   });
   var unsub=DMAP.onchange(function(){if(!el.isConnected){unsub();return;}paintAll();});
-  paintAll();paintStarter();
+  paintAll();
+  /* Probe the decoder only when the starter is opened, and never cache an empty result. */
+  r("starterbox").addEventListener("toggle",function(){if(r("starterbox").open)paintStarter();});
   ensureAll().then(function(){paintAll();}).catch(function(){});
   el.__denial={paint:paintAll,form:{fill:fillForm,read:readForm}};
 }
@@ -1033,16 +1101,17 @@ function selectEntries(spec){
     for(i=a;i<=b;i++){var e=I.list[i];out.push(fromCM(e,pathTo(e.c).length-1));}
   }else if(src==="pinned"){
     label="My pinned codes";
-    CBK.list().forEach(function(it){var d=describe(it.code,it.sys);out.push({code:it.code,disp:it.sys==="CM"?dot(it.code):it.code,desc:d.desc||(it.sys==="CPT"?"(CPT descriptor not included)":""),billable:d.billable!==false,level:0,sys:it.sys});});
+    CBK.list().forEach(function(it){var d=describe(it.code,it.sys);out.push({code:it.code,disp:it.sys==="CM"?dot(it.code):it.code,desc:d.desc||(it.sys==="CPT"?"(CPT descriptor not included)":""),billable:d.billable===true?true:(d.billable===false?false:undefined),level:0,sys:it.sys});});
   }else if(src==="search"){
     var q=String(spec.q||"").trim();if(!q)throw new Error("Type a search first.");
     var res=searchCM(q);label="Search: "+q;res.list.forEach(function(e){out.push(fromCM(e,0));});
-    UC.search(q,300).forEach(function(u){out.push({code:u.code,disp:u.code,desc:u.desc,billable:true,level:0,sys:u.sys});});
+    UC.search(q,300).forEach(function(u){out.push({code:u.code,disp:u.code,desc:u.desc,billable:undefined,level:0,sys:u.sys});});
   }else throw new Error("Choose what to print.");
-  if(spec.billableOnly)out=out.filter(function(x){return x.billable;});
+  var excludedUnknown=0;
+  if(spec.billableOnly)out=out.filter(function(x){if(x.billable===undefined)excludedUnknown++;return x.billable===true;});
   var trunc=false;if(out.length>MAX_ENTRIES){out=out.slice(0,MAX_ENTRIES);trunc=true;}
   out.forEach(function(x){var it=CBK.get(x.code);x.note=it?it.note:"";x.tags=it?it.tags:[];});
-  return {entries:out,label:label,truncated:trunc};
+  return {entries:out,label:label,truncated:trunc,excludedUnknown:excludedUnknown};
 }
 function geom(o){
   var p=PAGES[o.size]||PAGES.A4,m=o.size==="A5"?34:o.size==="A4"?48:46,gut=14,cols=+o.cols===2?2:1;
@@ -1063,7 +1132,7 @@ function layout(entries,o,measure){
   pages.push(cur);
   entries.forEach(function(e){
     var ind=Math.min(e.level||0,4)*fs*0.9,dw=Math.max(20,g.cw-ind-codeW);
-    var lines=o.desc&&e.desc?wrapText(e.desc,dw,fs,measure,!e.billable):[""];
+    var lines=o.desc&&e.desc?wrapText(e.desc,dw,fs,measure,e.billable===false):[""];
     var nl=[];
     if(o.notes&&(e.note||(e.tags&&e.tags.length))){nl=wrapText("Note: "+(e.note||"")+(e.tags&&e.tags.length?" ["+e.tags.join(", ")+"]":""),g.cw-ind-4,fs*0.9,measure,false);}
     var h=lines.length*lh+nl.length*lh*0.92+fs*0.35;
@@ -1079,11 +1148,14 @@ function estimate(entries,o){
 function printHtml(spec,sel){
   var o=spec,size=o.size==="A5"?"A5":o.size==="Letter"?"letter":"A4",cols=+o.cols===2?2:1,fs=+o.font||8,title=(o.title||"My ICD booklet").slice(0,80);
   var rows=sel.entries.map(function(e){
-    return '<div class="e '+(e.billable?"b":"h")+'" style="--l:'+Math.min(e.level||0,4)+'"><span class="c">'+esc(e.disp)+'</span>'+(o.desc?'<span class="d">'+esc(e.desc)+'</span>':'')+
+    return '<div class="e '+(e.billable===false?"h":"b")+'" style="--l:'+Math.min(e.level||0,4)+'"><span class="c">'+esc(e.disp)+'</span>'+(o.desc?'<span class="d">'+esc(e.desc)+'</span>':'')+
      ((o.notes&&(e.note||(e.tags&&e.tags.length)))?'<span class="n">Note: '+esc(e.note||"")+(e.tags&&e.tags.length?' ['+esc(e.tags.join(", "))+']':'')+'</span>':'')+'</div>';
   }).join("");
   var cover=o.cover===false?"":'<section class="cover"><h1>'+esc(title)+'</h1><p>'+esc(sel.label)+'</p><p>'+sel.entries.length.toLocaleString()+' entries</p><p class="s">'+esc(o.stamp||"")+'</p><p class="s">Bold entries are headers (not billable by themselves). Reference only, not coding advice for a specific patient. Check your encoder, the official tabular and payer policy.</p></section>';
-  var css="@page{size:"+size+";margin:12mm 11mm 14mm;@bottom-center{content:\""+title.replace(/["\\]/g,"")+" | page \" counter(page);font-size:7pt;color:#555}}"+
+  /* The cover title goes into a CSS string: strip everything that could break out of
+     the string or the <style> element (</style>, quotes, braces, semicolons). */
+  var cssTitle=title.replace(/[<>"\\{};\n\r]/g,"");
+  var css="@page{size:"+size+";margin:12mm 11mm 14mm;@bottom-center{content:\""+cssTitle+" | page \" counter(page);font-size:7pt;color:#555}}"+
    "html,body{margin:0;padding:0}body{font-family:Arial,Helvetica,sans-serif;font-size:"+fs+"pt;line-height:1.28;color:#111}"+
    ".cover{page-break-after:always;text-align:center;padding-top:28%}.cover h1{font-size:26pt;margin:0 0 10pt}.cover p{margin:4pt 0}.cover .s{font-size:8pt;color:#444;max-width:80%;margin:10pt auto 0}"+
    ".body{column-count:"+cols+";column-gap:8mm}.e{break-inside:avoid;padding:.5pt 0 .5pt calc(var(--l)*2.6mm);display:block}"+
@@ -1094,8 +1166,29 @@ function pdfText(s){
   var map={"\u2013":"-","\u2014":"-","\u2018":"'","\u2019":"'","\u201C":'"',"\u201D":'"',"\u2022":"*","\u00A0":" ","\u2265":">=","\u2264":"<="};
   return String(s==null?"":s).replace(/[\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u00A0\u2265\u2264]/g,function(m){return map[m];}).replace(/[^\x20-\x7E\xA1-\xFF]/g,"?");
 }
+/* Load pdf-lib the way the PDF tools do (vendor-lazy __ensureVendor), with a direct
+   same-origin script fallback. Failure is loud and points at Print > Save as PDF. */
+function ensurePDFLib(){
+  if(root.PDFLib)return Promise.resolve(root.PDFLib);
+  function check(){return root.PDFLib||null;}
+  function loud(){throw new Error("The PDF library could not be loaded. Use Print, then choose Save as PDF in the print window.");}
+  if(typeof root.__ensureVendor==="function"){
+    return Promise.resolve(root.__ensureVendor("PDFLib")).then(function(){return check()||loud();},loud);
+  }
+  if(typeof document==="undefined"||!document.createElement)return Promise.reject(new Error("The PDF library is not loaded. Use Print, then choose Save as PDF in the print window."));
+  return new Promise(function(res,rej){
+    var sc=document.createElement("script");
+    sc.src="/assets/vendor/pdf-lib.min.js"+(root.__SPV?"?v="+root.__SPV:"");sc.async=true;
+    sc.onload=function(){check()?res(root.PDFLib):rej(new Error("The PDF library loaded but did not initialise. Use Print, then choose Save as PDF."));};
+    sc.onerror=function(){rej(new Error("The PDF library could not be loaded. Use Print, then choose Save as PDF in the print window."));};
+    document.head.appendChild(sc);
+  });
+}
+M.ensurePDFLib=ensurePDFLib;
 function buildPdf(spec,sel){
-  if(!root.PDFLib)return Promise.reject(new Error("The PDF library is not loaded. Use Print, then choose Save as PDF."));
+  return ensurePDFLib().then(function(){return buildPdfNow(spec,sel);});
+}
+function buildPdfNow(spec,sel){
   var PL=root.PDFLib,doc,fr,fb,fi,title=(spec.title||"My ICD booklet").slice(0,80);
   return PL.PDFDocument.create().then(function(d){doc=d;return Promise.all([doc.embedFont(PL.StandardFonts.Helvetica),doc.embedFont(PL.StandardFonts.HelveticaBold),doc.embedFont(PL.StandardFonts.HelveticaOblique)]);}).then(function(f){
     fr=f[0];fb=f[1];fi=f[2];
@@ -1119,7 +1212,7 @@ function buildPdf(spec,sel){
         var x0=g.m+it.col*(g.cw+g.gut)+it.ind,ytop=g.H-g.m-it.y-L.fs*0.95,e=it.e;
         pg.drawText(pdfText(e.disp),{x:x0,y:ytop,size:L.fs,font:fb,color:black});
         var yy=ytop;
-        it.lines.forEach(function(ln,i){if(ln)pg.drawText(pdfText(ln),{x:x0+L.codeW,y:yy,size:L.fs,font:e.billable?fr:fb,color:black});yy-=L.lh;});
+        it.lines.forEach(function(ln,i){if(ln)pg.drawText(pdfText(ln),{x:x0+L.codeW,y:yy,size:L.fs,font:e.billable===false?fb:fr,color:black});yy-=L.lh;});
         it.nl.forEach(function(ln){pg.drawText(pdfText(ln),{x:x0+4,y:yy,size:L.fs*0.9,font:fi,color:grey});yy-=L.lh*0.92;});
       });
       footer(pg,pageNo);
@@ -1135,7 +1228,14 @@ M.hooks={print:function(html){
   setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){note("Printing was blocked by the browser. Try the Download PDF button instead.");}},350);
   setTimeout(function(){try{f.remove();}catch(e){}},180000);
 }};
-var STAMP_TXT="ICD-10-CM FY2027, effective 1 Oct 2026 to 30 Sep 2027. Source: CDC NCHS and CMS public files. Generated "+(function(){try{return new Date().toISOString().slice(0,10);}catch(e){return "";}})()+".";
+function stampText(){
+  var base=root.MED_CM_STAMP?String(root.MED_CM_STAMP)
+    :"ICD-10-CM FY2027, effective 1 Oct 2026 to 30 Sep 2027. Source: CDC NCHS and CMS public files, bundled 9 Dec 2026.";
+  if(!/addendum/i.test(base))base+=" The April 2027 addendum (2 codes) is not included.";
+  var today="";try{today=new Date().toISOString().slice(0,10);}catch(e){}
+  return base+" Printed "+today+".";
+}
+M.stampText=stampText;
 
 function mountPrint(el){
   css();el.className="mbk-root";
@@ -1158,7 +1258,7 @@ function mountPrint(el){
    '<div class="mbk-small" style="margin-top:6px">Preview of the first entries</div><div data-r="prev" class="mbk-pre" style="max-height:220px;overflow:auto"></div></div>';
   function r(k){return el.querySelector('[data-r="'+k+'"]');}
   function msg(t,err){var m=r("msg");m.textContent=t||"";m.className="mbk-msg"+(err?" err":t?" ok":"");}
-  function spec(){return {src:r("src").value,chapter:r("chapter").value,from:r("from").value,to:r("to").value,q:r("q").value,billableOnly:r("bill").checked,size:r("size").value,cols:r("cols").value,font:Math.max(6,Math.min(14,parseFloat(r("font").value)||8.5)),desc:r("desc").checked,notes:r("notes").checked,cover:r("cover").checked,title:r("title").value||"My ICD-10-CM booklet",stamp:STAMP_TXT};}
+  function spec(){return {src:r("src").value,chapter:r("chapter").value,from:r("from").value,to:r("to").value,q:r("q").value,billableOnly:r("bill").checked,size:r("size").value,cols:r("cols").value,font:Math.max(6,Math.min(14,parseFloat(r("font").value)||8.5)),desc:r("desc").checked,notes:r("notes").checked,cover:r("cover").checked,title:r("title").value||"My ICD-10-CM booklet",stamp:stampText()};}
   function toggle(){var s=r("src").value;r("w-chapter").hidden=s!=="chapter";r("w-from").hidden=r("w-to").hidden=s!=="range";r("w-q").hidden=s!=="search";}
   var token=0;
   function compute(){
@@ -1170,7 +1270,7 @@ function mountPrint(el){
       try{sel=selectEntries(sp);}catch(e){r("sum").textContent=e.message;r("sum").className="mbk-warn";r("prev").textContent="";el.__sel=null;return null;}
       var est=estimate(sel.entries,sp);
       r("sum").className="mbk-ok";
-      r("sum").textContent=sel.label+": "+sel.entries.length.toLocaleString()+" entries, about "+est.total+" page"+(est.total===1?"":"s")+" on "+PAGE_LABEL[sp.size]+(sp.cover?" (cover included)":"")+". This is an estimate; your printer may differ by a page or two."+(sel.truncated?" Limited to the first "+MAX_ENTRIES.toLocaleString()+" entries. Narrow the source for the rest.":"");
+      r("sum").textContent=sel.label+": "+sel.entries.length.toLocaleString()+" entries, about "+est.total+" page"+(est.total===1?"":"s")+" on "+PAGE_LABEL[sp.size]+(sp.cover?" (cover included)":"")+". This is an estimate; your printer may differ by a page or two." +(sel.truncated?" Limited to the first "+MAX_ENTRIES.toLocaleString()+" entries. Narrow the source for the rest.":"")+(sel.excludedUnknown?" Billable-only left out "+sel.excludedUnknown+" pinned or sheet code(s) whose billable status is not known here (only codes known billable are kept).":"");
       r("prev").textContent=sel.entries.slice(0,14).map(function(e){return e.disp+"  "+(sp.desc?e.desc:"");}).join("\n")||"Nothing selected.";
       el.__sel={sp:sp,sel:sel,est:est};return el.__sel;
     }).catch(function(e){r("sum").textContent=e.message||String(e);r("sum").className="mbk-warn";return null;});

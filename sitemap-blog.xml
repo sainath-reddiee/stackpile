@@ -1729,6 +1729,60 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/blog/suite-it-incident-guide"/>
   </url>
   <url>
+    <loc>https://stackpile.dev/blog/suite-medical-coding-guide</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-med-835-denial-pareto</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-med-codelist-clean-validate</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-med-denial-worklist-appeal</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-med-charge-underpayment</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-med-encounter-query-pack</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-med-audit-sample-score</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-med-codeset-diff-clean</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/blog/pipeline-med-rev-worklist-aging</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://stackpile.dev/blog/cgst-sgst-vs-igst</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>

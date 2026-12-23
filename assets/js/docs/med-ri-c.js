@@ -24,7 +24,7 @@ TOOL_DOCS["med-charge-capture-audit"]={
   {t:"Finding types",c:["Finding","How it is found","Dollar impact"],r:[["Not in CDM","Code absent from your CDM list","The charge on the line"],["Price mismatch","Charge differs from CDM price times units beyond tolerance","Charge minus expected, over positive and under negative"],["Zero charge","Charge blank or 0","CDM price times units, if the code is in the CDM"],["Duplicate","Same encounter, code, modifier and date as an earlier row","The duplicate charge"],["Units outlier","Units above your limit or percentile","Excess units at the CDM or line unit price"],["Orphan modifier","Modifier with no code, malformed, or alone on its encounter","None"],["No or different revenue code","Blank, or not the CDM revenue code","None"]]}
  ],
  faq:[["Does it ship a price list?","No. Both inputs come from you, and nothing is stored."],["What if the charge column is per unit?","Choose The price per unit in the charge setting. The expected amount is then compared with the charge directly and the impact is multiplied by units."],["Can I audit without a CDM?","Yes. Zero charges, duplicates, units outliers, modifiers and revenue code gaps still run, and the CDM checks are skipped."]],
- related:["med-multisheet-lookup","med-modifier-check","med-denial-decoder","med-global-days"]
+ related:["med-multisheet-lookup","med-modifier-check","med-denial-decoder","med-global-days","med-drug-units"]
 };
 
 TOOL_DOCS["med-modifier-check"]={
@@ -50,7 +50,7 @@ TOOL_DOCS["med-em-level-helper"]={
   {t:"Default minimum minutes (editable, confirm against current AMA CPT)",c:["Established","Minutes","New","Minutes"],r:[["99212","10","99202","15"],["99213","20","99203","30"],["99214","30","99204","45"],["99215","40","99205","60"]]}
  ],
  faq:[["Does this reproduce the AMA table?","No. The wording is a short paraphrase for orientation. Use the CPT book for the exact definitions."],["Why does a High risk alone not give 99215?","Two of the three elements must reach High. One high element only counts as a second element if another reaches the same level."]],
- related:["med-em-calc","med-modifier-guide","med-modifier-check","med-cpt"]
+ related:["med-em-calc","med-modifier-guide","med-modifier-check","med-cpt","med-note-reader"]
 };
 
 TOOL_DOCS["med-drg-weight-calc"]={
@@ -62,7 +62,7 @@ TOOL_DOCS["med-drg-weight-calc"]={
   {t:"Calculations",c:["Result","Formula"],r:[["Expected payment","Relative weight x base rate"],["Case mix index","Sum of weights / matched encounters"],["LOS variance","LOS minus GMLOS, in days"],["LOS multiple flag","LOS above threshold x GMLOS"],["Short stay flag","LOS below threshold x GMLOS"],["Charge flags","Charges above N x expected payment, or above a dollar amount"]]}
  ],
  faq:[["Is a weight table included?","No. Bring your own, from the source your organization uses."],["Why is my expected total lower than payments?","Add-on payments are outside this tool."]],
- related:["med-multisheet-lookup","med-charge-capture-audit","med-checklists","med-denial-decoder"]
+ related:["med-multisheet-lookup","med-charge-capture-audit","med-checklists","med-denial-decoder","med-cc-mcc-lookup","med-pcs-builder"]
 };
 
 TOOL_DOCS["med-rev-worklist"]={
@@ -74,7 +74,7 @@ TOOL_DOCS["med-rev-worklist"]={
   {t:"Fields added to each row",c:["Field","Values"],r:[["Category","Charge capture, Coding query, Denial, Underpayment, Other"],["Priority","High, Medium, Low"],["Owner","Free text"],["Status","Open, In progress, Waiting on payer or provider, Resolved, Closed, no action"],["Notes","Free text"],["Aging","Green under the amber limit, amber from the amber limit, red from the red limit"]]}
  ],
  faq:[["Can the list be saved in the browser?","Not by this tool. That is deliberate, so account rows never persist on a shared machine. Use Download backup."],["Does export keep my original columns?","Yes. Your columns come first, then the tags, notes, dates, age and age band."]],
- related:["med-charge-capture-audit","med-multisheet-lookup","med-denial-decoder","med-checklists"]
+ related:["med-charge-capture-audit","med-multisheet-lookup","med-denial-decoder","med-checklists","med-underpayment-check"]
 };
 
 TOOL_DOCS["med-query-templates"]={
@@ -86,7 +86,7 @@ TOOL_DOCS["med-query-templates"]={
   {t:"Parts of a compliant query",c:["Part","Purpose"],r:[["Clinical indicators","Facts from the record that prompt the question"],["Question","Open, or multiple choice with clinically supported options"],["Other","Lets the provider answer in their own words"],["Unable to determine","Lets the provider decline to choose"],["Neutral closing","States that no particular answer is expected"]]}
  ],
  faq:[["Does the tool keep my text?","No. Nothing is saved or uploaded."],["Can I add my own template?","Not yet. Edit the options and indicators for each query as needed."]],
- related:["med-cm-lookup","med-checklists","med-em-level-helper","med-validator"]
+ related:["med-cm-lookup","med-checklists","med-em-level-helper","med-validator","med-note-reader"]
 };
 
 TOOL_DOCS["med-code-list-cleaner"]={
@@ -98,5 +98,5 @@ TOOL_DOCS["med-code-list-cleaner"]={
   {t:"Formats recognised",c:["Type","Shape"],r:[["CPT","5 digits, or 4 digits and F, T or U"],["HCPCS Level II","One letter A to V and 4 digits"],["ICD-10-CM","Letter, digit, letter or digit, then up to 4 more characters, with or without a decimal"],["ICD-10-PCS","7 characters starting with a digit"],["Revenue code","4 digits"],["DRG or revenue code","3 digits"]]}
  ],
  faq:[["Does it check that codes are valid?","No. It checks shape only."],["Is the list kept?","No. Nothing is saved or uploaded."]],
- related:["med-multisheet-lookup","med-validator","med-code-compare","med-cm-lookup"]
+ related:["med-multisheet-lookup","med-validator","med-code-compare","med-cm-lookup","med-codeset-diff"]
 };

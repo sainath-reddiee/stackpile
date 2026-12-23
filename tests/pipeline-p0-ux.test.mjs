@@ -7,7 +7,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-for (const w of ["wave1", "wave2", "wave3", "de-wavea", "cse-ee", "civil-wave1", "vlsi", "it", "soon"])
+for (const w of ["wave1", "wave2", "wave3", "de-wavea", "cse-ee", "civil-wave1", "vlsi", "it", "med", "soon"])
   require(`../assets/js/preset-${w}.js`);
 const P = require("../assets/js/preset-pipelines.js");
 const src = fs.readFileSync(new URL("../assets/js/preset-pipelines.js", import.meta.url), "utf8");

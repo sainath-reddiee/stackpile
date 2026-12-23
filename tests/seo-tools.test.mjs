@@ -38,7 +38,7 @@ for (const [p, r] of cats) {
 }
 // Suite pages keep their authored descriptions (quoted-key extraction).
 ok(R["/page/suite-data-engineering"].d.includes("Snowflake"), "suite desc authored");
-ok(R["/page/pipelines"].d.includes("52"), "pipelines desc current count");
+ok(R["/page/pipelines"].d.includes("60"), "pipelines desc current count");
 // Guide titles keep how-to intent where it fits.
 ok(articles.filter(([, r]) => /how to use it/i.test(r.t)).length >= 700, "how-to guide titles");
 // Client mirror present and stale pipeline counts gone.

@@ -15,7 +15,7 @@ test("Workflow Builder highlighted at top, before search/featured/all", () => {
 });
 test("static body deduped, guides collapsed, count current", () => {
   const _i=part13.indexOf("pipelines:{title:"); const page = part13.slice(_i, part13.indexOf("</ul></details>",_i)+15);
-  assert.ok(page.includes("All 52 Stackpile"));
+  assert.ok(page.includes("All 60 Stackpile"));
   assert.ok(!page.includes("Want your own chain"));
   assert.ok(page.includes("<details") && page.includes("Pipeline guides"));
 });

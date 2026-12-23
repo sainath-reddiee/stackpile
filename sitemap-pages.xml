@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://stackpile.dev/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/"/>
@@ -170,7 +170,7 @@
   </url>
   <url>
     <loc>https://stackpile.dev/page/about</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/about"/>
@@ -410,7 +410,7 @@
   </url>
   <url>
     <loc>https://stackpile.dev/page/pipelines</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/pipelines"/>
@@ -434,7 +434,7 @@
   </url>
   <url>
     <loc>https://stackpile.dev/page/suites</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://stackpile.dev/page/suites"/>
@@ -527,6 +527,12 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://stackpile.dev/uk/page/suite-it-incident"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://stackpile.dev/vi/page/suite-it-incident"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://stackpile.dev/zh/page/suite-it-incident"/>
+  </url>
+  <url>
+    <loc>https://stackpile.dev/page/suite-medical-coding</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://stackpile.dev/data-formats</loc>

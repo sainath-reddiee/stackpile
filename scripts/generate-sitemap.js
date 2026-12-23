@@ -36,6 +36,7 @@ const STATIC_PATHS = [
   "/page/suite-data-engineering",
   "/page/suite-gst-business",
   "/page/suite-it-incident",
+  "/page/suite-medical-coding",
 ];
 
 const CAT_SLUGS = [

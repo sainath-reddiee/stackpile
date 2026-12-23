@@ -25,6 +25,11 @@ for (const dir of ["assets/js", "assets/tools"]) {
 }
 for (const m of html.matchAll(/\{id:"([a-z0-9-]+)",cat:"([^"]+)"/g))
   if (!registry.has(m[1])) registry.set(m[1], m[2]);
+/* Bundle tools (Office + 21 Medical Coding) register from tuple stubs
+   ["id","Category",name,desc,widget,bundle,null] in bundle-stubs.js. */
+for (const m of read("assets/js/bundle-stubs.js")
+  .matchAll(/\["([a-z0-9-]+)","([^"]+)","(?:[^"\\]|\\.)*","(?:[^"\\]|\\.)*","[a-z0-9]+","(?:office|med)",/g))
+  if (!registry.has(m[1])) registry.set(m[1], m[2]);
 
 function idList(src, anchor) {
   const i = src.indexOf(anchor);
@@ -69,7 +74,7 @@ test("featured lists: valid ids, everyday jobs first", () => {
   assert.equal(most.length, 20);
 });
 
-test("category Featured curated for every category except paused Medical Coding", () => {
+test("category Featured curated for every category including Medical Coding", () => {
   const seg = app10.slice(app10.indexOf("var SP_B6_FEATURED={"));
   const block = seg.slice(0, seg.indexOf("};"));
   const cats = [...block.matchAll(/"([^"]+)":\[([^\]]*)\]/g)];
@@ -83,6 +88,11 @@ test("category Featured curated for every category except paused Medical Coding"
       assert.equal(registry.get(id), cat, `${id} belongs to ${cat}`);
     }
   }
+  const med = cats.find((c) => c[1] === "Medical Coding");
+  assert.ok(med, "Medical Coding featured list present (unpaused)");
+  assert.deepEqual([...med[2].matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]),
+    ["med-cm-lookup", "med-validator", "med-icd-booklet", "med-my-codebook",
+     "med-code-compare", "med-7th-char"], "Medical Coding featured = deck top-6");
   const pdf = cats.find((c) => c[1] === "PDF")[2];
   assert.ok(pdf.indexOf('"scan-pdf"') < pdf.indexOf('"pdf-merge"'), "PDF featured: scan first");
 });
