@@ -363,13 +363,14 @@ for (const mode of ["404", "quota"]) {
   const pwa = read("assets/js/pwa.js");
   ok(pwa.includes('register("/sw.js"'), "pwa.js registers /sw.js");
   ok(pwa.includes('updateViaCache: "none"'), "registration bypasses HTTP cache for sw.js");
-  ok(pwa.includes("SKIP_WAITING") && pwa.includes("applyUpdate") && !pwa.includes("showUpdateToast"),
-    "updates auto-apply, no Reload toast");
+  ok(pwa.includes("SKIP_WAITING") && pwa.includes("applyUpdate") && pwa.includes("showUpdateToast") &&
+     pwa.includes("New version available"),
+    "updates auto-apply; suppressed/failed apply shows Refresh toast");
   ok(pwa.includes("snapshotInputs") && pwa.includes("restoreInputs") && pwa.includes("controllerchange"),
     "inputs snapshotted/restored around controllerchange reload");
   ok(pwa.includes("stackpile_update_reloaded_at_v1") && pwa.includes("recentlyReloaded") &&
-     pwa.includes("if (!applying || !claimReload()) return;"),
-    "auto-update reload loop guard: once per session window, initiated updates only");
+     pwa.includes("claimReload(userRefresh)"),
+    "auto-update reload loop guard: once per session window, user Refresh bypasses once");
   ok(!pwa.includes("else if (w) location.reload()"),
     "applyUpdate never force-reloads as fallback");
   ok(pwa.includes('"password"') && pwa.includes('"file"'), "password/file inputs never snapshotted");
