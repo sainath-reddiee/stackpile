@@ -44,6 +44,131 @@ __lazyFill("soda-gen",{id:"soda-gen",cat:"Data Engineering",name:"SodaCL Checks 
   function durHours(d){var m=d.match(/^([\d.]+)(m|h|d)$/);return Number(m[1])*(m[2]==="m"?1/60:m[2]==="h"?1:24);}
   var text=String(inp==null?"":inp);
   if(!text.trim())throw new Error("Use: orders: order_id[unique,notnull], status[values=paid|pending], total[range=0..100000], updated_at[fresh] — one table per line.");
+
+  /* --- input flexibility: dbt schema.yml / CREATE TABLE DDL / CSV header
+     sniffed and converted to native grammar; native input untouched. --- */
+  var detected=null;
+  (function(){
+    var raw=text;
+    function mapType(t){
+      if(!t)return null;var b=String(t).toLowerCase().match(/^[a-z]+/);if(!b)return null;b=b[0];
+      var m={varchar:"string",char:"string",text:"string",string:"string",int:"int",integer:"int",smallint:"int",bigint:"bigint",number:"decimal",numeric:"decimal",decimal:"decimal",float:"float",double:"float",real:"float",boolean:"boolean",bool:"boolean",date:"date",timestamp:"timestamp",datetime:"timestamp",uuid:"uuid"};
+      return m[b]||null;
+    }
+    function colDSL(c){
+      var tags=[];
+      if(c.unique)tags.push("unique");
+      if(c.notnull)tags.push("notnull");
+      if(c.values&&c.values.length)tags.push("values="+c.values.join("|"));
+      if(c.ref)tags.push("references="+c.ref);
+      if(c.fresh)tags.push("fresh");
+      return c.name+(c.type?":"+c.type:"")+(tags.length?"["+tags.join(",")+"]":"");
+    }
+    /* dbt schema.yml */
+    if(/^\s*(version\s*:|models\s*:|sources\s*:)/m.test(raw)&&/^\s*-\s*name\s*:/m.test(raw)){
+      var tablesY=[],curT=null,curC=null,section=null,inTests=false,curTest=null,srcName=null,inCols=false;
+      raw.split(/\r?\n/).forEach(function(line){
+        if(!line.trim()||/^\s*#/.test(line))return;
+        var indent=line.match(/^\s*/)[0].length,t=line.trim();
+        var m;
+        if(indent===0&&(m=t.match(/^(models|sources)\s*:/))){section=m[1];curT=null;curC=null;return;}
+        if(indent===0)return;
+        if(m=t.match(/^-\s*name\s*:\s*['"]?([\w.-]+)['"]?\s*$/)){
+          var nm=m[1];
+          if(section==="sources"&&indent<=2&&!curT){srcName=nm;return;}
+          if(section==="sources"&&indent<=2&&curT&&tablesY.length&&tablesY[tablesY.length-1].src===srcName&&indent<4&&curT.indent>=indent){/* next source */}
+          /* table vs column decided by following context: columns sit under columns: */
+          if(inCols){curC={name:nm};curT.cols.push(curC);inTests=false;curTest=null;}
+          else{curT={name:section==="sources"&&srcName?srcName+"."+nm:nm,cols:[],indent:indent,src:srcName};tablesY.push(curT);curC=null;inCols=false;}
+          return;
+        }
+        if(/^columns\s*:/.test(t)){inCols=true;inTests=false;return;}
+        if(/^(data_)?tests\s*:/.test(t)){inTests=true;curTest=null;return;}
+        if(inTests&&curC){
+          if(m=t.match(/^-\s*([\w.]+)\s*:?\s*$/)){curTest=m[1];applyTest(curTest,null);return;}
+          if(m=t.match(/^-\s*([\w.]+)\s*:\s*(.+)$/)){curTest=m[1];applyTest(curTest,m[2]);return;}
+          if(curTest==="accepted_values"&&(m=t.match(/^values\s*:\s*\[([^\]]*)\]/))){
+            curC.values=m[1].split(",").map(function(x){return x.trim().replace(/^['"]|['"]$/g,"");}).filter(Boolean);return;}
+          if(curTest==="accepted_values"&&(m=t.match(/^-\s*['"]?([^'"#]+?)['"]?\s*$/))){(curC.values=curC.values||[]).push(m[1].trim());return;}
+          if(curTest==="relationships"){
+            if(m=t.match(/^to\s*:\s*(.+)$/)){var to=m[1].trim();var rm=to.match(/ref\(\s*['"]([\w.-]+)['"]\s*\)/)||to.match(/source\(\s*['"]([\w.-]+)['"]\s*,\s*['"]([\w.-]+)['"]\s*\)/);
+              curC._refTable=rm?(rm[2]?rm[1]+"."+rm[2]:rm[1]):to.replace(/['"]/g,"");return;}
+            if(m=t.match(/^field\s*:\s*['"]?([\w]+)['"]?/)){curC._refField=m[1];return;}
+          }
+          return;
+        }
+        if(curC&&(m=t.match(/^data_type\s*:\s*['"]?([\w() ,]+?)['"]?\s*$/))){curC.type=mapType(m[1]);return;}
+        if(indent<=2&&/^(description|meta|config|freshness|loaded_at_field|database|schema|quoting)\s*:/.test(t)){inCols=false;}
+      });
+      function applyTest(name,inline){
+        if(!curC)return;
+        if(name==="unique")curC.unique=true;
+        else if(name==="not_null")curC.notnull=true;
+      }
+      tablesY.forEach(function(tb){tb.cols.forEach(function(c){if(c._refTable&&c._refField)c.ref=c._refTable+"."+c._refField;});});
+      var usable=tablesY.filter(function(tb){return tb.cols.length;});
+      if(!usable.length)throw new Error("Detected dbt schema.yml but found no models/sources with columns — check the YAML structure (models: - name: ... columns: - name: ...), or use native syntax: orders: order_id[unique,notnull].");
+      text=usable.map(function(tb){return tb.name+": "+tb.cols.map(colDSL).join(", ");}).join("\n");
+      detected="# Detected: dbt schema.yml ("+usable.length+" table(s), tests mapped unique/not_null/accepted_values/relationships -> Soda checks) — converted to native syntax. Edit input to use native syntax.";
+      return;
+    }
+    /* CREATE TABLE DDL */
+    if(/create\s+(or\s+replace\s+)?(temp(orary)?\s+)?table\b/i.test(raw)){
+      var re=/create\s+(?:or\s+replace\s+)?(?:temp(?:orary)?\s+)?table\s+(?:if\s+not\s+exists\s+)?("[^"]+"|`[^`]+`|[A-Za-z_][\w$]*(?:\s*\.\s*(?:"[^"]+"|`[^`]+`|[A-Za-z_][\w$]*)){0,2})\s*\(/gi,m,tablesD=[];
+      while((m=re.exec(raw))){
+        var name=m[1].replace(/\s+/g,"").replace(/["`]/g,""),i=re.lastIndex,depth=1,start=i;
+        while(i<raw.length&&depth>0){if(raw[i]==="(")depth++;else if(raw[i]===")")depth--;i++;}
+        if(depth>0)throw new Error("Detected CREATE TABLE "+name+" but its column list never closes — check the parentheses, or use native syntax.");
+        var body=raw.slice(start,i-1),parts=[],d=0,cur="";
+        for(var j=0;j<body.length;j++){var ch=body[j];if(ch==="(")d++;if(ch===")")d--;
+          if(ch===","&&d===0){parts.push(cur);cur="";}else cur+=ch;}
+        if(cur.trim())parts.push(cur);
+        var cols=[],pk=[];
+        parts.forEach(function(part){
+          var t2=part.trim().replace(/--.*$/,"").trim();if(!t2)return;
+          var cm=t2.match(/^(?:constraint\s+\S+\s+)?primary\s+key\s*\(([^)]+)\)/i);
+          if(cm){pk=cm[1].split(",").map(function(x){return x.trim().replace(/^["`]|["`]$/g,"");});return;}
+          if(/^(constraint|unique|check|foreign\s+key|index|key|like)\b/i.test(t2))return;
+          var col=t2.match(/^("[^"]+"|`[^`]+`|[A-Za-z_][\w$]*)\s+([\s\S]+)$/);
+          if(!col)throw new Error("Detected CREATE TABLE "+name+" but could not parse column definition '"+t2.slice(0,60)+"'.");
+          var cname=col[1].replace(/^["`]|["`]$/g,"");
+          cols.push({name:cname,type:mapType(col[2]),notnull:/\bnot\s+null\b/i.test(col[2])||/\bprimary\s+key\b/i.test(col[2]),unique:/\bprimary\s+key\b/i.test(col[2])});
+        });
+        cols.forEach(function(c){if(pk.indexOf(c.name)>=0){c.unique=true;c.notnull=true;}});
+        if(!cols.length)throw new Error("Detected CREATE TABLE "+name+" but found no columns inside it.");
+        tablesD.push({name:name,cols:cols});
+      }
+      if(tablesD.length){
+        text=tablesD.map(function(tb){return tb.name+": "+tb.cols.map(colDSL).join(", ");}).join("\n");
+        detected="# Detected: CREATE TABLE DDL ("+tablesD.length+" table(s)) — converted to native syntax; PRIMARY KEY -> unique+notnull, NOT NULL kept. Edit input to use native syntax.";
+        return;
+      }
+    }
+    /* CSV header (+ optional rows) */
+    var lines=raw.trim().split(/\r?\n/).filter(function(l){return l.trim();});
+    if(lines.length>=1&&lines[0].indexOf(",")>0&&lines[0].indexOf(":")<0&&lines[0].indexOf("|")<0){
+      var header=lines[0].split(",").map(function(x){return x.trim().replace(/^"|"$/g,"");});
+      if(header.length>=2&&header.every(function(h){return /^[A-Za-z_][\w ]*$/.test(h);})){
+        var colsC=header.map(function(h,idx){
+          var vals=lines.slice(1).map(function(l){return (l.split(",")[idx]||"").trim();}).filter(Boolean);
+          var type=null;
+          if(vals.length){
+            if(vals.every(function(v){return /^-?\d+$/.test(v);}))type="bigint";
+            else if(vals.every(function(v){return /^-?[\d.]+$/.test(v);}))type="decimal";
+            else if(vals.every(function(v){return /^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2})?/.test(v);}))type=/T| /.test(vals[0])?"timestamp":"date";
+            else type="string";
+          }
+          var c={name:h.replace(/\s+/g,"_"),type:type};
+          if(/(^id$|_id$)/i.test(c.name))c.unique=true;
+          return c;
+        });
+        text="my_table: "+colsC.map(colDSL).join(", ");
+        detected="# Detected: CSV header ("+header.length+" columns"+(lines.length>1?", types inferred from "+(lines.length-1)+" row(s)":"")+") — table name assumed my_table (rename it). Edit input to use native syntax.";
+        return;
+      }
+    }
+  })();
+
   var tables=[],cur=null,seenTables={};
   text.split(/\r?\n/).forEach(function(raw){
     if(!raw.trim())return;
@@ -227,5 +352,5 @@ __lazyFill("soda-gen",{id:"soda-gen",cat:"Data Engineering",name:"SodaCL Checks 
       attrs("custom").forEach(function(l){out.push(l);});
     });
   });
-  return out.join("\n");
+  return (detected?detected+"\n":"")+out.join("\n");
  }});

@@ -76,6 +76,68 @@ __lazyFill("scd2-merge",{id:"scd2-merge",cat:"Data Engineering",name:"SCD Type 2
       seen[k]=1;out.push(c);});
     return out;
   }
+
+  /* --- input flexibility: CREATE TABLE DDL / plain-English hints sniffed
+     and converted to the native grammar; native input untouched. --- */
+  var detected=null;
+  (function(){
+    var raw=String(inp==null?"":inp);
+    if(!/create\s+(or\s+replace\s+)?(temp(orary)?\s+)?table\b/i.test(raw))return;
+    function parseDDL(text){
+      var tables=[],re=/create\s+(?:or\s+replace\s+)?(?:temp(?:orary)?\s+)?table\s+(?:if\s+not\s+exists\s+)?("[^"]+"|`[^`]+`|[A-Za-z_][\w$]*(?:\s*\.\s*(?:"[^"]+"|`[^`]+`|[A-Za-z_][\w$]*)){0,2})\s*\(/gi,m;
+      while((m=re.exec(text))){
+        var name=m[1].replace(/\s+/g,""),i=re.lastIndex,depth=1,start=i;
+        while(i<text.length&&depth>0){if(text[i]==="(")depth++;else if(text[i]===")")depth--;i++;}
+        if(depth>0)throw new Error("Detected CREATE TABLE "+name+" but its column list never closes — check the parentheses, or use native syntax.");
+        var body=text.slice(start,i-1),parts=[],d=0,cur="";
+        for(var j=0;j<body.length;j++){var ch=body[j];if(ch==="(")d++;if(ch===")")d--;
+          if(ch===","&&d===0){parts.push(cur);cur="";}else cur+=ch;}
+        if(cur.trim())parts.push(cur);
+        var cols=[],pk=[];
+        parts.forEach(function(part){
+          var s=part.trim().replace(/--.*$/,"").trim();if(!s)return;
+          var cm=s.match(/^(?:constraint\s+\S+\s+)?primary\s+key\s*\(([^)]+)\)/i);
+          if(cm){pk=cm[1].split(",").map(function(x){return x.trim().replace(/^["`]|["`]$/g,"");});return;}
+          if(/^(constraint|unique|check|foreign\s+key|index|key|like|cluster|partition)\b/i.test(s))return;
+          var col=s.match(/^("[^"]+"|`[^`]+`|[A-Za-z_][\w$]*)\s+([\s\S]+)$/);
+          if(!col)throw new Error("Detected CREATE TABLE "+name+" but could not parse column definition '"+s.slice(0,60)+"' — fix it or use native syntax.");
+          var cname=col[1].replace(/^["`]|["`]$/g,""),rest=col[2];
+          if(/\bprimary\s+key\b/i.test(rest))pk.push(cname);
+          cols.push({name:cname,type:(rest.match(/^[A-Za-z]+(?:\s+[A-Za-z]+)?(?:\s*\([^)]*\))?/)||[""])[0].trim(),notnull:/\bnot\s+null\b/i.test(rest)});
+        });
+        if(!cols.length)throw new Error("Detected CREATE TABLE "+name+" but found no columns inside it.");
+        tables.push({name:name,cols:cols,pk:pk});
+      }
+      return tables;
+    }
+    var tables=parseDDL(raw);
+    if(!tables.length)return;
+    var prose=raw.replace(/create\s+(?:or\s+replace\s+)?(?:temp(?:orary)?\s+)?table[\s\S]*?\)\s*;?/gi," ");
+    function hint(pats){for(var i=0;i<pats.length;i++){var m=prose.match(pats[i]);if(m)return m[1];}return null;}
+    var target=tables[0];
+    var keyHint=hint([/merge\s+on\s+([A-Za-z_][\w]*(?:\s*,\s*[A-Za-z_][\w]*)*)/i,/key\s*(?:is|:|=)\s*([A-Za-z_][\w]*(?:\s*,\s*[A-Za-z_][\w]*)*)/i,/on\s+([A-Za-z_][\w]*_id)\b/i]);
+    var keys=null,keyWhy="";
+    if(keyHint){keys=keyHint.split(",").map(function(x){return x.trim();});keyWhy="key "+keys.join(", ")+" from your note";}
+    else if(target.pk.length){keys=target.pk;keyWhy="key "+keys.join(", ")+" from PRIMARY KEY";}
+    else{
+      var cands=target.cols.filter(function(c){return /(^id$|_id$|_key$)/i.test(c.name);}).map(function(c){return c.name;});
+      if(cands.length===1){keys=cands;keyWhy="assumed key "+cands[0]+" (only *_id column — verify)";}
+      else throw new Error("Detected CREATE TABLE "+target.name+" ("+target.cols.length+" columns) but no PRIMARY KEY and "+(cands.length?("several key candidates: "+cands.join(", ")):"no *_id key candidate")+" — add a note like 'merge on order_id' or use native syntax: "+"target | key | tracked columns | source");
+    }
+    var colNames=target.cols.map(function(c){return c.name;});
+    var missing=keys.filter(function(k){return colNames.indexOf(k)<0;});
+    if(missing.length)throw new Error("Detected CREATE TABLE "+target.name+" but key column(s) "+missing.join(", ")+" are not in its columns ("+colNames.join(", ")+").");
+    var sourceName=hint([/source\s*(?:is|:|=)?\s*([A-Za-z_][\w.]*)/i,/staging\s*(?:is|:|=)?\s*([A-Za-z_][\w.]*)/i,/from\s+([A-Za-z_][\w.]*)/i]);
+    var sourceWhy="";
+    if(tables.length>1){sourceName=tables[1].name;sourceWhy="source "+sourceName+" from second CREATE TABLE";}
+    else if(sourceName){sourceWhy="source "+sourceName+" from your note";}
+    else{var base2=target.name.split(".").pop().replace(/^dim_/,"");sourceName="src_"+base2;sourceWhy="assumed source "+sourceName+" (verify)";}
+    var tracked=colNames.filter(function(c){return keys.indexOf(c)<0&&!/^(row_hash|effective_from|effective_to|is_current|is_deleted|deleted_at|created_at|updated_at|loaded_at)$/i.test(c);});
+    if(!tracked.length)throw new Error("Detected CREATE TABLE "+target.name+" but every column is a key/bookkeeping column — nothing to track.");
+    inp=target.name+" | "+keys.join(", ")+" | "+tracked.join(", ")+" | "+sourceName;
+    detected="-- Detected: CREATE TABLE "+target.name+" ("+colNames.length+" columns) — converted to target | key | tracked columns | source; "+keyWhy+"; "+sourceWhy+"; tracked = non-key columns. Edit input to use native syntax.";
+  })();
+
   var p=String(inp==null?"":inp).split("|").map(function(x){return x.trim();});
   if(p.length!==4||p.some(function(x){return !x;}))
     throw new Error("Use: target | business_key (comma list for composite) | tracked columns (comma list) | source_table");
@@ -251,7 +313,7 @@ __lazyFill("scd2-merge",{id:"scd2-merge",cat:"Data Engineering",name:"SCD Type 2
       "when not matched then insert ("+insertCols.join(", ")+") values ("+insertSel.join(", ")+");",
       "",
       "alter task "+taskName+" resume;");
-    return lines.concat(steps).join("\n");
+    return (detected?detected+"\n":"")+lines.concat(steps).join("\n");
   }
   if(dialect!=="generic"){
     steps.push("-- A single MERGE cannot expire a row AND insert its replacement in one pass on",
@@ -294,5 +356,5 @@ __lazyFill("scd2-merge",{id:"scd2-merge",cat:"Data Engineering",name:"SCD Type 2
   else if(bq){steps=["begin transaction;"].concat(steps).concat(["commit transaction;"]);}
   else if(dialect==="duckdb"){steps=["begin transaction;"].concat(steps).concat(["commit;"]);}
   else if(dialect==="generic"){steps=["-- Run both steps in one transaction if your warehouse supports it."].concat(steps);}
-  return lines.concat(steps).join("\n");
+  return (detected?detected+"\n":"")+lines.concat(steps).join("\n");
  }});

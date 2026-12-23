@@ -5,6 +5,32 @@ __lazyFill("pii-classifier",{id:"pii-classifier",cat:"Data Engineering",name:"PI
  run:function(inp){
    var text=String(inp==null?"":inp).trim();
    if(!text)throw new Error("Paste column names (comma or newline separated). Optionally add a sample value per column: customer_email = a@b.com — values raise confidence a lot.");
+
+   /* input flexibility: CREATE TABLE DDL -> column names */
+   var detected=null;
+   if(/create\s+(or\s+replace\s+)?(temp(orary)?\s+)?table\b/i.test(text)){
+     var dm=text.match(/create\s+(?:or\s+replace\s+)?(?:temp(?:orary)?\s+)?table\s+(?:if\s+not\s+exists\s+)?("[^"]+"|`[^`]+`|[A-Za-z_][\w$]*(?:\s*\.\s*(?:"[^"]+"|`[^`]+`|[A-Za-z_][\w$]*)){0,2})\s*\(/i);
+     if(dm){
+       var i=dm.index+dm[0].length,depth=1,start=i;
+       while(i<text.length&&depth>0){if(text[i]==="(")depth++;else if(text[i]===")")depth--;i++;}
+       if(depth>0)throw new Error("Detected CREATE TABLE "+dm[1]+" but its column list never closes — check the parentheses, or paste column names.");
+       var body=text.slice(start,i-1),parts=[],d=0,cur="";
+       for(var j=0;j<body.length;j++){var ch=body[j];if(ch==="(")d++;if(ch===")")d--;
+         if(ch===","&&d===0){parts.push(cur);cur="";}else cur+=ch;}
+       if(cur.trim())parts.push(cur);
+       var names=[];
+       parts.forEach(function(part){
+         var t=part.trim().replace(/--.*$/,"").trim();if(!t)return;
+         if(/^(constraint|primary\s+key|unique|check|foreign\s+key|index|key|like)\b/i.test(t))return;
+         var cm=t.match(/^("[^"]+"|`[^`]+`|[A-Za-z_][\w$]*)\s+\S/);
+         if(!cm)throw new Error("Detected CREATE TABLE "+dm[1]+" but could not parse column definition '"+t.slice(0,60)+"' — fix it or paste column names.");
+         names.push(cm[1].replace(/^["`]|["`]$/g,""));
+       });
+       if(!names.length)throw new Error("Detected CREATE TABLE "+dm[1]+" but found no columns inside it.");
+       detected="Detected: CREATE TABLE "+dm[1].replace(/\s+/g,"")+" ("+names.length+" columns) — classified its column names; types ignored. Edit input to use native syntax.";
+       text=names.join(", ");
+     }
+   }
    var regime=null;
    var lines=text.split(/\n+/).map(function(s){return s.trim();}).filter(Boolean);
    if(/^regime\s*:/i.test(lines[0])){
@@ -167,5 +193,5 @@ __lazyFill("pii-classifier",{id:"pii-classifier",cat:"Data Engineering",name:"PI
    out.push("By category: "+Object.keys(catCounts).sort().map(function(k){return CATS[k].label+" "+catCounts[k];}).join(" · ")+".");
    if(regime)out.push("Regime focus: "+regime.toUpperCase()+(regime==="gdpr"?" — email/IP/device IDs are personal data; lawful basis + erasure apply.":regime==="dpdp"?" — personal data needs consent/legitimate use; breach notification applies. DPDP has no separate 'sensitive' tier — the RESTRICTED tier here is a handling recommendation, not a statutory class.":regime==="hipaa"?" — health columns are PHI; minimum-necessary + safeguards apply.":" — consumer personal information; sale/share opt-out applies."));
    out.push("Name"+(entries.some(function(e){return e.sample;})?"+sample":"-based")+" first pass only — sample the data before final classification. Regime lines are orientation, not legal advice.");
-   return out.join("\n");
+   return (detected?detected+"\n":"")+out.join("\n");
  }});

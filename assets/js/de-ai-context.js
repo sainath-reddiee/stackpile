@@ -53,7 +53,9 @@
     { id: "adapt", label: "Adapt to my stack",
       instruction: "Adapt the deterministic output below to the user's stack and business context. Keep the logic identical unless the context requires a change, and list every change you made and why. Flag anything you had to assume." },
     { id: "variants", label: "Suggest variants",
-      instruction: "Suggest business variants the user may not have considered for this scenario (for example different load patterns, late/duplicate data, schema drift, timezone boundaries, scale). For each variant, say when it matters and what would change in the output." }
+      instruction: "Suggest business variants the user may not have considered for this scenario (for example different load patterns, late/duplicate data, schema drift, timezone boundaries, scale). For each variant, say when it matters and what would change in the output." },
+    { id: "convert", label: "Convert my paste to this tool's format",
+      instruction: "Convert the user's paste into this tool's native input format, following the sample exactly. Return ONLY the converted input — no explanation, no markdown fences, no commentary. Preserve every table name, column name, type, test, and number from the paste; never invent values the paste does not contain. If the paste cannot be converted without inventing information, return a single line starting with 'ERROR:' saying what is missing." }
   ];
 
   function isDeTool(tool) {
@@ -74,6 +76,62 @@
   }
 
   /*
+   * Convert action (input-flexibility escape hatch): the user pasted a
+   * real artifact (DDL / schema.yml / SQL / CSV / English) the tool's
+   * native DSL refused. Prompt carries the tool's sample as the format
+   * spec plus the paste; model must return ONLY converted input. The
+   * result is labelled AI-generated and is applied only when the user
+   * clicks "Use as input" — never automatically.
+   */
+  function buildConvertPrompt(opts, tool, inputs, businessContext) {
+    var sample = String(opts.sample != null ? opts.sample : (tool.sample || ""));
+    var paste = "";
+    var others = [];
+    inputs.forEach(function (inp) {
+      if (!paste && inp && inp.label === "Main input") paste = String(inp.value || "");
+      else if (inp) others.push(inp);
+    });
+    if (!paste && inputs.length) paste = String(inputs[0].value || "");
+    var system = [
+      "You convert a data engineer's pasted artifact into the exact input format of a Stackpile tool.",
+      "Return ONLY the converted input text. No explanation, no markdown fences, no commentary before or after.",
+      "Preserve every table name, column name, type, test, and number from the paste. Never invent values the paste does not contain.",
+      "If conversion is impossible without inventing information, return a single line starting with 'ERROR:' naming what is missing."
+    ].join("\n");
+    var lines = [];
+    lines.push("Task: " + actionById("convert").instruction);
+    lines.push("");
+    lines.push("Tool: " + (tool.name || tool.id || "(unknown tool)"));
+    if (tool.desc) lines.push("Tool description: " + tool.desc);
+    lines.push("");
+    lines.push("This tool's native input format — sample input (follow this syntax exactly):");
+    lines.push(sample.trim() ? capSection(sample, "sample") : "(no sample available — infer the format from the tool description)");
+    lines.push("");
+    lines.push("Business context (provided by the user):");
+    lines.push(businessContext ? capSection(businessContext, "business context") : "(none provided)");
+    if (others.length) {
+      lines.push("");
+      lines.push("Other current tool settings (context only, do not convert these):");
+      others.forEach(function (inp) {
+        lines.push("- " + String(inp.label || "Field") + ": " +
+          (String(inp.value || "").trim() ? capSection(String(inp.value), String(inp.label || "Field")) : "(empty)"));
+      });
+    }
+    lines.push("");
+    lines.push("User paste to convert:");
+    lines.push(paste.trim() ? capSection(paste, "paste") : "(empty — nothing to convert)");
+    return { system: system, user: lines.join("\n"), action: "convert" };
+  }
+
+  // Strip a wrapping code fence if the model added one despite orders.
+  function extractConvertedInput(text) {
+    var s = String(text == null ? "" : text).trim();
+    var m = s.match(/^```[^\n]*\n([\s\S]*?)\n?```$/);
+    if (m) s = m[1].trim();
+    return s;
+  }
+
+  /*
    * Pure prompt assembly. inputs: [{label, value}] in display order.
    * Empty input values are kept (labelled "(empty)") so the preview is
    * an exact record of the tool state; output/businessContext sections
@@ -86,6 +144,8 @@
     var inputs = Array.isArray(opts.inputs) ? opts.inputs : [];
     var output = String(opts.output == null ? "" : opts.output);
     var businessContext = String(opts.businessContext == null ? "" : opts.businessContext).trim();
+
+    if (action.id === "convert") return buildConvertPrompt(opts, tool, inputs, businessContext);
 
     var system = [
       "You are a senior data engineer helping a user of Stackpile, a set of on-device data-engineering tools.",
@@ -189,6 +249,7 @@
     return {
       tool: tool,
       inputs: inputs,
+      sample: tool && tool.sample ? String(tool.sample) : "",
       output: outEl ? String(outEl.value || "") : ""
     };
   }
@@ -249,6 +310,7 @@
       inputs: state.inputs,
       output: state.output,
       businessContext: ctxEl ? ctxEl.value : "",
+      sample: state.sample,
       action: actEl ? actEl.value : "explain"
     });
   }
@@ -309,6 +371,19 @@
       }).then(function (r) {
         if (r && r.ok) {
           if (resultWrap) resultWrap.hidden = false;
+          var useBtn = panel.querySelector("[data-deai-use-input]");
+          if (useBtn) {
+            if (prompt.action === "convert" && r.text && extractConvertedInput(r.text).indexOf("ERROR:") !== 0) {
+              useBtn.hidden = false;
+              useBtn.onclick = function () {
+                var main = root.document.getElementById("toolInput");
+                if (!main) { setStatus("No main input field on this tool to fill.", true); return; }
+                main.value = extractConvertedInput(r.text);
+                try { main.dispatchEvent(new root.Event("input", { bubbles: true })); } catch (e) { /* older browsers */ }
+                setStatus("Converted input placed in the main input box (AI-generated — check it, then click Run). Nothing was run automatically.");
+              };
+            } else useBtn.hidden = true;
+          }
           setStatus("Done. AI-generated answer below — verify before use. Your deterministic output above is unchanged.");
         } else if (r && r.error && r.error.code === "no-key") {
           setStatus(r.error.message, true);
@@ -360,6 +435,7 @@
         '<div data-deai-result-wrap hidden>' +
           "<h3>AI-generated — verify before use</h3>" +
           '<div data-deai-result></div>' +
+          '<div class="actions"><button type="button" class="act2" data-deai-use-input hidden>Use as input</button></div>' +
         "</div>" +
       "</div>";
 
@@ -424,6 +500,8 @@
     if (resultWrap) resultWrap.hidden = true;
     var resultEl = panel.querySelector("[data-deai-result]");
     if (resultEl) resultEl.innerHTML = "";
+    var useBtn = panel.querySelector("[data-deai-use-input]");
+    if (useBtn) { useBtn.hidden = true; useBtn.onclick = null; }
     setStatus("");
     return true;
   }
@@ -441,6 +519,7 @@
     sendContext: sendContext,
     collectExtras: collectExtras,
     collectState: collectState,
+    extractConvertedInput: extractConvertedInput,
     maybeMount: maybeMount
   };
 });

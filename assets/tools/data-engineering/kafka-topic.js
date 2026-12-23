@@ -1,9 +1,60 @@
 /* Stackpile tool: kafka-topic (Data Engineering). Loaded on demand by assets/js/tool-lazy.js. */
 "use strict";
+/* Input flexibility: plain-English evidence -> native DSL, decisions derived.
+   Native pipe input returns null (byte-identical output). */
+function __flexKafkaTopic(inp){
+  var s=String(inp==null?"":inp),t=s.trim();
+  if(!t||t.indexOf("|")>=0)return null;
+  if(!/[a-z]/i.test(t))return null;
+  function num(re){var m=t.match(re);return m?parseFloat(m[1].replace(/,/g,"")):null;}
+  function scaled(re){
+    var m=t.match(re);if(!m)return null;
+    var mult={k:1e3,m:1e6,b:1e9}[ (m[2]||"").toLowerCase() ]||1;
+    return parseFloat(m[1].replace(/,/g,""))*mult;
+  }
+  var msgs=scaled(/([\d,.]+)\s*([kmb])?\s*(?:msgs?|messages?|events?|records?)\s*(?:\/|per)\s*(?:sec|second|s)\b/i);
+  var rateMB=num(/([\d,.]+)\s*mb\s*(?:\/|per)\s*(?:sec|second|s)\b/i);
+  var sizeB=null,sm;
+  if((sm=t.match(/([\d,.]+)\s*(kb|mb|bytes?|b)\s*(?:messages?|msgs?|events?|each|per message|avg|average)?\b/i))&&/message|msg|event|each|avg|size/i.test(t.slice(Math.max(0,sm.index-20),sm.index+sm[0].length+10))){
+    var v=parseFloat(sm[1].replace(/,/g,""));
+    sizeB=/kb/i.test(sm[2])?v*1024:/mb/i.test(sm[2])?v*1048576:v;
+  }
+  if(msgs!=null&&rateMB==null)rateMB=msgs*(sizeB||1024)/1048576;
+  var brokers=num(/(\d+)\s*brokers?\b/i);
+  var retention=null,rm;
+  if((rm=t.match(/(?:keep|retention|retain|store)[^0-9]{0,20}(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|days?|d|weeks?|w)\b/i))||
+     (rm=t.match(/(\d+(?:\.\d+)?)\s*(hours?|days?|weeks?)\s*(?:retention|of data)?/i))){
+    var rv=parseFloat(rm[1]),unit=rm[2].toLowerCase();
+    retention=/^h/.test(unit)?Math.max(1,Math.round(rv))+"h":/^w/.test(unit)?Math.round(rv*7):Math.round(rv);
+  }
+  if(/compact/i.test(t))var cleanup=/compact\s*,\s*delete|compact and delete/i.test(t)?"compact,delete":"compact";
+  var topic=null,tm;
+  if((tm=t.match(/["'`]([A-Za-z0-9._-]+)["'`]/)))topic=tm[1];
+  else if((tm=t.match(/\b([A-Za-z][\w.-]*)\s+topic\b/i)))topic=tm[1];
+  else if((tm=t.match(/\btopic\s+(?:called\s+|named\s+)?([A-Za-z][\w.-]*)/i)))topic=tm[1];
+  if(rateMB==null&&brokers==null&&retention==null)return null; // not English evidence; native error teaches
+  if(!topic)
+    throw new Error("Detected plain-English topic description but no topic name — name it, e.g. \"orders topic, 50k msgs/sec, keep 7 days, 3 brokers, 2KB messages\", or use: orders.created | 12 | 7 | 3");
+  if(rateMB==null)
+    throw new Error("Detected plain-English topic description but no throughput — partitions are sized from rate, e.g. \"orders topic, 50k msgs/sec, keep 7 days, 3 brokers, 2KB messages\", or use: orders.created | 12 | 7 | 3");
+  // Evidence-first derivation, assumptions stated in the Detected line.
+  var perPartMB=10; // conservative per-partition throughput, same assumption as kafka-partitions
+  var parts=Math.max(1,Math.ceil(rateMB/perPartMB));
+  if(brokers)parts=Math.max(parts,Math.min(brokers,parts*2)); // spread across brokers when close
+  var rf=brokers?Math.min(3,brokers):3;
+  var ret=retention==null?7:retention;
+  var opts=[];
+  if(brokers)opts.push("brokers="+brokers);
+  opts.push("rate="+Math.round(rateMB*100)/100);
+  if(sizeB)opts.push("valuesize="+Math.round(sizeB));
+  var native=topic+" | "+parts+" | "+ret+" | "+rf+(cleanup?" | "+cleanup:"")+" | "+opts.join(", ");
+  return {native:native,
+    note:"# Detected: plain-English evidence ("+(msgs!=null?Math.round(msgs).toLocaleString("en-US")+" msgs/sec":"")+(sizeB?", ~"+Math.round(sizeB)+"B messages":"")+", ~"+(Math.round(rateMB*10)/10)+" MB/s"+(brokers?", "+brokers+" brokers":"")+", retention "+ret+(typeof ret==="number"?" day(s)":"")+") — derived partitions="+parts+" (assumes ~"+perPartMB+" MB/s per partition), replication factor="+rf+(brokers?" (min(3, brokers))":" (default 3)")+". Adjust partitions for consumer parallelism."};
+}
 __lazyFill("kafka-topic",{id:"kafka-topic",cat:"Data Engineering",name:"Kafka Topic Config Generator",desc:"Generate the kafka-topics create command plus safe producer/consumer settings for a topic — partitions, retention and replication decided up front.",
  sample:"orders.created | 12 | 7 | 3",
  extras:'<p class="hint">Optional 6th segment: brokers=6, rate=50 (MB/s), keys=1000000, valuesize=1024 (bytes, compaction), minisr=2, maxmsg=1048576 — adds storage, durability and compaction math.</p>',
- run:function(inp){
+ run:function(inp){var __flex=__flexKafkaTopic(inp);var __out=(function(inp){
    var p=String(inp==null?"":inp).split("|").map(function(x){return x.trim();});
    if(p.length<4||p.length>6)throw new Error("Use: topic | partitions | retention (days, 12h, 2w, or -1/infinite) | replication factor [| cleanup: delete|compact|compact,delete] [| brokers=6, rate=50, keys=1000000, valuesize=1024, minisr=2, maxmsg=1048576]");
    var topic=p[0];
@@ -109,4 +160,4 @@ __lazyFill("kafka-topic",{id:"kafka-topic",cat:"Data Engineering",name:"Kafka To
      "  config = {",tfCfg,"  }","}","",
      "# Topic properties file (for kafka-configs.sh --add-config file)",
      props]).join("\n");
- }});
+ })(__flex?__flex.native:inp);return __flex?__flex.note+"\n"+__out:__out;}});

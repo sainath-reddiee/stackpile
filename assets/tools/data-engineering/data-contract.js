@@ -1,5 +1,99 @@
 /* Stackpile tool: data-contract (Data Engineering). Loaded on demand by assets/js/tool-lazy.js. */
 "use strict";
+/* Input flexibility: CSV sample / JSON sample / dbt schema.yml -> native DSL.
+   Native input and CREATE TABLE return null (byte-identical output). */
+function __flexDataContract(inp){
+  var s=String(inp==null?"":inp),t=s.trim();
+  if(!t||/^\s*create\s+table/i.test(s))return null;
+  function inferType(vals){
+    var v=vals.filter(function(x){return x!=null&&String(x).trim()!=="";});
+    if(!v.length)return "string";
+    function all(re){return v.every(function(x){return re.test(String(x).trim());});}
+    if(all(/^(true|false)$/i))return "boolean";
+    if(all(/^[+-]?\d+$/))return "bigint";
+    if(all(/^[+-]?(\d+\.\d+|\d+)([eE][+-]?\d+)?$/))return "decimal(18,2)";
+    if(all(/^\d{4}-\d{2}-\d{2}$/))return "date";
+    if(all(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/))return "timestamp";
+    return "string";
+  }
+  function build(table,cols,rows,kind,extra){
+    var parts=cols.map(function(c,i){
+      var vals=rows.map(function(r){return r[i];});
+      var type=c.type||inferType(vals);
+      var cons=[];
+      var present=vals.filter(function(x){return x!=null&&String(x).trim()!=="";});
+      var uniq={};present.forEach(function(x){uniq[String(x)]=1;});
+      if(c.pk||((/_id$/i.test(c.name)||/^id$/i.test(c.name))&&rows.length>1&&present.length===rows.length&&Object.keys(uniq).length===rows.length))cons.push("pk");
+      else if(c.notNull||(rows.length>0&&present.length===rows.length))cons.push("not null");
+      if(c.unique&&cons.indexOf("pk")<0)cons.push("unique");
+      if(/(email|phone|ssn|aadhaar|pan_|passport)/i.test(c.name))cons.push("pii");
+      return c.name+" "+type+(cons.length?" "+cons.join(" "):"");
+    });
+    return {native:table+": "+parts.join(", "),
+      note:"# Detected: "+kind+" ("+cols.length+" columns"+(rows.length?", "+rows.length+" sample rows":"")+") — types/nullability inferred from the sample"+(table==="dataset"?"; table name unknown, rename 'dataset'":"")+(extra?"; "+extra:"")+". Verify before publishing the contract."};
+  }
+  // dbt schema.yml
+  if(/^(version\s*:|models\s*:|sources\s*:)/m.test(t)&&/columns\s*:/.test(t)){
+    var lines=t.split(/\r?\n/),table=null,cols=[],cur=null,others=[],inCols=false;
+    lines.forEach(function(line){
+      var m;
+      if(/^\s*columns:\s*$/.test(line)){inCols=true;return;}
+      if((m=line.match(/^(\s*)-\s*name:\s*([\w]+)\s*$/))){
+        if(inCols&&m[1].length>=4&&table&&!others.length){cur={name:m[2]};cols.push(cur);}
+        else if(!table){table=m[2];inCols=false;}
+        else if(m[1].length<4){others.push(m[2]);cur=null;inCols=false;}
+        return;
+      }
+      if(cur&&(m=line.match(/^\s*data_type:\s*([\w() ,]+)\s*$/i)))cur.type=m[1].trim();
+      if(cur&&/-\s*unique\b/.test(line))cur.unique=true;
+      if(cur&&/-\s*not_null\b/.test(line))cur.notNull=true;
+    });
+    if(table&&cols.length)
+      return build(table,cols,[],"dbt schema.yml"+(others.length?" (first model; also present: "+others.join(", ")+")":""),
+        "unique/not_null tests carried over; accepted_values/relationships not in contract schema");
+    throw new Error("Detected dbt schema.yml but no model with columns found — expected models: - name: orders / columns: - name: order_id, or use: orders: order_id bigint pk, total decimal(10,2)");
+  }
+  // JSON sample
+  if(/^[\[{]/.test(t)){
+    var data=null;
+    try{data=JSON.parse(t);}catch(e){
+      var nd=t.split(/\r?\n/).filter(function(l){return l.trim();});
+      try{data=nd.map(function(l){return JSON.parse(l);});}catch(e2){}
+    }
+    if(data!=null){
+      var rows=Array.isArray(data)?data:[data];
+      if(rows.length&&rows.every(function(r){return r&&typeof r==="object"&&!Array.isArray(r);})){
+        var names=[],seen={};
+        rows.forEach(function(r){Object.keys(r).forEach(function(k){if(!seen[k]){seen[k]=1;names.push(k);}});});
+        if(names.length)
+          return build("dataset",names.map(function(n){return{name:n};}),
+            rows.map(function(r){return names.map(function(n){return r[n];});}),"JSON sample");
+      }
+      throw new Error("Detected JSON but not an object/array of objects — paste e.g. [{\"order_id\":1,\"total\":9.99,\"placed_on\":\"2026-12-01\"}] or use: orders: order_id bigint pk, total decimal(10,2)");
+    }
+  }
+  // CSV sample: header + rows
+  var csvLines=t.split(/\r?\n/).filter(function(l){return l.trim();});
+  if(csvLines.length>=2&&csvLines[0].indexOf(",")>=0){
+    function splitCsv(line){
+      var out=[],cur="",q=false;
+      for(var i=0;i<line.length;i++){var ch=line[i];
+        if(q){if(ch==='"'){if(line[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
+        else if(ch==='"')q=true;
+        else if(ch===","){out.push(cur.trim());cur="";}
+        else cur+=ch;}
+      out.push(cur.trim());return out;
+    }
+    var header=splitCsv(csvLines[0]);
+    if(header.length>=2&&header.every(function(h){return /^[A-Za-z_][\w ]*$/.test(h);})){
+      var rows=csvLines.slice(1).map(splitCsv);
+      if(rows.every(function(r){return r.length===header.length;}))
+        return build("dataset",header.map(function(h){return{name:h.replace(/\s+/g,"_")};}),rows,"CSV sample");
+      throw new Error("Detected CSV but row field counts differ from the "+header.length+"-column header — fix ragged rows, or use: orders: order_id bigint pk, total decimal(10,2)");
+    }
+  }
+  return null;
+}
 __lazyFill("data-contract",{id:"data-contract",cat:"Data Engineering",name:"Data Contract Generator (YAML)",desc:"Generate a data contract YAML — owner, SLA, schema with types, quality rules — from 'table: col type, …'.",
  sample:"orders: order_id bigint, customer_id bigint, total decimal(10,2), placed_on timestamp",
  extras:'<div class="row"><div><label class="f" for="dcontractOwner">Owner / team</label><input type="text" id="dcontractOwner" placeholder="data-platform"></div>'
@@ -13,7 +107,7 @@ __lazyFill("data-contract",{id:"data-contract",cat:"Data Engineering",name:"Data
  +'<div><label class="f" for="dcontractSupport">Support channel</label><input type="text" id="dcontractSupport" placeholder="#data-help"></div></div>'
  +'<div class="row"><div><label class="f" for="dcontractAvailability">Availability % (optional)</label><input type="number" id="dcontractAvailability" min="0" max="100" step="any" placeholder="99.5"></div></div>'
  +'<label class="f" for="dcontractPrevSchema">Previous schema (optional — compatibility / breaking-change check)</label><textarea id="dcontractPrevSchema" spellcheck="false" style="min-height:80px" placeholder="order_id bigint pk, total decimal(10,2) not null — or paste the earlier CREATE TABLE / YAML schema list"></textarea>',
- run:function(inp){
+ run:function(inp){var __flex=__flexDataContract(inp);var __out=(function(inp){
    function val(id){if(typeof $!=="function")return "";var e=$(id);return e&&e.value!=null?String(e.value).trim():"";}
    function yamlStr(s){s=String(s);if(/^[A-Za-z0-9_][A-Za-z0-9_ ./-]*$/.test(s)&&!/^(true|false|null|yes|no|on|off|~)$/i.test(s)&&!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)&&!/^\d+\.\d+\.\d+/.test(s)&&s.trim()===s&&s.indexOf("  ")<0)return s;return JSON.stringify(s);}
    function yamlInline(list){return "["+list.map(yamlStr).join(", ")+"]";}
@@ -649,4 +743,4 @@ __lazyFill("data-contract",{id:"data-contract",cat:"Data Engineering",name:"Data
      L.push("# to get a breaking/compatible verdict appended here as comments.");
    }
    return L.join("\n");
- }});
+ })(__flex?__flex.native:inp);return __flex?__flex.note+"\n"+__out:__out;}});

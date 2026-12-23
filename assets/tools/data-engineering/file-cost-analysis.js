@@ -7,4 +7,99 @@ __lazyFill("file-cost-analysis",{id:"file-cost-analysis",cat:"Data Engineering",
  +'<div class="actions"><button type="button" class="act" id="fcRun">Analyse cost</button><button type="button" class="act2" id="fcSample">Load sample QUERY_HISTORY</button><button type="button" class="act2" id="fcCsv">Download breakdown (CSV)</button></div>'
  +'<p class="msg" id="fcMsg">Nothing is uploaded and nothing connects to a warehouse — the export is parsed locally.</p>'
  +'<div class="wbox" id="fcSummary" hidden></div><div id="fcTables"></div>'
- +'<label class="f" for="fcOut">Cost report</label><textarea id="fcOut" class="out" readonly spellcheck="false" style="min-height:200px" placeholder="The full report lands here."></textarea>'});
+ +'<label class="f" for="fcOut">Cost report</label><textarea id="fcOut" class="out" readonly spellcheck="false" style="min-height:200px" placeholder="The full report lands here."></textarea>',
+ run:function(inp){
+  /* Storage-format cost model (the widget above analyses real exports;
+     this models a dataset before you land it).
+     Input key=value pairs, comma/newline separated:
+       size_tb=10            raw/uncompressed size (required, >0)
+       format=parquet        csv|json|parquet|orc|avro|delta|iceberg
+       compression=zstd      none|snappy|gzip|zstd|lz4
+       engine=bigquery       snowflake|bigquery|athena|databricks
+       queries_per_day=200   scan_pct=5 (share of stored data each query reads)
+       storage_usd_tb_month=23   scan_usd_tb=6.25 (override engine defaults)
+       warehouse_credits_hr=4    seconds_per_query=30 (snowflake/databricks)
+       dbu_per_hour=10           price_per_unit=3 (credit/DBU $)
+       growth_pct_month=5        months=12
+     Ratios are labelled planning estimates, not measurements. */
+  var kv={};
+  String(inp==null?"":inp).split(/[,\n;]+/).map(function(x){return x.trim();}).filter(Boolean).forEach(function(tok){
+    var m=tok.match(/^([a-z_]+)\s*=\s*(\S+)$/i);
+    if(!m)throw new Error("Use key=value pairs, e.g. size_tb=10, format=parquet, compression=zstd, engine=bigquery, queries_per_day=200, scan_pct=5 — got '"+tok+"'.");
+    var k=m[1].toLowerCase();
+    if(k in kv)throw new Error("Option '"+k+"' given twice.");
+    kv[k]=m[2];
+  });
+  var KNOWN=["size_tb","format","compression","engine","queries_per_day","scan_pct","storage_usd_tb_month","scan_usd_tb","warehouse_credits_hr","seconds_per_query","dbu_per_hour","price_per_unit","growth_pct_month","months"];
+  Object.keys(kv).forEach(function(k){if(KNOWN.indexOf(k)<0)throw new Error("Unknown option '"+k+"' — supported: "+KNOWN.join(", ")+".");});
+  function num(k,def,min,max,whole){
+    if(kv[k]===undefined){if(def===undefined)throw new Error("Option "+k+" is required (e.g. "+k+"=10).");return def;}
+    if(!/^-?\d+(\.\d+)?$/.test(kv[k]))throw new Error("Option "+k+" must be a plain number — got '"+kv[k]+"'.");
+    var v=Number(kv[k]);
+    if(whole&&Math.floor(v)!==v)throw new Error("Option "+k+" must be a whole number — got "+v+".");
+    if(v<min||v>max)throw new Error("Option "+k+" must be between "+min+" and "+max+" — got "+v+".");
+    return v;
+  }
+  var sizeTb=num("size_tb",undefined,0.000001,1000000);
+  var format=(kv.format||"parquet").toLowerCase(),codec=(kv.compression||"zstd").toLowerCase(),engine=(kv.engine||"bigquery").toLowerCase();
+  /* stored fraction of raw size by format at snappy-class compression (planning estimates) */
+  var FORMAT={csv:1.0,json:1.15,avro:0.55,parquet:0.32,orc:0.30,delta:0.34,iceberg:0.34};
+  var CODEC={none:1.6,snappy:1.0,lz4:0.97,gzip:0.82,zstd:0.78};
+  if(!(format in FORMAT))throw new Error("format must be csv, json, avro, parquet, orc, delta or iceberg — got '"+format+"'.");
+  if(!(codec in CODEC))throw new Error("compression must be none, snappy, lz4, gzip or zstd — got '"+codec+"'.");
+  if(["snowflake","bigquery","athena","databricks"].indexOf(engine)<0)throw new Error("engine must be snowflake, bigquery, athena or databricks — got '"+engine+"'.");
+  if((format==="csv"||format==="json")&&codec!=="none"&&codec!=="gzip")throw new Error(format+" with "+codec+": row formats in object storage are effectively gzip-or-nothing for scan engines — use compression=gzip or none, or switch format=parquet.");
+  var qpd=num("queries_per_day",0,0,10000000,true);
+  var scanPct=num("scan_pct",100,0.01,100);
+  var months=num("months",12,1,120,true);
+  var growth=num("growth_pct_month",0,0,100);
+  var DEF={snowflake:{storage:23,scan:null},bigquery:{storage:20,scan:6.25},athena:{storage:23,scan:5},databricks:{storage:23,scan:null}};
+  var storageRate=num("storage_usd_tb_month",DEF[engine].storage,0,10000);
+  var scanRate=kv.scan_usd_tb!==undefined?num("scan_usd_tb",undefined,0,10000):DEF[engine].scan;
+  function storedTb(fmt,cd){return sizeTb*FORMAT[fmt]*CODEC[cd];}
+  function money(v){return "$"+v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+  var stored=storedTb(format,codec);
+  var L=["Dataset: "+sizeTb+" TB raw -> "+stored.toFixed(3)+" TB stored as "+format+"/"+codec+
+      " ("+(100*stored/sizeTb).toFixed(1)+"% of raw; ratio is a planning estimate — measure on a sample before committing).",
+    "Storage: "+money(stored*storageRate)+"/month at $"+storageRate+"/TB-month ("+engine+" default; override storage_usd_tb_month)."];
+  var scanMonthly=null;
+  if(qpd>0){
+    var scannedPerQuery=stored*scanPct/100;
+    if(engine==="bigquery"||engine==="athena"){
+      var billed=Math.max(scannedPerQuery,10/1048576); /* 10 MB minimum billed per query (BQ/Athena) */
+      scanMonthly=qpd*30*billed*scanRate;
+      L.push("Scan: "+qpd+" queries/day x "+scanPct+"% of "+stored.toFixed(3)+" TB = "+billed.toFixed(4)+" TB billed/query"+
+        (billed>scannedPerQuery?" (10 MB minimum billed applies)":"")+" -> "+money(scanMonthly)+"/month at $"+scanRate+"/TB scanned.");
+    }else{
+      var unitsPerHour=engine==="snowflake"?num("warehouse_credits_hr",4,0.01,512):num("dbu_per_hour",10,0.01,10000);
+      var secs=num("seconds_per_query",30,0.1,86400),price=num("price_per_unit",3,0.01,1000);
+      var unitName=engine==="snowflake"?"credits":"DBUs";
+      scanMonthly=qpd*30*unitsPerHour*(secs/3600)*price;
+      L.push("Compute: "+qpd+" queries/day x "+secs+"s on "+unitsPerHour+" "+unitName+"/hr = "+
+        (qpd*30*unitsPerHour*secs/3600).toFixed(1)+" "+unitName+"/month -> "+money(scanMonthly)+"/month at $"+price+"/"+unitName.replace(/s$/,"")+
+        ". (Scan size drives seconds — pruning shows up here, not in a per-TB line.)");
+    }
+  }else L.push("Scan/compute: queries_per_day=0 — storage-only model. Add queries_per_day + scan_pct for query cost.");
+  var monthly=stored*storageRate+(scanMonthly||0);
+  L.push("Total: "+money(monthly)+"/month at today's size.");
+  if(growth>0){
+    var tot=0,sz=stored;
+    for(var i=0;i<months;i++){tot+=sz*storageRate+(scanMonthly?scanMonthly*Math.pow(1+growth/100,i):0);sz*=1+growth/100;}
+    L.push("Growth "+growth+"%/month over "+months+" months: "+money(tot)+" cumulative; stored size reaches "+sz.toFixed(2)+" TB. (Scan cost scaled with size; partition pruning that holds scan_pct flat is what keeps this linear.)");
+  }else L.push("Flat size over "+months+" months: "+money(monthly*months)+" cumulative.");
+  L.push("","Format comparison (same raw data, zstd where legal, storage/month):");
+  ["csv","json","avro","parquet","orc","delta","iceberg"].forEach(function(f){
+    var cd=(f==="csv"||f==="json")?"gzip":"zstd",tb=storedTb(f,cd);
+    L.push("  "+f+" ("+cd+"): "+tb.toFixed(3)+" TB, "+money(tb*storageRate)+"/month"+(f===format?"  <- selected":""));
+  });
+  if(format==="csv"||format==="json"){
+    var pq=storedTb("parquet","zstd");
+    L.push("Switching "+format+" -> parquet/zstd saves "+money((stored-pq)*storageRate)+"/month storage"+
+      (qpd>0&&(engine==="bigquery"||engine==="athena")?" and cuts scanned bytes ~"+Math.round(100*(1-pq/stored))+"% before column pruning":"")+
+      " — usually the single biggest lever in this model.");
+  }
+  if(qpd>0&&scanPct>=50)L.push("Warning: scan_pct="+scanPct+"% means queries read most of the dataset — partitioning/clustering to single-digit scan_pct beats any format change.");
+  L.push("","Estimates only: compression ratios vary 2-5x by data entropy; validate with a 1% sample converted both ways.");
+  return L.join("\n");
+ }
+});

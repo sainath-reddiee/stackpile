@@ -1,9 +1,69 @@
 /* Stackpile tool: incremental-gen (Data Engineering). Loaded on demand by assets/js/tool-lazy.js. */
 "use strict";
+/* Input flexibility: existing dbt incremental model SQL / raw SELECT -> native DSL.
+   Native pipe input returns null (byte-identical output). */
+function __flexIncremental(inp){
+  var s=String(inp==null?"":inp);
+  if(!/\bselect\b/i.test(s)&&!/config\s*\(/i.test(s)&&!/is_incremental/i.test(s))return null;
+  if(s.indexOf("|")>=0&&!/config\s*\(/i.test(s)&&!/\bselect\b[\s\S]*\bfrom\b/i.test(s))return null;
+  var sql=s.replace(/--.*$/gm," ").replace(/\/\*[\s\S]*?\*\//g," ");
+  function cfgVal(key){
+    var m=sql.match(new RegExp(key+"\\s*=\\s*(\\[[^\\]]*\\]|'[^']*'|\"[^\"]*\")","i"));
+    return m?m[1]:null;
+  }
+  var keys=[];
+  var uk=cfgVal("unique_key");
+  if(uk)keys=(uk.match(/[A-Za-z_][\w]*/g)||[]).filter(function(x){return x.toLowerCase()!=="unique_key";});
+  var strategy=(cfgVal("incremental_strategy")||"").replace(/['"]/g,"").toLowerCase();
+  var wm=null,wmM;
+  if((wmM=sql.match(/([A-Za-z_][\w]*)\s*>=?\s*\(\s*select\s+max\(\s*\1\s*\)/i)))wm=wmM[1];
+  else if((wmM=sql.match(/([A-Za-z_][\w]*)\s*>=?\s*(?:dateadd|date_add|timestampadd|now|current_timestamp|current_date)/i)))wm=wmM[1];
+  else if((wmM=sql.match(/is_incremental\(\)[\s\S]{0,200}?([A-Za-z_][\w]*)\s*>=?/i)))wm=wmM[1];
+  var src=null,sm;
+  if((sm=sql.match(/\bref\(\s*'([\w]+)'\s*\)/i)))src="ref('"+sm[1]+"')";
+  else if((sm=sql.match(/\bsource\(\s*'([\w]+)'\s*,\s*'([\w]+)'\s*\)/i)))src="source('"+sm[1]+"','"+sm[2]+"')";
+  else if((sm=sql.match(/\bfrom\s+("?[\w]+"?(?:\s*\.\s*"?[\w]+"?){0,2})/i))){
+    var t=sm[1].replace(/["\s]/g,"");
+    if(!/^(select|unnest)$/i.test(t))src=t;
+  }
+  if(!src)
+    throw new Error("Detected dbt/SQL paste but no upstream found — include the FROM, e.g. select ... from {{ source('raw','orders') }}, or use: fct_orders | order_id | updated_at | raw.orders");
+  // select-list columns for key/watermark fallback
+  var cols=[],selIdx=-1,selRe=/\bselect\b/gi;
+  while((sm=selRe.exec(sql)))selIdx=sm.index;
+  if(selIdx>=0){
+    var rest=sql.slice(selIdx+6),cut=rest.search(/\bfrom\b/i);
+    var list=cut>=0?rest.slice(0,cut):rest;
+    list.split(",").forEach(function(part){
+      var p=part.trim();
+      var alias=p.match(/\bas\s+"?([A-Za-z_][\w]*)"?\s*$/i);
+      var name=alias?alias[1]:(/^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)?$/.test(p)?p.split(".").pop():null);
+      if(name&&cols.indexOf(name)<0)cols.push(name);
+    });
+  }
+  if(!keys.length){
+    var idCol=cols.filter(function(c){return /_id$/i.test(c)||/^id$/i.test(c);})[0];
+    if(idCol)keys=[idCol];
+  }
+  if(!wm)wm=cols.filter(function(c){return /(_at|_on|_date|_ts)$/i.test(c);})[0]||null;
+  if(!keys.length&&strategy!=="append")
+    throw new Error("Detected dbt/SQL paste but no unique_key in config and no *_id column in the SELECT — add unique_key='order_id' to config(...) or list the key column, e.g. fct_orders | order_id | updated_at | raw.orders");
+  if(!wm&&strategy!=="append")
+    throw new Error("Detected dbt/SQL paste but no watermark found — add an is_incremental() filter like updated_at > (select max(updated_at) from {{ this }}) or use: fct_orders | order_id | updated_at | raw.orders");
+  var base=src.replace(/.*'([\w]+)'.*/,"$1").split(".").pop();
+  var model=/^(fct|dim|stg|int|mart)_/i.test(base)?base.replace(/^stg_/i,"fct_"):"fct_"+base;
+  var alias=cfgVal("alias");
+  if(alias)model=alias.replace(/['"]/g,"");
+  var native=model+" | "+(keys.length?keys.join(", "):"-")+" | "+(wm||"-")+" | "+src;
+  if(strategy&&["merge","delete+insert","append","insert_overwrite","microbatch","snapshot"].indexOf(strategy)>=0)
+    native+=" | strategy="+strategy;
+  return {native:native,
+    note:"-- Detected: "+(/config\s*\(/i.test(s)?"existing dbt incremental model":"raw SQL SELECT")+" (unique_key="+(keys.join(", ")||"none/append")+", watermark="+(wm||"none")+", source="+src+") — regenerated as "+model+"; rename the model if that guess is wrong."};
+}
 __lazyFill("incremental-gen",{id:"incremental-gen",cat:"Data Engineering",name:"dbt Incremental Model Generator",desc:"Generate a dbt incremental model with a proper unique_key and watermark filter — no more full refreshes on big tables.",
  sample:"fct_orders | order_id | updated_at | raw.orders",
  extras:'<div class="row"><div><label class="f" for="igAdapter">Adapter</label><select id="igAdapter"><option value="snowflake">Snowflake</option><option value="bigquery">BigQuery</option><option value="postgres">Postgres</option><option value="duckdb">DuckDB</option><option value="databricks">Databricks</option><option value="spark">Spark</option></select></div></div>',
- run:function(inp){
+ run:function(inp){var __flex=__flexIncremental(inp);var __out=(function(inp){
   /* Input: model | unique_key(s) | watermark_col | source [| options...]
        unique_key: one column, comma list for composite grain, or '-' (append)
        options: adapter=snowflake|bigquery|postgres|duckdb|databricks|spark
@@ -327,4 +387,4 @@ __lazyFill("incremental-gen",{id:"incremental-gen",cat:"Data Engineering",name:"
   if(!opts.on_schema_change&&!opts.contract)
     lines.push("-- Schema drift: dbt default ignores new source columns — add | on_schema_change=append_new_columns to pick them up, or contract=on to fail loudly.");
   return lines.join("\n");
- }});
+ })(__flex?__flex.native:inp);return __flex?__flex.note+"\n"+__out:__out;}});

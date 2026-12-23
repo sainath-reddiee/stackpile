@@ -121,7 +121,7 @@ test("avro: schema drift across records merges into unions, nothing dropped", ()
   const s = avro('[{"a":1,"b":"x"},{"a":2,"c":true},{"a":"three","b":null}]');
   const byName = Object.fromEntries(s.fields.map((f) => [f.name, f]));
   assert.deepEqual(Object.keys(byName).sort(), ["a", "b", "c"]);
-  assert.deepEqual(byName.a.type, ["long", "string"]);
+  assert.deepEqual(byName.a.type, ["int", "string"]); /* small ints infer int, not long (wave-2) */
   assert.deepEqual(byName.b.type, ["null", "string"]); assert.equal(byName.b.default, null);
   assert.deepEqual(byName.c.type, ["null", "boolean"]); assert.equal(byName.c.default, null);
   assert.match(s.doc, /absent from some records/);
@@ -129,9 +129,9 @@ test("avro: schema drift across records merges into unions, nothing dropped", ()
 test("avro: mixed-type arrays and nested record drift merge", () => {
   const s = avro('[{"misc":[1,"two",null],"addr":{"city":"Hyd"}},{"misc":[3.5],"addr":{"city":"Pune","pin":411001}}]');
   const byName = Object.fromEntries(s.fields.map((f) => [f.name, f]));
-  assert.deepEqual([...byName.misc.type.items].sort(), ["double", "null", "string"]); /* 1 and 3.5 widen long->double */
+  assert.deepEqual([...byName.misc.type.items].sort(), ["double", "null", "string"]); /* 1 and 3.5 widen int->double */
   const addrFields = Object.fromEntries(byName.addr.type.fields.map((f) => [f.name, f]));
-  assert.deepEqual(addrFields.pin.type, ["null", "long"]);
+  assert.deepEqual(addrFields.pin.type, ["null", "int"]); /* 411001 fits int */
 });
 test("avro: invalid names / empty / garbage fail loudly", () => {
   assert.throws(() => run("avro-schema", '{"order-id":1,"123abc":2,"with space":3,"":4}'), /not valid Avro names/);

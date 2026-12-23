@@ -1,11 +1,72 @@
 /* Stackpile tool: partition-advisor (Data Engineering). Loaded on demand by assets/js/tool-lazy.js. */
 "use strict";
+/* Input flexibility: plain-English table description -> native DSL.
+   Native pipe input returns null (byte-identical output), except the
+   documented "engine: snowflake" segment is now accepted as written. */
+function __flexPartition(inp){
+  var s=String(inp==null?"":inp),t=s.trim();
+  if(t.indexOf("|")>=0){
+    // Accept the error message's own notation: "| engine: snowflake"
+    if(/\|\s*engine\s*[:=]\s*[a-z]+\s*$/i.test(t))
+      return {native:t.replace(/\|\s*engine\s*[:=]\s*([a-z]+)\s*$/i,"| $1"),
+        note:"Detected: engine segment written as 'engine: <name>' — accepted as documented."};
+    return null;
+  }
+  if(!/[a-z]/i.test(t))return null;
+  function scaled(re){
+    var m=t.match(re);if(!m)return null;
+    var mult={k:1e3,m:1e6,b:1e9,t:1e12,thousand:1e3,million:1e6,billion:1e9,trillion:1e12}[(m[2]||"").toLowerCase()]||1;
+    return parseFloat(m[1].replace(/,/g,""))*mult;
+  }
+  var rows=scaled(/([\d,.]+)\s*(k|m|b|t|thousand|million|billion|trillion)?\s*(?:rows?|records?)\b/i);
+  var gbDay=null,gm;
+  if((gm=t.match(/([\d,.]+)\s*(gb|tb|mb)\s*(?:\/|per)\s*day/i))){
+    var gv=parseFloat(gm[1].replace(/,/g,""));
+    gbDay=/tb/i.test(gm[2])?gv*1024:/mb/i.test(gm[2])?gv/1024:gv;
+  }
+  var totalGB=null;
+  if((gm=t.match(/([\d,.]+)\s*(gb|tb)\s*(?:total|in total|table|of data)?\b/i))&&!/per|\//.test(t.slice(gm.index,gm.index+gm[0].length+6))){
+    var tv=parseFloat(gm[1].replace(/,/g,""));
+    totalGB=/tb/i.test(gm[2])?tv*1024:tv;
+  }
+  var retentionDays=null,rm;
+  if((rm=t.match(/(?:keep|retention|retain|span|history)[^0-9]{0,25}(\d+(?:\.\d+)?)\s*(days?|months?|years?)/i))){
+    var rv=parseFloat(rm[1]);
+    retentionDays=Math.round(/year/i.test(rm[2])?rv*365:/month/i.test(rm[2])?rv*30:rv);
+  }
+  var engine=null,em=t.match(/\b(snowflake|iceberg|delta|bigquery|postgres|postgresql|spark|databricks)\b/i);
+  if(em)engine=/postgres/i.test(em[1])?"postgres":/databricks/i.test(em[1])?"delta":em[1].toLowerCase();
+  var table=null,tm;
+  if((tm=t.match(/\btable\s+(?:called\s+|named\s+)?([A-Za-z_][\w.]*)/i)))table=tm[1];
+  else if((tm=t.match(/\b([A-Za-z_][\w.]*)\s+table\b/i)))table=tm[1];
+  var filters=[],fm;
+  if((fm=t.match(/(?:queries\s+filter(?:ed|s|ing)?\s+(?:by|on)|filter(?:ed|s|ing)?\s+(?:by|on)|where\s+clauses?\s+on|partition\s+by|cluster\s+by)\s+([^.;]+)/i))){
+    fm[1].split(/\s*(?:,| and )\s*/).forEach(function(f){
+      var name=f.trim().replace(/^(the|a)\s+/i,"").split(/\s+/)[0];
+      if(/^[A-Za-z_][\w]*$/.test(name)&&!/^(by|on|and|snowflake|iceberg|delta|bigquery|postgres|spark|databricks|daily|append|merge|upsert|streaming|table)$/i.test(name)&&filters.indexOf(name)<0)filters.push(name);
+    });
+  }
+  if(rows==null&&gbDay==null&&totalGB==null)return null;
+  if(!table)
+    throw new Error("Detected plain-English table description but no table name — e.g. \"events table, 2.4 billion rows, 40 GB/day, queries filter by event_date and region, Snowflake, daily append\", or use: events | 2400000000 | event_date, region | daily append");
+  var rowBytes=200,assumed=[];
+  if(rows==null){
+    var gb=totalGB!=null?totalGB:gbDay*(retentionDays||365);
+    rows=Math.round(gb*1e9/rowBytes);
+    assumed.push("rows ~"+rows.toLocaleString("en-US")+" estimated from "+(totalGB!=null?totalGB+" GB total":gbDay+" GB/day × "+(retentionDays||365)+" days")+" at ~"+rowBytes+" bytes/row");
+  }
+  if(!filters.length){filters=["event_date"];assumed.push("no filter columns named — assumed event_date");}
+  var writes=/stream/i.test(t)?"streaming":/merge|upsert/i.test(t)?"merge":"daily append";
+  var native=table+" | "+Math.round(rows)+" | "+filters.join(", ")+" | "+writes+(engine?" | "+engine:"");
+  return {native:native,
+    note:"Detected: plain-English description (table="+table+", rows="+Math.round(rows).toLocaleString("en-US")+(gbDay!=null?", "+gbDay+" GB/day":"")+(retentionDays?", retention "+retentionDays+" days":"")+", filters="+filters.join(", ")+(engine?", engine="+engine:"")+", write="+writes+")"+(assumed.length?" — assumptions: "+assumed.join("; "):"")+"."};
+}
 __lazyFill("partition-advisor",{id:"partition-advisor",cat:"Data Engineering",name:"Table Partitioning Advisor",desc:"Rule-based partitioning / clustering advice from a table's size and query pattern — the questions a reviewer asks before approving a warehouse table design.",
  sample:"events | 2400000000 | event_date, region | daily append",
  extras:'<div class="row"><div><label class="f" for="paRowBytes">Avg stored row size (bytes)</label><input type="number" id="paRowBytes" value="200"></div><div><label class="f" for="paSpanDays">Date span in table (days)</label><input type="number" id="paSpanDays" value="365"></div></div>',
- run:function(inp){
+ run:function(inp){var __flex=__flexPartition(inp);var __out=(function(inp){
    var p=String(inp==null?"":inp).split("|").map(function(x){return x.trim();});
-   if(p.length<3||p.length>5)throw new Error("Use: table | approx rows (2400000000, 2.4B, 500M, 10k) | filter columns (comma list, optional cardinality like region(50)) | write pattern [| engine: snowflake|iceberg|delta|bigquery|postgres|spark]");
+   if(p.length<3||p.length>5)throw new Error("Use: table | approx rows (2400000000, 2.4B, 500M, 10k) | filter columns (comma list, optional cardinality like region(50)) | write pattern [| snowflake|iceberg|delta|bigquery|postgres|spark]");
    var table=p[0];
    if(!table||!/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*){0,2}$/.test(table))
      throw new Error("Table name '"+table+"' is not a valid (optionally schema-qualified) identifier.");
@@ -89,4 +150,4 @@ __lazyFill("partition-advisor",{id:"partition-advisor",cat:"Data Engineering",na
    if(writes&&!/update|merge|upsert|delete|append|stream|hourly|daily|batch|load/.test(writes))out.push("• Write pattern '"+p[3]+"' not recognised (append / merge / upsert / streaming) — advice above assumes append-mostly; merges change the granularity answer.");
    out.push("","Rules of thumb, not gospel: validate with your warehouse's query history (bytes scanned per query) before and after.");
    return out.join("\n");
- }});
+ })(__flex?__flex.native:inp);return __flex?__flex.note+"\n"+__out:__out;}});

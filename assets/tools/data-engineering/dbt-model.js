@@ -1,5 +1,73 @@
 /* Stackpile tool: dbt-model (Data Engineering). Loaded on demand by assets/js/tool-lazy.js. */
 "use strict";
+/* Input flexibility: raw SELECT / existing dbt model SQL -> native DSL.
+   Native input and CREATE TABLE return null (byte-identical output). */
+function __flexDbtModel(inp){
+  var s=String(inp==null?"":inp);
+  if(/^\s*create\s+table/i.test(s))return null;
+  if(!/\bselect\b/i.test(s)&&!/config\s*\(/i.test(s))return null;
+  if(/^\s*[\w.]+\s*:\s*[\w,\s:()]+$/.test(s.trim()))return null;
+  var sql=s.replace(/\{\{\s*config\([\s\S]*?\)\s*\}\}/i," ")
+           .replace(/--.*$/gm," ").replace(/\/\*[\s\S]*?\*\//g," ");
+  var refs=[],rm;
+  var refRe=/\bref\(\s*'([\w]+)'\s*\)/gi;
+  while((rm=refRe.exec(sql)))refs.push("ref('"+rm[1]+"')");
+  var srcRe=/\bsource\(\s*'([\w]+)'\s*,\s*'([\w]+)'\s*\)/gi;
+  while((rm=srcRe.exec(sql)))refs.push("source('"+rm[1]+"','"+rm[2]+"')");
+  var tables=[],tm;
+  var tblRe=/\b(?:from|join)\s+("?[\w]+"?(?:\s*\.\s*"?[\w]+"?){0,2})/gi;
+  while((tm=tblRe.exec(sql))){
+    var t=tm[1].replace(/["\s]/g,"");
+    if(/^(select|unnest|lateral)$/i.test(t))continue;
+    if(tables.indexOf(t)<0)tables.push(t);
+  }
+  // Final SELECT list (last select wins — CTE bodies come first).
+  var selIdx=-1,sm,selRe=/\bselect\b/gi;
+  while((sm=selRe.exec(sql)))selIdx=sm.index;
+  if(selIdx<0)throw new Error("Detected dbt/SQL paste but no SELECT found — paste the model SQL, e.g. select order_id, total, updated_at from {{ source('raw','orders') }}, or use: orders: order_id, total, updated_at");
+  var rest=sql.slice(selIdx+6).replace(/^\s*(distinct|all)\b/i,"");
+  // cut at top-level FROM
+  var depth=0,cut=rest.length,q=null;
+  for(var i=0;i<rest.length;i++){
+    var ch=rest[i];
+    if(q){if(ch===q)q=null;continue;}
+    if(ch==="'"||ch==='"'||ch==="`"){q=ch;continue;}
+    if(ch==="(")depth++;else if(ch===")")depth--;
+    else if(depth===0&&/[fF]/.test(ch)&&/^from\b/i.test(rest.slice(i,i+5))&&/\s/.test(rest[i-1]||" ")){cut=i;break;}
+  }
+  var list=rest.slice(0,cut);
+  if(/(^|,)\s*(\w+\.)?\*\s*(,|$)/.test(list))
+    throw new Error("Detected raw SQL with SELECT * — column names can't be extracted. List the columns explicitly, e.g. select order_id, customer_id, total, updated_at from raw.orders, or use: orders: order_id, customer_id, total, updated_at");
+  var cols=[],seen={};
+  (function splitTop(str){
+    var d=0,cur="",qq=null;
+    for(var j=0;j<str.length;j++){var c=str[j];
+      if(qq){cur+=c;if(c===qq)qq=null;continue;}
+      if(c==="'"||c==='"'||c==="`"){qq=c;cur+=c;continue;}
+      if(c==="(")d++;else if(c===")")d--;
+      if(c===","&&d===0){push(cur);cur="";}else cur+=c;}
+    push(cur);
+    function push(part){
+      var p=part.trim();if(!p)return;
+      var alias=p.match(/\bas\s+"?([A-Za-z_][\w]*)"?\s*$/i);
+      var name=null;
+      if(alias)name=alias[1];
+      else if(/^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)?$/.test(p))name=p.split(".").pop();
+      else{
+        var tail=p.match(/\s([A-Za-z_][\w]*)$/);
+        if(tail&&/[)\d'"]/.test(p.slice(0,p.length-tail[0].length)))name=tail[1];
+      }
+      if(name&&!seen[name.toLowerCase()]){seen[name.toLowerCase()]=1;cols.push(name);}
+    }
+  })(list);
+  if(!cols.length)
+    throw new Error("Detected raw SQL but no output columns could be extracted — alias expressions, e.g. select order_id, sum(total) as total from raw.orders group by 1, or use: orders: order_id, total");
+  var upstream=refs.concat(tables.filter(function(t){return refs.join(" ").indexOf(t)<0;}));
+  var main=tables[0]||(refs[0]||"").replace(/.*'([\w]+)'.*/,"$1")||"model";
+  var table=main.split(".").pop();
+  return {native:table+": "+cols.join(", "),
+    note:"-- Detected: "+(/config\s*\(/i.test(s)?"existing dbt model SQL":"raw SQL SELECT")+" ("+cols.length+" columns"+(upstream.length?"; upstream: "+upstream.join(", "):"")+") — generated model for "+table+"; joins/filters/expressions are not carried over, re-add them in the model body."};
+}
 __lazyFill("dbt-model",{id:"dbt-model",cat:"Data Engineering",name:"dbt Model Generator",desc:"Generate a dbt model SQL file with config, source CTE and column list from a table name and columns — or paste a CREATE TABLE and the columns are read from the DDL. In-house, no dbt Cloud needed.",
  sample:"orders: order_id, customer_id, total, placed_on",
  extras:'<div class="row"><div><label class="f" for="dbtMat">Materialization</label><select id="dbtMat"><option value="table">table</option><option value="view">view</option><option value="incremental">incremental</option><option value="ephemeral">ephemeral</option><option value="snapshot">snapshot (SCD2)</option></select></div>'
@@ -18,7 +86,7 @@ __lazyFill("dbt-model",{id:"dbt-model",cat:"Data Engineering",name:"dbt Model Ge
  +'<div><label class="f" for="dbtOwner">meta owner</label><input type="text" id="dbtOwner" placeholder="data-eng"></div>'
  +'<div><label class="f" for="dbtContract">Enforce contract</label><select id="dbtContract"><option value="no">no</option><option value="yes">yes (needs column types)</option></select></div></div>'
  +'<label class="f" for="dbtHooks">pre_hook SQL (optional) · post_hook after a | </label><input type="text" id="dbtHooks" placeholder="grant select on {{ this }} to role reporter">',
- run:function(inp){
+ run:function(inp){var __flex=__flexDbtModel(inp);var __out=(function(inp){
    var table,cols=[],types={};
    function val(id){var e=$(id);return e&&e.value!=null?String(e.value).trim():"";}
    function splitTop(str){
@@ -197,4 +265,4 @@ __lazyFill("dbt-model",{id:"dbt-model",cat:"Data Engineering",name:"dbt Model Ge
    if(contract)lines.push("","-- Contract enforced: schema.yml must declare every column with data_type ("+
      cols.map(function(c){return c+": "+types[c];}).join(", ")+") or dbt build fails before running.");
    return lines.join("\n");
- }});
+ })(__flex?__flex.native:inp);return __flex?__flex.note+"\n"+__out:__out;}});
