@@ -178,3 +178,23 @@ describe("footer audit / licence regressions stay absent", () => {
     }
   });
 });
+describe("paid-link SEO disclosure (Google sponsored-link policy)", () => {
+  const pageCopy = readIfExists(join(ROOT, "assets/js/app-part-13.js")) || "";
+  const bookingCopy = readIfExists(join(ROOT, "assets/js/sponsors.js")) || "";
+
+  test("sponsor copy never promises a plain/dofollow outbound link", () => {
+    assert.doesNotMatch(pageCopy, /plain outbound link/i,
+      "sponsor/terms copy still promises a plain outbound link");
+    assert.doesNotMatch(bookingCopy, /plain outbound link/i,
+      "booking copy still promises a plain outbound link");
+  });
+
+  test("policy, terms and booking help disclose sponsored nofollow", () => {
+    assert.match(pageCopy, /rel=&quot;sponsored nofollow&quot;/,
+      "sponsor policy/terms do not disclose rel=\"sponsored nofollow\"");
+    assert.match(pageCopy, /no ranking credit and no dofollow links/i,
+      "sponsor policy does not state no ranking credit / no dofollow");
+    assert.match(bookingCopy, /rel=\\"sponsored nofollow\\"/,
+      "booking form help does not disclose rel=\"sponsored nofollow\"");
+  });
+});

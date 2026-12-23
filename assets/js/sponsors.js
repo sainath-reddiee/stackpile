@@ -9,8 +9,9 @@
 
    Trust rules, enforced by the renderer and not configurable:
    - every paid placement carries a visible "Sponsored" badge
-   - links are plain outbound links with ?ref=stackpile appended,
-     rel="sponsored nofollow noopener", opening in a new tab
+   - outbound links use rel="sponsored nofollow noopener" with
+     ?ref=stackpile appended, opening in a new tab; sponsorship buys
+     visibility only, with no ranking credit and no dofollow links
    - logos must be https URLs
    - no click tracking, no third-party scripts
    - nothing is shown for a slot unless a sponsor is active for it
@@ -91,7 +92,7 @@ function safeUrl(u){
   return /^https:\/\/[^\s"'<>]+$/i.test(u)?u:"";
 }
 function safeLogo(u){return safeUrl(u);}
-/* Append the referral parameter to a plain outbound link, preserving any
+/* Append the referral parameter to a sponsored outbound link, preserving any
    existing query string and hash. */
 function refUrl(u){
   var base=safeUrl(u);if(!base)return "";
@@ -809,7 +810,7 @@ function mountBooking(root){
   cardFs.appendChild(el("legend","sp-label","3 · Your card"));
   bk.f.brand=field("Brand","spBkBrand","text",{required:"",maxlength:"60",autocomplete:"organization",placeholder:"Acme Data"});
   bk.f.description=field("Description","spBkDesc","text",{required:"",maxlength:"140",placeholder:"One line about your product"},"One line, shown next to your logo. 140 characters max.");
-  bk.f.url=field("Link","spBkUrl","url",{required:"",placeholder:"https://your-product.example/",inputmode:"url"},"Plain outbound link for your card.");
+  bk.f.url=field("Link","spBkUrl","url",{required:"",placeholder:"https://your-product.example/",inputmode:"url"},"Outbound link for your card \u2014 it will carry rel=\"sponsored nofollow\" (no ranking credit).");
   bk.f.logo=field("Logo URL (optional)","spBkLogo","url",{placeholder:"https://your-product.example/logo.png",inputmode:"url"},"An https image URL. Leave empty and the card runs without a logo.");
   [bk.f.brand,bk.f.description,bk.f.url,bk.f.logo].forEach(function(f){cardFs.appendChild(f.wrap);});
   cardFs.appendChild(el("span","sp-label","Live preview — updates as you type"));

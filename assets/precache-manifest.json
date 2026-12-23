@@ -1,11 +1,11 @@
 {
- "build": "532939446445",
- "totalBytes": 6973162,
+ "build": "77730e223e5f",
+ "totalBytes": 6975037,
  "entries": [
   {
    "url": "/index.html",
    "bytes": 492312,
-   "hash": "492018ec463762f4"
+   "hash": "55e89714129fb4b4"
   },
   {
    "url": "/manifest.webmanifest",
@@ -198,9 +198,9 @@
    "hash": "9ea7645cc7797200"
   },
   {
-   "url": "/assets/js/app-part-13.js?v=7ea4cbeb",
-   "bytes": 861680,
-   "hash": "7ea4cbeb62d3491d"
+   "url": "/assets/js/app-part-13.js?v=3c512999",
+   "bytes": 861938,
+   "hash": "3c5129998a8fe020"
   },
   {
    "url": "/assets/js/app-part-14.js?v=de8312c5",
@@ -253,9 +253,9 @@
    "hash": "4dcc2c7aa24d1708"
   },
   {
-   "url": "/assets/js/page-translate.js?v=7df94996",
-   "bytes": 563076,
-   "hash": "7df94996e9d2be48"
+   "url": "/assets/js/page-translate.js?v=c4bac847",
+   "bytes": 564555,
+   "hash": "c4bac847635e659d"
   },
   {
    "url": "/assets/js/studios-pro.js?v=c7ffb27a",
@@ -278,9 +278,9 @@
    "hash": "b53aed2d7e09290e"
   },
   {
-   "url": "/assets/js/sponsors.js?v=e55d3ed2",
-   "bytes": 49126,
-   "hash": "e55d3ed2a3a3787c"
+   "url": "/assets/js/sponsors.js?v=3191812e",
+   "bytes": 49264,
+   "hash": "3191812ecdc80a93"
   },
   {
    "url": "/assets/js/docs-lazy-map.js?v=d8feb0da",
