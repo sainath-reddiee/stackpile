@@ -992,9 +992,12 @@
       .lang-opt .ln{font-weight:800;display:block}
       .lang-opt .le{color:var(--ink-2);font-size:.8rem;display:block}
       .lang-opt .lang-code{margin-left:auto;background:var(--ink);color:#fff;border-radius:6px;padding:1px 6px;font-size:.72rem;font-weight:800}
-      .lang-opt-wrap{position:relative;display:flex}
-      .lang-opt-wrap .lang-opt{flex:1;padding-right:56px;min-width:0}
-      .lang-dl{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:var(--border);border-radius:11px;background:var(--yellow-soft);color:var(--ink);font:inherit;font-size:.95rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+      .lang-opt-wrap{display:flex;gap:8px;align-items:center;min-width:0}
+      .lang-opt-wrap .lang-opt{flex:1 1 auto;min-width:0}
+      .lang-opt>span:first-child{flex:0 0 auto}
+      .lang-opt .lang-code{flex:0 0 auto}
+      .lang-opt .lang-mode{flex:1 1 auto;min-width:0}
+      .lang-dl{position:static;flex:0 0 42px;width:42px;height:42px;border:var(--border);border-radius:11px;background:var(--yellow-soft);color:var(--ink);font:inherit;font-size:.95rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
       .lang-dl:hover{filter:brightness(.97)}
       .lang-dl:focus-visible{outline:3px solid var(--teal,#0e7c66);outline-offset:2px}
       .lang-dl.is-done{background:#d9f99d}
@@ -1921,8 +1924,6 @@ input[type="file"]{min-width:0;max-width:100%}
 html[dir="rtl"] body{text-align:right}
 html[dir="rtl"] :is(.lang-opt,.blog-card,.tool-card,.cat-card,.pipe-card){text-align:right}
 html[dir="rtl"] .lang-opt .lang-code{margin-left:0;margin-right:auto}
-html[dir="rtl"] .lang-opt-wrap .lang-opt{padding-right:13px;padding-left:56px}
-html[dir="rtl"] .lang-dl{right:auto;left:7px}
 html[dir="rtl"] :is(code,pre,kbd,samp,.mono,input[type="email"],input[type="url"],input[type="number"],input[type="tel"]){direction:ltr;text-align:left;unicode-bidi:isolate}
 html[dir="rtl"] .foot-note{margin-left:0;margin-right:auto}
 html[dir="rtl"] :is(ul,ol){padding-left:0;padding-right:1.4em}
