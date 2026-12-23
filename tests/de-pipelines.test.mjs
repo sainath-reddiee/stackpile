@@ -14,11 +14,13 @@ const DDL = `CREATE TABLE orders (
   placed_on TIMESTAMP
 )`;
 
-test("chain definitions: 9 chains, every tool id exists in boot registry", () => {
-  assert.equal(P.CHAINS.length, 9);
+test("chain definitions: 15 chains, every tool id exists in boot registry", () => {
+  assert.equal(P.CHAINS.length, 15);
   assert.deepEqual(P.CHAINS.map(c => c.id),
     ["table-onboarding", "new-dbt-model", "pipeline-from-scratch", "migration", "incident-checks",
-     "cost-review", "airflow-pipeline", "sql-quality", "access-security"]);
+     "cost-review", "airflow-pipeline", "sql-quality", "access-security",
+     "cloud-cost-compare", "ingestion-storage", "sql-authoring",
+     "data-quality-observability", "dev-utilities", "dbt-platform"]);
   const boot = fs.readFileSync(new URL("../assets/js/boot-registry.js", import.meta.url), "utf8");
   for (const chain of P.CHAINS) {
     assert.ok(chain.sample && chain.inputLabel, chain.id + " sample/label");
@@ -168,4 +170,85 @@ test("real tools: 4 new chains (ported tools) run ok on samples", async () => {
       res.steps.map(s => s.label + "=" + s.status + (s.error ? " (" + s.error + ")" : "")).join("; "));
     for (const s of res.steps) assert.ok(s.output && s.output.trim().length > 20, id + " " + s.label);
   }
+});
+
+test("coverage: all 44 ported blog tools appear in at least one chain step", () => {
+  const links = fs.readFileSync(
+    new URL("../assets/js/de-blog-links.js", import.meta.url), "utf8");
+  const ported = [...links.matchAll(/"([a-z0-9-]+)":\s*\{\s*"blogToolUrl"/g)]
+    .map(m => m[1]);
+  assert.equal(ported.length, 44, "ported ids parsed from de-blog-links.js");
+  const inChains = new Set(P.CHAINS.flatMap(c => c.steps.map(s => s.toolId)));
+  const missing = ported.filter(id => !inChains.has(id));
+  assert.deepEqual(missing, [], "ported tools missing from chains: " + missing.join(", "));
+});
+
+test("real tools: 6 coverage chains run ok on samples (29 ported tools)", async () => {
+  const load = (id) => {
+    const src = fs.readFileSync(
+      new URL(`../assets/tools/data-engineering/${id}.js`, import.meta.url), "utf8");
+    let tool;
+    new Function("__lazyFill", "$", src)((name, obj) => { tool = obj; }, () => null);
+    return tool;
+  };
+  const cache = {};
+  const runner = (toolId, input) => (cache[toolId] ||= load(toolId)).run(input);
+  const expected = {
+    "cloud-cost-compare": ["azure-fabric-capacity", "databricks-cost", "redshift-cost",
+      "snowflake-cortex-ai-cost", "bi-dashboard-query-cost", "cloud-egress"],
+    "ingestion-storage": ["ingestion-tool-cost", "snowpipe-cost", "s3-storage-cost",
+      "storage-lifecycle-savings", "snowflake-time-travel-cost"],
+    "sql-authoring": ["sql-case-when-generator", "sql-in-list-builder", "join-visualiser",
+      "date-spine-generator", "date-format-code-converter"],
+    "data-quality-observability": ["anomaly-threshold-calculator",
+      "csv-delimiter-encoding-detector", "file-checksum-verifier",
+      "grok-log-pattern-builder", "openlineage-event-generator"],
+    "dev-utilities": ["curl-to-python-converter", "ndjson-converter",
+      "pandas-to-sql-ddl-generator", "dag-dependency-visualiser",
+      "kubernetes-pod-operator-calculator", "spark-skew-shuffle-estimator"],
+    "dbt-platform": ["dbt-jinja-macro-playground", "dbt-ci", "dbt-cloud-cost"]
+  };
+  for (const [id, toolIds] of Object.entries(expected)) {
+    const chain = P.chainById(id);
+    assert.deepEqual(chain.steps.filter(s => s.toolId).map(s => s.toolId), toolIds, id);
+    const res = await P.runChain(id, chain.sample, runner);
+    assert.equal(res.status, "ok", id + ": " +
+      res.steps.map(s => s.label + "=" + s.status + (s.error ? " (" + s.error + ")" : "")).join("; "));
+    for (const s of res.steps) assert.ok(s.output && s.output.trim().length > 20, id + " " + s.label);
+    // Generated summary step closes every new chain.
+    const last = res.steps[res.steps.length - 1];
+    assert.equal(last.kind, "generated", id + " summary kind");
+    assert.match(last.output, /## Steps/, id + " summary");
+  }
+  // kv chains: sample supplies every key, so no assumed figures.
+  for (const id of ["cloud-cost-compare", "ingestion-storage"]) {
+    const res = await P.runChain(id, P.chainById(id).sample, runner);
+    assert.deepEqual(res.assumptions, [], id + " sample assumptions");
+  }
+  // Curl sample carries only the YOUR_API_TOKEN placeholder, and the
+  // converter masks it into an environment lookup.
+  const dev = P.chainById("dev-utilities");
+  assert.match(dev.sample, /Bearer YOUR_API_TOKEN/);
+  const devRes = await P.runChain("dev-utilities", dev.sample, runner);
+  assert.match(devRes.steps[0].output, /os\.environ\["API_TOKEN"\]/);
+  assert.doesNotMatch(devRes.steps[0].output, /YOUR_API_TOKEN/);
+});
+
+test("sectioned chains: missing section is a loud optional skip, rest still run", async () => {
+  const calls = [];
+  const fake = (toolId, input) => { calls.push([toolId, input]); return "out"; };
+  const res = await P.runChain("sql-authoring",
+    "## values\nORD-1001\nORD-1002", fake);
+  assert.equal(res.status, "partial");
+  assert.deepEqual(calls.map(c => c[0]), ["sql-in-list-builder"]);
+  assert.equal(calls[0][1], "ORD-1001\nORD-1002");
+  const caseStep = res.steps[0];
+  assert.equal(caseStep.status, "error");
+  assert.match(caseStep.error, /no '## case' section/);
+  assert.equal(res.steps[1].status, "ok");
+  assert.equal(res.steps[res.steps.length - 1].status, "ok");
+  // No section headers at all: whole paste goes to each step.
+  const bare = await P.runChain("sql-authoring",
+    "status: paid -> Revenue", fake);
+  assert.equal(bare.steps[0].input, "status: paid -> Revenue");
 });

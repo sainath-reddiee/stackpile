@@ -461,6 +461,198 @@
                       "a": "No \u2014 runs in your browser tab."
                 }
           ]
+    },
+    {
+      toolId: "databricks-cost",
+      queryIntent: "databricks cost calculator dbu price per month",
+      title: "Price a Databricks ETL job (DBU + VM)",
+      exampleInput: "dbu_per_hour=12\nhours_per_day=10\ndays_per_month=22\nprice_per_dbu=0.55\nvm_cost_per_hour=1.80",
+      exampleOutputSummary: "Monthly DBU cost plus VM cost, per-run view, and the idle-hours warning if the cluster runs 24x7.",
+      steps: ["Enter DBU/hour for the cluster size and your contract price per DBU (editable assumption).", "Add VM cost/hour \u2014 DBU alone understates the bill.", "Compare scheduled hours vs always-on; jobs clusters usually win."],
+      faq: [
+        { q: "Are rates live?", a: "No \u2014 editable assumptions dated Dec 2026; verify against your cloud bill/contract." },
+        { q: "DBU vs VM split?", a: "Both lines are shown separately so you can see which dominates." }
+      ]
+    },
+    {
+      toolId: "redshift-cost",
+      queryIntent: "redshift cost calculator nodes ra3 price per month",
+      title: "Price a 6-node Redshift cluster",
+      exampleInput: "nodes=6\nprice_per_node_hour=1.086\nhours_per_day=24\nstorage_tb=45",
+      exampleOutputSummary: "Compute cost for the node count/hours plus managed storage, with pause-schedule savings shown.",
+      steps: ["Enter node count and price per node-hour from your region/contract.", "Add storage TB for the RA3 managed-storage line.", "Try fewer hours/day to price pause/resume for dev clusters."],
+      faq: [
+        { q: "Serverless vs provisioned?", a: "This prices provisioned nodes; compare RPU-hours separately for serverless." },
+        { q: "Are rates live?", a: "No \u2014 editable Dec 2026 assumptions; confirm in your AWS bill." }
+      ]
+    },
+    {
+      toolId: "azure-fabric-capacity",
+      queryIntent: "azure fabric capacity cost calculator cu sku",
+      title: "Price Fabric F128 capacity with pause hours",
+      exampleInput: "cu=128\nhours_per_day=12\ndays_per_month=22\nprice_per_cu_hour=0.18",
+      exampleOutputSummary: "SKU mapping (F128), monthly CU-hour cost at 12h/day, and the saving vs running 24x7.",
+      steps: ["Enter capacity units (CU) for your SKU.", "Set active hours/day \u2014 pausing overnight is the big lever.", "Check smoothing/bursting notes before downsizing."],
+      faq: [
+        { q: "What is a CU?", a: "Capacity unit; F64 = 64 CU, F128 = 128 CU, billed per CU-hour while active." },
+        { q: "Are rates live?", a: "No \u2014 editable Dec 2026 assumption; verify in Azure pricing." }
+      ]
+    },
+    {
+      toolId: "snowflake-auto-suspend",
+      queryIntent: "snowflake auto suspend savings calculator idle credits",
+      title: "Auto-suspend 600s to 60s: idle credit saving",
+      exampleInput: "credits_per_hour=4\nsessions_per_day=60\ncurrent_suspend_seconds=600\nproposed_suspend_seconds=60\nprice_per_credit=3",
+      exampleOutputSummary: "Idle credits burned after each session at 600s vs 60s suspend, monthly saving, and resume-latency caveat.",
+      steps: ["Enter warehouse credits/hour and sessions per day.", "Compare current vs proposed auto-suspend seconds.", "Keep resume latency in mind for BI-facing warehouses."],
+      faq: [
+        { q: "Any downside to 60s?", a: "More cold resumes (seconds of latency); fine for batch, test for dashboards." },
+        { q: "Minimum billing?", a: "Snowflake bills a 60s minimum per resume \u2014 included in the math." }
+      ]
+    },
+    {
+      toolId: "airflow-data-interval-calculator",
+      queryIntent: "airflow data interval logical date calculator timezone",
+      title: "Data interval for a daily IST DAG",
+      exampleInput: "@daily | 2026-01-01 | Asia/Kolkata | 2026-01-08",
+      exampleOutputSummary: "Each run's logical_date, data_interval_start/end in IST and UTC, and when the run actually fires.",
+      steps: ["Give schedule, start date, timezone and an end date to preview runs.", "Read interval start/end \u2014 that is the data each run should process.", "Check the UTC conversion before hardcoding dates in SQL."],
+      faq: [
+        { q: "Why does @daily fire a day late?", a: "Airflow runs at the END of the interval; the table shows both instants." },
+        { q: "Timezone handling?", a: "IANA names only; invalid zones fail loudly instead of guessing." }
+      ]
+    },
+    {
+      toolId: "pipeline-sla-freshness-deadline",
+      queryIntent: "pipeline sla freshness deadline latest start calculator",
+      title: "Latest start for a 07:00 freshness deadline",
+      exampleInput: "deadline=07:00, runtime=45m, buffer=15m, upstream_delay=20m",
+      exampleOutputSummary: "Latest pipeline start (06:00) and latest upstream-ready time, with buffer stated explicitly.",
+      steps: ["State the deadline data must be ready by.", "Subtract runtime and buffer; add upstream delay for the source SLA.", "Alert on start-time breach, not just deadline breach."],
+      faq: [
+        { q: "Why a buffer?", a: "Runtime variance is real; buffer converts it from a miss into headroom." },
+        { q: "Overnight deadlines?", a: "Times wrap correctly across midnight." }
+      ]
+    },
+    {
+      toolId: "curl-to-python-converter",
+      queryIntent: "curl to python requests converter online",
+      title: "Convert a vendor cURL example to Python",
+      exampleInput: "curl -X GET 'https://api.example.com/v1/orders?limit=100' -H 'Authorization: Bearer <redacted>' -H 'Accept: application/json'",
+      exampleOutputSummary: "requests.get code with params/headers split out and the bearer secret masked to an environment variable.",
+      steps: ["Paste the cURL exactly as the vendor docs give it.", "Secrets are masked and read from env vars \u2014 never hardcode them.", "Add pagination/retry handling before production use."],
+      faq: [
+        { q: "Is my token uploaded?", a: "No \u2014 conversion runs in your browser; secrets are masked in output." },
+        { q: "POST bodies?", a: "JSON/form/multipart bodies are converted too." }
+      ]
+    },
+    {
+      toolId: "ndjson-converter",
+      queryIntent: "ndjson to csv json array converter",
+      title: "Flatten NDJSON orders to CSV",
+      exampleInput: "{\"order_id\":101,\"status\":\"paid\",\"amount\":249.5}\n{\"order_id\":102,\"status\":\"pending\",\"amount\":99}",
+      exampleOutputSummary: "JSON array + CSV with the union of keys as columns; missing keys become empty, bad lines fail with line number.",
+      steps: ["Paste one JSON object per line.", "Check the detected key union \u2014 sparse keys become mostly-empty columns.", "Copy CSV for spreadsheets or JSON array for loaders."],
+      faq: [
+        { q: "Nested objects?", a: "Flattened with dot-path column names." },
+        { q: "Invalid line?", a: "Fails loudly naming the line, instead of silently dropping it." }
+      ]
+    },
+    {
+      toolId: "spark-skew-shuffle-estimator",
+      queryIntent: "spark data skew shuffle estimator salting broadcast",
+      title: "Estimate skew on an 800 GB shuffle join",
+      exampleInput: "800 GB shuffle, 400 partitions, largest key is 22% of the data, 20 executors with 5 cores each, small table 6 GB",
+      exampleOutputSummary: "Per-partition sizes, the hot partition from the 22% key, spill risk, and salting/broadcast/AQE options ranked.",
+      steps: ["Describe shuffle size, partitions, largest-key share and executor shape.", "Read the hot-partition size vs executor memory first.", "Try salting the hot key or broadcasting the 6 GB side if it fits."],
+      faq: [
+        { q: "Is 22% skew bad?", a: "Yes \u2014 one task gets ~88x the median partition; the estimate shows why it straggles." },
+        { q: "AQE enough?", a: "AQE skew-join helps; salting is the deterministic fix for a known hot key." }
+      ]
+    },
+    {
+      toolId: "anomaly-threshold-calculator",
+      queryIntent: "anomaly detection threshold calculator row count zscore",
+      title: "Row-count alert threshold from 8 days of history",
+      exampleInput: "day,row_count\n2026-12-01,10240\n2026-12-02,10180\n2026-12-03,10310\n2026-12-04,10090\n2026-12-05,10220\n2026-12-06,10150\n2026-12-07,4100\n2026-12-08,10260",
+      exampleOutputSummary: "Mean/median/MAD and z-score thresholds; the 4,100 day is flagged, normal days are not.",
+      steps: ["Paste day + metric CSV from your pipeline history.", "Prefer median/MAD when history already contains incidents.", "Wire the threshold into Soda/dbt freshness or row-count checks."],
+      faq: [
+        { q: "Mean or median?", a: "Median/MAD resist the very outliers you alert on; both are shown." },
+        { q: "How much history?", a: "More is better; under ~14 points treat thresholds as provisional." }
+      ]
+    },
+    {
+      toolId: "date-spine-generator",
+      queryIntent: "date spine generator sql snowflake bigquery calendar",
+      title: "Snowflake date spine for 2026",
+      exampleInput: "2026-01-01 to 2026-12-31 daily snowflake",
+      exampleOutputSummary: "GENERATOR-based spine SQL with calendar columns (day/week/month/quarter) to left-join facts onto.",
+      steps: ["Give start, end, grain and dialect in one line.", "Left-join your aggregate so zero days appear as zero, not missing.", "Materialise as a calendar dimension if many models need it."],
+      faq: [
+        { q: "Which dialects?", a: "Snowflake, BigQuery, Postgres, DuckDB and Spark idioms." },
+        { q: "Fiscal calendar?", a: "Calendar columns are stated assumptions \u2014 adjust fiscal offsets explicitly." }
+      ]
+    },
+    {
+      toolId: "sql-case-when-generator",
+      queryIntent: "sql case when generator status mapping",
+      title: "CASE WHEN buckets from a status mapping",
+      exampleInput: "status: paid -> Revenue, pending -> Pipeline, refunded -> Refund, cancelled -> Lost",
+      exampleOutputSummary: "CASE expression with one WHEN per mapping and an explicit ELSE 'Other' so unmapped values are visible.",
+      steps: ["Write mappings as value -> label, comma separated.", "Check the ELSE bucket \u2014 new statuses land there, not in a wrong bucket.", "Paste into the model and add a test on the ELSE share."],
+      faq: [
+        { q: "Ranges too?", a: "Yes: amount: 0-99 -> Small, 100+ -> Large generates range WHENs." },
+        { q: "Duplicate values?", a: "Rejected loudly instead of emitting dead WHEN branches." }
+      ]
+    },
+    {
+      toolId: "sql-in-list-builder",
+      queryIntent: "sql in list builder quote escape dedupe",
+      title: "Safe IN list from a pasted id column",
+      exampleInput: "ORD-1001\nORD-1002\nO'Brien-7\nORD-1001",
+      exampleOutputSummary: "Deduped, quoted IN ('ORD-1001', ...) with the apostrophe escaped as O''Brien and duplicates reported.",
+      steps: ["Paste one value per line (or a JSON array / CSV column).", "Duplicates and NULLs are reported, not silently kept.", "Copy the IN list; for thousands of values use a temp table instead."],
+      faq: [
+        { q: "Numbers vs strings?", a: "Type is detected; numeric lists stay unquoted." },
+        { q: "Injection-safe?", a: "Single quotes are doubled per SQL rules; still prefer bind variables in apps." }
+      ]
+    },
+    {
+      toolId: "dbt-jinja-macro-playground",
+      queryIntent: "dbt jinja macro playground render compiled sql",
+      title: "Render a column-loop dbt macro",
+      exampleInput: "vars: env=prod, cols=[order_id, customer_id, total]\n---\nselect {% for c in cols %}{{ c }}{% if not loop.last %}, {% endif %}{% endfor %} from {{ ref('stg_orders') }}",
+      exampleOutputSummary: "Compiled SQL with the loop expanded and ref() resolved to a placeholder relation, rendered in a sandbox.",
+      steps: ["Declare vars above the --- line, template below.", "Render and eyeball commas/whitespace before committing the macro.", "Paste the compiled SQL into your warehouse to sanity-check it."],
+      faq: [
+        { q: "Full Jinja?", a: "A sandboxed subset (for/if/set, ref/source/config stubs); unsupported tags fail loudly." },
+        { q: "Does it run dbt?", a: "No \u2014 deterministic local rendering, nothing uploaded." }
+      ]
+    },
+    {
+      toolId: "openlineage-event-generator",
+      queryIntent: "openlineage event generator from sql insert select",
+      title: "OpenLineage run event from INSERT..SELECT",
+      exampleInput: "insert into mart.order_summary (order_id, total_amount) select order_id, sum(amount) as total_amount from raw.orders group by order_id",
+      exampleOutputSummary: "START/COMPLETE run events JSON with job, inputs (raw.orders), outputs (mart.order_summary) and column lineage.",
+      steps: ["Paste the INSERT..SELECT (or CREATE TABLE AS) that loads the mart.", "Check detected inputs/outputs against the real job.", "Emit the event from your orchestrator with the real run id."],
+      faq: [
+        { q: "Column lineage?", a: "Output columns are mapped to source columns where the SQL allows." },
+        { q: "Which spec version?", a: "OpenLineage run-event shape with facets; validate against your backend." }
+      ]
+    },
+    {
+      toolId: "grok-log-pattern-builder",
+      queryIntent: "grok pattern builder access log parser",
+      title: "Grok pattern from an access-log line",
+      exampleInput: "203.0.113.7 - alice [10/Oct/2026:13:55:36 +0000] \"GET /api/orders?id=42 HTTP/1.1\" 200 2326 84ms",
+      exampleOutputSummary: "Grok pattern with named fields (ip, user, timestamp, method, path, status, bytes, duration) plus a test match.",
+      steps: ["Paste 1-3 sample lines of the same format.", "Recognised tokens become fields; other words stay literal.", "Test the pattern against a second line before deploying the parser."],
+      faq: [
+        { q: "Custom fields?", a: "Unrecognised segments stay literal so you see exactly what to name." },
+        { q: "Logstash vs Vector?", a: "Standard grok syntax works in Logstash/Fluentd-style parsers." }
+      ]
     }
   ];
 

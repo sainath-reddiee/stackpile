@@ -2,7 +2,7 @@
  * Stackpile DE click pipelines: end-to-end chains over the existing
  * data-engineering accelerator tools.
  *
- * Why this exists: the 61 DE tools are strong single steps, but
+ * Why this exists: the DE tools are strong single steps, but
  * engineers work end-to-end (onboard a table, ship a model, stand up
  * a pipeline). A chain runs the steps in order, mapping each step's
  * output into the next tool's native input, with every step's output
@@ -278,6 +278,29 @@ function (root, sniff) {
     };
   }
 
+  /* Sectioned input for heterogeneous chains: "## name" headers split
+   * one paste into per-tool artifacts. No headers at all -> the whole
+   * paste goes to the step (single-artifact use; the tool itself
+   * validates). Headers present but this section missing -> loud
+   * error naming the section to add; these steps are optional, so
+   * the sections that are present still run. */
+  function sectionInput(ctx, name, label) {
+    var re = /^##\s+([A-Za-z0-9_-]+)\s*$/gm, m, found = null, any = false;
+    while ((m = re.exec(ctx.original))) {
+      any = true;
+      if (m[1].toLowerCase() === name) {
+        var start = re.lastIndex;
+        var rest = ctx.original.slice(start);
+        var next = /^##\s+[A-Za-z0-9_-]+\s*$/m.exec(rest);
+        found = rest.slice(0, next ? next.index : undefined).trim();
+      }
+    }
+    if (found) return found;
+    if (!any) return ctx.original;
+    throw new Error(label + ": no '## " + name + "' section in your input — add one " +
+      "with that header; this step is skipped, the other sections still run.");
+  }
+
   /* ---------------- chain definitions ----------------
    * step: {toolId|null, label, optional?, build(ctx, results)->input,
    *        generate?(ctx, results)->output for local steps} */
@@ -494,6 +517,130 @@ function (root, sniff) {
             return "purge orders older than 730 days on placed_at, batch 10000, snowflake";
           } },
         { toolId: null, label: "Security summary", generate: summaryStep("Access & security review") }
+      ]
+    },
+    {
+      id: "cloud-cost-compare",
+      title: "Cloud cost comparison",
+      desc: "Usage figures in — Azure Fabric, Databricks, Redshift, Snowflake Cortex AI, BI dashboard and egress costs side by side.",
+      inputLabel: "key=value lines: cu, azure_hours_per_day, databricks_hours_per_day, redshift_hours_per_day, days_per_month, dbu_per_hour, nodes, dashboards, egress_gb_per_month (rates editable)",
+      sample: "cu=64\nazure_hours_per_day=10\ndays_per_month=22\nprice_per_cu_hour=0.18\ndbu_per_hour=16\ndatabricks_hours_per_day=8\nprice_per_dbu=0.55\nvm_cost_per_hour=2.40\nnodes=4\nprice_per_node_hour=1.086\nredshift_hours_per_day=24\nstorage_tb=30\ninput_tokens_millions=120\noutput_tokens_millions=30\nprice_per_million_input=3\nprice_per_million_output=15\ndashboards=40\nrefreshes_per_day=24\nqueries_per_refresh=12\ngb_per_query=2.5\nprice_per_tb=6.25\ncache_hit_pct=30\negress_gb_per_month=20000\nrate_per_gb=0.09",
+      steps: [
+        { toolId: "azure-fabric-capacity", label: "Azure Fabric capacity cost",
+          build: function (ctx) { return "cu=" + kv(ctx,"cu","64") + "\nhours_per_day=" + kv(ctx,"azure_hours_per_day","10") + "\ndays_per_month=" + kv(ctx,"days_per_month","22") + "\nprice_per_cu_hour=" + kv(ctx,"price_per_cu_hour","0.18"); } },
+        { toolId: "databricks-cost", label: "Databricks cost",
+          build: function (ctx) { return "dbu_per_hour=" + kv(ctx,"dbu_per_hour","16") + "\nhours_per_day=" + kv(ctx,"databricks_hours_per_day","8") + "\ndays_per_month=" + kv(ctx,"days_per_month","22") + "\nprice_per_dbu=" + kv(ctx,"price_per_dbu","0.55") + "\nvm_cost_per_hour=" + kv(ctx,"vm_cost_per_hour","2.40"); } },
+        { toolId: "redshift-cost", label: "Redshift cost",
+          build: function (ctx) { return "nodes=" + kv(ctx,"nodes","4") + "\nprice_per_node_hour=" + kv(ctx,"price_per_node_hour","1.086") + "\nhours_per_day=" + kv(ctx,"redshift_hours_per_day","24") + "\nstorage_tb=" + kv(ctx,"storage_tb","30"); } },
+        { toolId: "snowflake-cortex-ai-cost", label: "Snowflake Cortex AI cost",
+          build: function (ctx) { return "input_tokens_millions=" + kv(ctx,"input_tokens_millions","120") + "\noutput_tokens_millions=" + kv(ctx,"output_tokens_millions","30") + "\nprice_per_million_input=" + kv(ctx,"price_per_million_input","3") + "\nprice_per_million_output=" + kv(ctx,"price_per_million_output","15"); } },
+        { toolId: "bi-dashboard-query-cost", label: "BI dashboard query cost",
+          build: function (ctx) { return "dashboards=" + kv(ctx,"dashboards","40") + "\nrefreshes_per_day=" + kv(ctx,"refreshes_per_day","24") + "\nqueries_per_refresh=" + kv(ctx,"queries_per_refresh","12") + "\ngb_per_query=" + kv(ctx,"gb_per_query","2.5") + "\nprice_per_tb=" + kv(ctx,"price_per_tb","6.25") + "\ncache_hit_pct=" + kv(ctx,"cache_hit_pct","30"); } },
+        { toolId: "cloud-egress", label: "Cloud egress cost",
+          build: function (ctx) { return "egress_gb_per_month=" + kv(ctx,"egress_gb_per_month","20000") + "\nrate_per_gb=" + kv(ctx,"rate_per_gb","0.09"); } },
+        { toolId: null, label: "Cost comparison summary", generate: summaryStep("Cloud cost comparison") }
+      ]
+    },
+    {
+      id: "ingestion-storage",
+      title: "Ingestion & storage cost",
+      desc: "Volumes in — ingestion tool, Snowpipe, S3 storage, lifecycle savings and Snowflake time-travel costs out.",
+      inputLabel: "key=value lines: monthly_active_rows, files_per_day, standard_tb, infrequent_tb, glacier_tb, total_tb, cold_pct, table_tb, retention_days (rates editable)",
+      sample: "monthly_active_rows=50000000\nprice_per_million_rows=8\nconnectors=25\nfiles_per_day=5000\navg_file_mb=20\nprice_per_credit=3\nstandard_tb=50\ninfrequent_tb=100\nglacier_tb=200\ndeep_archive_tb=500\ntotal_tb=500\ncold_pct=60\ncurrent_rate_per_gb=0.023\narchive_rate_per_gb=0.004\nretrieval_gb_per_month=500\ntable_tb=10\ndaily_churn_pct=2\nretention_days=7\nprice_per_tb_month=23",
+      steps: [
+        { toolId: "ingestion-tool-cost", label: "Ingestion tool cost",
+          build: function (ctx) { return "monthly_active_rows=" + kv(ctx,"monthly_active_rows","50000000") + "\nprice_per_million_rows=" + kv(ctx,"price_per_million_rows","8") + "\nconnectors=" + kv(ctx,"connectors","25"); } },
+        { toolId: "snowpipe-cost", label: "Snowpipe cost",
+          build: function (ctx) { return "files_per_day=" + kv(ctx,"files_per_day","5000") + "\navg_file_mb=" + kv(ctx,"avg_file_mb","20") + "\nprice_per_credit=" + kv(ctx,"price_per_credit","3"); } },
+        { toolId: "s3-storage-cost", label: "S3 storage cost",
+          build: function (ctx) { return "standard_tb=" + kv(ctx,"standard_tb","50") + "\ninfrequent_tb=" + kv(ctx,"infrequent_tb","100") + "\nglacier_tb=" + kv(ctx,"glacier_tb","200") + "\ndeep_archive_tb=" + kv(ctx,"deep_archive_tb","500"); } },
+        { toolId: "storage-lifecycle-savings", label: "Storage lifecycle savings",
+          build: function (ctx) { return "total_tb=" + kv(ctx,"total_tb","500") + "\ncold_pct=" + kv(ctx,"cold_pct","60") + "\ncurrent_rate_per_gb=" + kv(ctx,"current_rate_per_gb","0.023") + "\narchive_rate_per_gb=" + kv(ctx,"archive_rate_per_gb","0.004") + "\nretrieval_gb_per_month=" + kv(ctx,"retrieval_gb_per_month","500"); } },
+        { toolId: "snowflake-time-travel-cost", label: "Snowflake time-travel cost",
+          build: function (ctx) { return "table_tb=" + kv(ctx,"table_tb","10") + "\ndaily_churn_pct=" + kv(ctx,"daily_churn_pct","2") + "\nretention_days=" + kv(ctx,"retention_days","7") + "\nprice_per_tb_month=" + kv(ctx,"price_per_tb_month","23"); } },
+        { toolId: null, label: "Ingestion & storage summary", generate: summaryStep("Ingestion & storage cost") }
+      ]
+    },
+    {
+      id: "sql-authoring",
+      title: "SQL authoring",
+      desc: "Sectioned paste in — CASE WHEN, IN list, join preview, date spine and date-format conversion out.",
+      inputLabel: "Sections headed ## case, ## values, ## join, ## spine, ## date-format (omit a section to skip that step)",
+      sample: "## case\nstatus: paid -> Revenue, pending -> Pipeline, refunded -> Refund, cancelled -> Lost\n## values\nORD-1001\nORD-1002\nO'Brien-7\nORD-1001\n## join\nleft:\norder_id,customer_id,total\n101,1,50\n102,2,75\n103,3,20\n104,2,10\nright:\ncustomer_id,name,region\n1,Asha,IN\n2,Ravi,IN\n4,Mei,SG\nkey: customer_id\ntype: left\n## spine\n2026-01-01 to 2026-12-31 daily snowflake\n## date-format\n%Y-%m-%d %H:%M:%S",
+      steps: [
+        { toolId: "sql-case-when-generator", label: "CASE WHEN generator", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "case", "CASE WHEN generator"); } },
+        { toolId: "sql-in-list-builder", label: "IN-list builder", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "values", "IN-list builder"); } },
+        { toolId: "join-visualiser", label: "Join visualiser", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "join", "Join visualiser"); } },
+        { toolId: "date-spine-generator", label: "Date spine", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "spine", "Date spine"); } },
+        { toolId: "date-format-code-converter", label: "Date format converter", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "date-format", "Date format converter"); } },
+        { toolId: null, label: "SQL authoring summary", generate: summaryStep("SQL authoring") }
+      ]
+    },
+    {
+      id: "data-quality-observability",
+      title: "Data quality & observability",
+      desc: "Sectioned paste in — anomaly thresholds, CSV format detection, checksum verification, grok log pattern and OpenLineage event out.",
+      inputLabel: "Sections headed ## counts, ## csv, ## checksum, ## logs, ## lineage (omit a section to skip that step)",
+      sample: "## counts\nday,row_count\n2026-12-01,10240\n2026-12-02,10180\n2026-12-03,10310\n2026-12-04,10090\n2026-12-05,10220\n2026-12-06,10150\n2026-12-07,4100\n2026-12-08,10260\n2026-12-09,10190\n2026-12-10,10340\n## csv\norder_id,customer,amount,placed_on,postcode\n1001,\"Acme, Inc.\",1299.50,2026-12-01,001234\n1002,Beta Traders,250.00,2026-12-02,560001\n1003,Gamma Labs,,2026-12-03,110001\n## checksum\nmanifest:\norders.csv  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\ncustomers.csv  7ab89ee68f05e585abbdf75303e58bbac519161a2fac7f5fc6fa273b8c1b6c22\n---\nfile: orders.csv\nabc\nfile: customers.csv\nid,name\n1,Asha\n2,Ravi\n## logs\n203.0.113.7 - alice [10/Oct/2026:13:55:36 +0000] \"GET /api/orders?id=42 HTTP/1.1\" 200 2326 \"https://example.com/cart\" \"Mozilla/5.0\" 84ms\n198.51.100.23 - bob [10/Oct/2026:13:55:41 +0000] \"POST /api/checkout HTTP/1.1\" 201 512 \"-\" \"curl/8.0\" 132ms\n## lineage\ninsert into mart.order_summary (order_id, customer_id, total_amount)\nselect o.order_id, o.customer_id, sum(o.amount) as total_amount\nfrom raw.orders o\njoin raw.customers c on c.customer_id = o.customer_id\ngroup by 1, 2",
+      steps: [
+        { toolId: "anomaly-threshold-calculator", label: "Anomaly thresholds", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "counts", "Anomaly thresholds"); } },
+        { toolId: "csv-delimiter-encoding-detector", label: "CSV delimiter/encoding detection", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "csv", "CSV delimiter/encoding detection"); } },
+        { toolId: "file-checksum-verifier", label: "Checksum verification", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "checksum", "Checksum verification"); } },
+        { toolId: "grok-log-pattern-builder", label: "Grok log pattern", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "logs", "Grok log pattern"); } },
+        { toolId: "openlineage-event-generator", label: "OpenLineage event", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "lineage", "OpenLineage event"); } },
+        { toolId: null, label: "Quality & observability summary", generate: summaryStep("Data quality & observability") }
+      ]
+    },
+    {
+      id: "dev-utilities",
+      title: "Dev utilities",
+      desc: "Sectioned paste in — cURL to Python, NDJSON conversion, pandas dtypes to DDL, DAG layers, Kubernetes pod sizing and Spark skew estimate out.",
+      inputLabel: "Sections headed ## curl, ## ndjson, ## dtypes, ## dag, ## kubernetes, ## spark (use YOUR_API_TOKEN, never a real secret)",
+      sample: "## curl\ncurl -X GET 'https://api.example.com/v1/orders?limit=100&page=1' -H 'Authorization: Bearer YOUR_API_TOKEN' -H 'Accept: application/json'\n## ndjson\n{\"order_id\":101,\"customer\":\"Asha\",\"amount\":249.5}\n{\"order_id\":102,\"customer\":\"Ben\",\"amount\":99,\"coupon\":\"SAVE10\"}\n{\"order_id\":103,\"customer\":\"Cora\",\"amount\":1200}\n## dtypes\norder_id          int64\ncustomer_name    object\namount          float64\nis_paid            bool\ncreated_at  datetime64[ns]\ndtype: object\n## dag\nextract -> transform\ntransform -> load\ntransform -> quality_check\nquality_check -> load\n## kubernetes\ncpu=2, memory=4Gi, parallel=10, quota_cpu=32, quota_memory=64Gi\n## spark\n500 GB shuffle, 200 partitions, largest key is 18% of the data, 20 executors with 5 cores each, small table 8 GB",
+      steps: [
+        { toolId: "curl-to-python-converter", label: "cURL to Python", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "curl", "cURL to Python"); } },
+        { toolId: "ndjson-converter", label: "NDJSON conversion", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "ndjson", "NDJSON conversion"); } },
+        { toolId: "pandas-to-sql-ddl-generator", label: "pandas dtypes to SQL DDL", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "dtypes", "pandas dtypes to SQL DDL"); } },
+        { toolId: "dag-dependency-visualiser", label: "DAG dependency layers", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "dag", "DAG dependency layers"); } },
+        { toolId: "kubernetes-pod-operator-calculator", label: "Kubernetes pod sizing", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "kubernetes", "Kubernetes pod sizing"); } },
+        { toolId: "spark-skew-shuffle-estimator", label: "Spark skew/shuffle estimate", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "spark", "Spark skew/shuffle estimate"); } },
+        { toolId: null, label: "Dev utilities summary", generate: summaryStep("Dev utilities") }
+      ]
+    },
+    {
+      id: "dbt-platform",
+      title: "dbt platform",
+      desc: "Macro template + platform figures in — rendered Jinja, dbt CI workflow and dbt Cloud cost out.",
+      inputLabel: "## macro section (vars header + Jinja template), plus key=value lines: seats, price_per_seat, model_runs_per_month, price_per_1000_runs",
+      sample: "## macro\nvars: start_date=2026-01-01, env=prod, cols=[order_id, customer_id, total]\n---\n{{ config(materialized='table', tags=['daily']) }}\nselect\n{% for c in cols %}  {{ c }}{{ ',' if not loop.last }}\n{% endfor %}from {{ ref('stg_orders') }}\nwhere placed_on >= '{{ var('start_date') }}'\n{% if env == 'prod' %}  and is_test = false{% endif %}\n## cost\nseats=12\nprice_per_seat=100\nmodel_runs_per_month=800000\nprice_per_1000_runs=0.50",
+      steps: [
+        { toolId: "dbt-jinja-macro-playground", label: "Jinja macro render", optional: true,
+          build: function (ctx) { return sectionInput(ctx, "macro", "Jinja macro render"); } },
+        { toolId: "dbt-ci", label: "dbt CI workflow", optional: true,
+          build: function (ctx) {
+            ctx.assumptions.push("dbt-ci: project name 'my_project', adapter 'snowflake', " +
+              "branch 'main' assumed — edit the step input to your real values");
+            return "my_project | snowflake | main";
+          } },
+        { toolId: "dbt-cloud-cost", label: "dbt Cloud cost",
+          build: function (ctx) { return "seats=" + kv(ctx,"seats","12") + "\nprice_per_seat=" + kv(ctx,"price_per_seat","100") + "\nmodel_runs_per_month=" + kv(ctx,"model_runs_per_month","800000") + "\nprice_per_1000_runs=" + kv(ctx,"price_per_1000_runs","0.50"); } },
+        { toolId: null, label: "dbt platform summary", generate: summaryStep("dbt platform") }
       ]
     }
 

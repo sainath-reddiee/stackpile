@@ -287,7 +287,7 @@ test("playgroundRun: DDL sample rows + group-by SQL grid data", () => {
 
 test("exampleTryPlan: fill on same tool, share-link elsewhere", () => {
   const examples = DeExamples.listExamples();
-  assert.equal(examples.length, 16);
+  assert.equal(examples.length, 32);
   const ex = examples[0];
   assert.ok(ex.steps.length > 0 && ex.faq.length > 0);
   const fill = Studio.exampleTryPlan(ex, ex.toolId, DeShare);
