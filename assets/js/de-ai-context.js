@@ -477,6 +477,7 @@
     if (!isDeTool(tool)) {
       currentTool = null;
       if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+      if (root.DeStudio) try { root.DeStudio.maybeMount(tool); } catch (e) {}
       return false;
     }
     currentTool = tool;
@@ -502,6 +503,7 @@
     var useBtn = panel.querySelector("[data-deai-use-input]");
     if (useBtn) { useBtn.hidden = true; useBtn.onclick = null; }
     setStatus("");
+    if (root.DeStudio) try { root.DeStudio.maybeMount(tool); } catch (e) {}
     return true;
   }
 

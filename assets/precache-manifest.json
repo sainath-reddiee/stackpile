@@ -1,11 +1,11 @@
 {
- "build": "4be17c793ee1",
- "totalBytes": 6061573,
+ "build": "fbc85655d27f",
+ "totalBytes": 6185597,
  "entries": [
   {
    "url": "/index.html",
-   "bytes": 384857,
-   "hash": "38dc0a8c376d2dc8"
+   "bytes": 385120,
+   "hash": "9349da6ae4dd92d9"
   },
   {
    "url": "/manifest.webmanifest",
@@ -103,9 +103,29 @@
    "hash": "ac8c5fc1059dc0d1"
   },
   {
-   "url": "/assets/js/de-ai-context.js?v=f9ba42e3",
-   "bytes": 24800,
-   "hash": "f9ba42e391c17e83"
+   "url": "/assets/js/de-ai-context.js?v=09aba3b0",
+   "bytes": 24954,
+   "hash": "09aba3b0245ca05d"
+  },
+  {
+   "url": "/assets/js/de-prompt.js?v=d72c964f",
+   "bytes": 46009,
+   "hash": "d72c964f011721dc"
+  },
+  {
+   "url": "/assets/js/de-pipelines.js?v=7aead1f0",
+   "bytes": 29914,
+   "hash": "7aead1f04e1317cc"
+  },
+  {
+   "url": "/assets/js/de-export.js?v=c7df67f0",
+   "bytes": 27007,
+   "hash": "c7df67f0e92d478e"
+  },
+  {
+   "url": "/assets/js/de-studio.js?v=f6ed9fdd",
+   "bytes": 20677,
+   "hash": "f6ed9fdd326657f5"
   },
   {
    "url": "/assets/js/app-part-11.js?v=12cd9758",
