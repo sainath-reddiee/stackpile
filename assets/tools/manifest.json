@@ -4948,5 +4948,225 @@
   "cat": "Electrical Engineering",
   "name": "Transformer Calculator (Efficiency, Regulation, Losses)",
   "file": "electrical-engineering/transformer-calculator.js"
+ },
+ "access-matrix-auditor": {
+  "cat": "Data Engineering",
+  "name": "Access Matrix Auditor",
+  "file": "data-engineering/access-matrix-auditor.js"
+ },
+ "airflow-connection-uri-builder": {
+  "cat": "Data Engineering",
+  "name": "Airflow Connection URI Builder",
+  "file": "data-engineering/airflow-connection-uri-builder.js"
+ },
+ "airflow-data-interval-calculator": {
+  "cat": "Data Engineering",
+  "name": "Airflow Data Interval Calculator",
+  "file": "data-engineering/airflow-data-interval-calculator.js"
+ },
+ "airflow-retry-timeout": {
+  "cat": "Data Engineering",
+  "name": "Airflow Retry and Timeout Calculator",
+  "file": "data-engineering/airflow-retry-timeout.js"
+ },
+ "anomaly-threshold-calculator": {
+  "cat": "Data Engineering",
+  "name": "Anomaly Threshold Calculator",
+  "file": "data-engineering/anomaly-threshold-calculator.js"
+ },
+ "azure-fabric-capacity": {
+  "cat": "Data Engineering",
+  "name": "Azure Fabric Capacity Calculator",
+  "file": "data-engineering/azure-fabric-capacity.js"
+ },
+ "bi-dashboard-query-cost": {
+  "cat": "Data Engineering",
+  "name": "BI Dashboard Query Cost Calculator",
+  "file": "data-engineering/bi-dashboard-query-cost.js"
+ },
+ "bigquery-cost": {
+  "cat": "Data Engineering",
+  "name": "BigQuery Cost Calculator",
+  "file": "data-engineering/bigquery-cost.js"
+ },
+ "cidr-network-policy-generator": {
+  "cat": "Data Engineering",
+  "name": "CIDR Network Policy Generator",
+  "file": "data-engineering/cidr-network-policy-generator.js"
+ },
+ "cloud-egress": {
+  "cat": "Data Engineering",
+  "name": "Cloud Egress Cost Calculator",
+  "file": "data-engineering/cloud-egress.js"
+ },
+ "csv-delimiter-encoding-detector": {
+  "cat": "Data Engineering",
+  "name": "CSV Delimiter & Encoding Detector",
+  "file": "data-engineering/csv-delimiter-encoding-detector.js"
+ },
+ "curl-to-python-converter": {
+  "cat": "Data Engineering",
+  "name": "cURL to Python Converter",
+  "file": "data-engineering/curl-to-python-converter.js"
+ },
+ "dag-dependency-visualiser": {
+  "cat": "Data Engineering",
+  "name": "DAG Dependency Visualiser",
+  "file": "data-engineering/dag-dependency-visualiser.js"
+ },
+ "databricks-cost": {
+  "cat": "Data Engineering",
+  "name": "Databricks Cost Calculator",
+  "file": "data-engineering/databricks-cost.js"
+ },
+ "date-format-code-converter": {
+  "cat": "Data Engineering",
+  "name": "Date Format Code Converter",
+  "file": "data-engineering/date-format-code-converter.js"
+ },
+ "date-spine-generator": {
+  "cat": "Data Engineering",
+  "name": "Date Spine / Calendar Generator",
+  "file": "data-engineering/date-spine-generator.js"
+ },
+ "dbt-cloud-cost": {
+  "cat": "Data Engineering",
+  "name": "dbt Cloud Cost Calculator",
+  "file": "data-engineering/dbt-cloud-cost.js"
+ },
+ "dbt-jinja-macro-playground": {
+  "cat": "Data Engineering",
+  "name": "dbt Jinja Macro Playground",
+  "file": "data-engineering/dbt-jinja-macro-playground.js"
+ },
+ "file-checksum-verifier": {
+  "cat": "Data Engineering",
+  "name": "File Checksum Verifier",
+  "file": "data-engineering/file-checksum-verifier.js"
+ },
+ "grok-log-pattern-builder": {
+  "cat": "Data Engineering",
+  "name": "Grok Log Pattern Builder",
+  "file": "data-engineering/grok-log-pattern-builder.js"
+ },
+ "ingestion-tool-cost": {
+  "cat": "Data Engineering",
+  "name": "Ingestion Tool Cost Calculator",
+  "file": "data-engineering/ingestion-tool-cost.js"
+ },
+ "join-visualiser": {
+  "cat": "Data Engineering",
+  "name": "JOIN Visualiser & Type Picker",
+  "file": "data-engineering/join-visualiser.js"
+ },
+ "kubernetes-pod-operator-calculator": {
+  "cat": "Data Engineering",
+  "name": "KubernetesPodOperator Calculator",
+  "file": "data-engineering/kubernetes-pod-operator-calculator.js"
+ },
+ "naming-convention-linter": {
+  "cat": "Data Engineering",
+  "name": "Naming Convention Linter",
+  "file": "data-engineering/naming-convention-linter.js"
+ },
+ "ndjson-converter": {
+  "cat": "Data Engineering",
+  "name": "NDJSON Converter",
+  "file": "data-engineering/ndjson-converter.js"
+ },
+ "openlineage-event-generator": {
+  "cat": "Data Engineering",
+  "name": "OpenLineage Event Generator",
+  "file": "data-engineering/openlineage-event-generator.js"
+ },
+ "pandas-to-sql-ddl-generator": {
+  "cat": "Data Engineering",
+  "name": "Pandas to SQL DDL Generator",
+  "file": "data-engineering/pandas-to-sql-ddl-generator.js"
+ },
+ "pipeline-cost-per-run": {
+  "cat": "Data Engineering",
+  "name": "Pipeline Cost Per Run Calculator",
+  "file": "data-engineering/pipeline-cost-per-run.js"
+ },
+ "pipeline-sla-freshness-deadline": {
+  "cat": "Data Engineering",
+  "name": "Pipeline SLA Freshness Deadline Calculator",
+  "file": "data-engineering/pipeline-sla-freshness-deadline.js"
+ },
+ "redshift-cost": {
+  "cat": "Data Engineering",
+  "name": "Redshift Cost Calculator",
+  "file": "data-engineering/redshift-cost.js"
+ },
+ "referential-integrity-checker": {
+  "cat": "Data Engineering",
+  "name": "Referential Integrity Checker",
+  "file": "data-engineering/referential-integrity-checker.js"
+ },
+ "retention-purge-sql-generator": {
+  "cat": "Data Engineering",
+  "name": "Retention Purge SQL Generator",
+  "file": "data-engineering/retention-purge-sql-generator.js"
+ },
+ "s3-storage-cost": {
+  "cat": "Data Engineering",
+  "name": "S3 Storage Cost Calculator",
+  "file": "data-engineering/s3-storage-cost.js"
+ },
+ "snowflake-auto-suspend": {
+  "cat": "Data Engineering",
+  "name": "Warehouse Auto-Suspend Savings Calculator",
+  "file": "data-engineering/snowflake-auto-suspend.js"
+ },
+ "snowflake-cortex-ai-cost": {
+  "cat": "Data Engineering",
+  "name": "Snowflake Cortex AI Cost Calculator",
+  "file": "data-engineering/snowflake-cortex-ai-cost.js"
+ },
+ "snowflake-credit-cost": {
+  "cat": "Data Engineering",
+  "name": "Snowflake Credit Cost Converter",
+  "file": "data-engineering/snowflake-credit-cost.js"
+ },
+ "snowflake-time-travel-cost": {
+  "cat": "Data Engineering",
+  "name": "Time Travel & Fail-safe Cost Calculator",
+  "file": "data-engineering/snowflake-time-travel-cost.js"
+ },
+ "snowpipe-cost": {
+  "cat": "Data Engineering",
+  "name": "Snowpipe File-Sizing & Cost Calculator",
+  "file": "data-engineering/snowpipe-cost.js"
+ },
+ "spark-skew-shuffle-estimator": {
+  "cat": "Data Engineering",
+  "name": "Spark Skew & Shuffle Estimator",
+  "file": "data-engineering/spark-skew-shuffle-estimator.js"
+ },
+ "sql-anti-pattern-linter": {
+  "cat": "Data Engineering",
+  "name": "SQL Anti-Pattern Linter",
+  "file": "data-engineering/sql-anti-pattern-linter.js"
+ },
+ "sql-case-when-generator": {
+  "cat": "Data Engineering",
+  "name": "CASE WHEN Generator",
+  "file": "data-engineering/sql-case-when-generator.js"
+ },
+ "sql-in-list-builder": {
+  "cat": "Data Engineering",
+  "name": "SQL IN-List Builder",
+  "file": "data-engineering/sql-in-list-builder.js"
+ },
+ "sql-query-explainer": {
+  "cat": "Data Engineering",
+  "name": "SQL Query Explainer",
+  "file": "data-engineering/sql-query-explainer.js"
+ },
+ "storage-lifecycle-savings": {
+  "cat": "Data Engineering",
+  "name": "Storage Lifecycle Savings Calculator",
+  "file": "data-engineering/storage-lifecycle-savings.js"
  }
 }
