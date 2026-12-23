@@ -508,3 +508,46 @@ test("join collision: explicit aliased columns, never b.* star", () => {
   assert.match(row.dbtModel.code, /select a\.\*, b_customers\.customer_id as b_customers_customer_id/);
   assert.doesNotMatch(row.dbtModel.code, /b_customers\.\*/);
 });
+
+test("live gap: contract untyped column list + not null/unique tests", () => {
+  const all = P.generateAll("data contract for the orders table with order_id, customer_id, total and placed_on, with not null and unique tests");
+  assert.equal(all.intent.target.name, "orders");
+  assert.deepEqual(all.intent.artifact.columns.map((c) => c.name),
+    ["order_id", "customer_id", "total", "placed_on"]);
+  assert.match(all.dbtSchemaYml.code, /- name: order_id\n        data_type: bigint/);
+  assert.match(all.dbtSchemaYml.code, /- name: total\n        data_type: numeric\(18,2\)/);
+  assert.match(all.dbtSchemaYml.code, /- name: placed_on\n        data_type: date/);
+  assert.match(all.dbtSchemaYml.code, /data_tests:\n          - unique\n          - not_null/);
+  assert.equal((all.dbtSchemaYml.code.match(/- not_null/g) || []).length, 4);
+  assert.doesNotMatch(all.dbtModel.code, /count\(distinct tests\)/);
+  assert.deepEqual(all.intent.unknowns, []);
+});
+
+test("live gap: contract earlier phrasing primary key / not null", () => {
+  const all = P.generateAll("create a data contract for orders with order_id primary key and amount not null");
+  assert.equal(all.intent.target.name, "orders");
+  assert.deepEqual(all.intent.artifact.columns.map((c) => c.name), ["order_id", "amount"]);
+  assert.match(all.dbtSchemaYml.code, /- type: primary_key/);
+  assert.match(all.dbtSchemaYml.code, /- name: amount[\s\S]*- not_null/);
+});
+
+test("live gap: rolling partition/order stated rows frame", () => {
+  const all = P.generateAll("rolling 7 day average of total by customer_id ordered by placed_on");
+  assert.equal(all.intent.window.partition, "customer_id");
+  assert.equal(all.intent.window.orderBy, "placed_on");
+  assert.match(all.dbtModel.code, /avg\(avg_total\) over \(partition by customer_id order by placed_on rows between 6 preceding and current row\)/);
+  assert.match(all.dbtModel.code, /frame is ROWS between 6 preceding/);
+  assert.doesNotMatch(all.dbtModel.code, /order by event_at/);
+  assert.match(all.pyspark.code, /partitionBy\("customer_id"\)\.orderBy\("placed_on"\)\.rowsBetween\(-6, 0\)/);
+});
+
+test("live gap: churn joins/flags verb variant", () => {
+  const all = P.generateAll("joins customers to orders on customer_id and flags customers as churned with a churn_flag if they have no order in the last 90 days");
+  assert.equal(all.intent.source.name, "customers");
+  assert.deepEqual(all.intent.joins.map((j) => [j.table, j.keys]), [["orders", ["customer_id"]]]);
+  assert.equal(all.intent.flags[0].name, "churn_flag");
+  assert.match(all.dbtModel.code, /left join orders as b_orders on a\.customer_id = b_orders\.customer_id/);
+  assert.match(all.dbtModel.code, /case when \(last_order_at is null or last_order_at < current_date - 90\) then true else false end as churn_flag/);
+  assert.match(all.dbtModel.code, /select\n        customer_id,\n        case when/);
+  assert.deepEqual(all.intent.unknowns, []);
+});

@@ -458,3 +458,14 @@ test("artifactCards: routed artifact first, duplicate slot skipped", () => {
   assert.equal(plain.length, 6);
   assert.ok(!plain.some((c) => c.key === "artifact"));
 });
+
+test("semantic coverage rendered as dedicated visible element in results", () => {
+  const fs = require("node:fs");
+  const src = fs.readFileSync(new URL("../assets/js/de-studio.js", import.meta.url), "utf8");
+  // Not only appended to the long status line: renderBundle prepends a
+  // dedicated data-des-semantic element so it cannot be truncated away.
+  assert.match(src, /data-des-semantic/);
+  assert.match(src, /var semLine = semanticText\(validation\)\.trim\(\)/);
+  assert.ok(src.indexOf("data-des-semantic") < src.indexOf("notesHtml(bundle) + cards"),
+    "semantic element precedes notes/cards in results DOM");
+});

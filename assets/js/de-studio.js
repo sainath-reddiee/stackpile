@@ -820,7 +820,11 @@
         '<div class="actions"><button type="button" class="act2" ' +
         'data-des-copy="' + escapeHtml(a.key) + '">Copy</button></div></section>';
     }).join("");
-    wrap.innerHTML = (bundle.aiGenerated
+    var semLine = semanticText(validation).trim();
+    wrap.innerHTML = (semLine
+      ? '<p class="msg" data-des-semantic><strong>' +
+        escapeHtml(semLine) + "</strong></p>"
+      : "") + (bundle.aiGenerated
       ? '<p class="msg"><strong>AI-generated — verify before use.</strong> ' +
         "Validation badges are structural checks, not proof of correctness.</p>"
       : "") + notesHtml(bundle) + cards;

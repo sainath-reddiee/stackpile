@@ -206,7 +206,9 @@
       var km = textAfter.match(/\bon ([a-z][a-z0-9_]*(?:\s*(?:,|and)\s*[a-z][a-z0-9_]*)*)/);
       if (!km) return [];
       return km[1].split(/\s*(?:,|and)\s*/).map(snake).filter(function (k) {
-        return isIdent(k) && !STOP[k] && k !== "order" && k !== "date" || /_id$|_date$/.test(k);
+        return (isIdent(k) && !STOP[k] && k !== "order" && k !== "date" &&
+          ["flags", "flag", "customers", "users"].indexOf(k) === -1) ||
+          /_id$|_date$/.test(k);
       });
     }
     if ((m = eat(/\banti[- ]join ([a-z][a-z0-9_]*) with no ([a-z][a-z0-9_]*)\b/)) ||
@@ -225,7 +227,7 @@
         "either side surface instead of disappearing.");
     }
     // "joining A and B", "join A to B and C", "left join A to B"
-    eatAll(/\b(left |inner |right |full )?(?:join|joining) ([a-z][a-z0-9_]*) (?:to|with|and) ([a-z][a-z0-9_]*(?: (?:tickets|items|events|records))?)(?: and ([a-z][a-z0-9_]*))?/g)
+    eatAll(/\b(left |inner |right |full )?(?:joins?|joining) ([a-z][a-z0-9_]*) (?:to|with|and) ([a-z][a-z0-9_]*(?: (?:tickets|items|events|records))?)(?: and ([a-z][a-z0-9_]*))?/g)
       .forEach(function (mm) {
         if (!joinSourceHint) joinSourceHint = snake(mm[2]);
         var type = (mm[1] || "left ").trim();
@@ -245,7 +247,7 @@
         addJoin(mm[1], "left", mm[2].split(/\s*(?:,|and)\s*/).map(snake), mm[0].trim());
       });
     // "join B on key" (source named elsewhere)
-    eatAll(/\b(left |inner )?join ([a-z][a-z0-9_]*) on ([a-z][a-z0-9_]*)/g)
+    eatAll(/\b(left |inner )?joins? ([a-z][a-z0-9_]*) on ([a-z][a-z0-9_]*)/g)
       .forEach(function (mm) {
         addJoin(mm[2], (mm[1] || "left ").trim(), [snake(mm[3])], mm[0].trim());
       });
@@ -257,13 +259,19 @@
     // ---- conditional flags and rates
     var flags = [], rates = [];
     function condSql(cond) {
-      cond = cond.trim().replace(/[.,;]+$/, "");
+      cond = cond.trim().replace(/[.,;]+$/, "")
+        .replace(/^(?:they |customers? |users? )?(?:have |has )?/, "");
       var cm;
       if ((cm = cond.match(/^no ([a-z][a-z0-9_ ]*?) (?:in )?(?:the )?(?:last )?(\d+) days?$/))) {
-        var col = "last_" + snake(cm[1]);
+        var noun = singular(snake(cm[1]));
+        var isEvent = ["order", "purchase", "event", "activity", "transaction"].indexOf(noun) !== -1;
+        var col = isEvent ? "last_" + noun + "_at" : "last_" + snake(cm[1]);
         todos.push("Flag condition 'no " + cm[1] + " " + cm[2] + " days' read as " +
-          col + " < current_date - " + cm[2] + " — confirm the recency column name.");
-        return col + " < current_date - " + cm[2];
+          col + " < current_date - " + cm[2] + " — confirm the recency column name" +
+          (isEvent ? " (null = never, counts as churned)" : "") + ".");
+        return isEvent
+          ? "(" + col + " is null or " + col + " < current_date - " + cm[2] + ")"
+          : col + " < current_date - " + cm[2];
       }
       if ((cm = cond.match(/^([a-z][a-z0-9_]*) (?:>|>=|<|<=|=|!=) ?(\d+(?:\.\d+)?)$/))) {
         var cname = /s$/.test(cm[1]) && !/_/.test(cm[1]) ? singular(cm[1]) + "_count" : snake(cm[1]);
@@ -278,7 +286,13 @@
         "the CASE condition is a TODO placeholder, not a guess.");
       return "/* TODO condition: " + cond + " */ true";
     }
-    eatAll(/\bflag ([a-z][a-z0-9\- ]*?) (?:if|when) ([^,.;]+(?: and [^,.;]+)?)/g)
+    eatAll(/\bflags? (?:customers? |users? |accounts? )?as ([a-z][a-z0-9\-]*) with an? ([a-z][a-z0-9_]*_flag) (?:if|when) ([^,.;]+(?: and [^,.;]+)?)/g)
+      .forEach(function (mm) {
+        var parts = mm[3].split(/\s+and\s+/).map(condSql);
+        flags.push({ name: snake(mm[2]), condition: parts.join(" and "), raw: mm[0].trim() });
+        assumptions.push("'" + mm[1] + "' flag emitted as boolean column '" + snake(mm[2]) + "'.");
+      });
+    eatAll(/\bflags? ([a-z][a-z0-9\- ]*?) (?:if|when) ([^,.;]+(?: and [^,.;]+)?)/g)
       .forEach(function (mm) {
         var fname = snake(mm[1]) + "_flag";
         var parts = mm[2].split(/\s+and\s+/).map(condSql);
@@ -316,6 +330,19 @@
     if ((m = eat(/\brolling (\d+) ?(day|week|month)s? (average|avg|sum|total)?\b/))) {
       windowSpec = { kind: "rolling", n: parseInt(m[1], 10), unit: m[2],
         agg: m[3] === "sum" || m[3] === "total" ? "sum" : "avg", raw: m[0].trim() };
+      var rollPart = text.match(/\b(?:by|per) ([a-z][a-z0-9_]*)\b[^.]*?\border(?:ed)? by ([a-z][a-z0-9_]*)/) ||
+        text.match(/\bpartition(?:ed)? by ([a-z][a-z0-9_]*)\b[^.]*?\border(?:ed)? by ([a-z][a-z0-9_]*)/);
+      if (rollPart) {
+        windowSpec.partition = snake(rollPart[1]);
+        windowSpec.orderBy = snake(rollPart[2]);
+        eat(new RegExp("\\border(?:ed)? by " + windowSpec.orderBy + "\\b"));
+        assumptions.push("Rolling window partitioned by " + windowSpec.partition +
+          " and ordered by " + windowSpec.orderBy + "; frame is ROWS between " +
+          (windowSpec.n - 1) + " preceding and current row (last " + windowSpec.n +
+          " rows per " + windowSpec.partition + " — equals " + windowSpec.n + " " +
+          windowSpec.unit + "s only at one row per " + windowSpec.unit +
+          "; use RANGE for calendar gaps).");
+      }
     } else if (eat(/\b(?:yoy|year over year|same month last year|compare (?:to )?last year)\b/)) {
       windowSpec = { kind: "yoy", lag: 12, raw: "yoy" };
       assumptions.push("YoY read as lag(12) over monthly grain — confirm the grain is monthly.");
@@ -475,6 +502,51 @@
               "\\b[^,]*\\bnot null\\b").test(text),
             primaryKey: new RegExp("\\b" + mm[1] + "\\b[^,]*\\bprimary key\\b").test(text) });
         });
+      // Untyped column list: "with order_id, customer_id, total and
+      // placed_on, with not null and unique tests" / "order_id primary
+      // key and amount not null". Types inferred by name, stated.
+      var globalNotNull = /\bnot null\b[^.]*\btests?\b/.test(text) ||
+        /\btests?\b[^.]*\bnot null\b/.test(text);
+      var globalUnique = /\bunique\b[^.]*\btests?\b/.test(text) ||
+        /\btests?\b[^.]*\bunique\b/.test(text);
+      eat(/\bnot null and unique tests?\b/); eat(/\bunique and not null tests?\b/);
+      eat(/\b(?:not null|unique) tests?\b/);
+      if (!colTypes.length) {
+        var skip = { contract: 1, data: 1, table: 1, with: 1, and: 1, not: 1,
+          null: 1, unique: 1, tests: 1, test: 1, primary: 1, key: 1,
+          create: 1, enforced: 1, schema: 1, for: 1, the: 1 };
+        var seenCol = {};
+        (text.match(/[a-z][a-z0-9_]*/g) || []).forEach(function (w) {
+          if (skip[w] || seenCol[w]) return;
+          if (!/_/.test(w) && ["amount", "total", "price", "revenue",
+              "status", "region", "email", "name"].indexOf(w) === -1) return;
+          seenCol[w] = 1;
+          var pk = new RegExp("\\b" + w + "\\b[^,]*\\bprimary key\\b").test(text);
+          var nn = pk || globalNotNull ||
+            new RegExp("\\b" + w + "\\b[^,]*\\bnot null\\b").test(text);
+          var dtype = /_id$/.test(w) ? "bigint"
+            : /(_at|timestamp)/.test(w) ? "timestamp"
+            : /(_on|_date|date)$/.test(w) ? "date"
+            : /(amount|total|price|revenue|cost)/.test(w) ? "numeric(18,2)"
+            : "varchar";
+          colTypes.push({ name: w, dataType: dtype, notNull: nn,
+            primaryKey: pk, unique: false, inferredType: true });
+        });
+        if (globalUnique && colTypes.length) {
+          var uq = colTypes.filter(function (c) { return c.primaryKey; })[0] ||
+            colTypes.filter(function (c) { return /_id$/.test(c.name); })[0] ||
+            colTypes[0];
+          uq.unique = true;
+          assumptions.push("'unique tests' applied to '" + uq.name +
+            "' (primary-key/first id column) — move it if another column is unique.");
+        }
+        if (globalNotNull && colTypes.length) assumptions.push(
+          "'not null tests' applied to every named contract column.");
+        if (colTypes.length) assumptions.push("Contract column types inferred " +
+          "from names (" + colTypes.map(function (c) {
+            return c.name + " " + c.dataType; }).join(", ") +
+          ") — confirm exact warehouse types before enforcing.");
+      }
       artifact.columns = colTypes;
       if (!colTypes.length) todos.push("Contract columns/types not named — the " +
         "contract lists TODO placeholder columns; a contract without real " +
@@ -716,7 +788,7 @@
 
     // ---- time window / grain time
     var timeWindow = null;
-    if ((m = eat(/\blast (\d+) (day|days|hour|hours|week|weeks|month|months)\b/))) {
+    if (!flags.length && (m = eat(/\blast (\d+) (day|days|hour|hours|week|weeks|month|months)\b/))) {
       timeWindow = { kind: "last_n", value: parseInt(m[1], 10),
         unit: singular(m[2]), column: null, raw: m[0].trim() };
     } else if (eat(/\byesterday\b/)) {
@@ -785,6 +857,19 @@
       assumptions.push("Grain read from 'one row per ...': " +
         dimensions.map(function (d) { return d.name; }).join(", ") + ".");
     }
+    if (windowSpec && windowSpec.kind === "rolling" && windowSpec.orderBy) {
+      dimensions = dimensions.filter(function (d) {
+        return d.name !== windowSpec.orderBy; });
+      // order column is known (named for ordering), keep it as grain col
+      if (!dimensions.some(function (d) { return d.name === windowSpec.orderBy; })) {
+        dimensions.push({ name: windowSpec.orderBy, known: true, orderOnly: true });
+      }
+      for (var ti = todos.length - 1; ti >= 0; ti--) {
+        if (todos[ti].indexOf("Dimension '" + windowSpec.orderBy + "'") === 0) {
+          todos.splice(ti, 1);
+        }
+      }
+    }
     // A dimension that is really the dedupe/scd key is not a grouping dim.
     if (dedupe && dedupe.key) {
       dimensions = dimensions.filter(function (d) { return d.name !== dedupe.key; });
@@ -805,6 +890,7 @@
       .forEach(function (mm) {
         var v = mm[1];
         if (v === "duplicates") return; // dedupe, handled above
+        if (flags.length && ["order", "orders", "purchase", "activity"].indexOf(v) !== -1) return;
         if (STATUS_VALUES.indexOf(v) !== -1) {
           addFilter("status", "exclude", [v], mm[0].trim());
           assumptions.push("'" + mm[0].trim() + "' read as status != '" + v +
@@ -859,7 +945,8 @@
       });
     eatAll(/\b(?:distinct|unique) ([a-z][a-z0-9_]*)\b/).forEach(function (mm) {
       var col = snake(mm[1]);
-      if (col === "key" || col === "on") return;
+      if (col === "key" || col === "on" || col === "tests" || col === "test") return;
+      if (artifactType === "data_contract") return;
       addMetric("count_distinct", col, "distinct_" + col, true, mm[0].trim());
     });
     eatAll(/\bnumber of ([a-z][a-z0-9_]*)\b/).forEach(function (mm) {
@@ -1089,7 +1176,8 @@
      "rows","project","staging","intermediate","marts","tests","docs",
      "ecommerce","active","monthly","users","jan","dec","values","user",
      "region","discount","new","dbt","logic","level","data","schema",
-     "not","null","primary","key","enforced"]
+     "not","null","primary","key","enforced","joins","flags","churned",
+     "churn_flag","ordered","they","have","last"]
       .forEach(function (w) { if (joins.length || flags.length || windowSpec ||
         Object.keys(transforms).length || cdc || backfill || topN ||
         artifactType !== "model") explained[w] = 1; });
@@ -1258,7 +1346,10 @@
     if (!w) return null;
     if (w.kind === "rolling") {
       var frame = (w.n - 1) + " preceding";
-      lines.push("select *, " + w.agg + "(" + metricAlias + ") over (order by " + timeCol +
+      var rollOrder = w.orderBy || timeCol;
+      var rollPartSql = w.partition ? "partition by " + w.partition + " " : "";
+      lines.push("select *, " + w.agg + "(" + metricAlias + ") over (" + rollPartSql +
+        "order by " + rollOrder +
         " rows between " + frame + " and current row) as rolling_" + w.n + w.unit + "_" + w.agg + "_" + metricAlias,
         "from " + baseCte);
     } else if (w.kind === "yoy" || w.kind === "lag") {
@@ -1321,6 +1412,15 @@
     var selectCols = [];
     if (it.grain.time) selectCols.push("date_trunc('" + it.grain.time + "', " + it.timeColumn + ") as " + it.grain.time + "_start");
     dims.forEach(function (d) { selectCols.push(d); });
+    // Flag-per-entity models must carry the entity key, else the flag
+    // cannot be joined back to a customer/user.
+    if ((it.flags || []).length && !it.metrics.length && !dims.length) {
+      (it.joins || []).forEach(function (j) {
+        j.keys.forEach(function (k) {
+          if (selectCols.indexOf(k) === -1) selectCols.push(k);
+        });
+      });
+    }
     it.metrics.forEach(function (met) { selectCols.push(metricSql2(met, "dbt")); });
     extraSelectCols(it, "dbt").forEach(function (c) { selectCols.push(c); });
     if (it.topN && it.topN.entity && !it.topN.per) {
@@ -1875,8 +1975,11 @@
     }
     if (it.window && it.window.kind === "rolling") {
       lines.push("# Rolling window: apply after aggregation below.",
-        "rolling_w = Window.orderBy(\"" + (it.grain.time ? it.grain.time + "_start" : "event_at") +
-        "\").rowsBetween(-" + (it.window.n - 1) + ", 0)");
+        "rolling_w = Window." + (it.window.partition
+          ? "partitionBy(\"" + it.window.partition + "\")." : "") +
+        "orderBy(\"" + (it.window.orderBy || (it.grain.time ? it.grain.time + "_start" : "event_at")) +
+        "\").rowsBetween(-" + (it.window.n - 1) + ", 0)  # ROWS frame: last " +
+        it.window.n + " rows per partition");
     }
     if (it.dedupe) {
       lines.push("w = Window.partitionBy(\"" + it.dedupe.key + "\").orderBy(" +
@@ -1934,6 +2037,13 @@
       if (cons.length) {
         lines.push("        constraints:");
         cons.forEach(function (k) { lines.push("          - type: " + k); });
+      }
+      var dtests = [];
+      if (c.unique || c.primaryKey) dtests.push("unique");
+      if (c.notNull) dtests.push("not_null");
+      if (dtests.length) {
+        lines.push("        data_tests:");
+        dtests.forEach(function (t) { lines.push("          - " + t); });
       }
     });
     lines.push("",
