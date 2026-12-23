@@ -237,7 +237,7 @@ function init(){
   loadUI().then(function(){
     var alt={id:"csv-studio",label:"CSV Studio (on-device)"};
     el("bskBadge").innerHTML=window.AiByokUI.badgeHtml(null,{onDeviceAlternative:alt});
-    bar=window.AiByokUI.mountProviderBar(el("bskBar"),{onDeviceAlternative:alt,
+    bar=window.AiByokUI.mountProviderBar(el("bskBar"),{showBadge:false,onDeviceAlternative:alt,
       onChange:function(sel){if(noKey)noKey.update(sel.provider);}});
     noKey=window.AiByokUI.mountNoKeyCard(el("bskNoKey"),
       {provider:bar.getSelection().provider,onDeviceAlternative:alt});

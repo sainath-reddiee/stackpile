@@ -654,7 +654,7 @@
    await UI.loadCore();
    if(!el("cmpAiBar"))return; /* results replaced while loading */
    el("cmpAiBadge").innerHTML=UI.badgeHtml(null,{});
-   state.aiBar=UI.mountProviderBar(el("cmpAiBar"),{
+   state.aiBar=UI.mountProviderBar(el("cmpAiBar"),{showBadge:false,
     onChange:function(sel){if(state.aiNoKey)state.aiNoKey.update(sel.provider);}
    });
    state.aiNoKey=UI.mountNoKeyCard(el("cmpAiNoKey"),{

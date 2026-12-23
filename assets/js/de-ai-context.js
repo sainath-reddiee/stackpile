@@ -330,10 +330,10 @@
   }
 
   function mountByokControls(UI) {
-    var badgeEl = panel.querySelector("[data-deai-badge]");
     var barEl = panel.querySelector("[data-deai-bar]");
     var noKeyEl = panel.querySelector("[data-deai-nokey]");
-    if (badgeEl && !badgeEl.innerHTML) badgeEl.innerHTML = UI.badgeHtml(null, {});
+    // No separate badge: mountProviderBar renders its own provider-specific
+    // "Uses your API key" line; a generic badge above it duplicated it.
     if (!providerBar && barEl) {
       providerBar = UI.mountProviderBar(barEl, {
         onChange: function (sel) { if (noKeyCard) noKeyCard.update(sel.provider); }
@@ -416,7 +416,6 @@
         "<p class=\"msg\">Optional AI layer on top of this tool. The deterministic output above stays primary. " +
         "Nothing is sent until you preview the exact prompt and click Send. Uses your own API key (BYOK): " +
         "content goes directly from your browser to the provider you choose, not to Stackpile.</p>" +
-        "<div data-deai-badge></div>" +
         "<div data-deai-bar></div>" +
         "<div data-deai-nokey></div>" +
         '<label class="f" for="deAiBusinessContext">Your business context (saved on this device only)</label>' +

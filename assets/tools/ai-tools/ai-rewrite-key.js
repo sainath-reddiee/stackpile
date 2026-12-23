@@ -372,7 +372,7 @@ function init(){
   loadUi().then(function(UI){
     return UI.loadCore().then(function(){
       el("brBadge").innerHTML=UI.badgeHtml(null,{onDeviceAlternative:ALT});
-      bar=UI.mountProviderBar(el("brBar"),{
+      bar=UI.mountProviderBar(el("brBar"),{showBadge:false,
         onDeviceAlternative:ALT,
         onChange:function(sel){if(noKey)noKey.update(sel.provider);}
       });

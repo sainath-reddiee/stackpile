@@ -310,7 +310,7 @@ function init(){
   el("viRun").onclick=run;
   loadUi().then(function(UI){
     el("viBadge").innerHTML=UI.badgeHtml(null,{onDeviceAlternative:ALT});
-    bar=UI.mountProviderBar(el("viBar"),{onDeviceAlternative:ALT,
+    bar=UI.mountProviderBar(el("viBar"),{showBadge:false,onDeviceAlternative:ALT,
       onChange:function(sel){if(noKey)noKey.update(sel.provider);renderVisionWarning();}});
     noKey=UI.mountNoKeyCard(el("viNoKey"),{
       provider:bar.getSelection().provider,onDeviceAlternative:ALT});

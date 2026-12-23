@@ -430,7 +430,7 @@ function init(){
   el("exRun").onclick=run;
   loadUi().then(function(UI){
     el("exBadge").innerHTML=UI.badgeHtml(null,{onDeviceAlternative:ALT});
-    bar=UI.mountProviderBar(el("exBar"),{onDeviceAlternative:ALT,
+    bar=UI.mountProviderBar(el("exBar"),{showBadge:false,onDeviceAlternative:ALT,
       onChange:function(sel){if(noKey)noKey.update(sel.provider);}});
     noKey=UI.mountNoKeyCard(el("exNoKey"),{
       provider:bar.getSelection().provider,onDeviceAlternative:ALT});

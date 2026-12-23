@@ -263,7 +263,7 @@ function init(){
   loadUi().then(function(UI){
     return UI.loadCore().then(function(){
       el("bkcp-badge").innerHTML=UI.badgeHtml(null,{onDeviceAlternative:ALT});
-      bar=UI.mountProviderBar(el("bkcp-bar"),{
+      bar=UI.mountProviderBar(el("bkcp-bar"),{showBadge:false,
         onDeviceAlternative:ALT,
         onChange:function(sel){if(noKey)noKey.update(sel.provider);updatePdfToggle();}
       });

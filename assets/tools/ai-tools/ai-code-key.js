@@ -137,7 +137,7 @@ function init(){
   loadUI().then(function(){
     var alt={id:"ai-code",label:"on-device AI Code Helper"};
     el("bckBadge").innerHTML=window.AiByokUI.badgeHtml(null,{onDeviceAlternative:alt});
-    bar=window.AiByokUI.mountProviderBar(el("bckBar"),{onDeviceAlternative:alt,
+    bar=window.AiByokUI.mountProviderBar(el("bckBar"),{showBadge:false,onDeviceAlternative:alt,
       onChange:function(sel){if(noKey)noKey.update(sel.provider);}});
     noKey=window.AiByokUI.mountNoKeyCard(el("bckNoKey"),
       {provider:bar.getSelection().provider,onDeviceAlternative:alt});

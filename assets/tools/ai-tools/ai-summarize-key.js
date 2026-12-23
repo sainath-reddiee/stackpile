@@ -274,7 +274,7 @@ function init(){
   loadUi().then(function(UI){
     return UI.loadCore().then(function(){
       el("bksm-badge").innerHTML=UI.badgeHtml(null,{onDeviceAlternative:ALT});
-      bar=UI.mountProviderBar(el("bksm-bar"),{
+      bar=UI.mountProviderBar(el("bksm-bar"),{showBadge:false,
         onDeviceAlternative:ALT,
         onChange:function(sel){if(noKey)noKey.update(sel.provider);updateStats();}
       });
