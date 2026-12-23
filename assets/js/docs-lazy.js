@@ -27,9 +27,8 @@
   /* Full docs entry for a tool id, loading its chunk on first use. */
   var resolved = Object.create(null);
   window.__docsFor = function (id) {
-    /* Shadowed duplicate ids exist across chunks: loading another chunk
-       later can overwrite TOOL_DOCS[id] with a thinner entry, so the
-       entry resolved from the correct chunk is cached per id. */
+    /* Resolved entry is cached per id (duplicates were deduped
+       2026-12-23; cache keeps resolution stable regardless). */
     if (resolved[id]) return resolved[id];
     var chunk = window.DOCS_CHUNK && window.DOCS_CHUNK[id];
     if (chunk && !loaded[chunk]) loadChunk(chunk);

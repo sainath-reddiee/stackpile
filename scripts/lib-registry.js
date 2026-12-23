@@ -74,18 +74,8 @@ function knownIds() {
   return { tools, articles, pages };
 }
 
-/* The 18 shadowed TOOL_DOCS ids (B9 disposition: named, not deleted —
-   deletions/merges are an owner decision; see README "Shadowed docs").
-   validate-docs --all reports these as known shadows, and any NEW
-   duplicate as an error, so the set cannot regrow silently. */
-/* 18 ids were audited shadowed; pos-bill and gst-filing were already
-   single-assignment when B9 re-checked (resolved before B9), leaving
-   these 16. */
-const SHADOWED_DOCS = [
-  "gst-invoice", "invoice-gen", "receipt-gen",
-  "credit-note", "proforma-invoice", "quote-gen", "timesheet-invoice",
-  "vat-calc", "jwt", "hash", "encrypt-text", "api-key-gen", "file-hash",
-  "thumbnail-outline", "whiteboard", "pdf-flip",
-];
+/* Shadowed TOOL_DOCS duplicates resolved 2026-12-23: losers removed,
+   validate-docs --all errors on any duplicate. */
+const SHADOWED_DOCS = [];
 
 module.exports = { ROOT, JS_DIR, docsOrder, articleFiles, routeTable, knownIds, SHADOWED_DOCS };

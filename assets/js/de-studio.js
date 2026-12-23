@@ -14,6 +14,9 @@
  *     open the matching tool with its artifact prefilled via share.
  *  4. Audit: paste an existing dbt project bundle/manifest ->
  *     DeAudit score/findings/fix previews + fixes zip download.
+ * Prompt bundles and audit findings also render their companion
+ * tools (/tool/<id> links + why) and pipeline-chain reference
+ * (button opens the Pipelines tab on that chain), safe DOM only.
  * Share links (DeShare) encode prompt/tab/chain/input; opening one
  * restores state and regenerates. Garbage share params fail loudly
  * in the status line, never crash the tool.
@@ -286,6 +289,39 @@
       note: fix.note || "",
       content: String(fix.content || "")
     };
+  }
+
+  /*
+   * Companion tools -> renderable links + chain references.
+   * Shapes in: audit finding companionTools [{id, why}] with the
+   * finding's chainId beside it; audit roll-up [{id, why, rules,
+   * findings}]; prompt bundle.companionTools [{id, why, chainId}].
+   * chainIds: extra chain id(s) not carried on the tools (audit).
+   * Ids are internal constants, but validate the slug anyway so a
+   * malformed id can never become an href; dupes keep first why.
+   */
+  var COMPANION_ID = /^[a-z0-9][a-z0-9-]*$/;
+  function companionLinks(companions, chainIds) {
+    var tools = [], seenTool = {}, chains = [], seenChain = {};
+    function addChain(id) {
+      var v = String(id == null ? "" : id).trim();
+      if (COMPANION_ID.test(v) && !seenChain[v]) {
+        seenChain[v] = 1; chains.push(v);
+      }
+    }
+    (Array.isArray(chainIds) ? chainIds : [chainIds]).forEach(addChain);
+    (companions || []).forEach(function (c) {
+      if (!c) return;
+      addChain(c.chainId);
+      var id = String(c.id == null ? "" : c.id).trim();
+      if (!COMPANION_ID.test(id) || seenTool[id]) return;
+      seenTool[id] = 1;
+      tools.push({ id: id, href: "/tool/" + id,
+        why: String(c.why || ""),
+        findings: typeof c.findings === "number" && c.findings > 0
+          ? c.findings : 0 });
+    });
+    return { tools: tools, chains: chains };
   }
 
   function auditSummary(result) {
@@ -742,7 +778,10 @@
     + ".de-studio table.des-grid th,.de-studio table.des-grid td{"
     + "border:1px solid var(--line,#d8c9ae);padding:4px 8px;text-align:left;"
     + "white-space:nowrap}"
-    + ".de-studio .des-badge{font-size:.82rem;font-weight:700;margin:0 0 6px}";
+    + ".de-studio .des-badge{font-size:.82rem;font-weight:700;margin:0 0 6px}"
+    + ".de-studio .des-companions{margin:10px 0}"
+    + ".de-studio .des-companions h4{margin:8px 0 4px;font-size:.92rem}"
+    + ".de-studio .des-companions .des-notes{margin-bottom:6px}";
 
   function injectCss(doc) {
     if (doc.getElementById("deStudioCss")) return;
@@ -767,6 +806,85 @@
     el.textContent = msg || "";
     el.style.color = isError ? "#b3261e" : "";
     el.style.fontWeight = isError ? "700" : "";
+  }
+
+  /*
+   * Companion section as safe DOM only (createElement/textContent,
+   * never innerHTML with data): tool links + chain reference
+   * button(s) that open the Pipelines tab on that chain. Plain
+   * whole-phrase text nodes, so page-translate's MutationObserver
+   * can dictionary/MT-translate them like other Studio strings.
+   * Returns null when there is nothing valid to show.
+   */
+  function companionSection(doc, companions, chainIds, heading) {
+    var view = companionLinks(companions, chainIds);
+    if (!doc || (!view.tools.length && !view.chains.length)) return null;
+    var sec = doc.createElement("div");
+    sec.className = "des-companions";
+    sec.setAttribute("data-des-companions", "");
+    var h = doc.createElement("h4");
+    h.textContent = heading || "Companion tools";
+    sec.appendChild(h);
+    if (view.tools.length) {
+      var ul = doc.createElement("ul");
+      ul.className = "des-notes";
+      view.tools.forEach(function (t) {
+        var li = doc.createElement("li");
+        var a = doc.createElement("a");
+        a.setAttribute("href", t.href);
+        a.textContent = t.id;
+        li.appendChild(a);
+        var rest = (t.why ? " — " + t.why : "") +
+          (t.findings > 1
+            ? " (recommended by " + t.findings + " findings)" : "");
+        if (rest) li.appendChild(doc.createTextNode(rest));
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+    }
+    view.chains.forEach(function (chainId) {
+      var p = doc.createElement("p");
+      p.className = "msg";
+      p.appendChild(doc.createTextNode("Pipeline chain: "));
+      var btn = doc.createElement("button");
+      btn.setAttribute("type", "button");
+      btn.className = "act2";
+      btn.setAttribute("data-des-chain", chainId);
+      var chain = root.DePipelines && root.DePipelines.chainById
+        ? root.DePipelines.chainById(chainId) : null;
+      btn.textContent = chain && chain.title
+        ? chain.title + " (" + chainId + ")" : chainId;
+      btn.addEventListener("click", function () { openChain(chainId); });
+      p.appendChild(btn);
+      sec.appendChild(p);
+    });
+    return sec;
+  }
+
+  // Open the Pipelines tab with a chain selected (same select +
+  // change-event path share-restore uses; unknown id = no-op).
+  function selectChain(chainId) {
+    mountPipelines();
+    var select = panel.querySelector("[data-des-pipelines] #depChain");
+    if (!select) return false;
+    var known = Array.prototype.some.call(select.options, function (o) {
+      return o.value === chainId;
+    });
+    if (!known) return false;
+    select.value = chainId;
+    try {
+      select.dispatchEvent(new root.Event("change", { bubbles: true }));
+    } catch (e) { /* sample input stays as-is */ }
+    return true;
+  }
+
+  function openChain(chainId) {
+    expandPanel();
+    switchTab("pipelines");
+    if (selectChain(chainId)) {
+      setStatus("Pipeline chain '" + chainId + "' selected — paste " +
+        "your input and Run all, or edit the sample first.");
+    }
   }
 
   function notesHtml(bundle) {
@@ -828,6 +946,13 @@
       ? '<p class="msg"><strong>AI-generated — verify before use.</strong> ' +
         "Validation badges are structural checks, not proof of correctness.</p>"
       : "") + notesHtml(bundle) + cards;
+    var compSec = companionSection(root.document, bundle.companionTools,
+      null, "Companion tools for this bundle");
+    if (compSec) {
+      var firstCard = wrap.querySelector(".des-card");
+      if (firstCard) wrap.insertBefore(compSec, firstCard);
+      else wrap.appendChild(compSec);
+    }
     wrap.querySelectorAll("[data-des-copy]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var ta = wrap.querySelector(
@@ -1238,9 +1363,9 @@
       return "<li>" + escapeHtml(d.rule) + " (" + escapeHtml(d.severity) +
         ") × " + d.count + " = −" + d.points + " pts</li>";
     }).join("");
-    var findings = (result.findings || []).map(function (f) {
+    var findings = (result.findings || []).map(function (f, fi) {
       var fix = fixPreview(f);
-      return '<section class="des-card"><h3>[' +
+      return '<section class="des-card" data-des-finding="' + fi + '"><h3>[' +
         escapeHtml(f.severity) + "] " + escapeHtml(f.rule) + "</h3>" +
         '<p class="msg">' + escapeHtml(f.path || "") + "</p><p>" +
         escapeHtml(f.message) + "</p>" +
@@ -1268,6 +1393,23 @@
           }).join("") + "</ul>"
         : "") +
       findings;
+    // Companion tools: deduped roll-up first, then per finding
+    // (each with its own chain reference). Safe DOM, appended
+    // after the escaped-HTML render above.
+    var rollup = companionSection(root.document, result.companionTools,
+      (result.findings || []).map(function (f) { return f.chainId; }),
+      "Companion tools across findings");
+    if (rollup) {
+      var firstFinding = host.querySelector("[data-des-finding]");
+      if (firstFinding) host.insertBefore(rollup, firstFinding);
+      else host.appendChild(rollup);
+    }
+    (result.findings || []).forEach(function (f, fi) {
+      var card = host.querySelector('[data-des-finding="' + fi + '"]');
+      var sec = companionSection(root.document, f.companionTools,
+        f.chainId, "Companion tools for this finding");
+      if (card && sec) card.appendChild(sec);
+    });
     var dl = panel.querySelector("[data-des-audit-download]");
     if (dl) dl.disabled = !result.findings.length;
   }
@@ -1376,21 +1518,7 @@
   function applyRestorePlan(plan) {
     expandPanel();
     switchTab(plan.tab);
-    if (plan.chainId) {
-      mountPipelines();
-      var select = panel.querySelector("[data-des-pipelines] #depChain");
-      if (select) {
-        var known = Array.prototype.some.call(select.options, function (o) {
-          return o.value === plan.chainId;
-        });
-        if (known) {
-          select.value = plan.chainId;
-          try {
-            select.dispatchEvent(new root.Event("change", { bubbles: true }));
-          } catch (e) { /* sample input stays; restored input set below */ }
-        }
-      }
-    }
+    if (plan.chainId) selectChain(plan.chainId);
     if (plan.input && plan.tab === "pipelines") {
       var depInput = panel.querySelector("[data-des-pipelines] #depInput");
       if (depInput) depInput.value = plan.input;
@@ -1921,6 +2049,8 @@
     scenarioToState: scenarioToState,
     toolShareUrl: toolShareUrl,
     fixPreview: fixPreview,
+    companionLinks: companionLinks,
+    companionSection: companionSection,
     auditSummary: auditSummary,
     shareRestorePlan: shareRestorePlan,
     buildStudioShareState: buildStudioShareState,

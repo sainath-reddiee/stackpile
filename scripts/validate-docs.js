@@ -7,14 +7,15 @@
    set flagged all of them. Recipes are a shipped feature and are
    shape-checked, not rejected. Compare targets and FAQ
    [[tool|blog|page:id|label]] link targets must exist.
-   --all loads docs in index.html order with a set-trap: the 18 known
-   shadowed ids (B9 disposition, owner decision pending) are reported
-   as warnings; any NEW duplicate assignment is an error.
+   --all loads docs in index.html order with a set-trap: any duplicate
+   TOOL_DOCS assignment is an error (the 16 formerly shadowed ids were
+   deduped 23 Dec 2026, keeping the runtime winner in each case, so a
+   second assignment for an id can only be a regression).
    Exit 1 on errors only; warnings (faq<5, cheat missing, dash style)
    are reported but do not fail, so content batches can gate on
    errors while depth work is in flight. */
 const fs = require("fs"), path = require("path"), vm = require("vm");
-const { docsOrder, knownIds, SHADOWED_DOCS } = require("./lib-registry");
+const { docsOrder, knownIds } = require("./lib-registry");
 
 const arg = process.argv[2];
 if (!arg) { console.error("give a docs file, or --all"); process.exit(2); }
@@ -24,7 +25,6 @@ const files = all
   : [arg];
 
 const known = knownIds();
-const shadowed = new Set(SHADOWED_DOCS);
 let errors = 0, warnings = 0;
 const err = (id, m) => { errors++; console.log("  ERROR " + id + ": " + m); };
 const warn = (id, m) => { warnings++; console.log("  warn  " + id + ": " + m); };
@@ -33,8 +33,10 @@ const isS = (x) => typeof x === "string" && x.trim().length > 0;
 const assignments = new Map();
 const store = {};
 let currentFile = "";
+let totalAssignments = 0;
 const docsProxy = new Proxy(store, {
   set(t, k, v) {
+    totalAssignments++;
     if (!assignments.has(k)) assignments.set(k, []);
     assignments.get(k).push(currentFile);
     t[k] = v;
@@ -56,16 +58,10 @@ const D = store;
 if (all) {
   for (const [id, where] of assignments) {
     if (where.length < 2) continue;
-    if (shadowed.has(id))
-      warn(id, "known shadowed duplicate (" + where.join(" -> ") +
-        "); disposition named in README, deletion/merge is an owner decision");
-    else
-      err(id, "NEW duplicate TOOL_DOCS assignment (" + where.join(" -> ") +
-        "); later copy silently wins — remove one or add to the shadowed disposition");
+    err(id, "duplicate TOOL_DOCS assignment (" + where.join(" -> ") +
+      "); the later copy silently shadows the earlier one — keep only " +
+      "the copy in the chunk DOCS_CHUNK points at and remove the rest");
   }
-  for (const id of SHADOWED_DOCS)
-    if (!assignments.has(id) || assignments.get(id).length < 2)
-      warn(id, "listed as shadowed but no longer duplicated — update SHADOWED_DOCS/README disposition");
 }
 
 const FAQ_LINK = /\[\[(tool|blog|page):([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
@@ -147,5 +143,5 @@ for (const id of Object.keys(D)) {
   if (/\b(certainly|absolutely|great question)\b/i.test(txt)) warn(id, "filler phrase");
 }
 console.log(Object.keys(D).length + " entries, " + errors + " errors, " + warnings + " warnings" +
-  (all ? " (" + assignments.size + " assignments in index order)" : ""));
+  (all ? " (" + totalAssignments + " assignments in index order)" : ""));
 process.exit(errors ? 1 : 0);

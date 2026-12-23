@@ -43,16 +43,6 @@ TOOL_DOCS["md-html"]={
  related:["html-md","md-toc","markdown-editor","md-formatter"]
 };
 
-TOOL_DOCS["gst-invoice"]={
- lead:"Build a plain-text Indian GST tax invoice from item lines, with the tax split into CGST and SGST and a total. Generated in your browser.",
- steps:["Enter seller name, buyer name and seller GSTIN.","Pick the GST rate: 5%, 12%, 18% or 28%.","Type one item per line as Description | Qty | Unit price.","Press Run and copy the invoice."],
- tips:["Quantity defaults to 1 and price to 0 if a field is missing or not a number.","For inter-state sales use the IGST figure printed at the foot of the output."],
- traps:["One rate applies to all lines, so mixed-rate invoices need to be split into separate invoices.","The date is today's date and there is no invoice number, HSN code or place of supply field. Results are an estimate aid, not tax or legal advice: verify against GST rules before issuing."],
- cheat:[{t:"Formulas used",c:["Item","Formula"],r:[["Line amount","Qty x Unit price"],["Subtotal","Sum of line amounts"],["CGST","Subtotal x Rate / 200"],["SGST","Same as CGST"],["Total","Subtotal + CGST + SGST"],["IGST (inter-state)","Subtotal x Rate / 100"]]}],
- faq:[["Does it handle IGST?","It shows the intra-state CGST plus SGST split and prints the IGST amount as a note for inter-state sales."]],
- related:["gst-calc","gst-filing","invoice-gen","proforma-invoice"]
-};
-
 TOOL_DOCS["hex-text"]={
  lead:"Convert text to space-separated hex bytes, or decode hex back into text, for payloads, hashes and protocol debugging.",
  steps:["Paste text to encode, or hex pairs to decode.","Tick Decode hex instead when going from hex to text.","Press Run, then copy the converted text or pairs."],
@@ -290,26 +280,6 @@ TOOL_DOCS["text-analyzer"]={
   ["What counts as a paragraph here?","Blocks separated by at least one blank line. A single line break, however deliberate, keeps the text in one paragraph, which matters when pasting from editors that wrap lines without empty lines between sections."],
   ["Text Analyzer or Readability?","Use the analyzer to see vocabulary, repetition and average word length in a draft you are editing. Use Readability when the question is how demanding the sentences are for a reader, expressed as ease and grade scores."]],
  related:["text-counters","readability","word-frequency","dup-words"]
-};
-
-TOOL_DOCS["invoice-gen"]={
- lead:"A live document studio for invoices, receipts, quotes and purchase orders. The paper preview updates as you type, and you export a PDF or print.",
- steps:["Pick the document type and a template, then fill From, Bill to, number, date, due date and currency.","Add line items with quantity, price and an optional per-line discount percentage.","Choose Single tax or Split tax (CGST + SGST), then set the tax rate, overall discount and shipping.","Optionally add a logo, signature, status stamp, payment link for the QR code and notes.","Export the PDF or print."],
- tips:["Use the saved clients list to reload a client's details.","Use the Restore JSON option to bring back a backup you saved earlier."],
- traps:["Totals are calculated for you but are only arithmetic. Results are estimates, not tax or legal advice, so check tax rules and numbering before sending.","Line discount is capped at 90% per line.","Your work is kept in this browser, so clearing site data removes it."],
- cheat:[{t:"Formulas used",c:["Item","Formula"],r:[["Line amount","Qty x Price x (1 - line discount / 100)"],["Subtotal","Sum of line amounts"],["Discount","Subtotal x overall discount / 100"],["Taxable","Subtotal - Discount"],["Tax","Taxable x Tax % / 100"],["Total","Taxable + Tax + Shipping"]]}],
- faq:[["What does split tax do?","It shows the tax as two equal halves, such as CGST and SGST, with the same total tax."]],
- related:["receipt-gen","quote-gen","purchase-order","proforma-invoice","gst-invoice"]
-};
-
-TOOL_DOCS["receipt-gen"]={
- lead:"The same document studio as the Invoice Generator, opening in Receipt mode with a thermal-paper look. You can switch it to an invoice, quote or purchase order.",
- steps:["Enter the store details, number, date and currency.","Add line items with quantity, price and an optional line discount.","Set tax, overall discount and shipping, and add a stamp or notes if needed.","Export the PDF or print."],
- tips:["Use the status stamp such as PAID for proof of payment.","Switch the document type to reuse the same items as an invoice."],
- traps:["Totals are plain arithmetic and only an estimate, not tax or legal advice. Confirm your local receipt requirements.","Data is stored in this browser only, so clearing site data removes it."],
- cheat:[{t:"Totals",c:["Item","Formula"],r:[["Line amount","Qty x Price x (1 - line discount / 100)"],["Taxable","Subtotal - overall discount"],["Tax","Taxable x Tax % / 100"],["Total","Taxable + Tax + Shipping"]]}],
- faq:[["Is there a separate text receipt?","Use POS Bill Generator for a quick monospace till receipt in text form."]],
- related:["invoice-gen","pos-bill","quote-gen","tip-calc"]
 };
 
 TOOL_DOCS["breakeven"]={
@@ -855,16 +825,6 @@ TOOL_DOCS["freelance-rate"]={
  compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
 };
 
-TOOL_DOCS["quote-gen"]={
- lead:"Create a clean text quotation from item lines, ready to paste into email or chat.",
- steps:["Fill From, Prepared for and Valid for (days).","Enter one item per line as Item | Qty | Rate.","Press Run and copy the quote."],
- tips:["Edit the text before sending, since it is plain text.","Use Invoice Generator for a printable PDF version."],
- traps:["Lines without a numeric quantity and rate are skipped silently.","The tool adds no tax. It prints a note saying taxes are extra as applicable, and totals are not tax or legal advice."],
- cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Line amount","Qty x Rate"],["Total","Sum of line amounts"],["Valid until","today + validity days"]]}],
- faq:[["Is it a binding offer?","The tool only formats text. What the quote means legally is up to you."]],
- related:["invoice-gen","proforma-invoice","purchase-order","email-signature"]
-};
-
 TOOL_DOCS["expense-report"]={
  lead:"Summarise expense lines into totals per category and a grand total, with a clean detail list ready to paste into a claim.",
  steps:["Enter one expense per line as Date | Category | Description | Amount.","Press Run to group and total the lines.","Copy the report, checking the entry count against your receipts."],
@@ -953,26 +913,6 @@ TOOL_DOCS["ad-metrics"]={
   ["Ad Metrics or Conversion Rate calculator?","Use Ad Metrics when you have the full funnel of impressions through revenue and want every ratio at once. Use the Conversion Rate calculator for a single rate question, such as visitors to sign-ups on one page."]],
  related:["conversion-rate","roi-calc","revenue-calc","percentage"],
  compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
-};
-
-TOOL_DOCS["timesheet-invoice"]={
- lead:"Turn timesheet lines into a text invoice with per-line amounts, total hours and total due.",
- steps:["Set the Default rate per hour and your From details.","Enter one line per day as Date | Hours | Rate, leaving Rate blank to use the default.","Press Run and copy the invoice."],
- tips:["Use decimal hours such as 6.5.","Mix rates by filling the Rate field on only some lines."],
- traps:["Lines with non-numeric hours are skipped.","The invoice adds no tax and prints only a note that taxes are extra, and totals are not tax advice."],
- cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Line amount","Hours x Rate"],["Total hours","Sum of hours"],["Total due","Sum of line amounts"]]}],
- faq:[["What if the rate is empty?","The Default rate field is used."]],
- related:["invoice-gen","freelance-rate","salary-convert","expense-report"]
-};
-
-TOOL_DOCS["credit-note"]={
- lead:"Issue a text credit note against an invoice for returned or over-billed items, with the total credited.",
- steps:["Enter the invoice reference and a Reason.","Enter one credited item per line as Item | Qty | Rate.","Press Run and copy the note."],
- tips:["Use the original invoice's rate so the credit matches what was billed.","Keep the credit note number sequence in your own books."],
- traps:["The tool adds no tax, number or approval, and does not check the invoice. Whether a credit note must include tax lines depends on your rules, so confirm before issuing. This is not tax or legal advice.","Lines with a non-numeric quantity or rate are skipped."],
- cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Line credit","Qty x Rate"],["Total credited","Sum of line credits"]]}],
- faq:[["Does it reduce the invoice automatically?","No. It produces a document. Apply the credit in your own accounts."]],
- related:["invoice-gen","gst-invoice","packing-slip","quote-gen"]
 };
 
 TOOL_DOCS["barcode-gen"]={
@@ -1188,16 +1128,6 @@ TOOL_DOCS["tip-calc"]={
  compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
 };
 
-TOOL_DOCS["vat-calc"]={
- lead:"Add tax to a net amount, or remove tax from a gross amount, for GST, VAT or sales tax.",
- steps:["Enter the Amount and Tax rate (%).","Choose Net (add tax) or Gross (remove tax).","Press Run."],
- tips:["Check on your invoice which type of figure you hold.","Do not use the net formula on a gross figure."],
- traps:["Removing tax from gross divides by (1 + rate), not subtracts the rate. Subtracting 18% from 11800 gives the wrong answer.","One rate applies to the whole amount, and rounding rules vary by country. Not tax advice."],
- cheat:[{t:"Formulas",c:["Mode","Formula"],r:[["Add tax (net given)","Gross = Net x (1 + rate/100)"],["Tax on net","Net x rate / 100"],["Remove tax (gross given)","Net = Gross / (1 + rate/100)"],["Tax inside gross","Gross - Net"]]}],
- faq:[["Example?","11800 gross at 18% has net 10000 and tax 1800."]],
- related:["gst-calc","gst-invoice","percentage","invoice-gen"]
-};
-
 TOOL_DOCS["amortization"]={
  lead:"See the monthly payment, total interest and a year-by-year balance table for an amortising loan, so you can judge a loan by its whole cost.",
  steps:["Enter principal, annual interest rate in percent, and term in years.","Press Run to build the schedule.","Read the monthly payment and total interest, then scan the yearly rows."],
@@ -1304,16 +1234,6 @@ TOOL_DOCS["mortgage-calc"]={
   ["Mortgage calculator or amortization schedule?","Use this tool to start from a home price and down payment. Use the Amortization Schedule when you already know the loan amount and want year-by-year interest, principal and balance rows for any loan."]],
  related:["emi","amortization","loan-payoff","compound-interest"],
  compare:[["Stackpile vs Calculator.net","vs-calculator-net"]]
-};
-
-TOOL_DOCS["proforma-invoice"]={
- lead:"Build a text proforma invoice from seller, buyer and item lines, with 18% GST shown separately.",
- steps:["Type the seller on line 1 and the buyer on line 2.","Add items as Description | Qty | Rate on the next lines.","Press Run and copy the result."],
- tips:["Use a proforma to request payment or advance before delivery.","Send a real tax invoice when the sale is made."],
- traps:["GST is fixed at 18% with no other rate option, so edit the output for other rates.","A proforma is not a tax invoice. Results are an estimate and not tax or legal advice."],
- cheat:[{t:"Formulas",c:["Term","Formula"],r:[["Line amount","Qty x Rate"],["Subtotal","Sum of lines"],["GST","Subtotal x 18%"],["Total","Subtotal + GST"]]}],
- faq:[["What does the first two lines mean?","The first non-empty line is the seller and the second is the buyer."]],
- related:["gst-invoice","invoice-gen","quote-gen","purchase-order"]
 };
 
 TOOL_DOCS["purchase-order"]={

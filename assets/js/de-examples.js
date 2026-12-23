@@ -653,6 +653,138 @@
         { q: "Custom fields?", a: "Unrecognised segments stay literal so you see exactly what to name." },
         { q: "Logstash vs Vector?", a: "Standard grok syntax works in Logstash/Fluentd-style parsers." }
       ]
+    },
+    {
+      toolId: "bi-dashboard-query-cost",
+      queryIntent: "bi dashboard query cost refresh cache savings calculator",
+      title: "What 28 auto-refreshing dashboards cost per month",
+      exampleInput: "dashboards=28\nrefreshes_per_day=12\nqueries_per_refresh=9\ngb_per_query=1.8\nprice_per_tb=6.25\ncache_hit_pct=45",
+      exampleOutputSummary: "90,720 queries/month scanning 159.47 TB: $996.68 gross, $548.17 after 45% cache hits ($19.58 per dashboard), with materialisation/refresh levers.",
+      steps: ["Count dashboards, refreshes/day and queries per refresh from your BI tool's usage stats.", "Estimate GB scanned per query from warehouse query history, not result size.", "Set a realistic cache-hit rate, then try halving refreshes on low-traffic boards to price the saving."],
+      faq: [
+        { q: "Are rates live?", a: "No — editable assumptions dated Dec 2026; verify against your cloud bill/contract." },
+        { q: "What usually dominates?", a: "Auto-refresh frequency multiplied by queries per refresh; one heavy tile refreshed hourly out-costs the whole report." }
+      ]
+    },
+    {
+      toolId: "cloud-egress",
+      queryIntent: "cloud egress cost calculator gb per month tiered pricing",
+      title: "Price 8.5 TB/month of internet egress",
+      exampleInput: "egress_gb_per_month=8500\nrate_per_gb=0.09",
+      exampleOutputSummary: "Tiered egress cost of $765.00/month at $0.09/GB, with the tier breakdown and a note on CDN/private-interconnect alternatives.",
+      steps: ["Take monthly internet egress GB from your cloud bill (not total network traffic).", "Enter your first-tier rate per GB; higher tiers scale from it.", "Compare against CDN or private interconnect pricing for the same volume before renewing."],
+      faq: [
+        { q: "Are rates live?", a: "No — editable Dec 2026 assumptions; the exact path (region, AZ, private link) prices differently." },
+        { q: "Is intra-cloud traffic included?", a: "Only what you enter; cross-AZ and cross-region transfer are separate bill lines." }
+      ]
+    },
+    {
+      toolId: "date-format-code-converter",
+      queryIntent: "date format code converter snowflake strftime java excel",
+      title: "Convert a Snowflake timestamp format to Python/Java/Excel",
+      exampleInput: "YYYY-MM-DD HH24:MI:SS",
+      exampleOutputSummary: "Detected as Snowflake; strftime/BigQuery %Y-%m-%d %H:%M:%S, Postgres YYYY-MM-DD HH24:MI:SS, Java yyyy-MM-dd HH:mm:ss, Excel yyyy-mm-dd hh:mm:ss — with the MM vs MI month/minutes warning.",
+      steps: ["Paste the format exactly as it appears in the source system; the dialect is auto-detected.", "Check the MM (month) vs MI/mm (minutes) positions — the classic silent-corruption swap.", "Copy the target dialect's format and test it against one known timestamp."],
+      faq: [
+        { q: "Why is MM dangerous?", a: "MM is month in Snowflake/Java but minutes in some contexts; MI is minutes in Snowflake/Postgres. Swapping them corrupts data without erroring." },
+        { q: "Which dialects?", a: "strftime, Snowflake, BigQuery, Postgres, Java and Excel." }
+      ]
+    },
+    {
+      toolId: "dbt-cloud-cost",
+      queryIntent: "dbt cloud cost calculator seats model runs pricing",
+      title: "Price dbt Cloud for 18 seats and 1.25M model runs",
+      exampleInput: "seats=18\nprice_per_seat=100\nmodel_runs_per_month=1250000\nusage rate $0.40 per 1000 model runs",
+      exampleOutputSummary: "Seats $1,800/month plus usage $500/month = $2,300/month ($27,600/year), with the self-hosted dbt Core break-even framing; warehouse compute is extra either way.",
+      steps: ["Enter developer seats and your plan's price per seat.", "Count model runs/month across all jobs and environments, including CI slim builds.", "State the usage rate per 1,000 runs from your plan, then compare with self-hosted infra plus maintenance time."],
+      faq: [
+        { q: "Are rates live?", a: "No — editable assumptions dated Dec 2026; verify against your dbt Cloud plan/contract." },
+        { q: "Does this include warehouse compute?", a: "No. The warehouse bill for the models themselves is separate under both Cloud and Core." }
+      ]
+    },
+    {
+      toolId: "ingestion-tool-cost",
+      queryIntent: "managed ingestion cost calculator monthly active rows mar",
+      title: "Managed ingestion at 180M monthly active rows",
+      exampleInput: "monthly_active_rows=180000000\nprice_per_million_rows=6\nconnectors=42",
+      exampleOutputSummary: "180.0M rows at $6/M = $1,080/month across 42 connectors ($25.71/connector), with MAR counting-rule caveats.",
+      steps: ["Get monthly active rows (MAR) from the vendor usage page, not source table sizes.", "Enter your contracted price per million rows — tiers drop sharply with volume.", "Check re-sync behaviour: schema changes and full refreshes can spike MAR."],
+      faq: [
+        { q: "Are rates live?", a: "No — editable Dec 2026 assumptions; confirm your vendor tier and counting rules." },
+        { q: "Managed vs self-hosted?", a: "Compare this total with connector hosting plus the engineering time to maintain 42 connectors." }
+      ]
+    },
+    {
+      toolId: "pipeline-cost-per-run",
+      queryIntent: "pipeline cost per run calculator credits runtime records",
+      title: "True cost of one 28-minute pipeline run",
+      exampleInput: "runtime_minutes=28\ncredits_per_hour=8\nprice_per_credit=3\nruns_per_day=6\ndays_per_month=30\nrecords_per_run=4500000",
+      exampleOutputSummary: "$11.20 per run, $2,016/month at 6 runs/day, $2.49 per million records — before idle tail and failed-run retries.",
+      steps: ["Use median runtime and the warehouse credits/hour from query history.", "Multiply by runs/day and days/month for the monthly line finance will ask for.", "Divide by records per run to get a unit cost you can track as volume grows."],
+      faq: [
+        { q: "What is excluded?", a: "Auto-suspend idle tail, retries and storage; add them for a fully-loaded figure." },
+        { q: "Bigger warehouse, shorter runtime?", a: "Usually cost-neutral but buys SLA headroom — price both shapes." }
+      ]
+    },
+    {
+      toolId: "s3-storage-cost",
+      queryIntent: "s3 storage cost calculator standard ia glacier deep archive",
+      title: "S3 bill across four storage classes (543 TB)",
+      exampleInput: "standard_tb=18\ninfrequent_tb=65\nglacier_tb=140\ndeep_archive_tb=320",
+      exampleOutputSummary: "Standard $423.94, Standard-IA $832.00, Glacier Flexible $573.44, Deep Archive $324.40 — $2,153.78/month total, with minimum-duration and retrieval caveats.",
+      steps: ["Take TB per storage class from S3 Storage Lens or the bill.", "Check the class split: most bytes should sit in Glacier/Deep Archive, most dollars often in IA.", "Factor minimum storage durations and retrieval fees before moving classes."],
+      faq: [
+        { q: "Are rates live?", a: "No — editable Dec 2026 assumptions; verify against your AWS bill/region." },
+        { q: "Small-object trap?", a: "Objects under 128KB bill at minimums in IA/Glacier classes; compact tiny files first." }
+      ]
+    },
+    {
+      toolId: "snowflake-cortex-ai-cost",
+      queryIntent: "snowflake cortex ai cost calculator tokens llm functions",
+      title: "Cortex LLM enrichment at 97M tokens/month",
+      exampleInput: "input_tokens_millions=85\noutput_tokens_millions=12\nprice_per_million_input=3\nprice_per_million_output=15",
+      exampleOutputSummary: "Input $255/month plus output $180/month = $435/month; warehouse compute for the calling query is extra.",
+      steps: ["Estimate input/output tokens per row, then multiply by monthly rows.", "Convert your model's Cortex credit rate to dollars per million tokens and edit the prices.", "Add the warehouse credits for the query that calls the AI function."],
+      faq: [
+        { q: "Are rates live?", a: "No — editable Dec 2026 assumptions; Cortex bills in credits by model/function." },
+        { q: "How do I cut token cost?", a: "Trim prompt context, cache repeated classifications, and use a smaller model for simple labels." }
+      ]
+    },
+    {
+      toolId: "snowflake-time-travel-cost",
+      queryIntent: "snowflake time travel fail-safe storage cost churn retention",
+      title: "Time Travel cost on a 6.5 TB high-churn table",
+      exampleInput: "table_tb=6.5\ndaily_churn_pct=4\nretention_days=14\nprice_per_tb_month=23",
+      exampleOutputSummary: "Base $149.50/month, Time Travel (14d at 4% daily churn) ~3.64 TB = $83.72, Fail-safe $41.86 — $275.08/month total storage.",
+      steps: ["Enter table size and daily churn (changed micro-partitions, not just changed rows).", "Try retention 14d vs 1d on staging tables to price the saving.", "Remember transient/temporary tables skip Fail-safe entirely."],
+      faq: [
+        { q: "Why is churn the driver?", a: "Retained versions scale with changed data per day multiplied by retention days, not table size alone." },
+        { q: "Are rates live?", a: "No — editable Dec 2026 assumption for storage $/TB-month; verify on your bill." }
+      ]
+    },
+    {
+      toolId: "snowpipe-cost",
+      queryIntent: "snowpipe cost calculator files per day file size credits",
+      title: "Snowpipe at 1,440 files/day of 85 MB",
+      exampleInput: "files_per_day=1440\navg_file_mb=85\nprice_per_credit=3",
+      exampleOutputSummary: "119.5 GB/day; per-file overhead ~2.6 credits/month ($7.78, compute extra); 85 MB is below the 100-250 MB sweet spot — compacting to 150 MB means ~816 files/day.",
+      steps: ["Count files/day and average compressed file size from stage history.", "Check the file-size verdict before tuning anything else.", "Edit the per-1,000-files credit rate to your measured Snowpipe consumption."],
+      faq: [
+        { q: "Are rates live?", a: "No — editable Dec 2026 assumptions; actual loading compute credits are extra." },
+        { q: "Snowpipe Streaming instead?", a: "It prices per GB ingested; compare when files are tiny or truly streaming." }
+      ]
+    },
+    {
+      toolId: "storage-lifecycle-savings",
+      queryIntent: "storage lifecycle savings calculator cold data archive tier",
+      title: "Archive the cold 55% of a 240 TB lake",
+      exampleInput: "total_tb=240\ncold_pct=55\ncurrent_rate_per_gb=0.023\narchive_rate_per_gb=0.004\nretrieval_gb_per_month=300",
+      exampleOutputSummary: "132 TB cold: staying put $3,108.86/month vs archived $540.67 plus $3 retrieval — net saving $2,565.19/month ($30,782.30/year).",
+      steps: ["Measure what share of bytes has not been read in 90+ days; that is your cold percentage.", "Enter current and archive $/GB rates for your cloud/region.", "Subtract realistic retrieval volume so the saving is net, not gross."],
+      faq: [
+        { q: "What can erase the saving?", a: "Early-deletion charges, minimum storage durations and retrieval latency/fees on data you still query." },
+        { q: "Are rates live?", a: "No — editable Dec 2026 assumptions; verify against your storage bill." }
+      ]
     }
   ];
 

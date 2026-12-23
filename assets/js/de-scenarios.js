@@ -457,6 +457,142 @@
       toolId: "grok-log-pattern-builder",
       toolInput: "203.0.113.7 - alice [10/Oct/2026:13:55:36 +0000] \"GET /api/orders?id=42 HTTP/1.1\" 200 2326 84ms",
       expectedArtifacts: ALL_ARTIFACTS
+    },
+    // --------------------------------- ported-tool coverage completion
+    {
+      id: "ecommerce-airflow-connection-uri",
+      title: "Masked Airflow connection for the orders database",
+      category: "ecommerce",
+      description: "New orders DAG needs a Postgres connection: build the URI and AIRFLOW_CONN env var with the password masked, never committed.",
+      prompt: "daily revenue by region from orders, exclude cancelled, incremental",
+      chainId: "airflow-pipeline",
+      toolId: "airflow-connection-uri-builder",
+      toolInput: "postgres | orders-db.internal.example.com | 5432 | airflow_ro | ${ORDERS_DB_PASSWORD} | orders_prod | sslmode=require",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "healthcare-cidr-network-policy",
+      title: "Network policy for PHI warehouse access",
+      category: "healthcare",
+      description: "Synthetic ranges only: allow office, VPN and CI runner into the claims warehouse, block a hostile /24, generate Snowflake policy + AWS security-group JSON.",
+      prompt: "monthly total amount by diagnosis_code from claims, only approved",
+      chainId: "access-security",
+      toolId: "cidr-network-policy-generator",
+      toolInput: "allow office 203.0.113.24\nallow vpn 198.51.100.0/25\nallow ci-runner 192.0.2.80/32\nblock 45.155.204.0/24\nport 443",
+      ddl: "CREATE TABLE claim_events (claim_id NUMBER PRIMARY KEY, provider_id NUMBER, event_at TIMESTAMP)",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "inventory-supplier-csv-detect",
+      title: "Detect the supplier stock-count file format",
+      category: "inventory",
+      description: "Warehouse count file arrived semicolon-delimited with leading-zero bin codes: detect delimiter, types and the VARCHAR trap before loading.",
+      prompt: "daily total quantity by warehouse from inventory_snapshot, incremental",
+      chainId: "data-quality-observability",
+      toolId: "csv-delimiter-encoding-detector",
+      toolInput: "sku;warehouse;qty_on_hand;counted_on;bin_code\nSKU-100;BLR-1;42;2026-12-20;0017\nSKU-101;BLR-1;;2026-12-20;0021\nSKU-102;HYD-2;17;2026-12-21;0103",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "ecommerce-revenue-dag-critical-path",
+      title: "Revenue mart DAG layers and critical path",
+      category: "ecommerce",
+      description: "Morning revenue DAG keeps missing its slot: layer the tasks, find the critical path, and get a Mermaid diagram for the runbook.",
+      prompt: "daily revenue by region from orders, exclude cancelled, incremental",
+      chainId: "dev-utilities",
+      toolId: "dag-dependency-visualiser",
+      toolInput: "extract_orders -> validate_orders | 18\nvalidate_orders -> build_revenue_mart | 35\nextract_customers -> build_revenue_mart | 12\nbuild_revenue_mart -> quality_checks | 8\nquality_checks -> publish_dashboard | 3",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "ecommerce-file-drop-checksum",
+      title: "Verify the nightly orders file drop",
+      category: "ecommerce",
+      description: "Vendor drop must match its SHA-256 manifest before the load gate opens: MATCH/MISMATCH per file, computed locally.",
+      prompt: "daily revenue by region from orders, exclude cancelled, incremental",
+      chainId: "data-quality-observability",
+      toolId: "file-checksum-verifier",
+      toolInput: "manifest:\norders_2026-12-22.csv  b21ad81e2ae1f4929db3d9a0b71516f7867ca51d2a5a026be315446ef6a37abe\ncustomers_2026-12-22.csv  c5eef037f386b688718a3f01be0623318528f25275c4d1281e9c5899f8e5d00b\n---\nfile: orders_2026-12-22.csv\norder_id,customer_id,total\n2001,501,1299.00\n2002,502,499.00\nfile: customers_2026-12-22.csv\ncustomer_id,region\n501,South\n502,West",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "ecommerce-orders-customers-join",
+      title: "Pick the join type: orders to customers",
+      category: "ecommerce",
+      description: "One order has no customer row and one customer has no orders: see exact row counts per join type and the duplicate-key fan-out warning.",
+      prompt: "daily revenue by region from orders, exclude cancelled, incremental",
+      chainId: "sql-authoring",
+      toolId: "join-visualiser",
+      toolInput: "left:\norder_id,customer_id,total,status\n2001,501,1299,paid\n2002,502,499,paid\n2003,599,250,pending\n2004,501,899,shipped\nright:\ncustomer_id,customer_name,region\n501,Asha Rao,South\n502,Ravi Menon,West\n503,Mei Chen,APAC\nkey: customer_id\ntype: left",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "iot-kubernetes-pod-sizing",
+      title: "Size KubernetesPodOperator pods for telemetry",
+      category: "iot",
+      description: "12 parallel telemetry transform pods: requests, limits and namespace quota headroom before the DAG ships.",
+      prompt: "hourly number of readings by device_type from iot_readings, last 7 days, incremental",
+      chainId: "airflow-pipeline",
+      toolId: "kubernetes-pod-operator-calculator",
+      toolInput: "cpu=3, memory=8Gi, parallel=12, quota_cpu=48, quota_memory=128Gi",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "subscription-naming-lint",
+      title: "Naming lint for the subscription events table",
+      category: "subscription",
+      description: "Legacy CamelCase DDL landing in the warehouse: lint snake_case, abbreviations and tbl_ prefixes with rename fixes.",
+      prompt: "monthly mrr by plan from subscriptions, only active",
+      chainId: "sql-quality",
+      toolId: "naming-convention-linter",
+      toolInput: "CREATE TABLE SubscriptionEvents (EventID NUMBER, cust_id NUMBER, isActive BOOLEAN, eventDate TIMESTAMP, amt NUMBER, tbl_status VARCHAR)",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "marketing-pandas-ddl",
+      title: "Warehouse DDL from the campaign DataFrame",
+      category: "marketing",
+      description: "Analyst prototyped campaign spend in pandas: turn df.dtypes into Snowflake/Postgres/BigQuery CREATE TABLE with type-mapping notes.",
+      prompt: "daily conversions by campaign from marketing_touches, exclude test, last 30 days",
+      chainId: "table-onboarding",
+      toolId: "pandas-to-sql-ddl-generator",
+      toolInput: "campaign_id       int64\ncampaign_name     object\nspend_amount      float64\nis_active         bool\nlaunched_at       datetime64[ns]\ndtype: object",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "ecommerce-referential-integrity",
+      title: "Orphan checks for orders foreign keys",
+      category: "ecommerce",
+      description: "No FK constraints in the warehouse, so orphans are silent: generate orphan-row SQL, dbt relationships tests and Soda checks for four keys.",
+      prompt: "daily revenue by region from orders, exclude cancelled, incremental",
+      chainId: "sql-quality",
+      toolId: "referential-integrity-checker",
+      toolInput: "order_items.order_id -> orders.order_id\norders.customer_id -> customers.customer_id\npayments.order_id -> orders.order_id\nsubscriptions.plan_id -> plans.plan_id",
+      ddl: "CREATE TABLE orders (order_id NUMBER PRIMARY KEY, customer_id NUMBER NOT NULL, total NUMBER(10,2), placed_on TIMESTAMP)",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "healthcare-retention-purge",
+      title: "Retention purge for claim events (7 years)",
+      category: "healthcare",
+      description: "Synthetic claims only: batched purge SQL past the 7-year retention clock, dry-run count first, legal-hold caveat stated.",
+      prompt: "monthly total amount by diagnosis_code from claims, only approved",
+      chainId: "access-security",
+      toolId: "retention-purge-sql-generator",
+      toolInput: "purge claim_events older than 2555 days on event_at, batch 5000, snowflake",
+      ddl: "CREATE TABLE claim_events (claim_id NUMBER PRIMARY KEY, provider_id NUMBER, event_at TIMESTAMP)",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "ecommerce-revenue-query-explainer",
+      title: "Explain the monthly revenue query before review",
+      category: "ecommerce",
+      description: "Inherited revenue SQL: sources, join, grain and fan-out/DISTINCT risks in pipeline terms before it goes into the mart.",
+      prompt: "daily revenue by region from orders, exclude cancelled, incremental",
+      chainId: "sql-quality",
+      toolId: "sql-query-explainer",
+      toolInput: "SELECT c.region, date_trunc('month', o.placed_at) AS month, count(distinct o.order_id) AS orders, sum(o.total) AS revenue FROM orders o LEFT JOIN customers c ON c.customer_id = o.customer_id WHERE o.status <> 'cancelled' GROUP BY 1, 2",
+      expectedArtifacts: ALL_ARTIFACTS
     }
   ];
 

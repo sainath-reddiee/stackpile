@@ -91,7 +91,7 @@ test("API: list filter, getScenario, search ranking, loud unknowns", () => {
 
 test("ported batches: cost/airflow/sql/misc scenarios with executed inputs", () => {
   const all = S.listScenarios();
-  assert.equal(all.length, 37);
+  assert.equal(all.length, 49);
   const toolIds = new Set(all.map(s => s.toolId));
   // One executed scenario per batch at minimum, named tools pinned.
   const batches = {
@@ -102,7 +102,14 @@ test("ported batches: cost/airflow/sql/misc scenarios with executed inputs", () 
     misc: ["access-matrix-auditor", "curl-to-python-converter",
       "ndjson-converter", "spark-skew-shuffle-estimator",
       "anomaly-threshold-calculator", "dbt-jinja-macro-playground",
-      "openlineage-event-generator", "grok-log-pattern-builder"]
+      "openlineage-event-generator", "grok-log-pattern-builder"],
+    coverageCompletion: ["airflow-connection-uri-builder",
+      "cidr-network-policy-generator", "csv-delimiter-encoding-detector",
+      "dag-dependency-visualiser", "file-checksum-verifier",
+      "join-visualiser", "kubernetes-pod-operator-calculator",
+      "naming-convention-linter", "pandas-to-sql-ddl-generator",
+      "referential-integrity-checker", "retention-purge-sql-generator",
+      "sql-query-explainer"]
   };
   for (const [batch, ids] of Object.entries(batches)) {
     for (const id of ids) assert.ok(toolIds.has(id), `${batch} scenario for ${id}`);
@@ -114,4 +121,17 @@ test("ported batches: cost/airflow/sql/misc scenarios with executed inputs", () 
   }
   assert.ok(S.listScenarios({ chainId: "cost-review" }).length >= 3);
   assert.ok(S.listScenarios({ chainId: "sql-quality" }).length >= 3);
+});
+
+test("coverage: scenarios ∪ examples cover all 44 ported tools", () => {
+  const portedIds = Object.keys(
+    require("../assets/js/de-blog-links.js").LINKS);
+  assert.equal(portedIds.length, 44, "44 ported ids in de-blog-links");
+  const covered = new Set([
+    ...S.listScenarios().map(s => s.toolId),
+    ...require("../assets/js/de-examples.js").EXAMPLES.map(e => e.toolId)
+  ]);
+  const missing = portedIds.filter(id => !covered.has(id));
+  assert.deepEqual(missing, [],
+    `ported tools without scenario/example: ${missing.join(", ")}`);
 });

@@ -1046,7 +1046,7 @@ function injectBody(html, entry, skipGridStrip = false) {
     if (faqLoc && !slotIds.has("homeFaq")) {
       stripEdit(faqLoc.tagStart, faqLoc.closeAt + faqLoc.closeTag.length, "");
     }
-    for (const gid of ["quickGrid", "studioGrid", "mostUsed", "pileDeck", "homeTagChips"]) {
+    for (const gid of ["quickGrid", "studioGrid", "mostUsed", "pileDeck", "homeTagChips", "deStudioHome"]) {
       if (slotIds.has(gid)) continue;
       const gl = locateSlot(html, headEnd, gid);
       if (gl) stripEdit(gl.tagStart, gl.closeAt, gl.newOpen);
@@ -1231,7 +1231,7 @@ function stripBakedHomeGrids(html) {
   const headEnd = html.indexOf("</head>");
   if (headEnd < 0) return html;
   const edits = [];
-  for (const gid of ["quickGrid", "studioGrid", "mostUsed", "pileDeck", "homeTagChips"]) {
+  for (const gid of ["quickGrid", "studioGrid", "mostUsed", "pileDeck", "homeTagChips", "deStudioHome"]) {
     const loc = locateSlot(html, headEnd, gid);
     if (loc) edits.push([loc.tagStart, loc.closeAt, loc.newOpen]);
   }
