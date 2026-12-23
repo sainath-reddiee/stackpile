@@ -244,8 +244,8 @@ test("validator: HCPCS A4253 not dotted; header row skipped; mixed 7th noted", a
   clearFields(); setField("medDos", "");
   const out = await run("med-validator", "code\nE11.9\nA4253\nC44");
   assert.match(out, /Header row skipped/);
-  assert.match(out, /A4253 — looks like a HCPCS/);
-  assert.doesNotMatch(out, /A42\.53/);
+  assert.match(out, /A4253 — ⚠ AMBIGUOUS/);
+  assert.match(out, /no ICD-10-CM code A42\.53/); /* dotted reading shown, labelled ambiguous, never silently checked */
   assert.match(out, /some branches under here require a 7th character/);
   assert.doesNotMatch(out, /COD\.E/);
 });

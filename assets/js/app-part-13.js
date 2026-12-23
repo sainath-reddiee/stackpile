@@ -5837,9 +5837,9 @@ document.addEventListener("input",function(e){
   var map={peBright:"peBrightVal",peContrast:"peContrastVal",peSat:"peSatVal",peBlur:"peBlurVal"};
   if(e.target&&map[e.target.id]){var s=document.getElementById(map[e.target.id]);if(s)s.textContent=e.target.value;}
 });
-var MED_CM_STAMP="ICD-10-CM FY2027 · effective 1 Oct 2026 – 30 Sep 2027 · source: CDC NCHS / CMS public files · bundled 9 Dec 2026 · note: the small 1 Apr 2027 addendum (2 new codes) is not in this bundle — check CMS for those two";
-var MED_PCS_STAMP="ICD-10-PCS FY2027 · effective 1 Oct 2026 – 30 Sep 2027 · source: CMS public files · bundled 9 Dec 2026";
-var MED_HCPCS_STAMP="HCPCS Level II · January 2027 quarterly file · source: CMS (file updated 24 Nov 2026) · bundled 9 Dec 2026";
+var MED_CM_STAMP="ICD-10-CM FY2027 · 98,403 entries (74,879 billable + 23,524 category headers) · effective 1 Oct 2026 – 30 Sep 2027 · source: CDC NCHS / CMS public files · bundled 9 Dec 2026 · note: the small 1 Apr 2027 addendum (2 new codes) is not in this bundle — check CMS for those two";
+var MED_PCS_STAMP="ICD-10-PCS FY2027 · 79,256 codes · effective 1 Oct 2026 – 30 Sep 2027 · source: CMS public files · bundled 9 Dec 2026";
+var MED_HCPCS_STAMP="HCPCS Level II · January 2027 quarterly file · 8,929 code rows in file (incl. 1,364 with a termination date, flagged in results) + 389 modifiers · source: CMS (file updated 24 Nov 2026) · bundled 9 Dec 2026";
 var MED_DISCLAIMER="Reference only — not coding advice for a specific patient, and not a coverage or payment determination. Billable ≠ correct: check the documentation, the Includes/Excludes notes and the Official Guidelines before billing. Codes and search terms only — never enter patient information in this hub.";
 var _medProm={};
 function medLoad(src,gn){

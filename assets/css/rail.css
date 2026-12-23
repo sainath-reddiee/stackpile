@@ -20,7 +20,7 @@
   .site-head .side-search{max-width:640px!important;margin:0!important}
 
   .rail-top{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 16px 12px}
-  .rail-logo{appearance:none;display:flex;align-items:center;justify-content:center;gap:10px;width:52px;height:52px;min-height:0;margin:0;padding:0;background:#fff;border:var(--border);border-radius:15px;cursor:pointer;color:var(--ink);font:inherit}
+  .rail-logo{appearance:none;display:flex;align-items:center;justify-content:center;gap:10px;width:52px;height:52px;min-height:0;margin:0;padding:0;background:#fff;border:var(--border);border-radius:15px;cursor:pointer;color:#241a10;/* white pill in both themes: pin dark text, --ink is light in dark mode */font:inherit}
   .rail-logo:hover{background:var(--yellow-soft)}
   .rail-word{font-family:"Nunito","Inter",sans-serif;font-weight:900;font-size:1.12rem;letter-spacing:-.02em}
 

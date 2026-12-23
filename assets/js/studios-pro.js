@@ -1597,7 +1597,9 @@ addHandler("fileinspector",initFileInspector);
 
 /* ============================================================== registration */
 
+var __booted=false;
 function boot(){
+  if(__booted)return;__booted=true;
   injectCss();
 
   insertTool({id:"audio-studio",cat:"Media",name:"Audio Studio",
@@ -1664,8 +1666,13 @@ function boot(){
   }catch(e){}
 }
 
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
-else boot();
+/* Deferred scripts run at readyState "interactive", BEFORE later defer
+     scripts (bundle-stubs.js registers 62 office/med tools after this file).
+     Booting immediately called applyRoute(true) before those stubs existed,
+     bouncing every bundle-tool deep link Home with the palette pre-filled.
+     Wait for DOMContentLoaded: all deferred scripts have registered. */
+  if(document.readyState==="complete")boot();
+  else{document.addEventListener("DOMContentLoaded",boot);window.addEventListener("load",function(){boot();});}
 })();
 
 //# sourceMappingURL=studios-pro.js.map

@@ -2331,6 +2331,12 @@ function applyRoute(finalPass){
           if(typeof window!=="undefined"&&window.spApplyToolState)window.spApplyToolState(parts[1],ROUTEQ.toolState);
         }else if(typeof spSetToolState==="function")spSetToolState(parts[1],{});
       }
+      else if(finalPass&&typeof document!=="undefined"&&document.readyState!=="complete"){
+        /* Late-registered tools (bundle stubs) may not exist yet on an early
+           final pass. Hold the URL; the window-load pass re-applies. Bouncing
+           here sent every bundle-tool deep link Home + palette. */
+        holdUrl=true;ROUTE_FINAL_DONE=false;
+      }
       else if(finalPass){
         goHome();
         /* Unknown tool link: land on Home with the search palette open on the slug. */

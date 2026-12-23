@@ -47,7 +47,13 @@ __lazyFill("med-validator",{id:"med-validator",cat:"Medical Coding",name:"Code V
     var code=r.toUpperCase().replace(/[^A-Z0-9]/g,"");
     if(/^\d{4,5}[A-Z]?$/.test(code)){out.push(r+" — looks like a procedure code (CPT style), not an ICD-10-CM diagnosis. This validator checks diagnoses only.");bad++;return;}
     var e=idx.map[code];
-    if(!e&&/^[A-Z]\d{4}$/.test(code)){out.push(code+" — looks like a HCPCS Level II procedure code (letter + 4 digits), not an ICD-10-CM diagnosis — it is not dotted or checked as a diagnosis here. Use the HCPCS Lookup in this category.");bad++;return;}
+    if(/^[A-Z]\d{4}$/.test(code)&&r.indexOf(".")<0){
+     /* Letter + 4 digits with no decimal is format-ambiguous: J1100 is a
+        HCPCS Level II shape AND dots to ICD-10-CM J11.00; E1165 dots to
+        E11.65. Never silently pick the diagnosis reading. */
+     var icd=e?(medDot(e.c)+" ("+e.d+(e.b?", billable":", category header — not billable")+")"):"no ICD-10-CM code "+medDot(code)+" in FY2027";
+     out.push(code+" — ⚠ AMBIGUOUS, not checked as either: as HCPCS Level II it is a procedure code (check it in the HCPCS Lookup in this category); dotted as ICD-10-CM it reads "+icd+". Re-run with the dot ("+medDot(code)+") if you mean the diagnosis, or check "+code+" in HCPCS Lookup if you mean the procedure.");bad++;return;
+    }
     if(!e&&!/^[A-Z][0-9]/.test(code)){out.push("“"+r+"” — not an ICD-10-CM code shape (letter, digit, then up to 5 more characters). Check for a stray word or a header row in the paste.");bad++;return;}
     if(!e){out.push(medDot(code)+" — NOT FOUND in ICD-10-CM FY2027. Check the characters, or it may belong to another fiscal year or code set.");bad++;return;}
     if(e.b){

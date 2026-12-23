@@ -52,5 +52,18 @@ if(typeof TOOLS!=="undefined"){
   var rank=function(t){var k=first.indexOf(t.id);return k<0?first.length:k;};
   var sorted=list.map(function(t,i){return{t:t,i:i};}).sort(function(a,b){return rank(a.t)-rank(b.t)||a.i-b.i;}).map(function(x){return x.t;});
   slots.forEach(function(idx,j){TOOLS[idx]=sorted[j];});
+  /* Stubs register after the first chrome render (defer order), so category
+     counts rendered before this file are short (Medical Coding showed 15,
+     not 36). Re-render listings, and if the held deep-link route names a
+     stub tool, apply it now that the id exists. */
+  try{
+    if(typeof renderToolList==="function")renderToolList();
+    if(typeof renderChrome==="function")renderChrome();
+    if(typeof renderDir==="function")renderDir();
+    if(typeof routeNeedsApply==="function"&&routeNeedsApply()&&typeof applyRoute==="function"&&typeof readRouteRaw==="function"){
+      var seg=String(readRouteRaw()).split("?")[0].split("/").filter(Boolean);
+      if(seg[0]==="tool"&&seg[1]&&STUBS.some(function(s){return s[0]===seg[1];})&&!(typeof activeTool!=="undefined"&&activeTool&&activeTool.id===seg[1]))applyRoute(true);
+    }
+  }catch(e){}
 }
 })();
