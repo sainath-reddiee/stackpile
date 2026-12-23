@@ -312,8 +312,152 @@
       toolInput: "user,role,resource,permission\nalice,ANALYST,PROD.HR.EMPLOYEES,SELECT\nfrank,PUBLIC,PROD.HR.EMPLOYEES,SELECT",
       ddl: "CREATE TABLE employees (employee_id NUMBER PRIMARY KEY, department VARCHAR, updated_at TIMESTAMP)",
       expectedArtifacts: ALL_ARTIFACTS
+    },
+    // ------------------------------------- ported-tool batches (44 tools)
+    {
+      id: "ecommerce-databricks-cost-review",
+      title: "Databricks job cost for orders ETL",
+      category: "ecommerce",
+      description: "Orders ETL moving to Databricks: price DBU + VM hours per month before committing the cluster size.",
+      prompt: "daily revenue by region from orders, exclude cancelled, incremental",
+      chainId: "cost-review",
+      toolId: "databricks-cost",
+      toolInput: "dbu_per_hour=12\nhours_per_day=10\ndays_per_month=22\nprice_per_dbu=0.55\nvm_cost_per_hour=1.80",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "subscription-fabric-capacity-cost",
+      title: "Fabric capacity cost for subscription reporting",
+      category: "subscription",
+      description: "Size the Azure Fabric capacity (CU) for subscription reporting and price pause/resume hours honestly.",
+      prompt: "monthly mrr by plan from subscriptions, only active",
+      chainId: "cost-review",
+      toolId: "azure-fabric-capacity",
+      toolInput: "cu=128\nhours_per_day=12\ndays_per_month=22\nprice_per_cu_hour=0.18",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "marketing-airflow-sla-deadline",
+      title: "Latest start for the 07:00 marketing load",
+      category: "marketing",
+      description: "ROAS dashboard must be ready by 07:00: work back runtime, buffer and upstream delay to the latest safe start.",
+      prompt: "daily total spend amount by channel from ad_spend, run every day at 6am",
+      chainId: "airflow-pipeline",
+      toolId: "pipeline-sla-freshness-deadline",
+      toolInput: "deadline=07:00, runtime=45m, buffer=15m, upstream_delay=20m",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "clickstream-curl-api-ingestion",
+      title: "Turn the vendor cURL example into Python ingestion",
+      category: "clickstream",
+      description: "Vendor docs only give a cURL call: convert it to requests code with the secret masked to an env var.",
+      prompt: "hourly sessions by channel from clickstream events, last 7 days",
+      chainId: "pipeline-from-scratch",
+      toolId: "curl-to-python-converter",
+      toolInput: "curl -X GET 'https://api.example.com/v1/orders?limit=100' -H 'Authorization: Bearer <redacted>' -H 'Accept: application/json'",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "iot-ndjson-telemetry-convert",
+      title: "Convert NDJSON telemetry dump to a table",
+      category: "iot",
+      description: "Device gateway exports NDJSON: flatten to CSV/JSON array and see the union of keys before loading.",
+      prompt: "hourly number of readings by device_type from iot_readings, last 7 days, incremental",
+      chainId: "pipeline-from-scratch",
+      toolId: "ndjson-converter",
+      toolInput: "{\"device_id\":\"D-1\",\"device_type\":\"meter\",\"reading\":42.5}\n{\"device_id\":\"D-2\",\"device_type\":\"meter\",\"reading\":41.9,\"battery_pct\":87}",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "fraud-rowcount-anomaly-threshold",
+      title: "Row-count anomaly threshold for card transactions",
+      category: "fraud",
+      description: "One day landed at 40% of normal volume: derive a defensible alert threshold from history instead of guessing.",
+      prompt: "hourly number of transactions by merchant from card_transactions, exclude declined, incremental",
+      chainId: "incident-checks",
+      toolId: "anomaly-threshold-calculator",
+      toolInput: "day,row_count\n2026-12-01,10240\n2026-12-02,10180\n2026-12-03,10310\n2026-12-04,10090\n2026-12-05,10220\n2026-12-06,10150\n2026-12-07,4100\n2026-12-08,10260",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "inventory-spark-skew-estimate",
+      title: "Spark skew estimate for inventory join",
+      category: "inventory",
+      description: "One warehouse holds 22% of movements: estimate shuffle, spill risk and salting/broadcast options before the run.",
+      prompt: "hourly number of movements by sku from inventory_movements, last 7 days",
+      chainId: "pipeline-from-scratch",
+      toolId: "spark-skew-shuffle-estimator",
+      toolInput: "800 GB shuffle, 400 partitions, largest key is 22% of the data, 20 executors with 5 cores each, small table 6 GB",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "ecommerce-date-spine-calendar",
+      title: "Date spine for zero-filled daily revenue",
+      category: "ecommerce",
+      description: "Days with no orders vanish from the chart: generate a Snowflake date spine to left-join revenue onto.",
+      prompt: "daily revenue by region from orders, exclude cancelled, incremental",
+      chainId: "new-dbt-model",
+      toolId: "date-spine-generator",
+      toolInput: "2026-01-01 to 2026-12-31 daily snowflake",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "marketing-status-case-when",
+      title: "CASE WHEN mapping for campaign status",
+      category: "marketing",
+      description: "Map raw order statuses to reporting buckets with an explicit ELSE instead of hand-typed CASE drift.",
+      prompt: "daily conversions by campaign from marketing_touches, exclude test, last 30 days",
+      chainId: "sql-quality",
+      toolId: "sql-case-when-generator",
+      toolInput: "status: paid -> Revenue, pending -> Pipeline, refunded -> Refund, cancelled -> Lost",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "inventory-sku-in-list",
+      title: "Build a safe IN list from a SKU paste",
+      category: "inventory",
+      description: "Ops pasted order ids with duplicates and an apostrophe: dedupe and quote them into a safe IN (...) list.",
+      prompt: "daily total quantity by warehouse from inventory_snapshot, incremental",
+      chainId: "sql-quality",
+      toolId: "sql-in-list-builder",
+      toolInput: "ORD-1001\nORD-1002\nO'Brien-7\nORD-1001",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "cdc-dbt-jinja-macro",
+      title: "Render a dbt Jinja macro before committing",
+      category: "cdc-scd2",
+      description: "Column-loop macro for the customer dimension: render it in the playground and eyeball the compiled SQL.",
+      prompt: "cdc scd type 2 dimension from customers, key is customer_id, track city and tier",
+      chainId: "new-dbt-model",
+      toolId: "dbt-jinja-macro-playground",
+      toolInput: "vars: env=prod, cols=[customer_id, city, tier]\n---\nselect {% for c in cols %}{{ c }}{% if not loop.last %}, {% endif %}{% endfor %} from {{ ref('stg_customers') }}",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "healthcare-openlineage-event",
+      title: "OpenLineage event for the claims mart load",
+      category: "healthcare",
+      description: "Synthetic claims only: turn the mart INSERT..SELECT into an OpenLineage run event with inputs/outputs.",
+      prompt: "monthly total amount by diagnosis_code from claims, only approved",
+      chainId: "table-onboarding",
+      toolId: "openlineage-event-generator",
+      toolInput: "insert into mart.claim_summary (provider_id, total_amount) select provider_id, sum(amount) as total_amount from raw.claims group by provider_id",
+      ddl: "CREATE TABLE claims (claim_id NUMBER PRIMARY KEY, provider_id NUMBER, amount NUMBER(12,2), status VARCHAR)",
+      expectedArtifacts: ALL_ARTIFACTS
+    },
+    {
+      id: "clickstream-grok-access-logs",
+      title: "Grok pattern for clickstream access logs",
+      category: "clickstream",
+      description: "Raw access-log lines into a grok pattern with named fields, ready for the log pipeline parser.",
+      prompt: "daily number of events by event_type from clickstream, incremental",
+      chainId: "incident-checks",
+      toolId: "grok-log-pattern-builder",
+      toolInput: "203.0.113.7 - alice [10/Oct/2026:13:55:36 +0000] \"GET /api/orders?id=42 HTTP/1.1\" 200 2326 84ms",
+      expectedArtifacts: ALL_ARTIFACTS
     }
-
   ];
 
   var CATEGORIES = [];

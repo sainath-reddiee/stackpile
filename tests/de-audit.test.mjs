@@ -288,3 +288,71 @@ models:
   assert.ok(!rulesOf(r).includes("hardcoded-relation"),
     JSON.stringify(r.findings, null, 1));
 });
+
+test("companion tools: per-finding ids from the 44, roll-up, score intact", () => {
+  const links = require("../assets/js/de-blog-links.js");
+  const ported = new Set(Object.keys(links.LINKS));
+  assert.equal(ported.size, 44);
+  const r = auditProject(BAD);
+  // Score/grade contract unchanged by the additive fields.
+  const sum = r.deductions.reduce((a, d) => a + d.points, 0);
+  assert.equal(r.score, Math.max(0, 100 - sum));
+  assert.ok(r.grade);
+  for (const f of r.findings) {
+    assert.ok(Array.isArray(f.companionTools) && f.companionTools.length >= 1,
+      `${f.rule} recommends a companion tool`);
+    for (const c of f.companionTools) {
+      assert.ok(ported.has(c.id), `${f.rule} companion ${c.id} is one of the 44`);
+      assert.ok(c.why && c.why.length > 20, `${c.id} why stated`);
+    }
+  }
+  const byRule = {};
+  for (const f of r.findings) (byRule[f.rule] ||= []).push(f);
+  const idsFor = rule => new Set((byRule[rule] || [])
+    .flatMap(f => f.companionTools.map(c => c.id)));
+  assert.ok(idsFor("select-star").has("sql-anti-pattern-linter"));
+  assert.ok(idsFor("select-star").has("snowflake-credit-cost"));
+  assert.ok(idsFor("select-star").has("snowflake-auto-suspend"));
+  assert.ok(idsFor("source-no-freshness").has("pipeline-sla-freshness-deadline"));
+  assert.ok(idsFor("source-no-freshness").has("anomaly-threshold-calculator"));
+  assert.ok(idsFor("hardcoded-relation").has("openlineage-event-generator"));
+  assert.ok(idsFor("hardcoded-relation").has("access-matrix-auditor"));
+  assert.equal(byRule["source-no-freshness"][0].chainId, "airflow-pipeline");
+  assert.equal(byRule["select-star"][0].chainId, "sql-quality");
+  // Roll-up: deduped, counts match findings, rules listed.
+  const rollIds = r.companionTools.map(c => c.id);
+  assert.equal(new Set(rollIds).size, rollIds.length, "roll-up deduped");
+  for (const c of r.companionTools) {
+    assert.ok(ported.has(c.id));
+    assert.equal(c.findings,
+      r.findings.filter(f => f.companionTools.some(x => x.id === c.id)).length);
+    assert.ok(c.rules.length >= 1);
+  }
+  // Every rule in the map points only at the 44 / known chains.
+  for (const [rule, spec] of Object.entries(DeAudit.COMPANION_TOOLS)) {
+    assert.ok(DeAudit.RULES[rule], `${rule} is a real rule`);
+    for (const [id] of spec.tools) assert.ok(ported.has(id), `${rule} -> ${id}`);
+  }
+});
+
+test("companion tools: PII-looking columns escalate to access review", () => {
+  const r = auditProject({
+    "models/marts/fct_people.sql":
+      "select person_id, email, salary from {{ ref('stg_people') }}\n",
+    "models/schema.yml": `version: 2
+models:
+  - name: fct_people
+    description: People fact.
+    columns:
+      - name: person_id
+        description: PK.
+        data_tests: [unique, not_null]
+      - name: email
+`
+  });
+  const undoc = r.findings.filter(f => f.rule === "column-undocumented");
+  assert.ok(undoc.length >= 1);
+  const ids = new Set(undoc.flatMap(f => f.companionTools.map(c => c.id)));
+  assert.ok(ids.has("access-matrix-auditor"), "PII -> access audit");
+  assert.ok(ids.has("cidr-network-policy-generator"), "PII -> network policy");
+});

@@ -2396,6 +2396,86 @@
     return gen ? gen[1](it) : null;
   }
 
+  // ---------------------------------------------------- companion tools
+  /*
+   * companionToolsFor(intent) -> [{id, why, chainId}] — specific
+   * Stackpile tool ids (from the 44 ported DE tools) that pair with
+   * this bundle, chosen from what the intent actually asked for
+   * (schedule, joins, artifact type...), never a generic list.
+   * Additive bundle field only; artifact contract unchanged.
+   * Capped at 10, deduped, most specific first.
+   */
+  function companionToolsFor(x) {
+    var it = asIntent(x);
+    var out = [], seen = {};
+    function add(id, why, chainId) {
+      if (seen[id] || out.length >= 10) return;
+      seen[id] = true;
+      out.push({ id: id, why: why, chainId: chainId || null });
+    }
+    var type = it.artifactType || "model";
+    if (type === "gdpr_delete" || type === "row_access_policy") {
+      add("access-matrix-auditor", "Audit who can still SELECT the restricted data after this change.", "access-security");
+      add("cidr-network-policy-generator", "Restrict warehouse network access alongside row-level rules.", "access-security");
+      add("retention-purge-sql-generator", "Batched purge/archive SQL for data past its retention window.", "access-security");
+    } else if (type === "clustering") {
+      add("snowflake-credit-cost", "Price reclustering credits against the scan saving before/after.", "cost-review");
+      add("snowflake-auto-suspend", "Cut idle credits on the warehouse doing the reclustering.", "cost-review");
+    } else if (type === "semantic_metric") {
+      add("bi-dashboard-query-cost", "Price what BI refreshes of this metric will scan per month.", "cost-review");
+    } else if (type === "data_contract") {
+      add("naming-convention-linter", "Contract names freeze — lint them before publishing.", "table-onboarding");
+      add("referential-integrity-checker", "FK orphan checks to sit beside the contract's type checks.", "table-onboarding");
+    } else if (type === "schema_drift") {
+      add("ndjson-converter", "Flatten sample payloads to see the real key union behind the drift.", "incident-checks");
+      add("csv-delimiter-encoding-detector", "Rule out delimiter/encoding changes masquerading as schema drift.", "incident-checks");
+    } else if (type === "pivot" || type === "unpivot") {
+      add("sql-case-when-generator", "Generate the CASE buckets when pivot values need grouping first.", "sql-quality");
+    } else if (type === "project_scaffold") {
+      add("dag-dependency-visualiser", "Sketch model/task dependencies before wiring the scaffold.", "airflow-pipeline");
+      add("naming-convention-linter", "Set naming rules for the new project from day one.", "table-onboarding");
+    }
+    if (it.schedule) {
+      add("airflow-data-interval-calculator", "Verify logical dates / data intervals for schedule '" + it.schedule.label + "' in your timezone.", "airflow-pipeline");
+      add("airflow-retry-timeout", "Check retry budget fits inside the schedule interval.", "airflow-pipeline");
+      add("pipeline-sla-freshness-deadline", "Work back from the freshness deadline to the latest safe start.", "airflow-pipeline");
+    }
+    if (it.freshness) {
+      add("pipeline-sla-freshness-deadline", "Turn the freshness target into a latest-start / upstream SLA.", "airflow-pipeline");
+      add("anomaly-threshold-calculator", "Volume thresholds that catch stale-but-present loads.", "incident-checks");
+    }
+    if (it.joins && it.joins.length) {
+      add("join-visualiser", "See fan-out and unmatched keys for the join on sample rows.", "sql-quality");
+      add("referential-integrity-checker", "Orphan checks for the join keys before they silently drop rows.", "sql-quality");
+      add("spark-skew-shuffle-estimator", "PySpark version of this join: estimate shuffle/skew before the run.", "pipeline-from-scratch");
+    }
+    if (it.scd || it.cdc) {
+      add("retention-purge-sql-generator", "History grows forever — plan batched purge/archive for old versions.", "migration");
+      add("openlineage-event-generator", "Emit lineage for the dimension load so consumers see its inputs.", "migration");
+    }
+    if (it.dedupe) {
+      add("anomaly-threshold-calculator", "Alert when duplicate volume spikes beyond the normal band.", "incident-checks");
+    }
+    if (it.incremental && it.incremental.enabled) {
+      add("pipeline-cost-per-run", "Price each incremental run (credits x runtime x frequency).", "cost-review");
+      add("snowflake-auto-suspend", "Idle warehouse time between incremental runs is pure waste — size the suspend.", "cost-review");
+    }
+    var statusFilter = (it.filters || []).some(function (f) {
+      return f.column === "status" && f.values && f.values.length;
+    });
+    if (statusFilter) {
+      add("sql-case-when-generator", "Bucket statuses (paid/pending/refunded...) with an explicit ELSE.", "sql-quality");
+      add("sql-in-list-builder", "Build a quoted, deduped IN list for the status values.", "sql-quality");
+    }
+    if (it.includeZero || (it.grain && it.grain.time)) {
+      add("date-spine-generator", "Calendar spine so zero-activity periods appear as zero, not missing.", "new-dbt-model");
+    }
+    // Base pair for every generated bundle.
+    add("sql-anti-pattern-linter", "Lint the generated SQL for select */comma joins/NOT IN before running it.", "sql-quality");
+    add("openlineage-event-generator", "Turn the load SQL into an OpenLineage run event for your catalog.", "table-onboarding");
+    return out;
+  }
+
   // ------------------------------------------------------------- bundle
   function generateAll(x) {
     var it = asIntent(x);
@@ -2421,6 +2501,7 @@
            "unpivot", "recursive_hierarchy", "schema_drift"]
           .indexOf(it.artifactType) !== -1) bundle.snowflakeSql = routed;
     }
+    bundle.companionTools = companionToolsFor(it);
     return bundle;
   }
 
@@ -2444,6 +2525,7 @@
     toRecursiveSql: toRecursiveSql,
     toSchemaDriftSql: toSchemaDriftSql,
     toProjectScaffold: toProjectScaffold,
+    companionToolsFor: companionToolsFor,
     generateAll: generateAll
   };
 });

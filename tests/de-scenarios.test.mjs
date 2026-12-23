@@ -88,3 +88,30 @@ test("API: list filter, getScenario, search ranking, loud unknowns", () => {
   one.title = "mutated";
   assert.notEqual(S.getScenario("ecommerce-daily-revenue").title, "mutated");
 });
+
+test("ported batches: cost/airflow/sql/misc scenarios with executed inputs", () => {
+  const all = S.listScenarios();
+  assert.equal(all.length, 37);
+  const toolIds = new Set(all.map(s => s.toolId));
+  // One executed scenario per batch at minimum, named tools pinned.
+  const batches = {
+    cost: ["snowflake-credit-cost", "databricks-cost", "azure-fabric-capacity"],
+    airflow: ["airflow-retry-timeout", "pipeline-sla-freshness-deadline"],
+    sql: ["sql-anti-pattern-linter", "sql-case-when-generator",
+      "sql-in-list-builder", "date-spine-generator"],
+    misc: ["access-matrix-auditor", "curl-to-python-converter",
+      "ndjson-converter", "spark-skew-shuffle-estimator",
+      "anomaly-threshold-calculator", "dbt-jinja-macro-playground",
+      "openlineage-event-generator", "grok-log-pattern-builder"]
+  };
+  for (const [batch, ids] of Object.entries(batches)) {
+    for (const id of ids) assert.ok(toolIds.has(id), `${batch} scenario for ${id}`);
+  }
+  for (const chain of ["cost-review", "airflow-pipeline", "sql-quality",
+                       "access-security"]) {
+    assert.ok(S.listScenarios({ chainId: chain }).length >= 1,
+      `${chain} has a scenario`);
+  }
+  assert.ok(S.listScenarios({ chainId: "cost-review" }).length >= 3);
+  assert.ok(S.listScenarios({ chainId: "sql-quality" }).length >= 3);
+});

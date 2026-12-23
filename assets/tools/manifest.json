@@ -1341,7 +1341,7 @@
  },
  "xlsx-pdf": {
   "cat": "PDF",
-  "name": "Excel \u2192 PDF",
+  "name": "Excel (XLSX) \u2192 PDF",
   "file": "pdf/xlsx-pdf.js"
  },
  "pdf-split-text": {
@@ -2686,7 +2686,7 @@
  },
  "pdf-pptx": {
   "cat": "PDF",
-  "name": "PDF to PPTX (Text Slides)",
+  "name": "PDF to PowerPoint (PPTX)",
   "file": "pdf/pdf-pptx.js"
  },
  "video-gif": {
@@ -3881,7 +3881,7 @@
  },
  "pdf-tables": {
   "cat": "PDF",
-  "name": "Extract Tables from PDF (CSV)",
+  "name": "PDF to Excel (XLSX) \u2014 Tables",
   "file": "pdf/pdf-tables.js"
  },
  "pdf-rasterize": {
@@ -3891,7 +3891,7 @@
  },
  "pdf-to-docx": {
   "cat": "PDF",
-  "name": "PDF \u2192 DOCX (Paragraphs Kept)",
+  "name": "PDF \u2192 DOCX (Page Breaks Kept)",
   "file": "pdf/pdf-to-docx.js"
  },
  "pdf-bgcolor": {

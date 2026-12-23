@@ -551,3 +551,45 @@ test("live gap: churn joins/flags verb variant", () => {
   assert.match(all.dbtModel.code, /select\n        customer_id,\n        case when/);
   assert.deepEqual(all.intent.unknowns, []);
 });
+
+test("companionTools: intent-specific ids from the 44, additive only", () => {
+  const links = require("../assets/js/de-blog-links.js");
+  const ported = new Set(Object.keys(links.LINKS));
+  const scheduled = P.generateAll(
+    "daily revenue by region from orders, exclude cancelled, incremental, run every day at 6am");
+  // Existing artifact contract intact.
+  for (const k of ["intent", "dbtModel", "dbtSchemaYml", "sodaChecks",
+                   "airflowDag", "snowflakeSql", "pyspark"]) {
+    assert.ok(scheduled[k], k + " still present");
+  }
+  const ids = scheduled.companionTools.map(c => c.id);
+  for (const id of ["airflow-data-interval-calculator",
+                    "airflow-retry-timeout",
+                    "pipeline-sla-freshness-deadline",
+                    "pipeline-cost-per-run", "snowflake-auto-suspend",
+                    "sql-anti-pattern-linter",
+                    "openlineage-event-generator"]) {
+    assert.ok(ids.includes(id), `scheduled bundle recommends ${id}`);
+  }
+  assert.equal(new Set(ids).size, ids.length, "deduped");
+  assert.ok(ids.length <= 10, "capped");
+  for (const c of scheduled.companionTools) {
+    assert.ok(ported.has(c.id), `${c.id} is one of the 44`);
+    assert.ok(c.why && c.why.length > 20, `${c.id} why stated`);
+  }
+  const gdpr = P.generateAll(
+    "GDPR delete user data across orders events and users for user_id list");
+  const gdprIds = gdpr.companionTools.map(c => c.id);
+  assert.ok(gdprIds.includes("access-matrix-auditor"));
+  assert.ok(gdprIds.includes("cidr-network-policy-generator"));
+  assert.equal(gdpr.companionTools[0].chainId, "access-security");
+  const joined = P.generateAll("join orders to customers, revenue by region");
+  const joinIds = joined.companionTools.map(c => c.id);
+  assert.ok(joinIds.includes("join-visualiser"));
+  assert.ok(joinIds.includes("referential-integrity-checker"));
+  assert.ok(joinIds.includes("spark-skew-shuffle-estimator"));
+  // Helper agrees with the bundle field and accepts a raw prompt.
+  assert.deepEqual(
+    P.companionToolsFor("join orders to customers, revenue by region")
+      .map(c => c.id), joinIds);
+});

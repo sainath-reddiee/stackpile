@@ -806,6 +806,77 @@
     "column-undocumented":    { severity: "minor", points: 1, cap: 10 }
   };
 
+  /*
+   * Companion tools per rule: specific Stackpile tool ids (from the
+   * 44 ported DE tools) that help fix or verify the finding, with the
+   * reason stated. Additive only — score/grade/deductions unchanged.
+   * chainId points at the DePipelines chain that walks the same fix.
+   */
+  var COMPANION_TOOLS = {
+    "no-tests-at-all": { chainId: "incident-checks", tools: [
+      ["anomaly-threshold-calculator", "Derive row-count alert thresholds from history while real tests are written."],
+      ["referential-integrity-checker", "Generate orphan-row checks for every FK — the highest-value first tests."],
+      ["sql-anti-pattern-linter", "Lint model SQL for anti-patterns tests would otherwise catch late."]] },
+    "incremental-no-unique-key": { chainId: "cost-review", tools: [
+      ["pipeline-cost-per-run", "Price each duplicate-producing rerun so the fix has a number attached."],
+      ["anomaly-threshold-calculator", "Alert when reruns inflate row counts beyond the normal band."]] },
+    "snapshot-no-strategy": { chainId: "migration", tools: [
+      ["retention-purge-sql-generator", "Plan batched purge/archive SQL before snapshot history grows unbounded."],
+      ["date-spine-generator", "Build the calendar spine point-in-time snapshot queries join against."]] },
+    "ref-missing-model": { chainId: "sql-quality", tools: [
+      ["openlineage-event-generator", "Emit lineage events so missing upstream producers surface in the catalog."],
+      ["dag-dependency-visualiser", "Visualise the dependency graph and spot the dangling node."]] },
+    "source-not-declared": { chainId: "table-onboarding", tools: [
+      ["openlineage-event-generator", "Declare the source as a lineage input with its real schema."],
+      ["naming-convention-linter", "Check source/table naming before it is baked into YAML."]] },
+    "model-no-schema-entry": { chainId: "table-onboarding", tools: [
+      ["naming-convention-linter", "Lint model/column names while writing the first schema entry."],
+      ["sql-query-explainer", "Explain the model SQL in plain English to draft an honest description."]] },
+    "id-missing-tests": { chainId: "incident-checks", tools: [
+      ["referential-integrity-checker", "Turn each FK into an orphan-check query / relationships test."],
+      ["join-visualiser", "See fan-out and unmatched keys on sample data before adding unique tests."]] },
+    "source-no-freshness": { chainId: "airflow-pipeline", tools: [
+      ["pipeline-sla-freshness-deadline", "Work back from the freshness deadline to latest start / upstream SLA."],
+      ["anomaly-threshold-calculator", "Set volume thresholds that catch stale-but-present loads."],
+      ["airflow-retry-timeout", "Check retries still fit the freshness window after a failure."]] },
+    "hardcoded-relation": { chainId: "access-security", tools: [
+      ["openlineage-event-generator", "Hardcoded relations hide lineage — emit events until ref()/source() lands."],
+      ["access-matrix-auditor", "Audit who can read the raw relation the model bypasses governance to reach."]] },
+    "mart-no-description": { chainId: "sql-quality", tools: [
+      ["sql-query-explainer", "Draft the grain/purpose description from the actual SQL."],
+      ["bi-dashboard-query-cost", "Price what dashboard consumers run against this undocumented mart."]] },
+    "select-star": { chainId: "sql-quality", tools: [
+      ["sql-anti-pattern-linter", "Find the other anti-patterns (comma joins, NOT IN, rand()) in the same SQL."],
+      ["snowflake-credit-cost", "Price the extra columns select * scans on every run."],
+      ["snowflake-auto-suspend", "Cut idle warehouse credits while the explicit-column rewrite lands."]] },
+    "no-data-contract": { chainId: "access-security", tools: [
+      ["naming-convention-linter", "Contract column names should pass naming rules before they freeze."],
+      ["referential-integrity-checker", "Add FK orphan checks alongside the contract's type checks."]] },
+    "column-undocumented": { chainId: "sql-quality", tools: [
+      ["naming-convention-linter", "Undocumented columns are often misnamed too — lint while documenting."]] }
+  };
+  // PII-looking column names escalate to access companions on top of
+  // the rule's own list (access review, not just documentation).
+  var PII_COLUMN = /(^|_)(email|phone|mobile|ssn|aadhaar|passport|dob|date_of_birth|address|salary|iban|card_number|patient|diagnosis)(_|$)/i;
+  var PII_COMPANIONS = [
+    ["access-matrix-auditor", "PII-looking columns present — audit which roles can SELECT them (PUBLIC/admin sprawl)."],
+    ["cidr-network-policy-generator", "Restrict warehouse network access while PII exposure is reviewed."]
+  ];
+  function companionsFor(rule, extra) {
+    var spec = COMPANION_TOOLS[rule] || { tools: [] };
+    var seen = {}, out = [];
+    spec.tools.concat(extra || []).forEach(function (pair) {
+      if (seen[pair[0]]) return;
+      seen[pair[0]] = true;
+      out.push({ id: pair[0], why: pair[1] });
+    });
+    return { chainId: spec.chainId || null, tools: out };
+  }
+  function piiCompanionsFor(names) {
+    return (names || []).some(function (n) { return PII_COLUMN.test(n); })
+      ? PII_COMPANIONS : [];
+  }
+
   function idColumnsOf(model) {
     var names = [];
     if (model.schemaEntry) {
@@ -841,10 +912,12 @@
     }
 
     var findings = [];
-    function add(rule, path, message, fix) {
+    function add(rule, path, message, fix, extraCompanions) {
+      var comp = companionsFor(rule, extraCompanions);
       findings.push({
         severity: RULES[rule].severity, rule: rule, path: path,
-        message: message, fix: fix || null
+        message: message, fix: fix || null,
+        companionTools: comp.tools, chainId: comp.chainId
       });
     }
 
@@ -877,7 +950,8 @@
         });
         add("model-no-schema-entry", model.path,
           "Model " + model.name + " has no schema.yml entry (no description, columns or tests declared).",
-          schemaFix(model.name, { name: model.name, columns: cols }));
+          schemaFix(model.name, { name: model.name, columns: cols }),
+          piiCompanionsFor(model.sqlColumns));
       } else {
         if (model.mart && !entry.description) {
           add("mart-no-description", model.path,
@@ -896,7 +970,7 @@
               schemaFix(model.name, {
                 name: model.name, description: entry.description,
                 columns: [{ name: c.name, tests: c.tests }]
-              }));
+              }), piiCompanionsFor([c.name]));
           }
         });
       }
@@ -997,7 +1071,7 @@
           schemaFix(model.name, {
             name: model.name, description: entry ? entry.description : "",
             contract: true, columns: contractCols
-          }));
+          }), piiCompanionsFor(contractCols.map(function (c) { return c.name; })));
       }
     });
 
@@ -1055,10 +1129,31 @@
         a.rule.localeCompare(b.rule) || a.path.localeCompare(b.path);
     });
 
+    // Deduped companion-tool roll-up across findings (first why wins),
+    // ordered by how many findings recommend each tool.
+    var compById = {};
+    findings.forEach(function (f) {
+      f.companionTools.forEach(function (c) {
+        if (!compById[c.id]) {
+          compById[c.id] = { id: c.id, why: c.why, rules: [], findings: 0 };
+        }
+        if (compById[c.id].rules.indexOf(f.rule) === -1) {
+          compById[c.id].rules.push(f.rule);
+        }
+        compById[c.id].findings++;
+      });
+    });
+    var companionTools = Object.keys(compById).map(function (id) {
+      return compById[id];
+    }).sort(function (a, b) {
+      return b.findings - a.findings || a.id.localeCompare(b.id);
+    });
+
     return {
       score: score, grade: grade, kind: kind,
       deductions: deductions, totalDeducted: totalDeducted,
       findings: findings,
+      companionTools: companionTools,
       summary: {
         files: project.fileCount,
         models: project.models.length,
@@ -1156,6 +1251,7 @@
     auditProject: auditProject,
     generateFixFiles: generateFixFiles,
     RULES: RULES,
+    COMPANION_TOOLS: COMPANION_TOOLS,
     _parseYaml: parseYaml
   };
 });

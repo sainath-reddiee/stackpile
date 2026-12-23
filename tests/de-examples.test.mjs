@@ -70,3 +70,22 @@ test("API: listExamples copies, exampleForTool loud on unknown", () => {
   assert.equal(X.exampleForTool("soda-gen").toolId, "soda-gen");
   assert.throws(() => X.exampleForTool("nope"), /No worked example/);
 });
+
+test("ported batches: worked examples beyond the first four", () => {
+  assert.equal(X.EXAMPLES.length, 32);
+  const ids = X.EXAMPLES.map(e => e.toolId);
+  const ported = ["bigquery-cost", "databricks-cost", "redshift-cost",
+    "azure-fabric-capacity", "snowflake-auto-suspend",
+    "airflow-retry-timeout", "airflow-data-interval-calculator",
+    "pipeline-sla-freshness-deadline", "sql-anti-pattern-linter",
+    "sql-case-when-generator", "sql-in-list-builder",
+    "date-spine-generator", "access-matrix-auditor",
+    "curl-to-python-converter", "ndjson-converter",
+    "spark-skew-shuffle-estimator", "anomaly-threshold-calculator",
+    "dbt-jinja-macro-playground", "openlineage-event-generator",
+    "grok-log-pattern-builder"];
+  for (const id of ported) assert.ok(ids.includes(id), `example for ${id}`);
+  // Every ported example id is one of the 44 (de-blog-links keys).
+  const links = require("../assets/js/de-blog-links.js");
+  for (const id of ported) assert.ok(links.LINKS[id], `${id} in the 44`);
+});
