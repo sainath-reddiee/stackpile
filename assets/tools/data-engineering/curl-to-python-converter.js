@@ -1,7 +1,7 @@
 /* Stackpile tool: curl-to-python-converter (Data Engineering). Loaded on demand by assets/js/tool-lazy.js. */
 "use strict";
 __lazyFill("curl-to-python-converter",{id:"curl-to-python-converter",cat:"Data Engineering",name:"cURL to Python Converter",desc:"Turn an API cURL into a production-shaped Python ingestion script — session, retries, secrets from the environment, pagination TODO marked.",
- sample:"curl -X GET 'https://api.example.com/v1/orders?limit=100&page=1' \\\n  -H 'Authorization: Bearer sk-live-EXAMPLESECRET' \\\n  -H 'Accept: application/json'",
+ sample:"curl -X GET 'https://api.example.com/v1/orders?limit=100&page=1' \\\n  -H 'Authorization: Bearer YOUR_API_TOKEN' \\\n  -H 'Accept: application/json'",
  run:function(inp){
   var text=String(inp==null?"":inp).trim();
   if(!text)throw new Error("Paste a cURL command (copy-as-cURL from browser devtools works), e.g. curl -X GET 'https://api.example.com/v1/orders' -H 'Authorization: Bearer …'. A bare URL also works.");
