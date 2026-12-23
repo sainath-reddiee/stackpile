@@ -19,7 +19,7 @@ jobs:
           git config user.email "37265003+sainath-reddiee@users.noreply.github.com"
           cat .github/icons/chunk-* | base64 -d > /tmp/icons.bundle
           git bundle verify /tmp/icons.bundle
-          git fetch /tmp/icons.bundle feat/icons-direction-a:icons-direction-a
+          git fetch /tmp/icons.bundle HEAD:icons-direction-a
           git merge --no-edit icons-direction-a
           git rm -r --quiet .github/icons .github/workflows/apply-icons.yml
           git commit -m "chore: remove icons transfer"
