@@ -97,9 +97,19 @@ M.cmIndex=cmIndex;
 var HANDLERS={};
 var BANNER='<div class="mrb-warn" role="note"><b>Do not paste patient identifiers.</b> Names, MRNs, dates of birth, addresses and similar details do not belong here. Everything runs in this tab only; nothing is uploaded and nothing is saved.</div>';
 function register(spec){
-  if(typeof toolById==="function"&&toolById(spec.id))return;
-  TOOLS.push({id:spec.id,cat:CAT,name:spec.name,desc:spec.desc,widget:spec.widget,noInput:true,sample:"",
-    extras:'<div class="mrb-root" id="'+spec.widget+'Root" data-mrb="1"></div>'});
+  var existing=typeof toolById==="function"?toolById(spec.id):null;
+  if(existing&&!existing.__bundle)return;
+  var extras='<div class="mrb-root" id="'+spec.widget+'Root" data-mrb="1"></div>';
+  if(existing){
+    existing.cat=CAT;existing.name=spec.name||existing.name;
+    if(spec.desc)existing.desc=spec.desc;
+    existing.widget=spec.widget;existing.noInput=true;existing.sample="";
+    Object.defineProperty(existing,"extras",{value:extras,writable:true,configurable:true,enumerable:true});
+    delete existing.__bundle;
+  }else{
+    TOOLS.push({id:spec.id,cat:CAT,name:spec.name,desc:spec.desc,widget:spec.widget,noInput:true,sample:"",
+      extras:extras});
+  }
   if(typeof SELF_CONTAINED_WIDGETS!=="undefined")SELF_CONTAINED_WIDGETS[spec.widget]=1;
   HANDLERS[spec.widget]=spec.mount;
 }

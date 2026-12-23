@@ -5835,10 +5835,14 @@ var _medProm={};
 function medLoad(src,gn){
   if(window[gn])return Promise.resolve(window[gn]);
   if(_medProm[gn])return _medProm[gn];
+  /* Stamp dataset URLs with the build version: /assets/data/* is SW
+     cache-first, so an unstamped URL would serve a stale FY dataset forever. */
+  var url=src;
+  if(url.indexOf("data:")!==0&&url.indexOf("?")<0&&window.__SPV)url+=(url.indexOf("?")<0?"?":"&")+"v="+window.__SPV;
   _medProm[gn]=new Promise(function(res,rej){
-    var s=document.createElement("script");s.src=src;
-    s.onload=function(){if(window[gn])res(window[gn]);else rej(new Error("The bundled dataset loaded but did not initialise — reload the page and try again."));};
-    s.onerror=function(){rej(new Error("Could not load the bundled dataset ("+src+"). It loads once, on this device only — check the connection and press Run again."));};
+    var s=document.createElement("script");s.src=url;
+    s.onload=function(){if(window[gn])res(window[gn]);else{delete _medProm[gn];rej(new Error("The bundled dataset loaded but did not initialise — reload the page and try again."));}};
+    s.onerror=function(){delete _medProm[gn];rej(new Error("Could not load the bundled dataset. It loads once, on this device only — check the connection and press Run again."));};
     document.head.appendChild(s);
   });
   return _medProm[gn];
