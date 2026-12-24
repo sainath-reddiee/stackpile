@@ -153,6 +153,16 @@ test("placement: every surface uses the icon helpers, no letter tiles remain", (
   assert.ok(!read("assets/css/recent-files.css").includes(".cat-ico:empty"), "CSS </> rescue removed");
 });
 
+test("categories sheet icon tile has a fixed 36px box (no stretch)", () => {
+  const css = read("assets/css/recent-files.css");
+  const rule = css.match(/\.bd-ico\{([^}]*)\}/);
+  assert.ok(rule, ".bd-ico rule present in recent-files.css");
+  assert.match(rule[1], /(^|;)width:36px(;|$)/, ".bd-ico must set fixed width:36px (min-width alone stretches)");
+  assert.match(rule[1], /(^|;)flex:0 0 36px(;|$)/, ".bd-ico must set flex:0 0 36px so the tile cannot grow");
+  // Long locale words (de) must not widen a grid column past the sheet.
+  assert.match(css, /\.bd-list\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, ".bd-list columns must be minmax(0,1fr) so cards cannot clip off-sheet");
+});
+
 test("footer counts: refill after studio registration; stale copy fixed", () => {
   const shell = read("assets/js/shell-extras.js");
   assert.ok(shell.includes('document.addEventListener("DOMContentLoaded"'), "footer refills on DOMContentLoaded");
