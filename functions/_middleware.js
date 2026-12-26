@@ -42,7 +42,6 @@ import PRERENDER_META from "./prerender-meta.js";
 import I18N_LOCALES from "./i18n-locales.js";
 import I18N_BLOG from "./i18n-blog-index.js";
 import DEPTH_INDEX from "./i18n-depth-index.js";
-import DEPLOY_STAMP from "./deploy-stamp.js";
 import { segHash, normSeg, translateSlot } from "./_lib/depth-segments.js";
 
 const ORIGIN = "https://stackpile.dev";
@@ -252,6 +251,7 @@ function notFoundResponse(method) {
     statusText: "Not Found",
     headers: {
       "content-type": "text/html; charset=utf-8",
+      "cache-control": "public, s-maxage=600",
       "x-robots-tag": "noindex",
       "x-content-type-options": "nosniff",
       "referrer-policy": "no-referrer",
@@ -631,7 +631,7 @@ const PRERENDER_KINDS = new Set(["article", "category", "page", "home", "tool"])
 const PRERENDER_MAX_BODY = 576 * 1024;  // total slot HTML per route (/blog index of 1,287 guides is the largest route; raised from 512KB 13 Dec 2026 when docs loading was restored)
 const PRERENDER_MAX_CHUNK = 832 * 1024; // chunk JSON size (640->768->832 KB 23 Dec 2026: explicit viewBox/use attrs on icon tiles; extractKeyJson + per-path cache bound CPU)
 const PRERENDER_MAX_SLOTS = 30;         // slot edits per route (incl. headCats)
-const PRERENDER_CACHE_MAX = 48;         // extracted route entries per isolate (LRU)
+const PRERENDER_CACHE_MAX = 192;         // extracted route entries per isolate (LRU)
 const PRERENDER_FAIL_TTL_MS = 60 * 1000;
 const SLOT_IDS = new Set([
   "pageBody", "blogList", "blogCount", "toolName", "toolDesc", "toolTags",
@@ -804,7 +804,7 @@ async function loadChunk(env, origin, file, path) {
   } catch (e) {
     data = null;
   }
-  boundedSet(chunkCache, cacheKey, { at: Date.now(), data }, 48);
+  boundedSet(chunkCache, cacheKey, { at: Date.now(), data }, PRERENDER_CACHE_MAX);
   return data;
 }
 
@@ -1085,8 +1085,8 @@ function injectBody(html, entry, skipGridStrip = false) {
    instant dictionary pack. English prerender body is NOT injected on
    localized routes (it would show English body text). Data:
    assets/i18n-static/<lang>.json via ASSETS, cached per isolate. */
-const I18N_TEXT_CACHE_MAX = 6;
-const i18nTextCache = new Map();   // lang -> pack text (<=6 locales)
+const I18N_TEXT_CACHE_MAX = 16;
+const i18nTextCache = new Map();   // lang -> pack text (<=16 locales)
 const i18nEntryCache = new Map();  // lang+"\n"+path -> route entry|null
 const i18nFaqCache = new Map();    // lang -> faq pairs
 async function loadI18nText(env, origin, lang) {
@@ -1101,14 +1101,15 @@ async function loadI18nText(env, origin, lang) {
   return text;
 }
 /* One route entry (+ FAQ pairs on home) extracted from the static
-   pack text — the whole 1186-route pack is never parsed. When
-   needPackText is true (localized depth routes), also ensure the raw
-   pack text remains in i18nTextCache for packToolNamer(lang). */
-async function loadI18nEntry(env, origin, lang, path, needFaq, needPackText = false) {
+   pack text — the whole 1186-route pack is never parsed. Pack-text
+   residency is NOT required here: localized depth routes get tool
+   names from the per-locale name map (loadPackToolNamer below), so a
+   cached entry is served even after the raw pack text was evicted. */
+async function loadI18nEntry(env, origin, lang, path, needFaq) {
   const key = lang + "\n" + path;
   let entry = i18nEntryCache.get(key);
   let faq = needFaq ? i18nFaqCache.get(lang) : null;
-  if (entry !== undefined && (!needFaq || faq !== undefined) && (!needPackText || i18nTextCache.has(lang))) {
+  if (entry !== undefined && (!needFaq || faq !== undefined)) {
     return { entry, faq };
   }
   const text = await loadI18nText(env, origin, lang);
@@ -1162,7 +1163,7 @@ async function loadI18nBlogArticle(env, origin, lang, slug) {
       }
     }
   } catch (e) { art = null; }
-  if (art) boundedSet(i18nBlogArticleCache, key, art, 32);
+  if (art) boundedSet(i18nBlogArticleCache, key, art, 128);
   return art;
 }
 function hreflangLinks(basePath, onlyLangs) {
@@ -1300,7 +1301,7 @@ async function fetchDepthFile(env, origin, lang, file) {
       if (t.charCodeAt(0) === 123 && t.slice(0, 16).indexOf('"v"') > 0) text = t;
     }
   } catch (e) { text = null; }
-  boundedSet(depthTextCache, key, text, 6);
+  boundedSet(depthTextCache, key, text, 48);
   return text;
 }
 async function loadI18nDepth(env, origin, lang, path) {
@@ -1312,7 +1313,7 @@ async function loadI18nDepth(env, origin, lang, path) {
   let common = depthCommonCache.get(lang);
   if (!common) {
     try { common = ctext ? JSON.parse(ctext).t || {} : {}; } catch (e) { common = {}; }
-    boundedSet(depthCommonCache, lang, common, 2);
+    boundedSet(depthCommonCache, lang, common, 16);
   }
   let own = {};
   if (rtext) {
@@ -1350,16 +1351,36 @@ function localizeEntryDepth(enEntry, depth, lang, nameOf) {
   }
   return { bodyClass: enEntry.bodyClass, slots, faq, hit, dropped };
 }
-/* Tool-name lookup for related-tool links, from the already cached
-   static pack text (no extra fetch). */
-function packToolNamer(lang) {
-  const text = i18nTextCache.get(lang);
-  if (!text) return null;
+/* Tool-name lookup for related-tool links. The per-locale id->name map
+   (~1.2k short names) is extracted once from the static pack text and
+   cached for all 16 locales, so depth routes no longer force the raw
+   pack text (~0.5-1MB per locale) to stay resident in i18nTextCache.
+   Built lazily on first depth use; the pack is re-fetched only if the
+   map was never built and the text has since been evicted. */
+const i18nToolNameCache = new Map(); // lang -> Map(toolId -> localized name)
+const TOOL_NAME_RE = /"\/tool\/([a-z0-9-]+)":\["(?:[^"\\]|\\.)*","(?:[^"\\]|\\.)*","((?:[^"\\]|\\.)*)"/g;
+async function loadPackToolNamer(env, origin, lang) {
+  let names = i18nToolNameCache.get(lang);
+  if (names) {
+    i18nToolNameCache.delete(lang);
+    i18nToolNameCache.set(lang, names); // LRU touch
+  } else {
+    const text = i18nTextCache.get(lang) || (await loadI18nText(env, origin, lang));
+    if (!text) return null;
+    names = new Map();
+    TOOL_NAME_RE.lastIndex = 0;
+    let m;
+    while ((m = TOOL_NAME_RE.exec(text)) !== null) {
+      if (!m[2]) continue;
+      try {
+        const name = JSON.parse('"' + m[2] + '"');
+        if (name) names.set(m[1], name);
+      } catch (e) { /* skip malformed name; namer falls back to null */ }
+    }
+    boundedSet(i18nToolNameCache, lang, names, 16);
+  }
   return function (id) {
-    const key = lang + "\n/tool/" + id;
-    let e = i18nEntryCache.get(key);
-    if (e === undefined) { e = extractKeyJson(text, "/tool/" + id, "["); boundedSet(i18nEntryCache, key, e, 64); }
-    return e && e[2] ? e[2] : null;
+    return names.get(id) || null;
   };
 }
 
@@ -1455,6 +1476,7 @@ export const __prerenderTest = {
     faqSwapCache.clear();
     depthTextCache.clear();
     depthCommonCache.clear();
+    i18nToolNameCache.clear();
   },
   setAllowlists(paths, kinds) {
     PRERENDER_PATHS.clear();
@@ -1483,6 +1505,7 @@ export const __prerenderTest = {
       slotMisses: slotCacheMisses,
       depthText: depthTextCache.size,
       depthCommon: depthCommonCache.size,
+      i18nToolName: i18nToolNameCache.size,
     };
   },
   stripBakedHomeGrids,
@@ -1503,12 +1526,10 @@ export async function onRequest(context) {
       hostUrl.hostname === "www.stackpile.dev"
     ) {
       const method = context.request.method;
-      return new Response(null, {
-        status: method === "GET" || method === "HEAD" ? 301 : 308,
-        headers: {
-          location: ORIGIN + hostUrl.pathname + hostUrl.search,
-        },
-      });
+      const status = method === "GET" || method === "HEAD" ? 301 : 308;
+      const headers = { location: ORIGIN + hostUrl.pathname + hostUrl.search };
+      if (status === 301) headers["cache-control"] = "public, s-maxage=86400";
+      return new Response(null, { status, headers });
     }
   } catch (e) {
     // Fall through and serve the request the original way.
@@ -1533,7 +1554,10 @@ export async function onRequest(context) {
       return new Response(null, {
         status: 301,
         statusText: "Moved Permanently",
-        headers: { location: decision.path + (url ? url.search : "") },
+        headers: {
+          location: decision.path + (url ? url.search : ""),
+          "cache-control": "public, s-maxage=86400",
+        },
       });
     }
     if (decision.action === "notfound") {
@@ -1542,30 +1566,20 @@ export async function onRequest(context) {
   } catch (e) {
     // Fall through and serve the request the original way.
   }
-  /* Edge HTML cache (Error 1102): transformed shell is identical for
-     every visitor of a route, so repeat hits skip next()+transform
-     entirely. Key carries the prerender build; s-maxage bounds
-     staleness after a shell-only deploy to 10 minutes. Indexable
-     GET routes only; any failure falls through to live transform. */
-  let htmlCacheKey = null;
-  try {
-    if (decision.action === "route" && context.request.method === "GET" && url &&
-        typeof caches !== "undefined" && caches.default) {
-      const mC = META.routes && META.routes[decision.path];
-      if (mC && !mC.x) {
-        const cacheStamp =
-          (PRERENDER_META.build || "0") +
-          "-" +
-          (typeof DEPLOY_STAMP === "string" && DEPLOY_STAMP ? DEPLOY_STAMP : "0");
-        htmlCacheKey = new Request(ORIGIN + "/__sp-html/" +
-          encodeURIComponent(cacheStamp) +
-          (decision.locale ? "/" + decision.locale : "") +
-          (decision.path === "/" ? "/__home" : decision.path));
-        const hitRes = await caches.default.match(htmlCacheKey);
-        if (hitRes) return hitRes;
-      }
-    }
-  } catch (e) { htmlCacheKey = null; }
+  /* Edge HTML caching (Error 1102 / Workers CPU): the transformed
+     shell is identical for every visitor of a route (no cookie/UA
+     variance anywhere in the rewrite), so responses carry s-maxage
+     and the zone cache fronts repeat hits — indexable routes 3 days
+     (+ stale-while-revalidate / stale-if-error), noindex/plain shells
+     1 hour; see the header block at the end of the transform. The old
+     internal caches.default match/put pair is gone: put duplicated
+     the zone cache at clone+store CPU cost, and match without put
+     would be dead weight once pre-existing entries expire. Deploys
+     that change the shell need a head-URL purge (never purge-all).
+     The one response kept out of the edge cache is the transient
+     degraded shell served when a translated article pack fails to
+     load (noEdgeCache below). */
+  let noEdgeCache = false;
   // Start the prerender chunk fetch now so it overlaps next(); it never
   // rejects (loadChunk fails open to null). Only for known, allowlisted,
   // indexable routes on GET — 404/301/noindex/HEAD/non-allowlisted
@@ -1604,6 +1618,29 @@ export async function onRequest(context) {
   }
   let html = null;
   try {
+    if (context.request.method === "HEAD") {
+      /* HEAD parity: same cache headers as the GET for this route, so
+         the zone cache can answer HEAD from the cached GET (and cache
+         the HEAD itself) instead of invoking the transform path.
+         Body/headers otherwise untouched. */
+      if (decision.action !== "route" || res.status !== 200) return res;
+      const ctH = res.headers.get("content-type") || "";
+      if (ctH.indexOf("text/html") < 0) return res;
+      const mH = META.routes && META.routes[decision.path];
+      if (!mH) return res;
+      const headersH = new Headers(res.headers);
+      headersH.delete("etag");
+      headersH.delete("last-modified");
+      ensureHtmlCharset(headersH);
+      if (mH.x || decision.plain) {
+        headersH.set("x-robots-tag", "noindex");
+        headersH.set("cache-control", "public, max-age=0, s-maxage=3600");
+      } else {
+        headersH.set("cache-control",
+          "public, max-age=0, s-maxage=259200, stale-while-revalidate=86400, stale-if-error=86400");
+      }
+      return new Response(null, { status: res.status, statusText: res.statusText, headers: headersH });
+    }
     if (context.request.method !== "GET") return res;
     if (res.status !== 200) return res;
     const ct = res.headers.get("content-type") || "";
@@ -1664,7 +1701,7 @@ export async function onRequest(context) {
              and keep this response out of the edge cache. */
           out = rewritePage(html, path, m, null);
           out = localizeHtml(out, decision.locale, path, null, null, null, true);
-          htmlCacheKey = null;
+          noEdgeCache = true;
         } else {
         const mL = Object.assign({}, m, { t: art[0] + " — Stackpile", d: art[1], n: art[0] });
         out = rewritePage(html, "/" + decision.locale + path, mL, null, cfgL.hreflang || decision.locale);
@@ -1674,9 +1711,8 @@ export async function onRequest(context) {
         entry = validEntry({ b: "pagev", s: { pageBody: artBody } });
         }
       } else {
-        const needDepthPackText = Boolean(m.k !== "home" && DEPTH_INDEX && DEPTH_INDEX[decision.locale]);
         const loc = context.env && context.env.ASSETS
-          ? await loadI18nEntry(context.env, url.origin, decision.locale, path, path === "/", needDepthPackText)
+          ? await loadI18nEntry(context.env, url.origin, decision.locale, path, path === "/")
           : { entry: null, faq: null };
         const entryL = loc.entry;
         /* Localized depth: translated How-to / FAQ / controls / related
@@ -1686,7 +1722,8 @@ export async function onRequest(context) {
           try {
             const depth = await loadI18nDepth(context.env, url.origin, decision.locale, path);
             if (depth) {
-              const de = localizeEntryDepth(enEntry, depth, decision.locale, packToolNamer(decision.locale));
+              const nameOf = await loadPackToolNamer(context.env, url.origin, decision.locale);
+              const de = localizeEntryDepth(enEntry, depth, decision.locale, nameOf);
               if (de.slots.length) entry = { bodyClass: de.bodyClass, slots: de.slots, faq: null };
               depthFaq = de.faq;
             }
@@ -1753,17 +1790,12 @@ export async function onRequest(context) {
     headers.delete("last-modified");
     ensureHtmlCharset(headers);
     if (m.x || plainLocale) headers.set("x-robots-tag", "noindex");
-    if (htmlCacheKey && !m.x) {
-      headers.set("cache-control", "public, max-age=0, s-maxage=86400");
+    if (decision.action === "route" && !noEdgeCache) {
+      headers.set("cache-control", (m.x || plainLocale)
+        ? "public, max-age=0, s-maxage=3600"
+        : "public, max-age=0, s-maxage=259200, stale-while-revalidate=86400, stale-if-error=86400");
     }
-    const finalRes = new Response(out, { status: res.status, statusText: res.statusText, headers });
-    if (htmlCacheKey && !m.x) {
-      try {
-        const put = caches.default.put(htmlCacheKey, finalRes.clone());
-        if (context.waitUntil) context.waitUntil(put);
-      } catch (e) { /* cache is best-effort */ }
-    }
-    return finalRes;
+    return new Response(out, { status: res.status, statusText: res.statusText, headers });
   } catch (e) {
     // Fail open with a fresh response if the body was already read;
     // only return res untouched when it was never consumed.

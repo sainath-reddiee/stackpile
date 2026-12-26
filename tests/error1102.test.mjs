@@ -125,13 +125,14 @@ for (const lg of ["de", "es", "it", "nl", "pl", "pt", "tr"]) {
   await get("/" + lg + "/tool/pdf-merge");
 }
 const midSizes = __prerenderTest.cacheSizes();
-ok(midSizes.i18nText === 6, "i18nTextCache bounded at 6 after 8 locales, got " + midSizes.i18nText);
+ok(midSizes.i18nText === 8, "i18nTextCache holds 8 locales under bound 16, got " + midSizes.i18nText);
 /* Requesting /fr/tool/basic-auth again when i18nEntryCache has fr but i18nTextCache evicted fr
    must reload fr pack text so packToolNamer keeps related-tool names identical. */
 const rFr2 = await get("/fr/tool/basic-auth");
 ok(rFr2.html === rFr1.html, "fr depth HTML identical after i18nTextCache eviction + reload");
 
-/* Q3: deploy-stamped 24h edge HTML cache */
+/* Cheap batch 26 Dec: zone edge cache only — no internal caches.default put/match;
+   indexable HTML carries s-maxage=259200 + SWR/SIE. */
 ok(typeof DEPLOY_STAMP === "string" && /^[0-9a-f]{12}$/.test(DEPLOY_STAMP),
   "DEPLOY_STAMP is 12-char hex: " + DEPLOY_STAMP);
 {
@@ -143,8 +144,9 @@ ok(typeof DEPLOY_STAMP === "string" && /^[0-9a-f]{12}$/.test(DEPLOY_STAMP),
       put: async (req, res) => { putCalls.push({ url: req.url, cc: res.headers.get("cache-control") }); },
     },
   };
+  let resp;
   try {
-    await onRequest({
+    resp = await onRequest({
       request: new Request("https://stackpile.dev/es/tool/pdf-merge", { headers: { accept: "text/html" } }),
       env, waitUntil() {},
       next: async () => new Response(shell, { status: 200, headers: { "content-type": "text/html" } }),
@@ -152,10 +154,10 @@ ok(typeof DEPLOY_STAMP === "string" && /^[0-9a-f]{12}$/.test(DEPLOY_STAMP),
   } finally {
     globalThis.caches = prevCaches;
   }
-  ok(putCalls.length === 1 && putCalls[0].url.includes("-" + DEPLOY_STAMP + "/es/tool/pdf-merge"),
-    "htmlCacheKey includes DEPLOY_STAMP: " + (putCalls[0] && putCalls[0].url));
-  ok(putCalls[0] && putCalls[0].cc === "public, max-age=0, s-maxage=86400",
-    "cached HTML sets s-maxage=86400: " + (putCalls[0] && putCalls[0].cc));
+  ok(putCalls.length === 0, "no internal cache-put (zone cache only), got " + putCalls.length);
+  ok(resp.headers.get("cache-control") ===
+    "public, max-age=0, s-maxage=259200, stale-while-revalidate=86400, stale-if-error=86400",
+    "indexable HTML s-maxage=259200+SWR/SIE: " + resp.headers.get("cache-control"));
 }
 
 /* staticBodyClass matches all 2,468 prerendered route entries */
@@ -175,7 +177,7 @@ ok(typeof DEPLOY_STAMP === "string" && /^[0-9a-f]{12}$/.test(DEPLOY_STAMP),
 
 /* caches bounded */
 const sizes = __prerenderTest.cacheSizes();
-ok(sizes.blogArticle <= 32 && sizes.i18nText <= 6 && sizes.chunk <= 48,
+ok(sizes.blogArticle <= 128 && sizes.i18nText <= 16 && sizes.chunk <= 192 && sizes.depthCommon <= 16 && sizes.depthText <= 48,
   "caches bounded " + JSON.stringify(sizes));
 
 console.log(`error1102: ${pass} pass, ${fail} fail`);
