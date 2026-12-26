@@ -8,14 +8,27 @@ __lazyFill("parquet-designer",{id:"parquet-designer",cat:"Data Engineering",name
    var engine=sel("pqEngine","spark"), read=sel("pqRead","scan");
    if(["spark","iceberg","delta","duckdb"].indexOf(engine)<0)throw new Error("Unknown writer '"+engine+"' — spark, iceberg, delta or duckdb.");
    if(["scan","point","mixed"].indexOf(read)<0)throw new Error("Unknown read pattern '"+read+"' — scan, point or mixed.");
-   var p=String(inp||"").split("|").map(function(x){return x.trim();});
+   var __raw=String(inp||"").trim(),__note="";
+   if(__raw&&__raw.indexOf("|")<0){
+     var __sz=__raw.match(/([\d,]+(?:\.\d+)?)\s*(KiB|MiB|GiB|TiB|PiB|KB|MB|GB|TB|PB)\b/i);
+     var __ddl=__raw.match(/create\s+table\s+(?:if\s+not\s+exists\s+)?([`"\w.]+)\s*\(([^)]*)\)/i);
+     if(__ddl&&__sz){var __cols=__ddl[2].split(",").map(function(x){return x.trim().split(/\s+/)[0].replace(/[`"]/g,"");}).filter(function(c){return /^[A-Za-z_]\w*$/.test(c)&&!/_id$/i.test(c);});
+       __raw=__ddl[1].replace(/[`"]/g,"")+" | "+__sz[1]+" "+__sz[2]+" | "+(__cols.join(", ")||"date");
+       __note="Detected: CREATE TABLE DDL + size "+__sz[0]+"; filter columns assumed = non-ID columns ("+__cols.join(", ")+") — edit if queries filter differently.\n";}
+     else if(__ddl)throw new Error("Detected: CREATE TABLE DDL for "+__ddl[1].replace(/[`"]/g,"")+" — Parquet design also needs table size, which DDL does not carry. Use: "+__ddl[1].replace(/[`"]/g,"")+" | 500 GB | date, region");
+     else{var __en=__raw.match(/([\d,]+(?:\.\d+)?)\s*(KiB|MiB|GiB|TiB|PiB|KB|MB|GB|TB|PB)\s+(?:of\s+)?([A-Za-z_][\w.]*)\b[^.]*?(?:partition(?:ed)?\s+by|filter(?:s|ed)?\s+(?:on|by))\s+([A-Za-z_][\w]*(?:\s*(?:,|and)\s*[A-Za-z_][\w]*)*)/i)
+       ||__raw.match(/([A-Za-z_][\w.]*)\b[^.]*?([\d,]+(?:\.\d+)?)\s*(KiB|MiB|GiB|TiB|PiB|KB|MB|GB|TB|PB)\b[^.]*?(?:partition(?:ed)?\s+by|filter(?:s|ed)?\s+(?:on|by))\s+([A-Za-z_][\w]*(?:\s*(?:,|and)\s*[A-Za-z_][\w]*)*)/i);
+       if(__en&&__en.length===5&&/^\d/.test(__en[1])){__raw=__en[3]+" | "+__en[1]+" "+__en[2]+" | "+__en[4].replace(/\s+and\s+/g,", ");}
+       else if(__en){__raw=__en[1]+" | "+__en[2]+" "+__en[3]+" | "+__en[4].replace(/\s+and\s+/g,", ");}
+       if(__en)__note="Detected: plain-English size + partition columns.\n";}}
+   var p=__raw.split("|").map(function(x){return x.trim();});
    if(p.length<3||p.length>4)throw new Error("Use: table | size (e.g. 500 GB) | filter columns (name, name:type, name:type(cardinality)) [| options: ingest=2GB/day, row=1KB, days=365]");
-   var table=p[0];
+   var table=p[0].split(".").map(function(x){return x.trim().replace(/^[`"]([A-Za-z_]\w*)[`"]$/,"$1");}).join(".");
    if(!/^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*){0,2}$/.test(table))throw new Error("Table name \""+table+"\" is not a valid identifier (letters, digits, underscores; optionally db.table).");
    function parseSize(raw,label){
-     var m=String(raw).replace(/,/g,"").match(/^(\d+(?:\.\d+)?)\s*(KB|MB|GB|TB|PB)$/i);
+     var m=String(raw).replace(/,/g,"").match(/^(\d+(?:\.\d+)?)\s*(KiB|MiB|GiB|TiB|PiB|KB|MB|GB|TB|PB)$/i);
      if(!m)throw new Error(label+" \""+raw+"\" needs a number and a unit — e.g. 50 MB, 500 GB, 2 TB. The unit matters: it changes the file count by 1,000×.");
-     var mult={KB:1/1048576,MB:1/1024,GB:1,TB:1024,PB:1048576}[m[2].toUpperCase()];
+     var mult={KB:1/1048576,KIB:1/1048576,MB:1/1024,MIB:1/1024,GB:1,GIB:1,TB:1024,TIB:1024,PB:1048576,PIB:1048576}[m[2].toUpperCase()];
      return parseFloat(m[1])*mult; // GB
    }
    var gb=parseSize(p[1],"Size");
@@ -43,7 +56,7 @@ __lazyFill("parquet-designer",{id:"parquet-designer",cat:"Data Engineering",name
    var TYPES={string:1,varchar:1,text:1,int:1,integer:1,long:1,bigint:1,short:1,double:1,float:1,decimal:1,boolean:1,date:1,timestamp:1,binary:1,uuid:1};
    var cols=[],seen={};
    p[2].split(",").map(function(x){return x.trim();}).filter(Boolean).forEach(function(c){
-     var m=c.match(/^([A-Za-z_][\w]*)(?::([a-z]+)(?:\((\d+)\))?)?(?:\((\d+|low|medium|high)\))?$/i);
+     var m=c.match(/^[`"]?([A-Za-z_][\w]*)[`"]?(?::([a-z]+)(?:\((\d+)\))?)?(?:\((\d+|low|medium|high)\))?$/i);
      if(!m)throw new Error("Filter column \""+c+"\" is not valid — use name, name:type or name:type(cardinality), e.g. status:string(5), user_id:long(high).");
      var name=m[1],type=(m[2]||"").toLowerCase()||null,card=m[4]||m[3]||null;
      if(type&&!TYPES[type])throw new Error("Type '"+type+"' for column "+name+" not recognised — string, int, long, double, decimal, boolean, date, timestamp, binary or uuid.");
@@ -59,6 +72,8 @@ __lazyFill("parquet-designer",{id:"parquet-designer",cat:"Data Engineering",name
    var highCard=cols.filter(isHigh), lowCard=cols.filter(function(c){return !isHigh(c);});
    var files=function(mb){return Math.max(1,Math.ceil(gb*1024/mb));};
    var out=["Table: "+table+" ("+p[1]+" = "+(gb>=1024?(gb/1024).toLocaleString(undefined,{maximumFractionDigits:2})+" TB":gb.toLocaleString(undefined,{maximumFractionDigits:2})+" GB")+")"];
+   out.push("Assumption: sizes are binary (1 GB = 1024 MB, 1 TB = 1024 GB; GiB/TiB accepted as the same) — decimal-GB vendor figures differ by ~7% at TB scale.");
+   if(files(256)>10000000)out.push("⚠ "+files(256).toLocaleString()+" files is beyond sane single-table scale — check the size unit (PB vs TB) before trusting this plan.");
    if(gb*1024<=256){
      out.push("This table fits in a single ~256 MB file — do not partition it. Partitioning a small table creates the small-files problem it is meant to solve; just write compacted files and revisit when it grows past a few GB.");
    }else if(!lowCard.length){
@@ -111,5 +126,5 @@ __lazyFill("parquet-designer",{id:"parquet-designer",cat:"Data Engineering",name
    else out.push("# DuckDB COPY",
      "COPY (SELECT * FROM "+table+") TO 'out.parquet' (FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE "+rowsPerGroup+");");
    out.push("","Anti-patterns: partitioning on a high-cardinality ID, one file per hour for small tables, and sorting by a column nobody filters on.");
-   return out.join("\n");
+   return __note+out.join("\n");
  }});

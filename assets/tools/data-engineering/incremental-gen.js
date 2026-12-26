@@ -30,7 +30,7 @@ function __flexIncremental(inp){
     throw new Error("Detected dbt/SQL paste but no upstream found — include the FROM, e.g. select ... from {{ source('raw','orders') }}, or use: fct_orders | order_id | updated_at | raw.orders");
   // select-list columns for key/watermark fallback
   var cols=[],selIdx=-1,selRe=/\bselect\b/gi;
-  while((sm=selRe.exec(sql)))selIdx=sm.index;
+  while((sm=selRe.exec(sql))){if(selIdx<0)selIdx=sm.index;}
   if(selIdx>=0){
     var rest=sql.slice(selIdx+6),cut=rest.search(/\bfrom\b/i);
     var list=cut>=0?rest.slice(0,cut):rest;

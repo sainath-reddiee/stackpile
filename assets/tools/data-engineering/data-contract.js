@@ -23,14 +23,15 @@ function __flexDataContract(inp){
       var cons=[];
       var present=vals.filter(function(x){return x!=null&&String(x).trim()!=="";});
       var uniq={};present.forEach(function(x){uniq[String(x)]=1;});
-      if(c.pk||((/_id$/i.test(c.name)||/^id$/i.test(c.name))&&rows.length>1&&present.length===rows.length&&Object.keys(uniq).length===rows.length))cons.push("pk");
+      var sampleUnique=rows.length>1&&present.length===rows.length&&Object.keys(uniq).length===rows.length&&(/_id$/i.test(c.name)||/^id$/i.test(c.name));
+      if(c.pk)cons.push("pk");
       else if(c.notNull||(rows.length>0&&present.length===rows.length))cons.push("not null");
-      if(c.unique&&cons.indexOf("pk")<0)cons.push("unique");
+      if((c.unique||sampleUnique)&&cons.indexOf("pk")<0)cons.push("unique");
       if(/(email|phone|ssn|aadhaar|pan_|passport)/i.test(c.name))cons.push("pii");
       return c.name+" "+type+(cons.length?" "+cons.join(" "):"");
     });
     return {native:table+": "+parts.join(", "),
-      note:"# Detected: "+kind+" ("+cols.length+" columns"+(rows.length?", "+rows.length+" sample rows":"")+") — types/nullability inferred from the sample"+(table==="dataset"?"; table name unknown, rename 'dataset'":"")+(extra?"; "+extra:"")+". Verify before publishing the contract."};
+      note:"# Detected: "+kind+" ("+cols.length+" columns"+(rows.length?", "+rows.length+" sample rows":"")+") — types/nullability inferred from the sample"+(table==="dataset"?"; table name unknown, rename 'dataset'":"")+(rows.length?"; sample-unique id columns marked unique, NOT assumed primary key":"")+(extra?"; "+extra:"")+". Verify before publishing the contract."};
   }
   // dbt schema.yml
   if(/^(version\s*:|models\s*:|sources\s*:)/m.test(t)&&/columns\s*:/.test(t)){
@@ -45,8 +46,10 @@ function __flexDataContract(inp){
         return;
       }
       if(cur&&(m=line.match(/^\s*data_type:\s*([\w() ,]+)\s*$/i)))cur.type=m[1].trim();
-      if(cur&&/-\s*unique\b/.test(line))cur.unique=true;
-      if(cur&&/-\s*not_null\b/.test(line))cur.notNull=true;
+      if(cur&&(/^(\s*)(data_)?tests\s*:/.test(line)||/^\s*-\s/.test(line))){
+        if(/\bunique\b/.test(line))cur.unique=true;
+        if(/\bnot_null\b/.test(line))cur.notNull=true;
+      }
     });
     if(table&&cols.length)
       return build(table,cols,[],"dbt schema.yml"+(others.length?" (first model; also present: "+others.join(", ")+")":""),

@@ -166,7 +166,7 @@ test("dbt: multi-model SQL blocks, ref/source/package/versioned, no comment/stri
     "JOIN {{ ref('my_pkg','dim_date', version=2) }} d ON o.dt=d.dt",
   ].join("\n"));
   assert.deepEqual(edges(o), [
-    "my_pkg.dim_date -> fct_orders",
+    "my_pkg.dim_date_v2 -> fct_orders",
     "raw.customers -> stg_customers",
     "raw.orders -> stg_orders",
     "stg_customers -> fct_orders",

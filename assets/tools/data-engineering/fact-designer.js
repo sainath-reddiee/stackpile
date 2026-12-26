@@ -10,22 +10,39 @@ __lazyFill("fact-designer",{id:"fact-designer",cat:"Data Engineering",name:"Fact
         options (semicolon list, 4th or 5th section): type=transaction|periodic|accumulating;
                   milestones=ordered_on,shipped_on,delivered_on (accumulating, required, 2+);
                   snapshot=day|week|month|quarter (periodic); degenerate=order_number,invoice_id; unique-grain */
+   if(/create\s+table/i.test(String(inp||"")))
+     throw new Error("That is CREATE TABLE DDL — this designer needs the grain and each measure's additivity, which DDL cannot tell it. Translate it to: fct_orders | one row per order line | revenue:additive, balance:semi, margin_pct:non(margin,revenue) | date_key, customer_key(conformed)");
+   var RESERVED={order:1,group:1,user:1,select:1,from:1,where:1,table:1,column:1,check:1,primary:1,key:1,index:1,value:1,case:1,when:1,then:1,else:1,end:1,and:1,or:1,not:1,null:1,true:1,false:1,left:1,right:1,join:1,on:1,as:1,by:1,limit:1,offset:1,union:1,all:1,distinct:1,having:1,window:1,partition:1,over:1,current_date:1,current_timestamp:1};
+   function checkReserved(name,what){
+     if(Object.prototype.hasOwnProperty.call(RESERVED,String(name).toLowerCase()))
+       throw new Error(what+" \""+name+"\" is a reserved SQL word — generated DDL would not parse unquoted. Rename it, e.g. "+String(name).toLowerCase()+"_value / orders.");
+   }
+   function checkTypeParams(name,type){
+     var dm=String(type).match(/^(?:decimal|numeric)\((\d+),(\d+)\)$/i);
+     if(dm&&( +dm[1]<1||+dm[1]>38||+dm[2]>+dm[1]))
+       throw new Error("Measure \""+name+"\" type "+type+" is invalid — precision 1..38 and scale 0..precision, e.g. decimal(18,2).");
+     var vm=String(type).match(/^varchar\((\d+)\)$/i);
+     if(vm&&(+vm[1]<1||+vm[1]>65535))
+       throw new Error("Measure \""+name+"\" type "+type+" is outside the portable varchar range 1..65535.");
+   }
    var p=String(inp||"").split("|").map(function(x){return x.trim();});
    while(p.length>3&&p[p.length-1]==="")p.pop();
    if(p.length<3||p.length>5)throw new Error("Use: fact_table | grain statement | measure:additivity, measure:additivity (additive / semi / non) | optional dimension keys (comma list) | optional options (type=periodic; unique-grain)");
    var f=p[0],grain=p[1].replace(/\s*\n\s*/g," ");
+   f.split(".").forEach(function(part){checkReserved(part,"Fact table name");});
    if(!/^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)?$/.test(f))throw new Error("Fact table name \""+f+"\" is not a valid identifier (letters, digits, underscores; optionally schema.table). Nothing unvalidated goes into generated DDL.");
    if(!grain)throw new Error("Declare the grain — one sentence, e.g. \"one row per order line\". A fact table without a declared grain cannot be reviewed.");
    var KINDS={additive:"additive",semi:"semi","semi-additive":"semi",semiadditive:"semi",non:"non","non-additive":"non",nonadditive:"non",degenerate:"degenerate"};
    var TYPES=/^(int|integer|bigint|smallint|double|float|real|decimal\(\d{1,2},\d{1,2}\)|numeric\(\d{1,2},\d{1,2}\))$/i;
    var DEGEN_TYPES=/^(varchar(\(\d{1,5}\))?|text|int|integer|bigint)$/i;
    function splitTop(s){var parts=[],depth=0,cur="";for(var i=0;i<s.length;i++){var ch=s[i];if(ch==="(")depth++;else if(ch===")")depth--;if(ch===","&&depth===0){parts.push(cur);cur="";}else cur+=ch;}if(depth!==0)throw new Error("Unbalanced parentheses in: "+s);if(cur.trim())parts.push(cur);return parts;}
-   var seen={},ms=splitTop(p[2]).map(function(x){return x.trim();}).filter(Boolean).map(function(x){
+   var seen=Object.create(null),ms=splitTop(p[2]).map(function(x){return x.trim();}).filter(Boolean).map(function(x){
      var components=null,body=x;
      var cm=body.match(/^(.*?)\(\s*([A-Za-z_][\w]*(?:\s*,\s*[A-Za-z_][\w]*)*)\s*\)\s*$/);
      if(cm&&/:/.test(cm[1])){body=cm[1].trim();components=cm[2].split(",").map(function(y){return y.trim();});}
      var kv=body.split(":").map(function(y){return y.trim();});
      var name=kv[0];
+     checkReserved(name,"Measure name");
      if(!/^[A-Za-z_][\w]*$/.test(name))throw new Error("Measure name \""+name+"\" is not a valid identifier (letters, digits, underscores).");
      if(kv.length<2||!kv[1])throw new Error("Measure \""+name+"\" has no additivity — classify it explicitly: "+name+":additive, "+name+":semi or "+name+":non. Unclassified measures become wrong dashboard numbers.");
      if(/^milestone$/i.test(kv[1]))throw new Error("Measure \""+name+"\": milestones are declared in the options section — type=accumulating; milestones=ordered_on,shipped_on — not as measures.");
@@ -35,7 +52,7 @@ __lazyFill("fact-designer",{id:"fact-designer",cat:"Data Engineering",name:"Fact
      if(kv.length>2){
        var ok=kind==="degenerate"?DEGEN_TYPES.test(kv[2]):TYPES.test(kv[2]);
        if(kv.length>3||!ok)throw new Error("Measure \""+name+"\" has unsupported type \""+(kv[2]||"")+"\" — use "+(kind==="degenerate"?"varchar, varchar(n), text, int or bigint, e.g. "+name+":degenerate:varchar(30)":"int, bigint, double, or decimal(p,s) e.g. "+name+":additive:bigint")+".");
-       type=kv[2].toLowerCase();
+       type=kv[2].toLowerCase();checkTypeParams(name,type);
      }
      if(components&&kind!=="non")throw new Error("Measure \""+name+"\": components in parentheses belong on a non-additive measure, e.g. margin_pct:non(margin,revenue) — "+kind+" measures are stored directly.");
      if(components&&components.length!==2)throw new Error("Non-additive measure \""+name+"\" needs exactly two components (numerator,denominator), e.g. "+name+":non(margin,revenue) — got "+components.length+".");
@@ -113,10 +130,11 @@ __lazyFill("fact-designer",{id:"fact-designer",cat:"Data Engineering",name:"Fact
        if(!m)throw new Error("Dimension key \""+x+"\" is not valid — use a plain key, optionally annotated: customer_key, customer_key(conformed) or product_key(local).");
        var ann=m[2]?m[2].trim().toLowerCase():null;
        if(ann&&ann!=="conformed"&&ann!=="local")throw new Error("Dimension key \""+m[1]+"\" is annotated \"("+m[2]+")\" — annotate (conformed) for a dimension shared across marts or (local) for a mart-only one.");
+       checkReserved(m[1],"Dimension key");
        return {name:m[1],conformed:ann};
      });
      if(!dims.length)throw new Error("Dimension key list is empty — list keys like date_key, customer_key, product_key, or drop the section.");
-     var dseen={};
+     var dseen=Object.create(null);
      dims.forEach(function(d){
        var k=d.name.toLowerCase();
        if(dseen[k])throw new Error("Dimension key \""+d.name+"\" is listed twice.");
@@ -124,14 +142,14 @@ __lazyFill("fact-designer",{id:"fact-designer",cat:"Data Engineering",name:"Fact
        dseen[k]=1;
      });
    }else if(seen["date_key"])throw new Error("\"date_key\" is a dimension key, not a measure — move it to the dimension-key section.");
-   var dimSeen={};dims.forEach(function(d){dimSeen[d.name.toLowerCase()]=1;});
+   var dimSeen=Object.create(null);dims.forEach(function(d){dimSeen[d.name.toLowerCase()]=1;});
    var degenCols=ms.filter(function(m){return m.kind==="degenerate";}).map(function(m){return {name:m.name,type:m.type};});
-   (opts.degenerate||[]).forEach(function(name){
+   (opts.degenerate||[]).forEach(function(name){checkReserved(name,"Degenerate dimension");
      if(seen[name.toLowerCase()])throw new Error("Degenerate dimension \""+name+"\" is also listed as a measure — declare it once, either as "+name+":degenerate in the measures or in degenerate=, not both.");
      if(dimSeen[name.toLowerCase()])throw new Error("Degenerate dimension \""+name+"\" is also listed as a dimension key — a degenerate dimension stays on the fact precisely because there is no dimension table to join.");
      degenCols.push({name:name,type:"varchar"});
    });
-   var milestoneCols=(opts.milestones||[]).map(function(name){
+   var milestoneCols=(opts.milestones||[]).map(function(name){checkReserved(name,"Milestone");
      var base=name.replace(/_(date|on|at)$/i,"");
      return {name:name,base:base,col:base+"_date_key"};
    });
@@ -162,6 +180,12 @@ __lazyFill("fact-designer",{id:"fact-designer",cat:"Data Engineering",name:"Fact
    ms.forEach(function(m){
      if(!m.components)return;
      m.components.forEach(function(comp){
+       checkReserved(comp,"Component");
+       var compMeasure=ms.filter(function(x){return x.name.toLowerCase()===comp.toLowerCase();})[0];
+       if(compMeasure&&compMeasure.kind==="degenerate")
+         throw new Error("Non-additive measure \""+m.name+"\" lists degenerate dimension \""+comp+"\" as a component — components must be stored numeric measures (numerator, denominator), not degenerate keys.");
+       if(dimSeen[comp.toLowerCase()])
+         throw new Error("Non-additive measure \""+m.name+"\" lists dimension key \""+comp+"\" as a component — components must be stored numeric measures.");
        if(seen[comp.toLowerCase()])return;
        if(componentCols.some(function(c){return c.name.toLowerCase()===comp.toLowerCase();}))return;
        componentCols.push({name:comp,forMeasure:m.name});

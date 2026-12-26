@@ -14,6 +14,14 @@ __lazyFill("freshness-sla",{id:"freshness-sla",cat:"Data Engineering",name:"Data
    function val(id){if(typeof $!=="function")return "";var e=$(id);return e&&e.value!=null?String(e.value).trim():"";}
    var raw=String(inp==null?"":inp).trim();
    if(!raw)throw new Error("Use: 2026-12-08T06:30:00 | SLA hours — options after more | : tz=Asia/Kolkata, now=2026-12-08T12:00:00, cadence=24, biz=09:00-17:00, weekdays=yes, clock=business, history=6.5,7,9.2");
+   var detectedNote="";
+   if(raw.indexOf("|")<0){
+     /* English: "last landed 2026-12-08 06:30, SLA 8 hours" */
+     var tsM=raw.match(/\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?/);
+     var slaM=raw.match(/sla\s*(?:of\s*)?(\d+(?:\.\d+)?\s*(?:h|hr|hours?|m|min|minutes?|d|days?))/i);
+     if(tsM&&slaM){detectedNote="Detected: plain-English freshness description.";
+       raw=tsM[0].replace(" ","T")+" | "+slaM[1].replace(/\s+/g,"");}
+   }
    var segs=raw.split("|").map(function(s){return s.trim();});
    if(segs.length<2||!segs[0]||!segs[1])throw new Error("Use: 2026-12-08T06:30:00 | SLA hours (e.g. | 8, | 30m, | 2d).");
    var opts={};
@@ -89,7 +97,7 @@ __lazyFill("freshness-sla",{id:"freshness-sla",cat:"Data Engineering",name:"Data
      if(/^\d{13}$/.test(s))return {ms:+s,note:"epoch milliseconds"};
      if(/^\d{4}-\d{2}-\d{2}$/.test(s))
        throw new Error(label+" '"+s+"' is a date with no time — midnight in which timezone? Give a full timestamp, e.g. "+s+"T06:30:00 with the Timezone field set, or "+s+"T06:30:00+05:30.");
-     var m=s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?(Z|[+-]\d{2}:?\d{2})?$/i);
+     var m=s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?(Z|[+-]\d{2}(?::?\d{2})?)?$/i);
      if(!m)throw new Error(label+" '"+s+"' is not an ISO timestamp. Use 2026-12-08T06:30:00 (read in the Timezone field), 2026-12-08T06:30:00+05:30, or 2026-12-08T01:00:00Z. Ambiguous forms like 08/12/2026 are refused.");
      var wall={y:+m[1],mo:+m[2],d:+m[3],h:+m[4],mi:+m[5],s:m[6]?+m[6]:0,ms:m[7]?+((m[7]+"000").slice(0,3)):0};
      var chk=new Date(Date.UTC(wall.y,wall.mo-1,wall.d));
@@ -100,8 +108,8 @@ __lazyFill("freshness-sla",{id:"freshness-sla",cat:"Data Engineering",name:"Data
      if(m[8]){
        var off=0;
        if(!/^z$/i.test(m[8])){
-         var om=m[8].match(/^([+-])(\d{2}):?(\d{2})$/);
-         var oh=+om[2],omin=+om[3];
+         var om=m[8].match(/^([+-])(\d{2})(?::?(\d{2}))?$/);
+         var oh=+om[2],omin=+(om[3]||0);
          if(omin>59||oh>14||(oh===14&&omin>0))throw new Error(label+" '"+s+"' has an impossible UTC offset '"+m[8]+"'.");
          off=(om[1]==="-"?-1:1)*(oh*60+omin)*60000;
        }
@@ -251,6 +259,7 @@ __lazyFill("freshness-sla",{id:"freshness-sla",cat:"Data Engineering",name:"Data
    var bizAgeMs=biz?businessElapsedMs(landed,now):null;
    var effectiveAgeH=clockRaw==="business"?bizAgeMs/3600000:ageH;
    var L=[];
+   if(detectedNote)L.push(detectedNote);
    L.push("Last landed:  "+fmt(landed));
    L.push("              "+fmtUTC(landed)+"  ("+landedP.note+")");
    L.push("Now:          "+fmt(now)+(nowP?"  (override)":""));
@@ -269,13 +278,23 @@ __lazyFill("freshness-sla",{id:"freshness-sla",cat:"Data Engineering",name:"Data
    L.push("SLA deadline: "+fmt(deadline));
    L.push("              "+fmtUTC(deadline));
    if(cadence!==null){
-     var nextExpected=landed+cadence*3600000;
+     /* Whole-day cadence is a wall-clock schedule (daily 06:30 landing):
+        across DST the next slot is 06:30 local, 23/25 absolute hours on.
+        Sub-day cadence is absolute elapsed time. */
+     var wholeDays=cadence%24===0;
+     function addCadence(fromMs,k){
+       if(!wholeDays)return fromMs+k*cadence*3600000;
+       var q=parts(fromMs);
+       return wallToInstant({y:q.y,mo:q.mo,d:q.d+k*(cadence/24),h:q.h,mi:q.mi,s:q.s,ms:0},"clamp","next landing");
+     }
+     var nextExpected=addCadence(landed,1);
      L.push("Cadence:      every "+hrs(cadence)+" hours"+(cadenceSource?" ("+cadenceSource+")":""));
      if(now<nextExpected){
        L.push("Next expected landing: "+fmt(nextExpected)+" (in "+human(nextExpected-now)+")");
      }else{
-       var missed=Math.floor((now-landed)/(cadence*3600000));
-       var upcoming=landed+(missed+1)*cadence*3600000;
+       var missed=wholeDays?0:Math.floor((now-landed)/(cadence*3600000));
+       if(wholeDays){while(addCadence(landed,missed+1)<=now&&missed<100000)missed++;}
+       var upcoming=addCadence(landed,missed+1);
        L.push("Next expected landing: "+fmt(nextExpected)+" — OVERDUE by "+human(now-nextExpected)+"; "+missed+" expected landing(s) missed since the last one");
        L.push("Next scheduled slot:   "+fmt(upcoming)+" (in "+human(upcoming-now)+")");
      }
@@ -292,6 +311,7 @@ __lazyFill("freshness-sla",{id:"freshness-sla",cat:"Data Engineering",name:"Data
      L.push("History ("+hist.note+"): n="+hist.n);
      L.push("  mean "+hrs(hist.mean)+"h · p50 "+hrs(hist.p50)+"h · p95 "+hrs(hist.p95)+"h · min "+hrs(hist.min)+"h · max "+hrs(hist.max)+"h (percentiles: nearest-rank)");
      L.push("  Breached the "+hrs(sla)+"h SLA in "+hist.breaching+"/"+hist.n+" cases ("+hrs(hist.breachPct)+"%)");
+     if(clockRaw==="business")L.push("  Note: SLA is in business hours, so historical lags above are read as business hours too — if they were clock hours, convert before trusting the breach rate.");
      L.push("  Projected breach risk (empirical, next landing): "+hrs(hist.breachPct)+"%"+(hist.n<10?" — small sample (n="+hist.n+"), treat as unstable":""));
      if(ageMs>=0&&effectiveAgeH<=sla){
        var survived=hist.lags.filter(function(h){return h>effectiveAgeH;});

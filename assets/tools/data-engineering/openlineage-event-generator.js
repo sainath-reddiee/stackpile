@@ -13,8 +13,23 @@ __lazyFill("openlineage-event-generator",{id:"openlineage-event-generator",cat:"
   if(jobOverride&&!/^[A-Za-z0-9_][A-Za-z0-9_.\-]*$/.test(jobOverride))throw new Error("Job name '"+jobOverride+"' must be an identifier (letters, digits, _ . -).");
 
   var inputs=[],outputs=[],columns=[],job=null,kind=null,assumptions=[],integration=null,jobType=null;
-  function addInput(n){n=String(n).trim().replace(/["`[\]]/g,"");if(n&&inputs.indexOf(n)<0)inputs.push(n);}
-  function addOutput(n){n=String(n).trim().replace(/["`[\]]/g,"");if(n&&outputs.indexOf(n)<0)outputs.push(n);}
+  function normName(n){n=String(n).trim();
+    if(/^"[^"]+"$/.test(n))return n.slice(1,-1).replace(/""/g,'"');
+    if(/^`[^`]+`$/.test(n))return n.slice(1,-1);
+    if(/^\[[^\]]+\]$/.test(n))return n.slice(1,-1);
+    return n.replace(/["`[\]]/g,"");}
+  function addInput(n){n=normName(n);if(n&&inputs.indexOf(n)<0)inputs.push(n);}
+  function addOutput(n){n=normName(n);if(n&&outputs.indexOf(n)<0)outputs.push(n);}
+  /* Blank string literals and comments (length-preserving) so 'from fake'
+     or -- join fake can never invent an input dataset. */
+  function maskSql(sql){var out="",i=0;
+    while(i<sql.length){var two=sql.substr(i,2);
+      if(two==="--"){var e=sql.indexOf("\n",i);e=e<0?sql.length:e;out+=sql.slice(i,e).replace(/[^\n]/g," ");i=e;continue;}
+      if(two==="/*"){var e2=sql.indexOf("*/",i+2);e2=e2<0?sql.length:e2+2;out+=sql.slice(i,e2).replace(/[^\n]/g," ");i=e2;continue;}
+      if(sql[i]==="'"){var j=i+1;while(j<sql.length){if(sql[j]==="'"){if(sql[j+1]==="'"){j+=2;continue;}j++;break;}j++;}
+        out+=sql.slice(i,j).replace(/[^\n]/g," ");i=j;continue;}
+      out+=sql[i];i++;}
+    return out;}
   function splitTop(s){
     var parts=[],depth=0,cur="",q=null;
     for(var i=0;i<s.length;i++){var ch=s[i];
@@ -26,10 +41,12 @@ __lazyFill("openlineage-event-generator",{id:"openlineage-event-generator",cat:"
     if(cur.trim())parts.push(cur);
     return parts.map(function(p){return p.trim();}).filter(Boolean);
   }
-  var IDENT="[A-Za-z_][A-Za-z0-9_$]*(?:\\.[A-Za-z_][A-Za-z0-9_$]*){0,2}";
+  var QPART='(?:"[^"]+"|`[^`]+`|\\[[^\\]]+\\]|[A-Za-z_][A-Za-z0-9_$]*)';
+  var IDENT=QPART+"(?:\\."+QPART+"){0,2}";
   var KEYWORDS={select:1,from:1,where:1,join:1,inner:1,left:1,right:1,full:1,cross:1,on:1,group:1,order:1,union:1,values:1,lateral:1,unnest:1,table:1,dual:1};
 
-  function sqlInputs(sql){
+  function sqlInputs(rawSql){
+    var sql=maskSql(rawSql);
     // CTE names are not datasets.
     var ctes={},m,cteRe=new RegExp("(?:\\bwith\\b|,)\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(?:\\([^)]*\\))?\\s+as\\s*\\(","gi");
     while((m=cteRe.exec(sql)))ctes[m[1].toLowerCase()]=1;
@@ -43,7 +60,8 @@ __lazyFill("openlineage-event-generator",{id:"openlineage-event-generator",cat:"
       addInput(name);
     }
   }
-  function selectColumns(sql){
+  function selectColumns(rawSql){
+    var sql=maskSql(rawSql);
     var m=sql.match(/\bselect\b([\s\S]*?)\bfrom\b/i);
     if(!m)return;
     var list=m[1].replace(/^\s*distinct\s+/i,"");
@@ -81,8 +99,8 @@ __lazyFill("openlineage-event-generator",{id:"openlineage-event-generator",cat:"
   }else if(isDbt){
     kind="dbt model";integration="DBT";jobType="MODEL";
     var m;
-    var refRe=/\bref\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
-    while((m=refRe.exec(text)))addInput(m[1]);
+    var refRe=/\bref\s*\(\s*['"]([^'"]+)['"]\s*(?:,\s*['"]([^'"]+)['"]\s*)?(?:,\s*version\s*=\s*(\d+)\s*)?\)/g;
+    while((m=refRe.exec(text)))addInput((m[2]||m[1])+(m[3]?"_v"+m[3]:""));
     var srcRe=/\bsource\s*\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*\)/g;
     while((m=srcRe.exec(text)))addInput(m[1]+"."+m[2]);
     var alias=text.match(/\balias\s*=\s*['"]([^'"]+)['"]/);
@@ -100,7 +118,7 @@ __lazyFill("openlineage-event-generator",{id:"openlineage-event-generator",cat:"
     if(schemaM&&alias)assumptions.push("Output qualified with config schema='"+schemaM[1]+"'; dbt's generate_schema_name may prefix it with the target schema — check the compiled relation name.");
   }else if(sqlHead){
     kind="SQL statement";integration="SQL";jobType="QUERY";
-    var sql=text.replace(/;\s*$/,"");
+    var sql=maskSql(text.replace(/;\s*$/,""));
     var m2;
     if((m2=sql.match(new RegExp("\\binsert\\s+into\\s+("+IDENT+")\\s*(\\(([^)]*)\\))?","i")))){
       addOutput(m2[1]);

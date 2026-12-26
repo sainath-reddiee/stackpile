@@ -138,6 +138,13 @@ __lazyFill("scd2-merge",{id:"scd2-merge",cat:"Data Engineering",name:"SCD Type 2
     detected="-- Detected: CREATE TABLE "+target.name+" ("+colNames.length+" columns) — converted to target | key | tracked columns | source; "+keyWhy+"; "+sourceWhy+"; tracked = non-key columns. Edit input to use native syntax.";
   })();
 
+  if(!/\|/.test(String(inp||""))&&/^\s*(target|table|key|tracked|source)\s*[:=]/im.test(String(inp||""))){
+    var kv={};String(inp).split(/\r?\n/).forEach(function(l){var mm=l.match(/^\s*(target|table|dim|key|business[_ ]key|tracked|columns|source|staging)\s*[:=]\s*(.+)$/i);if(mm)kv[mm[1].toLowerCase().replace(/[ ]/g,"_")]=mm[2].trim();});
+    var t0=kv.target||kv.table||kv.dim,k0=kv.key||kv.business_key,c0=kv.tracked||kv.columns,s0=kv.source||kv.staging;
+    if(!(t0&&k0&&c0&&s0))throw new Error("Key:value form needs all four lines — target: dim_customer / key: customer_id / tracked: name, city / source: src_customer (or native: dim_customer | customer_id | name, city | src_customer).");
+    inp=t0+" | "+k0+" | "+c0+" | "+s0;
+    detected="-- Detected: key:value lines — converted to target | key | tracked columns | source.";
+  }
   var p=String(inp==null?"":inp).split("|").map(function(x){return x.trim();});
   if(p.length!==4||p.some(function(x){return !x;}))
     throw new Error("Use: target | business_key (comma list for composite) | tracked columns (comma list) | source_table");

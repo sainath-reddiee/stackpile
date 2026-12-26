@@ -3,15 +3,37 @@
 __lazyFill("dbt-schema",{id:"dbt-schema",cat:"Data Engineering",name:"dbt Schema YAML Generator",desc:"Generate schema.yml with not_null and unique tests for a model — paste “model: col1, col2” and get tested docs scaffolding.",
  sample:"orders: order_id, customer_id, total, placed_on",
  run:function(inp){
-   var raw=String(inp).trim();
+   var raw=String(inp).trim(),detectedNote="";
+   if(/^create\s+table/i.test(raw)){
+     var dm=raw.match(/create\s+table\s+(?:if\s+not\s+exists\s+)?((?:[\w]+\s*\.\s*)?[\w]+)\s*\(([\s\S]*)\)\s*;?\s*$/i);
+     if(!dm)throw new Error("Detected CREATE TABLE but it did not parse — use CREATE TABLE name (col type, col type), or native: orders: order_id, total");
+     var dcols=[],ddepth=0,dcur="";
+     for(var di=0;di<dm[2].length;di++){var dch=dm[2][di];if(dch==="(")ddepth++;else if(dch===")")ddepth--;
+       if(dch===","&&ddepth===0){dcols.push(dcur);dcur="";}else dcur+=dch;}
+     if(dcur.trim())dcols.push(dcur);
+     var dparts=dcols.map(function(c){return c.trim();}).filter(function(c){return c&&!/^(primary|foreign|check|constraint|unique)\b/i.test(c);})
+       .map(function(c){var cm=c.match(/^"?([A-Za-z_][\w]*)"?\s+([A-Za-z][\w]*(?:\s*\([^)]*\))?)/);return cm?cm[1]+" "+cm[2].toLowerCase():c.split(/\s+/)[0];});
+     if(!dparts.length)throw new Error("Detected CREATE TABLE "+dm[1]+" but found no columns inside it.");
+     detectedNote="# Detected: CREATE TABLE DDL ("+dparts.length+" columns, types kept as comments) — converted to native syntax.";
+     raw=dm[1].split(".").pop().trim()+": "+dparts.join(", ");
+   }else if(raw.indexOf(",")>0&&raw.indexOf(":")<0&&raw.split("\n")[0].split(",").every(function(h){return /^\s*"?[A-Za-z_][\w ]*"?\s*$/.test(h);})){
+     var headers=raw.split("\n")[0].split(",").map(function(h){return h.trim().replace(/^"|"$/g,"");});
+     detectedNote="# Detected: CSV header ("+headers.length+" columns) — model name assumed my_table (rename it); types unknown, none invented.";
+     raw="my_table: "+headers.join(", ");
+   }
    if(!raw)throw new Error("Use: model_name: col1, col2, col3  — enrich columns as 'status(placed,paid)', 'customer_id->customers.customer_id', 'total numeric'. Options after | : kind=model|source, database=raw, schema=shopify, loaded_at=loaded_at, freshness_warn_hours=12, freshness_error_hours=24");
    var segs=raw.split("|");
    var body=segs[0].trim();
    var opt={kind:"model",database:null,schema:null,loaded_at:null,warn:null,err:null};
+   var optPairs=[];
    for(var i=1;i<segs.length;i++){
-     var m=segs[i].trim().match(/^([a-z_]+)\s*=\s*(.+)$/);
-     if(!m)throw new Error("Option '"+segs[i].trim()+"' is not key=value. Supported: kind, database, schema, loaded_at, freshness_warn_hours, freshness_error_hours.");
-     var k=m[1],v=m[2].trim();
+     var seg=segs[i].trim(),pairs=[...seg.matchAll(/([a-z_]+)\s*=\s*([^\s,]+)/g)];
+     if(!pairs.length||seg.replace(/([a-z_]+)\s*=\s*([^\s,]+)/g,"").replace(/[\s,]/g,""))
+       throw new Error("Option '"+seg+"' is not key=value. Supported: kind, database, schema, loaded_at, freshness_warn_hours, freshness_error_hours — e.g. | kind=source, database=raw");
+     pairs.forEach(function(pr){optPairs.push([pr[1],pr[2]]);});
+   }
+   for(var oi=0;oi<optPairs.length;oi++){
+     var k=optPairs[oi][0],v=optPairs[oi][1];
      if(k==="kind"){
        if(v!=="model"&&v!=="source")throw new Error("kind='"+v+"' must be model or source.");
        opt.kind=v;
@@ -59,7 +81,13 @@ __lazyFill("dbt-schema",{id:"dbt-schema",cat:"Data Engineering",name:"dbt Schema
        if(c=rest.match(/^->\s*([A-Za-z_][\w]*)\.([A-Za-z_][\w]*)\s*/)){
          col.ref={to:c[1],field:c[2]};
        }else if(c=rest.match(/^\(([^)]*)\)\s*/)){
-         var vals=c[1].split(",").map(function(s){return s.trim().replace(/^'|'$/g,"");});
+         var vals=[],vcur="",vq=null;
+         for(var vi=0;vi<c[1].length;vi++){var vch=c[1][vi];
+           if(vq){if(vch===vq)vq=null;else vcur+=vch;continue;}
+           if(vch==="'"||vch==='"'){vq=vch;continue;}
+           if(vch===","){vals.push(vcur.trim());vcur="";}else vcur+=vch;}
+         if(vq)throw new Error("Column '"+col.name+"': unbalanced quote in accepted values.");
+         vals.push(vcur.trim());
          if(vals.some(function(x){return !x;}))throw new Error("Column '"+col.name+"': accepted-values list has an empty value.");
          var vseen={};
          vals.forEach(function(x){
@@ -144,5 +172,5 @@ __lazyFill("dbt-schema",{id:"dbt-schema",cat:"Data Engineering",name:"dbt Schema
      }
    });
    if(!pk)L.push("# NOTE: no id / "+stem+"_id column found, so no unique test was asserted — add the grain column or a unique_combination_of_columns test.");
-   return L.join("\n");
+   return (detectedNote?detectedNote+"\n":"")+L.join("\n");
  }});

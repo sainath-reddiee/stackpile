@@ -12,6 +12,13 @@ __lazyFill("star-schema",{id:"star-schema",cat:"Data Engineering",name:"Star Sch
          scd3: mark each history-tracked attribute with :tracked — emits current + prior_<attr> + <attr>_effective_from
        bridge <name>[no-weight]: dimA, dimB   (many-to-many; weighting_factor column unless [no-weight])
      Types optional; defaults varchar / decimal(18,2). */
+  if(/create\s+table/i.test(String(inp||"")))
+    throw new Error("That is CREATE TABLE DDL — this generator needs the fact/dimension split and measure additivity, which DDL cannot tell it. Translate it to: fct_orders(grain=order_line): total, quantity | customer[scd2]: name, city | product: name, category");
+  var RESERVED={order:1,group:1,user:1,select:1,from:1,where:1,table:1,column:1,check:1,primary:1,key:1,index:1,value:1,case:1,when:1,then:1,else:1,end:1,and:1,or:1,not:1,null:1,true:1,false:1,left:1,right:1,join:1,on:1,as:1,by:1,limit:1,offset:1,union:1,all:1,distinct:1,having:1,window:1,partition:1,over:1,current_date:1,current_timestamp:1};
+  function checkReserved(name,what){
+    if(Object.prototype.hasOwnProperty.call(RESERVED,String(name).toLowerCase()))
+      throw new Error(what+" '"+name+"' is a reserved SQL word — generated DDL would not parse unquoted. Rename it, e.g. "+String(name).toLowerCase()+"_value.");
+  }
   var segs=String(inp||"").split("|").map(function(x){return x.trim();}).filter(Boolean);
   if(segs.length<2)throw new Error("Use: fact: measures | dimension: attributes | dimension: attributes");
   var TYPES=/^(varchar(\(\d{1,5}\))?|text|int|bigint|smallint|decimal\(\d{1,2},\d{1,2}\)|numeric\(\d{1,2},\d{1,2}\)|boolean|date|timestamp|double)$/i;
@@ -27,14 +34,14 @@ __lazyFill("star-schema",{id:"star-schema",cat:"Data Engineering",name:"Star Sch
     return parts.map(function(c){return c.trim();}).filter(Boolean);
   }
   function parseCols(text,isFact,owner){
-    var seen={},cols=[];
+    var seen=Object.create(null),cols=[];
     splitTop(text,owner).forEach(function(raw){
       var components=null,body=raw;
       var cm=body.match(/^(.*?)\(\s*([A-Za-z_][\w]*(?:\s*,\s*[A-Za-z_][\w]*)*)\s*\)\s*$/);
       if(cm&&/:/.test(cm[1])){body=cm[1].trim();components=cm[2].split(",").map(function(x){return x.trim();});}
       var parts=body.split(":").map(function(x){return x.trim();});
       if(parts.length>3)throw new Error("Column '"+raw+"' in "+owner+": use name[:type"+(isFact?"[:additive|semi-additive|non-additive|degenerate]":"[:tracked]")+"].");
-      var name=ident(parts[0],"Column");
+      var name=ident(parts[0],"Column");checkReserved(name,"Column");
       if(seen[name.toLowerCase()])throw new Error("Duplicate column '"+name+"' in "+owner+" — remove the repeat.");
       seen[name.toLowerCase()]=1;
       var type=parts[1]||"",kind=parts[2]?parts[2].toLowerCase():"",tracked=false,milestone=false;
@@ -58,6 +65,12 @@ __lazyFill("star-schema",{id:"star-schema",cat:"Data Engineering",name:"Star Sch
       }
       var explicitType=!!type;
       type=type?type.toLowerCase().replace(/\s+/g,""):(milestone?"date":isFact?"decimal(18,2)":"varchar");
+      var dmT=type.match(/^(?:decimal|numeric)\((\d+),(\d+)\)$/);
+      if(dmT&&(+dmT[1]<1||+dmT[1]>38||+dmT[2]>+dmT[1]))
+        throw new Error("Type '"+type+"' for "+owner+"."+name+" is invalid — decimal precision 1..38 and scale 0..precision, e.g. decimal(18,2).");
+      var vmT=type.match(/^varchar\((\d+)\)$/);
+      if(vmT&&(+vmT[1]<1||+vmT[1]>65535))
+        throw new Error("Type '"+type+"' for "+owner+"."+name+" is outside the portable varchar range 1..65535.");
       if(!TYPES.test(type))throw new Error("Type '"+parts[1]+"' for "+owner+"."+name+" is not supported — use varchar(n), text, int, bigint, decimal(p,s), boolean, date, timestamp or double.");
       if(milestone&&type!=="date"&&type!=="timestamp")throw new Error("Milestone '"+name+"' has type '"+type+"' — milestones are dates: use "+name+":milestone or "+name+":date:milestone.");
       if(kind==="degenerate"&&!explicitType)type="varchar";
@@ -88,7 +101,7 @@ __lazyFill("star-schema",{id:"star-schema",cat:"Data Engineering",name:"Star Sch
     var gm=head.match(/^(.+?)\(\s*grain\s*=\s*([A-Za-z_][\w ]*?)\)$/i);
     if(gm){head=gm[1].trim();grain=gm[2].trim();}
     else if(/\(/.test(head))throw new Error("Segment '"+head+"': fact variant is (grain=order_line), e.g. fct_orders(grain=order_line): total");
-    var name=ident(head,"Fact");
+    var name=ident(head,"Fact");checkReserved(name,"Fact table");
     return {name:name,grain:grain,type:type,typeGiven:typeGiven,cols:parseCols(m[2],true,"fact "+name)};
   }
   function parseDim(seg){
@@ -129,6 +142,10 @@ __lazyFill("star-schema",{id:"star-schema",cat:"Data Engineering",name:"Star Sch
     var tracked=cols.filter(function(c){return c.tracked;});
     if(scd==="scd3"&&!tracked.length)throw new Error("Dimension '"+name+"' is [scd3] but no attribute is marked :tracked — SCD3 keeps current + prior values only for tracked attributes, e.g. customer[scd3]: name, city:varchar:tracked.");
     if(scd!=="scd3"&&tracked.length)throw new Error("Dimension '"+name+"' marks "+tracked.map(function(c){return c.name;}).join(", ")+" :tracked but is not [scd3] — add [scd3] or drop :tracked.");
+    if(scd==="scd2")["effective_from","effective_to","is_current","row_hash"].forEach(function(gen){
+      if(cols.some(function(x){return x.name.toLowerCase()===gen;}))
+        throw new Error("Attribute '"+gen+"' collides with the SCD2 column generated for dim_"+name+" — rename it (the generated "+gen+" carries the history dating).");
+    });
     tracked.forEach(function(c){
       if(c.name.toLowerCase()===name.toLowerCase()+"_id")throw new Error("Attribute '"+c.name+"' is the natural key of dim_"+name+" — a key cannot be SCD3-tracked; track a descriptive attribute instead.");
       ["prior_"+c.name,c.name+"_effective_from"].forEach(function(gen){
@@ -155,7 +172,7 @@ __lazyFill("star-schema",{id:"star-schema",cat:"Data Engineering",name:"Star Sch
       return mem;
     });
     if(members.length<2)throw new Error("Bridge '"+name+"' needs at least two dimensions to bridge, e.g. bridge "+name+": customer, segment — got "+members.length+".");
-    var seen={};
+    var seen=Object.create(null);
     members.forEach(function(mem){
       if(seen[mem.toLowerCase()])throw new Error("Bridge '"+name+"' lists dimension '"+mem+"' twice.");
       seen[mem.toLowerCase()]=1;
@@ -168,7 +185,7 @@ __lazyFill("star-schema",{id:"star-schema",cat:"Data Engineering",name:"Star Sch
     if(/^bridge\b/i.test(s))bridges.push(parseBridge(s));else dims.push(parseDim(s));
   });
   if(!dims.length)throw new Error("Declare at least one dimension segment, e.g. customer: name, city — a fact with no dimensions is just a flat table.");
-  var dimNames={},warnings=[];
+  var dimNames=Object.create(null),warnings=[];
   dims.forEach(function(d){
     if(dimNames[d.name.toLowerCase()])throw new Error("Duplicate dimension '"+d.name+"' — conform it once and reuse (for role-playing FKs use "+d.name+"[roles=a,b] on one segment).");
     dimNames[d.name.toLowerCase()]=1;
@@ -181,10 +198,10 @@ __lazyFill("star-schema",{id:"star-schema",cat:"Data Engineering",name:"Star Sch
   /* Role-playing FKs + generated fact columns, all collision-checked together. */
   function roleKey(r){return /_key$/i.test(r)?r:r+"_key";}
   function roleBase(r){return r.replace(/_key$/i,"");}
-  var fks=[],roleSeen={};
+  var fks=[],roleSeen=Object.create(null);
   dims.forEach(function(d){
     if(!d.roles.length){fks.push({col:d.name+"_key",dim:d,role:null});return;}
-    var local={};
+    var local=Object.create(null);
     d.roles.forEach(function(r){
       if(local[r.toLowerCase()])throw new Error("Dimension '"+d.name+"' lists role '"+r+"' twice — each role is one FK; duplicates would generate the same column.");
       local[r.toLowerCase()]=1;
@@ -193,7 +210,7 @@ __lazyFill("star-schema",{id:"star-schema",cat:"Data Engineering",name:"Star Sch
       fks.push({col:roleKey(r),dim:d,role:r});
     });
   });
-  var fkSeen={};
+  var fkSeen=Object.create(null);
   fks.forEach(function(f){
     if(fkSeen[f.col.toLowerCase()])throw new Error("Foreign key '"+f.col+"' would be generated twice (dim_"+fkSeen[f.col.toLowerCase()]+" and dim_"+f.dim.name+") — rename the role or dimension so every FK column is unique.");
     fkSeen[f.col.toLowerCase()]=f.dim.name;
@@ -253,6 +270,12 @@ __lazyFill("star-schema",{id:"star-schema",cat:"Data Engineering",name:"Star Sch
   measures.forEach(function(c){
     if(!c.components)return;
     c.components.forEach(function(comp){
+      checkReserved(comp,"Component");
+      var compM=fact.cols.filter(function(x){return x.name.toLowerCase()===comp.toLowerCase();})[0];
+      if(compM&&compM.kind==="degenerate")
+        throw new Error("Non-additive measure '"+c.name+"' lists degenerate dimension '"+comp+"' as a component — components must be stored numeric measures (numerator, denominator).");
+      if(compM&&compM.milestone)
+        throw new Error("Non-additive measure '"+c.name+"' lists milestone '"+comp+"' as a component — components must be stored numeric measures.");
       if(measures.some(function(x){return x.name.toLowerCase()===comp.toLowerCase();}))return;
       if(componentCols.some(function(x){return x.name.toLowerCase()===comp.toLowerCase();}))return;
       componentCols.push({name:comp,forMeasure:c.name});
@@ -328,7 +351,15 @@ __lazyFill("star-schema",{id:"star-schema",cat:"Data Engineering",name:"Star Sch
       var col=d.cols.filter(function(c){return c.name===cn;})[0];
       if(cn==="effective_from")return "'1900-01-01'";
       if(cn==="is_current")return "true";
-      return col&&/^(int|bigint|smallint|decimal|numeric|double)/.test(col.type)?"null":(col&&col.type==="boolean"?"null":"'Unknown'");
+      var isNat=cn.toLowerCase()===natKey.toLowerCase();
+      if(!col)return "'Unknown'";
+      if(/^(int|bigint|smallint|decimal|numeric|double)/.test(col.type))return isNat?"-1":"null";
+      if(col.type==="boolean")return isNat?"false":"null";
+      if(col.type==="date")return "'1900-01-01'";
+      if(col.type==="timestamp")return "'1900-01-01 00:00:00'";
+      var vm2=col.type.match(/^varchar\((\d+)\)$/);
+      if(vm2&&+vm2[1]<7)return "'"+("Unknown".slice(0,+vm2[1]))+"'";
+      return "'Unknown'";
     }));
     out.push("insert into dim_"+d.name+" ("+unknownCols.join(", ")+") values ("+unknownVals.join(", ")+") overriding system value;  -- unknown member, facts never drop on a missing dim");
     d.roles.forEach(function(r){

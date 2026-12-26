@@ -33,11 +33,11 @@ __lazyFill("snowflake-merge",{id:"snowflake-merge",cat:"Data Engineering",name:"
       if(!m)throw new Error(what+" '"+v+"' is not a well-formed quoted identifier — refusing to interpolate it into SQL.");
       var content=q==='"'?m[1].replace(/""/g,'"'):m[1].replace(/``/g,"`").replace(/\\`/g,"`");
       if(!content.trim())throw new Error(what+" '"+v+"' is an empty quoted identifier.");
-      return {name:content,quoted:true,sql:quoteSql(content)};
+      return {name:content,quoted:true,sql:quoteSql(content),idKey:"Q:"+content};
     }
     if(!/^[A-Za-z_][A-Za-z0-9_$]*$/.test(v))
       throw new Error(what+" '"+v+"' is not a plain "+(kind||"column")+" name (plain or \"quoted\" identifier) — refusing to interpolate it into SQL. (Injection, spaces and punctuation belong inside double quotes if they are really part of the name.)");
-    return {name:v,quoted:false,sql:RESERVED[v.toLowerCase()]?quoteSql(v.toUpperCase()):v};
+    return {name:v,quoted:false,sql:RESERVED[v.toLowerCase()]?quoteSql(v.toUpperCase()):v,idKey:"U:"+v.toUpperCase()};
   }
   function splitTop(v,sep){
     var out=[],cur="",q=null;
@@ -53,7 +53,7 @@ __lazyFill("snowflake-merge",{id:"snowflake-merge",cat:"Data Engineering",name:"
     var parts=splitTop(v,".").map(function(x){return parseIdent(x,what,"table");});
     if(parts.length>3)throw new Error(what+" '"+v.trim()+"' has more than 3 parts — use table, schema.table or db.schema.table.");
     return {parts:parts,sql:parts.map(function(x){return x.sql;}).join("."),
-      key:parts.map(function(x){return x.name.toLowerCase();}).join(".")};
+      key:parts.map(function(x){return x.idKey;}).join(".")};
   }
   function derived(tbl,suffix){
     var parts=tbl.parts.map(function(x){return {name:x.name,quoted:x.quoted,sql:x.sql};});
@@ -64,7 +64,7 @@ __lazyFill("snowflake-merge",{id:"snowflake-merge",cat:"Data Engineering",name:"
   function colList(v,what,allowDup){
     var out=[],seen={};
     splitTop(v,",").forEach(function(raw){
-      var c=parseIdent(raw,what),k=c.name.toLowerCase();
+      var c=parseIdent(raw,what),k=c.idKey;
       if(seen[k]){if(allowDup)return;throw new Error("Duplicate "+what+" entry '"+c.name+"' — list each column once.");}
       seen[k]=1;out.push(c);});
     return out;
@@ -79,11 +79,19 @@ __lazyFill("snowflake-merge",{id:"snowflake-merge",cat:"Data Engineering",name:"
     function parseDDL(text){
       var tables=[],re=/create\s+(?:or\s+replace\s+)?(?:temp(?:orary)?\s+)?table\s+(?:if\s+not\s+exists\s+)?("[^"]+"|`[^`]+`|[A-Za-z_][\w$]*(?:\s*\.\s*(?:"[^"]+"|`[^`]+`|[A-Za-z_][\w$]*)){0,2})\s*\(/gi,m;
       while((m=re.exec(text))){
-        var name=m[1].replace(/\s+/g,""),i=re.lastIndex,depth=1,start=i;
-        while(i<text.length&&depth>0){if(text[i]==="(")depth++;else if(text[i]===")")depth--;i++;}
+        var name=m[1].replace(/\s+/g,""),i=re.lastIndex,depth=1,start=i,spanStart=m.index;
+        var q=null;
+        while(i<text.length&&depth>0){var cc=text[i];
+          if(q){if(cc===q){if(text[i+1]===q)i++;else q=null;}}
+          else if(cc==="'"||cc==='"'||cc==="`")q=cc;
+          else if(cc==="(")depth++;else if(cc===")")depth--;
+          i++;}
         if(depth>0)throw new Error("Detected CREATE TABLE "+name+" but its column list never closes — check the parentheses, or use native syntax.");
-        var body=text.slice(start,i-1),parts=[],d=0,cur="";
-        for(var j=0;j<body.length;j++){var ch=body[j];if(ch==="(")d++;if(ch===")")d--;
+        var body=text.slice(start,i-1),parts=[],d=0,cur="";q=null;
+        for(var j=0;j<body.length;j++){var ch=body[j];
+          if(q){cur+=ch;if(ch===q){if(body[j+1]===q){cur+=body[j+1];j++;}else q=null;}continue;}
+          if(ch==="'"||ch==='"'||ch==="`"){q=ch;cur+=ch;continue;}
+          if(ch==="(")d++;if(ch===")")d--;
           if(ch===","&&d===0){parts.push(cur);cur="";}else cur+=ch;}
         if(cur.trim())parts.push(cur);
         var cols=[],pk=[];
@@ -95,30 +103,32 @@ __lazyFill("snowflake-merge",{id:"snowflake-merge",cat:"Data Engineering",name:"
           var col=s.match(/^("[^"]+"|`[^`]+`|[A-Za-z_][\w$]*)\s+([\s\S]+)$/);
           if(!col)throw new Error("Detected CREATE TABLE "+name+" but could not parse column definition '"+s.slice(0,60)+"' — fix it or use native syntax.");
           var cname=col[1].replace(/^["`]|["`]$/g,""),rest=col[2];
-          if(/\bprimary\s+key\b/i.test(rest))pk.push(cname);
-          cols.push({name:cname,type:(rest.match(/^[A-Za-z]+(?:\s+[A-Za-z]+)?(?:\s*\([^)]*\))?/)||[""])[0].trim(),notnull:/\bnot\s+null\b/i.test(rest)});
+          if(/\bprimary\s+key\b/i.test(rest))pk.push(col[1]);
+          cols.push({name:cname,token:col[1],type:(rest.match(/^[A-Za-z]+(?:\s+[A-Za-z]+)?(?:\s*\([^)]*\))?/)||[""])[0].trim(),notnull:/\bnot\s+null\b/i.test(rest)});
         });
         if(!cols.length)throw new Error("Detected CREATE TABLE "+name+" but found no columns inside it.");
-        tables.push({name:name,cols:cols,pk:pk});
+        tables.push({name:name,cols:cols,pk:pk,span:[spanStart,i]});
       }
       return tables;
     }
     var tables=parseDDL(raw);
     if(!tables.length)return;
-    var prose=raw.replace(/create\s+(?:or\s+replace\s+)?(?:temp(?:orary)?\s+)?table[\s\S]*?\)\s*;?/gi," ");
+    var prose=raw;
+    tables.slice().sort(function(a,b){return b.span[0]-a.span[0];}).forEach(function(t){prose=prose.slice(0,t.span[0])+" "+prose.slice(t.span[1]);});
     function hint(pats){for(var i=0;i<pats.length;i++){var m=prose.match(pats[i]);if(m)return m[1];}return null;}
     var target=tables[0];
-    var keyHint=hint([/merge\s+on\s+([A-Za-z_][\w]*(?:\s*,\s*[A-Za-z_][\w]*)*)/i,/key\s*(?:is|:|=)\s*([A-Za-z_][\w]*(?:\s*,\s*[A-Za-z_][\w]*)*)/i,/on\s+([A-Za-z_][\w]*_id)\b/i]);
+    var keyHint=hint([/merge\s+on\s+([A-Za-z_][\w]*(?:\s*,\s*(?!columns?\b)[A-Za-z_][\w]*)*)/i,/key\s*(?:is|:|=)\s*([A-Za-z_][\w]*(?:\s*,\s*[A-Za-z_][\w]*)*)/i,/on\s+([A-Za-z_][\w]*_id)\b/i]);
     var keys=null,keyWhy="";
     if(keyHint){keys=keyHint.split(",").map(function(x){return x.trim();});keyWhy="key "+keys.join(", ")+" from your note";}
     else if(target.pk.length){keys=target.pk;keyWhy="key "+keys.join(", ")+" from PRIMARY KEY";}
     else{
-      var cands=target.cols.filter(function(c){return /(^id$|_id$|_key$)/i.test(c.name);}).map(function(c){return c.name;});
+      var cands=target.cols.filter(function(c){return /(^id$|_id$|_key$)/i.test(c.name);}).map(function(c){return c.token;});
       if(cands.length===1){keys=cands;keyWhy="assumed key "+cands[0]+" (only *_id column — verify)";}
       else throw new Error("Detected CREATE TABLE "+target.name+" ("+target.cols.length+" columns) but no PRIMARY KEY and "+(cands.length?("several key candidates: "+cands.join(", ")):"no *_id key candidate")+" — add a note like 'merge on order_id' or use native syntax: "+"target | staging | key | col1, col2");
     }
-    var colNames=target.cols.map(function(c){return c.name;});
-    var missing=keys.filter(function(k){return colNames.indexOf(k)<0;});
+    var colNames=target.cols.map(function(c){return c.token;});
+    var colPlain=target.cols.map(function(c){return c.name.toLowerCase();});
+    var missing=keys.filter(function(k){return colNames.indexOf(k)<0&&colPlain.indexOf(k.replace(/^["`]|["`]$/g,"").toLowerCase())<0;});
     if(missing.length)throw new Error("Detected CREATE TABLE "+target.name+" but key column(s) "+missing.join(", ")+" are not in its columns ("+colNames.join(", ")+").");
     var stagingName=hint([/staging\s*(?:is|:|=)?\s*([A-Za-z_][\w.]*)/i,/stage\s*(?:is|:|=)?\s*([A-Za-z_][\w.]*)/i,/from\s+([A-Za-z_][\w.]*)/i]);
     var stagingWhy="";
@@ -129,6 +139,20 @@ __lazyFill("snowflake-merge",{id:"snowflake-merge",cat:"Data Engineering",name:"
     detected="-- Detected: CREATE TABLE "+target.name+" ("+colNames.length+" columns) — converted to target | staging | key | columns; "+keyWhy+"; "+stagingWhy+". Edit input to use native syntax.";
   })();
 
+  if(!detected&&String(inp||"").indexOf("|")<0){
+    var eraw=String(inp||"");
+    var em=eraw.match(/merge\s+([A-Za-z_][\w.]*)\s+into\s+([A-Za-z_][\w.]*)\s+on\s+([A-Za-z_][\w]*(?:\s*,\s*(?!columns?\b)[A-Za-z_][\w]*)*)/i);
+    var colsM=eraw.match(/columns?\s*[:=]?\s*([A-Za-z_][\w]*(?:\s*,\s*[A-Za-z_][\w]*)+)/i);
+    function labE(n){var m=eraw.match(new RegExp(n+"\\s*[:=]\\s*([A-Za-z_][\\w.]*)","i"));return m?m[1]:null;}
+    var tE=labE("target"),sE=labE("staging"),kE=labE("key");
+    if(em||tE||sE){
+      var tgt=em?em[2]:tE,stg=em?em[1]:sE,ky=em?em[3]:(kE||"");
+      if(!colsM)throw new Error("Detected plain English (target "+(tgt||"?")+", staging "+(stg||"?")+", key "+(ky||"?")+") but no column list — add 'columns: order_id, customer_id, total' or use native syntax: target | staging | key | col1, col2");
+      if(!tgt||!stg||!ky)throw new Error("Detected plain English but could not read target/staging/key — use 'merge <staging> into <target> on <key>, columns: col1, col2' or native syntax: target | staging | key | col1, col2");
+      inp=tgt+" | "+stg+" | "+ky+" | "+colsM[1];
+      detected="-- Detected: plain English — converted to target | staging | key | columns. Edit input to use native syntax.";
+    }
+  }
   var p=String(inp==null?"":inp).split("|").map(function(x){return x.trim();});
   if(p.length!==4||p.some(function(x){return !x;}))
     throw new Error("Use: target | staging | key | col1, col2, col3 (exactly four pipe-separated parts, key included in the column list).");
@@ -137,11 +161,12 @@ __lazyFill("snowflake-merge",{id:"snowflake-merge",cat:"Data Engineering",name:"
   var keys=colList(p[2],"key column",false);
   var cols=colList(p[3],"column",true); /* exact dupes collapse, first wins */
   if(!keys.length)throw new Error("Give at least one key column (comma-separated for a composite key).");
-  var colSet={};cols.forEach(function(c){colSet[c.name.toLowerCase()]=c;});
-  var missing=keys.filter(function(k){return !colSet[k.name.toLowerCase()];});
+  var colSet={};cols.forEach(function(c){colSet[c.idKey]=c;});
+  function hasCol(n){return cols.some(function(c){return c.name.toLowerCase()===n;});}
+  var missing=keys.filter(function(k){return !colSet[k.idKey];});
   if(missing.length)throw new Error("Key column(s) "+missing.map(function(k){return k.name;}).join(", ")+" are not in the column list — the INSERT branch would write NULL keys. Add them to the list.");
-  var keySet={};keys.forEach(function(k){keySet[k.name.toLowerCase()]=1;});
-  var updCols=cols.filter(function(c){return !keySet[c.name.toLowerCase()];});
+  var keySet={};keys.forEach(function(k){keySet[k.idKey]=1;});
+  var updCols=cols.filter(function(c){return !keySet[c.idKey];});
   if(mode!=="insert-only"&&!updCols.length)
     throw new Error("The column list holds only key columns, so there is nothing to UPDATE on a match. Add at least one non-key column (or pick insert-only mode).");
   if(!updCols.length&&mode==="insert-only"&&deletes!=="none")
@@ -149,8 +174,8 @@ __lazyFill("snowflake-merge",{id:"snowflake-merge",cat:"Data Engineering",name:"
   var order=null;
   if(elVal("sfOrder")){
     order=parseIdent(elVal("sfOrder"),"Order / watermark column");
-    if(keySet[order.name.toLowerCase()])throw new Error("Order column '"+order.name+"' is a key column — it cannot order versions of the same key; pick a timestamp/sequence column.");
-    if(mode!=="scd2"&&!colSet[order.name.toLowerCase()])
+    if(keySet[order.idKey])throw new Error("Order column '"+order.name+"' is a key column — it cannot order versions of the same key; pick a timestamp/sequence column.");
+    if(mode!=="scd2"&&!colSet[order.idKey])
       throw new Error("Order column '"+order.name+"' is not in the column list — the late-arriving guard compares it on both staging and target, so it must be loaded. Add it to the list.");
   }
   var warehouse=null;
@@ -164,11 +189,11 @@ __lazyFill("snowflake-merge",{id:"snowflake-merge",cat:"Data Engineering",name:"
   if((deletes==="hard"||deletes==="soft")&&mode==="scd2")throw new Error("Hard/soft delete would destroy SCD2 history — pick invalidate-missing for SCD2, or SCD1 mode for hard/soft.");
   if(deletes!=="none"&&mode==="insert-only")throw new Error("Insert-only mode never touches matched/missing target rows, so delete handling '"+deletes+"' contradicts it — pick SCD1 or SCD2 mode.");
   if(change==="always"&&mode==="scd2")throw new Error("Change detection 'always' would expire and re-version every SCD2 row on every load — pick hash, md5 or column compare.");
-  if(deletes==="soft"&&(colSet.is_deleted||colSet.deleted_at))
+  if(deletes==="soft"&&(hasCol("is_deleted")||hasCol("deleted_at")))
     throw new Error("Soft delete manages is_deleted/deleted_at itself — remove them from the column list or the UPDATE SET would assign them twice.");
-  if(stream==="stream-task"&&colSet._is_delete)throw new Error("Column '_is_delete' collides with the stream delete marker the generator adds — rename it.");
+  if(stream==="stream-task"&&hasCol("_is_delete"))throw new Error("Column '_is_delete' collides with the stream delete marker the generator adds — rename it.");
   if(mode==="scd2")["row_hash","effective_from","effective_to","is_current","_action","_effective_from"].forEach(function(b){
-    if(colSet[b])throw new Error("Column '"+b+"' collides with the SCD2 bookkeeping column of the same name — remove it from the list; the generator manages it.");});
+    if(hasCol(b))throw new Error("Column '"+b+"' collides with the SCD2 bookkeeping column of the same name — remove it from the list; the generator manages it.");});
   if(stream==="stream-task"){
     if(!warehouse)throw new Error("Stream + Task needs a task warehouse — fill in 'Task warehouse' (tasks do not run without one).");
     if(dedupe==="fail")throw new Error("Dedupe 'fail loudly' wraps the MERGE in a scripting block, which a Task body cannot be — pick dedupe latest for Stream + Task.");
@@ -182,7 +207,7 @@ __lazyFill("snowflake-merge",{id:"snowflake-merge",cat:"Data Engineering",name:"
   var srcTable=isStream?streamName:staging.sql;
   function sqls(list){return list.map(function(c){return c.sql;});}
   var keySql=sqls(keys),colSql=sqls(cols),updSql=sqls(updCols);
-  var hashSql=mode==="scd2"&&order?updCols.filter(function(c){return c.name.toLowerCase()!==order.name.toLowerCase();}).map(function(c){return c.sql;}):updSql;
+  var hashSql=mode==="scd2"&&order?updCols.filter(function(c){return c.idKey!==order.idKey;}).map(function(c){return c.sql;}):updSql;
   if(mode==="scd2"&&!hashSql.length)throw new Error("The only non-key column is the order column, so there is no tracked attribute to version — add a tracked column.");
   var loadNow=eff==="timestamp"?"current_timestamp()":"current_date";
   var openEnd=endMode==="null"?"null":(eff==="timestamp"?"timestamp '9999-12-31 00:00:00'":"date '9999-12-31'");
@@ -211,7 +236,7 @@ __lazyFill("snowflake-merge",{id:"snowflake-merge",cat:"Data Engineering",name:"
       ?" qualify row_number() over (partition by "+keySql.map(function(k){return "s."+k;}).join(", ")+" order by "+(orderBy?orderBy+", ":"")+tie+") = 1":"";
     if(mode==="scd2"){
       var sel=colSql.map(function(c){return "s."+c;});
-      if(order&&!colSet[order.name.toLowerCase()])sel.push("s."+order.sql);
+      if(order&&!colSet[order.idKey])sel.push("s."+order.sql);
       if(change!=="columns")sel.push(hashExpr("s.",hashSql)+" as row_hash");
       var effExpr=order?(eff==="timestamp"?"cast(s."+order.sql+" as timestamp)":"cast(s."+order.sql+" as date)"):loadNow;
       sel.push(effExpr+" as _effective_from");
@@ -300,7 +325,7 @@ __lazyFill("snowflake-merge",{id:"snowflake-merge",cat:"Data Engineering",name:"
     mergeLines.push("WHEN NOT MATCHED"+(isStream?" AND not s._is_delete":"")+" THEN INSERT ("+colSql.join(", ")+") VALUES ("+colSql.map(function(c){return "s."+c;}).join(", ")+")"+(deletes==="hard"||deletes==="soft"?"":";"));
     if(deletes==="hard")mergeLines.push("WHEN NOT MATCHED BY SOURCE THEN DELETE;");
     if(deletes==="soft")mergeLines.push("WHEN NOT MATCHED BY SOURCE AND not coalesce(t.is_deleted, false) THEN UPDATE SET is_deleted = true, deleted_at = current_timestamp();");
-    if(change==="always")mergeLines.push("-- Note: 'always update' rewrites every matched row each load (downstream streams see churn); hash/column change detection skips unchanged rows.");
+    if(change==="always"&&mode==="scd1")mergeLines.push("-- Note: 'always update' rewrites every matched row each load (downstream streams see churn); hash/column change detection skips unchanged rows.");
   }
   if(isStream){
     lines.push("create stream if not exists "+streamName+" on table "+staging.sql+";","",
@@ -314,23 +339,26 @@ __lazyFill("snowflake-merge",{id:"snowflake-merge",cat:"Data Engineering",name:"
     return (detected?detected+"\n":"")+lines.join("\n");
   }
   if(dedupe==="fail"){
-    lines.push("begin",
-      "  let dup_keys number := (select count(*) from (select "+keySql.join(", ")+" from "+staging.sql+" group by "+keySql.join(", ")+" having count(*) > 1));",
+    lines.push("declare",
+      "  dup_keys number;",
+      "  dup_exception exception (-20001, 'Duplicate staging keys in "+staging.sql.replace(/'/g,"''")+" — dedupe staging to one row per key ("+keys.map(function(k){return k.name;}).join(", ")+") or pick dedupe latest');",
+      "begin",
+      "  dup_keys := (select count(*) from (select "+keySql.join(", ")+" from "+staging.sql+" group by "+keySql.join(", ")+" having count(*) > 1));",
       "  if (dup_keys > 0) then",
-      "    raise exception (-20001, 'Duplicate staging keys in "+staging.sql.replace(/'/g,"''")+" — dedupe staging to one row per key ("+keys.map(function(k){return k.name;}).join(", ")+") or pick dedupe latest');",
+      "    raise dup_exception;",
       "  end if;");
     var txn=mode==="scd2"&&deletes==="invalidate";
     if(txn)lines.push("  begin transaction;");
     mergeLines.forEach(function(l){lines.push(l?"  "+l:l);});
     if(txn)lines.push("  commit;");
     lines.push("end;");
-    return lines.join("\n");
+    return (detected?detected+"\n":"")+lines.join("\n");
   }
   if(mode==="scd2"&&deletes==="invalidate"&&!isStream){
     lines.push("begin transaction;");
     lines=lines.concat(mergeLines);
     lines.push("commit;");
-    return lines.join("\n");
+    return (detected?detected+"\n":"")+lines.join("\n");
   }
   return (detected?detected+"\n":"")+lines.concat(mergeLines).join("\n");
  }});

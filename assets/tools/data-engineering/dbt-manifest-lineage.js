@@ -150,6 +150,7 @@ function buildGraph(man){
     meta:man.metadata||{}};
 }
 function bfs(g,startUid,dir,maxDepth){
+  if(!g.nodes.has(startUid))throw new Error("No node '"+startUid+"' in this manifest — use a unique_id from the graph (e.g. model.my_project.fct_orders).");
   var seen=new Set(),q=[startUid],depth={[startUid]:0},qi=0;
   while(qi<q.length){
     var u=q[qi++],d=depth[u];
@@ -184,7 +185,7 @@ function selectTerm(g,term){
   m=/^(\d*)\+(.+)$/.exec(body);
   if(m){up=m[1]===""?null:+m[1];body=m[2];}
   m=/^(.+?)\+(\d*)$/.exec(body);
-  if(m&&body.indexOf(":")<0){down=m[2]===""?null:+m[2];body=m[1];}
+  if(m&&(body.indexOf(":")<0||/^(tag|path|source|package|resource_type|type|fqn|config\.materialized):.+\+\d*$/.test(body))){down=m[2]===""?null:+m[2];body=m[1];}
   var seeds=new Set();
   var sel=/^([a-z_.]+):(.+)$/.exec(body);
   if(sel&&["tag","path","source","package","resource_type","type","fqn","config.materialized"].indexOf(sel[1])>=0){
@@ -240,6 +241,7 @@ function select(g,expr){
   return union;
 }
 function impact(g,uid){
+  if(!g.nodes.has(uid))throw new Error("No node '"+uid+"' in this manifest — use a unique_id from the graph (e.g. model.my_project.fct_orders).");
   var down=bfs(g,uid,"down",null);
   var byType={};
   down.forEach(function(u){var t=g.nodes.get(u).type;byType[t]=(byType[t]||0)+1;});
@@ -275,6 +277,7 @@ function blastRadii(g){
 }
 /* best-effort column lineage from compiled_code */
 function columnLineage(g,uid){
+  if(!g.nodes.has(uid))throw new Error("No node '"+uid+"' in this manifest — use a unique_id from the graph (e.g. model.my_project.fct_orders).");
   var n=g.nodes.get(uid),code=String(n.compiled||"").trim();
   if(!code)return {status:"no-compiled",cols:{}};
   var sql=code.replace(/--.*$/gm," ").replace(/\s+/g," ");
@@ -326,7 +329,7 @@ function exportMermaid(g,subset){
 function exportDot(g,subset){
   var lines=["digraph dbt_lineage {","  rankdir=LR;"];
   var list=subset?g.graph.filter(function(n){return subset.has(n.uid);}):g.graph;
-  list.forEach(function(n){lines.push('  "'+n.uid+'" [label="'+n.display.replace(/"/g,"'")+"\\n"+n.type+'"];');});
+  list.forEach(function(n){lines.push('  "'+n.uid.replace(/"/g,'\\"')+'" [label="'+n.display.replace(/\\/g,"\\\\").replace(/"/g,'\\"')+"\\n"+n.type+'"];');});
   list.forEach(function(n){n.deps.forEach(function(d){
     if(!subset||subset.has(d))lines.push('  "'+d+'" -> "'+n.uid+'";');
   });});

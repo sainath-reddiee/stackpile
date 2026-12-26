@@ -4,15 +4,55 @@ __lazyFill("streaming-gen",{id:"streaming-gen",cat:"Data Engineering",name:"Stre
  sample:"event_id: string\ncustomer_id: bigint\ntotal: decimal(10,2)\nevent_ts: timestamp",
  extras:'<div class="row"><div><label class="f" for="stEngine">Engine</label><select id="stEngine"><option value="flink">Flink SQL</option><option value="pyspark">Spark Structured Streaming (PySpark)</option><option value="scala">Spark Structured Streaming (Scala)</option><option value="kstreams">Kafka Streams (Java)</option></select></div><div><label class="f" for="stTopic">Kafka topic</label><input type="text" id="stTopic" value="orders.events"></div><div><label class="f" for="stFormat">Payload format</label><select id="stFormat"><option value="json">JSON</option><option value="csv">CSV</option><option value="avro">Avro (schema registry)</option></select></div><div><label class="f" for="stSink">Sink</label><select id="stSink"><option value="console">Console (debugging)</option><option value="kafka">Kafka topic</option><option value="iceberg">Iceberg table</option><option value="files">Parquet files</option></select></div><div><label class="f" for="stWmCol">Watermark column</label><input type="text" id="stWmCol" value="event_ts"></div><div><label class="f" for="stWmDelay">Watermark delay</label><input type="text" id="stWmDelay" value="10 minutes"></div></div><div class="row"><div><label class="f" for="stWindow">Window</label><select id="stWindow"><option value="none">None — row stream</option><option value="tumbling">Tumbling</option><option value="hopping">Hopping</option><option value="session">Session</option></select></div><div><label class="f" for="stWindowSize">Window size / session gap</label><input type="text" id="stWindowSize" value="5 minutes"></div><div><label class="f" for="stGroupKey">Group key column</label><input type="text" id="stGroupKey" value=""></div><div><label class="f" for="stJoinTopic">Join topic (optional)</label><input type="text" id="stJoinTopic" value=""></div><div><label class="f" for="stTtl">State TTL (optional)</label><input type="text" id="stTtl" value=""></div></div>',
  run:function(inp){
-   var cols=[],seen={};
-   String(inp==null?"":inp).split("\n").forEach(function(l){
-     if(!l.trim())return;
-     var m=/^\s*([A-Za-z_][\w]*)\s*:\s*(.+?)\s*$/.exec(l);
-     if(!m)throw new Error("Schema line is not 'column: type': "+l.trim());
-     if(seen[m[1].toLowerCase()])throw new Error("Column '"+m[1]+"' is listed twice — duplicate columns produce invalid DDL/code.");
-     seen[m[1].toLowerCase()]=1;cols.push({name:m[1],type:m[2].toLowerCase()});
-   });
-   if(!cols.length)throw new Error("List the event schema, one 'column: type' per line.");
+   var cols=[],seen={},detected=null;
+   function addCol(name,type){
+     if(seen[name.toLowerCase()])throw new Error("Column '"+name+"' is listed twice — duplicate columns produce invalid DDL/code.");
+     seen[name.toLowerCase()]=1;cols.push({name:name,type:String(type).toLowerCase().trim()});
+   }
+   var rawInp=String(inp==null?"":inp).trim();
+   if(/^\{/.test(rawInp)){
+     var obj;try{obj=JSON.parse(rawInp);}catch(e){throw new Error("Input starts with '{' so it looks like a JSON event sample, but it does not parse: "+e.message);}
+     if(!obj||typeof obj!=="object"||Array.isArray(obj))throw new Error("JSON sample must be one event object, e.g. {\"event_id\":\"e1\",\"event_ts\":\"2026-01-01T10:00:00Z\"} — or list 'column: type' lines.");
+     Object.keys(obj).forEach(function(k){
+       if(!/^[A-Za-z_]\w*$/.test(k))throw new Error("JSON key '"+k+"' is not a plain column name — rename it or list the schema as 'column: type' lines.");
+       var v=obj[k],ty;
+       if(v===null)ty="string";
+       else if(typeof v==="boolean")ty="boolean";
+       else if(typeof v==="number")ty=Number.isInteger(v)?"bigint":"double";
+       else if(typeof v==="string")ty=/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(v)||/(_ts|_time|timestamp)$/i.test(k)?"timestamp":"string";
+       else throw new Error("JSON field '"+k+"' is nested ("+(Array.isArray(v)?"array":"object")+") — flatten it or list the schema as 'column: type' lines; nested types are not guessed.");
+       addCol(k,ty);
+     });
+     detected="JSON event sample — types inferred from one event (integers→bigint, decimals→double, ISO strings/*_ts→timestamp, null→string); check money fields, they may want decimal(p,s) instead of double";
+   }else if(/^create\s+table/i.test(rawInp)){
+     var body=rawInp.slice(rawInp.indexOf("(")+1,rawInp.lastIndexOf(")"));
+     if(rawInp.indexOf("(")<0||!body.trim())throw new Error("CREATE TABLE paste has no column list in parentheses — or list 'column: type' lines.");
+     var depth=0,cur="",parts=[];
+     body.split("").forEach(function(ch){if(ch==="(")depth++;if(ch===")")depth--;if(ch===","&&depth===0){parts.push(cur);cur="";}else cur+=ch;});
+     if(cur.trim())parts.push(cur);
+     parts.forEach(function(part){
+       var m=part.trim().match(/^[`\"\[]?([A-Za-z_]\w*)[`\"\]]?\s+([A-Za-z]+(?:\s*\(\s*\d+\s*(?:,\s*\d+\s*)?\))?)/);
+       if(!m){if(/^(primary|unique|constraint|key|index|foreign)\b/i.test(part.trim()))return;
+         throw new Error("DDL column is not 'name TYPE': "+part.trim());}
+       addCol(m[1],m[2].replace(/\s+/g,""));
+     });
+     detected="CREATE TABLE DDL — column names/types taken from the DDL (constraints ignored)";
+   }else{
+     // Native 'column: type' lines; also 'column type' lines and one-line comma lists.
+     var lines=rawInp.split("\n").map(function(l){return l.trim();}).filter(Boolean);
+     if(lines.length===1&&lines[0].indexOf(",")>=0&&!/:/.test(lines[0].split(",")[0])){
+       var segs=[],d2=0,c2="";
+       lines[0].split("").forEach(function(ch){if(ch==="(")d2++;if(ch===")")d2--;if(ch===","&&d2===0){segs.push(c2);c2="";}else c2+=ch;});
+       if(c2.trim())segs.push(c2);lines=segs.map(function(x){return x.trim();}).filter(Boolean);
+       detected="comma-separated 'column type' list";
+     }
+     lines.forEach(function(l){
+       var m=/^\s*([A-Za-z_][\w]*)\s*:\s*(.+?)\s*$/.exec(l)||/^\s*([A-Za-z_][\w]*)\s+([A-Za-z]+(?:\(\d+(?:,\d+)?\))?)\s*$/.exec(l);
+       if(!m)throw new Error("Schema line is not 'column: type': "+l+" — accepted: 'column: type' lines, 'column type' lines, a comma list, CREATE TABLE DDL, or one JSON event sample.");
+       addCol(m[1],m[2]);
+     });
+   }
+   if(!cols.length)throw new Error("List the event schema, one 'column: type' per line — or paste CREATE TABLE DDL or one JSON event sample.");
    function val(id,def){var el=$(id);var v=el?String(el.value==null?"":el.value).trim():"";return v||def;}
    var eng=val("stEngine","flink"),topic=val("stTopic","orders.events"),fmt=val("stFormat","json"),
        sink=val("stSink","console"),wm=val("stWmCol","event_ts"),delayRaw=val("stWmDelay","10 minutes"),
@@ -37,6 +77,8 @@ __lazyFill("streaming-gen",{id:"streaming-gen",cat:"Data Engineering",name:"Stre
    var winSize=win!=="none"?duration(winSizeRaw,"Window size"):null;
    var ttl=ttlRaw?duration(ttlRaw,"State TTL"):null;
    var wmCol=cols.filter(function(c){return c.name===wm;})[0];
+   if(!wmCol&&detected&&wm==="event_ts"){var tsCols=cols.filter(function(c){return /timestamp|datetime/.test(c.type);});
+     if(tsCols.length===1){wm=tsCols[0].name;wmCol=tsCols[0];detected=(detected?detected+"; ":"")+"watermark column assumed '"+wm+"' (the only timestamp column)";}}
    if(!wmCol)throw new Error("Watermark column '"+wm+"' is not in the schema ("+cols.map(function(c){return c.name;}).join(", ")+") — generated watermark would reference a non-existent column.");
    if(!/timestamp|datetime/.test(wmCol.type))throw new Error("Watermark column '"+wm+"' has type '"+wmCol.type+"' — event-time watermarks need a timestamp column.");
    if(win!=="none"&&!groupKey)throw new Error("Window '"+win+"' needs a group key column — windowed aggregation without a key is a single global window (state + parallelism trap). Set Group key.");
@@ -52,7 +94,9 @@ __lazyFill("streaming-gen",{id:"streaming-gen",cat:"Data Engineering",name:"Stre
      [/^date$/,"DATE","DateType()","java.time.LocalDate"],
      [/^(bytes|binary|blob)$/,"BYTES","BinaryType()","byte[]"]];
    cols.forEach(function(c){
-     for(var i=0;i<typeMap.length;i++){var m=c.type.match(typeMap[i][0]);if(m){c.flink=typeMap[i][1]==="DECIMAL"?"DECIMAL("+m[2]+","+m[3]+")":typeMap[i][1];
+     var dm=c.type.match(/^(?:decimal|numeric)\((\d+),(\d+)\)$/);
+     if(dm&&( +dm[1]<1||+dm[1]>38||+dm[2]>+dm[1]))throw new Error("Column '"+c.name+"' type '"+c.type+"' is invalid: decimal precision must be 1-38 and scale cannot exceed precision (decimal(10,2), not decimal(2,10)).");
+     for(var i=0;i<typeMap.length;i++){var m=c.type.match(typeMap[i][0]);if(m){c.flink=typeMap[i][1]==="DECIMAL"?"DECIMAL("+m[2]+","+m[3]+")":(m[2]&&/varchar|char/.test(c.type)?"VARCHAR"+m[2]:typeMap[i][1]);
        c.spark=typeMap[i][2]==="DecimalType"?"DecimalType("+m[2]+","+m[3]+")":typeMap[i][2];c.java=typeMap[i][3];return;}}
      throw new Error("Column '"+c.name+"' type '"+c.type+"' is not recognised — use string, bigint, int, decimal(p,s), double, boolean, timestamp, date, bytes. Refusing to silently map it to STRING.");
    });
@@ -241,5 +285,7 @@ __lazyFill("streaming-gen",{id:"streaming-gen",cat:"Data Engineering",name:"Stre
      out.push("",cm+" Watermark honesty: events later than the watermark ("+delay.flink+" behind max event time) are dropped",
        cm+" from windows/joins — the delay is a data-quality decision, not a default.");
    }
-   return out.join("\n");
+   var joined=out.join("\n");
+   if(detected)joined=(eng==="flink"?"--":eng==="pyspark"?"#":"//")+" Detected: "+detected+".\n"+joined;
+   return joined;
  }});

@@ -2,7 +2,7 @@
 "use strict";
 __lazyFill("kafka-lag",{id:"kafka-lag",cat:"Data Engineering",name:"Kafka Consumer Lag Calculator",desc:"Paste partition offsets (partition | current | end) and get per-partition and total lag, with the partitions breaching your threshold flagged — lag is the number that decides whether consumers keep up.",
  sample:"0 | 182340 | 182340\n1 | 171002 | 179550\n2 | 165430 | 181204\n3 | 180011 | 180050",
- extras:'<div class="row"><div><label class="f" for="klWarn">Lag warning threshold (messages)</label><input type="number" id="klWarn" value="10000"></div><div><label class="f" for="klProduce">Produce rate (msg/s, optional)</label><input type="number" id="klProduce" value=""></div><div><label class="f" for="klConsume">Consume rate (msg/s, optional)</label><input type="number" id="klConsume" value=""></div><div><label class="f" for="klTarget">Catch up within (minutes, optional)</label><input type="number" id="klTarget" value=""></div></div><p class="hint">Accepts: partition | current | end lines, CSV/TSV with header, kafka-consumer-groups.sh --describe output, or JSON [{partition,current,end}] (topic optional).</p>',
+ extras:'<div class="row"><div><label class="f" for="klWarn">Lag warning threshold (messages)</label><input type="number" id="klWarn" value="10000"></div><div><label class="f" for="klProduce">Produce rate (msg/s, optional)</label><input type="number" id="klProduce" value=""></div><div><label class="f" for="klConsume">Consume rate (msg/s, optional)</label><input type="number" id="klConsume" value=""></div><div><label class="f" for="klTarget">Catch up within (minutes, optional)</label><input type="number" id="klTarget" value=""></div></div><p class="hint">Accepts: partition | current | end lines, CSV/TSV/semicolon with header, '-' for no committed offset,, kafka-consumer-groups.sh --describe output, or JSON [{partition,current,end}] (topic optional).</p>',
  run:function(inp){
    function optNum(id,label,minExclusive){
      var el=$(id),raw=el?String(el.value==null?"":el.value).trim():"";
@@ -29,8 +29,11 @@ __lazyFill("kafka-lag",{id:"kafka-lag",cat:"Data Engineering",name:"Kafka Consum
    function addRow(topic,part,cur,end,line){
      var p=intField(part,"Partition",line);
      if(p<0)throw new Error("Partition must be 0 or more, got "+p+" in: "+line);
-     var c=intField(cur,"Current offset",line),e=intField(end,"End offset",line);
-     if(c<0||e<0)throw new Error("Offsets must be 0 or more in: "+line);
+     var e=intField(end,"End offset",line);
+     if(e<0)throw new Error("Offsets must be 0 or more in: "+line);
+     if(String(cur).trim()==="-"){rows.push({topic:topic||"",p:p,cur:null,end:e,rawLag:e,lag:e,noCommit:true});return;}
+     var c=intField(cur,"Current offset",line);
+     if(c<0)throw new Error("Offsets must be 0 or more in: "+line);
      rows.push({topic:topic||"",p:p,cur:c,end:e,rawLag:e-c,lag:Math.max(0,e-c)});
    }
    if(text[0]==="["||text[0]==="{"){
@@ -55,11 +58,11 @@ __lazyFill("kafka-lag",{id:"kafka-lag",cat:"Data Engineering",name:"Kafka Consum
          addRow(f[1],f[2],f[3],f[4],l); return;
        }
        if(/partition/i.test(l)&&/(current|offset)/i.test(l)&&/(end|log)/i.test(l)&&!/^\d/.test(l)){header=l;return;}
-       var parts=l.split(/[|,\t]/).map(function(x){return x.trim();});
+       var parts=(l.indexOf("|")>=0?l.split("|"):l.split(/[,;\t]/)).map(function(x){return x.trim();});
        if(parts.length===3&&/^-?\d+$/.test(parts[0])){addRow("",parts[0],parts[1],parts[2],l);return;}
        if(parts.length===4&&/^\d+$/.test(parts[1])){addRow(parts[0],parts[1],parts[2],parts[3],l);return;}
        if(parts.length>=3&&header){
-         var cols=header.split(/[|,\t]/).map(function(x){return x.trim().toLowerCase();});
+         var cols=(header.indexOf("|")>=0?header.split("|"):header.split(/[,;\t]/)).map(function(x){return x.trim().toLowerCase();});
          function pick(names){for(var i=0;i<cols.length;i++)if(names.indexOf(cols[i])>=0)return parts[i];return null;}
          var part=pick(["partition","p"]),cur=pick(["current","current-offset","current_offset","offset","committed"]),
              end=pick(["end","log-end-offset","log_end_offset","end_offset","logend"]),topic=pick(["topic"]);
@@ -82,8 +85,8 @@ __lazyFill("kafka-lag",{id:"kafka-lag",cat:"Data Engineering",name:"Kafka Consum
    var fmt=function(n){return Math.round(n).toLocaleString("en-US");};
    var out=["Topic | Partition | Current | End | Lag | Share | Status"];
    rows.forEach(function(r){
-     out.push("  "+(r.topic||"-")+" | "+r.p+" | "+fmt(r.cur)+" | "+fmt(r.end)+" | "+fmt(r.lag)+" | "+(total?(100*r.lag/total).toFixed(1)+"%":"-")+" | "+
-       (r.rawLag<0?"⚠ CURRENT AHEAD OF END by "+fmt(-r.rawLag)+" — offset reset, truncation or wrong topic/partition; lag is not really 0":
+     out.push("  "+(r.topic||"-")+" | "+r.p+" | "+(r.cur===null?"- (no commit)":fmt(r.cur))+" | "+fmt(r.end)+" | "+fmt(r.lag)+" | "+(total?(100*r.lag/total).toFixed(1)+"%":"-")+" | "+
+       (r.noCommit?"⚠ NO COMMITTED OFFSET — lag shown is the full end offset (upper bound; true lag depends on where the group starts, earliest vs latest)":r.rawLag<0?"⚠ CURRENT AHEAD OF END by "+fmt(-r.rawLag)+" — offset reset, truncation or wrong topic/partition; lag is not really 0":
         r.lag>warn?"OVER THRESHOLD":(median>0&&r.lag>2*median&&r.lag>warn/2?"hot partition (>2x median)":"ok")));
    });
    out.push("","Total lag: "+fmt(total)+" messages across "+rows.length+" partition(s)"+
@@ -97,6 +100,8 @@ __lazyFill("kafka-lag",{id:"kafka-lag",cat:"Data Engineering",name:"Kafka Consum
      if(hot.length)out.push("Hot partitions (>2x median): "+hot.map(function(r){return (r.topic?r.topic+"/":"")+r.p+" ("+fmt(r.lag)+")";}).join(", "));
    }
    if(ahead.length)out.push("⚠ "+ahead.length+" partition(s) report current offset ahead of end offset. That state means offsets were reset, the topic was truncated/recreated, or these numbers come from different topics — investigate before trusting the total.");
+   var noCommit=rows.filter(function(r){return r.noCommit;});
+   if(noCommit.length)out.push("⚠ "+noCommit.length+" partition(s) have no committed offset ('-' in kafka-consumer-groups output): their lag is counted as the full end offset, so the total is an upper bound, not a measured backlog.");
    if(produce!==null||consume!==null||targetMin!==null){
      out.push("","Catch-up math (rates are whole-group msg/s):");
      if(produce!==null)out.push("  Produce rate: "+produce.toLocaleString("en-US")+" msg/s");
@@ -104,7 +109,7 @@ __lazyFill("kafka-lag",{id:"kafka-lag",cat:"Data Engineering",name:"Kafka Consum
      if(produce!==null&&consume!==null){
        var net=consume-produce;
        if(total===0)out.push("  Already caught up; consume headroom is "+fmt(net)+" msg/s"+(net<0?" — NEGATIVE: lag will grow at "+fmt(-net)+" msg/s.":"."));
-       else if(net<=0)out.push("  ⚠ NEVER catches up: consume ("+fmt(consume)+") <= produce ("+fmt(produce)+"), lag grows at "+fmt(-net)+" msg/s ("+fmt(-net*3600)+" msg/hour). Scale consumers (max useful = partition count "+rows.length+"), speed up per-message work, or shed load.");
+       else if(net<=0)out.push("  ⚠ NEVER catches up: consume ("+fmt(consume)+") <= produce ("+fmt(produce)+"), "+(net===0?"lag stays flat — it never shrinks.":"lag grows at "+fmt(-net)+" msg/s ("+fmt(-net*3600)+" msg/hour).")+" Scale consumers (max useful = partition count "+rows.length+"), speed up per-message work, or shed load.");
        else{
          var secs=total/net;
          out.push("  Net drain: "+fmt(net)+" msg/s → time to catch up: "+(secs<90?Math.ceil(secs)+" s":secs<5400?(secs/60).toFixed(1)+" min":(secs/3600).toFixed(2)+" h")+" (assumes rates hold; lag during catch-up still delays newest messages).");

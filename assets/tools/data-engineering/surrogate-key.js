@@ -16,8 +16,10 @@ __lazyFill("surrogate-key",{id:"surrogate-key",cat:"Data Engineering",name:"Surr
      boolean, date, timestamp, timestamptz. Typed date/boolean/decimal columns are
      formatted canonically before hashing; double/float columns are refused. */
   var sections=String(inp||"").split("|").map(function(x){return x.trim();});
+  if(/create\s+table/i.test(String(inp||"")))
+    throw new Error("That is CREATE TABLE DDL — list just the natural-key columns instead: snowflake | customer_id:int, region_code");
   if(sections.length<2||!sections[0]||!sections[1])
-    throw new Error("Use: dialect (snowflake / bigquery / spark / postgres / duckdb) | business key columns (comma list) | option=value …");
+    throw new Error("Use: dialect (snowflake / bigquery / spark / postgres / duckdb) | business key columns (comma list) | option=value … — working example: snowflake | customer_id:int, region_code");
   var dialect=sections[0].toLowerCase();
   if(dialect==="postgresql")dialect="postgres";
   if(dialect==="databricks")dialect="spark";
@@ -50,6 +52,8 @@ __lazyFill("surrogate-key",{id:"surrogate-key",cat:"Data Engineering",name:"Surr
     if(base==="integer")base="int"; if(base==="numeric")base="decimal"; if(base==="bool")base="boolean";
     if(base==="double"||base==="float")
       throw new Error("Column "+colName+" is "+base+": floats have no stable text form (1.0 vs 1, exponent notation, engine rounding), so hashing one is silently wrong. Cast it to decimal(p,s) in staging and declare that type here.");
+    if(base==="timestamp_tz")base="timestamptz";
+    if(base==="timestamp_ntz"||base==="datetime")base="timestamp";
     var known=["varchar","text","string","int","bigint","smallint","decimal","boolean","date","timestamp","timestamptz"];
     if(known.indexOf(base)<0)throw new Error("Type '"+raw+"' for column "+colName+" is not supported — use varchar(n), text, string, int, bigint, smallint, decimal(p,s), boolean, date, timestamp or timestamptz.");
     if(base==="varchar"){
@@ -67,11 +71,11 @@ __lazyFill("surrogate-key",{id:"surrogate-key",cat:"Data Engineering",name:"Surr
     if(a!==null)throw new Error("Type '"+raw+"' for column "+colName+" takes no (n) parameter here.");
     return{base:base,typed:true};
   }
-  var seen={},cols=splitTop(sections[1]).map(function(raw){
+  var seen=Object.create(null),cols=splitTop(sections[1]).map(function(raw){
     var bits=raw.split(":");
     if(bits.length>2)throw new Error("Column '"+raw+"': use name or name:type.");
     var name=ident(bits[0].trim(),"Column");
-    if(RESERVED[name.toLowerCase()])
+    if(Object.prototype.hasOwnProperty.call(RESERVED,name.toLowerCase()))
       throw new Error("Column '"+name+"' is a reserved word or the generated surrogate_key column — rename it.");
     if(seen[name.toLowerCase()])throw new Error("Duplicate column '"+name+"' — a business key lists each column once.");
     seen[name.toLowerCase()]=1;

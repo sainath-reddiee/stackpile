@@ -77,8 +77,10 @@ test("sf: insert-only never updates, key-only column list allowed",()=>{
 
 test("sf: dedupe fail raises in a scripting guard; dedupe none is precheck-only",()=>{
   const fail=sf(SAMPLE,{sfDedupe:"fail"});
-  assert.match(fail,/begin\n  let dup_keys number := \(select count\(\*\) from \(select order_id from stg_orders group by order_id having count\(\*\) > 1\)\);/);
-  assert.match(fail,/raise exception \(-20001, 'Duplicate staging keys in stg_orders/);
+  assert.match(fail,/declare\n  dup_keys number;\n  dup_exception exception \(-20001, 'Duplicate staging keys in stg_orders/);
+  assert.match(fail,/begin\n  dup_keys := \(select count\(\*\) from \(select order_id from stg_orders group by order_id having count\(\*\) > 1\)\);/);
+  assert.match(fail,/raise dup_exception;/);
+  assert.doesNotMatch(fail,/raise exception \(/);
   assert.match(fail,/  MERGE INTO orders t/);
   assert.match(fail,/\nend;$/);
   assert.doesNotMatch(fail,/qualify row_number/);

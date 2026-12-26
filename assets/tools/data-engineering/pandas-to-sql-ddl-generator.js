@@ -35,7 +35,7 @@ __lazyFill("pandas-to-sql-ddl-generator",{id:"pandas-to-sql-ddl-generator",cat:"
     var pdM=text.match(/parse_dates\s*=\s*\[([^\]]*)\]/);
     if(pdM)parseDates=(pdM[1].match(/['"]([^'"]+)['"]/g)||[]).map(function(s){return s.replace(/['"]/g,"");});
     var dtypeM=text.match(/dtype\s*=\s*\{([\s\S]*?)\}/);
-    var dtypeCols={};
+    var dtypeCols=Object.create(null);
     if(dtypeM){
       var pairRe=/['"]([^'"]+)['"]\s*:\s*(?:['"]([^'"]+)['"]|([A-Za-z_][A-Za-z0-9_.]*))/g,m;
       while((m=pairRe.exec(dtypeM[1])))dtypeCols[m[1]]=m[2]||m[3].split(".").pop();
@@ -58,7 +58,7 @@ __lazyFill("pandas-to-sql-ddl-generator",{id:"pandas-to-sql-ddl-generator",cat:"
     var entries=entriesM?parseInt(entriesM[1].replace(/,/g,""),10):null;
     var parsed=0;
     lines.forEach(function(l){
-      var m=l.match(/^\s*\d+\s+(\S.*?)\s+([\d,]+)\s+non-null\s+(\S+)\s*$/);
+      var m=l.match(/^\s*\d+\s+(\S.*?)\s+([\d,]+)\s+non-null\s+(.+?)\s*$/);
       if(!m)return;
       var nonNull=parseInt(m[2].replace(/,/g,""),10);
       addCol(m[1],m[3],entries===null?null:nonNull<entries,"df.info()");
@@ -77,8 +77,9 @@ __lazyFill("pandas-to-sql-ddl-generator",{id:"pandas-to-sql-ddl-generator",cat:"
     var dtypeLines=0,badLines=[];
     lines.forEach(function(l){
       if(/^dtype:\s*\S+$/.test(l.trim()))return;
-      var m=l.match(/^(.+?)(?:\s{2,}|\t|\s*:\s*|\s*,\s*)(\S+)$/);
-      if(m&&new RegExp(DTYPE_RE).test(m[2])){addCol(m[1],m[2],null,"df.dtypes");dtypeLines++;}
+      var m=l.match(/^(.+?)(?:\s{2,}|\t|\s*:\s*|\s*,\s*)(\S+)$/)||
+        l.match(/^(.+?)(?:\s{2,}|\t)((?:datetime64|timedelta64|string|int64|int32|float64|bool|boolean)\[[^\]]+\])$/);
+      if(m&&(new RegExp(DTYPE_RE).test(m[2])||/^(?:datetime64|timedelta64|string|int64|int32|float64|bool|boolean)\[[^\]]+\]$/.test(m[2]))){addCol(m[1],m[2],null,"df.dtypes");dtypeLines++;}
       else badLines.push(l);
     });
     if(dtypeLines&&!badLines.length){
@@ -92,25 +93,29 @@ __lazyFill("pandas-to-sql-ddl-generator",{id:"pandas-to-sql-ddl-generator",cat:"
       // CSV: header (+ optional data rows for value inference)
       var first=lines[0];
       var delim=first.indexOf("\t")>=0?"\t":first.indexOf(";")>first.indexOf(",")?";":",";
-      if(first.indexOf(delim)<0)
+      if(first.indexOf(delim)<0&&!/^[A-Za-z_][\w ]*$/.test(first.trim()))
         throw new Error("Cannot tell what this is: \""+first.slice(0,80)+"\". Paste df.dtypes output (order_id  int64 per line), df.info() output, pd.read_csv(...) code with dtype=/usecols=, or CSV with a comma-separated header.");
-      function splitCsvLine(l){
-        var out=[],cur="",q=false;
-        for(var i=0;i<l.length;i++){var ch=l[i];
-          if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
+      if(first.indexOf(delim)<0)delim=","; /* single-column CSV header */
+      function splitCsvRecords(src){
+        var records=[],row=[],cur="",q=false;
+        for(var i=0;i<src.length;i++){var ch=src[i];
+          if(q){if(ch==='"'){if(src[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
           else if(ch==='"'&&cur==="")q=true;
-          else if(ch===delim){out.push(cur);cur="";}
+          else if(ch===delim){row.push(cur);cur="";}
+          else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&src[i+1]==="\n")i++;
+            row.push(cur);cur="";if(row.length>1||row[0].trim()!=="")records.push(row);row=[];}
           else cur+=ch;
         }
-        if(q)throw new Error("Unterminated quote in CSV line: "+l.slice(0,100));
-        out.push(cur);return out;
+        if(q)throw new Error("Unterminated quote in CSV paste — close the quoted field, e.g. id,note / 1,\"line one\".");
+        row.push(cur);if(row.length>1||row[0].trim()!=="")records.push(row);
+        return records;
       }
-      var header=splitCsvLine(first).map(function(h){return h.trim();});
+      var records=splitCsvRecords(text);
+      var header=records[0].map(function(h){return h.trim();});
       header.forEach(function(h,i){if(!h)throw new Error("CSV header column "+(i+1)+" is empty — name every column.");});
-      var dataRows=lines.slice(1).map(function(l,i){
-        var cells=splitCsvLine(l);
+      var dataRows=records.slice(1).map(function(cells,i){
         if(cells.length!==header.length)
-          throw new Error("CSV data line "+(i+2)+" has "+cells.length+" field(s), header has "+header.length+": "+l.slice(0,120));
+          throw new Error("CSV data record "+(i+2)+" has "+cells.length+" field(s), header has "+header.length+": "+cells.join(delim).slice(0,120));
         return cells;
       });
       if(dataRows.length){
@@ -121,11 +126,25 @@ __lazyFill("pandas-to-sql-ddl-generator",{id:"pandas-to-sql-ddl-generator",cat:"
           var nullable=nonEmpty.length<vals.length;
           var dtype="object";
           if(nonEmpty.length&&nonEmpty.every(function(v){return /^(true|false)$/i.test(v);}))dtype="bool";
-          else if(nonEmpty.length&&nonEmpty.every(function(v){return /^-?\d+$/.test(v);}))
+          else if(nonEmpty.length&&nonEmpty.every(function(v){return /^-?\d+$/.test(v);})&&
+              !nonEmpty.some(function(v){return /^-?0\d+$/.test(v);})){
             dtype=nonEmpty.some(function(v){return Math.abs(Number(v))>2147483647;})?"int64":"int32";
-          else if(nonEmpty.length&&nonEmpty.every(function(v){return /^-?(\d+\.\d*|\.\d+|\d+)([eE][+-]?\d+)?$/.test(v);}))dtype="float64";
-          else if(nonEmpty.length&&nonEmpty.every(function(v){return /^\d{4}-\d{2}-\d{2}$/.test(v);}))dtype="date";
-          else if(nonEmpty.length&&nonEmpty.every(function(v){return /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(v);}))dtype="datetime64[ns]";
+            if(nonEmpty.some(function(v){return Math.abs(Number(v))>9007199254740991;}))
+              assumptions.push("'"+h+"' has integers beyond 2^53 — BIGINT/INT64 holds them, but JSON/JavaScript consumers will round them; consider text ids.");
+          }
+          else if(nonEmpty.length&&nonEmpty.every(function(v){return /^-?(\d+\.\d*|\.\d+|\d+)([eE][+-]?\d+)?$/.test(v);})&&
+              !nonEmpty.some(function(v){return /^-?0\d+$/.test(v);}))dtype="float64";
+          else if(nonEmpty.length&&nonEmpty.every(function(v){
+              var dm=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!dm)return false;
+              var dt=new Date(Date.UTC(+dm[1],+dm[2]-1,+dm[3]));
+              return dt.getUTCFullYear()===+dm[1]&&dt.getUTCMonth()===+dm[2]-1&&dt.getUTCDate()===+dm[3];}))dtype="date";
+          else if(nonEmpty.length&&nonEmpty.every(function(v){
+              var tm=v.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/);if(!tm)return false;
+              var dt2=new Date(Date.UTC(+tm[1],+tm[2]-1,+tm[3]));
+              return dt2.getUTCFullYear()===+tm[1]&&dt2.getUTCMonth()===+tm[2]-1&&dt2.getUTCDate()===+tm[3]&&
+                +tm[4]<=23&&+tm[5]<=59&&(+tm[6]||0)<=59;}))dtype="datetime64[ns]";
+          if(nonEmpty.some(function(v){return /^-?0\d+$/.test(v);})&&dtype==="object")
+            assumptions.push("'"+h+"' has leading-zero numeric values — kept as text on purpose (codes/PINs are not numbers; integer DDL would strip the zeros).");
           if(!nonEmpty.length)assumptions.push("'"+h+"' is empty in every pasted row — mapped as text; check the real source type.");
           addCol(h,dtype,nullable,"CSV values");
         });
@@ -160,7 +179,7 @@ __lazyFill("pandas-to-sql-ddl-generator",{id:"pandas-to-sql-ddl-generator",cat:"
     if(clean!==c.name)renames.push(c.name+" → "+clean);
     c.sqlName=clean;
   });
-  var seenSql={};
+  var seenSql=Object.create(null);
   cols.forEach(function(c){
     if(seenSql[c.sqlName.toLowerCase()])throw new Error("Columns collide after sanitizing to SQL identifiers ('"+c.sqlName+"') — rename one in the source.");
     seenSql[c.sqlName.toLowerCase()]=1;
@@ -188,6 +207,7 @@ __lazyFill("pandas-to-sql-ddl-generator",{id:"pandas-to-sql-ddl-generator",cat:"
       return tz?["TIMESTAMP_TZ","TIMESTAMPTZ","TIMESTAMP"]:["TIMESTAMP_NTZ","TIMESTAMP","DATETIME"];
     if(/^timedelta64/.test(dl))return ["NUMBER(38,0)","INTERVAL","INT64"];
     var key=dl.replace(/\[.*\]$/,"");
+    if(key==="string")key="string";
     if(table3[key])return table3[key];
     // Nullable extension dtypes Int64 / Float64 / boolean (capitalised in pandas)
     if(/^Int(8|16|32|64)$/.test(d))return mapType({name:c.name,dtype:"int"+d.slice(3)});
@@ -200,7 +220,8 @@ __lazyFill("pandas-to-sql-ddl-generator",{id:"pandas-to-sql-ddl-generator",cat:"
     if(c.dtype.toLowerCase()==="uint64")typeNotes.push("'"+c.name+"' uint64 exceeds signed BIGINT/INT64 — mapped to exact numeric (NUMBER(20,0)/NUMERIC) instead of overflowing.");
     if(c.dtype.toLowerCase()==="category")typeNotes.push("'"+c.name+"' is a pandas category — stored as text; add a CHECK/lookup table if the category set must be enforced.");
     if(c.dtype.toLowerCase()==="object")typeNotes.push("'"+c.name+"' object is pandas' catch-all (usually strings, sometimes mixed types) — mapped as text; verify no dicts/lists/numbers hide in it.");
-    if(/^timedelta64/.test(c.dtype.toLowerCase()))typeNotes.push("'"+c.name+"' timedelta: Postgres INTERVAL; Snowflake NUMBER = total seconds and BigQuery INT64 = total microseconds (convert on load — neither has a true interval column type here).");
+    if(/^timedelta64/.test(c.dtype.toLowerCase())){var unit=(c.dtype.match(/\[([^\]]+)\]/)||[])[1]||"ns";
+      typeNotes.push("'"+c.name+"' timedelta64["+unit+"]: Postgres INTERVAL; Snowflake NUMBER = total seconds and BigQuery INT64 = total microseconds — convert from "+unit+" on load (neither has a true interval column type here).");}
     if(c.dtype.toLowerCase()==="decimal")typeNotes.push("'"+c.name+"' decimal precision/scale unknown — NUMBER(38,10)/NUMERIC(38,10) assumed; tighten to the real money precision (often (18,2)).");
     if(/^datetime64/.test(c.dtype.toLowerCase())&&!/tz|utc/i.test(c.dtype))typeNotes.push("'"+c.name+"' is timezone-naive — TIMESTAMP_NTZ / TIMESTAMP / DATETIME preserve that; do not load it into a tz-aware type without deciding the source timezone.");
   });
@@ -219,12 +240,18 @@ __lazyFill("pandas-to-sql-ddl-generator",{id:"pandas-to-sql-ddl-generator",cat:"
   typeNotes.forEach(function(n){out.push("Note: "+n);});
   if(cols.some(function(c){return c.nullable===null;}))
     out.push("Assumption: nullability unknown for "+cols.filter(function(c){return c.nullable===null;}).length+" column(s) (dtypes/header carry no null counts) — no NOT NULL emitted for them.");
+  var RESERVED={order:1,group:1,user:1,select:1,from:1,where:1,table:1,column:1,check:1,primary:1,key:1,index:1,value:1,case:1,when:1,then:1,else:1,end:1,and:1,or:1,not:1,null:1,true:1,false:1,left:1,right:1,join:1,on:1,as:1,by:1,limit:1,offset:1,union:1,all:1,distinct:1,having:1,window:1,partition:1,over:1,current_date:1,current_timestamp:1};
+  function qIdent(name,dialect){
+    if(!Object.prototype.hasOwnProperty.call(RESERVED,name.toLowerCase()))return name;
+    return dialect==="bigquery"?"`"+name+"`":'"'+name+'"';
+  }
   dialects.forEach(function(x){
     out.push("","-- "+x[1]);
     var body=cols.map(function(c){
-      return "  "+c.sqlName+" "+c.types[x[2]]+(c.nullable===false?" NOT NULL":"");
+      return "  "+qIdent(c.sqlName,x[0])+" "+c.types[x[2]]+(c.nullable===false?" NOT NULL":"");
     }).join(",\n");
-    out.push("CREATE TABLE "+table+" (\n"+body+"\n);");
+    var qTable=table.split(".").map(function(part){return qIdent(part,x[0]);}).join(".");
+    out.push("CREATE TABLE "+qTable+" (\n"+body+"\n);");
   });
   out.push("");
   if(pk){

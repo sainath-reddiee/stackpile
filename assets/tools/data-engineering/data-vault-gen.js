@@ -75,11 +75,11 @@ __lazyFill("data-vault-gen",{id:"data-vault-gen",cat:"Data Engineering",name:"Da
     return{base:base};
   }
   function parseCols(text,owner){
-    var seen={},cols=splitTop(text).map(function(raw){
+    var seen=Object.create(null),cols=splitTop(text).map(function(raw){
       var bits=raw.split(":");
       if(bits.length>2)throw new Error("Column '"+raw+"' in "+owner+": use name or name:type.");
       var name=ident(bits[0].trim(),"Column");
-      if(RESERVED[name.toLowerCase()])
+      if(Object.prototype.hasOwnProperty.call(RESERVED,name.toLowerCase()))
         throw new Error("Column '"+name+"' in "+owner+" is a reserved word or a generated vault column (load_dts, record_source, hashdiff…) — rename it.");
       if(seen[name.toLowerCase()])throw new Error("Duplicate column '"+name+"' in "+owner+" — remove the repeat.");
       seen[name.toLowerCase()]=1;
@@ -128,10 +128,10 @@ __lazyFill("data-vault-gen",{id:"data-vault-gen",cat:"Data Engineering",name:"Da
     if(c.base==="boolean")return "false";
     if(c.base==="date")return "DATE '1900-01-01'";
     if(c.base==="timestamp"||c.base==="timestamptz")return "TIMESTAMP '1900-01-01 00:00:00'";
-    return "'UNKNOWN'";
+    return "'"+(c.n&&c.n<7?"UNKNOWN".slice(0,c.n):"UNKNOWN")+"'";
   }
 
-  var hubs={},links={},sats=[],effsats=[],pits=[],bridges=[],order=[];
+  var hubs=Object.create(null),links=Object.create(null),sats=[],effsats=[],pits=[],bridges=[],order=[];
   var hubOrder=[],linkOrder=[];
   String(inp||"").split("\n").forEach(function(line){
     var L=line.trim().replace(/;$/,"");
@@ -141,7 +141,7 @@ __lazyFill("data-vault-gen",{id:"data-vault-gen",cat:"Data Engineering",name:"Da
     var kind=km[1].toLowerCase(),rest=km[2].trim();
     if(kind==="satellite")kind="sat";
     if(["hub","link","sat","effsat","pit","bridge"].indexOf(kind)<0)
-      throw new Error("Unknown declaration '"+km[1]+"' in line: '"+L+"' — use hub, link, sat, effsat, pit or bridge.");
+      throw new Error("Unknown declaration '"+km[1]+"' in line: '"+L+"' — use hub, link, sat, effsat, pit or bridge, e.g. hub customer: customer_id (then link/sat lines). CREATE TABLE DDL and plain English are not parsed here.");
     var depth=0,colon=-1;
     for(var i=0;i<rest.length;i++){var ch=rest[i];
       if(ch==="[")depth++;else if(ch==="]")depth--;
@@ -172,12 +172,12 @@ __lazyFill("data-vault-gen",{id:"data-vault-gen",cat:"Data Engineering",name:"Da
       var own=parts.length>1&&parts[0].trim()?parseCols(parts[0],"link "+name):[];
       var parentText=(parts.length>1?parts[1]:parts[0]).trim();
       if(!parentText)throw new Error("link "+name+" lists no parent hubs — use 'link "+name+": own_cols | hub, hub'.");
-      var roleSeen={},parents=splitTop(parentText).map(function(raw){
+      var roleSeen=Object.create(null),parents=splitTop(parentText).map(function(raw){
         var pm=/^([^\s]+)(?:\s+as\s+([^\s]+))?$/i.exec(raw);
         if(!pm)throw new Error("Link parent '"+raw+"' in link "+name+": use hub_name or hub_name as role.");
         var hub=ident(pm[1],"Link parent hub").toLowerCase();
         var role=pm[2]?ident(pm[2],"Link parent role").toLowerCase():hub;
-        if(RESERVED[role])throw new Error("Link parent role '"+role+"' in link "+name+" is a reserved word — pick another role.");
+        if(Object.prototype.hasOwnProperty.call(RESERVED,role))throw new Error("Link parent role '"+role+"' in link "+name+" is a reserved word — pick another role.");
         if(roleSeen[role])throw new Error("Duplicate parent role '"+role+"' in link "+name+" — the same hub twice needs distinct roles, e.g. 'employee as manager, employee as report'.");
         roleSeen[role]=1;
         return{hub:hub,role:role,col:role+"_hk"};
@@ -195,7 +195,7 @@ __lazyFill("data-vault-gen",{id:"data-vault-gen",cat:"Data Engineering",name:"Da
         if(bm){
           label=bm[1]?ident(bm[1],"Satellite label").toLowerCase():null;
           var mkName=bm[2]?ident(bm[2],"Multi-active key"):"multi_active_key";
-          if(RESERVED[mkName.toLowerCase()])throw new Error("Multi-active key '"+mkName+"' is a reserved word or a generated vault column — rename it.");
+          if(Object.prototype.hasOwnProperty.call(RESERVED,mkName.toLowerCase()))throw new Error("Multi-active key '"+mkName+"' is a reserved word or a generated vault column — rename it.");
           multiKey=parseType(bm[3]?bm[3].trim():"","sat "+name,mkName);multiKey.name=mkName;
         }else if(/^[A-Za-z_][A-Za-z0-9_]*$/.test(bracket)){
           label=ident(bracket,"Satellite label").toLowerCase();
@@ -226,7 +226,7 @@ __lazyFill("data-vault-gen",{id:"data-vault-gen",cat:"Data Engineering",name:"Da
     }else if(kind==="pit"){
       var refs=splitTop(body).map(function(r){return ident(r,"PIT satellite reference").toLowerCase();});
       if(!refs.length)throw new Error("pit "+name+" lists no satellites — use 'pit "+name+": sat_a, sat_b'.");
-      var rseen={};refs.forEach(function(r){
+      var rseen=Object.create(null);refs.forEach(function(r){
         if(rseen[r])throw new Error("pit "+name+" lists '"+r+"' twice — remove the repeat.");rseen[r]=1;});
       if(pits.some(function(p){return p.name===name;}))throw new Error("Duplicate pit '"+name+"' — declare it once.");
       pits.push({name:name,refs:refs});
@@ -236,7 +236,7 @@ __lazyFill("data-vault-gen",{id:"data-vault-gen",cat:"Data Engineering",name:"Da
       var blink=ident(bp[0].trim(),"Bridge link").toLowerCase();
       var entries=splitTop(bp[1]).map(function(e){return ident(e,"Bridge hub").toLowerCase();});
       if(entries.length<2)throw new Error("bridge "+name+" spans fewer than two hubs — a bridge flattens a link across at least two hubs.");
-      var eseen={};entries.forEach(function(e){
+      var eseen=Object.create(null);entries.forEach(function(e){
         if(eseen[e])throw new Error("bridge "+name+" lists '"+e+"' twice — remove the repeat.");eseen[e]=1;});
       if(bridges.some(function(b){return b.name===name;}))throw new Error("Duplicate bridge '"+name+"' — declare it once.");
       bridges.push({name:name,link:blink,entries:entries});
@@ -261,7 +261,7 @@ __lazyFill("data-vault-gen",{id:"data-vault-gen",cat:"Data Engineering",name:"Da
     if(!best)throw new Error("Satellite '"+satName+"' does not match any hub or link — name it after its parent (sat customer: … / sat customer[details]: …). Declared: "+hubOrder.concat(linkOrder).join(", ")+".");
     return{kind:hubs[best]?"hub":"link",name:best};
   }
-  var tableRegistry={};
+  var tableRegistry=Object.create(null);
   function registerTable(table,what){
     checkGenerated(table,"table name");
     if(tableRegistry[table])throw new Error("Table name collision: "+what+" and "+tableRegistry[table]+" both generate "+table+" — rename one of them.");
@@ -270,7 +270,7 @@ __lazyFill("data-vault-gen",{id:"data-vault-gen",cat:"Data Engineering",name:"Da
   hubOrder.forEach(function(n){registerTable("hub_"+n,"hub "+n);checkGenerated(n+"_hk","column name");});
   linkOrder.forEach(function(n){registerTable("link_"+n,"link "+n);checkGenerated(n+"_hk","column name");});
 
-  var satByTable={};
+  var satByTable=Object.create(null);
   sats.forEach(function(s){
     var parent=resolveParent(s.name,s.label);
     s.parentKind=parent.kind;s.parentName=parent.name;s.parentCol=parent.name+"_hk";
@@ -285,7 +285,7 @@ __lazyFill("data-vault-gen",{id:"data-vault-gen",cat:"Data Engineering",name:"Da
       throw new Error("Multi-active key '"+s.multiKey.name+"' collides with the generated parent hash key "+s.parentCol+" — rename it.");
     satByTable[s.table]=s;
   });
-  var effByLink={};
+  var effByLink=Object.create(null);
   effsats.forEach(function(e){
     if(!links[e.link]){
       if(hubs[e.link])throw new Error("effsat "+e.link+": '"+e.link+"' is a hub — an effectivity satellite dates a relationship, so it belongs on a link.");
@@ -304,6 +304,9 @@ __lazyFill("data-vault-gen",{id:"data-vault-gen",cat:"Data Engineering",name:"Da
       if(!satByTable[t])throw new Error("pit "+p.name+" references '"+r+"', which is not a declared satellite — declared: "+(Object.keys(satByTable).join(", ")||"(none)")+".");
       return satByTable[t];
     });
+    var pitSeen=Object.create(null);
+    p.sats.forEach(function(s){if(pitSeen[s.table])throw new Error("pit "+p.name+" references satellite "+s.table+" twice (via different spellings) — list it once.");
+      pitSeen[s.table]=1;checkGenerated(s.table+"_load_dts","column name");});
     p.parentName=p.sats[0].parentName;p.parentKind=p.sats[0].parentKind;p.parentCol=p.parentName+"_hk";
     p.sats.forEach(function(s){
       if(s.parentName!==p.parentName)
@@ -323,8 +326,11 @@ __lazyFill("data-vault-gen",{id:"data-vault-gen",cat:"Data Engineering",name:"Da
       if(byHub.length>1)throw new Error("bridge "+b.name+": hub '"+e+"' appears in link "+b.link+" under several roles ("+byHub.map(function(p){return p.role;}).join(", ")+") — name the role you want.");
       throw new Error("bridge "+b.name+": '"+e+"' is not a parent of link "+b.link+" — its parents are: "+link.parents.map(function(p){return p.role===p.hub?p.hub:p.hub+" as "+p.role;}).join(", ")+".");
     });
-    var pseen={};b.parents.forEach(function(p){
+    var pseen=Object.create(null);b.parents.forEach(function(p){
+      if(p.col===b.link+"_hk")throw new Error("bridge "+b.name+": parent role '"+p.role+"' generates "+p.col+", colliding with the link hash key column — rename the role in the link declaration.");
+      checkGenerated(p.col,"column name");
       if(pseen[p.col])throw new Error("bridge "+b.name+" resolves two entries to "+p.col+" — list each role once.");pseen[p.col]=1;});
+    checkGenerated(b.link+"_load_dts","column name");
     b.table="bridge_"+b.name;registerTable(b.table,"bridge "+b.name);
   });
 

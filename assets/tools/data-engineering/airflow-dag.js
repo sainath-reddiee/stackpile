@@ -9,7 +9,26 @@ __lazyFill("airflow-dag",{id:"airflow-dag",cat:"Data Engineering",name:"Airflow 
       these ids would shadow the import and break the DAG at parse time. */
    var RESERVED={DAG:1,Dataset:1,PythonOperator:1,BashOperator:1,FileSensor:1,datetime:1,timedelta:1,pendulum:1,dag:1,task:1,sla_miss_alert:1,on_failure_alert:1,get_current_context:1};
    var SUPPORTED="retries, retry_delay_min, owner, tz, catchup, start, tags, style, sla_hours, alert, datasets, map, max_active_runs, pool, pool_slots";
-   var p=String(inp).split("|").map(function(x){return x.trim();});
+   var rawIn=String(inp),detectedNote="";
+   if(rawIn.indexOf("|")<0&&/\bDAG\b/i.test(rawIn)&&!/\b(Operator|Sensor)\s*\(/.test(rawIn)){
+     /* Plain-English DAG description -> native form, labelled. Only
+        explicit shapes: a named dag, a schedule word/cron, and a task
+        list/chain of plain identifiers. Anything vaguer stays loud. */
+     var low=rawIn.toLowerCase();
+     var idM=rawIn.match(/(?:called|named)\s+([A-Za-z_][\w.-]*)/)||rawIn.match(/\bDAG\s+([a-z][a-z0-9_]*_[a-z0-9_]+)\b/);
+     var cronM=rawIn.match(/\b(\d{1,2}\s+\d{1,2}\s+[\d*,\/\-]+\s+[\d*,\/\-A-Za-z]+\s+[\d*,\/\-A-Za-z]+)\b/);
+     var schedE=cronM?cronM[1]:/\bhourly\b/.test(low)?"@hourly":/\bweekly\b/.test(low)?"@weekly":
+       /\bmonthly\b/.test(low)?"@monthly":/\bweekdays?\b/.test(low)?"0 0 * * 1-5":
+       /\bdaily\b|every\s+day/.test(low)?"@daily":null;
+     var taskM=rawIn.match(/tasks?\s*[:]?\s+([a-z][a-z0-9_]*(?:\s*(?:,|>>|->|then)\s*[a-z][a-z0-9_]*)+)/i)||
+       rawIn.match(/(?:that|to)\s+([a-z][a-z0-9_]*(?:\s+then\s+[a-z][a-z0-9_]*)+)/i);
+     if(idM&&schedE&&taskM){
+       var chain=taskM[1].split(/\s*(?:,|>>|->|then)\s*/).filter(Boolean).join(" >> ");
+       detectedNote="# Detected: plain-English DAG description read as dag_id="+idM[1]+", schedule="+schedE+", tasks "+chain+". Review before use.\n";
+       rawIn=idM[1]+" | "+schedE+" | "+chain;
+     }
+   }
+   var p=rawIn.split("|").map(function(x){return x.trim();});
    if(p.length<3||!p[0]||!p[2])throw new Error("Use: dag_id | cron | task_chain  — e.g. nightly_orders | 0 2 * * * | extract >> transform >> load  (options after more | : "+SUPPORTED+"). Task suffixes: extract:bash, wait_file:sensor, load:python, process:map. For a dataset-triggered DAG use schedule None plus datasets=a,b.");
    var dagId=p[0];
    if(!/^[A-Za-z_][\w.-]*$/.test(dagId))throw new Error("dag_id '"+dagId+"' must start with a letter/underscore and contain only letters, digits, underscore, dot or dash.");
@@ -197,20 +216,38 @@ __lazyFill("airflow-dag",{id:"airflow-dag",cat:"Data Engineering",name:"Airflow 
          if(sp.length===2){
            if(!/^\d+$/.test(sp[1])||+sp[1]<1)throw new Error("Cron "+name+" field '"+f+"': step '"+sp[1]+"' must be a positive integer.");
            step=+sp[1];
-           if(step>hi-lo+1)throw new Error("Cron "+name+" field '"+f+"': step "+step+" exceeds the whole "+name+" range ("+(hi-lo+1)+" values) — that schedule would never fire as written.");
+           if(step>hi-lo+1)throw new Error("Cron "+name+" field '"+f+"': step "+step+" exceeds the whole "+name+" range ("+(hi-lo+1)+" values) — write the single value it would fire at instead.");
          }
          if(base==="*")return;
          var rp=base.split("-");
-         if(rp.length===1){val(rp[0]);if(step!==null)throw new Error("Cron "+name+" field '"+f+"': '"+part+"' puts a step on a single value; use */"+step+" or a range like "+rp[0]+"-"+hi+"/"+step+".");}
+         if(rp.length===1){val(rp[0]);/* single-value step 2/15 is legal croniter: 2,17,32,47 (2-max/15). */}
          else if(rp.length===2){
            var a=val(rp[0]),b=val(rp[1]);
            if(a>b)throw new Error("Cron "+name+" field '"+f+"': range '"+base+"' is reversed ("+a+" > "+b+"); cron does not wrap ranges.");
          }else throw new Error("Cron "+name+" field '"+f+"': '"+part+"' is not a value, range, list or step.");
        });
      });
-     if(single[2]!==null&&single[3]!==null){
-       var maxDom=[31,29,31,30,31,30,31,31,30,31,30,31][single[3]-1];
-       if(single[2]>maxDom)throw new Error("Cron '"+sched+"' can never fire: day-of-month "+single[2]+" does not exist in month "+single[3]+" (max "+maxDom+(single[3]===2?", leap years only":"")+"). Fix the day or the month.");
+     /* Impossible DOM is fatal only when DOW is unrestricted: with both
+        restricted the cron OR rule fires on the weekday match alone
+        (0 0 30 2 MON = Mondays in February). */
+     var dowRestricted=!(fields[4]==="*"||fields[4]==="*/1");
+     function expandField(f,i){
+       var lo=F[i][1],hi=F[i][2],names=F[i][3],set={};
+       f.split(",").forEach(function(part){
+         var sp=part.split("/"),step=sp[1]?+sp[1]:1,base=sp[0],a,b;
+         function v(tok){return names&&names[tok.toUpperCase()]!==undefined?names[tok.toUpperCase()]:+tok;}
+         if(base==="*"){a=lo;b=hi;}
+         else if(base.indexOf("-")>=0){var rp=base.split("-");a=v(rp[0]);b=v(rp[1]);}
+         else{a=v(base);b=sp[1]?hi:a;}
+         for(var x=a;x<=b;x+=step)set[x]=1;
+       });
+       return Object.keys(set).map(Number);
+     }
+     if(!dowRestricted){
+       var doms=expandField(fields[2],2),mons=expandField(fields[3],3);
+       var maxDom=[31,29,31,30,31,30,31,31,30,31,30,31];
+       var possible=doms.some(function(d){return mons.some(function(mo){return d<=maxDom[mo-1];});});
+       if(!possible)throw new Error("Cron '"+sched+"' can never fire: day-of-month "+doms.join(",")+" does not exist in month(s) "+mons.join(",")+" (February has at most 29, leap years only). Fix the day or the month, or restrict day-of-week if you meant the cron OR rule.");
      }
      schedPy="'"+sched+"'";
    }
@@ -345,5 +382,5 @@ __lazyFill("airflow-dag",{id:"airflow-dag",cat:"Data Engineering",name:"Airflow 
      }).join(" >> "));
    }
    if(style==="taskflow"){lines.push("");lines.push("");lines.push(dagFn+"()");}
-   return lines.join("\n");
+   return detectedNote+lines.join("\n");
  }});

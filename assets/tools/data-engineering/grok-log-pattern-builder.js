@@ -19,12 +19,47 @@ __lazyFill("grok-log-pattern-builder",{id:"grok-log-pattern-builder",cat:"Data E
     if(l.length>4000)throw new Error("Line "+(i+1)+" is "+l.length+" characters — cap is 4,000 per line; trim stack traces to the first line.");
   });
 
+  /* JSON logs: grok is the wrong tool — parse, don't pattern-match. */
+  var jsonObjs=lines.map(function(l){try{var o=JSON.parse(l);return o&&typeof o==="object"&&!Array.isArray(o)?o:null;}catch(e){return null;}});
+  if(jsonObjs.some(Boolean)&&!jsonObjs.every(Boolean))
+    throw new Error("Mixed paste: some lines are JSON objects and some are not — split them; JSON lines need a json codec/filter, the rest need grok. One pattern cannot honestly cover both.");
+  if(jsonObjs.every(Boolean)){
+    var jkeys=[],jseen={},jtypes={};
+    jsonObjs.forEach(function(o){Object.keys(o).forEach(function(k){
+      var ty=o[k]===null?"null":Array.isArray(o[k])?"array":typeof o[k];
+      if(!jseen[k]){jseen[k]=1;jkeys.push(k);jtypes[k]={};}
+      jtypes[k][ty]=1;
+    });});
+    var tsKey=jkeys.filter(function(k){return /^(ts|timestamp|time|@timestamp|event_time|datetime)$/i.test(k);})[0];
+    var lvlKey=jkeys.filter(function(k){return /^(level|severity|lvl)$/i.test(k);})[0];
+    var jout=["Detected: "+lines.length+" JSON log line(s) — these are already structured, so no grok pattern is needed (grok on JSON breaks the first time a message contains a quote or a field is reordered). Parse them instead.",
+      "","Fields ("+jkeys.length+"):"];
+    jkeys.forEach(function(k){jout.push("  "+k+"  <"+Object.keys(jtypes[k]).join("|")+">  e.g. "+JSON.stringify(jsonObjs[0][k]));});
+    jout.push("","Logstash:",
+      "  input { stdin { codec => json } }  # or the json codec on your real input",
+      "  filter {",
+      tsKey?"    date { match => [\""+tsKey+"\", \"ISO8601\"] }":"    # no timestamp-like field detected — event time will be ingest time",
+      "  }",
+      "","Vector (VRL remap):",
+      "  parsed, err = parse_json(.message)",
+      "  if err == null {",
+      "    . = merge(., parsed)",
+      "  } else {",
+      "    .parse_error = err  # route these aside; do not drop silently",
+      "  }",
+      "","Notes: keep the raw message until parsed fields are trusted downstream; "+
+      (lvlKey?"map '"+lvlKey+"' values to one severity scale before alerting on them; ":"no level/severity field detected — alerting on errors will need one; ")+
+      "nested objects stay nested in both pipelines — flatten deliberately, not by accident.");
+    return jout.join("\n");
+  }
+
   /* Atomise: quoted strings and [...] groups stay whole; date+time merge. */
   function atomise(line){
     var atoms=[],i=0;
     while(i<line.length){
       if(/\s/.test(line[i])){i++;continue;}
       var rest=line.slice(i),m;
+      if(m=rest.match(/^[A-Za-z_][\w.\-]*="[^"]*"/)){atoms.push(m[0]);i+=m[0].length;continue;}
       if(m=rest.match(/^"[^"]*"/)){atoms.push(m[0]);i+=m[0].length;continue;}
       if(m=rest.match(/^\[[^\]]*\]/)){atoms.push(m[0]);i+=m[0].length;continue;}
       if(m=rest.match(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?/)){atoms.push(m[0]);i+=m[0].length;continue;}
@@ -41,7 +76,7 @@ __lazyFill("grok-log-pattern-builder",{id:"grok-log-pattern-builder",cat:"Data E
 
   /* Grok type -> regex body (named group added by caller). */
   var GROK_RE={
-    IP:"(?:\\d{1,3}\\.){3}\\d{1,3}",
+    IP:"(?:(?:\\d{1,3}\\.){3}\\d{1,3}|(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4})",
     TIMESTAMP_ISO8601:"\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:?\\d{2})?",
     HTTPDATE:"\\d{2}/[A-Za-z]{3}/\\d{4}:\\d{2}:\\d{2}:\\d{2} [+-]\\d{4}",
     DATE:"\\d{4}-\\d{2}-\\d{2}",
@@ -89,6 +124,7 @@ __lazyFill("grok-log-pattern-builder",{id:"grok-log-pattern-builder",cat:"Data E
 
   var LEVELS=/^(TRACE|DEBUG|INFO|WARN|WARNING|ERROR|FATAL|CRITICAL)$/;
   var METHODS=/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/;
+  function isIP6(s){return /^[0-9a-fA-F:]+$/.test(s)&&s.indexOf("::")>=0&&s.split(":").every(function(g){return g===""||/^[0-9a-fA-F]{1,4}$/.test(g);})||/^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$/.test(s);}
   function isIP(s){
     var m=s.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
     return !!m&&m.slice(1).every(function(o){return +o<=255;});
@@ -137,7 +173,7 @@ __lazyFill("grok-log-pattern-builder",{id:"grok-log-pattern-builder",cat:"Data E
     if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}/.test(v)){var s1=segField("TIMESTAMP_ISO8601","timestamp",v);s1.kind="timestamp";return s1;}
     if(/^\d{4}-\d{2}-\d{2}$/.test(v)){var s2=segField("DATE","date",v);s2.kind="date";return s2;}
     if(/^\d{2}:\d{2}:\d{2}/.test(v)){var s3=segField("TIME","time",v);s3.kind="time";return s3;}
-    if(isIP(v)){var s4=segField("IP",ctx.seenIP?"ip":"client_ip",v);ctx.seenIP=true;s4.kind="ip";return s4;}
+    if(isIP(v)||isIP6(v)){var s4=segField("IP",ctx.seenIP?"ip":"client_ip",v);ctx.seenIP=true;s4.kind="ip";return s4;}
     if(/^\d+\.\d+\.\d+\.\d+$/.test(v))
       warnings.push("'"+v+"' looks like an IPv4 address but an octet exceeds 255 — left as a literal; check the sample line.");
     if(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(v)){
@@ -154,7 +190,7 @@ __lazyFill("grok-log-pattern-builder",{id:"grok-log-pattern-builder",cat:"Data E
       if(/^"[^"]*"$/.test(val)){valSeg=segField("QS",base,val,{reBody:'"[^"]*"'});valSeg.regex='"(?<'+valSeg.field+'>[^"]*)"';}
       else if(/^-?\d+$/.test(val))valSeg=segField("NUMBER",base,val,{conv:"int"});
       else if(/^-?\d+\.\d+$/.test(val))valSeg=segField("NUMBER",base,val,{conv:"float"});
-      else if(isIP(val))valSeg=segField("IP",base,val);
+      else if(isIP(val)||isIP6(val))valSeg=segField("IP",base,val);
       else if(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(val))valSeg=segField("UUID",base,val);
       else if(LEVELS.test(val))valSeg=segField("LOGLEVEL",base,val);
       else valSeg=segField("NOTSPACE",base,val);

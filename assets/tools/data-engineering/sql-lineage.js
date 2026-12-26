@@ -184,7 +184,7 @@ function parseLineage(sql){
         else{var bare=new RegExp("^("+QNAME+")$").exec(it);
           if(bare)targetCol=splitQName(bare[1]).pop();
           else{var tail=new RegExp("^([\\s\\S]*\\S)\\s+("+IDENT+")$").exec(it);
-            if(tail&&/[.)]/.test(tail[1])){targetCol=unquotePart(tail[2]);expr=tail[1];}}}
+            if(tail&&(/[.)]/.test(tail[1])||/^case\b/i.test(tail[1])||/\s/.test(tail[1]))&&!/^(end|else|then)$/i.test(tail[2])){targetCol=unquotePart(tail[2]);expr=tail[1];}}}
         if(!targetCol)targetCol="(expression "+(ix+1)+")";
         var srcs=[],qm,qre=new RegExp("("+IDENT+")\\s*\\.\\s*("+IDENT+")","g");
         while((qm=qre.exec(expr))!==null){
@@ -202,6 +202,8 @@ function parseLineage(sql){
               if(idm[2])continue;
               if(/^(case|when|then|else|end|and|or|not|null|true|false|distinct|as|cast|interval|over|partition|rows|range|preceding|following|current|row)$/i.test(idm[1]))continue;
               srcs.push({table:tables[srcKeys[0]].display,col:idm[1]});break;}}}
+        if(!srcs.length&&targetCol.indexOf("(expression")!==0)
+          srcs.push({table:null,col:"(expression: "+expr.trim().slice(0,40)+")"});
         if(srcs.length){
           var k=targetCol.toLowerCase();
           if(!out[k])out[k]={col:targetCol,srcs:srcs};
@@ -255,7 +257,7 @@ function parseLineage(sql){
         if(inner2){var p2=parseSelectList(inner2.list,1,localSources(inner2)),map2={};
           Object.keys(p2).forEach(function(k){map2[k]=p2[k].srcs;});
           scopeMaps[am3[1].toLowerCase()]=map2;}}}
-    if(selects.length){
+    if(selects.length&&!/^\s*(?:with[\s\S]*?\)\s*)?(update|delete)\b/i.test(st)){
       var minDepth=Math.min.apply(null,selects.map(function(x){return x.depth;}));
       var outer=selects.filter(function(x){return x.depth===minDepth;});
       var merged={};
@@ -271,9 +273,12 @@ function parseLineage(sql){
         tn.cols[colName]=merged[k].srcs;});
     }
     /* MERGE / UPDATE assignments */
-    var setRe=new RegExp("(?:^|[,\\s])("+QNAME+")\\s*=\\s*([^,]+?)(?=,\\s*"+QNAME+"\\s*=|\\bwhen\\b|\\bwhere\\b|\\bfrom\\b|$)","gi"),stm;
+    var setSegs=[],segM,setSegRe=/\bset\b([\s\S]*?)(?=\bwhen\b|\bwhere\b|\bfrom\b|$)/gi;
+    while((segM=setSegRe.exec(st))!==null)setSegs.push(segM[1]);
+    var setText=setSegs.join(" , ");
+    var setRe=new RegExp("(?:^|[,\\s])("+QNAME+")\\s*=\\s*([^,]+?)(?=,\\s*"+QNAME+"\\s*=|$)","gi"),stm;
     if(/\b(merge|update)\b/i.test(st)){
-      while((stm=setRe.exec(st))!==null){
+      while((stm=setRe.exec(setText))!==null){
         var lhs=splitQName(stm[1]).pop(),rhs=stm[2];
         if(/^(on|when)$/i.test(lhs))continue;
         var srcs2=[],qm2,qre2=new RegExp("("+IDENT+")\\s*\\.\\s*("+IDENT+")","g");
@@ -330,10 +335,11 @@ function graphReport(g){
   if(g.warnings.length)out.push("","Warnings:",g.warnings.map(function(w){return "  • "+w;}).join("\n"));
   var mid={};names.forEach(function(n,i){mid[n]="n"+i;});
   out.push("","MERMAID:","flowchart LR");
-  names.forEach(function(n){out.push('  '+mid[n]+'["'+tables[n].display.replace(/"/g,"")+'"]');});
+  names.forEach(function(n){out.push('  '+mid[n]+'["'+tables[n].display.replace(/"([^"]*)"/g,"$1").replace(/"/g,"'")+'"]');});
   edges.forEach(function(e){out.push("  "+mid[e[0]]+" --> "+mid[e[1]]);});
   out.push("","DOT:","digraph lineage {","  rankdir=LR;");
-  edges.forEach(function(e){out.push('  "'+tables[e[0]].display+'" -> "'+tables[e[1]].display+'";');});
+  function dotQ(d){return '"'+String(d).replace(/"([^"]*)"/g,"$1").replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'"';}
+  edges.forEach(function(e){out.push('  '+dotQ(tables[e[0]].display)+' -> '+dotQ(tables[e[1]].display)+';');});
   out.push("}");
   out.push("","Static limits: dynamic SQL and macros beyond ref/source are followed as far as the text allows; column lineage is best-effort (expressions, SELECT * and unqualified columns in multi-source queries may show ?).");
   return{report:out.join("\n"),exec:exec,cyclic:cyclic,edges:edges};

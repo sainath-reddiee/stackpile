@@ -32,6 +32,13 @@ __lazyFill("cidr-network-policy-generator",{id:"cidr-network-policy-generator",c
       priv:oct[0]===10||(oct[0]===172&&oct[1]>=16&&oct[1]<=31)||(oct[0]===192&&oct[1]===168),
       loop:oct[0]===127,linkLocal:oct[0]===169&&oct[1]===254};
   }
+  if(/\bport\s+(?!\d)/i.test(text))throw new Error("'port' must be followed by a number 1-65535, e.g. 'port 5432' — or drop it and 443 is assumed.");
+  var badP=text.match(/\d+\.\d+\.\d+\.\d+\/([^\s,;]+)/g)||[];
+  badP.forEach(function(t){var suf=t.split("/")[1];if(!/^\d+$/.test(suf)&&!/^\d+\.\d+\.\d+\.\d+$/.test(suf))throw new Error("'"+t+"' has an invalid prefix '/"+suf+"' — use /0 to /32 (single host /32, /24 = 256 addresses) or a netmask like /255.255.255.0.");});
+  function ipNum(a){return a.split(".").reduce(function(n,o){if(+o>255)throw new Error("'"+a+"' is not valid IPv4 — octets run 0-255.");return n*256+ +o;},0);}
+  function dotted2(n){return [Math.floor(n/16777216)%256,Math.floor(n/65536)%256,Math.floor(n/256)%256,n%256].join(".");}
+  text=text.replace(/(\d+\.\d+\.\d+\.\d+)\/(\d+\.\d+\.\d+\.\d+)/g,function(m,ip,mask){var mv=ipNum(mask),inv=(~mv)>>>0;if(inv&(inv+1))throw new Error("Netmask "+mask+" is not contiguous — it is not a CIDR mask; use a prefix like /24.");var bits=0,x=mv;while(x){bits+=x&1;x>>>=1;}return ip+"/"+bits;});
+  text=text.replace(/(\d+\.\d+\.\d+\.\d+)\s*[-–]\s*(\d+\.\d+\.\d+\.\d+)/g,function(m,a,b){var lo=ipNum(a),hi=ipNum(b);if(hi<lo)throw new Error("IP range "+m+" ends before it starts — swap the endpoints.");var out=[];while(lo<=hi){var maxSize=lo===0?4294967296:(lo&-lo)>>>0;while(lo+maxSize-1>hi)maxSize/=2;var pre=32-Math.log2(maxSize);out.push(dotted2(lo)+"/"+pre);lo+=maxSize;}return out.join(", ");});
   var entries=[],english=false;
   var lines=text.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
   var ipLike=/\d{1,3}(?:\.\d{1,3}){3}(?:\/\d{1,3})?/g;

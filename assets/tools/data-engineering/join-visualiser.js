@@ -60,6 +60,8 @@ __lazyFill("join-visualiser",{id:"join-visualiser",cat:"Data Engineering",name:"
     /* A block may start with a bare table name line; keep it simple: blocks
        whose first line has no delimiter are dropped only if 2 CSV blocks remain. */
     var csvBlocks=blocks.filter(function(b){return /[,;\t|]/.test(b.split("\n")[0]);});
+    if(csvBlocks.length<2&&/\bselect\b[\s\S]*\bjoin\b/i.test(raw))
+      throw new Error("That is a SQL join with no data — row counts depend on the actual keys, so paste sample rows from both tables as left:/right: CSV blocks (header + a few rows each) plus key: and type: lines, e.g. left:\ncustomer_id,total\n1,50\nright:\ncustomer_id,name\n1,Asha\nkey: customer_id\ntype: left");
     if(csvBlocks.length<2)
       throw new Error("Could not find two CSV tables — paste them as left:/right: blocks, or two CSV blocks separated by a blank line, each starting with a header row like customer_id,name. Got "+csvBlocks.length+" table-like block(s).");
     if(csvBlocks.length>2)
@@ -76,8 +78,8 @@ __lazyFill("join-visualiser",{id:"join-visualiser",cat:"Data Engineering",name:"
     var headerLine=rows[0];
     var delim=[",","\t",";","|"].map(function(d){return{d:d,n:headerLine.split(d).length-1};})
       .sort(function(a,b){return b.n-a.n;})[0];
-    if(delim.n===0)
-      throw new Error("The "+side+" table header '"+headerLine.trim()+"' has no delimiter — a join table needs at least a key column plus one more, comma/tab/semicolon/pipe separated.");
+    if(delim.n===0&&!/^[A-Za-z_][\w ]*$/.test(headerLine.trim()))
+      throw new Error("The "+side+" table header '"+headerLine.trim()+"' has no delimiter — paste CSV with a header row like customer_id,name (a single key column named e.g. customer_id also works).");
     function splitRow(line,lineNo){
       var cells=[],cur="",q=false;
       for(var i=0;i<line.length;i++){

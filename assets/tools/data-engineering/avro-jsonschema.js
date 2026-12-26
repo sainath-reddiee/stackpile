@@ -46,7 +46,7 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
        if(v.items&&typeof v.items==="object"&&(v.items.properties||v.items.format||v.items.type==="object"||v.items.anyOf))return "j2a";
        return "a2j";
      }
-     if(PRIMS[t]){
+     if(Object.prototype.hasOwnProperty.call(PRIMS,t)){
        if(v.logicalType||v.namespace||v.symbols||v.size!=null)return "a2j";
        if(v.format||v.enum||v.pattern||v.minLength!=null||v.minimum!=null)return "j2a";
        return "a2j";
@@ -57,12 +57,12 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
 
    /* ---------- Avro validation + named-type registry ---------- */
    function validateAvro(root,label){
-     var registry={},problems=[];
+     var registry=Object.create(null),problems=[];
      function walk(t,ns,path,inUnion){
        if(Array.isArray(t)){
          if(inUnion)problems.push(path+": nested union is not allowed in Avro");
          if(!t.length)problems.push(path+": empty union");
-         var keys={};
+         var keys=Object.create(null);
          t.forEach(function(b,i){
            var bt=typeof b==="string"?b:(b&&b.type);
            var key=(bt==="record"||bt==="enum"||bt==="fixed")?bt+":"+fullname(b.name||"",b.namespace||ns):String(bt);
@@ -73,7 +73,7 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
          return;
        }
        if(typeof t==="string"){
-         if(PRIMS[t])return;
+         if(Object.prototype.hasOwnProperty.call(PRIMS,t))return;
          if(!resolveName(t,ns))problems.push(path+": reference to undefined named type '"+t+"' (Avro requires definition before use)");
          return;
        }
@@ -81,22 +81,30 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
        var ty=t.type;
        if(Array.isArray(ty)||(ty&&typeof ty==="object")){walk(ty,ns,path,inUnion);return;}
        if(typeof ty!=="string"){problems.push(path+": missing string 'type'");return;}
-       if(t.logicalType==="decimal"){
-         if(ty!=="bytes"&&ty!=="fixed")problems.push(path+": decimal logical type needs bytes/fixed, got "+ty);
-         if(!(typeof t.precision==="number"&&t.precision>0))problems.push(path+": decimal precision must be a positive number");
-         if(t.scale!=null&&!(typeof t.scale==="number"&&t.scale>=0&&t.scale<=t.precision))problems.push(path+": decimal scale must be between 0 and precision");
+       var LT_OK={"timestamp-millis":["long"],"timestamp-micros":["long"],"local-timestamp-millis":["long"],
+        "local-timestamp-micros":["long"],"date":["int"],"time-millis":["int"],"time-micros":["long"],
+        "uuid":["string","fixed"],"duration":["fixed"]};
+      if(t.logicalType&&Object.prototype.hasOwnProperty.call(LT_OK,t.logicalType)&&LT_OK[t.logicalType].indexOf(ty)<0)
+        problems.push(path+": logicalType '"+t.logicalType+"' is not valid on "+ty+" (needs "+LT_OK[t.logicalType].join(" or ")+")");
+      if(t.logicalType==="duration"&&ty==="fixed"&&t.size!==12)
+        problems.push(path+": duration logical type needs fixed(12), got fixed("+t.size+")");
+      if(t.logicalType==="decimal"){
+         if(ty!=="bytes"&&ty!=="fixed")problems.push(path+": decimal logical type needs bytes/fixed, got "+ty);if(!(Number.isInteger(t.precision)&&t.precision>0))problems.push(path+": decimal precision must be a positive integer");
+        if(t.scale!=null&&!(Number.isInteger(t.scale)&&t.scale>=0&&t.scale<=t.precision))problems.push(path+": decimal scale must be an integer between 0 and precision");
        }
        if(ty==="record"||ty==="enum"||ty==="fixed"){
-         if(!NAME.test(t.name||""))problems.push(path+": invalid "+ty+" name '"+t.name+"'");
+         if(!(NAME.test(t.name||"")||/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$/.test(t.name||"")))
+          problems.push(path+": invalid "+ty+" name '"+t.name+"'");
          if(t.namespace!=null&&!/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/.test(t.namespace))
            problems.push(path+": invalid namespace '"+t.namespace+"'");
          var fn=fullname(t.name||"",t.namespace||ns);
          if(registry[fn])problems.push(path+": named type '"+fn+"' is defined twice — reference it by name after the first definition");
-         registry[fn]={def:t,ns:t.namespace||ns||""};
-         var childNs=t.namespace||ns;
+        var ownNs=(t.name||"").indexOf(".")>=0?(t.name||"").slice(0,(t.name||"").lastIndexOf(".")):(t.namespace||ns||"");
+        registry[fn]={def:t,ns:ownNs};
+        var childNs=ownNs;
          if(ty==="record"){
            if(!Array.isArray(t.fields))problems.push(path+": record '"+t.name+"' has no fields[] array");
-           var seen={};
+           var seen=Object.create(null);
            (t.fields||[]).forEach(function(f){
              if(!f||typeof f!=="object"){problems.push(path+": field is not an object");return;}
              if(!NAME.test(f.name||""))problems.push(path+"."+f.name+": invalid field name");
@@ -109,14 +117,14 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
            });
          }else if(ty==="enum"){
            if(!Array.isArray(t.symbols)||!t.symbols.length)problems.push(path+": enum '"+t.name+"' needs a non-empty symbols[]");
-           var seenS={};
+           var seenS=Object.create(null);
            (t.symbols||[]).forEach(function(s){
              if(!NAME.test(s))problems.push(path+": invalid enum symbol '"+s+"'");
              if(seenS[s])problems.push(path+": duplicate enum symbol '"+s+"'");
              seenS[s]=1;
            });
            if(t.default!=null&&!seenS[t.default])problems.push(path+": enum default '"+t.default+"' is not one of its symbols");
-         }else if(!(typeof t.size==="number"&&t.size>0))problems.push(path+": fixed '"+t.name+"' size must be a positive number");
+         }else if(!(Number.isInteger(t.size)&&t.size>0))problems.push(path+": fixed '"+t.name+"' size must be a positive integer");
          return;
        }
        if(ty==="array"){
@@ -129,7 +137,7 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
          else walk(t.values,ns,path+".values",false);
          return;
        }
-       if(PRIMS[ty])return;
+       if(Object.prototype.hasOwnProperty.call(PRIMS,ty))return;
        if(NAME.test(ty.split(".").pop())){
          if(!resolveName(ty,ns))problems.push(path+": reference to undefined named type '"+ty+"'");
          return;
@@ -151,12 +159,15 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
        if(bt==="null"&&d!==null)problems.push(path+": default must be null because the first union branch is null (reorder the union or change the default)");
        else if((bt==="string"||bt==="bytes")&&typeof d!=="string")problems.push(path+": default for "+bt+" must be a string");
        else if((bt==="int"||bt==="long")&&!(typeof d==="number"&&d%1===0))problems.push(path+": default for "+bt+" must be an integer");
+      else if(bt==="int"&&typeof d==="number"&&(d<-2147483648||d>2147483647))problems.push(path+": default "+d+" is outside int range");
+      else if(bt==="bytes"&&typeof d==="string"&&Array.from(d).some(function(ch){return ch.codePointAt(0)>255;}))
+        problems.push(path+": bytes default must be a string of \\u00XX code points (one per byte)");
        else if((bt==="float"||bt==="double")&&typeof d!=="number")problems.push(path+": default for "+bt+" must be a number");
        else if(bt==="boolean"&&typeof d!=="boolean")problems.push(path+": default for boolean must be true/false");
        else if(bt==="enum"&&first.symbols&&first.symbols.indexOf(d)<0)problems.push(path+": default '"+d+"' is not a symbol of enum "+first.name);
        else if(bt==="array"&&!Array.isArray(d))problems.push(path+": default for array must be an array");
        else if((bt==="map"||bt==="record")&&(!d||typeof d!=="object"||Array.isArray(d)))problems.push(path+": default for "+bt+" must be an object");
-       else if(typeof bt==="string"&&!PRIMS[bt]&&bt!=="record"&&bt!=="enum"&&bt!=="fixed"&&bt!=="array"&&bt!=="map"){
+       else if(typeof bt==="string"&&!Object.prototype.hasOwnProperty.call(PRIMS,bt)&&bt!=="record"&&bt!=="enum"&&bt!=="fixed"&&bt!=="array"&&bt!=="map"){
          var fn=resolveName(bt,ns);
          if(fn&&registry[fn].def.type==="enum"&&registry[fn].def.symbols.indexOf(d)<0)
            problems.push(path+": default '"+d+"' is not a symbol of enum "+bt);
@@ -171,7 +182,7 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
    /* ---------- Avro -> JSON Schema ---------- */
    function avroToJson(root){
      var v=validateAvro(root,"schema");
-     var defs={},inProgress={},referenced={};
+     var defs=Object.create(null),inProgress=Object.create(null),referenced=Object.create(null);
      function refFor(fn){
        referenced[fn]=1;
        return {"$ref":"#/$defs/"+fn.replace(/~/g,"~0").replace(/\//g,"~1")};
@@ -195,7 +206,7 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
          return {anyOf:branches};
        }
        if(typeof t==="string"){
-         if(PRIMS[t])return primJson(t,null);
+         if(Object.prototype.hasOwnProperty.call(PRIMS,t))return primJson(t,null);
          var fn=v.resolveName(t,ns);
          if(!fn)throw new Error("Reference to undefined named type '"+t+"'.");
          return refFor(fn);
@@ -230,7 +241,7 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
          var mp={type:"object",additionalProperties:conv(t.values,ns,false)};
          return addDesc(mp,t.doc||null);
        }
-       if(PRIMS[ty]){
+       if(Object.prototype.hasOwnProperty.call(PRIMS,ty)){
          var p=primJson(ty,t);
          return addDesc(p,t.doc||null);
        }
@@ -283,7 +294,7 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
          if(t.doc)fx.description=t.doc+" "+fx.description;
          return fx;
        }
-       var props={},req=[];
+       var props=Object.create(null),req=[];
        (t.fields||[]).forEach(function(f){
          var s=conv(f.type,childNs,false);
          if(f.doc)s.description=f.doc+(s.description?" "+s.description:"");
@@ -293,9 +304,9 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
          props[f.name]=s;
        });
        var rec={type:"object",title:t.name};
-       if(t.doc)rec.description=t.doc;
-       rec.properties=props;
-       if(req.length)rec.required=req;
+       if(t.doc)rec.description=t.doc;rec.properties=props;
+        rec.additionalProperties=false;
+        if(req.length)rec.required=req;
        return rec;
      }
      var body=conv(root,"",true);
@@ -308,7 +319,7 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
    /* ---------- JSON Schema -> Avro ---------- */
    function jsonToAvro(root,opts){
      opts=opts||{};
-     var caveats=[],usedNames={},defCache={},defInProgress={};
+     var caveats=[],usedNames=Object.create(null),defCache=Object.create(null),defInProgress=Object.create(null);
      function note(s){if(caveats.indexOf(s)<0)caveats.push(s);}
      var UNSUPPORTED=["allOf","patternProperties","not","if","then","else","contains","prefixItems","propertyNames","dependentRequired","dependentSchemas","unevaluatedProperties","unevaluatedItems","$dynamicRef","$recursiveRef"];
      function claimName(base){
@@ -327,7 +338,7 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
        var parts=ref.slice(2).split("/").map(function(p){return decodeURIComponent(p.replace(/~1/g,"/").replace(/~0/g,"~"));});
        var cur=root;
        for(var i=0;i<parts.length;i++){
-         if(!cur||typeof cur!=="object"||!(parts[i]in cur))
+         if(!cur||typeof cur!=="object"||!Object.prototype.hasOwnProperty.call(cur,parts[i]))
            throw new Error("$ref '"+ref+"' does not resolve inside this document (missing '"+parts[i]+"').");
          cur=cur[parts[i]];
        }
@@ -347,7 +358,7 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
          if(Array.isArray(b))b.forEach(function(x){flat.push(x);});
          else flat.push(b);
        });
-       var seen={},out=[];
+       var seen=Object.create(null),out=[];
        flat.forEach(function(b){
          var k=branchKey(b);
          if(seen[k]!=null){
@@ -516,7 +527,7 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
          }
          if(addl===true)note("Field '"+hint+"' allows additionalProperties, but an Avro record has fixed fields — extra properties will be rejected/dropped by Avro writers.");
          var required=Array.isArray(js.required)?js.required:[];
-         var unknownReq=required.filter(function(r){return !(r in props);});
+         var unknownReq=required.filter(function(r){return !Object.prototype.hasOwnProperty.call(props,r);});
          if(unknownReq.length)
            throw new Error("required[] names field(s) "+unknownReq.join(", ")+" that are not in properties of '"+hint+"' — fix the JSON Schema first.");
          var badNames=Object.keys(props).filter(function(k){return !NAME.test(k);});
@@ -580,11 +591,11 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
      var ov=validateAvro(oldSchema,"old schema");
      var WIDEN={int:["long","float","double"],long:["float","double"],float:["double"],string:["bytes"],bytes:["string"]};
      function deref(t,side,ns){
-       if(typeof t==="string"&&!PRIMS[t]){
+       if(typeof t==="string"&&!Object.prototype.hasOwnProperty.call(PRIMS,t)){
          var fn=side.resolveName(t,ns);
          if(fn)return {def:side.registry[fn].def,ns:side.registry[fn].ns,fn:fn};
        }
-       if(t&&typeof t==="object"&&typeof t.type==="string"&&!PRIMS[t.type]&&["record","enum","fixed","array","map"].indexOf(t.type)<0){
+       if(t&&typeof t==="object"&&typeof t.type==="string"&&!Object.prototype.hasOwnProperty.call(PRIMS,t.type)&&["record","enum","fixed","array","map"].indexOf(t.type)<0){
          var fn2=side.resolveName(t.type,ns);
          if(fn2)return {def:side.registry[fn2].def,ns:side.registry[fn2].ns,fn:fn2};
        }
@@ -633,9 +644,9 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
          var pair=rFn+"<="+wFn;
          if(visited[pair])return;
          visited[pair]=1;
-         var wFields={};
+         var wFields=Object.create(null);
          (w.fields||[]).forEach(function(f){wFields[f.name]=f;});
-         var matchedWriter={};
+         var matchedWriter=Object.create(null);
          (r.fields||[]).forEach(function(rf){
            var wf=wFields[rf.name];
            if(!wf&&(rf.aliases||[]).length){
@@ -667,15 +678,13 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
          }
          return;
        }
-       if(rt==="fixed"&&wt==="fixed"){
-         if(r.size!==w.size){breaks.push(path+": fixed size changed "+w.size+" -> "+r.size);return;}
-         checkDecimal(r,w,path,breaks);
+       if(rt==="fixed"&&wt==="fixed"){if(r.size!==w.size){breaks.push(path+": fixed size changed "+w.size+" -> "+r.size);return;}
+        checkDecimal(r,w,path,breaks);checkLogical(r,w,path,breaks);
          return;
        }
        if(rt==="array"&&wt==="array"){check(r.items,w.items,rSide,wSide,rNs2,wNs2,path+"[]",breaks,notes,visited);return;}
-       if(rt==="map"&&wt==="map"){check(r.values,w.values,rSide,wSide,rNs2,wNs2,path+"{}",breaks,notes,visited);return;}
-       if(PRIMS[rt]&&PRIMS[wt]){
-         if(rt===wt){checkDecimal(r,w,path,breaks);return;}
+       if(rt==="map"&&wt==="map"){check(r.values,w.values,rSide,wSide,rNs2,wNs2,path+"{}",breaks,notes,visited);return;}if(Object.prototype.hasOwnProperty.call(PRIMS,rt)&&Object.prototype.hasOwnProperty.call(PRIMS,wt)){
+        if(rt===wt){checkDecimal(r,w,path,breaks);checkLogical(r,w,path,breaks);return;}
          if((WIDEN[wt]||[]).indexOf(rt)>=0){
            notes.push(path+": type widened "+wt+" -> "+rt+" (reader accepts writer values)");
            return;
@@ -685,7 +694,13 @@ __lazyFill("avro-jsonschema",{id:"avro-jsonschema",cat:"Data Engineering",name:"
        }
        breaks.push(path+": writer type "+typeLabel(writer)+" cannot be read as reader type "+typeLabel(reader));
      }
-     function checkDecimal(r,w,path,breaks){
+     function checkLogical(r,w,path,breaks){
+      var rl=r&&typeof r==="object"?r.logicalType:null,wl=w&&typeof w==="object"?w.logicalType:null;
+      if(rl==="decimal"||wl==="decimal")return; /* checkDecimal owns it */
+      if(rl!==wl)breaks.push(path+": logical type changed "+(wl||"(none)")+" -> "+(rl||"(none)")+
+        " — same wire type, different meaning (e.g. timestamp-millis vs timestamp-micros misreads every value by 1000x); treat as breaking");
+    }
+    function checkDecimal(r,w,path,breaks){
        var rDec=r&&typeof r==="object"&&r.logicalType==="decimal";
        var wDec=w&&typeof w==="object"&&w.logicalType==="decimal";
        if(rDec&&wDec){

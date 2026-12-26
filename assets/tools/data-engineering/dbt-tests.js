@@ -20,10 +20,35 @@ __lazyFill("dbt-tests",{id:"dbt-tests",cat:"Data Engineering",name:"dbt Tests Ge
    if(["error","warn"].indexOf(severity)<0)throw new Error("Severity must be error or warn, got '"+severity+"'.");
    var store=val("dtStore")==="yes",where=val("dtWhere");
    var singular=/s$/i.test(model)&&!/ss$/i.test(model)&&!/us$/i.test(model)?model.replace(/s$/i,"")+"_id":model+"_id";
+   var detectedNote="";
+   if(/^\s*create\s+table/i.test(inp)){
+     var dm=String(inp).match(/create\s+table\s+(?:if\s+not\s+exists\s+)?((?:[\w]+\s*\.\s*)?[\w]+)\s*\(([\s\S]*)\)\s*;?\s*$/i);
+     if(!dm)throw new Error("Detected CREATE TABLE but it did not parse — use CREATE TABLE name (col type, col type), or one column per line: name: type");
+     var dcols=[],dd=0,dcur="";
+     for(var di=0;di<dm[2].length;di++){var dch=dm[2][di];if(dch==="(")dd++;else if(dch===")")dd--;
+       if(dch===","&&dd===0){dcols.push(dcur);dcur="";}else dcur+=dch;}
+     if(dcur.trim())dcols.push(dcur);
+     inp=dcols.map(function(c){return c.trim();}).filter(function(c){return c&&!/^(primary|foreign|check|constraint|unique)\b/i.test(c);})
+       .map(function(c){var cm=c.match(/^"?([A-Za-z_][\w]*)"?\s+([A-Za-z][\w]*(?:\s*\([^)]*\))?)/);return cm?cm[1]+": "+cm[2].toLowerCase():c.split(/\s+/)[0]+": string";}).join("\n");
+     detectedNote="# Detected: CREATE TABLE DDL for "+dm[1].split(".").pop().trim()+" (types kept) — model name still comes from the Model name field ("+model+").";
+   }else if(String(inp).indexOf(",")>0&&String(inp).split("\n")[0].indexOf(":")<0&&
+       String(inp).split("\n")[0].split(",").every(function(h){return /^\s*"?[A-Za-z_][\w ]*"?\s*$/.test(h);})){
+     var clines=String(inp).trim().split("\n").filter(function(l){return l.trim();});
+     var headers=clines[0].split(",").map(function(h){return h.trim().replace(/^"|"$/g,"");});
+     var row=clines[1]?clines[1].split(","):[];
+     inp=headers.map(function(h,i){var v=(row[i]||"").trim();
+       var ty=/^-?\d+$/.test(v)?"bigint":/^-?\d+\.\d+$/.test(v)?"numeric":/^\d{4}-\d{2}-\d{2}/.test(v)?"date":"string";
+       return h+": "+ty;}).join("\n");
+     detectedNote="# Detected: CSV header ("+headers.length+" columns"+(clines[1]?", types inferred from the first data row — verify before committing":"; no data rows, types assumed string")+") — model name from the Model name field ("+model+").";
+   }
    var cols=[]; /* {name,type,rel:{model,field},values:[...]} */
    inp.split("\n").forEach(function(l){
      var t=l.trim();if(!t||t.indexOf("#")===0||t.indexOf("--")===0)return;
-     t.split(/,(?![^\[]*\])/).forEach(function(part){
+     (function(){var parts=[],dep=0,cur2="";
+       for(var ci=0;ci<t.length;ci++){var cch=t[ci];
+         if(cch==="("||cch==="[")dep++;else if(cch===")"||cch==="]")dep--;
+         if(cch===","&&dep===0){parts.push(cur2);cur2="";}else cur2+=cch;}
+       if(cur2.trim())parts.push(cur2);return parts;})().forEach(function(part){
        var p=part.trim();if(!p)return;
        var rel=null,values=null;
        var rm=p.match(/->\s*([A-Za-z_][\w]*)\.([A-Za-z_][\w]*)\s*$/);
@@ -171,5 +196,5 @@ __lazyFill("dbt-tests",{id:"dbt-tests",cat:"Data Engineering",name:"dbt Tests Ge
        "    # Run: dbt test --select test_type:unit");
      sections.push(u.join("\n"));
    }
-   return sections.join("\n\n");
+   return (detectedNote?detectedNote+"\n":"")+sections.join("\n\n");
  }});

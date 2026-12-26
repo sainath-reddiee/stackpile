@@ -23,7 +23,7 @@ __lazyFill("transfer-time",{id:"transfer-time",cat:"Data Engineering",name:"Data
  +'<div><label class="f" for="dtManagedRate">Managed transfer $ / GB (0 = n/a)</label><input type="number" id="dtManagedRate" value="0" step="0.01"></div>'
  +'<div><label class="f" for="dtDeviceDays">Offline device total days (ship+load, assumption)</label><input type="number" id="dtDeviceDays" value="7"></div></div>'
  +'<div class="row"><div><label class="f" for="dtDeviceCost">Offline device cost $ (assumption)</label><input type="number" id="dtDeviceCost" value="300"></div></div>',
- run:function(){
+ run:function(inp){
    function rawOf(id){var el=$(id);return el?String(el.value).trim():null;}
    function num(id,label,min,max,integer,def){
      var raw=rawOf(id);
@@ -39,8 +39,28 @@ __lazyFill("transfer-time",{id:"transfer-time",cat:"Data Engineering",name:"Data
    function fmtDur(sec){if(!isFinite(sec))return "—";if(sec<1)return sec.toFixed(2)+" seconds";var d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=Math.floor(sec%60);var parts=[];if(d)parts.push(d+"d");if(h)parts.push(h+"h");if(m)parts.push(m+"m");if(s||!parts.length)parts.push(s+"s");return parts.join(" ")+"  ("+Math.round(sec).toLocaleString("en-US")+" seconds)";}
    function fmtBytes(b){var u=["B","KB","MB","GB","TB","PB"],i=0;while(b>=1000&&i<u.length-1){b/=1000;i++;}return b.toLocaleString("en-US",{maximumFractionDigits:2})+" "+u[i];}
    function fmt(x){return (Math.round(x*100)/100).toLocaleString("en-US");}
-   var mode=sel("dtMode","size",["size","rows"],"Size given as");
-   var eff=num("dtEff","Efficiency %",0.01,100,false);
+   var __note="",__ovBytes=null,__ovBps=null,__ovEff=null;
+   var __raw=String(inp==null?"":inp).trim();
+   if(__raw){
+     var __kv={};__raw.split(/[\s,;]+/).forEach(function(tok){var m=tok.match(/^([a-z_]+)=(-?[\d.]+)$/i);if(m)__kv[m[1].toLowerCase()]=parseFloat(m[2]);});
+     var __szM=__raw.match(/([\d,]+(?:\.\d+)?)\s*(KiB|MiB|GiB|TiB|KB|MB|GB|TB|PB)\b/i);
+     var __bwM=__raw.match(/([\d,]+(?:\.\d+)?)\s*(Mbps|Gbps|MB\/s|GB\/s|Mb\/s|Gb\/s)\b/i);
+     if(__kv.size_gb!==undefined)__ovBytes=__kv.size_gb*1e9;
+     else if(__kv.size_tb!==undefined)__ovBytes=__kv.size_tb*1e12;
+     else if(__kv.size_mb!==undefined)__ovBytes=__kv.size_mb*1e6;
+     else if(__szM)__ovBytes=parseFloat(__szM[1].replace(/,/g,""))*{KB:1e3,KIB:1024,MB:1e6,MIB:1048576,GB:1e9,GIB:1073741824,TB:1e12,TIB:1099511627776,PB:1e15,PIB:1125899906842624}[__szM[2].toUpperCase()];
+     if(__kv.bandwidth_mbps!==undefined)__ovBps=__kv.bandwidth_mbps*1e6;
+     else if(__kv.bandwidth_gbps!==undefined)__ovBps=__kv.bandwidth_gbps*1e9;
+     else if(__bwM)__ovBps=parseFloat(__bwM[1].replace(/,/g,""))*({mbps:1e6,gbps:1e9,"mb/s":8e6,"gb/s":8e9,"mb/s2":0}[__bwM[2].toLowerCase()]||(/MB\/s/.test(__bwM[2])?8e6:/GB\/s/.test(__bwM[2])?8e9:1e6));
+     if(__kv.efficiency_pct!==undefined)__ovEff=__kv.efficiency_pct;
+     if(__ovBytes===null&&__ovBps===null)
+       throw new Error("Could not read transfer figures from text input — it is NOT ignored. Use the form fields, or text like: 500 GB over 100 Mbps (or size_gb=500 bandwidth_mbps=100).");
+     if(__ovBytes!==null&&!(__ovBytes>0))throw new Error("Data size from text input must be above zero.");
+     if(__ovBps!==null&&!(__ovBps>0))throw new Error("Link speed from text input must be above zero.");
+     __note="Detected: text input overrides form fields ("+(__ovBytes!==null?"size="+fmtBytes(__ovBytes):"")+(__ovBps!==null?(__ovBytes!==null?", ":"")+"link="+(Math.round(__ovBps/1e4)/100)+" Mbps":"")+").\n";
+   }
+   var mode=__ovBytes!==null?"size":sel("dtMode","size",["size","rows"],"Size given as");
+   var eff=__ovEff!==null?__ovEff:num("dtEff","Efficiency %",0.01,100,false); if(eff<0.01||eff>100)throw new Error("Efficiency % must be between 0.01 and 100 — got "+eff+".");
    var bytes,rows=0,rowBytes=0;
    if(mode==="rows"){
      rows=num("dtRows","Rows",1,1e15,true);rowBytes=num("dtRowBytes","Average row size (bytes)",0.01,1e9,false);
@@ -51,6 +71,7 @@ __lazyFill("transfer-time",{id:"transfer-time",cat:"Data Engineering",name:"Data
      if([1e6,1e9,1e12,1e15].indexOf(su)<0)throw new Error("Size unit must be MB, GB, TB or PB.");
      bytes=sz*su;
    }
+   if(__ovBytes!==null)bytes=__ovBytes;
    var bw=num("dtBw","Link speed",0.000001,1e9,false);
    var bu=num("dtBwUnit","Speed unit",1,1e12,false,1e6);
    var bwLabels={"1000000":"Mbps","1000000000":"Gbps","8000000":"MB/s","8000000000":"GB/s"};
@@ -69,7 +90,7 @@ __lazyFill("transfer-time",{id:"transfer-time",cat:"Data Engineering",name:"Data
    var deviceDays=num("dtDeviceDays","Offline device total days",0.01,3650,false,7);
    var deviceCost=num("dtDeviceCost","Offline device cost $",0,1e9,false,300);
    var wireBytes=bytes*(1-compression/100);
-   var linkBps=bw*bu;
+   var linkBps=__ovBps!==null?__ovBps:bw*bu;
    // Bandwidth-delay product: one stream cannot exceed window/RTT.
    var perStreamCap=rtt>0?(windowKB*1000*8)/(rtt/1000):Infinity;
    var caps=[["link",linkBps],["parallel streams × window/RTT",parallel*perStreamCap]];
@@ -82,14 +103,14 @@ __lazyFill("transfer-time",{id:"transfer-time",cat:"Data Engineering",name:"Data
    var totalSec=real+fileOverheadSec;
    var done=new Date(Date.now()+totalSec*1000);
    var out=["Data to move: "+fmtBytes(bytes)+(mode==="rows"?"  ("+rows.toLocaleString("en-US")+" rows × "+rowBytes.toLocaleString("en-US")+" B each)":"")+(compression>0?" → "+fmtBytes(wireBytes)+" on the wire after "+compression+"% compression saving":""),
-   "Link: "+bw.toLocaleString("en-US")+" "+bwLabels[String(bu)]+" at "+eff+"% efficiency → effective "+fmtBytes(bps*(eff/100)/8)+"/s",
+   "Link: "+(__ovBps!==null?fmt(__ovBps/1e6)+" Mbps":bw.toLocaleString("en-US")+" "+bwLabels[String(bu)])+" at "+eff+"% efficiency → effective "+fmtBytes(bps*(eff/100)/8)+"/s",
    "Bottleneck: "+bottleneck[0]+" at "+fmt(bps/1e6)+" Mbps"+(rtt>0?" (per-stream cap "+fmt(perStreamCap/1e6)+" Mbps = "+windowKB+" KB window ÷ "+rtt+" ms RTT; "+parallel+" stream(s) → "+fmt(parallel*perStreamCap/1e6)+" Mbps)":"")+".",
    "",
    "At raw line rate (100%):  "+fmtDur(raw),
    "At "+eff+"% efficiency:      "+fmtDur(real)];
    if(fileOverheadSec>0)out.push("Per-file overhead: "+files.toLocaleString("en-US")+" files × "+fileMs+" ms ÷ "+parallel+" streams = "+fmtDur(fileOverheadSec)+" (small files kill throughput — tar/compact first if this dominates).");
    out.push("Total estimated time: "+fmtDur(totalSec),
-   "Starting now, it finishes around: "+done.toLocaleString("en-US",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}));
+   isNaN(done.getTime())?"Starting now, it finishes around: beyond any representable date ("+fmtDur(totalSec)+" — check the size/link units)":"Starting now, it finishes around: "+done.toLocaleString("en-US",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}));
    if(mode==="rows")out.push("Effective rate: "+Math.round(rows/totalSec).toLocaleString("en-US")+" rows/second");
    if(deadlineHrs>0){
      var avail=deadlineHrs*3600-fileOverheadSec;
@@ -112,5 +133,5 @@ __lazyFill("transfer-time",{id:"transfer-time",cat:"Data Engineering",name:"Data
      out.push("  "+r[1]+":  "+fmtDur(bits/(r[0]*1000000)/(eff/100)));
    });
    out.push("","Sizes and speeds use decimal units (1 GB = 1,000 MB, 1 Gbps = 1,000 Mbps), the way storage vendors and networks quote them. Efficiency, window/RTT, per-file overhead and device days/cost are stated assumptions — measure a 1% pilot transfer and calibrate before committing to a migration window.");
-   return out.join("\n");
+   return __note+out.join("\n");
  }});

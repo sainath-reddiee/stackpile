@@ -29,6 +29,7 @@ __lazyFill("csv-delimiter-encoding-detector",{id:"csv-delimiter-encoding-detecto
     if(cur!==""||row.length){row.push(cur);if(fieldQuoted)quotedFields++;rows.push({cells:row,line:rowLine});}
     return {rows:rows,quotedFields:quotedFields,multiline:multiline};
   }
+  if(/(^|[,;\t|])"/m.test(text)&&text.replace(/""/g,"").split('"').length%2===0)throw new Error("A quoted field opens with \" and never closes — fix the quoting (escape inner quotes by doubling: \"\") or paste a clean sample; loaders will swallow following rows into that field.");
   var candidates=[",",";","\t","|","^","~"];
   var best=null;
   candidates.forEach(function(d){
@@ -56,21 +57,23 @@ __lazyFill("csv-delimiter-encoding-detector",{id:"csv-delimiter-encoding-detecto
   var emptyRows=rows.filter(function(r){return r.cells.every(function(c){return c.trim()==="";});});
   var dataRows=rows.filter(function(r){return !r.cells.every(function(c){return c.trim()==="";});});
   if(!dataRows.length)throw new Error("No data rows found — paste actual CSV rows, not just blank lines.");
+  if(!singleCol&&dataRows[0].cells.length!==mode&&dataRows[0].cells.every(function(c){return /^[A-Za-z][A-Za-z0-9_ ]*$/.test(c.trim());})&&new Set(dataRows[0].cells.map(function(c){return c.trim().toLowerCase();})).size===dataRows[0].cells.length)mode=dataRows[0].cells.length;
   var ragged=dataRows.filter(function(r){return r.cells.length!==mode;});
   function cellType(v){
     var s=v.trim();
     if(s===""||/^(null|n\/a|na|none|nil|\\n)$/i.test(s))return "null";
-    if(/^(true|false|yes|no|y|n)$/i.test(s))return "boolean";
+    if(/^(true|false|yes|no)$/i.test(s))return "boolean";
     if(/^-?\d+$/.test(s))return "integer";
     if(/^-?(\d+\.\d*|\.\d+|\d+)([eE][+-]?\d+)?$/.test(s)&&/[.eE]/.test(s))return "decimal";
-    if(/^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2})?)?$/.test(s))return s.length>10?"timestamp":"date";
+    var dm=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+    if(dm){var dt=new Date(Date.UTC(+dm[1],+dm[2]-1,+dm[3]));var ok=dt.getUTCFullYear()===+dm[1]&&dt.getUTCMonth()===+dm[2]-1&&dt.getUTCDate()===+dm[3]&&(dm[4]==null||(+dm[4]<24&&+dm[5]<60&&(dm[6]==null||+dm[6]<60)));return ok?(s.length>10?"timestamp":"date"):"invalid-date";}
     if(/^\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}$/.test(s))return "date-ambiguous";
     if(/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(s))return "email";
     return "string";
   }
   var first=dataRows[0].cells;
   var headerLikely=false,headerWhy="";
-  if(dataRows.length>=2&&!singleCol){
+  if(dataRows.length>=2){
     var firstTypes=first.map(cellType);
     var restTypes=[];
     for(var c=0;c<mode;c++){var t={};dataRows.slice(1).forEach(function(r){var ty=cellType(r.cells[c]==null?"":r.cells[c]);if(ty!=="null")t[ty]=(t[ty]||0)+1;});
@@ -79,7 +82,7 @@ __lazyFill("csv-delimiter-encoding-detector",{id:"csv-delimiter-encoding-detecto
     var distinct=new Set(first.map(function(s){return s.trim().toLowerCase();})).size===first.length;
     var typeClash=firstTypes.some(function(t,i){return t==="string"&&restTypes[i]!=="string"&&restTypes[i]!=="null";});
     var nameLike=first.every(function(s){return /^[A-Za-z][A-Za-z0-9_ ]*$/.test(s.trim());});
-    headerLikely=firstAllText&&distinct&&(typeClash||nameLike);
+    headerLikely=firstAllText&&distinct&&(typeClash||(!singleCol&&nameLike));
     headerWhy=headerLikely?"first row is all distinct text"+(typeClash?" while data rows are typed (number/date/…)":" with identifier-like names"):
       "first row looks like data ("+firstTypes.join(", ")+")"+(!distinct?"; duplicate values in row 1":"");
   }
@@ -100,8 +103,8 @@ __lazyFill("csv-delimiter-encoding-detector",{id:"csv-delimiter-encoding-detecto
     var nonNull=vals.length-nulls;
     var dom=Object.keys(types).sort(function(a,b){return types[b]-types[a];})[0]||"null";
     var purity=nonNull?Math.round(100*(types[dom]||0)/nonNull):0;
-    var sqlType=dom==="integer"&&!leadingZero&&!bigInt?"NUMBER(38,0)":dom==="decimal"?"NUMBER(38,6)":dom==="boolean"?"BOOLEAN":dom==="date"?"DATE":dom==="timestamp"?"TIMESTAMP_NTZ":"VARCHAR";
-    cols.push({name:colNames[c2],dom:dom,purity:purity,nulls:nulls,total:vals.length,leadingZero:leadingZero,bigInt:bigInt,maxLen:maxLen,examples:examples,sqlType:sqlType,
+    var sqlType=types["invalid-date"]?"VARCHAR":dom==="integer"&&!leadingZero&&!bigInt?"NUMBER(38,0)":dom==="decimal"?"NUMBER(38,6)":dom==="boolean"?"BOOLEAN":dom==="date"?"DATE":dom==="timestamp"?"TIMESTAMP_NTZ":"VARCHAR";
+    cols.push({name:colNames[c2],dom:dom,types:types,purity:purity,nulls:nulls,total:vals.length,leadingZero:leadingZero,bigInt:bigInt,maxLen:maxLen,examples:examples,sqlType:sqlType,
       distinct:new Set(vals.map(function(v){return v.trim();})).size});
   }
   /* encoding signals — honest limits: pasted text is already decoded */
@@ -140,6 +143,7 @@ __lazyFill("csv-delimiter-encoding-detector",{id:"csv-delimiter-encoding-detecto
       (col.examples.length?" · e.g. "+col.examples.join(", "):"")+" → "+col.sqlType);
     if(col.leadingZero)out.push("    ⚠ "+col.leadingZero+" value(s) have leading zeros (codes/postcodes) — keep VARCHAR; a numeric load silently destroys them.");
     if(col.bigInt)out.push("    ⚠ "+col.bigInt+" integer(s) have 16+ digits — beyond float53 exactness; load as NUMBER(38,0)/string, never FLOAT.");
+    if(col.dom==="invalid-date"||col.types&&col.types["invalid-date"])out.push("    ⚠ Values look like ISO dates but are not real calendar dates/times (e.g. 2023-02-29) — kept VARCHAR; a DATE load would reject or null them. Fix at source.");
     if(col.dom==="date-ambiguous")out.push("    ⚠ Slash/dash dates are day/month ambiguous (01/02/2026) — confirm DD/MM vs MM/DD with the producer before parsing; do not let the loader guess.");
     if(col.purity<80&&col.dom!=="string"&&col.dom!=="null")out.push("    ⚠ Mixed types in one column — land it as VARCHAR in staging and cast with TRY_CAST, quarantining failures.");
   });

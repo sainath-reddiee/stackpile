@@ -501,7 +501,7 @@
       prompt: "daily revenue by region from orders, exclude cancelled, incremental",
       chainId: "dev-utilities",
       toolId: "dag-dependency-visualiser",
-      toolInput: "extract_orders -> validate_orders | 18\nvalidate_orders -> build_revenue_mart | 35\nextract_customers -> build_revenue_mart | 12\nbuild_revenue_mart -> quality_checks | 8\nquality_checks -> publish_dashboard | 3",
+      toolInput: "extract_orders -> validate_orders | 18\nvalidate_orders -> build_revenue_mart | 35\nextract_customers | 12\nextract_customers -> build_revenue_mart | 35\nbuild_revenue_mart -> quality_checks | 8\nquality_checks -> publish_dashboard | 3",
       expectedArtifacts: ALL_ARTIFACTS
     },
     {

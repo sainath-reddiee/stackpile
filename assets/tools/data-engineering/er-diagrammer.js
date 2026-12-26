@@ -127,7 +127,9 @@ function newCol(name,type){return{name:name,type:normType(type),pk:false,unique:
 function tableKey(t){return (t.schema?t.schema+".":"")+t.name;}
 function findTable(model,name,schema){
   var i,t;
-  if(schema){for(i=0;i<model.tables.length;i++){t=model.tables[i];if(t.name===name&&t.schema===schema)return t;}}
+  if(schema){for(i=0;i<model.tables.length;i++){t=model.tables[i];
+    if((t.name===name||t.alias===name)&&t.schema===schema)return t;}
+    return null; /* schema-qualified reference must match that schema, never a same-named table elsewhere */}
   var hits=model.tables.filter(function(x){return x.name===name||x.alias===name;});
   return hits.length?hits[0]:null;
 }
@@ -216,7 +218,7 @@ function refCardinality(model,r){
   return"many-to-one";
 }
 function topoOrder(model){
-  var names=model.tables.map(tableKey),indeg={},adj={};
+  var names=model.tables.map(tableKey),indeg=Object.create(null),adj=Object.create(null);
   names.forEach(function(n){indeg[n]=0;adj[n]=[];});
   model.refs.forEach(function(r){
     if(r.m2m||r.fromTable===r.toTable)return;
@@ -289,6 +291,10 @@ function parseSqlColumn(item,table,model,fullText,idx){
   var type=tm[1],pos=tm[1].length;
   var pm=rest.slice(pos).match(/^\s*\(\s*\d+(?:\s*,\s*\d+)?\s*\)/);
   if(pm){type+=pm[0].replace(/\s+/g,"");pos+=pm[0].length;}
+  else if(/^(enum|set)$/i.test(type)&&/^\s*\(/.test(rest.slice(pos))){
+    var eopen=rest.indexOf("(",pos),eclose=balancedEnd(rest,eopen,"(",")");
+    if(eclose<0)fail("Unbalanced ENUM/SET value list on column \""+name+"\".",fullText,idx);
+    type+=rest.slice(eopen,eclose+1).replace(/\s+/g," ");pos=eclose+1;}
   if(rest[pos]==="<"){
     var ae=balancedEnd(rest,pos,"<",">");
     if(ae<0)fail("Unbalanced <...> in type of column \""+name+"\".",fullText,idx);
@@ -479,7 +485,10 @@ function applyDbmlRef(model,left,op,right,attrs,text,idx){
   if(attrs){
     splitTop(attrs).forEach(function(p){
       var am=trim(p.text).match(/^(delete|update)\s*:\s*([A-Za-z ]+)$/i);
-      if(am){var v=am[2].trim().toUpperCase();if(am[1].toLowerCase()==="delete")acts.onDelete=v;else acts.onUpdate=v;}
+      if(am){var v=am[2].trim().toUpperCase().replace(/\s+/g," ");
+        if(["CASCADE","SET NULL","SET DEFAULT","RESTRICT","NO ACTION"].indexOf(v)<0)
+          fail("Unsupported Ref action \""+am[2].trim()+"\" — use cascade, set null, set default, restrict or no action.",text,idx);
+        if(am[1].toLowerCase()==="delete")acts.onDelete=v;else acts.onUpdate=v;}
       else if(trim(p.text))fail("Unsupported Ref setting \""+trim(p.text)+"\" — supported: delete:/update: cascade|set null|set default|restrict|no action.",text,idx);
     });
   }
@@ -683,7 +692,7 @@ function parsePrisma(text){
     blocks.push({kind:m[1],name:m[2],body:clean.slice(open+1,close),offset:open+1});
     pos=close+1;
   }
-  var modelNames={},enumNames={};
+  var modelNames=Object.create(null),enumNames=Object.create(null);
   blocks.forEach(function(b){
     if(b.kind==="model")modelNames[b.name]=b;
     if(b.kind==="enum")enumNames[b.name]=b;
@@ -707,14 +716,14 @@ function parsePrisma(text){
     if(!vals.length)fail("Prisma enum "+b.name+" has no values.",text,b.offset);
     model.enums.push({name:b.name,schema:null,values:vals});
   });
-  var relations=[],tableOfModel={};
+  var relations=[],tableOfModel=Object.create(null);
   blocks.filter(function(b){return b.kind==="model";}).forEach(function(b){
     var mapM=b.body.match(/@@map\(\s*"([^"]+)"\s*\)/);
     var schemaM=b.body.match(/@@schema\(\s*"([^"]+)"\s*\)/);
     var table=newTable(mapM?mapM[1]:b.name,schemaM?schemaM[1]:null);
     addTable(model,table,text,b.offset);
     tableOfModel[b.name]=table;
-    b._table=table;b._fields={};b._pending=[];
+    b._table=table;b._fields=Object.create(null);b._pending=[];
     b.body.split("\n").forEach(function(rawLine){
       var line=trim(rawLine);
       if(!line)return;
@@ -735,7 +744,7 @@ function parsePrisma(text){
       }
       var fname=fm[1],ftype=fm[2],mod=fm[3]||"",attrs=fm[4]||"";
       if(/@ignore\b/.test(attrs)){model.warnings.push("Field "+b.name+"."+fname+" is @ignore-d — skipped, not a column.");return;}
-      var isModel=!!modelNames[ftype],isEnum=!!enumNames[ftype],isScalar=!!PRISMA_SCALARS[ftype];
+      var isModel=!!modelNames[ftype],isEnum=!!enumNames[ftype],isScalar=Object.prototype.hasOwnProperty.call(PRISMA_SCALARS,ftype);
       if(!isModel&&!isEnum&&!isScalar)
         fail("Field "+b.name+"."+fname+" has unknown type \""+ftype+"\" — not a Prisma scalar, enum or model in this paste. Define the model/enum or fix the type.",text,b.offset);
       if(isModel){
@@ -764,7 +773,7 @@ function parsePrisma(text){
       var type=isEnum?ftype:PRISMA_SCALARS[ftype];
       var dbM=attrs.match(/@db\.([A-Za-z_][\w]*)(?:\(\s*([\d\s,]+)\))?/);
       if(dbM){
-        if(!PRISMA_DB_TYPES[dbM[1]])
+        if(!Object.prototype.hasOwnProperty.call(PRISMA_DB_TYPES,dbM[1]))
           model.warnings.push("@db."+dbM[1]+" on "+b.name+"."+fname+" is not mapped — base type "+type+" kept; check the DDL type for your database.");
         else type=PRISMA_DB_TYPES[dbM[1]]+(dbM[2]?"("+dbM[2].replace(/\s+/g,"")+")":"");
       }
@@ -815,7 +824,7 @@ function parsePrisma(text){
       else table.indexes.push({name:null,cols:cols,unique:false,type:null});
     });
   });
-  var consumed={};
+  var consumed=Object.create(null);
   relations.forEach(function(rel){
     var key=rel.fromModel+"."+rel.field;
     if(consumed[key])return;
@@ -890,7 +899,8 @@ function parse(text,fmt){
 /* ---------------- DDL export ---------------- */
 var DIALECTS=["postgres","snowflake","bigquery","mysql","sqlite"];
 function quoteIdent(name,dialect){
-  if(dialect==="mysql"||dialect==="bigquery")return"`"+String(name).replace(/`/g,"``")+"`";
+  if(dialect==="bigquery")return"`"+String(name).replace(/\\/g,"\\\\").replace(/`/g,"\\`")+"`";
+  if(dialect==="mysql")return"`"+String(name).replace(/`/g,"``")+"`";
   return'"'+String(name).replace(/"/g,'""')+'"';
 }
 function quoteQualified(qualified,dialect){
@@ -903,6 +913,11 @@ function mapType(col,dialect,model,notes){
     if(dialect==="postgres")return quoteQualified((enumDef.schema?enumDef.schema+".":"")+enumDef.name,dialect);
     if(dialect==="mysql")return"ENUM("+enumDef.values.map(function(v){return"'"+v.name.replace(/'/g,"''")+"'";}).join(", ")+")";
     notes.push("Enum "+enumDef.name+" has no native type in "+dialect+" — column "+col.name+" is text; add a CHECK if you need the value list enforced.");
+    return dialect==="bigquery"?"STRING":dialect==="snowflake"?"VARCHAR":"TEXT";
+  }
+  if(/^(enum|set)\(/.test(col.type)){
+    if(dialect==="mysql")return col.type.toUpperCase();
+    notes.push("Type "+col.type+" on "+col.name+" has no native "+dialect+" equivalent — stored as text; add a CHECK if the value list must be enforced.");
     return dialect==="bigquery"?"STRING":dialect==="snowflake"?"VARCHAR":"TEXT";
   }
   if(p.angle){
@@ -932,11 +947,15 @@ function mapScalar(base,params,dialect,col,notes){
       return dialect==="bigquery"?"INT64":dialect==="sqlite"?"INTEGER":"SMALLINT";
     case "tinyint":
       return dialect==="bigquery"?"INT64":dialect==="sqlite"?"INTEGER":dialect==="postgres"?"SMALLINT":"TINYINT";
-    case "decimal":case "numeric":case "number":
+    case "decimal":case "numeric":case "number":{
+      var dp=params?params.split(",").map(function(x){return parseInt(x,10);}):null;
+      if(dp&&dialect==="bigquery"&&(dp[0]>38||(dp[1]||0)>9)){notes.push("Decimal("+params+") on "+col.name+" exceeds BigQuery NUMERIC(38,9) — emitted as BIGNUMERIC.");return"BIGNUMERIC";}
+      if(dp&&dialect==="snowflake"&&(dp[0]>38||(dp[1]||0)>38)){notes.push("Decimal("+params+") on "+col.name+" exceeds Snowflake NUMBER(38,38) — capped; larger values overflow/round.");return"NUMBER("+Math.min(dp[0],38)+","+Math.min(dp[1]||0,38)+")";}
+      if(dp&&dialect==="mysql"&&(dp[0]>65||(dp[1]||0)>30)){notes.push("Decimal("+params+") on "+col.name+" exceeds MySQL DECIMAL(65,30) — capped.");return"DECIMAL("+Math.min(dp[0],65)+","+Math.min(dp[1]||0,30)+")";}
       if(dialect==="bigquery")return"NUMERIC"+P;
       if(dialect==="snowflake")return"NUMBER"+(P||"(38,0)");
       if(dialect==="sqlite")return"NUMERIC"+P;
-      return"DECIMAL"+P;
+      return"DECIMAL"+P;}
     case "float":case "real":case "float4":
       return dialect==="bigquery"?"FLOAT64":dialect==="sqlite"?"REAL":dialect==="postgres"?"REAL":"FLOAT";
     case "double":case "double precision":case "float8":
@@ -1005,7 +1024,9 @@ function defaultSql(col,dialect,notes){
 function columnDDL(col,table,dialect,model,notes){
   var s="  "+quoteIdent(col.name,dialect)+" "+mapType(col,dialect,model,notes);
   var sqliteInlinePk=dialect==="sqlite"&&col.pk&&table.cols.filter(function(c){return c.pk;}).length===1;
-  if(col.autoIncrement){
+  if(col.autoIncrement&&!/^(int|integer|bigint|smallint|tinyint|int2|int4|int8|long)(\(|\s|$)/.test(col.type)){
+    notes.push("Column "+table.name+"."+col.name+" is autoincrement but typed "+col.type+" — identity/autoincrement needs an integer type, so none is emitted; fix the source type.");
+  }else if(col.autoIncrement){
     if(dialect==="postgres")s+=" GENERATED BY DEFAULT AS IDENTITY";
     else if(dialect==="mysql")s+=" AUTO_INCREMENT";
     else if(dialect==="snowflake")s="  "+quoteIdent(col.name,dialect)+" NUMBER(38,0) AUTOINCREMENT";
@@ -1028,7 +1049,7 @@ function columnDDL(col,table,dialect,model,notes){
 function fkConstraint(fk,dialect){
   var s=(fk.name?"CONSTRAINT "+quoteIdent(fk.name,dialect)+" ":"")+
     "FOREIGN KEY ("+fk.cols.map(function(c){return quoteIdent(c,dialect);}).join(", ")+") REFERENCES "+
-    quoteQualified(fk.refTable,dialect)+" ("+fk.refCols.map(function(c){return quoteIdent(c,dialect);}).join(", ")+")";
+    quoteQualified(fk.refTable,dialect)+(fk.refCols&&fk.refCols.length?" ("+fk.refCols.map(function(c){return quoteIdent(c,dialect);}).join(", ")+")":"");
   if(dialect==="bigquery")return s+" NOT ENFORCED";
   if(fk.onDelete)s+=" ON DELETE "+fk.onDelete;
   if(fk.onUpdate)s+=" ON UPDATE "+fk.onUpdate;
@@ -1070,7 +1091,7 @@ function toDDL(model,dialect){
         e.values.map(function(v){return"'"+v.name.replace(/'/g,"''")+"'";}).join(", ")+");");
     });
   }
-  var topo=topoOrder(model),byKey={};
+  var topo=topoOrder(model),byKey=Object.create(null);
   model.tables.forEach(function(t){byKey[tableKey(t)]=t;});
   var deferFks=topo.cyclic.length>0&&dialect!=="sqlite";
   if(topo.cyclic.length)
@@ -1088,7 +1109,10 @@ function toDDL(model,dialect){
   model.refs.filter(function(r){return r.m2m;}).forEach(function(r){
     var a=splitQualified(r.fromTable).pop(),b=splitQualified(r.toTable).pop();
     var fromT=byKey[r.fromTable],toT=byKey[r.toTable];
-    var jt=newTable(a+"_"+b,null);
+    var jtName=a+"_"+b,jn=2;
+    while(model.tables.some(function(t){return tableKey(t)===jtName;}))jtName=a+"_"+b+"_"+(jn++);
+    var jt=newTable(jtName,null);
+    var aPrefix=a===b?"from_"+a:a,bPrefix=a===b?"to_"+b:b;
     var mkCols=function(cols,prefix,srcT){
       return cols.map(function(cn){
         var src=srcT.cols.filter(function(c){return c.name===cn;})[0];
@@ -1096,7 +1120,7 @@ function toDDL(model,dialect){
         jt.cols.push(nc);return nc.name;
       });
     };
-    var aCols=mkCols(r.fromCols,a,fromT),bCols=mkCols(r.toCols,b,toT);
+    var aCols=mkCols(r.fromCols,aPrefix,fromT),bCols=mkCols(r.toCols,bPrefix,toT);
     jt.fks.push({cols:aCols,refTable:r.fromTable,refCols:r.fromCols.slice(),onDelete:"CASCADE",onUpdate:null,name:null});
     jt.fks.push({cols:bCols,refTable:r.toTable,refCols:r.toCols.slice(),onDelete:"CASCADE",onUpdate:null,name:null});
     out.push("-- Junction table for the many-to-many between "+r.fromTable+" and "+r.toTable+"\n"+
@@ -1209,7 +1233,7 @@ function mermaidAttrName(name){
   return s||"col";
 }
 function toMermaid(model){
-  var notes=[],used={},entityOf={};
+  var notes=[],used=Object.create(null),entityOf=Object.create(null);
   model.tables.forEach(function(t){entityOf[tableKey(t)]=mermaidEntity(tableKey(t),used,notes);});
   var out=["erDiagram"];
   notes.forEach(function(n){out.push("  %% "+n);});
@@ -1227,7 +1251,7 @@ function toMermaid(model){
   });
   model.tables.forEach(function(t){
     out.push("  "+entityOf[tableKey(t)]+" {");
-    var fkCols={};
+    var fkCols=Object.create(null);
     t.fks.forEach(function(fk){fk.cols.forEach(function(c){fkCols[c]=1;});});
     t.cols.forEach(function(c){
       var keys=[];
@@ -1258,7 +1282,7 @@ function toDictionary(model){
       out.push("### "+e.name,"","Values: "+e.values.map(function(v){return"`"+v.name+"`";}).join(", "),"");
     });
   }
-  var topo=topoOrder(model),byKey={};
+  var topo=topoOrder(model),byKey=Object.create(null);
   model.tables.forEach(function(t){byKey[tableKey(t)]=t;});
   topo.order.forEach(function(k){
     var t=byKey[k];
@@ -1320,12 +1344,12 @@ function diffModels(oldM,newM,dialect){
   dialect=dialect||"postgres";
   if(DIALECTS.indexOf(dialect)<0)throw new Error("Unknown dialect \""+dialect+"\".");
   var notes=[],up=[],down=[],warn=[];
-  var oldBy={},newBy={};
+  var oldBy=Object.create(null),newBy=Object.create(null);
   oldM.tables.forEach(function(t){oldBy[tableKey(t)]=t;});
   newM.tables.forEach(function(t){newBy[tableKey(t)]=t;});
   var q=function(n){return quoteIdent(n,dialect);};
   var qq=function(n){return quoteQualified(n,dialect);};
-  var oldEnums={},newEnums={};
+  var oldEnums=Object.create(null),newEnums=Object.create(null);
   oldM.enums.forEach(function(e){oldEnums[e.name]=e;});
   newM.enums.forEach(function(e){newEnums[e.name]=e;});
   Object.keys(newEnums).forEach(function(name){
@@ -1335,6 +1359,13 @@ function diffModels(oldM,newM,dialect){
       down.unshift(dialect==="postgres"?"DROP TYPE "+q(name)+";":"-- drop enum "+name);
       return;
     }
+    oldEnums[name].values.forEach(function(v){
+      if(!newEnums[name].values.some(function(x){return x.name===v.name;})){
+        up.push("-- enum "+name+" loses value '"+v.name+"' — recreating the type and rewriting dependent columns is manual; rows holding '"+v.name+"' must be migrated first");
+        down.unshift("-- restore enum value '"+v.name+"' on "+name+" manually");
+        warn.push("Removing enum value '"+v.name+"' from "+name+" breaks rows/readers still using it.");
+      }
+    });
     newEnums[name].values.forEach(function(v){
       if(!oldEnums[name].values.some(function(x){return x.name===v.name;})){
         up.push(dialect==="postgres"?"ALTER TYPE "+q(name)+" ADD VALUE '"+v.name.replace(/'/g,"''")+"';"
@@ -1347,17 +1378,24 @@ function diffModels(oldM,newM,dialect){
   topoOrder(newM).order.forEach(function(k){
     if(oldBy[k])return;
     up.push(createTableDDL(newBy[k],dialect,newM,notes,{}));
+    newBy[k].indexes.forEach(function(ix){
+      if(dialect==="bigquery"||dialect==="snowflake"){up.push("-- index on "+k+"("+ix.cols.join(", ")+") — not emitted for "+dialect);return;}
+      var iname=ix.name||("idx_"+newBy[k].name+"_"+ix.cols.join("_"));
+      up.push("CREATE "+(ix.unique?"UNIQUE ":"")+"INDEX "+q(iname)+" ON "+qq(k)+" ("+ix.cols.map(q).join(", ")+");");
+    });
     down.unshift("DROP TABLE "+qq(k)+";");
   });
   Object.keys(newBy).forEach(function(k){
     var o=oldBy[k];if(!o)return;
-    var nt=newBy[k],oCols={},nCols={};
+    var nt=newBy[k],oCols=Object.create(null),nCols=Object.create(null);
     o.cols.forEach(function(c){oCols[c.name]=c;});
     nt.cols.forEach(function(c){nCols[c.name]=c;});
     nt.cols.forEach(function(c){
       var oc=oCols[c.name];
       if(!oc){
         up.push("ALTER TABLE "+qq(k)+" ADD COLUMN "+trim(columnDDL(c,nt,dialect,newM,notes))+";");
+        if(c.unique&&!c.pk)up.push(dialect==="bigquery"?"-- UNIQUE on "+k+"."+c.name+" is not enforced by BigQuery — enforce it in the load"
+          :"ALTER TABLE "+qq(k)+" ADD CONSTRAINT "+q("uq_"+nt.name+"_"+c.name)+" UNIQUE ("+q(c.name)+");");
         down.unshift("ALTER TABLE "+qq(k)+" DROP COLUMN "+q(c.name)+";");
         if(c.notNull&&c["default"]==null&&!c.autoIncrement)
           warn.push("Adding NOT NULL column "+k+"."+c.name+" with no default fails on a non-empty table — add it nullable, backfill, then set NOT NULL.");
@@ -1366,7 +1404,9 @@ function diffModels(oldM,newM,dialect){
       }
       if(normType(oc.type)!==normType(c.type)){
         var newType=mapType(c,dialect,newM,notes);
-        if(dialect==="postgres"||dialect==="snowflake")
+        if(dialect==="snowflake")
+          up.push("ALTER TABLE "+qq(k)+" ALTER COLUMN "+q(c.name)+" SET DATA TYPE "+newType+";");
+        else if(dialect==="postgres")
           up.push("ALTER TABLE "+qq(k)+" ALTER COLUMN "+q(c.name)+" TYPE "+newType+";");
         else if(dialect==="mysql")
           up.push("ALTER TABLE "+qq(k)+" MODIFY COLUMN "+trim(columnDDL(c,nt,dialect,newM,notes))+";");
@@ -1394,6 +1434,43 @@ function diffModels(oldM,newM,dialect){
       down.unshift("ALTER TABLE "+qq(k)+" ADD COLUMN "+trim(columnDDL(c,o,dialect,oldM,notes))+"; -- data in this column is NOT restored by the down migration");
       warn.push("Dropping column "+k+"."+c.name+" destroys its data and takes a lock — confirm nothing reads it.");
     });
+    nt.cols.forEach(function(c){
+      var oc=oCols[c.name];if(!oc)return;
+      var od=oc.defaultKind==="now"?"CURRENT_TIMESTAMP":oc.defaultKind==="uuid"?"generated uuid":oc["default"];
+      var nd=c.defaultKind==="now"?"CURRENT_TIMESTAMP":c.defaultKind==="uuid"?"generated uuid":c["default"];
+      if(String(od==null?"":od)!==String(nd==null?"":nd)){
+        var defVal=defaultSql(c,dialect,notes);
+        if(dialect==="postgres"||dialect==="snowflake"||dialect==="bigquery")
+          up.push("ALTER TABLE "+qq(k)+" ALTER COLUMN "+q(c.name)+(defVal!=null?" SET DEFAULT "+defVal+";":" DROP DEFAULT;"));
+        else if(dialect==="mysql")
+          up.push("ALTER TABLE "+qq(k)+" ALTER COLUMN "+q(c.name)+(defVal!=null?" SET DEFAULT "+defVal+";":" DROP DEFAULT;"));
+        else up.push("-- default of "+k+"."+c.name+" changes "+(od==null?"(none)":od)+" -> "+(nd==null?"(none)":nd)+": SQLite needs a table rebuild");
+        down.unshift("-- revert default of "+k+"."+c.name+" to "+(od==null?"(none)":od)+" manually");
+      }
+      if(!!oc.unique!==!!c.unique&&!(c.pk||oc.pk)){
+        if(c.unique)up.push(dialect==="bigquery"?"-- UNIQUE on "+k+"."+c.name+" is not enforced by BigQuery — enforce it in the load"
+          :"ALTER TABLE "+qq(k)+" ADD CONSTRAINT "+q("uq_"+nt.name+"_"+c.name)+" UNIQUE ("+q(c.name)+");");
+        else up.push(dialect==="bigquery"?"-- UNIQUE on "+k+"."+c.name+" was never enforced by BigQuery"
+          :dialect==="mysql"?"ALTER TABLE "+qq(k)+" DROP INDEX "+q("uq_"+nt.name+"_"+c.name)+"; -- constraint name assumed"
+          :"ALTER TABLE "+qq(k)+" DROP CONSTRAINT "+q("uq_"+nt.name+"_"+c.name)+"; -- constraint name assumed");
+        down.unshift("-- revert UNIQUE on "+k+"."+c.name+" manually");
+        if(c.unique)warn.push("Adding UNIQUE on "+k+"."+c.name+" fails if duplicates exist.");
+      }
+    });
+    var ckKey=function(ck){return ck.expr.replace(/\s+/g," ").toLowerCase();};
+    nt.checks.forEach(function(ck){
+      if(o.checks.some(function(x){return ckKey(x)===ckKey(ck);}))return;
+      up.push(dialect==="bigquery"?"-- CHECK ("+ck.expr+") on "+k+" has no BigQuery equivalent — enforce it in the load"
+        :"ALTER TABLE "+qq(k)+" ADD "+(ck.name?"CONSTRAINT "+q(ck.name)+" ":"")+"CHECK ("+ck.expr+");");
+      down.unshift("-- drop CHECK ("+ck.expr+") on "+k+" manually (constraint name may be generated)");
+      warn.push("Adding CHECK ("+ck.expr+") on "+k+" validates existing rows.");
+    });
+    o.checks.forEach(function(ck){
+      if(nt.checks.some(function(x){return ckKey(x)===ckKey(ck);}))return;
+      up.push(dialect==="bigquery"?"-- CHECK ("+ck.expr+") on "+k+" was never enforced by BigQuery"
+        :"ALTER TABLE "+qq(k)+" DROP CONSTRAINT "+q(ck.name||("ck_"+o.name+"_check"))+"; -- constraint name assumed; check the real one");
+      down.unshift("ALTER TABLE "+qq(k)+" ADD CHECK ("+ck.expr+");");
+    });
     var oPk=o.cols.filter(function(c){return c.pk;}).map(function(c){return c.name;}).join(",");
     var nPk=nt.cols.filter(function(c){return c.pk;}).map(function(c){return c.name;}).join(",");
     if(oPk!==nPk){
@@ -1413,6 +1490,7 @@ function diffModels(oldM,newM,dialect){
     o.fks.forEach(function(fk){
       if(nt.fks.some(function(x){return fkKey(x)===fkKey(fk);}))return;
       up.push(dialect==="sqlite"?"-- remove foreign key "+fkKey(fk)+" on "+k+": SQLite needs a table rebuild"
+        :dialect==="mysql"?"ALTER TABLE "+qq(k)+" DROP FOREIGN KEY "+q(fk.name||("fk_"+o.name+"_"+fk.cols.join("_")))+"; -- constraint name assumed; check the real one"
         :"ALTER TABLE "+qq(k)+" DROP CONSTRAINT "+q(fk.name||("fk_"+o.name+"_"+fk.cols.join("_")))+"; -- constraint name assumed; check the real one");
       down.unshift(dialect==="sqlite"?"-- re-add foreign key "+fkKey(fk)+" on "+k+" via table rebuild"
         :"ALTER TABLE "+qq(k)+" ADD "+fkConstraint(fk,dialect)+";");
@@ -1428,7 +1506,8 @@ function diffModels(oldM,newM,dialect){
     o.indexes.forEach(function(ix){
       if(nt.indexes.some(function(x){return x.cols.join(",")===ix.cols.join(",")&&!!x.unique===!!ix.unique;}))return;
       var iname=ix.name||("idx_"+o.name+"_"+ix.cols.join("_"));
-      up.push("DROP INDEX "+q(iname)+(dialect==="mysql"?" ON "+qq(k):"")+";");
+      up.push(dialect==="bigquery"||dialect==="snowflake"?"-- index "+iname+" on "+k+" — no secondary index to drop in "+dialect
+        :"DROP INDEX "+q(iname)+(dialect==="mysql"?" ON "+qq(k):"")+";");
       down.unshift("CREATE "+(ix.unique?"UNIQUE ":"")+"INDEX "+q(iname)+" ON "+qq(k)+" ("+ix.cols.map(q).join(", ")+");");
     });
   });
@@ -1454,7 +1533,7 @@ function diffModels(oldM,newM,dialect){
 function renderSVG(model){
   var tables=model.tables;
   var cols=Math.max(1,Math.ceil(Math.sqrt(tables.length)));
-  var boxW=260,rowH=19,headH=28,gapX=70,gapY=46,pad=24,pos={};
+  var boxW=260,rowH=19,headH=28,gapX=70,gapY=46,pad=24,pos=Object.create(null);
   tables.forEach(function(t,i){
     pos[tableKey(t)]={x:pad+(i%cols)*(boxW+gapX),y:0,h:headH+t.cols.length*rowH+8};
   });

@@ -1,5 +1,175 @@
 /* Stackpile tool: ge-generator (Data Engineering). Loaded on demand by assets/js/tool-lazy.js. */
 "use strict";
+
+/* Input flexibility: DDL / dbt schema.yml / JSON / CSV sample -> native DSL.
+   Native input returns null (unchanged). Detected note names assumptions. */
+function __flexGe(inp){
+  var s=String(inp==null?"":inp),t=s.trim();if(!t)return null;
+  var TARGET="ge";
+  function inferType(vals){var v=vals.filter(function(x){return x!=null&&String(x).trim()!=="";});
+    if(!v.length)return "string";
+    function all(re){return v.every(function(x){return re.test(String(x).trim());});}
+    if(all(/^(true|false)$/i))return "boolean";if(all(/^[+-]?\d+$/))return "bigint";
+    if(all(/^[+-]?(\d+\.\d+|\d+)([eE][+-]?\d+)?$/))return "decimal(18,2)";
+    if(all(/^\d{4}-\d{2}-\d{2}$/))return "date";if(all(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/))return "timestamp";return "string";}
+  function build(table,cols,rows,kind,extra){
+    cols.forEach(function(c,i){
+      if(rows&&rows.length){var vals=rows.map(function(r){return r[i];});
+        var present=vals.filter(function(x){return x!=null&&String(x).trim()!=="";});
+        if(!c.type)c.type=inferType(vals);
+        if(present.length===rows.length)c.notNull=true;
+        var uniq={};present.forEach(function(x){uniq[String(x)]=1;});
+        if(rows.length>1&&present.length===rows.length&&Object.keys(uniq).length===rows.length&&(/_id$/i.test(c.name)||/^id$/i.test(c.name)))c.unique=true;
+      }
+      if(!c.type)c.type="string";
+    });
+    var native;
+    if(TARGET==="rule"){
+      native=table+" | "+cols.map(function(c){var r=[];
+        if(c.pk||c.unique)r.push("unique");if(c.pk||c.notNull)r.push("notnull");
+        if(c.range)r.push("range="+c.range[0]+".."+c.range[1]);
+        if(c.values)r.push("values["+c.values.join("|")+"]");
+        if(c.ref)r.push("references="+c.ref);
+        if(!r.length)r.push("nullable");
+        return c.name+": "+r.join(", ");}).join(" | ");
+    }else if(TARGET==="sql"){
+      native=cols.map(function(c){var r=[];
+        if(c.pk||c.unique)r.push("unique");if(c.pk||c.notNull)r.push("notnull");
+        if(c.range)r.push("range="+c.range[0]+".."+c.range[1]);
+        if(c.values)r.push("values="+c.values.join("|"));
+        if(c.ref)r.push("references="+c.ref);
+        return c.name+(r.length?"; "+r.join(", "):"");}).join("\n");
+    }else if(TARGET==="ge"){
+      native=table+": "+cols.map(function(c){var r=[];
+        if(c.pk||c.unique)r.push("unique");if(c.pk||c.notNull)r.push("notnull");
+        if(c.range)r.push("range="+c.range[0]+".."+c.range[1]);
+        if(c.values)r.push("values="+c.values.join("|"));
+        if(c.ref)r.push("references="+c.ref);
+        return c.name+(r.length?"["+r.join(",")+"]":"");}).join(", ");
+    }else{ /* odcs */
+      native=table+": "+cols.map(function(c){var r=[];
+        if(c.pk)r.push("pk");else{if(c.notNull)r.push("not null");if(c.unique)r.push("unique");}
+        if(/(email|phone|ssn|aadhaar|passport)/i.test(c.name))r.push("pii");
+        return c.name+" "+c.type+(r.length?" "+r.join(" "):"");}).join(", ");
+    }
+    return {native:native,table:table,
+      note:"# Detected: "+kind+" ("+cols.length+" columns"+(rows&&rows.length?", "+rows.length+" sample rows":"")+") — only declared pk/unique/not-null/CHECK/FK constraints carried over"+(rows&&rows.length?"; sample-unique id columns marked unique, NOT assumed primary key":"")+(table==="dataset"||table==="my_table"?"; table name unknown, rename '"+table+"'":"")+(extra?"; "+extra:"")+". Verify before relying on these checks."};
+  }
+  function splitTop(str){var out=[],depth=0,cur="",q=null;
+    for(var i=0;i<str.length;i++){var ch=str[i];
+      if(q){cur+=ch;if(ch===q)q=null;continue;}
+      if(ch==="'"||ch==='"'){q=ch;cur+=ch;continue;}
+      if(ch==="(")depth++;if(ch===")")depth--;
+      if(ch===","&&depth===0){out.push(cur);cur="";}else cur+=ch;}
+    if(cur.trim())out.push(cur);return out.map(function(x){return x.trim();}).filter(Boolean);}
+  /* CREATE TABLE DDL (odcs already native) */
+  var ddl=t.match(/create\s+table\s+(?:if\s+not\s+exists\s+)?"?([a-z_][\w.]*)"?\s*\(([\s\S]*)\)\s*;?\s*$/i);
+  if(ddl&&TARGET!=="odcs"){
+    var table=ddl[1],cols=[],byName={};
+    splitTop(ddl[2]).forEach(function(part){
+      var m;
+      if((m=part.match(/^(?:constraint\s+\w+\s+)?primary\s+key\s*\(([^)]+)\)/i))){
+        m[1].split(",").forEach(function(n){n=n.trim().replace(/"/g,"");if(byName[n.toLowerCase()]){byName[n.toLowerCase()].pk=true;byName[n.toLowerCase()].notNull=true;}});return;}
+      if((m=part.match(/^(?:constraint\s+\w+\s+)?foreign\s+key\s*\((\w+)\)\s*references\s+([a-z_][\w.]*)\s*\(\s*(\w+)\s*\)/i))){
+        if(byName[m[1].toLowerCase()])byName[m[1].toLowerCase()].ref=m[2]+"."+m[3];return;}
+      if((m=part.match(/^(?:constraint\s+\w+\s+)?unique\s*\(([^)]+)\)/i))){
+        m[1].split(",").forEach(function(n){n=n.trim();if(byName[n.toLowerCase()])byName[n.toLowerCase()].unique=true;});return;}
+      if(/^(constraint|check|key|index)\b/i.test(part))return;
+      m=part.match(/^"?([a-z_]\w*)"?\s+([a-z][\w]*(?:\s*\([^)]*\))?)([\s\S]*)$/i);
+      if(!m)return;
+      var c={name:m[1],type:m[2].toLowerCase().replace(/\s+/g,""),rest:m[3]||""};
+      if(/\bprimary\s+key\b/i.test(c.rest)){c.pk=true;c.notNull=true;}
+      if(/\bnot\s+null\b/i.test(c.rest))c.notNull=true;
+      if(/\bunique\b/i.test(c.rest))c.unique=true;
+      var rm=c.rest.match(/\breferences\s+([a-z_][\w.]*)\s*\(\s*(\w+)\s*\)/i);if(rm)c.ref=rm[1]+"."+rm[2];
+      var cm=c.rest.match(/check\s*\(\s*\w+\s+between\s+(-?[\d.]+)\s+and\s+(-?[\d.]+)\s*\)/i);
+      if(cm)c.range=[cm[1],cm[2]];
+      var im=c.rest.match(/check\s*\(\s*\w+\s+in\s*\(([^)]+)\)\s*\)/i);
+      if(im)c.values=splitTop(im[1]).map(function(v){return v.replace(/^'|'$/g,"").replace(/''/g,"'");});
+      cols.push(c);byName[c.name.toLowerCase()]=c;
+    });
+    if(cols.length)return build(table,cols,[],"CREATE TABLE DDL");
+    throw new Error("Detected CREATE TABLE but no columns parsed — check the DDL, or use the native syntax in the hint above.");
+  }
+  /* dbt schema.yml */
+  if(/^(version\s*:|models\s*:|sources\s*:)/m.test(t)&&/columns\s*:/.test(t)){
+    var lines=t.split(/\r?\n/),stable=null,scols=[],cur=null,others=[],inCols=false;
+    lines.forEach(function(line){var m;
+      if(/^\s*columns:\s*$/.test(line)){inCols=true;return;}
+      if((m=line.match(/^(\s*)-\s*name:\s*([\w]+)\s*$/))){
+        if(inCols&&m[1].length>=4&&stable&&!others.length){cur={name:m[2]};scols.push(cur);}
+        else if(!stable){stable=m[2];inCols=false;}
+        else if(m[1].length<4){others.push(m[2]);cur=null;inCols=false;}
+        return;}
+      if(!cur)return;
+      if((m=line.match(/^\s*data_type:\s*([\w() ,]+)\s*$/i)))cur.type=m[1].trim();
+      if(/^\s*(data_)?tests\s*:/.test(line)||/^\s*-\s/.test(line)){
+        if(/\bunique\b/.test(line))cur.unique=true;
+        if(/\bnot_null\b/.test(line))cur.notNull=true;
+        var vm=line.match(/accepted_values[^[]*\[([^\]]+)\]/)||line.match(/values\s*:\s*\[([^\]]+)\]/);
+        if(vm)cur.values=vm[1].split(",").map(function(v){return v.trim().replace(/^['"]|['"]$/g,"");}).filter(Boolean);
+        var rel=line.match(/relationships[\s\S]*?to:\s*ref\(['"]([\w]+)['"]\)[\s\S]*?field:\s*(\w+)/);
+        if(rel)cur.ref=rel[1]+"."+rel[2];
+      }
+    });
+    if(stable&&scols.length)return build(stable,scols,[],"dbt schema.yml"+(others.length?" (first model; also present: "+others.join(", ")+")":""));
+    throw new Error("Detected dbt schema.yml but no model with columns found — expected models: - name: orders / columns: - name: order_id.");
+  }
+  /* JSON sample */
+  if(/^[\[{]/.test(t)){
+    var data=null;try{data=JSON.parse(t);}catch(e){
+      var nd=t.split(/\r?\n/).filter(function(l){return l.trim();});
+      try{data=nd.map(function(l){return JSON.parse(l);});}catch(e2){}}
+    if(data!=null){
+      var rows=Array.isArray(data)?data:[data];
+      if(rows.length&&rows.every(function(r){return r&&typeof r==="object"&&!Array.isArray(r);})){
+        var names=[],seen={};
+        rows.forEach(function(r){Object.keys(r).forEach(function(k){if(!seen[k]&&/^[A-Za-z_]\w*$/.test(k)){seen[k]=1;names.push(k);}});});
+        if(names.length)return build("dataset",names.map(function(n){return{name:n};}),
+          rows.map(function(r){return names.map(function(n){return r[n];});}),"JSON sample");
+      }
+      throw new Error("Detected JSON but not an object/array of objects with identifier keys.");
+    }
+  }
+  /* CSV sample */
+  var csvLines=t.split(/\r?\n/).filter(function(l){return l.trim();});
+  if(csvLines.length>=2&&csvLines[0].indexOf(",")>=0&&!/:/.test(csvLines[0])){
+    function splitCsv(line){var out=[],cur="",q=false;
+      for(var i=0;i<line.length;i++){var ch=line[i];
+        if(q){if(ch==='"'){if(line[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
+        else if(ch==='"')q=true;else if(ch===","){out.push(cur.trim());cur="";}else cur+=ch;}
+      out.push(cur.trim());return out;}
+    var header=splitCsv(csvLines[0]);
+    if(header.length>=2&&header.every(function(h){return /^[A-Za-z_][\w ]*$/.test(h);})){
+      var crows=csvLines.slice(1).map(splitCsv);
+      if(crows.every(function(r){return r.length===header.length;}))
+        return build("dataset",header.map(function(h){return{name:h.replace(/\s+/g,"_")};}),crows,"CSV sample");
+    }
+  }
+  /* comma column list (dq-sql only): order_id, email, total */
+  if(TARGET==="sql"&&csvLines.length===1&&t.indexOf(",")>=0&&t.split(",").every(function(x){return /^[A-Za-z_]\w*$/.test(x.trim());})){
+    return build("my_table",t.split(",").map(function(x){return{name:x.trim()};}),[],"comma-separated column list","table name from the Table field above");
+  }
+  /* English rules, one per line (dq-rule-gen only) */
+  if(TARGET==="rule"&&/\b(must be|should be)\b/i.test(t)){
+    var etable="my_table",ecols=[],ok=true;
+    t.split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean).forEach(function(line){
+      var tm=line.match(/^table\s+([a-z_][\w.]*)\s*:?$/i);if(tm){etable=tm[1];return;}
+      var m=line.match(/^([a-z_]\w*)\s+(?:must be|should be|is)\s+(.+)$/i);
+      if(!m){ok=false;return;}
+      var c={name:m[1]},rest=m[2].toLowerCase();
+      if(/\bunique\b/.test(rest))c.unique=true;
+      if(/\bnot null\b/.test(rest))c.notNull=true;
+      var bm=rest.match(/between\s+(-?[\d.]+)\s+and\s+(-?[\d.]+)/);if(bm)c.range=[bm[1],bm[2]];
+      var vm=m[2].match(/(?:one of|in)\s*\(?\s*([a-z0-9_ ,|']+)\)?\s*$/i);
+      if(vm&&!bm)c.values=vm[1].split(/[,|]/).map(function(v){return v.trim().replace(/^'|'$/g,"");}).filter(Boolean);
+      if(!c.unique&&!c.notNull&&!c.range&&!c.values)ok=false;
+      ecols.push(c);
+    });
+    if(ok&&ecols.length)return build(etable,ecols,[],"English rules (one per line)");
+  }
+  return null;
+}
 __lazyFill("ge-generator",{id:"ge-generator",cat:"Data Engineering",name:"Great Expectations Snippet Generator",desc:"Generate Great Expectations Python expectations for a table — row count, nulls, uniqueness, value ranges.",
  sample:"orders[rowcount=1..1000000]: order_id[unique,notnull], total[range=0..100000,notnull], status[values=paid|pending|refunded], placed_on[notnull]",
  extras:'<div class="row"><div><label class="f" for="geDialect">Custom-SQL dialect (referential/freshness)</label><select id="geDialect"><option value="snowflake" selected>Snowflake</option><option value="postgres">Postgres</option><option value="bigquery">BigQuery</option><option value="sqlserver">SQL Server</option><option value="duckdb">DuckDB</option></select></div></div><p class="hint">Syntax: <code>table[rowcount=1..1000000]: col[tag,tag], col2[tag]</code>. Shared tags: <code>unique</code> <code>notnull</code> <code>nullable</code> <code>range=0..100</code> <code>values=a|b|c</code> <code>regex=pattern</code> (last tag) <code>references=other_table.column</code> <code>fresh&lt;=26h</code> <code>gte=other_col</code> <code>lte=other_col</code> <code>eq=other_col</code> <code>unique_with=other_col</code> <code>severity=warn|fail</code> <code>threshold=N</code>. GX has no native cross-table or relative-time expectation, so referential/freshness are emitted as CUSTOM_SQL_CHECKS with severity/threshold meta. Consistency targets must be declared as columns too.</p>',
@@ -10,7 +180,7 @@ __lazyFill("ge-generator",{id:"ge-generator",cat:"Data Engineering",name:"Great 
   /* Input:  table[rowcount=min..max]: col[tag,tag], col2[range=0..100], ...
      A plain untagged column gets only an existence check — uniqueness and
      not-null are never assumed from column position or name. */
-  var text=String(inp==null?"":inp).trim();
+  var text=String(inp==null?"":inp).trim();  var __flex=__flexGe(inp);if(__flex)text=__flex.native;
   if(!text)throw new Error("Use: table: col[unique,notnull], total[range=0..100000], status[values=paid|pending]");
   var colon=text.indexOf(":");
   if(colon<0)throw new Error("Use: table: col1[unique,notnull], col2[range=0..100] — the table name goes before the first ':'.");
@@ -174,5 +344,5 @@ __lazyFill("ge-generator",{id:"ge-generator",cat:"Data Engineering",name:"Great 
     lines.push("]");
   }
   lines.push("validator.save_expectation_suite(discard_failed_expectations=False)");
-  return lines.join("\n");
+  return (__flex?__flex.note+"\n":"")+lines.join("\n");
  }});

@@ -18,6 +18,20 @@ function __flexPartition(inp){
     var mult={k:1e3,m:1e6,b:1e9,t:1e12,thousand:1e3,million:1e6,billion:1e9,trillion:1e12}[(m[2]||"").toLowerCase()]||1;
     return parseFloat(m[1].replace(/,/g,""))*mult;
   }
+  var __ddl=t.match(/create\s+table\s+(?:if\s+not\s+exists\s+)?([`"\w.]+)\s*\(([\s\S]*?)\)\s*(?:;|--|\/\*|$)/i);
+  if(__ddl){
+    var __cols=__ddl[2].split(",").map(function(x){return x.trim().split(/\s+/)[0].replace(/[`"]/g,"");}).filter(function(c){return /^[A-Za-z_]\w*$/.test(c);});
+    var __rowsM=t.match(/([\d,.]+)\s*(k|m|b|t|thousand|million|billion|trillion)?\s*(?:rows?|records?)\b/i);
+    var __gbM=t.match(/([\d,.]+)\s*(gb|tb)\b/i);
+    if(!__rowsM&&!__gbM)throw new Error("Detected: CREATE TABLE DDL for "+__ddl[1].replace(/[`"]/g,"")+" (columns: "+__cols.join(", ")+") — partitioning advice also needs size. Use: "+__ddl[1].replace(/[`"]/g,"")+" | 2.4B | "+(__cols.filter(function(c){return /date|_at$|region|status|country/i.test(c);}).join(", ")||__cols[0]||"event_date")+" | daily append");
+    var __mult={k:1e3,m:1e6,b:1e9,t:1e12,thousand:1e3,million:1e6,billion:1e9,trillion:1e12}[((__rowsM&&__rowsM[2])||"").toLowerCase()]||1;
+    var __rows=__rowsM?Math.round(parseFloat(__rowsM[1].replace(/,/g,""))*__mult):Math.round(parseFloat(__gbM[1].replace(/,/g,""))*(/tb/i.test(__gbM[2])?1024:1)*1e9/200);
+    var __filt=__cols.filter(function(c){return /date|_at$|_on$|region|status|country|type/i.test(c);});
+    if(!__filt.length)__filt=[__cols[0]];
+    var __writes=/stream/i.test(t)?"streaming":/merge|upsert/i.test(t)?"merge":"daily append";
+    return {native:__ddl[1].replace(/[`"]/g,"")+" | "+__rows+" | "+__filt.join(", ")+" | "+__writes,
+      note:"Detected: CREATE TABLE DDL (table="+__ddl[1].replace(/[`"]/g,"")+", columns="+__cols.join(", ")+") — assumptions: filters="+__filt.join(", ")+" (date/low-cardinality columns; edit if queries filter differently), write="+__writes+(__rowsM?"":", rows estimated from size at ~200 bytes/row")+"."};
+  }
   var rows=scaled(/([\d,.]+)\s*(k|m|b|t|thousand|million|billion|trillion)?\s*(?:rows?|records?)\b/i);
   var gbDay=null,gm;
   if((gm=t.match(/([\d,.]+)\s*(gb|tb|mb)\s*(?:\/|per)\s*day/i))){
@@ -70,10 +84,18 @@ __lazyFill("partition-advisor",{id:"partition-advisor",cat:"Data Engineering",na
    var table=p[0];
    if(!table||!/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*){0,2}$/.test(table))
      throw new Error("Table name '"+table+"' is not a valid (optionally schema-qualified) identifier.");
-   var rm=p[1].replace(/[,_ ]/g,"").match(/^(\d+(?:\.\d+)?)([kKmMbBtT])?$/);
-   if(!rm)throw new Error("Row count '"+p[1]+"' is not a number — use plain digits or a suffix: 5000000, 5M, 2.4B. Guessing here would flip the verdict.");
-   var mult={k:1e3,m:1e6,b:1e9,t:1e12}[(rm[2]||"").toLowerCase()]||1;
-   var rows=Math.round(parseFloat(rm[1])*mult);
+   var __rb=(typeof $!=="undefined"&&$("paRowBytes")&&parseFloat($("paRowBytes").value))||200;
+   var __szm=p[1].replace(/,/g,"").match(/^(\d+(?:\.\d+)?)\s*(KiB|MiB|GiB|TiB|KB|MB|GB|TB)$/i);
+   var rm=p[1].replace(/[,_]/g,"").match(/^(\d+(?:\.\d+)?)(?:\s*(k|m|b|t|thousand|million|billion|trillion))?\s*(?:rows?|records?)?$/i)
+     ||p[1].replace(/,/g,"").match(/^(\d+(?:\.\d+)?)e(\d+)$/i);
+   if(!__szm&&!rm)throw new Error("Row count '"+p[1]+"' is not a number — use plain digits or a suffix: 5000000, 5M, 2.4B, 2.4 billion rows, or a size like 480 GB. Guessing here would flip the verdict.");
+   var rows;
+   if(__szm){var __gm={KB:1/1048576,KIB:1/1048576,MB:1/1024,MIB:1/1024,GB:1,GIB:1,TB:1024,TIB:1024}[__szm[2].toUpperCase()];
+     rows=Math.round(parseFloat(__szm[1])*__gm*1e9/__rb);
+     p[1]=p[1]+" (≈"+rows.toLocaleString("en-US")+" rows at "+__rb+" bytes/row)";}
+   else if(/e\d+$/i.test(p[1].replace(/,/g,"").trim()))rows=Math.round(parseFloat(p[1].replace(/,/g,"")));
+   else{var mult={k:1e3,m:1e6,b:1e9,t:1e12,thousand:1e3,million:1e6,billion:1e9,trillion:1e12}[(rm[2]||"").toLowerCase()]||1;
+     rows=Math.round(parseFloat(rm[1])*mult);}
    if(!(rows>0))throw new Error("Row count must be positive (got '"+p[1]+"').");
    // Filters, with optional cardinality annotation: region(50), user_id(high)
    var filters=[],seen={},dupFilters=[];

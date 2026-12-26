@@ -46,6 +46,25 @@ __lazyFill("pii-scan-mask",{id:"pii-scan-mask",cat:"Data Engineering",name:"PII 
      else notes.push("JWT-shaped token left unmasked (header does not decode to an alg JSON — likely not a JWT)");});
    scan(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g,function(m){
      add("AWS_KEY","AWS access key",m.index,m.index+m[0].length,m[0],m[0].slice(0,4)+"************","[AWS_KEY]","rotate it — a key in text is a leaked key");});
+   // URL credentials: scheme://user:pass@host — mask user:pass, keep host for debugging.
+   scan(/\b[a-z][a-z0-9+.-]*:\/\/([^\s\/:@]+):([^\s\/@]+)@/gi,function(m){
+     var cred=m[1]+":"+m[2],cs=m.index+m[0].indexOf(cred);
+     add("URL_CRED","URL credentials (user:password in URL)",cs,cs+cred.length,cred.toLowerCase(),"***:***","***:***");});
+   // Labelled secrets: password=..., api_key: ..., bearer <token>
+   scan(/\b(password|passwd|pwd|api[_-]?key|secret|access[_-]?token|auth[_-]?token|private[_-]?key)\s*[:=]\s*"?([^\s"',;]{4,})/gi,function(m){
+     var vs=m.index+m[0].indexOf(m[2]);
+     add("SECRET","Labelled secret ("+m[1].toLowerCase()+")",vs,vs+m[2].length,m[2],"********","[SECRET]","rotate it — a secret in text is a leaked secret");});
+   scan(/\bbearer\s+([A-Za-z0-9._~+\/-]{16,}={0,2})/gi,function(m){
+     var vs=m.index+m[0].indexOf(m[1]);
+     add("SECRET","Bearer token",vs,vs+m[1].length,m[1],"********","[SECRET]","rotate it — a token in text is a leaked token");});
+   // UPI VPA: name@okhdfcbank / @paytm / @ybl ... (no dot-TLD, so email scan misses it)
+   scan(/\b[A-Za-z0-9][A-Za-z0-9._-]{1,}@(?:ok[a-z]+|paytm|ybl|upi|apl|ibl|axl|freecharge|airtel|jio|kotak|hdfcbank|icici|sbi|axisbank)\b/gi,function(m){
+     var h=m[0].split("@")[1].toLowerCase();
+     add("UPI","UPI id (VPA)",m.index,m.index+m[0].length,m[0].toLowerCase(),"***@"+h,"***@"+h);});
+   // Passport, label-anchored (bare [A-Z]\d{7} is too SKU-like to guess)
+   scan(/\bpassport\s*(?:no\.?|number|#)?\s*[:=]?\s*([A-Z]\d{7}|[A-Z]{2}\d{6,7})\b/gi,function(m){
+     var vs=m.index+m[0].indexOf(m[1]);
+     add("PASSPORT","Passport number (labelled)",vs,vs+m[1].length,m[1].toUpperCase(),m[1].charAt(0)+"******"+m[1].slice(-1),"passport…"+m[1].slice(-1));});
    scan(/[A-Za-z0-9](?:[A-Za-z0-9._%+-]*[A-Za-z0-9])?@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,24}\b/g,function(m){
      var p=m[0].split("@");
      add("EMAIL","Email",m.index,m.index+m[0].length,m[0].toLowerCase(),p[0].charAt(0)+"***@"+p[1],"*@"+p[1].toLowerCase());});
@@ -120,6 +139,11 @@ __lazyFill("pii-scan-mask",{id:"pii-scan-mask",cat:"Data Engineering",name:"PII 
      add("PHONE","Phone (US formatted)",m.index,m.index+m[0].length,d,"•••-•••-"+d.slice(-4),"phone…"+d.slice(-2));});
    scan(/\b[6-9]\d{9}\b/g,function(m){
      add("PHONE","Phone (Indian mobile, bare 10-digit)",m.index,m.index+m[0].length,m[0],"•••••••"+m[0].slice(-3),"phone…"+m[0].slice(-2));});
+   scan(/\b0[6-9]\d{9}\b/g,function(m){
+     add("PHONE","Phone (Indian mobile, 0-prefixed)",m.index,m.index+m[0].length,m[0].slice(1),"0•••••••"+m[0].slice(-3),"phone…"+m[0].slice(-2));});
+   scan(/\b0\d{2,4}[- ](?:\d{6,8}|\d{3,4}[- ]\d{4})\b/g,function(m){
+     var d=m[0].replace(/\D/g,"");
+     if(d.length>=10&&d.length<=12)add("PHONE","Phone (Indian landline, STD code)",m.index,m.index+m[0].length,d,"0•••-••••"+d.slice(-3),"phone…"+d.slice(-2));});
    /* ---- overlap resolution: earlier detector = stronger claim; longer wins ties ---- */
    hits.sort(function(a,b){return a.start-b.start||(b.end-b.start)-(a.end-a.start);});
    var kept=[],lastEnd=-1;

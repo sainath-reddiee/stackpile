@@ -8,7 +8,7 @@ function __num(s){s=String(s).replace(/[$,]/g,"").trim();var m=s.match(/^(-?\d+(
 function __money(v){return "$"+v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
 function __parse(inp,F,example){
  var text=String(inp==null?"":inp),vals={},src={},kv=0;
- text.split(/\n+/).forEach(function(line){var m=line.match(/^\s*([a-z_]+)\s*[:=]\s*(\S+)\s*$/i);if(m&&F[m[1].toLowerCase()]){vals[m[1].toLowerCase()]=__num(m[2]);src[m[1].toLowerCase()]="input";kv++;}});
+ text.split(/\n+/).forEach(function(line){var m=line.match(/^\s*([a-z][a-z0-9_]*)\s*[:=]\s*(\S+)\s*$/i);if(m){var k=m[1].toLowerCase();if(!F[k])throw new Error("Unknown key '"+k+"' — supported keys: "+Object.keys(F).join(", ")+". A typo here would silently drop that figure from the total.");if(src[k]==="input")throw new Error("Key '"+k+"' is set twice — keep one value; the second would silently override the first.");vals[k]=__num(m[2]);src[k]="input";kv++;}});
  var detected=[];
  Object.keys(F).forEach(function(k){var f=F[k];
   if(vals[k]===undefined){for(var i=0;i<f.p.length;i++){var m=text.match(f.p[i]);if(m){vals[k]=__num(m[1]);src[k]="english";detected.push(f.label+"="+vals[k]);break;}}}
@@ -17,6 +17,7 @@ function __parse(inp,F,example){
   if(f.min!==undefined&&vals[k]<f.min)throw new Error(f.label+" must be >= "+f.min+" — got "+vals[k]+". No silent clamping.");
   if(f.max!==undefined&&vals[k]>f.max)throw new Error(f.label+" must be <= "+f.max+" — got "+vals[k]+".");
   if(f.pos&&!(vals[k]>0))throw new Error(f.label+" must be above zero — got "+vals[k]+".");
+  if(f.int&&vals[k]%1!==0)throw new Error(f.label+" must be a whole number — got "+vals[k]+".");
  });
  if(!kv&&!detected.length)throw new Error("Could not read any figures. Example:\n"+example);
  var head=[];
@@ -25,7 +26,7 @@ function __parse(inp,F,example){
  return {v:vals,src:src,head:head};
 }
 
-  var F={"seats": {"label": "developer seats", "p": ["([\\d,]+(?:\\.\\d+)?\\s*[kKmMbB]?)\\s*(?:seats?|developers?|users?)\\b"], "min": 1, "pos": true}, "price_per_seat": {"label": "$ per seat/month", "p": ["\\$\\s*([\\d.]+)\\s*(?:per|\\/)\\s*seat"], "def": 100, "min": 0, "pos": true}, "model_runs_per_month": {"label": "model runs/month", "p": ["([\\d,]+(?:\\.\\d+)?\\s*[kKmMbB]?)\\s*model runs?"], "def": 0, "min": 0}, "price_per_1000_runs": {"label": "$ per 1,000 model runs", "p": ["\\$\\s*([\\d.]+)\\s*(?:per|\\/)\\s*1,?000"], "def": 0, "min": 0}};
+  var F={"seats": {"int": true, "label": "developer seats", "p": ["([\\d,]+(?:\\.\\d+)?\\s*[kKmMbB]?)\\s*(?:seats?|developers?|users?)\\b"], "min": 1, "pos": true}, "price_per_seat": {"label": "$ per seat/month", "p": ["\\$\\s*([\\d.]+)\\s*(?:per|\\/)\\s*seat"], "def": 100, "min": 0, "pos": true}, "model_runs_per_month": {"int": true, "label": "model runs/month", "p": ["([\\d,]+(?:\\.\\d+)?\\s*[kKmMbB]?)\\s*model runs?"], "def": 0, "min": 0}, "price_per_1000_runs": {"label": "$ per 1,000 model runs", "p": ["\\$\\s*([\\d.]+)\\s*(?:per|\\/)\\s*1,?000"], "def": 0, "min": 0}};
   Object.keys(F).forEach(function(k){F[k].p=F[k].p.map(function(s){return new RegExp(s,"i");});});
   var r=__parse(inp,F,"seats=12\nprice_per_seat=100\nmodel_runs_per_month=800000\nprice_per_1000_runs=0.50"),v=r.v,L=r.head.slice();
 var seat=v.seats*v.price_per_seat,usage=v.model_runs_per_month/1000*v.price_per_1000_runs;

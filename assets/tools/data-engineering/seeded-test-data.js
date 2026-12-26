@@ -51,7 +51,7 @@ __lazyFill("seeded-test-data",{id:"seeded-test-data",cat:"Data Engineering",name
     throw new Error("Unbalanced parentheses in DDL near: "+s.slice(start,start+60)+"…");
   }
   function cleanName(raw){return String(raw||"").trim().replace(/["`[\]]/g,"").split(".").pop().trim();}
-  var TYPE_WORDS=/^(double\s+precision|timestamp\s+(?:with|without)\s+time\s+zone|time\s+(?:with|without)\s+time\s+zone|character\s+varying|bit\s+varying|national\s+character\s+varying|national\s+character|timestamp_ntz|timestamp_ltz|timestamp_tz|datetime2|datetimeoffset|smalldatetime|varchar|nvarchar|char|nchar|text|ntext|string|clob|blob|bytea|binary|varbinary|tinyint|smallint|mediumint|int|integer|bigint|int64|int32|serial|bigserial|smallserial|decimal|numeric|number|money|smallmoney|float|float64|real|double|bool|boolean|bit|date|time|timestamp|datetime|interval|uuid|uniqueidentifier|json|jsonb|variant|object|array|xml|enum|set|year|geometry|geography)\b/i;
+  var TYPE_WORDS=/^(double\s+precision|timestamp\s+(?:with|without)\s+time\s+zone|time\s+(?:with|without)\s+time\s+zone|character\s+varying|bit\s+varying|national\s+character\s+varying|national\s+character|timestamp_ntz|timestamp_ltz|timestamp_tz|timestamptz|timetz|inet|cidr|macaddr|datetime2|datetimeoffset|smalldatetime|varchar|nvarchar|char|nchar|text|ntext|string|clob|blob|bytea|binary|varbinary|tinyint|smallint|mediumint|int|integer|bigint|int64|int32|serial|bigserial|smallserial|decimal|numeric|number|money|smallmoney|float|float64|real|double|bool|boolean|bit|date|time|timestamp|datetime|interval|uuid|uniqueidentifier|json|jsonb|variant|object|array|xml|enum|set|year|geometry|geography)\b/i;
   function parseColumnDef(def,table){
     var m=/^\s*(?:"([^"]+)"|`([^`]+)`|\[([^\]]+)\]|([A-Za-z_][\w$]*))\s+([\s\S]+)$/.exec(def);
     if(!m)throw new Error("Cannot parse column definition in table "+table.name+": '"+def.trim().slice(0,80)+"'. Expected: name TYPE [constraints].");
@@ -152,7 +152,7 @@ __lazyFill("seeded-test-data",{id:"seeded-test-data",cat:"Data Engineering",name
     var syn={INTEGER:"INT",INT32:"INT",INT64:"BIGINT",BOOL:"BOOLEAN",NUMERIC:"DECIMAL",NUMBER:"DECIMAL",
       "CHARACTER VARYING":"VARCHAR","NATIONAL CHARACTER VARYING":"VARCHAR",NVARCHAR:"VARCHAR",
       "NATIONAL CHARACTER":"CHAR",NCHAR:"CHAR",STRING:"TEXT",NTEXT:"TEXT",CLOB:"TEXT",
-      TIMESTAMP_NTZ:"TIMESTAMP",TIMESTAMP_LTZ:"TIMESTAMP",TIMESTAMP_TZ:"TIMESTAMP",
+      TIMESTAMP_NTZ:"TIMESTAMP",TIMESTAMP_LTZ:"TIMESTAMP",TIMESTAMP_TZ:"TIMESTAMP",TIMESTAMPTZ:"TIMESTAMP",TIMETZ:"TIME",
       "TIMESTAMP WITH TIME ZONE":"TIMESTAMP","TIMESTAMP WITHOUT TIME ZONE":"TIMESTAMP",
       DATETIME:"TIMESTAMP",DATETIME2:"TIMESTAMP",SMALLDATETIME:"TIMESTAMP",FLOAT64:"DOUBLE",
       "DOUBLE PRECISION":"DOUBLE",UNIQUEIDENTIFIER:"UUID",JSONB:"JSON",VARIANT:"JSON",OBJECT:"JSON",
@@ -293,6 +293,79 @@ __lazyFill("seeded-test-data",{id:"seeded-test-data",cat:"Data Engineering",name
     return s;
   }
 
+
+  /* Input flexibility: JSON/CSV sample or native 'table: col type, ...' -> DDL.
+     Types inferred from sample; id-like sample-unique columns become PRIMARY KEY
+     only when named id/<table>_id... actually never assumed: UNIQUE NOT NULL. */
+  var __flexNote=null;
+  (function(){
+    var t=String(inp).trim();
+    if(/create\s+table/i.test(t))return;
+    function infer(vals){var v=vals.filter(function(x){return x!=null&&String(x).trim()!=="";});
+      if(!v.length)return "VARCHAR(120)";
+      function all(re){return v.every(function(x){return re.test(String(x).trim());});}
+      if(all(/^(true|false)$/i))return "BOOLEAN";if(all(/^[+-]?\d+$/))return "BIGINT";
+      if(all(/^[+-]?(\d+\.\d+|\d+)([eE][+-]?\d+)?$/))return "DECIMAL(18,2)";
+      if(all(/^\d{4}-\d{2}-\d{2}$/))return "DATE";if(all(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/))return "TIMESTAMP";
+      return "VARCHAR(120)";}
+    function build(table,names,rows,kind){
+      var defs=names.map(function(name,i){
+        var vals=rows.map(function(r){return r[i];});
+        var present=vals.filter(function(x){return x!=null&&String(x).trim()!=="";});
+        var uniq={};present.forEach(function(x){uniq[String(x)]=1;});
+        var cons="";
+        if(rows.length>1&&present.length===rows.length&&Object.keys(uniq).length===rows.length&&(/_id$/i.test(name)||/^id$/i.test(name)))cons=" UNIQUE NOT NULL";
+        else if(rows.length&&present.length===rows.length)cons=" NOT NULL";
+        return name+" "+infer(vals)+cons;});
+      inp="CREATE TABLE "+table+" ("+defs.join(", ")+");";
+      __flexNote="-- Detected: "+kind+" ("+names.length+" columns, "+rows.length+" sample rows) — types inferred from the sample; sample-unique id columns are UNIQUE NOT NULL, not assumed primary key; table '"+table+"' — rename if needed.\n";
+    }
+    if(/^[\[{]/.test(t)){
+      var data=null;try{data=JSON.parse(t);}catch(e){}
+      var rows=Array.isArray(data)?data:(data?[data]:[]);
+      if(rows.length&&rows.every(function(r){return r&&typeof r==="object"&&!Array.isArray(r);})){
+        var names=[],seen={};
+        rows.forEach(function(r){Object.keys(r).forEach(function(k){if(!seen[k]&&/^[A-Za-z_]\w*$/.test(k)){seen[k]=1;names.push(k);}});});
+        if(names.length){build("dataset",names,rows.map(function(r){return names.map(function(n){return r[n];});}),"JSON sample");return;}
+      }
+      throw new Error("Detected JSON but not an object/array of objects — or paste CREATE TABLE DDL.");
+    }
+    var nm=t.match(/^([a-z_][\w.]*)\s*:\s*([\s\S]+)$/i);
+    if(nm&&!/^(version|models|sources)$/i.test(nm[1])&&/\b(bigint|int|varchar|decimal|timestamp|date|boolean|text)\b/i.test(nm[2])){
+      inp="CREATE TABLE "+nm[1].split(".").pop()+" ("+nm[2].replace(/\bpk\b/gi,"PRIMARY KEY").replace(/\bnot_null\b/gi,"NOT NULL")+");";
+      __flexNote="-- Detected: native 'table: col type, ...' schema — converted to CREATE TABLE "+nm[1].split(".").pop()+".\n";
+      return;
+    }
+    if(/^(version\s*:|models\s*:)/m.test(t)&&/columns\s*:/.test(t)){
+      var stable=null,scols=[],cur=null,inCols=false;
+      t.split(/\r?\n/).forEach(function(line){var m;
+        if(/^\s*columns:\s*$/.test(line)){inCols=true;return;}
+        if((m=line.match(/^(\s*)-\s*name:\s*([\w]+)\s*$/))){
+          if(inCols&&m[1].length>=4&&stable){cur={name:m[2],type:"VARCHAR(120)",cons:""};scols.push(cur);}
+          else if(!stable){stable=m[2];inCols=false;}
+          return;}
+        if(!cur)return;
+        if((m=line.match(/^\s*data_type:\s*([\w() ,]+)\s*$/i)))cur.type=m[1].trim();
+        if(/^\s*(data_)?tests\s*:/.test(line)||/^\s*-\s/.test(line)){
+          if(/\bunique\b/.test(line)&&cur.cons.indexOf("UNIQUE")<0)cur.cons+=" UNIQUE";
+          if(/\bnot_null\b/.test(line)&&cur.cons.indexOf("NOT NULL")<0)cur.cons+=" NOT NULL";
+        }});
+      if(stable&&scols.length){
+        inp="CREATE TABLE "+stable+" ("+scols.map(function(c){return c.name+" "+c.type+c.cons;}).join(", ")+");";
+        __flexNote="-- Detected: dbt schema.yml ("+scols.length+" columns) — converted to CREATE TABLE "+stable+"; unique/not_null tests carried over.\n";
+        return;
+      }
+      throw new Error("Detected dbt schema.yml but no model with columns found.");
+    }
+    var lines=t.split(/\r?\n/).filter(function(l){return l.trim();});
+    if(lines.length>=2&&lines[0].indexOf(",")>=0){
+      var hdr=lines[0].split(",").map(function(h){return h.trim().replace(/\s+/g,"_");});
+      if(hdr.length>=2&&hdr.every(function(h){return /^[A-Za-z_]\w*$/.test(h);})){
+        var crows=lines.slice(1).map(function(l){return l.split(",").map(function(v){return v.trim();});});
+        if(crows.every(function(r){return r.length===hdr.length;})){build("dataset",hdr,crows,"CSV sample");return;}
+      }
+    }
+  })();
   var model=parseSchema(inp);
   /* FK validation + parent-first order */
   model.tables.forEach(function(t){
@@ -495,6 +568,10 @@ __lazyFill("seeded-test-data",{id:"seeded-test-data",cat:"Data Engineering",name
         return fitString("deadbeef"+rowIdx,info.len!=null?info.len:16,con?con.lenMin:0);
       case "BIT":
         return ri(0,1)===1;
+      case "INET":case "CIDR":
+        return "192.0.2."+(1+(rowIdx%250))+(info.base==="CIDR"?"/32":""); // TEST-NET-1, never a real host
+      case "MACADDR":
+        return "00:00:5e:00:53:"+String(16+(rowIdx%200)).toString(16).padStart(2,"0");
       case "INTERVAL":
         return ri(1,30)+" days";
       default:
@@ -694,5 +771,5 @@ __lazyFill("seeded-test-data",{id:"seeded-test-data",cat:"Data Engineering",name
   var footer=outFmt==="csv"
     ?"\n\n-- "+n+" rows per table · seed “"+seedStr+"” · tables (parents first): "+tableNames+(edge?" · last rows carry edge cases within all constraints":"")
     :"\n\n-- "+n+" rows per table · seed “"+seedStr+"” · tables (parents first): "+tableNames+" — rerun with the same seed for identical data."+(edge?"\n-- Final rows are edge cases kept inside every type/CHECK/FK constraint (extremes, unicode, NULLs where nullable, leap days).":"");
-  return chunks.join("\n\n")+footer;
+  return (__flexNote||"")+chunks.join("\n\n")+footer;
  }});

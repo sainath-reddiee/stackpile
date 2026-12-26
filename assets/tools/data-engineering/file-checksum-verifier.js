@@ -106,12 +106,20 @@ __lazyFill("file-checksum-verifier",{id:"file-checksum-verifier",cat:"Data Engin
       throw new Error(where+": '"+tok+"' is 32 hex chars — that is an MD5, not SHA-256 (64 hex). MD5 is collision-broken; ask the producer for SHA-256 instead of verifying against MD5 here.");
     if(/^[0-9a-f]{40}$/.test(tok))
       throw new Error(where+": '"+tok+"' is 40 hex chars — that is SHA-1, not SHA-256 (64 hex). Ask the producer for SHA-256.");
+    if(/^[0-9a-f]{128}$/.test(tok))throw new Error(where+": that is SHA-512 (128 hex), not SHA-256 (64 hex) — ask for the SHA-256 manifest or verify with sha512sum -c.");
     throw new Error(where+": '"+tok+"' is not a SHA-256 hash (exactly 64 hex characters). Check for a truncated paste or stray characters.");
   }
   /* Parse one manifest line -> {file,hash} or null if not manifest-shaped.
      Accepts:  file  hash | hash  file | hash *file | file: hash | file,hash | file=hash */
   function parseManifestLine(line){
     var m;
+    if(m=line.match(/^SHA256\s*\((.+)\)\s*=\s*([0-9a-fA-F]{64})$/i))return{file:m[1].trim(),hash:m[2].toLowerCase()};
+    if(m=line.match(/^(MD5|SHA1|SHA-1|SHA512|SHA-512)\s*\((.+)\)\s*=\s*([0-9a-fA-F]+)$/i))
+      throw new Error("That is a "+m[1].toUpperCase()+" checksum for "+m[2]+" — this verifier checks SHA-256 (64 hex). "+(/md5|sha-?1/i.test(m[1])?"MD5/SHA-1 are collision-broken; ask the producer for SHA-256.":"Ask the producer for the SHA-256 manifest, or verify with sha512sum -c in the pipeline."));
+    if(m=line.match(/^([0-9a-fA-F]{32}|[0-9a-fA-F]{40}|[0-9a-fA-F]{128})[ \t]+\*?\S/))
+      checkHashToken(m[1],"Manifest line '"+line.slice(0,40)+"…'");
+    if(m=line.match(/\s([0-9a-fA-F]{32}|[0-9a-fA-F]{40}|[0-9a-fA-F]{128})$/))
+      checkHashToken(m[1],"Manifest line '"+line.slice(0,40)+"…'");
     if(m=line.match(/^([0-9a-fA-F]{64})[ \t]+\*?(\S.*)$/))return{file:m[2].trim(),hash:m[1].toLowerCase()};
     if(m=line.match(/^(\S.*?)[ \t]{2,}([0-9a-fA-F]{64})$/))return{file:m[1].trim(),hash:m[2].toLowerCase()};
     if(m=line.match(/^([^\s:,=]+)\s*[:=,]\s*([0-9a-fA-F]{64})$/))return{file:m[1].trim(),hash:m[2].toLowerCase()};

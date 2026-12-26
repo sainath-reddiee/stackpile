@@ -10,7 +10,27 @@ __lazyFill("precommit-data",{id:"precommit-data",cat:"Data Engineering",name:"Pr
   var DIALECTS=["ansi","snowflake","postgres","bigquery","duckdb","redshift","mysql","sqlite","tsql","spark","hive","trino","databricks"];
   var KNOWN=["sqlfluff","dbt","yaml","json","whitespace","python","terraform","markdown"];
   var picks=[],seen={},dialect=ctl("pcDialect")||"snowflake",templater=null,ci=ctl("pcCi")==="github";
-  String(inp==null?"":inp).split(/[,\n;]+/).map(function(x){return x.trim().toLowerCase();}).filter(Boolean).forEach(function(tok){
+  var rawIn=String(inp==null?"":inp),detectedNote="",dialectFromInput=null;
+  if(/repos\s*:|-\s*repo\s*:/.test(rawIn)){
+    /* Existing .pre-commit-config.yaml paste: read hook ids back into picks. */
+    var found=[];
+    if(/sqlfluff/.test(rawIn))found.push("sqlfluff");
+    if(/dbt-checkpoint|check-model|check-source/.test(rawIn))found.push("dbt");
+    if(/check-yaml/.test(rawIn))found.push("yaml");
+    if(/check-json/.test(rawIn))found.push("json");
+    if(/trailing-whitespace|end-of-file-fixer/.test(rawIn))found.push("whitespace");
+    if(/ruff/.test(rawIn))found.push("python");
+    if(/terraform/.test(rawIn))found.push("terraform");
+    if(!found.length)throw new Error("That looks like a pre-commit YAML but no recognised hooks were found (sqlfluff, dbt-checkpoint, check-yaml, check-json, ruff, terraform) — or pick directly: sqlfluff, dbt, yaml.");
+    var diaM=rawIn.match(/--dialect[,\s]+([a-z]+)/);
+    detectedNote="# Detected: existing pre-commit config — regenerated equivalent picks ("+found.join(", ")+") with this tool's pinned revs; review rev/args diffs before replacing your file.\n";
+    rawIn=found.join(",")+(diaM&&found.indexOf("sqlfluff")>=0?"": "");
+    if(diaM&&found.indexOf("sqlfluff")>=0)rawIn=rawIn.replace("sqlfluff","sqlfluff:"+diaM[1]);
+  }else if(/\band\b|\bplus\b/.test(rawIn.toLowerCase())){
+    detectedNote="# Detected: plain-English pick list.\n";
+    rawIn=rawIn.replace(/\b(and|plus)\b/gi,",");
+  }
+  rawIn.split(/[,\n;]+/).map(function(x){return x.trim().toLowerCase();}).filter(Boolean).forEach(function(tok){
     if(tok==="ci=github"){ci=true;return;}
     if(tok==="ci=none"||tok==="ci=no"){ci=false;return;}
     var parts=tok.split(":"),name=parts[0];
@@ -19,7 +39,10 @@ __lazyFill("precommit-data",{id:"precommit-data",cat:"Data Engineering",name:"Pr
     if(name==="sqlfluff"){
       parts.slice(1).forEach(function(o){
         if(o==="dbt"){if(templater)throw new Error("sqlfluff templater given twice.");templater="dbt";}
-        else if(DIALECTS.indexOf(o)>=0){dialect=o;}
+        else if(DIALECTS.indexOf(o)>=0){
+          if(dialectFromInput&&dialectFromInput!==o)
+            throw new Error("Two sqlfluff dialects given ("+dialectFromInput+" and "+o+") — pick one, e.g. sqlfluff:"+o+".");
+          dialectFromInput=o;dialect=o;}
         else throw new Error("Unknown sqlfluff option '"+o+"' — dialect is one of "+DIALECTS.join(", ")+", or dbt for the dbt templater.");
       });
     }
@@ -76,5 +99,5 @@ __lazyFill("precommit-data",{id:"precommit-data",cat:"Data Engineering",name:"Pr
       "# Cache note: pre-commit/action caches hook envs keyed on this config — rev bumps bust it automatically.");
   }else out.push("","# CI: add ci=github to this tool's input for a ready GitHub Actions workflow,",
     "# or run 'pre-commit run --all-files' in CI so hooks gate every PR, not just laptops.");
-  return out.join("\n");
+  return detectedNote+out.join("\n");
  }});

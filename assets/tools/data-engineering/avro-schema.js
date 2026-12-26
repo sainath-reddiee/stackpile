@@ -21,7 +21,11 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
    var nullableAll=(opt("avNullable")||"off")==="on";
 
    var data;
-   try{data=JSON.parse(inp);}catch(e){throw new Error("Input is not valid JSON ("+e.message+"). Paste a JSON object or an array of objects.");}
+   try{data=JSON.parse(inp);}catch(e){
+     var ls=String(inp||"").trim().split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+     if(ls.length>1){data=ls.map(function(l,i){try{return JSON.parse(l);}catch(e2){
+       throw new Error("Line "+(i+1)+" is not valid JSON ("+e2.message+") — paste a JSON object, an array of objects, or NDJSON (one object per line), e.g. {\"order_id\":1}\n{\"order_id\":2}.");}});}
+     else throw new Error("Input is not valid JSON ("+e.message+"). Paste a JSON object, an array of objects, or NDJSON (one object per line).");}
    var records;
    if(Array.isArray(data)){
      if(!data.length)throw new Error("Empty array: nothing to infer from. Paste at least one record.");
@@ -38,7 +42,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
    if(records.every(function(r){return !Object.keys(r).length;}))
      throw new Error("Every record is an empty object {} — no fields to infer. Paste records with actual fields.");
 
-   var caveats=[],badNames=[],usedNames={},namedCache={};
+   var caveats=[],badNames=[],usedNames=Object.create(null),namedCache=Object.create(null);
    function note(s){if(caveats.indexOf(s)<0)caveats.push(s);}
    function kind(v){if(v===null)return "null";if(Array.isArray(v))return "array";return typeof v;}
    function pascal(s){
@@ -62,12 +66,12 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
    }
    function tokens(hint){
      return String(hint||"").replace(/([a-z0-9])([A-Z])/g,"$1_$2").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
-       .map(function(t){return t.length>3&&/s$/.test(t)?t.slice(0,-1):t;});
+       .map(function(t){return t.length>3&&/s$/.test(t)&&!/(ss|us|is)$/.test(t)?t.slice(0,-1):t;});
    }
    var MONEY={total:1,amount:1,price:1,cost:1,balance:1,subtotal:1};
-   function isMoney(hint){return tokens(hint).some(function(t){return MONEY[t];});}
+   function isMoney(hint){return tokens(hint).some(function(t){return Object.prototype.hasOwnProperty.call(MONEY,t);});}
    var ENUM_HINT={status:1,state:1,type:1,kind:1,category:1,level:1,priority:1,currency:1,channel:1,mode:1,phase:1,stage:1,severity:1};
-   function isEnumHint(hint){return tokens(hint).some(function(t){return ENUM_HINT[t];});}
+   function isEnumHint(hint){return tokens(hint).some(function(t){return Object.prototype.hasOwnProperty.call(ENUM_HINT,t);});}
    function isBytesHint(hint){
      var h=String(hint||"").toLowerCase();
      return /(^|_)(payload|blob|bytes|binary|base64|b64|content_b64|data_b64)($|_)/.test(h)||/_b64$/.test(h)||/base64$/.test(h);
@@ -90,6 +94,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
      var scale=Math.max(2,maxFrac);
      var precision=Math.min(38,Math.max(10,maxInt+scale));
      if(scale>precision)precision=scale;
+     if(maxInt+scale>precision)note("Field '"+hint+"' sample needs decimal precision "+(maxInt+scale)+" (integer digits "+maxInt+" + scale "+scale+") but precision is capped at "+precision+" — the largest sampled values will overflow this decimal; widen precision in the registry schema or send money as a decimal string.");
      note("Field '"+hint+"' looks like money, so it is decimal(precision "+precision+", scale "+scale+") on bytes — sized from the sample (minimum DECIMAL(10,2)); widen precision before production if amounts can grow, and note JSON writers must emit decimal as bytes, not a JSON number.");
      return {type:"bytes",logicalType:"decimal",precision:precision,scale:scale};
    }
@@ -116,7 +121,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
      var all=function(re){return vals.every(function(v){return re.test(v);});};
      /* ISO datetime with timezone */
      if(all(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:?\d{2})$/)){
-       var okTz=vals.every(function(v){var p=v.split(/[-T :]/);return validDate(+p[0],+p[1],+p[2])&&+p[3]<24&&+p[4]<60;});
+       var okTz=vals.every(function(v){var p=v.split(/[-T :]/);return validDate(+p[0],+p[1],+p[2])&&+p[3]<24&&+p[4]<60&&(!p[5]||parseInt(p[5],10)<60)&&(!/[+-]\d{2}:?\d{2}$/.test(v)||(+v.slice(-5,-3)<=14&&+v.slice(-2)<=59)||(+v.slice(-4,-2)<=14&&+v.slice(-2)<=59));});
        if(okTz){
          var micros=vals.some(function(v){var m=v.match(/\.(\d+)/);return m&&m[1].length>3;});
          return {type:"long",logicalType:micros?"timestamp-micros":"timestamp-millis"};
@@ -126,7 +131,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
      }
      /* ISO datetime without timezone -> local timestamp */
      if(all(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?(\.\d+)?$/)){
-       var okLocal=vals.every(function(v){var p=v.split(/[-T :]/);return validDate(+p[0],+p[1],+p[2])&&+p[3]<24&&+p[4]<60;});
+       var okLocal=vals.every(function(v){var p=v.split(/[-T :]/);return validDate(+p[0],+p[1],+p[2])&&+p[3]<24&&+p[4]<60&&(!p[5]||parseInt(p[5],10)<60)&&(!/[+-]\d{2}:?\d{2}$/.test(v)||(+v.slice(-5,-3)<=14&&+v.slice(-2)<=59)||(+v.slice(-4,-2)<=14&&+v.slice(-2)<=59));});
        if(okLocal){
          var micros2=vals.some(function(v){var m=v.match(/\.(\d+)/);return m&&m[1].length>3;});
          note("Field '"+hint+"' is a timestamp with no timezone, so it is local-timestamp-"+(micros2?"micros":"millis")+" — consumers in other zones will read different instants; prefer UTC timestamp-millis from the producer.");
@@ -152,7 +157,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
        return {type:"string",logicalType:"uuid"};
      /* enum inference */
      if(enumMode==="on"&&vals.length>=3){
-       var counts={},order=[];
+       var counts=Object.create(null),order=[];
        vals.forEach(function(v){if(counts[v]==null){counts[v]=0;order.push(v);}counts[v]++;});
        var distinct=order.length;
        var symbolsOk=order.every(function(v){return NAME.test(v);});
@@ -183,7 +188,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
 
    /* ---- objects: map vs record ---- */
    function objectSchema(objs,hint,depth){
-     var keys=[],freq={};
+     var keys=[],freq=Object.create(null);
      objs.forEach(function(o){
        Object.keys(o).forEach(function(k){
          if(keys.indexOf(k)<0)keys.push(k);
@@ -196,7 +201,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
      }
      var allVals=[];
      objs.forEach(function(o){Object.keys(o).forEach(function(k){allVals.push(o[k]);});});
-     var kinds={};allVals.forEach(function(v){kinds[kind(v)]=1;});
+     var kinds=Object.create(null);allVals.forEach(function(v){kinds[kind(v)]=1;});
      var homogeneous=Object.keys(kinds).filter(function(k){return k!=="null";}).length<=1;
      var invalidKeys=keys.filter(function(k){return !NAME.test(k);});
      var avgKeys=objs.reduce(function(s,o){return s+Object.keys(o).length;},0)/objs.length;
@@ -218,7 +223,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
    }
 
    function recordSchema(objs,hint,depth){
-     var keys=[],present={};
+     var keys=[],present=Object.create(null);
      objs.forEach(function(o){
        Object.keys(o).forEach(function(k){
          if(!NAME.test(k)&&badNames.indexOf(k)<0)badNames.push(k);
@@ -255,7 +260,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
    /* schema for a set of values observed for the same field/element */
    function infer(values,hint,depth){
      if(depth>32)throw new Error("Nesting deeper than 32 levels at field '"+hint+"' — refusing to infer; flatten the payload or hand-write the schema for the deep part.");
-     var byKind={};
+     var byKind=Object.create(null);
      values.forEach(function(v){var k=kind(v);(byKind[k]=byKind[k]||[]).push(v);});
      var parts=[];
      Object.keys(byKind).forEach(function(k){
@@ -283,7 +288,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
        if(p&&typeof p==="object"&&typeof p.type==="string")return p.type;
        return null;
      }
-     var seen={},dedup=[];
+     var seen=Object.create(null),dedup=[];
      parts.forEach(function(p){
        var bt=branchType(p);
        var key=(bt==="record"||bt==="enum"||bt==="fixed")?bt+":"+(p.name||""):bt;
@@ -346,7 +351,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
 
    /* ---- internal validation: never emit a schema a registry would reject ---- */
    (function validate(){
-     var defined={},problems=[];
+     var defined=Object.create(null),problems=[];
      function fullname(n,ns){return n.indexOf(".")>=0?n:(ns?ns+"."+n:n);}
      function checkDefault(f,first,path){
        if(!Object.prototype.hasOwnProperty.call(f,"default"))return;
@@ -365,7 +370,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
        if(Array.isArray(t)){
          if(inUnion)problems.push(path+": nested union is not allowed in Avro");
          if(!t.length)problems.push(path+": empty union");
-         var branchKeys={};
+         var branchKeys=Object.create(null);
          t.forEach(function(b,i){
            var bt=typeof b==="string"?b:(b&&b.type);
            var key=(bt==="record"||bt==="enum"||bt==="fixed")?bt+":"+fullname(b.name||"",b.namespace||ns):bt;
@@ -396,7 +401,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
          defined[fn]=1;
          var childNs=t.namespace||ns;
          if(ty==="record"){
-           var seenF={};
+           var seenF=Object.create(null);
            (t.fields||[]).forEach(function(f){
              if(!NAME.test(f.name||""))problems.push(path+"."+f.name+": invalid field name");
              if(seenF[f.name])problems.push(path+"."+f.name+": duplicate field");
@@ -405,7 +410,7 @@ __lazyFill("avro-schema",{id:"avro-schema",cat:"Data Engineering",name:"Avro Sch
              checkDefault(f,Array.isArray(f.type)?f.type[0]:f.type,path+"."+f.name);
            });
          }else if(ty==="enum"){
-           var seenS={};
+           var seenS=Object.create(null);
            (t.symbols||[]).forEach(function(s){
              if(!NAME.test(s))problems.push(path+": invalid enum symbol '"+s+"'");
              if(seenS[s])problems.push(path+": duplicate enum symbol '"+s+"'");

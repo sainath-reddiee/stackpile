@@ -27,29 +27,36 @@ function __flexKafkaTopic(inp){
     var rv=parseFloat(rm[1]),unit=rm[2].toLowerCase();
     retention=/^h/.test(unit)?Math.max(1,Math.round(rv))+"h":/^w/.test(unit)?Math.round(rv*7):Math.round(rv);
   }
+  var explicitParts=num(/(\d+)\s*partitions?\b/i)||num(/partitions?\s*[:=]\s*(\d+)/i);
+  var explicitRf=num(/(?:\brf\b|replication(?:\s*factor)?)\s*[:=]?\s*(\d+)/i);
+  var kvRet=num(/retention[_ ]?days?\s*[:=]\s*(\d+(?:\.\d+)?)/i);
+  if(kvRet!=null)retention=Math.round(kvRet);
   if(/compact/i.test(t))var cleanup=/compact\s*,\s*delete|compact and delete/i.test(t)?"compact,delete":"compact";
   var topic=null,tm;
   if((tm=t.match(/["'`]([A-Za-z0-9._-]+)["'`]/)))topic=tm[1];
   else if((tm=t.match(/\b([A-Za-z][\w.-]*)\s+topic\b/i)))topic=tm[1];
+  else if((tm=t.match(/\btopic\s*[:=]\s*([A-Za-z][\w.-]*)/i)))topic=tm[1];
   else if((tm=t.match(/\btopic\s+(?:called\s+|named\s+)?([A-Za-z][\w.-]*)/i)))topic=tm[1];
-  if(rateMB==null&&brokers==null&&retention==null)return null; // not English evidence; native error teaches
+  if(!topic&&explicitParts!=null){var ft=t.match(/^([A-Za-z][\w.-]*)\s*[,\n]/);if(ft&&!/^(topic|create|make)$/i.test(ft[1]))topic=ft[1];}
+  if(rateMB==null&&brokers==null&&retention==null&&explicitParts==null)return null; // not English evidence; native error teaches
   if(!topic)
     throw new Error("Detected plain-English topic description but no topic name — name it, e.g. \"orders topic, 50k msgs/sec, keep 7 days, 3 brokers, 2KB messages\", or use: orders.created | 12 | 7 | 3");
-  if(rateMB==null)
-    throw new Error("Detected plain-English topic description but no throughput — partitions are sized from rate, e.g. \"orders topic, 50k msgs/sec, keep 7 days, 3 brokers, 2KB messages\", or use: orders.created | 12 | 7 | 3");
+  if(rateMB==null&&explicitParts==null)
+    throw new Error("Detected plain-English topic description but no throughput or partition count — give either, e.g. \"orders topic, 12 partitions, RF 3, retention 7 days\" or \"orders topic, 50k msgs/sec, keep 7 days, 3 brokers, 2KB messages\", or use: orders.created | 12 | 7 | 3");
   // Evidence-first derivation, assumptions stated in the Detected line.
   var perPartMB=10; // conservative per-partition throughput, same assumption as kafka-partitions
-  var parts=Math.max(1,Math.ceil(rateMB/perPartMB));
-  if(brokers)parts=Math.max(parts,Math.min(brokers,parts*2)); // spread across brokers when close
-  var rf=brokers?Math.min(3,brokers):3;
-  var ret=retention==null?7:retention;
+  var parts=explicitParts!=null?explicitParts:Math.max(1,Math.ceil(rateMB/perPartMB));
+  if(explicitParts==null&&brokers)parts=Math.max(parts,Math.min(brokers,parts*2)); // spread across brokers when close
+  var rf=explicitRf!=null?explicitRf:(brokers?Math.min(3,brokers):3);
+  var ret=retention==null?(cleanup==="compact"?-1:7):retention;
   var opts=[];
   if(brokers)opts.push("brokers="+brokers);
-  opts.push("rate="+Math.round(rateMB*100)/100);
+  if(rateMB!=null)opts.push("rate="+Math.round(rateMB*100)/100);
   if(sizeB)opts.push("valuesize="+Math.round(sizeB));
+  [["minisr",/(?:minisr|min_insync(?:\.replicas)?)\s*[:=]\s*(\d+)/i],["keys",/\bkeys\s*[:=]\s*([\d,]+)/i],["maxmsg",/\bmaxmsg\s*[:=]\s*([\d,]+)/i]].forEach(function(pair){var v=num(pair[1]);if(v!=null)opts.push(pair[0]+"="+v);});
   var native=topic+" | "+parts+" | "+ret+" | "+rf+(cleanup?" | "+cleanup:"")+" | "+opts.join(", ");
   return {native:native,
-    note:"# Detected: plain-English evidence ("+(msgs!=null?Math.round(msgs).toLocaleString("en-US")+" msgs/sec":"")+(sizeB?", ~"+Math.round(sizeB)+"B messages":"")+", ~"+(Math.round(rateMB*10)/10)+" MB/s"+(brokers?", "+brokers+" brokers":"")+", retention "+ret+(typeof ret==="number"?" day(s)":"")+") — derived partitions="+parts+" (assumes ~"+perPartMB+" MB/s per partition), replication factor="+rf+(brokers?" (min(3, brokers))":" (default 3)")+". Adjust partitions for consumer parallelism."};
+    note:("# Detected: plain-English evidence ("+(msgs!=null?Math.round(msgs).toLocaleString("en-US")+" msgs/sec":"")+(sizeB?", ~"+Math.round(sizeB)+"B messages":"")+(rateMB!=null?", ~"+(Math.round(rateMB*10)/10)+" MB/s":"")+(brokers?", "+brokers+" brokers":"")+", retention "+ret+(typeof ret==="number"&&ret>0?" day(s)":"")+") — "+(explicitParts!=null?"partitions="+parts+" as stated":"derived partitions="+parts+" (assumes ~"+perPartMB+" MB/s per partition)")+", replication factor="+rf+(explicitRf!=null?" as stated":brokers?" (min(3, brokers))":" (default 3)")+". Adjust partitions for consumer parallelism.").replace("evidence (, ","evidence (")};
 }
 __lazyFill("kafka-topic",{id:"kafka-topic",cat:"Data Engineering",name:"Kafka Topic Config Generator",desc:"Generate the kafka-topics create command plus safe producer/consumer settings for a topic — partitions, retention and replication decided up front.",
  sample:"orders.created | 12 | 7 | 3",
@@ -69,11 +76,11 @@ __lazyFill("kafka-topic",{id:"kafka-topic",cat:"Data Engineering",name:"Kafka To
    }
    var parts=posInt(p[1],"Partitions",10000);
    var rf=posInt(p[3],"Replication factor",10);
-   var cleanup="delete",optSeg=null;
+   var cleanup="delete",optSeg=null,cleanupSeg=null;
    [p[4],p[5]].forEach(function(seg){
      if(seg==null||seg==="")return;
      if(seg.indexOf("=")>=0){if(optSeg)throw new Error("Options given twice — combine into one segment.");optSeg=seg;}
-     else cleanup=seg.toLowerCase().replace(/\s+/g,"");
+     else{if(cleanupSeg)throw new Error("Cleanup policy given twice ('"+cleanupSeg+"' and '"+seg+"') — keep one segment.");cleanupSeg=seg;cleanup=seg.toLowerCase().replace(/\s+/g,"");}
    });
    if(["delete","compact","compact,delete"].indexOf(cleanup)<0)
      throw new Error("cleanup must be delete, compact or compact,delete (got '"+p[4]+"').");
@@ -83,6 +90,7 @@ __lazyFill("kafka-topic",{id:"kafka-topic",cat:"Data Engineering",name:"Kafka To
      var m=kv.trim().match(/^([a-z]+)\s*=\s*(.+)$/);
      if(!m)throw new Error("Option '"+kv.trim()+"' is not key=value. Known: brokers, rate, keys, valuesize, minisr, maxmsg.");
      if(["brokers","rate","keys","valuesize","minisr","maxmsg"].indexOf(m[1])<0)throw new Error("Unknown option '"+m[1]+"'. Known: brokers, rate, keys, valuesize, minisr, maxmsg.");
+     if(opts[m[1]]!=null)throw new Error("Option '"+m[1]+"' is given twice — keep one value instead of silently overwriting the first.");
      var v=Number(m[2].trim());
      if(!isFinite(v)||v<=0)throw new Error("Option "+m[1]+" must be a positive number, got '"+m[2].trim()+"'.");
      opts[m[1]]=v;

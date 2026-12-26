@@ -14,7 +14,20 @@ __lazyFill("pyspark-template",{id:"pyspark-template",cat:"Data Engineering",name
                shuffle_partitions=400 aqe=on|off partition_size_mb=128 dq=on|off
                target_table=catalog.db.table */
    function elVal(id){try{var e=(typeof $==="function")?$(id):null;return e&&e.value?String(e.value):"";}catch(err){return "";}}
-   var p=String(inp==null?"":inp).split("|").map(function(x){return x.trim();});
+   var __raw=String(inp==null?"":inp).trim(),__note="";
+   if(__raw&&__raw.indexOf("|")<0){
+     var __paths=__raw.match(/([A-Za-z][\w+.-]*:\/\/[^\s,]+|[A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*){1,2})/g)||[];
+     var __dk=__raw.match(/dedupe(?:d)?\s+(?:on|by)\s+([A-Za-z_][\w]*(?:\s*,\s*[A-Za-z_][\w]*)*)/i);
+     var __pb=__raw.match(/partition(?:ed)?\s+by\s+([A-Za-z_][\w]*(?:\s*,\s*[A-Za-z_][\w]*)*)/i);
+     var __fm=__raw.match(/\b(parquet|delta|iceberg|csv|json|avro|orc)\b/i);
+     if(__paths.length>=2&&__dk&&__pb){__raw=__paths[0]+" | "+__paths[__paths.length-1]+" | "+__dk[1].split(/,\s*(?:write|read|partition)/i)[0]+" | "+__pb[1]+(__fm?" | format="+__fm[1].toLowerCase():"");
+       __note="# Detected: plain-English job description (source="+__paths[0]+", target="+__paths[__paths.length-1]+", dedupe="+__dk[1].split(/,\s*(?:write|read|partition)/i)[0]+", partition="+__pb[1]+").\n";}
+     else if(/create\s+table/i.test(__raw)){var __dm=__raw.match(/create\s+table\s+(?:if\s+not\s+exists\s+)?([`"\w.]+)\s*\(([^)]*)\)/i);
+       if(__dm){var __cols=__dm[2].split(",").map(function(x){return x.trim().split(/\s+/)[0].replace(/[`"]/g,"");});
+         var __key=__cols.filter(function(c){return /_id$/i.test(c);})[0]||__cols[0];
+         var __pc=__cols.filter(function(c){return /date|_on$|_at$/i.test(c);})[0]||"none";
+         throw new Error("Detected: CREATE TABLE DDL for "+__dm[1].replace(/[`"]/g,"")+" — a job also needs source and target paths, which DDL does not carry. Use: s3://lake/raw/"+__dm[1].replace(/[`"]/g,"").split(".").pop()+" | s3://lake/gold/"+__dm[1].replace(/[`"]/g,"").split(".").pop()+" | "+__key+" | "+__pc);}}}
+   var p=__raw.split("|").map(function(x){return x.trim();});
    if(p.length<4||!p[0]||!p[1]||!p[2]||!p[3])
      throw new Error("Use: source_path | target_path | dedupe_key (comma list) | partition_col [| format | write_mode | updated_at_col] [| sink=batch|streaming | merge=on | checkpoint=...]");
    var src=p[0],tgt=p[1];
@@ -29,9 +42,11 @@ __lazyFill("pyspark-template",{id:"pyspark-template",cat:"Data Engineering",name
        seen[c.toLowerCase()]=1;out.push(c);});
      return out;
    }
-   var keys=identList("dedupe key",p[2]);
-   var part=p[3];
-   if(!/^[A-Za-z_][\w]*$/.test(part))throw new Error("Column '"+part+"' is not a plain identifier.");
+   var keys=/^none$/i.test(p[2])?[]:identList("dedupe key",p[2]);
+   var parts=/^none$/i.test(p[3])?[]:identList("partition column",p[3]);
+   if(parts.length>4)throw new Error("Partitioning by "+parts.length+" columns multiplies small files — keep ≤4, most-filtered first.");
+   var part=parts[0]||keys[0]||"";
+   var partArgs=parts.map(function(x){return JSON.stringify(x);}).join(", ");
    /* trailing fields: positional (format/mode/updated) or key=value */
    var positional=[],kv={};
    p.slice(4).forEach(function(f){
@@ -61,6 +76,7 @@ __lazyFill("pyspark-template",{id:"pyspark-template",cat:"Data Engineering",name
    var streaming=sink==="streaming";
    if(updated&&!/^[A-Za-z_][\w]*$/.test(updated))throw new Error("Column '"+updated+"' is not a plain identifier.");
    var mergeKeys=kv.merge_key?identList("merge key",kv.merge_key):keys.slice();
+   if(merge&&!mergeKeys.length)throw new Error("merge=on needs a dedupe/merge key — 'none' cannot upsert. Give the business key, e.g. order_id.");
    var deleteFlag=(kv.delete_flag||"").trim();
    if(deleteFlag&&!/^[A-Za-z_][\w]*$/.test(deleteFlag))throw new Error("delete_flag '"+deleteFlag+"' is not a plain identifier.");
    if(deleteFlag&&!merge)throw new Error("delete_flag only applies with merge=on (it drives WHEN MATCHED THEN DELETE) — plain writes cannot delete.");
@@ -147,7 +163,7 @@ __lazyFill("pyspark-template",{id:"pyspark-template",cat:"Data Engineering",name
    var lines=[];
    lines.push("# "+(streaming?"Streaming":"Batch")+" job: "+src+" -> "+(tableName||tgt)+"  format="+fmt+
      (merge?"  MERGE INTO on ("+mergeKeys.join(", ")+")":"  mode="+(streaming?"append (micro-batch)":mode))+
-     "  partition_by="+part);
+     "  partition_by="+(parts.join(", ")||"none"));
    lines.push("from pyspark.sql import SparkSession, Window");
    lines.push("from pyspark.sql import functions as F");
    if(merge&&fmt==="delta")lines.push("from delta.tables import DeltaTable");
@@ -199,6 +215,7 @@ __lazyFill("pyspark-template",{id:"pyspark-template",cat:"Data Engineering",name
    lines.push("");
    /* ---- dedupe + DQ + write helpers ---- */
    lines.push("def dedupe(frame):");
+   if(!keys.length)lines.push("    # No dedupe key given (none): rows pass through unchanged — duplicates, if any, reach the target.","    return frame","","def _unused_dedupe(frame):");
    if(updated)lines.push("    # Keep the most recently updated row per business key.");
    else lines.push("    # WARNING: no updated-at column given, so among duplicates in the same",
      "    # "+part+" the surviving row is arbitrary. Pass updated=<col> to keep the",
@@ -216,10 +233,11 @@ __lazyFill("pyspark-template",{id:"pyspark-template",cat:"Data Engineering",name
      keys.forEach(function(kk,ix){
        lines.push("        F.sum(F.when(F.col("+pyStr(kk)+").isNull(), 1).otherwise(0)).alias('null_"+kk+"'),");
      });
-     lines.push("        F.sum(F.when(F.col("+pyStr(part)+").isNull(), 1).otherwise(0)).alias('null_"+part+"'),");
+     parts.forEach(function(pp){lines.push("        F.sum(F.when(F.col("+pyStr(pp)+").isNull(), 1).otherwise(0)).alias('null_"+pp+"'),");});
      lines.push("    ).collect()[0].asDict()");
-     lines.push("    dup_keys = (frame.groupBy("+keyList+").count()");
-     lines.push("                .filter('count > 1').count())");
+     if(keys.length)lines.push("    dup_keys = (frame.groupBy("+keyList+").count()");
+     else lines.push("    dup_keys = 0  # no dedupe key: duplicate check skipped");
+     if(keys.length)lines.push("                .filter('count > 1').count())");
      lines.push("    print(f'DQ [{label}]: rows={agg[\"rows\"]} dup_keys={dup_keys} ' +");
      lines.push("          ' '.join(f'{k}={v}' for k, v in agg.items() if k != 'rows'))");
      lines.push("    problems = [f'{k}={v}' for k, v in agg.items()");
@@ -244,9 +262,9 @@ __lazyFill("pyspark-template",{id:"pyspark-template",cat:"Data Engineering",name
        var existsExpr=tableName?"spark.catalog.tableExists("+pyStr(tableName)+")":"DeltaTable.isDeltaTable(spark, "+pyStr(tgt)+")";
        lines.push(I+"if not "+existsExpr+":");
        lines.push(I+"    # First load: create the Delta table partitioned by "+part+".");
-       if(tableName)lines.push(I+"    ("+frameVar+".write.format('delta').partitionBy("+pyStr(part)+")",
+       if(tableName)lines.push(I+"    ("+frameVar+".write.format('delta')"+(parts.length?".partitionBy("+partArgs+")":""),
          I+"        .saveAsTable("+pyStr(tableName)+"))");
-       else lines.push(I+"    ("+frameVar+".write.format('delta').partitionBy("+pyStr(part)+")",
+       else lines.push(I+"    ("+frameVar+".write.format('delta')"+(parts.length?".partitionBy("+partArgs+")":""),
          I+"        .save("+pyStr(tgt)+"))");
        lines.push(I+"else:");
        lines.push(I+"    target = "+targetExpr);
@@ -265,7 +283,7 @@ __lazyFill("pyspark-template",{id:"pyspark-template",cat:"Data Engineering",name
        lines.push(I+"if not spark.catalog.tableExists("+pyStr(tableName)+"):");
        lines.push(I+"    # First load: create the Iceberg table partitioned by "+part+".");
        lines.push(I+"    ("+frameVar+".writeTo("+pyStr(tableName)+").using('iceberg')");
-       lines.push(I+"        .partitionedBy("+pyStr(part)+").create())");
+       lines.push(I+"        "+(parts.length?".partitionedBy("+partArgs+")":"")+".create())");
        lines.push(I+"else:");
        if(schemaEvolution)lines.push(I+"    # Schema evolution: add new columns BEFORE merging, deliberately:",
          I+"    #   ALTER TABLE "+tableName+" ADD COLUMNS (new_col TYPE)  -- then the MERGE below picks them up");
@@ -287,29 +305,29 @@ __lazyFill("pyspark-template",{id:"pyspark-template",cat:"Data Engineering",name
        if(streamAppend||mode==="append"){
          lines.push(I+"("+frameVar+".writeTo("+pyStr(tableName)+").using('iceberg')");
          if(schemaEvolution)lines.push(I+"    .option('mergeSchema', 'true')  # evolve table schema with new source columns");
-         lines.push(I+"    .partitionedBy("+pyStr(part)+").append())");
+         lines.push(I+"    "+(parts.length?".partitionedBy("+partArgs+")":"")+".append())");
        }else if(mode==="overwrite"){
          lines.push(I+"# overwritePartitions replaces only partitions present in this batch");
          lines.push(I+"# (dynamic partition overwrite, Iceberg style) — other partitions survive.");
          lines.push(I+"("+frameVar+".writeTo("+pyStr(tableName)+").using('iceberg')");
          if(schemaEvolution)lines.push(I+"    .option('mergeSchema', 'true')");
-         lines.push(I+"    .partitionedBy("+pyStr(part)+").overwritePartitions())");
+         lines.push(I+"    "+(parts.length?".partitionedBy("+partArgs+")":"")+".overwritePartitions())");
        }else if(mode==="errorifexists"){
          lines.push(I+"("+frameVar+".writeTo("+pyStr(tableName)+").using('iceberg')");
-         lines.push(I+"    .partitionedBy("+pyStr(part)+").create())  # fails if the table exists");
+         lines.push(I+"    "+(parts.length?".partitionedBy("+partArgs+")":"")+".create())  # fails if the table exists");
        }else{ /* ignore */
          lines.push(I+"if spark.catalog.tableExists("+pyStr(tableName)+"):");
          lines.push(I+"    print('target exists and mode=ignore — writing nothing')");
          lines.push(I+"else:");
          lines.push(I+"    ("+frameVar+".writeTo("+pyStr(tableName)+").using('iceberg')");
-         lines.push(I+"        .partitionedBy("+pyStr(part)+").create())");
+         lines.push(I+"        "+(parts.length?".partitionedBy("+partArgs+")":"")+".create())");
        }
        return;
      }
      if(!streamAppend&&mode==="append")lines.push(I+"# Incremental append: re-running this batch appends it twice — make the",
        I+"# source batch idempotent (or merge on the key with Delta/Iceberg) before scheduling.");
      lines.push(I+"("+frameVar+".write.mode("+pyStr(streamAppend?"append":mode)+")");
-     lines.push(I+"        .partitionBy("+pyStr(part)+")");
+     if(parts.length)lines.push(I+"        .partitionBy("+partArgs+")");
      lines.push(I+"        .format("+pyStr(fmt)+")");
      if(fmt==="csv")lines.push(I+"        .option('header', 'true')");
      if(schemaEvolution&&fmt==="delta")lines.push(I+"        .option('mergeSchema', 'true')  # evolve table schema with new source columns");
@@ -331,6 +349,7 @@ __lazyFill("pyspark-template",{id:"pyspark-template",cat:"Data Engineering",name
      var streamVar="df";
      if(!merge){
        var wCol=wmCol||updated||part;
+       if(streaming&&!wCol)throw new Error("sink=streaming needs a watermark column — give watermark_col=<event_ts> (no dedupe key, partition column or updated column to infer it from).");
        lines.push("# Watermark bounds dedupe state: rows arriving later than the delay past");
        lines.push("# the max "+wCol+" seen are dropped as too-late. Size it to real lateness.");
        lines.push("stream = df.withWatermark("+pyStr(wCol)+", "+pyStr(wmDelay||"10 minutes")+")");
@@ -369,5 +388,5 @@ __lazyFill("pyspark-template",{id:"pyspark-template",cat:"Data Engineering",name
      lines.push("         .start())");
      lines.push("query.awaitTermination()");
    }
-   return lines.join("\n");
+   return __note+lines.join("\n");
  }});

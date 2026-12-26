@@ -161,7 +161,8 @@ test("terraform: sample now includes provider pin, schema and usable grants", ()
   const out = run("terraform-gen", tools["terraform-gen"].sample);
   assert.match(out, /required_providers/);
   assert.match(out, /source {2}= "snowflakedb\/snowflake"/);
-  assert.match(out, /resource "snowflake_schema" "this"/);
+  assert.match(out, /# Schema PUBLIC is auto-created/); // PUBLIC exists with DB; a snowflake_schema resource would fail apply as already-existing
+  assert.doesNotMatch(out, /resource "snowflake_schema"/);
   assert.match(out, /warehouse_size {6}= "MEDIUM"/);
   assert.match(out, /snowflake_grant_privileges_to_account_role" "db_usage"/);
   assert.match(out, /snowflake_grant_privileges_to_account_role" "warehouse_usage"/);

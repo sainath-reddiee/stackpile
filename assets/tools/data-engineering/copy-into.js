@@ -29,11 +29,14 @@ __lazyFill("copy-into",{id:"copy-into",cat:"Data Engineering",name:"Snowflake CO
       var v=m[1].replace(/""/g,'"');
       if(!v.trim()||/[\u0000-\u001f\u007f]/.test(v))throw new Error(label+" '"+s+"' is not a plain identifier — quoted identifiers here may not be blank or contain control characters.");
       if(v.length>255)throw new Error(label+" is longer than Snowflake's 255-character identifier limit.");
-      return {sql:'"'+v.replace(/"/g,'""')+'"',key:"Q:"+v,plain:null,raw:v};
+      var plainEquiv=/^[A-Z_][A-Z0-9_$]*$/.test(v);
+      return {sql:'"'+v.replace(/"/g,'""')+'"',key:plainEquiv?"U:"+v:"Q:"+v,plain:plainEquiv?v:null,raw:v};
     }
     if(!/^[A-Za-z_][A-Za-z0-9_$]*$/.test(s))throw new Error(label+" '"+s+"' is not a plain (optionally qualified) identifier — fix it rather than generating a COPY that fails or, worse, loads somewhere else.");
     if(s.length>255)throw new Error(label+" '"+s+"' is longer than Snowflake's 255-character identifier limit.");
-    return {sql:s.toUpperCase(),key:"U:"+s.toUpperCase(),plain:s.toUpperCase(),raw:s.toUpperCase()};
+    var up=s.toUpperCase();
+    var RESERVED={SELECT:1,FROM:1,WHERE:1,TABLE:1,ORDER:1,GROUP:1,USER:1,CHECK:1,PRIMARY:1,KEY:1,INDEX:1,VALUES:1,COLUMN:1,COPY:1,INTO:1,STAGE:1,FILE:1,FORMAT:1,CURRENT_DATE:1,CURRENT_TIMESTAMP:1,CURRENT_ROLE:1,CURRENT_USER:1};
+    return {sql:RESERVED[up]?'"'+up+'"':up,key:"U:"+up,plain:up,raw:up};
   }
   function splitTop(s,sep){
     var out=[],cur="",inQ=false;
@@ -55,8 +58,9 @@ __lazyFill("copy-into",{id:"copy-into",cat:"Data Engineering",name:"Snowflake CO
     return {parts:ids,sql:ids.map(function(x){return x.sql;}).join("."),key:ids.map(function(x){return x.key;}).join(".")};
   }
 
-  var tableRaw=elVal("cpTable")||"raw.orders";
-  var stageRaw=elVal("cpStage")||"@my_stage/";
+  var tableRaw=elVal("cpTable"),stageRaw=elVal("cpStage");
+  if(!tableRaw)throw new Error("Target table is blank — enter the table to load into (e.g. raw.orders). A blank was not replaced with a default table.");
+  if(!stageRaw)throw new Error("Stage / path is blank — enter @stage/path (e.g. @my_stage/incoming/) or a direct s3:// / azure:// / gcs:// URL with a storage integration.");
   var format=(elVal("cpFormat")||"CSV").toUpperCase();
   if(["CSV","JSON","PARQUET","AVRO","ORC"].indexOf(format)<0)
     throw new Error("Unknown file format '"+format+"' — formats: CSV, JSON, PARQUET, AVRO, ORC.");
@@ -113,7 +117,7 @@ __lazyFill("copy-into",{id:"copy-into",cat:"Data Engineering",name:"Snowflake CO
     files=elVal("cpFiles").split(",").map(function(f){return f.trim();});
     files.forEach(function(f){
       if(!f)throw new Error("Empty entry in the FILES list — remove the stray comma.");
-      if(!/^[A-Za-z0-9_][A-Za-z0-9_.\/=:-]*$/.test(f)||f.indexOf("..")>=0)
+      if(!/^[A-Za-z0-9_][A-Za-z0-9_.\/=:%+-]*$/.test(f)||f.indexOf("..")>=0)
         throw new Error("FILES entry '"+f+"' contains characters this generator will not emit — use plain relative file names/paths.");
     });
     var seenFile={};
@@ -166,11 +170,22 @@ __lazyFill("copy-into",{id:"copy-into",cat:"Data Engineering",name:"Snowflake CO
         if(!/^\d+$/.test(val))throw new Error("Format option '"+key.toLowerCase()+"' must be a non-negative whole number — got '"+val+"'.");
         rendered=val.replace(/^0+(?=\d)/,"");
       }else if(kind===LIST){
-        var items=val.split("|").map(function(v){return v.trim();});
+        var items;
+        if(/^\(/.test(val)){
+          if(!/\)$/.test(val))throw new Error("Format option '"+key.toLowerCase()+"' list '"+val+"' does not close — use null_if=NULL|N/A or null_if=('NULL','N/A').");
+          items=[];var inner=val.slice(1,-1),cur="",inSq=false;
+          for(var ci=0;ci<inner.length;ci++){var ch=inner.charAt(ci);
+            if(inSq){if(ch==="'"){if(inner.charAt(ci+1)==="'"){cur+="'";ci++;}else inSq=false;}else cur+=ch;}
+            else if(ch==="'")inSq=true;
+            else if(ch===","){items.push(cur.trim());cur="";}
+            else cur+=ch;}
+          if(inSq)throw new Error("Format option '"+key.toLowerCase()+"' has an unterminated quoted value — use null_if=NULL|N/A or null_if=('NULL','N/A').");
+          items.push(cur.trim());
+        }else items=val.split("|").map(function(v){return v.trim();});
         if(items.some(function(v){return /[\r\n]/.test(v);}))throw new Error("Format option '"+key.toLowerCase()+"' values must be single-line.");
         rendered="("+items.map(lit).join(", ")+")";
       }else if(kind&&kind.enum){
-        var ev=val.toUpperCase();
+        var ev=val.toUpperCase();if(ev==="UTF-8"||ev==="UTF_8")ev="UTF8";
         if(kind.enum.indexOf(ev)<0)throw new Error("Format option '"+key.toLowerCase()+"' must be one of "+kind.enum.join(", ")+" — got '"+val+"'.");
         rendered=ev;
       }else{
@@ -365,9 +380,12 @@ __lazyFill("copy-into",{id:"copy-into",cat:"Data Engineering",name:"Snowflake CO
   var copy=["COPY INTO "+table.sql+(columns?" ("+columns.map(function(c){return c.sql;}).join(", ")+")":""),
             "FROM "+fromClause];
   if(files)copy.push("FILES = ("+files.map(lit).join(", ")+")");
-  if(pattern)copy.push("PATTERN = "+lit(pattern));
+  if(pattern){copy.push("-- PATTERN regex is matched against the whole staged path, so anchor it (e.g. .*orders.*[.]csv), not just the file name");
+    copy.push("PATTERN = "+lit(pattern));}
   if(directUrl)copy.push("STORAGE_INTEGRATION = "+integration.sql);
   fileFormatClause("").forEach(function(l){copy.push(l);});
+  if(format==="JSON"&&!formatName&&userOpts.STRIP_OUTER_ARRAY==null)
+    copy.push("-- STRIP_OUTER_ARRAY = TRUE assumes one JSON array per file; for newline-delimited JSON set format option strip_outer_array=false.");
   if(match!=="none"){
     copy.push("MATCH_BY_COLUMN_NAME = "+match.toUpperCase()+
       (match==="case_sensitive"?"  -- file field names must match table columns exactly, case included"
@@ -409,7 +427,7 @@ __lazyFill("copy-into",{id:"copy-into",cat:"Data Engineering",name:"Snowflake CO
     out.push("-- 3) Load history, last 24 hours (rows parsed vs loaded, first error if any):");
     out.push("SELECT file_name, status, rows_parsed, rows_loaded, errors_seen, first_error");
     out.push("FROM TABLE(INFORMATION_SCHEMA.COPY_HISTORY(");
-    out.push("  TABLE_NAME => "+lit(tableShort)+",");
+    out.push("  TABLE_NAME => "+lit(table.parts.map(function(x){return x.sql;}).join("."))+",");
     out.push("  START_TIME => DATEADD(hours, -24, CURRENT_TIMESTAMP())");
     out.push("));");
   }

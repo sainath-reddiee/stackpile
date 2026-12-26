@@ -9,7 +9,7 @@ __lazyFill("anomaly-threshold-calculator",{id:"anomaly-threshold-calculator",cat
     if(a!==0&&(a>=1e12||a<0.0001))return n.toExponential(4);
     return String(Math.round(n*10000)/10000);}
   function numTok(t){
-    var s=String(t).trim().replace(/^\$|,$/g,"");
+    var s=String(t).trim().replace(/^[$\u20ac\u00a3\u20b9]|,$/g,"").replace(/%$/,"");
     if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,"");
     if(!/^-?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s))return null;
     var v=Number(s);return isFinite(v)?v:null;
@@ -66,9 +66,29 @@ __lazyFill("anomaly-threshold-calculator",{id:"anomaly-threshold-calculator",cat
     out.push(outliers.length?"  Outliers in the history you pasted ("+outliers.length+" of "+s.n+") — exclude known incidents before freezing thresholds, or they widen every band:":"  No outliers in the pasted history by z>3, IQR or MAD — thresholds above are not being stretched by a past incident.");
     out=out.concat(outliers);
     if(s.n<14)out.push("  Note: n="+s.n+" is a short history — thresholds will move as more days land; 28+ points (4 weekly cycles) is a steadier base for a daily metric.");
-    var recLo=s.mad>0?madLo:iqrLo,recHi=s.mad>0?madHi:iqrHi;
-    out.push("  Recommended alert band: ["+fmt(recLo)+", "+fmt(recHi)+"] ("+(s.mad>0?"median/MAD — one bad day in the history does not widen it":"IQR fences")+")");
+    var recLo,recHi,recWhy;
+    if(s.mad>0){recLo=madLo;recHi=madHi;recWhy="median/MAD — one bad day in the history does not widen it";}
+    else if(s.iqr>0){recLo=iqrLo;recHi=iqrHi;recWhy="IQR fences (MAD is 0)";}
+    else{recLo=s.mean-3*s.sampSd;recHi=s.mean+3*s.sampSd;recWhy="\u00b13\u03c3 z-score — MAD and IQR are both 0 (over half the values equal the median), so their bands collapse to a point and would alert on any real variation";}
+    out.push("  Recommended alert band: ["+fmt(recLo)+", "+fmt(recHi)+"] ("+recWhy+")");
     return out.concat(checks(col,recLo,recHi,"recommended band"));
+  }
+  /* JSON route: [100,110,...], {"row_count":[...]}, [{"day":..,"row_count":100},...] */
+  if(/^[\[{]/.test(text)){
+    var parsed;try{parsed=JSON.parse(text);}catch(e){throw new Error("That starts like JSON but does not parse ("+e.message+") — paste a JSON array of numbers, an object of numeric arrays, or plain numbers/CSV.");}
+    var jcols=[];
+    function jnums(a){return Array.isArray(a)&&a.length>=3&&a.every(function(v){return typeof v==="number"&&isFinite(v);})?a:null;}
+    if(Array.isArray(parsed)&&jnums(parsed))jcols.push({name:"value",vals:parsed,labels:parsed.map(function(_,i){return "#"+(i+1);})});
+    else if(Array.isArray(parsed)&&parsed.length>=3&&parsed.every(function(r){return r&&typeof r==="object"&&!Array.isArray(r);})){
+      var keys=[];parsed.forEach(function(r){Object.keys(r).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k);});});
+      keys.forEach(function(k){var vs=parsed.map(function(r){return r[k];});if(jnums(vs))jcols.push({name:k,vals:vs,labels:parsed.map(function(r,i){var lab=keys.map(function(k2){return r[k2];}).find(function(v){return typeof v==="string";});return lab||"row "+(i+1);})});});
+    }else if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)){
+      Object.keys(parsed).forEach(function(k){var vs=jnums(parsed[k]);if(vs)jcols.push({name:k,vals:vs,labels:vs.map(function(_,i){return "#"+(i+1);})});});
+    }
+    if(!jcols.length)throw new Error("JSON parsed but no numeric series with at least 3 values found — use [100,110,90], {\"row_count\":[100,110,90]}, or an array of row objects with a numeric field.");
+    var jout=["Detected: JSON — analysed "+jcols.length+" numeric series.",""];
+    jcols.slice(0,6).forEach(function(c,i){if(i)jout.push("");jout=jout.concat(report(c.name,c.vals,c.labels));});
+    return jout.join("\n");
   }
   /* English mean/sd mode */
   var meanM=text.match(/\b(?:mean|average|avg|mu)\b\s*(?:is|=|:)?\s*(-?[\d,]*\.?\d+(?:[eE][+-]?\d+)?)/i);
@@ -92,7 +112,13 @@ __lazyFill("anomaly-threshold-calculator",{id:"anomaly-threshold-calculator",cat
   var lines=text.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
   /* CSV / TSV with header, or labelled rows */
   var delim=lines[0].indexOf("\t")>=0?"\t":lines[0].indexOf(";")>=0&&lines[0].indexOf(",")<0?";":",";
-  var grid=lines.map(function(l){return l.split(delim).map(function(c){return c.trim().replace(/^"|"$/g,"");});});
+  function splitCsv(l){var cells=[],cur="",q=false;for(var i=0;i<l.length;i++){var ch=l[i];
+      if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
+      else if(ch==='"'&&cur.trim()==="")q=true;
+      else if(ch===delim){cells.push(cur.trim());cur="";}
+      else cur+=ch;}
+    cells.push(cur.trim());return cells;}
+  var grid=lines.map(splitCsv);
   var isCsv=grid.length>=3&&grid[0].length>=2&&grid.every(function(r){return r.length===grid[0].length;});
   if(isCsv){
     var header=grid[0],body=grid.slice(1);

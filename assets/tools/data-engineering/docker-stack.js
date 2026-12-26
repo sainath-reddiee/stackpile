@@ -20,9 +20,12 @@ __lazyFill("docker-stack",{id:"docker-stack",cat:"Data Engineering",name:"Docker
   function yq(v){return "'"+String(v).replace(/'/g,"''")+"'";}
   function ctl(id){try{var e=$(id);return e&&e.value?String(e.value):"";}catch(x){return "";}}
   var opt={profile:ctl("dsProfile")||"all",limits:ctl("dsLimits")||"none",restart:ctl("dsRestart")||"unless-stopped"};
-  var raw=String(inp==null?"":inp).split(/[,;\n]+/).map(function(x){return x.trim();}).filter(Boolean);
+  var rawText=String(inp==null?"":inp).trim().replace(/^(please\s+)?(add|with|use|i need|give me)\s+/i,"").replace(/\s+for local dev(elopment)?\.?$/i,"");
+  var detectedEnglish=/\b(and|plus)\b|\+/.test(rawText);
+  var raw=rawText.split(/[,;\n]+|\s+(?:and|plus)\s+|\s*\+\s*/i).map(function(x){return x.trim();}).filter(Boolean);
+  if(raw.length===1&&/^(all|everything|full stack)$/i.test(raw[0])){raw=KNOWN.slice();detectedEnglish=true;}
   if(!raw.length)throw new Error("List at least one service — known: "+KNOWN.join(", ")+" (e.g. kafka, postgres:5433, airflow).");
-  var want={},order=[];
+  var want={},order=[],dupes=[];
   raw.forEach(function(tok){
     var om=tok.match(/^(limits|profile|restart)\s*=\s*(\S+)$/i);
     if(om){opt[om[1].toLowerCase()]=om[2].toLowerCase();return;}
@@ -48,7 +51,7 @@ __lazyFill("docker-stack",{id:"docker-stack",cat:"Data Engineering",name:"Docker
     if(want[name]){
       if((port&&want[name].port&&port!==want[name].port)||(pass&&want[name].pass&&pass!==want[name].pass))
         throw new Error("Service '"+name+"' listed twice with conflicting port/password — list it once.");
-      return;
+      dupes.push(name);return;
     }
     want[name]={port:port||DEFAULT_PORT[name]||null,pass:pass};
     order.push(name);
@@ -58,6 +61,8 @@ __lazyFill("docker-stack",{id:"docker-stack",cat:"Data Engineering",name:"Docker
   if(["unless-stopped","no","on-failure"].indexOf(opt.restart)<0)throw new Error("restart must be unless-stopped, no or on-failure — got '"+opt.restart+"'.");
   if(!order.length)throw new Error("List at least one service — options alone (limits/profile/restart) start nothing. Known: "+KNOWN.join(", ")+".");
   var notes=[];
+  if(detectedEnglish)notes.push("Detected: plain-English service list — parsed as "+order.join(", ")+".");
+  if(dupes.length)notes.push("Duplicate service(s) listed once in the output: "+dupes.join(", ")+".");
   if(want["spark-worker"]&&!want.spark){want.spark={port:DEFAULT_PORT.spark,pass:null};order.unshift("spark");notes.push("Added spark master — a worker cannot run alone.");}
   if((want.airflow||want.dbt)&&!want.postgres){want.postgres={port:DEFAULT_PORT.postgres,pass:null};order.push("postgres");notes.push("Added postgres — "+(want.airflow?"Airflow needs a metadata database":"dbt-postgres needs a target database")+".");}
   var usedPorts={};
@@ -65,7 +70,7 @@ __lazyFill("docker-stack",{id:"docker-stack",cat:"Data Engineering",name:"Docker
     var p=want[n].port;if(!p)return;
     var extra=n==="minio"?[p+1]:n==="spark"?[8081]:[];
     [p].concat(extra).forEach(function(pp){
-      if(usedPorts[pp])throw new Error("Host port "+pp+" is claimed by both '"+usedPorts[pp]+"' and '"+n+"' — give one a different port, e.g. "+n+":"+(pp+100)+".");
+      if(usedPorts[pp])throw new Error(usedPorts[pp]===n?"Host port "+pp+" collides with "+n+"'s own second published port — pick a different host port for "+n+", e.g. "+n+":"+(pp+100)+".":"Host port "+pp+" is claimed by both '"+usedPorts[pp]+"' and '"+n+"' — give one a different port, e.g. "+n+":"+(pp+100)+".");
       usedPorts[pp]=n;
     });
   });
@@ -101,7 +106,7 @@ __lazyFill("docker-stack",{id:"docker-stack",cat:"Data Engineering",name:"Docker
      var dep=[];["spark","kafka","minio","postgres"].forEach(function(d){if(want[d])dep.push(d);});
      var lines=["  jupyter:","    image: jupyter/pyspark-notebook","    ports: ["+yq(w.port+":8888")+"]","    environment:"].concat(env).concat(["    volumes: ['./notebooks:/home/jovyan/work']","    healthcheck:","      test: ['CMD-SHELL', 'curl -f http://localhost:8888/api']","      interval: 15s","      timeout: 5s","      retries: 5"]);
      if(dep.length)lines=lines.concat(["    depends_on:"]).concat(dep.map(function(d){return "      - "+d;}));
-     return tail("jupyter",lines);}
+     return tail("jupyter",lines);},
   };
   var out=["# Local data stack — development only; the default passwords are not for shared machines","services:"];
   order.forEach(function(n){out=out.concat(svc[n](want[n]));});

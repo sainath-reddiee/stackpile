@@ -107,7 +107,18 @@ __lazyFill("data-mask",{id:"data-mask",cat:"Data Engineering",name:"Data Masker 
          while(h.length%4)h+="=";ok=/"alg"\s*:/.test(atob(h));}catch(e){}
        if(ok)add("JWT",m.index,m.index+m[0].length,m[0]);});
      scan(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g,function(m){add("AWS_KEY",m.index,m.index+m[0].length,m[0]);});
-     scan(/[A-Za-z0-9](?:[A-Za-z0-9._%+-]*[A-Za-z0-9])?@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,24}\b/g,function(m){
+     scan(/\b[a-z][a-z0-9+.-]*:\/\/([^\s\/:@]+):([^\s\/@]+)@/gi,function(m){
+      var cred=m[1]+":"+m[2],cs=m.index+m[0].indexOf(cred);
+      add("URL_CRED",cs,cs+cred.length,cred.toLowerCase(),cred);});
+    scan(/\b(password|passwd|pwd|api[_-]?key|secret|access[_-]?token|auth[_-]?token|private[_-]?key)\s*[:=]\s*"?([^\s"',;]{4,})/gi,function(m){
+      var vs=m.index+m[0].indexOf(m[2]);add("SECRET",vs,vs+m[2].length,m[2],m[2]);});
+    scan(/\bbearer\s+([A-Za-z0-9._~+\/-]{16,}={0,2})/gi,function(m){
+      var vs=m.index+m[0].indexOf(m[1]);add("SECRET",vs,vs+m[1].length,m[1],m[1]);});
+    scan(/\b[A-Za-z0-9][A-Za-z0-9._-]{1,}@(?:ok[a-z]+|paytm|ybl|upi|apl|ibl|axl|freecharge|airtel|jio|kotak|hdfcbank|icici|sbi|axisbank)\b/gi,function(m){
+      add("UPI",m.index,m.index+m[0].length,m[0].toLowerCase(),m[0]);});
+    scan(/\bpassport\s*(?:no\.?|number|#)?\s*[:=]?\s*([A-Z]\d{7}|[A-Z]{2}\d{6,7})\b/gi,function(m){
+      var vs=m.index+m[0].indexOf(m[1]);add("PASSPORT",vs,vs+m[1].length,m[1].toUpperCase(),m[1]);});
+    scan(/[A-Za-z0-9](?:[A-Za-z0-9._%+-]*[A-Za-z0-9])?@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,24}\b/g,function(m){
        add("EMAIL",m.index,m.index+m[0].length,m[0].toLowerCase(),m[0]);});
      scan(/\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,3})?\b/g,function(m){
        var clean=m[0].replace(/ /g,"");
@@ -143,6 +154,9 @@ __lazyFill("data-mask",{id:"data-mask",cat:"Data Engineering",name:"Data Masker 
      scan(/\(\d{3}\)\s?[2-9]\d{2}-\d{4}\b|\b[2-9]\d{2}-[2-9]\d{2}-\d{4}\b/g,function(m){
        add("PHONE",m.index,m.index+m[0].length,m[0].replace(/\D/g,""),m[0]);});
      scan(/\b[6-9]\d{9}\b/g,function(m){add("PHONE",m.index,m.index+m[0].length,m[0]);});
+    scan(/\b0[6-9]\d{9}\b/g,function(m){add("PHONE",m.index,m.index+m[0].length,m[0].slice(1),m[0]);});
+    scan(/\b0\d{2,4}[- ](?:\d{6,8}|\d{3,4}[- ]\d{4})\b/g,function(m){var d=m[0].replace(/\D/g,"");
+      if(d.length>=10&&d.length<=12)add("PHONE",m.index,m.index+m[0].length,d,m[0]);});
      hits.sort(function(a,b){return a.start-b.start||(b.end-b.start)-(a.end-a.start);});
      var kept=[],lastEnd=-1;
      hits.forEach(function(h){if(h.start>=lastEnd){kept.push(h);lastEnd=h.end;}});

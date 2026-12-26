@@ -13,16 +13,56 @@ __lazyFill("terraform-gen",{id:"terraform-gen",cat:"Data Engineering",name:"Terr
       BigQuery: partition_expiration_days, table_expiration_days, kms_key
       AWS: lifecycle_days, storage_class=STANDARD_IA|GLACIER, athena=true|false */
    function ctl(id){try{var e=$(id);return e&&e.value?String(e.value):"";}catch(x){return "";}}
+   var detectedNote=null;
+   (function(){
+     var raw=String(inp||"");
+     if(raw.indexOf("|")>=0)return;
+     var kv={},hasKv=false;
+     raw.split(/\r?\n/).forEach(function(line){
+       var m=line.match(/^\s*([a-z_]+)\s*[:=]\s*(\S+)\s*$/i);
+       if(m){kv[m[1].toLowerCase()]=m[2];hasKv=true;}
+     });
+     if(hasKv&&(kv.database||kv.warehouse||kv.role||kv.project||kv.bucket)){
+       if(kv.project||kv.dataset){inp="bigquery | "+(kv.project||"")+" | "+(kv.dataset||"")+" | "+(kv.location||"US");
+         detectedNote="# Detected: key=value lines (BigQuery) — converted to bigquery | project | dataset | location.";}
+       else if(kv.bucket||kv.glue_database){inp="aws | "+(kv.bucket||"")+" | "+(kv.glue_database||kv.glue||"")+" | "+(kv.region||"us-east-1");
+         detectedNote="# Detected: key=value lines (AWS) — converted to aws | bucket | glue_database | region.";}
+       else{inp=[kv.database||"",kv.warehouse||"",kv.size||kv.warehouse_size||"",kv.role||""].join(" | ")+(kv.schema?" | "+kv.schema:"");
+         detectedNote="# Detected: key=value lines — converted to DATABASE | WAREHOUSE | SIZE | ROLE"+(kv.schema?" | SCHEMA":"")+".";}
+       return;
+     }
+     if(/create\s+(database|warehouse|role|schema)\b/i.test(raw)){
+       function grab(re){var m=raw.match(re);return m?m[1]:null;}
+       var db=grab(/create\s+(?:or\s+replace\s+)?database\s+(?:if\s+not\s+exists\s+)?([A-Za-z_][\w$]*)/i);
+       var wh=grab(/create\s+(?:or\s+replace\s+)?warehouse\s+(?:if\s+not\s+exists\s+)?([A-Za-z_][\w$]*)/i);
+       var size=grab(/warehouse_size\s*=\s*'?([A-Za-z0-9-]+)'?/i);
+       var role=grab(/create\s+(?:or\s+replace\s+)?(?:account\s+)?role\s+(?:if\s+not\s+exists\s+)?([A-Za-z_][\w$]*)/i);
+       var sch=grab(/create\s+(?:or\s+replace\s+)?schema\s+(?:if\s+not\s+exists\s+)?(?:[A-Za-z_][\w$]*\.)?([A-Za-z_][\w$]*)/i);
+       var missing=[];if(!db)missing.push("CREATE DATABASE <name>");if(!wh)missing.push("CREATE WAREHOUSE <name>");
+       if(!size)missing.push("WAREHOUSE_SIZE = <size>");if(!role)missing.push("CREATE ROLE <name>");
+       if(missing.length)throw new Error("Detected Snowflake DDL but missing: "+missing.join(", ")+". Add those statements, or use: DATABASE | WAREHOUSE | SIZE | ROLE.");
+       inp=[db,wh,size,role].join(" | ")+(sch?" | "+sch:"");
+       detectedNote="# Detected: CREATE DATABASE/WAREHOUSE/ROLE DDL — converted to DATABASE | WAREHOUSE | SIZE | ROLE"+(sch?" | SCHEMA":"")+".";
+       return;
+     }
+     if(/\bdatabase\b/i.test(raw)&&/\bwarehouse\b/i.test(raw)){
+       function lab(name){var m=raw.match(new RegExp(name+"\\s*[:=]?\\s*([A-Za-z_][\\w$-]*)","i"));return m?m[1]:null;}
+       var d2=lab("database"),w2=lab("warehouse"),s2=lab("size"),r2=lab("role"),sc2=lab("schema");
+       if(d2&&w2&&s2&&r2){inp=[d2,w2,s2,r2].join(" | ")+(sc2?" | "+sc2:"");
+         detectedNote="# Detected: labelled plain English — converted to DATABASE | WAREHOUSE | SIZE | ROLE"+(sc2?" | SCHEMA":"")+".";}
+     }
+   })();
    var p=String(inp||"").split("|").map(function(x){return x.trim();});
    var platform="snowflake";
    if(/^(bigquery|aws)$/i.test(p[0]||"")){platform=p[0].toLowerCase();p=p.slice(1);}
    function parseOpts(str,allowed,defaults){
-     var opt={};for(var k in defaults)opt[k]=defaults[k];
+     var opt={},seen={};for(var k in defaults)opt[k]=defaults[k];
      if(str){str.split(",").map(function(x){return x.trim();}).filter(Boolean).forEach(function(kv){
        var m=kv.match(/^([a-z_]+)\s*=\s*(.+)$/);
        if(!m)throw new Error("Option '"+kv+"' — use key=value, e.g. grants=read, backend=s3");
        if(allowed.indexOf(m[1])<0)throw new Error("Unknown option '"+m[1]+"' for "+platform+" — supported: "+allowed.join(", ")+".");
-       if(m[1] in opt&&defaults[m[1]]===undefined)throw new Error("Option '"+m[1]+"' given twice.");
+       if(seen[m[1]])throw new Error("Option '"+m[1]+"' given twice — keep one value; the later one was not silently kept.");
+       seen[m[1]]=1;
        opt[m[1]]=m[2].trim();});}
      return opt;
    }
@@ -37,16 +77,18 @@ __lazyFill("terraform-gen",{id:"terraform-gen",cat:"Data Engineering",name:"Terr
      return opt;
    }
    function backendBlock(opt,bucketHint){
+     bucketHint=String(bucketHint).toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-").slice(0,63).replace(/^-+|-+$/g,"");
      if(opt.backend==="none")return ["","# State: local terraform.tfstate for now. Before a team touches this, move state",
        "# to a remote backend with locking (backend=s3|gcs|azurerm|remote) and never commit tfstate."];
      var L=["","  # Create the state store FIRST (outside this config), then terraform init -migrate-state."];
      if(opt.backend==="s3")L.push('  backend "s3" {','    bucket       = "'+bucketHint+'"  # TODO: your existing state bucket','    key          = "data-platform/terraform.tfstate"','    region       = "us-east-1"  # TODO','    encrypt      = true','    use_lockfile = true  # S3 native locking (Terraform >= 1.10); older: dynamodb_table','  }');
      else if(opt.backend==="gcs")L.push('  backend "gcs" {','    bucket = "'+bucketHint+'"  # TODO: your existing state bucket','    prefix = "data-platform"','  }');
-     else if(opt.backend==="azurerm")L.push('  backend "azurerm" {','    resource_group_name  = "rg-terraform-state"  # TODO','    storage_account_name = "'+bucketHint.replace(/-/g,"")+'"  # TODO','    container_name       = "tfstate"','    key                  = "data-platform.tfstate"','  }');
+     else if(opt.backend==="azurerm")L.push('  backend "azurerm" {','    resource_group_name  = "rg-terraform-state"  # TODO','    storage_account_name = "'+bucketHint.replace(/-/g,"").slice(0,24)+'"  # TODO: 3-24 lowercase letters/digits, globally unique','    container_name       = "tfstate"','    key                  = "data-platform.tfstate"','  }');
      else L.push('  cloud {','    organization = "your-org"  # TODO','    workspaces { name = "data-platform" }','  }');
      return L;
    }
    function finish(L,opt,vars,outs,moduleName,moduleArgs){
+     if(detectedNote)L.unshift(detectedNote,"");
      L.push("","# --- variables.tf ---");
      vars.forEach(function(v){L.push('variable "'+v[0]+'" {','  type    = string','  default = "'+v[1]+'"',"}" ,"");});
      L.push("# --- outputs.tf ---");
@@ -71,10 +113,10 @@ __lazyFill("terraform-gen",{id:"terraform-gen",cat:"Data Engineering",name:"Terr
      if(p.length<3||p.slice(0,3).some(function(x){return !x;}))
        throw new Error("Use: bigquery | project-id | dataset_id | LOCATION  (optionally | grants=write, backend=gcs)");
      if(p.length>4)throw new Error("Too many fields ("+p.length+") — format is bigquery | project | dataset | location | options.");
-     var project=p[0],dataset=p[1],loc=(p[2]||"US").toUpperCase();
+     var project=p[0],dataset=p[1],loc=/^(us|eu)$/i.test(p[2]||"US")?(p[2]||"US").toUpperCase():(p[2]||"US");
      if(!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(project))throw new Error("Project '"+project+"' is not a GCP project id (lowercase letters/digits/hyphens, 6-30 chars).");
      if(!/^[A-Za-z_][A-Za-z0-9_]{0,1023}$/.test(dataset))throw new Error("Dataset '"+dataset+"' — BigQuery dataset ids are letters/digits/underscores only (no hyphens).");
-     if(!/^[A-Z]{2}(-[A-Z0-9]+)?$/.test(loc)&&!/^[a-z]+-[a-z]+\d$/.test(p[2]))throw new Error("Location '"+p[2]+"' — use US, EU or a region like asia-south1.");
+     if(!/^(US|EU)$/.test(loc)&&!/^[a-z]+-[a-z]+\d$/.test(loc))throw new Error("Location '"+p[2]+"' — use US, EU or a region like asia-south1.");
      var bo=common(parseOpts(p[3],["backend","layout","grants","provider_version","partition_expiration_days","table_expiration_days","kms_key"],
        {grants:"write",provider_version:"~> 6.0"}));
      var L=["terraform {","  required_providers {","    google = {",'      source  = "hashicorp/google"','      version = "'+bo.provider_version+'"',"    }","  }"]
@@ -85,7 +127,7 @@ __lazyFill("terraform-gen",{id:"terraform-gen",cat:"Data Engineering",name:"Terr
        "  delete_contents_on_destroy = false  # guardrail: empty the dataset deliberately, not by accident"]);
      if(bo.partition_expiration_days!==undefined)L.push("  default_partition_expiration_ms = "+(intOpt(bo,"partition_expiration_days",1,36500)*86400000));
      if(bo.table_expiration_days!==undefined)L.push("  default_table_expiration_ms     = "+(intOpt(bo,"table_expiration_days",1,36500)*86400000));
-     if(bo.kms_key){if(!/^projects\/[^/]+\/locations\/[^/]+\/keyRings\/[^/]+\/cryptoKeys\/[^/]+$/.test(bo.kms_key))throw new Error("kms_key must be projects/<p>/locations/<l>/keyRings/<r>/cryptoKeys/<k>.");
+     if(bo.kms_key){if(!/^projects\/[A-Za-z0-9._-]+\/locations\/[A-Za-z0-9._-]+\/keyRings\/[A-Za-z0-9._-]+\/cryptoKeys\/[A-Za-z0-9._-]+$/.test(bo.kms_key))throw new Error("kms_key must be projects/<p>/locations/<l>/keyRings/<r>/cryptoKeys/<k>.");
        L.push("  default_encryption_configuration {",'    kms_key_name = "'+bo.kms_key+'"',"  }");}
      L.push("  labels = { managed_by = \"terraform\" }","}");
      if(bo.grants!=="none"){
@@ -127,7 +169,8 @@ __lazyFill("terraform-gen",{id:"terraform-gen",cat:"Data Engineering",name:"Terr
        'resource "aws_s3_bucket_server_side_encryption_configuration" "data" {','  bucket = aws_s3_bucket.data.id',
        "  rule {","    apply_server_side_encryption_by_default {",
        '      sse_algorithm = "'+(ao.kms_key?"aws:kms":"AES256")+'"']);
-     if(ao.kms_key)A.push('      kms_master_key_id = "'+ao.kms_key.replace(/"/g,"")+'"');
+     if(ao.kms_key){if(!/^[A-Za-z0-9:/_+=,.@-]+$/.test(ao.kms_key))throw new Error("kms_key '"+ao.kms_key+"' is not a KMS key id/ARN — quotes and spaces are refused, not stripped.");
+       A.push('      kms_master_key_id = "'+ao.kms_key+'"');}
      A.push("    }","    bucket_key_enabled = true","  }"," }".trim(),"",
        'resource "aws_s3_bucket_public_access_block" "data" {','  bucket                  = aws_s3_bucket.data.id',
        "  block_public_acls       = true","  block_public_policy     = true","  ignore_public_acls      = true","  restrict_public_buckets = true"," }".trim(),"",
@@ -162,7 +205,7 @@ __lazyFill("terraform-gen",{id:"terraform-gen",cat:"Data Engineering",name:"Terr
    if(p.length<4||p.slice(0,4).some(function(x){return !x;}))
      throw new Error("Use: DATABASE | WAREHOUSE | SIZE | ROLE  (optionally | SCHEMA | auto_suspend=60, grants=write, multi_cluster=1-3) — or prefix bigquery | … / aws | …");
    if(p.length>6)throw new Error("Too many fields ("+p.length+") — format is DATABASE | WAREHOUSE | SIZE | ROLE | SCHEMA | options. Extra fields are never silently ignored.");
-   var SIZES={XSMALL:"X-SMALL","X-SMALL":"X-SMALL",SMALL:"SMALL",MEDIUM:"MEDIUM",LARGE:"LARGE",XLARGE:"X-LARGE","X-LARGE":"X-LARGE","2X-LARGE":"2X-LARGE","3X-LARGE":"3X-LARGE","4X-LARGE":"4X-LARGE","5X-LARGE":"5X-LARGE","6X-LARGE":"6X-LARGE"};
+   var SIZES={XSMALL:"X-SMALL","X-SMALL":"X-SMALL",SMALL:"SMALL",MEDIUM:"MEDIUM",LARGE:"LARGE",XLARGE:"X-LARGE","X-LARGE":"X-LARGE","2X-LARGE":"2X-LARGE","3X-LARGE":"3X-LARGE","4X-LARGE":"4X-LARGE","5X-LARGE":"5X-LARGE","6X-LARGE":"6X-LARGE","2XLARGE":"2X-LARGE","3XLARGE":"3X-LARGE","4XLARGE":"4X-LARGE","5XLARGE":"5X-LARGE","6XLARGE":"6X-LARGE","EXTRA-LARGE":"X-LARGE","EXTRALARGE":"X-LARGE"};
    var size=SIZES[p[2].toUpperCase().replace(/\s+/g,"")];
    if(!size)throw new Error("Warehouse size '"+p[2]+"' is not a Snowflake size — use X-SMALL, SMALL, MEDIUM, LARGE, X-LARGE … 6X-LARGE.");
    function ident(id,what){
@@ -190,13 +233,19 @@ __lazyFill("terraform-gen",{id:"terraform-gen",cat:"Data Engineering",name:"Terr
           "# Auth via environment (SNOWFLAKE_ACCOUNT / SNOWFLAKE_USER / key-pair) — never hardcode credentials.",
           'provider "snowflake" {}',"",
           'resource "snowflake_database" "this" {','  name = "'+db+'"'," }".trim(),"",
-          'resource "snowflake_schema" "this" {',"  database = snowflake_database.this.name",'  name     = "'+schema+'"'," }".trim(),"",
+          (schema.toUpperCase()==="PUBLIC"
+            ?"# Schema PUBLIC is auto-created with the database — no snowflake_schema resource (creating it would fail as already-existing); grants below reference it by name."
+            :'resource "snowflake_schema" "this" {\n  database = snowflake_database.this.name\n  name     = "'+schema+'"\n}'),
+          "",
           'resource "snowflake_warehouse" "this" {','  name                = "'+wh+'"','  warehouse_size      = "'+size+'"',
           "  auto_suspend        = "+autoSuspend,"  auto_resume         = true","  initially_suspended = true"]);
    if(mcMin!==null)L.push("  min_cluster_count   = "+mcMin,"  max_cluster_count   = "+mcMax,'  scaling_policy      = "STANDARD"');
    if(timeout!==null)L.push("  statement_timeout_in_seconds = "+timeout);
    if(opt.resource_monitor)L.push('  resource_monitor    = "'+opt.resource_monitor+'"  # must already exist (created by ACCOUNTADMIN)');
-   L.push(" }".trim(),"",'resource "snowflake_account_role" "this" {','  name = "'+role+'"'," }".trim());
+   L.push(" }".trim());
+   if(autoSuspend===0)L.push("# auto_suspend = 0: warehouse never suspends — it bills until manually suspended.");
+   if(mcMin!==null)L.push("# Multi-cluster warehouses require Enterprise edition or higher.");
+   L.push("",'resource "snowflake_account_role" "this" {','  name = "'+role+'"'," }".trim());
    if(opt.grants!=="none"){
      var write=opt.grants==="write";
      L.push("","# Grants so "+role+" can actually use what was created beside it ("+opt.grants+" access).",
@@ -206,16 +255,16 @@ __lazyFill("terraform-gen",{id:"terraform-gen",cat:"Data Engineering",name:"Terr
        'resource "snowflake_grant_privileges_to_account_role" "schema" {',
        "  account_role_name = snowflake_account_role.this.name",
        '  privileges        = ['+(write?'"USAGE", "CREATE TABLE", "CREATE VIEW"':'"USAGE"')+"]",
-       "  on_schema {",'    schema_name = "${snowflake_database.this.name}.${snowflake_schema.this.name}"',"  }"," }".trim(),"",
+       "  on_schema {",'    schema_name = "${snowflake_database.this.name}.'+schema+'"',"  }"," }".trim(),"",
        'resource "snowflake_grant_privileges_to_account_role" "future_tables" {',
        "  account_role_name = snowflake_account_role.this.name",
        '  privileges        = ['+(write?'"SELECT", "INSERT", "UPDATE", "DELETE"':'"SELECT"')+"]",
        "  on_schema_object {","    future {",'      object_type_plural = "TABLES"',
-       '      in_schema          = "${snowflake_database.this.name}.${snowflake_schema.this.name}"',"    }","  }"," }".trim(),"",
+       '      in_schema          = "${snowflake_database.this.name}.'+schema+'"',"    }","  }"," }".trim(),"",
        'resource "snowflake_grant_privileges_to_account_role" "future_views" {',
        "  account_role_name = snowflake_account_role.this.name",'  privileges        = ["SELECT"]',
        "  on_schema_object {","    future {",'      object_type_plural = "VIEWS"',
-       '      in_schema          = "${snowflake_database.this.name}.${snowflake_schema.this.name}"',"    }","  }"," }".trim(),"",
+       '      in_schema          = "${snowflake_database.this.name}.'+schema+'"',"    }","  }"," }".trim(),"",
        'resource "snowflake_grant_privileges_to_account_role" "warehouse_usage" {',
        "  account_role_name = snowflake_account_role.this.name",'  privileges        = ["USAGE"]',
        "  on_account_object {",'    object_type = "WAREHOUSE"',"    object_name = snowflake_warehouse.this.name","  }"," }".trim());

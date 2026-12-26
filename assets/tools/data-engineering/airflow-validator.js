@@ -146,7 +146,7 @@ __lazyFill("airflow-validator",{id:"airflow-validator",cat:"Data Engineering",na
      if(defM){
        var decNames=pendingDec.map(function(d){return d.name.split(".").pop();});
        var blk={type:"def",indent:indent,name:defM[1],line:si+1,
-                isDagFn:decNames.indexOf("dag")>=0,isTaskFn:decNames.indexOf("task")>=0,
+                isDagFn:decNames.indexOf("dag")>=0,isTaskFn:decNames.indexOf("task")>=0||pendingDec.some(function(d){return /^task\./.test(d.name);}),
                 decorators:pendingDec.slice(),dagCtx:null};
        if(blk.isDagFn)blk.dagCtx="dagfn:"+blk.name;
        defs.push(blk);stack.push(blk);
@@ -297,13 +297,20 @@ __lazyFill("airflow-validator",{id:"airflow-validator",cat:"Data Engineering",na
    /* ---------- dependencies: >>, <<, set_upstream/downstream, chain() ---------- */
    var taskNamesAll=Object.keys(taskVars);
    var edges={};taskNamesAll.forEach(function(n){edges[n]={};});
-   function addEdge(a,b){if(edges[a]&&taskVars[b]&&a!==b)edges[a][b]=1;}
+   function addEdge(a,b){if(edges[a]&&taskVars[b])edges[a][b]=1;} /* a>>a kept: self-loop is a cycle */
    function namesIn(text){
      var out=[],words=text.match(/\b\w+\b/g)||[];
      words.forEach(function(w){if(taskVars[w]&&out.indexOf(w)<0)out.push(w);});
      return out;
    }
+   var joinedLines=[],buf="";
    maskedLines.forEach(function(L){
+     buf=buf?buf+" "+L.trim():L;
+     if(/(>>|<<)\s*$/.test(L)||/^\s*(>>|<<)/.test(L)&&buf!==L){/* chain continues */}
+     else{joinedLines.push(buf);buf="";}
+   });
+   if(buf)joinedLines.push(buf);
+   joinedLines.forEach(function(L){
      var t=L.replace(/^\s*\w+\s*=(?!=)/," ").replace(/^\s*return\b/," ");
      if(!/>>|<</.test(t))return;
      var parts=t.split(/(>>|<<)/),seq=[];
@@ -413,13 +420,15 @@ __lazyFill("airflow-validator",{id:"airflow-validator",cat:"Data Engineering",na
          }
          if(base==="*")return;
          var rp=base.split("-");
-         if(rp.length===1){val(rp[0]);if(!err&&step!==null)err=name+" field '"+f+"': '"+part+"' puts a step on a single value; use */"+step+" or a range";}
+         if(rp.length===1){val(rp[0]);/* 2/15 legal croniter */}
          else if(rp.length===2){var a=val(rp[0]),b=val(rp[1]);if(!err&&a>b)err=name+" field '"+f+"': range '"+base+"' is reversed ("+a+" > "+b+"); cron does not wrap ranges";}
          else err=name+" field '"+f+"': '"+part+"' is not a value, range, list or step";
        });
      });
      if(err)return err;
-     if(single[2]!==null&&single[3]!==null){
+     /* DOM impossible only fatal when DOW unrestricted (OR rule rescues). */
+     var dowRestricted=!(fields[4]==="*"||fields[4]==="*/1");
+     if(!dowRestricted&&single[2]!==null&&single[3]!==null){
        var maxDom=[31,29,31,30,31,30,31,31,30,31,30,31][single[3]-1];
        if(single[2]>maxDom)return "can never fire: day-of-month "+single[2]+" does not exist in month "+single[3];
      }
@@ -450,6 +459,12 @@ __lazyFill("airflow-validator",{id:"airflow-validator",cat:"Data Engineering",na
    /* start_date / end_date */
    var sdVals=(dagKwMap.start_date||[]).concat(defArgMap.start_date||[]);
    if(!sdVals.length&&dagCall)add("ERROR","No start_date on the DAG or in default_args — the DAG will fail to load (Airflow requires one).",lineOf(/DAG\s*\(|@dag/));
+   if(dagOcc.length>1)dagOcc.forEach(function(o){
+     var hasSd=(o.args.kw.start_date||[]).length||((o.args.kw.default_args||[]).length&&(defArgMap.start_date||[]).length);
+     if(!hasSd)add("ERROR","DAG \""+(o.id||"(unnamed)")+"\" (line "+o.line+") has no start_date of its own — with multiple DAGs in one file, another DAG's start_date does not cover it; Airflow requires one per DAG.",o.line);
+     var hasSched=(o.args.kw.schedule||o.args.kw.schedule_interval||[]).length;
+     if(!hasSched)add("WARN","DAG \""+(o.id||"(unnamed)")+"\" (line "+o.line+") has no schedule of its own — it will only run when triggered manually. If deliberate, schedule=None makes the intent explicit.",o.line);
+   });
    var sdDate=null;
    if(sdVals.length){
      var sdExpr=sdVals[0].trim(),sdLine=lineOf(/start_date/);
@@ -505,7 +520,9 @@ __lazyFill("airflow-validator",{id:"airflow-validator",cat:"Data Engineering",na
    if(dopVals.length&&catchup)add("WARN","depends_on_past=True and catchup=True together: the backfill runs strictly one interval at a time, each waiting on the previous, and a single failed historical run blocks the entire backfill and every run after it. If the backfill is deliberate, bound it (max_active_runs, end_date) and expect to babysit failures in order; otherwise set catchup=False.",lineOf(/catchup/));
    /* SLA / retries / tags / owner / timeout */
    var slaVals=collectKw("sla");
-   if(!slaVals.length)add("WARN","No sla= anywhere — nothing will page anyone when a run overruns. Add sla=timedelta(…) plus an sla_miss_callback if freshness matters.",0);
+   if(ver==="3"&&slaVals.length)add("ERROR","sla= was removed in Airflow 3 — this DAG will fail to import / the SLA will not fire. Replace it with a deadline alert (Airflow 3) or an external freshness check.",slaVals[0].line);
+   else if(ver==="3")add("INFO","No deadline alert / freshness check found — Airflow 3 removed sla=, so use deadline alerts if freshness matters.",0);
+   else if(!slaVals.length)add("WARN","No sla= anywhere — nothing will page anyone when a run overruns. Add sla=timedelta(…) plus an sla_miss_callback if freshness matters.",0);
    else if(!/sla_miss_callback/.test(masked))add("INFO","sla= is set but no sla_miss_callback — misses are only recorded in the logs and the UI.",0);
    var retriesVals=collectKw("retries"),retryDelayVals=collectKw("retry_delay");
    var retriesInBoth=!!(defArgMap.retries||dagKwMap.retries);
@@ -686,6 +703,14 @@ __lazyFill("airflow-validator",{id:"airflow-validator",cat:"Data Engineering",na
      var unattached=ctors.filter(function(c){return c.ctx==="file"&&!(c.args.kw.dag||[]).length;});
      if(unattached.length)add("WARN","DAG is created as "+dagAssignNames[0]+" = DAG(...) without a with block, and "+unattached.length+" task(s) pass no dag= and sit outside any DAG context — those tasks are not attached to the DAG and will not run as part of it. Use with DAG(...) as dag: or pass dag="+dagAssignNames[0]+" to each task.",unattached[0].line);
    }
+   (function(){
+     var depth={"(":0,"[":0,"{":0},pair={")":"(","]":"[","}":"{"},bad=false;
+     for(var i=0;i<masked.length;i++){var c=masked[i];
+       if(depth[c]!==undefined)depth[c]++;
+       else if(pair[c]){depth[pair[c]]--;if(depth[pair[c]]<0)bad=true;}}
+     if(bad||depth["("]||depth["["]||depth["{"])
+       add("ERROR","Brackets are unbalanced in this paste — it is not parseable Python as-is (truncated paste?). Fix the syntax first; findings below may be unreliable until then.",0);
+   })();
    /* ---------- report ---------- */
    var sevRank={ERROR:0,WARN:1,INFO:2};
    findings.sort(function(a,b){return sevRank[a.sev]-sevRank[b.sev]||a.line-b.line;});

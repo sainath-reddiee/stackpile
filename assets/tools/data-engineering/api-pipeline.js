@@ -5,7 +5,35 @@ __lazyFill("api-pipeline",{id:"api-pipeline",cat:"Data Engineering",name:"API â†
  extras:'<div class="row"><div><label class="f" for="apSink">Sink</label><select id="apSink"><option value="jsonl">JSONL file (idempotent append)</option><option value="parquet">Parquet part files (pyarrow)</option><option value="duckdb">DuckDB table (payload JSON)</option><option value="snowflake-stage">Snowflake stage file + PUT/COPY notes</option></select></div></div>',
  run:function(inp){
    function elVal(id){try{var e=(typeof $==="function")?$(id):null;return e&&e.value?String(e.value):"";}catch(err){return "";}}
-   var p=String(inp==null?"":inp).split("|").map(function(x){return x.trim();});
+   var rawInp=String(inp==null?"":inp),detectedNote=null;
+   if(rawInp.indexOf("|")<0&&rawInp.trim()&&!/^https?:\/\/\S+$/.test(rawInp.trim())
+     &&!(/^https?:\/\//i.test(rawInp.trim())&&!/\b(bearer|api[_ ]key|pagination|sink|watermark)\b/i.test(rawInp))){
+     // Naive routes: a curl command, key=value lines, or English around a URL.
+     var urlM=rawInp.match(/https?:\/\/[^\s'"<>]+/);
+     var kv={},isKv=false;
+     rawInp.split(/\n/).forEach(function(l){var m=l.match(/^\s*([a-z_]+)\s*=\s*(.+)$/i);if(m){kv[m[1].toLowerCase()]=m[2].trim();isKv=true;}});
+     if(isKv&&kv.url){
+       var segs=[kv.url,kv.watermark||kv.watermark_field||"updated_at"];
+       ["pagination","auth","sink","rps","timeout","retries","page_size","id_field","since_param","cursor_field","results_field","output"].forEach(function(k){if(kv[k])segs.push(k+"="+kv[k]);});
+       rawInp=segs.join(" | ");detectedNote="# Detected: key=value lines â€” url/watermark/options taken from them.";
+     }else if(urlM){
+       if(/^(POST|PUT|PATCH|DELETE)\s+https?:/i.test(rawInp.trim())||(/^\s*(?:\$\s*)?curl\b/i.test(rawInp)&&/-X\s*(POST|PUT|PATCH|DELETE)\b/i.test(rawInp)))
+         throw new Error("That curl is a write (POST/PUT/PATCH/DELETE) â€” this generator builds a GET ingestion pipeline. Paste the GET/list endpoint instead.");
+       var opts2=[];
+       if(/authorization\s*:\s*bearer/i.test(rawInp)||/\bbearer\b/i.test(rawInp))opts2.push("auth=bearer");
+       else if(/x-api-key|api[_ ]key/i.test(rawInp))opts2.push("auth=api_key");
+       else if(/\s-u\s|basic auth/i.test(rawInp))opts2.push("auth=basic");
+       var pagM=rawInp.match(/\b(cursor|offset|link|page)\s+pagination\b/i)||rawInp.match(/pagination\s*[:=]?\s*(cursor|offset|link|page|none)\b/i);
+       if(pagM)opts2.push("pagination="+pagM[1].toLowerCase());
+       var sinkM=rawInp.match(/sink\s+(?:to\s+)?(snowflake|parquet|duckdb|jsonl)\b/i);
+       if(sinkM)opts2.push("sink="+(sinkM[1].toLowerCase()==="snowflake"?"snowflake-stage":sinkM[1].toLowerCase()));
+       var wmM=rawInp.match(/watermark\s+(?:field\s+)?([A-Za-z_]\w*)/i);
+       var cleanUrl=urlM[0].replace(/[),.;]+$/,"");
+       rawInp=[cleanUrl,wmM?wmM[1]:"updated_at"].concat(opts2).join(" | ");
+       detectedNote="# Detected: "+(/^\s*(?:\$\s*)?curl\b/i.test(String(inp))?"curl command":"plain-English description")+" â€” endpoint"+(opts2.length?" and "+opts2.join(", "):"")+" taken from it; any credential in the paste was NOT copied into this script (env vars instead).";
+     }
+   }
+   var p=rawInp.split("|").map(function(x){return x.trim();});
    if(!p[0])throw new Error("Use: https://api.example.com/orders | watermark_field  (options after more | : pagination=page|offset|cursor|link|none, auth=none|bearer|api_key|basic, sink=jsonl|parquet|duckdb|snowflake-stage, rps=5, timeout=30, retries=4, page_size=100, id_field=id, expected_fields=id,updated_at, since_param=updated_after, cursor_field=next_cursor, results_field=results, output=data.jsonl, state_file=state.json)");
    /* ---- URL: parse, never interpolate raw ---- */
    var url;
@@ -30,7 +58,9 @@ __lazyFill("api-pipeline",{id:"api-pipeline",cat:"Data Engineering",name:"API â†
      if(!p[i])continue;
      var m=p[i].match(/^([a-z_]+)\s*=\s*(.+)$/);
      if(!m)throw new Error("Option '"+p[i]+"' is not key=value. Supported: pagination, auth, sink, rps, timeout, retries, max_pages, page_size, id_field, expected_fields, since_param, cursor_field, results_field, output, state_file, api_key_header, snowflake_table.");
-     var k=m[1],v=m[2].trim();explicit[k]=1;
+     var k=m[1],v=m[2].trim();
+     if(explicit[k])throw new Error("Option '"+k+"' is given twice â€” keep one value instead of silently overwriting the first.");
+     explicit[k]=1;
      if(k==="pagination"){
        if(["page","offset","cursor","link","none"].indexOf(v)<0)throw new Error("pagination='"+v+"' must be page, offset, cursor, link or none.");
        opt.pagination=v;
@@ -106,6 +136,14 @@ __lazyFill("api-pipeline",{id:"api-pipeline",cat:"Data Engineering",name:"API â†
    if(fullLoad&&opt.since_param)notes.push("# NOTE: since_param="+opt.since_param+" is ignored â€” watermark 'none' means a full load every run.");
    if(explicit.cursor_field&&opt.pagination!=="cursor")notes.push("# NOTE: cursor_field only applies to pagination=cursor; ignored for pagination="+opt.pagination+".");
    if(explicit.api_key_header&&opt.auth!=="api_key")notes.push("# NOTE: api_key_header only applies to auth=api_key; ignored for auth="+opt.auth+".");
+   if(detectedNote)notes.push(detectedNote);
+   /* secret query params: never bake into BASE â€” send from env via session params */
+   var secretQuery=[];
+   Array.from(url.searchParams.keys()).forEach(function(k){
+     if(/^(api[_-]?key|access[_-]?token|auth|token|password|secret|signature)$/i.test(k)){
+       secretQuery.push(k);url.searchParams.delete(k);
+     }});
+   if(secretQuery.length)notes.push("# NOTE: secret query parameter(s) "+secretQuery.join(", ")+" were removed from the URL and are read from the environment instead â€” never commit a URL carrying a credential.");
    /* strip pagination/watermark params the script will set itself */
    ["page","offset","cursor","limit","per_page"].forEach(function(x){url.searchParams.delete(x);});
    if(opt.since_param)url.searchParams.delete(opt.since_param);
@@ -205,6 +243,10 @@ __lazyFill("api-pipeline",{id:"api-pipeline",cat:"Data Engineering",name:"API â†
    if(opt.auth==="bearer")L.push("SESSION.headers.update({'Authorization': 'Bearer ' + env('API_TOKEN')})");
    else if(opt.auth==="api_key")L.push("SESSION.headers.update({"+pyStr(opt.api_key_header)+": env('API_KEY')})");
    else if(opt.auth==="basic")L.push("SESSION.auth = (env('API_USER'), env('API_PASSWORD'))");
+   secretQuery.forEach(function(k){
+     var envN=k.toUpperCase().replace(/[^A-Z0-9]+/g,"_");
+     L.push("SESSION.params.update({"+pyStr(k)+": env('"+envN+"')})  # secret query param from env, not baked into BASE");
+   });
    L.push("");
    L.push("def backoff(attempt):");
    L.push("    return min(60.0, 1.0 * 2 ** attempt) + random.uniform(0, 1)  # exponential + jitter, so retries don't thundering-herd");

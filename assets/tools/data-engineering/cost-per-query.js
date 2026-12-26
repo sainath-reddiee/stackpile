@@ -26,42 +26,65 @@ __lazyFill("cost-per-query",{id:"cost-per-query",cat:"Data Engineering",name:"Co
   var cache=num("cpqCache","Cache opportunity %",{optional:true,min:0,max:95});
   var prune=num("cpqPrune","Scan-pruning saving %",{optional:true,min:0,max:95});
   var total=cr*p,per=total/q;
-  function money(v){return "$"+v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function money(v){if(!isFinite(v))throw new Error("Result overflowed — check units.");var d=Math.abs(v)>0&&Math.abs(v)<0.01?6:2;return "$"+v.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});}
+  function perQ(v){var d=v>0&&v<0.0001?Math.min(12,Math.ceil(-Math.log10(v))+2):4;return "$"+v.toFixed(d);}
   var L=["Period cost: "+money(total)+"  ("+cr.toLocaleString()+" "+unit+" x $"+p+")",
-    "Cost per query: $"+per.toFixed(4),
-    "Queries per $1: "+Math.floor(q/Math.max(total,0.01)).toLocaleString()];
+    "Cost per query: "+perQ(per),
+    "Queries per $1: "+((q/total>=100||Math.floor(q/total)===q/total)?(Math.round(q/total)).toLocaleString():(q/total).toFixed(2))];
   if(idle>0){
     var idleCost=total*idle/100,prod=total-idleCost;
     L.push("","Idle tail: "+idle+"% = "+money(idleCost)+" of the period bought no query work.",
-      "Productive cost per query (idle removed): $"+(prod/q).toFixed(4)+" — the gap to $"+per.toFixed(4)+" is auto-suspend/right-sizing headroom, not query tuning.");
+      "Productive cost per query (idle removed): "+perQ(prod/q)+" — the gap to "+perQ(per)+" is auto-suspend/right-sizing headroom, not query tuning.");
   }
-  /* Attribution CSV: name,queries,units */
+  /* Attribution: CSV name,queries,units (any header naming those columns,
+     quoted names, thousands commas) or a JSON array of {name,queries,units}. */
   var rows=[];
-  String(inp==null?"":inp).split(/\n+/).map(function(x){return x.trim();}).filter(Boolean).forEach(function(line,i){
-    if(/^name\s*[,|\t]/i.test(line))return;
-    var f=line.split(/[,|\t]/).map(function(x){return x.trim();});
-    if(f.length!==3)throw new Error("Attribution line "+(i+1)+" '"+line+"' — use name,queries,units (e.g. fct_orders,1200,340.5).");
-    if(!f[0])throw new Error("Attribution line "+(i+1)+" has an empty name.");
-    if(!/^\d+$/.test(f[1])||+f[1]<=0)throw new Error("Attribution '"+f[0]+"': queries must be a positive whole number — got '"+f[1]+"'.");
-    if(!/^\d+(\.\d+)?$/.test(f[2])||+f[2]<=0)throw new Error("Attribution '"+f[0]+"': units must be above zero — got '"+f[2]+"'.");
-    rows.push({name:f[0],q:+f[1],u:+f[2],cost:+f[2]*p});
-  });
+  var rawInp=String(inp==null?"":inp).trim();
+  function splitCsv(line){var out=[],cur="",q=false;for(var i=0;i<line.length;i++){var c=line[i];if(q){if(c==='"'){if(line[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}else if(c==='"')q=true;else if(c===","||c==="|"||c==="\t"){out.push(cur);cur="";}else cur+=c;}out.push(cur);return out.map(function(x){return x.trim();});}
+  function addRow(name,qs,us,where){
+    if(!name)throw new Error("Attribution "+where+" has an empty name.");
+    var qn=String(qs).replace(/,/g,""),un=String(us).replace(/[$,]/g,"");
+    if(!/^\d+$/.test(qn)||+qn<=0)throw new Error("Attribution '"+name+"': queries must be a positive whole number — got '"+qs+"'.");
+    if(!/^\d+(\.\d+)?$/.test(un))throw new Error("Attribution '"+name+"': units must be zero or above — got '"+us+"'.");
+    rows.push({name:String(name),q:+qn,u:+un,cost:+un*p});
+  }
+  if(rawInp.charAt(0)==="["||rawInp.charAt(0)==="{"){
+    var j;try{j=JSON.parse(rawInp);}catch(e){throw new Error("Attribution JSON does not parse: "+e.message+' — use [{"name":"fct_orders","queries":1200,"units":340.5}] or CSV name,queries,units.');}
+    var arr=Array.isArray(j)?j:(j.rows||null);
+    if(!arr)throw new Error('Attribution JSON must be an array like [{"name":"fct_orders","queries":1200,"units":340.5}].');
+    arr.forEach(function(r,i){if(!r||typeof r!=="object")throw new Error("Attribution JSON row "+(i+1)+" is not an object.");
+      var nm=r.name!=null?r.name:(r.model!=null?r.model:r.warehouse);
+      var qq=r.queries!=null?r.queries:r.query_count;
+      var uu=r.units!=null?r.units:(r.credits!=null?r.credits:(r.dbu!=null?r.dbu:r.tb_billed));
+      if(nm==null||qq==null||uu==null)throw new Error("Attribution JSON row "+(i+1)+" needs name, queries and units (aliases model/query_count/credits accepted) — got keys: "+Object.keys(r).join(", ")+".");
+      addRow(nm,qq,uu,"JSON row "+(i+1));});
+    if(rows.length)L.unshift("Detected: JSON attribution ("+rows.length+" rows).");
+  }else if(rawInp){
+    var lines=rawInp.split(/\n+/).map(function(x){return x.trim();}).filter(Boolean);
+    lines.forEach(function(line,i){
+      var f=splitCsv(line);
+      if(i===0&&f.length===3&&!/^\d/.test(f[1])&&/quer/i.test(f[1])&&/(unit|credit|dbu|tb|byte)/i.test(f[2]))return; /* header */
+      if(f.length!==3)throw new Error("Attribution line "+(i+1)+" '"+line+"' — use name,queries,units (e.g. fct_orders,1200,340.5). Quote names containing commas.");
+      addRow(f[0],f[1],f[2],"line "+(i+1));
+    });
+  }
   if(rows.length){
     var seen={};rows.forEach(function(r){if(seen[r.name])throw new Error("Attribution name '"+r.name+"' listed twice — aggregate it first.");seen[r.name]=1;});
     rows.sort(function(a,b){return b.cost-a.cost;});
     var rq=rows.reduce(function(s,r){return s+r.q;},0),ru=rows.reduce(function(s,r){return s+r.u;},0),rc=ru*p;
     L.push("","Attribution ("+rows.length+" rows, "+rq.toLocaleString()+" queries, "+ru.toLocaleString()+" "+unit+" = "+money(rc)+"):");
+    if(rc===0)L.push("  (all attributed units are zero — shares are undefined; check the units column is really "+unit+")");
     rows.forEach(function(r){
-      L.push("  "+r.name+": "+money(r.cost)+" ("+(100*r.cost/rc).toFixed(1)+"%), "+r.q.toLocaleString()+" queries, $"+(r.cost/r.q).toFixed(4)+"/query");
+      L.push("  "+r.name+": "+money(r.cost)+" ("+(rc?(100*r.cost/rc).toFixed(1):"0.0")+"%), "+r.q.toLocaleString()+" queries, "+perQ(r.cost/r.q)+"/query");
     });
     var top3=rows.slice(0,3).reduce(function(s,r){return s+r.cost;},0);
-    L.push("Concentration: top "+Math.min(3,rows.length)+" = "+(100*top3/rc).toFixed(1)+"% of attributed cost — optimise there first; the long tail is rounding.");
+    L.push("Concentration: top "+Math.min(3,rows.length)+" = "+(rc?(100*top3/rc).toFixed(1):"0.0")+"% of attributed cost — optimise there first; the long tail is rounding.");
     if(Math.abs(ru-cr)/cr>0.05)L.push("Note: attributed units ("+ru.toLocaleString()+") differ from period units ("+cr.toLocaleString()+") by >5% — shares above are of attributed cost, not the whole bill. Reconcile before chargeback.");
     /* rollup by prefix before / or : */
     var groups={};rows.forEach(function(r){var g=r.name.split(/[/:]/)[0];if(g!==r.name){groups[g]=groups[g]||{cost:0,q:0};groups[g].cost+=r.cost;groups[g].q+=r.q;}});
     var gk=Object.keys(groups);
     if(gk.length>1){L.push("Rollup by prefix:");gk.sort(function(a,b){return groups[b].cost-groups[a].cost;}).forEach(function(g){
-      L.push("  "+g+": "+money(groups[g].cost)+" ("+(100*groups[g].cost/rc).toFixed(1)+"%), $"+(groups[g].cost/groups[g].q).toFixed(4)+"/query");});}
+      L.push("  "+g+": "+money(groups[g].cost)+" ("+(rc?(100*groups[g].cost/rc).toFixed(1):"0.0")+"%), "+perQ(groups[g].cost/groups[g].q)+"/query");});}
   }
   if(cache>0||prune>0||idle>0){
     L.push("","Optimization scenarios (each alone, then combined multiplicatively — savings do not add):");
@@ -69,8 +92,9 @@ __lazyFill("cost-per-query",{id:"cost-per-query",cat:"Data Engineering",name:"Co
     if(cache>0)L.push("  Result-cache hits on "+cache+"% of repeated queries: save "+money(total*cache/100)+" -> "+money(total*(1-cache/100))+" (Snowflake/BigQuery cache is free; Databricks: Photon/result cache varies)");
     if(prune>0)L.push("  Partition/cluster pruning cutting scanned data "+prune+"%: save "+money(total*prune/100)+" -> "+money(total*(1-prune/100)));
     var combined=total*(1-idle/100)*(1-cache/100)*(1-prune/100);
-    L.push("  Combined: "+money(combined)+" (save "+money(total-combined)+", "+(100*(1-combined/total)).toFixed(1)+"%), cost/query $"+(combined/q).toFixed(4));
+    L.push("  Combined: "+money(combined)+" (save "+money(total-combined)+", "+(100*(1-combined/total)).toFixed(1)+"%), cost/query "+perQ(combined/q)+") — assumes each saving cuts billed units linearly; cache/pruning only save money if the warehouse can suspend or downsize.");
   }
-  L.push("","Use credits from ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY (QUERY_HISTORY itself carries no credits column — attribute it with the Warehouse Cost Analysis tool) or jobs bytes billed (BigQuery) for the real numerator — averages hide the 10 queries that cost 80%.");
+  L.push("","Rate check: $"+p+" per "+unit+" for "+engine+" — switching engine does not auto-change the $/unit box; set it to your contract rate (e.g. BigQuery on-demand list is $6.25/TB).",
+    "Use credits from ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY (QUERY_HISTORY itself carries no credits column — attribute it with the Warehouse Cost Analysis tool) or jobs bytes billed (BigQuery) for the real numerator — averages hide the 10 queries that cost 80%.");
   return L.join("\n");
  }});

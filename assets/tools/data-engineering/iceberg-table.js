@@ -4,7 +4,26 @@ __lazyFill("iceberg-table",{id:"iceberg-table",cat:"Data Engineering",name:"Iceb
  sample:"gold_orders: order_id bigint, customer_id bigint, total decimal(10,2), placed_on date",
  extras:'<div class="row"><div><label class="f" for="iceCatalog">Catalog.namespace (if table unqualified)</label><input type="text" id="iceCatalog" value="lake.analytics"></div><div><label class="f" for="icePart">Partition transform</label><select id="icePart"><option value="auto">Auto: days() on first date/timestamp</option><option value="days">days(col)</option><option value="months">months(col)</option><option value="years">years(col)</option><option value="hours">hours(col)</option><option value="identity">identity (col)</option><option value="bucket">bucket(16, col)</option><option value="truncate">truncate(10, col)</option><option value="none">No partitioning</option></select></div><div><label class="f" for="icePartCol">Partition column / spec (optional)</label><input type="text" id="icePartCol" placeholder="placed_on or days(placed_on), bucket(32, customer_id)"></div></div><div class="row"><div><label class="f" for="iceFormat">Format version</label><select id="iceFormat"><option value="2" selected>v2 (row-level deletes)</option><option value="3">v3 (deletion vectors, row lineage)</option><option value="1">v1 (append-only legacy)</option></select></div><div><label class="f" for="iceSort">Sort order columns (optional)</label><input type="text" id="iceSort" placeholder="customer_id, placed_on"></div><div><label class="f" for="iceWriteMode">Write mode</label><select id="iceWriteMode"><option value="append" selected>Append-mostly</option><option value="merge">Merge / upsert heavy</option><option value="stream">Streaming ingest</option></select></div></div>',
  run:function(inp){
-   var m=String(inp||"").trim().match(/^([^:]+):\s*(.+)$/s); if(!m)throw new Error("Use: table_name: col1 type, col2 type");
+   var __raw=String(inp||"").trim(),__note="";
+   var __ddl=__raw.match(/^create\s+table\s+(?:if\s+not\s+exists\s+)?([`"\w.]+)\s*\(/i);
+   if(__ddl){var __st=__raw.indexOf("(",__ddl[0].length-1),__d=0,__en=-1;
+     for(var __i=__st;__i<__raw.length;__i++){if(__raw[__i]==="(")__d++;else if(__raw[__i]===")"){__d--;if(!__d){__en=__i;break;}}}
+     if(__en<0)throw new Error("Detected: CREATE TABLE DDL with unbalanced parentheses — paste the full statement, e.g. CREATE TABLE lake.analytics.orders (order_id BIGINT, placed_on DATE)");
+     var __parts=[],__dd=0,__cur="";__raw.slice(__st+1,__en).split("").forEach(function(ch){if(ch==="("||ch==="<")__dd++;else if(ch===")"||ch===">")__dd--;if(ch===","&&__dd===0){__parts.push(__cur);__cur="";}else __cur+=ch;});if(__cur.trim())__parts.push(__cur);
+     var __body=__parts.map(function(x){return x.trim();})
+       .filter(function(x){return x&&!/^(primary\s+key|foreign\s+key|constraint|unique|check|key|index)\b/i.test(x);})
+       .map(function(x){return x.replace(/\s+primary\s+key\b/i,"").replace(/[`"]/g,"");}).join(", ");
+     __raw=__ddl[1].replace(/[`"]/g,"")+": "+__body;
+     __note="-- Detected: CREATE TABLE DDL; converted to Iceberg DDL (constraints/indexes dropped — Iceberg has no PK/FK enforcement).\n";}
+   else if(__raw&&__raw.indexOf(":")<0&&/^[A-Za-z_][\w]*(?:\s*,\s*[A-Za-z_][\w]*)+(\n|$)/.test(__raw)){
+     var __hdr=__raw.split(/\n/)[0].split(",").map(function(x){return x.trim();});
+     var __inf=__hdr.map(function(c){var l=c.toLowerCase();
+       var t=/(^id$|_id$)/.test(l)?"bigint":/(_at$|timestamp|_ts$)/.test(l)?"timestamp":/(_on$|_date$|^date$)/.test(l)?"date":/(amount|total|price|cost|revenue)/.test(l)?"decimal(18,2)":/(qty|quantity|count|age|year|month|day)$/.test(l)?"int":"string";
+       return c+" "+t;});
+     throw new Error("Detected: CSV header ("+__hdr.join(", ")+") — a header carries no table name or types. Inferred guess, verify every type, then run: orders: "+__inf.join(", "));}
+   else if(__raw&&__raw.indexOf(":")<0&&/\n/.test(__raw)&&__raw.split(/\n/).every(function(l){return !l.trim()||/^[A-Za-z_][\w]*\s+\S+/.test(l.trim());})){
+     throw new Error("Detected: column/type list with no table name. Add one and run: orders: "+__raw.split(/\n/).map(function(x){return x.trim();}).filter(Boolean).join(", "));}
+   var m=__raw.match(/^([^:]+):\s*(.+)$/s); if(!m)throw new Error("Use: table_name: col1 type, col2 type — or paste CREATE TABLE catalog.db.orders (order_id BIGINT, placed_on DATE)");
    var IDENT=/^[A-Za-z_][\w]*$/, RESERVED=/^(select|from|where|table|order|group|user|check|primary|key|index|values|column|partition|using)$/i;
    function qi(n){return IDENT.test(n)&&!RESERVED.test(n)?n:"`"+n.replace(/`/g,"``")+"`";}
    function validIdent(n,what){if(!IDENT.test(n))throw new Error(what+" '"+n+"' is not a plain identifier — letters, digits and underscores, starting with a letter or underscore.");return n;}
@@ -32,19 +51,23 @@ __lazyFill("iceberg-table",{id:"iceberg-table",cat:"Data Engineering",name:"Iceb
    if(cur.trim())cols.push(cur.trim());
    if(!cols.length||cols.some(function(c){return !c;}))throw new Error("List at least one column as: col_name type (e.g. order_id bigint).");
    // Recursive Iceberg/Spark type validation; returns the normalised type.
-   var BASE={boolean:1,byte:1,tinyint:1,short:1,smallint:1,int:1,integer:1,long:1,bigint:1,float:1,double:1,string:1,binary:1,date:1,timestamp:1,timestamptz:1,uuid:1,time:1};
+   var BASE={boolean:1,byte:1,tinyint:1,short:1,smallint:1,int:1,integer:1,long:1,bigint:1,float:1,double:1,string:1,binary:1,date:1,timestamp:1,timestamptz:1,uuid:1,time:1,bool:1,bytea:1,timestamp_ntz:1,numeric:1,text:1};
    function parseType(s,whole){
      s=s.trim();var low=s.toLowerCase();
-     if(BASE[low])return low==="integer"?"int":low==="tinyint"?"byte":low==="smallint"?"short":low;
+     if(low==="double precision")return "double";
+     if(low==="timestamp with time zone"||low==="timestamp without time zone")return low.indexOf("with time")>=0&&low.indexOf("without")<0?"timestamptz":"timestamp";
+     if(BASE[low])return low==="integer"?"int":low==="tinyint"?"byte":low==="smallint"?"short":low==="bool"?"boolean":low==="bytea"?"binary":low==="timestamp_ntz"?"timestamp":low==="text"?"string":low==="numeric"?"decimal(38,18)":low;
      var mm;
-     if((mm=low.match(/^decimal\((\d+)\s*,\s*(\d+)\)$/))){var p=+mm[1],sc=+mm[2];
+     if((mm=low.match(/^(?:decimal|numeric)\((\d+)(?:\s*,\s*(\d+))?\)$/))){mm[2]=mm[2]||"0";var p=+mm[1],sc=+mm[2];
        if(p<1||p>38||sc>p)throw new Error("decimal("+p+","+sc+") in '"+whole+"' is invalid — precision 1-38 and scale must not exceed precision.");
        return "decimal("+p+","+sc+")";}
-     if((mm=low.match(/^(varchar|char)\((\d+)\)$/))){if(+mm[2]<1)throw new Error(mm[1]+" length in '"+whole+"' must be positive.");return mm[1]+"("+mm[2]+")";}
+     if((mm=low.match(/^(varchar|char)\((\d+)\)$/))){if(+mm[2]>1048576)throw new Error(mm[1]+"("+mm[2]+") in '"+whole+"' exceeds any sane length — Iceberg string has no length; use string.");if(+mm[2]<1)throw new Error(mm[1]+" length in '"+whole+"' must be positive.");return mm[1]+"("+mm[2]+")";}
      if((mm=s.match(/^array\s*<(.+)>$/is)))return "array<"+parseType(mm[1],whole)+">";
      if((mm=s.match(/^map\s*<(.+)>$/is))){var kv=splitTop(mm[1]);
        if(kv.length!==2)throw new Error("map type in '"+whole+"' needs exactly map<key_type, value_type>.");
-       return "map<"+parseType(kv[0],whole)+", "+parseType(kv[1],whole)+">";}
+       var __kt=parseType(kv[0],whole);
+       if(/^(array|map|struct)</.test(__kt))throw new Error("map key type '"+kv[0].trim()+"' in '"+whole+"' must be a primitive Iceberg type — nested keys are not hashable/comparable in Iceberg.");
+       return "map<"+__kt+", "+parseType(kv[1],whole)+">";}
      if((mm=s.match(/^struct\s*<(.+)>$/is))){var fs=splitTop(mm[1]),seen={};
        return "struct<"+fs.map(function(f){var fm=f.trim().match(/^([A-Za-z_][\w]*)\s*:\s*(.+)$/s);
          if(!fm)throw new Error("Struct field '"+f.trim()+"' in '"+whole+"' should be name:type, e.g. struct<city:string, pin:string>.");
@@ -59,9 +82,10 @@ __lazyFill("iceberg-table",{id:"iceberg-table",cat:"Data Engineering",name:"Iceb
      if(c.trim())out.push(c);return out;}
    var parsed=[],seenCol={};
    cols.forEach(function(c){
-     var cm=c.match(/^([A-Za-z_][\w]*)\s+(.+)$/s);
+     var cm=c.match(/^[`"]?([A-Za-z_][\w]*)[`"]?\s+(.+)$/s);
      if(!cm)throw new Error("Column '"+c+"' should be: col_name type (e.g. total decimal(10,2), payload struct<a:int,b:string>).");
      var name=cm[1],rest=cm[2].trim(),suffix="";
+     rest=rest.replace(/\s+primary\s+key\b/i,"");
      var sm=rest.match(/^(.+?)\s+(not\s+null)(\s+comment\s+'(?:[^']|'')*')?$/is)||rest.match(/^(.+?)\s+(comment\s+'(?:[^']|'')*')$/is);
      if(sm){rest=sm[1].trim();suffix=" "+sm.slice(2).filter(Boolean).join(" ").replace(/\s+/g," ");}
      if(seenCol[name.toLowerCase()])throw new Error("Duplicate column '"+name+"' — Iceberg column names are case-insensitive, so this DDL would fail.");
@@ -81,7 +105,7 @@ __lazyFill("iceberg-table",{id:"iceberg-table",cat:"Data Engineering",name:"Iceb
      if(fn==="hours"&&col.type==="date")throw new Error("hours() needs a timestamp column — '"+col.name+"' is a date; use days().");
      if(fn==="bucket"||fn==="truncate"){
        if(!Number.isInteger(n)||n<1||n>100000)throw new Error(fn+" width/buckets must be a whole number 1–100000 — got "+n+".");
-       if(fn==="truncate"&&!(col.type==="string"||col.type==="binary"||/^(byte|short|int|long|decimal)/.test(col.type)))
+       if(fn==="truncate"&&!(col.type==="string"||col.type==="binary"||/^(byte|short|int|long|bigint|decimal)/.test(col.type)))
          throw new Error("truncate() applies to string/binary/integer/decimal columns — '"+col.name+"' is "+col.type+".");
        return fn+"("+n+", "+qi(col.name)+")";
      }
@@ -150,5 +174,5 @@ __lazyFill("iceberg-table",{id:"iceberg-table",cat:"Data Engineering",name:"Iceb
    if(fmt==="3")lines.push("-- Format v3: deletion vectors + row lineage; verify every engine that reads this table supports v3 before committing — older readers fail loudly, not gracefully.");
    if(fmt==="1")lines.push("-- Format v1: append-only legacy. No row-level deletes; plan the v2 upgrade before the first MERGE lands.");
    lines.push("-- Target file size 512 MB via write.target-file-size-bytes; maintenance (rewrite_data_files/expire_snapshots) keeps it there — see the Iceberg maintenance tool.");
-   return lines.join("\n");
+   return __note+lines.join("\n");
  }});

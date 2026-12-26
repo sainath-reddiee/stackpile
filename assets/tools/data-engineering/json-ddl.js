@@ -51,12 +51,14 @@ __lazyFill("json-ddl",{id:"json-ddl",cat:"Data Engineering",name:"JSON → SQL D
   var warnings=[];function warn(w){if(warnings.indexOf(w)<0)warnings.push(w);}
   var RESERVED={order:1,group:1,user:1,select:1,from:1,where:1,table:1,column:1,index:1,key:1,value:1,check:1,primary:1,foreign:1,references:1,unique:1,default:1,case:1,when:1,then:1,else:1,end:1,and:1,or:1,not:1,null:1,true:1,false:1,left:1,right:1,join:1,on:1,as:1,by:1,limit:1,offset:1,union:1,all:1,distinct:1,having:1,window:1,partition:1,over:1,current_date:1,current_timestamp:1,session_user:1,current_user:1,level:1,role:1,session:1,authorization:1,current_role:1,current_schema:1,current_catalog:1,system_user:1,descriptor:1,localtime:1,localtimestamp:1,returning:1,fetch:1,for:1,into:1,create:1,drop:1,insert:1,update:1,delete:1,alter:1,constraint:1,collate:1};
   function quoteIdent(name){
-    if(/^[a-z_][a-z0-9_]*$/.test(name)&&!RESERVED[name])return name;
-    if(dialect==="bigquery")return "`"+name.replace(/`/g,"``")+"`";
+    if(/^[a-z_][a-z0-9_]*$/.test(name)&&!Object.prototype.hasOwnProperty.call(RESERVED,name))return name;
+    if(dialect==="bigquery")return "`"+name.replace(/\\/g,"\\\\").replace(/`/g,"\\`")+"`";
     return '"'+name.replace(/"/g,'""')+'"';
   }
-  if(!/^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*){0,2}$/.test(table))
-    throw new Error("Table name '"+table+"' is not a plain (optionally qualified) identifier.");
+  var tableOk=/^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*){0,2}$/.test(table)||
+    (dialect==="bigquery"&&/^[A-Za-z0-9][\w-]*(\.[A-Za-z_][\w]*){1,2}$/.test(table));
+  if(!tableOk)
+    throw new Error("Table name '"+table+"' is not a plain (optionally qualified) identifier"+(dialect==="bigquery"?" (BigQuery project ids may contain hyphens: my-project.my_dataset.my_table)":"")+".");
   var tableSql=table.split(".").map(quoteIdent).join(".");
   function validDate(y,m,d){
     if(m<1||m>12||d<1||d>31)return false;
@@ -65,7 +67,9 @@ __lazyFill("json-ddl",{id:"json-ddl",cat:"Data Engineering",name:"JSON → SQL D
   }
   function decStats(v){
     var s=String(Math.abs(v));
-    if(/[eE]/.test(s))return {scale:0,intDigits:Math.max(1,Math.ceil(Math.log10(Math.abs(v)+1)))};
+    if(/[eE]/.test(s)){var ep=s.split(/[eE]/),exp=parseInt(ep[1],10),mant=ep[0].split(".");
+      var frac=(mant[1]||"").replace(/0+$/,"").length;
+      return {scale:Math.max(0,frac-exp),intDigits:Math.max(1,(mant[0]==="0"?0:mant[0].length)+exp)};}
     var p=s.split(".");
     return {scale:p[1]?p[1].replace(/0+$/,"").length:0,intDigits:Math.max(1,p[0].replace(/^0+(?=\d)/,"").length)};
   }
@@ -80,7 +84,7 @@ __lazyFill("json-ddl",{id:"json-ddl",cat:"Data Engineering",name:"JSON → SQL D
       return {k:"array",of:of,nulls:0};
     }
     if(typeof v==="object"){
-      var fields={};
+      var fields=Object.create(null);
       Object.keys(v).forEach(function(k){fields[k]={t:infer(v[k]),seen:1};});
       return {k:"object",fields:fields,n:1,nulls:0};
     }
@@ -97,11 +101,11 @@ __lazyFill("json-ddl",{id:"json-ddl",cat:"Data Engineering",name:"JSON → SQL D
     if(dm)return validDate(+dm[1],+dm[2],+dm[3])?{k:"date",nulls:0}:{k:"string",len:s.length,note:"looks like a date but is not a real calendar date",nulls:0};
     var tm=s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/);
     if(tm){
-      var ok=validDate(+tm[1],+tm[2],+tm[3])&&+tm[4]<=23&&+tm[5]<=59&&(+tm[6]||0)<=60;
+      var ok=validDate(+tm[1],+tm[2],+tm[3])&&+tm[4]<=23&&+tm[5]<=59&&(+tm[6]||0)<=59&&(!tm[7]||tm[7]==="Z"||(+tm[7].slice(1,3)<=14&&+tm[7].slice(-2)<=59));
       return ok?{k:"timestamp",tz:!!tm[7],nulls:0}:{k:"string",len:s.length,note:"looks like a timestamp but is not a real date/time",nulls:0};
     }
     var tt=s.match(/^(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/);
-    if(tt&&+tt[1]<=23&&+tt[2]<=59&&(+tt[3]||0)<=60)return {k:"time",nulls:0};
+    if(tt&&+tt[1]<=23&&+tt[2]<=59&&(+tt[3]||0)<=59)return {k:"time",nulls:0};
     if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s))return {k:"uuid",nulls:0};
     return {k:"string",len:s.length,nulls:0};
   }
@@ -116,7 +120,7 @@ __lazyFill("json-ddl",{id:"json-ddl",cat:"Data Engineering",name:"JSON → SQL D
       if(a.k==="timestamp")return {k:"timestamp",tz:a.tz||b.tz,nulls:nulls};
       if(a.k==="array")return {k:"array",of:merge(a.of,b.of),empty:a.empty&&b.empty,nulls:nulls};
       if(a.k==="object"){
-        var fields={};
+        var fields=Object.create(null);
         Object.keys(a.fields).forEach(function(k){fields[k]={t:a.fields[k].t,seen:a.fields[k].seen};});
         Object.keys(b.fields).forEach(function(k){
           if(fields[k]){fields[k].t=merge(fields[k].t,b.fields[k].t);fields[k].seen+=b.fields[k].seen;}
@@ -160,6 +164,7 @@ __lazyFill("json-ddl",{id:"json-ddl",cat:"Data Engineering",name:"JSON → SQL D
             if(scale>9||prec>38)return {sql:"BIGNUMERIC",note:"money-shaped name: exact decimal, not float; scale/precision exceed NUMERIC(38,9)"};
             return {sql:"NUMERIC",note:"money-shaped name: exact decimal, not float"};
           }
+          if(scale>38||prec>38)return {sql:dialect==="postgres"?"decimal("+prec+","+scale+")":"double",note:"money-shaped name but sample needs decimal("+prec+","+scale+"), beyond "+dialect+" decimal limits — emitted as double; send exact decimal strings and size the column from the source spec"};
           return {sql:"decimal("+prec+","+scale+")",note:"money-shaped name: exact decimal, not float"+(t.widenedFromInt?" (int rows widened into it)":"")};
         }
         return {sql:dialect==="bigquery"?"FLOAT64":dialect==="postgres"?"double precision":"double",
@@ -213,7 +218,7 @@ __lazyFill("json-ddl",{id:"json-ddl",cat:"Data Engineering",name:"JSON → SQL D
                 note:t.widened?"mixed types across rows ("+t.widened+") widened to string — clean the source if that is wrong":t.note||null};
     }
   }
-  var order=[],cols={};
+  var order=[],cols=Object.create(null);
   rows.forEach(function(r){
     Object.keys(r).forEach(function(k){
       if(!cols[k]){cols[k]={t:infer(r[k]),seen:0};order.push(k);}
@@ -242,11 +247,15 @@ __lazyFill("json-ddl",{id:"json-ddl",cat:"Data Engineering",name:"JSON → SQL D
   }
   var topList=order.map(function(k){return {name:k,t:cols[k].t,seen:cols[k].seen,path:k};});
   var finalCols=flattenCols(topList,"",rows.length,0);
-  var seenNames={};
+  var seenNames=Object.create(null);
   finalCols.forEach(function(c){
     if(seenNames[c.name])throw new Error("Flattening collides: two fields both become column '"+c.name+"' — rename one in the source or use the native/variant-json nested strategy.");
     seenNames[c.name]=1;
   });
+  if(dialect==="bigquery"){var lowerSeen=Object.create(null);
+    finalCols.forEach(function(c){var lk=c.name.toLowerCase();
+      if(lowerSeen[lk])throw new Error("Columns '"+lowerSeen[lk]+"' and '"+c.name+"' differ only by case — BigQuery column names are case-insensitive, so this DDL would be rejected. Rename one in the source.");
+      lowerSeen[lk]=c.name;});}
   if(varcharHint&&dialect!=="bigquery")
     warn("varchar(n) sizes are buckets above the longest sampled string — a longer real value will truncate or fail; size from the source spec where one exists.");
   if(varcharHint&&dialect==="bigquery")

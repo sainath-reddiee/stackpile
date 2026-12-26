@@ -43,7 +43,7 @@ test("k8s pod: quota exceed + English + validation",()=>{
  const out=T["kubernetes-pod-operator-calculator"].run("cpu=4, memory=8Gi, parallel=10, quota_cpu=32, quota_memory=64Gi");
  assert.match(out,/EXCEEDS quota/);assert.match(out,/KubernetesPodOperator/);
  assert.match(T["kubernetes-pod-operator-calculator"].run("2 cpu, 4Gi memory, 10 parallel pods"),/Detected:/);
- assert.throws(()=>T["kubernetes-pod-operator-calculator"].run("cpu=-1"),/cpu must be/);
+ assert.throws(()=>T["kubernetes-pod-operator-calculator"].run("cpu=-1"),/cpu='-1' must be/);
  assert.throws(()=>T["kubernetes-pod-operator-calculator"].run("hello"),/Describe e\.g\./);});
 
 test("sla deadline: backwards math + English + validation",()=>{

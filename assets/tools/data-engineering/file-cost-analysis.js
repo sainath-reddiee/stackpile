@@ -22,8 +22,27 @@ __lazyFill("file-cost-analysis",{id:"file-cost-analysis",cat:"Data Engineering",
        dbu_per_hour=10           price_per_unit=3 (credit/DBU $)
        growth_pct_month=5        months=12
      Ratios are labelled planning estimates, not measurements. */
-  var kv={};
-  String(inp==null?"":inp).split(/[,\n;]+/).map(function(x){return x.trim();}).filter(Boolean).forEach(function(tok){
+  var kv={},detected=[];
+  var rawInp=String(inp==null?"":inp).trim();
+  if(rawInp.charAt(0)==="{"||rawInp.charAt(0)==="["){
+    var jj;try{jj=JSON.parse(rawInp);}catch(e){throw new Error("That looks like JSON but does not parse: "+e.message+' — use {"size_tb":10,"format":"parquet"} or key=value pairs.');}
+    if(Array.isArray(jj)||!jj||typeof jj!=="object")throw new Error('JSON input must be one object, e.g. {"size_tb":10,"format":"parquet","queries_per_day":200,"scan_pct":5}.');
+    Object.keys(jj).forEach(function(k){kv[k.toLowerCase()]=String(jj[k]);});
+    detected.push("JSON object ("+Object.keys(jj).join(", ")+")");
+    rawInp="";
+  }else if(rawInp&&!/^[a-z_]+\s*=/i.test(rawInp)){
+    /* plain-English figures: "10 TB parquet dataset, 200 queries per day scanning 5% on bigquery" */
+    var em;
+    if(em=rawInp.match(/([\d,]+(?:\.\d+)?)\s*TB\b/i))kv.size_tb=em[1].replace(/,/g,"");
+    else if(em=rawInp.match(/([\d,]+(?:\.\d+)?)\s*GB\b/i))kv.size_tb=String(parseFloat(em[1].replace(/,/g,""))/1024);
+    if(em=rawInp.match(/\b(parquet|orc|avro|delta|iceberg|csv|json)\b/i))kv.format=em[1].toLowerCase();
+    if(em=rawInp.match(/\b(zstd|snappy|gzip|lz4)\b/i))kv.compression=em[1].toLowerCase();
+    if(em=rawInp.match(/\b(snowflake|bigquery|athena|databricks)\b/i))kv.engine=em[1].toLowerCase();
+    if(em=rawInp.match(/([\d,]+)\s*queries?\s*(?:a|per|\/)\s*day/i))kv.queries_per_day=em[1].replace(/,/g,"");
+    if(em=rawInp.match(/scan(?:ning|s)?\s*([\d.]+)\s*%/i))kv.scan_pct=em[1];
+    if(Object.keys(kv).length){detected.push("plain-English figures ("+Object.keys(kv).map(function(k){return k+"="+kv[k];}).join(", ")+")");rawInp="";}
+  }
+  rawInp.split(/[,\n;]+/).map(function(x){return x.trim();}).filter(Boolean).forEach(function(tok){
     var m=tok.match(/^([a-z_]+)\s*=\s*(\S+)$/i);
     if(!m)throw new Error("Use key=value pairs, e.g. size_tb=10, format=parquet, compression=zstd, engine=bigquery, queries_per_day=200, scan_pct=5 — got '"+tok+"'.");
     var k=m[1].toLowerCase();
@@ -50,18 +69,31 @@ __lazyFill("file-cost-analysis",{id:"file-cost-analysis",cat:"Data Engineering",
   if(["snowflake","bigquery","athena","databricks"].indexOf(engine)<0)throw new Error("engine must be snowflake, bigquery, athena or databricks — got '"+engine+"'.");
   if((format==="csv"||format==="json")&&codec!=="none"&&codec!=="gzip")throw new Error(format+" with "+codec+": row formats in object storage are effectively gzip-or-nothing for scan engines — use compression=gzip or none, or switch format=parquet.");
   var qpd=num("queries_per_day",0,0,10000000,true);
-  var scanPct=num("scan_pct",100,0.01,100);
+  var scanPct=num("scan_pct",100,0,100);
   var months=num("months",12,1,120,true);
   var growth=num("growth_pct_month",0,0,100);
   var DEF={snowflake:{storage:23,scan:null},bigquery:{storage:20,scan:6.25},athena:{storage:23,scan:5},databricks:{storage:23,scan:null}};
   var storageRate=num("storage_usd_tb_month",DEF[engine].storage,0,10000);
   var scanRate=kv.scan_usd_tb!==undefined?num("scan_usd_tb",undefined,0,10000):DEF[engine].scan;
   function storedTb(fmt,cd){return sizeTb*FORMAT[fmt]*CODEC[cd];}
-  function money(v){return "$"+v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function money(v){if(!isFinite(v)||Math.abs(v)>1e15)throw new Error("Result overflowed sane money — growth/size inputs compound past any real bill; check growth_pct_month and months.");var d=Math.abs(v)>0&&Math.abs(v)<0.01?6:2;return "$"+v.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});}
   var stored=storedTb(format,codec);
-  var L=["Dataset: "+sizeTb+" TB raw -> "+stored.toFixed(3)+" TB stored as "+format+"/"+codec+
+  var assumed=[];
+  if(kv.format===undefined)assumed.push("format=parquet");
+  if(kv.compression===undefined)assumed.push("compression=zstd");
+  if(kv.engine===undefined)assumed.push("engine=bigquery");
+  if(kv.queries_per_day===undefined)assumed.push("queries_per_day=0 (storage only)");
+  if(kv.queries_per_day!==undefined&&kv.scan_pct===undefined)assumed.push("scan_pct=100 (every query reads the whole stored dataset)");
+  if(kv.storage_usd_tb_month===undefined)assumed.push("storage_usd_tb_month="+storageRate+" ("+engine+" default)");
+  if((engine==="bigquery"||engine==="athena")&&kv.scan_usd_tb===undefined)assumed.push("scan_usd_tb="+scanRate+" ("+engine+" default)");
+  if(kv.months===undefined)assumed.push("months=12");
+  if(kv.growth_pct_month===undefined)assumed.push("growth_pct_month=0");
+  var L=[];
+  if(detected.length)L.push("Detected: "+detected.join("; ")+" — edit input to use labelled key=value pairs.");
+  L.push("Assumed defaults (not in your input): "+(assumed.length?assumed.join(", "):"none")+".");
+  L.push("Dataset: "+sizeTb+" TB raw -> "+stored.toFixed(3)+" TB stored as "+format+"/"+codec+
       " ("+(100*stored/sizeTb).toFixed(1)+"% of raw; ratio is a planning estimate — measure on a sample before committing).",
-    "Storage: "+money(stored*storageRate)+"/month at $"+storageRate+"/TB-month ("+engine+" default; override storage_usd_tb_month)."];
+    "Storage: "+money(stored*storageRate)+"/month at $"+storageRate+"/TB-month ("+(kv.storage_usd_tb_month!==undefined?"your override":engine+" default; override storage_usd_tb_month")+").");
   var scanMonthly=null;
   if(qpd>0){
     var scannedPerQuery=stored*scanPct/100;
@@ -72,7 +104,7 @@ __lazyFill("file-cost-analysis",{id:"file-cost-analysis",cat:"Data Engineering",
         (billed>scannedPerQuery?" (10 MB minimum billed applies)":"")+" -> "+money(scanMonthly)+"/month at $"+scanRate+"/TB scanned.");
     }else{
       var unitsPerHour=engine==="snowflake"?num("warehouse_credits_hr",4,0.01,512):num("dbu_per_hour",10,0.01,10000);
-      var secs=num("seconds_per_query",30,0.1,86400),price=num("price_per_unit",3,0.01,1000);
+      var secs=num("seconds_per_query",30,0.1,86400),price=num("price_per_unit",engine==="databricks"?0.55:3,0.01,1000);
       var unitName=engine==="snowflake"?"credits":"DBUs";
       scanMonthly=qpd*30*unitsPerHour*(secs/3600)*price;
       L.push("Compute: "+qpd+" queries/day x "+secs+"s on "+unitsPerHour+" "+unitName+"/hr = "+
@@ -85,6 +117,7 @@ __lazyFill("file-cost-analysis",{id:"file-cost-analysis",cat:"Data Engineering",
   if(growth>0){
     var tot=0,sz=stored;
     for(var i=0;i<months;i++){tot+=sz*storageRate+(scanMonthly?scanMonthly*Math.pow(1+growth/100,i):0);sz*=1+growth/100;}
+    if(!isFinite(sz)||sz>1e12)throw new Error("Growth compounds to an absurd stored size ("+sz.toExponential(2)+" TB) — check growth_pct_month and months.");
     L.push("Growth "+growth+"%/month over "+months+" months: "+money(tot)+" cumulative; stored size reaches "+sz.toFixed(2)+" TB. (Scan cost scaled with size; partition pruning that holds scan_pct flat is what keeps this linear.)");
   }else L.push("Flat size over "+months+" months: "+money(monthly*months)+" cumulative.");
   L.push("","Format comparison (same raw data, zstd where legal, storage/month):");

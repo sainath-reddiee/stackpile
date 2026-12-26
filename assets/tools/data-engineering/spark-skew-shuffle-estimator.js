@@ -26,7 +26,20 @@ __lazyFill("spark-skew-shuffle-estimator",{id:"spark-skew-shuffle-estimator",cat
   }
   function toGb(num,unit){
     var u=String(unit||"gb").toLowerCase();
-    return u==="tb"?num*1024:u==="mb"?num/1024:u==="kb"?num/1048576:num;
+    return (u==="tb"||u==="tib")?num*1024:(u==="mb"||u==="mib")?num/1024:(u==="kb"||u==="kib")?num/1048576:num;
+  }
+  var __knownKv={data_gb:1,shuffle_gb:1,data_tb:1,partition:1,partitions:1,largest_key_pct:1,hot_key_pct:1,key_pct:1,largest_partition_gb:1,executor:1,executors:1,cores_per_executor:1,executor_cores:1,total_cores:1,cores:1,small_table_gb:1,small_side_gb:1,join_side_gb:1,rows:1,avg_task_sec:1,median_task_sec:1,shuffle_fraction:1,compression_ratio:1};
+  text.split(/[\s,;]+/).forEach(function(tok){var m=tok.match(/^([a-z_]+)=(-?[\d.]+)$/i);
+    if(m&&!__knownKv[m[1].toLowerCase()])throw new Error("Unknown key '"+m[1].toLowerCase()+"' — known keys: "+Object.keys(__knownKv).join(", ")+". Nothing is silently ignored.");
+    if(m&&parseFloat(m[2])<0)throw new Error("Key '"+m[1].toLowerCase()+"' must not be negative — got "+m[2]+".");});
+  var __csvPct=null,__csvKey=null;
+  var __lines=text.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
+  if(__lines.length>=3&&/key|count/i.test(__lines[0])){
+    var __rows=__lines.slice(1).map(function(l){var a=l.split(",");return [a[0],parseFloat(String(a[1]||"").replace(/,/g,""))];})
+      .filter(function(r){return isFinite(r[1])&&r[1]>=0;});
+    if(__rows.length>=2){var __tot=__rows.reduce(function(a,r){return a+r[1];},0);
+      var __top=__rows.slice().sort(function(a,b){return b[1]-a[1];})[0];
+      if(__tot>0){__csvPct=__top[1]/__tot*100;__csvKey=__top[0];}}
   }
   var t=" "+text.replace(/,/g,"")+" ";
   var m;
@@ -54,21 +67,21 @@ __lazyFill("spark-skew-shuffle-estimator",{id:"spark-skew-shuffle-estimator",cat
   // "data_gb=100 partitions=400" is not re-read as "100 partitions".
   var te=t.replace(/\b(?:data_gb|shuffle_gb|data_tb|partitions?|largest_key_pct|hot_key_pct|key_pct|largest_partition_gb|executors?|cores_per_executor|executor_cores|total_cores|cores|small_table_gb|small_side_gb|join_side_gb|rows|avg_task_sec|median_task_sec|shuffle_fraction|compression_ratio)\s*[:=]\s*[\d.]+\s*(?:%|gb|tb|mb)?/gi," ");
   t=te;
-  if((m=t.match(/\b([\d.]+)\s*(tb|gb|mb)\s*(?:of\s+)?(?:shuffle|data|input|stage)\b/i))||
-     (m=t.match(/\b(?:shuffle|data|input|stage)(?:\s+size)?\s*(?:is|of|:|=)?\s*([\d.]+)\s*(tb|gb|mb)\b/i)))
+  if((m=t.match(/\b([\d.]+)\s*(tib|gib|mib|tb|gb|mb)\s*(?:of\s+)?(?:shuffle|data|input|stage)\b/i))||
+     (m=t.match(/\b(?:shuffle|data|input|stage)(?:\s+size)?\s*(?:is|of|:|=)?\s*([\d.]+)\s*(tib|gib|mib|tb|gb|mb)\b/i)))
     set("dataGb",toGb(parseFloat(m[1]),m[2]),"English data size");
   if((m=t.match(/\b([\d.]+)\s*(?:shuffle\s+)?partitions?\b/i)))set("partitions",parseFloat(m[1]),"English partitions");
   if((m=t.match(/\b(?:largest|hottest|biggest|top|hot)\s+key[^%\d]{0,30}([\d.]+)\s*%/i))||
      (m=t.match(/\b([\d.]+)\s*%\s*(?:of\s+(?:the\s+)?(?:data|rows|shuffle)\s+)?(?:is\s+)?(?:one|a single|the largest|the hottest)\s+key/i)))
     set("largestKeyPct",parseFloat(m[1]),"English largest key %");
-  if((m=t.match(/\b(?:largest|hottest|biggest|max(?:imum)?)\s+partition[^0-9]{0,20}([\d.]+)\s*(tb|gb|mb)\b/i)))
+  if((m=t.match(/\b(?:largest|hottest|biggest|max(?:imum)?)\s+partition[^0-9]{0,20}([\d.]+)\s*(tib|gib|mib|tb|gb|mb)\b/i)))
     set("largestPartitionGb",toGb(parseFloat(m[1]),m[2]),"English largest partition");
   if((m=t.match(/\b([\d.]+)\s*executors?\b/i)))set("executors",parseFloat(m[1]),"English executors");
   if((m=t.match(/\b([\d.]+)\s*cores?\s*(?:each|per\s+executor|\/\s*executor)\b/i))||
      (m=t.match(/\bexecutors?\s+with\s+([\d.]+)\s*cores?\b/i)))
     set("coresPerExecutor",parseFloat(m[1]),"English cores/executor");
   else if((m=t.match(/\b([\d.]+)\s*(?:total\s+)?cores?\b/i)))set("totalCores",parseFloat(m[1]),"English cores");
-  if((m=t.match(/\b(?:small(?:er)?\s+(?:table|side)|dimension(?:\s+table)?|lookup(?:\s+table)?)[^0-9]{0,20}([\d.]+)\s*(tb|gb|mb)\b/i)))
+  if((m=t.match(/\b(?:small(?:er)?\s+(?:table|side)|dimension(?:\s+table)?|lookup(?:\s+table)?)[^0-9]{0,20}([\d.]+)\s*(tib|gib|mib|tb|gb|mb)\b/i)))
     set("smallGb",toGb(parseFloat(m[1]),m[2]),"English small side");
   if((m=t.match(/\b([\d.]+)\s*(billion|million|b|m|k)?\s*rows?\b/i))){
     var mult={billion:1e9,million:1e6,b:1e9,m:1e6,k:1e3}[(m[2]||"").toLowerCase()]||1;
@@ -77,6 +90,13 @@ __lazyFill("spark-skew-shuffle-estimator",{id:"spark-skew-shuffle-estimator",cat
   if((m=t.match(/\b(?:avg|average|median)\s+task[^0-9]{0,20}([\d.]+)\s*(?:s|sec|seconds?)\b/i)))
     set("avgTaskSec",parseFloat(m[1]),"English avg task time");
 
+  if(vals.dataGb===undefined){
+    var __bare=t.match(/\b([\d.]+)\s*(tib|gib|mib|tb|gb|mb)\b/i);
+    if(__bare)set("dataGb",toGb(parseFloat(__bare[1]),__bare[2]),"English bare size (assumed data/shuffle size)");
+  }
+  if(__csvPct!==null)set("largestKeyPct",Math.round(__csvPct*100)/100,"CSV key counts (hottest key '"+__csvKey+"')");
+  if(vals.dataGb===undefined&&__csvPct!==null)
+    throw new Error("Detected: CSV key counts — hottest key '"+__csvKey+"' is "+(Math.round(__csvPct*100)/100)+"% of rows. Add data size + partitions, e.g. data_gb=500 partitions=200 largest_key_pct="+(Math.round(__csvPct*100)/100));
   if(vals.dataGb===undefined)
     throw new Error("No data/shuffle size found in: \""+text.slice(0,120)+"\". The estimate needs it: add e.g. \"500 GB shuffle\" or data_gb=500, plus partitions and the largest key's share (\"largest key 18%\").");
   var assumptions=[];

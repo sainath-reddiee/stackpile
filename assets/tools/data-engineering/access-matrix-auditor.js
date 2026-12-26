@@ -46,7 +46,7 @@ __lazyFill("access-matrix-auditor",{id:"access-matrix-auditor",cat:"Data Enginee
         rows.push({user:get("user"),role:get("role"),resource:get("resource"),permission:get("permission"),line:i+2});
       });
       detected="Detected: delimited matrix with header ("+first+") — mapped columns: "+Object.keys(col).filter(function(k){return col[k]>=0;}).map(function(k){return k+"='"+splitCsvLine(first,delim)[col[k]]+"'";}).join(", ")+(col.user<0?"; no user column, auditing by role":"")+(col.role<0?"; no role column, auditing by user":"")+".";
-    }else if(first.split(delim).length>=3&&delim!==","||/^\S+(?:\s*[,;|\t]\s*\S+){2,}/.test(first)&&!/^(?:allow|grant|give)\b/i.test(first)&&first.split(delim).length>=3&&lines.every(function(l){return splitCsvLine(l,delim).length>=3;})){
+    }else if(!/^(?:grant|revoke)\b/i.test(first)&&(first.split(delim).length>=3&&delim!==","||/^\S+(?:\s*[,;|\t]\s*\S+){2,}/.test(first)&&!/^(?:allow|grant|give|revoke)\b/i.test(first)&&first.split(delim).length>=3&&lines.every(function(l){return splitCsvLine(l,delim).length>=3;}))){
       lines.forEach(function(line,i){
         var f=splitCsvLine(line,delim);
         if(f.length===3)rows.push({user:f[0],role:"",resource:f[1],permission:f[2],line:i+1});
@@ -57,14 +57,19 @@ __lazyFill("access-matrix-auditor",{id:"access-matrix-auditor",cat:"Data Enginee
       /* English lines: "alice is admin on PROD.X", "bob can write to prod.sales",
          "grant SELECT on PROD.T to role ANALYST (user carol)" */
       lines.forEach(function(line,i){
+        var gm=line.match(/^grant\s+(.+?)\s+on\s+(?:table|view|database|schema|warehouse|function|procedure|sequence|stage|stream|task)?\s*("[^"]+"|[\w.*$-]+)\s+to\s+(role|user)?\s*("[^"]+"|[\w.$-]+)(\s+with\s+grant\s+option)?\s*;?\s*$/i);
+        if(gm){var privs=gm[1].split(",").map(function(x){return x.trim().replace(/\s+privileges?$/i,"");}).filter(Boolean);
+          if(!privs.length||privs.some(function(x){return !/^[A-Za-z_][\w ]*$/.test(x);}))throw new Error("Line "+(i+1)+" grant privileges '"+gm[1]+"' are not readable — e.g. GRANT SELECT, INSERT ON TABLE prod.t TO ROLE analyst;");
+          privs.forEach(function(pr){rows.push({user:/^user$/i.test(gm[3]||"")?gm[4].replace(/^"|"$/g,""):"",role:/^user$/i.test(gm[3]||"")?"":gm[4].replace(/^"|"$/g,""),resource:gm[2].replace(/^"|"$/g,""),permission:pr+(gm[5]?" (WITH GRANT OPTION)":""),line:i+1});});return;}
         var m=line.match(/^grant\s+(\S+(?:\s+\S+)?)\s+on\s+(\S+)\s+to\s+(?:role\s+)?(\S+)(?:\s*\(user\s+([^)]+)\))?\.?$/i);
         if(m){rows.push({user:(m[4]||"").trim(),role:m[3],resource:m[2],permission:m[1],line:i+1});return;}
         m=line.match(/^(\S+)\s+(?:is|has|gets?|holds?)\s+(?:an?\s+)?([A-Za-z_][\w -]*?)\s+(?:access\s+)?(?:on|to|over)\s+(\S+)\.?$/i)||
+          line.match(/^(\S+)\s+can\s+(read|write|select|insert|update|delete|admin|approve|create)\s+(?:on\s+|to\s+|in\s+|from\s+)?(\S+)\.?$/i)||
           line.match(/^(\S+)\s+can\s+([A-Za-z_][\w -]*?)\s+(?:on|to|in|from)\s+(\S+)\.?$/i);
         if(m){rows.push({user:m[1],role:"",resource:m[3],permission:m[2].trim(),line:i+1});return;}
         throw new Error("Line "+(i+1)+" is not a grant I can read: '"+line.slice(0,80)+"'. Use CSV (user,role,resource,permission) or lines like 'alice is admin on PROD.SALES.ORDERS' / 'bob can write to PROD.SALES'.");
       });
-      detected="Detected: plain-English grant lines — read as user + permission + resource, no roles. Paste CSV with a header for a full matrix audit.";
+      detected=/^grant\b/im.test(text)?"Detected: GRANT statement(s) — each privilege audited as its own grant; role grants show no user (inheritance not visible).":"Detected: plain-English grant lines — read as user + permission + resource, no roles. Paste CSV with a header for a full matrix audit.";
     }
   }
   if(!rows.length)throw new Error("No grant rows found — paste at least one row under the header, e.g. alice,ANALYST,PROD.SALES.ORDERS,SELECT");
@@ -101,7 +106,7 @@ __lazyFill("access-matrix-auditor",{id:"access-matrix-auditor",cat:"Data Enginee
       add(DESTRUCTIVE.test(r.perm)?"HIGH":"MEDIUM","Write access on production (line "+r.line+"): "+r.who+(r.role?" via role "+r.role:"")+" can "+r.permission+" on "+r.resource+" — prod writes should go through a pipeline/service role, not a person.",r);
     else if(DESTRUCTIVE.test(r.perm))
       add("MEDIUM","Destructive permission (line "+r.line+"): "+r.who+" can "+r.permission+" on "+r.resource+" — check this is intentional outside prod too.",r);
-    if(/^(GRANT|MANAGE_GRANTS|CREATE_USER|CREATE_ROLE)$/.test(r.perm))
+    if(/GRANT_OPTION/.test(r.perm)||/^(GRANT|MANAGE_GRANTS|CREATE_USER|CREATE_ROLE)$/.test(r.perm))
       add("HIGH","Privilege-escalation grant (line "+r.line+"): "+r.who+" can "+r.permission+" ("+r.resource+") — whoever can grant can grant themselves anything; restrict to security admins.",r);
   });
   /* Separation of duties: same person both creates and approves. */
@@ -137,7 +142,7 @@ __lazyFill("access-matrix-auditor",{id:"access-matrix-auditor",cat:"Data Enginee
     out.push("","Suggested revokes for the critical/high rows (review each before running — Snowflake-style syntax; adapt object type for your platform):");
     revoke.forEach(function(f){var r=f.row;
       if(r.resource.indexOf("*")>=0)out.push("-- line "+r.line+": wildcard grant "+r.permission+" on "+r.resource+" to "+(r.role||r.user)+" — revoke the underlying role grant in your platform; there is no single-table REVOKE for a * scope.");
-      else out.push("REVOKE "+r.perm.replace(/_/g," ")+" ON "+ident(r.resource)+" FROM "+(r.role?"ROLE "+ident(r.role):"USER "+ident(r.user))+";  -- line "+r.line+(r.user&&r.role?", held by "+r.user:""));
+      else out.push("REVOKE "+r.perm.replace(/_\(WITH_GRANT_OPTION\)/,"").replace(/_/g," ")+" ON "+ident(r.resource)+" FROM "+(r.role?"ROLE "+ident(r.role):"USER "+ident(r.user))+";  -- line "+r.line+(r.user&&r.role?", held by "+r.user:""));
     });
     out.push("Safer pattern: read-only analyst roles on prod, writes only via a pipeline service role, admin as break-glass with expiry, maker ≠ checker on payments/finance.");
   }

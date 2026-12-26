@@ -105,6 +105,11 @@ function mermaidType(raw,colName,lineNo){
   if(/^timestamp (with|without) time zone$/.test(t))t="timestamp";
   if(/^time (with|without) time zone$/.test(t))t="time";
   if(/^character varying(\(.*\))?$/.test(t))t="varchar";
+  var pm=t.match(/\(\s*(\d+)(?:\s*,\s*(\d+))?\s*\)/);
+  if(pm&&/^(decimal|numeric|number)\b/.test(t)&&(+pm[1]<1||+pm[1]>38||(pm[2]!=null&&+pm[2]>+pm[1])))
+    throw new Error("Column \""+colName+"\" type \""+raw+"\" is invalid — decimal precision 1..38 and scale 0..precision (line "+lineNo+").");
+  if(pm&&/^varchar\b/.test(t)&&(+pm[1]<1||+pm[1]>65535))
+    throw new Error("Column \""+colName+"\" type \""+raw+"\" is outside varchar(1..65535) (line "+lineNo+").");
   var m=t.match(/^([a-z][a-z0-9_ ]*?)(?:\s*\(\s*\d+(?:\s*,\s*\d+)?\s*\))?(<.*>)?$/);
   if(!m)throw new Error("Column \""+colName+"\" has a type Mermaid cannot render: \""+raw+"\" (line "+lineNo+") — use a plain type like bigint, varchar(100), decimal(10,2), text[] or struct<a int, b string>.");
   var base=m[1].trim().replace(/\s+/g,"_");
@@ -163,8 +168,101 @@ function parseEndpoint(s,lineNo){
   return{table:splitQualified(m[1]).join("."),
     cols:m[2]?splitTop(m[2],lineNo).map(function(c){return unquote(c);}):[unquote(m[3])]};
 }
+
+function balancedParen(s,start){
+  var depth=0;
+  for(var i=start;i<s.length;i++){var ch=s[i];
+    if(ch==="'"||ch==='"'||ch==="`"){var j=i+1;
+      while(j<s.length){if(s[j]===ch){if(s[j+1]===ch){j+=2;continue;}break;}j++;}
+      i=j;continue;}
+    if(ch==="(")depth++;else if(ch===")"&&--depth===0)return i;}
+  throw new Error("Unbalanced parentheses in CREATE TABLE — close the column list, e.g. CREATE TABLE orders (id BIGINT PRIMARY KEY, total DECIMAL(10,2));");
+}
+function ddlToNative(text){
+  var clean=String(text).replace(/--[^\n]*/g,"").replace(/\/\*[\s\S]*?\*\//g," ");
+  var re=new RegExp("create\\s+(?:or\\s+replace\\s+)?(?:temp(?:orary)?\\s+|unlogged\\s+)?table\\s+(?:if\\s+not\\s+exists\\s+)?((?:"+IDENT+")(?:\\s*\\.\\s*(?:"+IDENT+"))*)\\s*\\(","gi"),m,out=[],rels=[],found=0;
+  while((m=re.exec(clean))!==null){
+    found++;
+    var table=splitQualified(m[1]).join("."),open=re.lastIndex-1,close=balancedParen(clean,open);
+    var cols=[],pkCols=[];
+    splitTop(clean.slice(open+1,close),1).forEach(function(part){
+      var item=trim(part);if(!item)return;
+      var cm;
+      if((cm=item.match(/^(?:constraint\s+\S+\s+)?primary\s+key\s*\(([^)]*)\)/i))){
+        pkCols=splitTop(cm[1],1).map(function(x){return unquote(trim(x).replace(/\s+(asc|desc)$/i,""));});return;}
+      if((cm=item.match(new RegExp("^(?:constraint\\s+\\S+\\s+)?foreign\\s+key\\s*\\(([^)]*)\\)\\s*references\\s+((?:"+IDENT+")(?:\\s*\\.\\s*(?:"+IDENT+"))*)\\s*\\(([^)]*)\\)","i")))){
+        var fc=splitTop(cm[1],1).map(function(x){return unquote(trim(x));});
+        var rc=splitTop(cm[3],1).map(function(x){return unquote(trim(x));});
+        rels.push("rel: "+table+"."+(fc.length===1?fc[0]:"("+fc.join(", ")+")")+" > "+
+          splitQualified(cm[2]).join(".")+"."+(rc.length===1?rc[0]:"("+rc.join(", ")+")"));return;}
+      if(/^(unique|check|exclude|key|index|fulltext|spatial|like|period|constraint)\b/i.test(item))return;
+      var nm=item.match(new RegExp("^("+IDENT+")\\s+([\\s\\S]+)$"));
+      if(!nm)throw new Error("Cannot parse DDL column '"+item.slice(0,80)+"' in table "+table+" — expected: column_name TYPE [constraints].");
+      var colName=unquote(nm[1]),rest=trim(nm[2]);
+      var tm=rest.match(/^(double\s+precision|timestamp\s+(?:with|without)\s+time\s+zone|time\s+(?:with|without)\s+time\s+zone|character\s+varying|bit\s+varying|[A-Za-z_][\w]*(?:\s*\.\s*[A-Za-z_][\w]*)?)/i);
+      if(!tm)throw new Error("DDL column '"+colName+"' in table "+table+" has no recognisable type: '"+rest.slice(0,60)+"'.");
+      var type=tm[1],pos=tm[1].length;
+      var pm2=rest.slice(pos).match(/^\s*\(\s*\d+(?:\s*,\s*\d+)?\s*\)/);
+      if(pm2){type+=pm2[0].replace(/\s+/g,"");pos+=pm2[0].length;}
+      if(rest[pos]==="<"){var depth=0,ae=-1;
+        for(var i=pos;i<rest.length;i++){if(rest[i]==="<")depth++;else if(rest[i]===">"&&--depth===0){ae=i;break;}}
+        if(ae<0)throw new Error("Unbalanced <...> in DDL type of "+table+"."+colName+".");
+        type+=rest.slice(pos,ae+1);pos=ae+1;}
+      while(/^\s*\[\s*\]/.test(rest.slice(pos))){type+="[]";pos+=rest.slice(pos).match(/^\s*\[\s*\]/)[0].length;}
+      var tail=rest.slice(pos),markers=[];
+      if(/\bprimary\s+key\b/i.test(tail))markers.push("pk");
+      if(/\bunique\b/i.test(tail))markers.push("unique");
+      if(/\bnot\s+null\b/i.test(tail))markers.push("not null");
+      var fk=tail.match(new RegExp("references\\s+((?:"+IDENT+")(?:\\s*\\.\\s*(?:"+IDENT+"))*)\\s*\\(\\s*("+IDENT+")\\s*\\)","i"));
+      if(fk)markers.push("fk->"+splitQualified(fk[1]).join(".")+"."+unquote(fk[2]));
+      cols.push({name:colName,type:type,markers:markers});
+    });
+    pkCols.forEach(function(cn){
+      var c=cols.filter(function(x){return x.name===cn;})[0];
+      if(!c)throw new Error("PRIMARY KEY of "+table+" names unknown column '"+cn+"'.");
+      if(c.markers.indexOf("pk")<0)c.markers.push("pk");
+      if(c.markers.indexOf("not null")<0)c.markers.push("not null");});
+    if(!cols.length)throw new Error("CREATE TABLE "+table+" has no columns to diagram.");
+    out.push(table+": "+cols.map(function(c){
+      var cn=/^[A-Za-z_][\w]*$/.test(c.name)?c.name:'"'+c.name.replace(/"/g,'""')+'"';
+      return cn+" "+c.type+(c.markers.length?" ["+c.markers.join(", ")+"]":"");}).join(", "));
+    re.lastIndex=close+1;
+  }
+  if(!found)throw new Error("CREATE TABLE found but no 'CREATE TABLE name (column TYPE, ...)' could be parsed — paste explicit column definitions.");
+  return out.concat(rels).join("\n");
+}
+function dbmlToNative(text){
+  var out=[],rest=String(text),m;
+  var tableRe=new RegExp("Table\\s+((?:"+IDENT+")(?:\\s*\\.\\s*(?:"+IDENT+"))*)(?:\\s+as\\s+"+IDENT+")?\\s*(?:\\[[^\\]]*\\]\\s*)?\\{","gi");
+  while((m=tableRe.exec(rest))!==null){
+    var table=splitQualified(m[1]).join("."),open=tableRe.lastIndex-1,depth=0,close=-1;
+    for(var i=open;i<rest.length;i++){if(rest[i]==="{")depth++;else if(rest[i]==="}"&&--depth===0){close=i;break;}}
+    if(close<0)throw new Error("DBML Table "+table+" is missing its closing }.");
+    var cols=[],inIndexes=false;
+    rest.slice(open+1,close).split("\n").forEach(function(line){
+      var lt=trim(line);
+      if(/^indexes\s*\{/i.test(lt)){inIndexes=true;return;}
+      if(inIndexes){if(lt==="}")inIndexes=false;return;}
+      if(!lt||/^Note\s*[:{]/i.test(lt)||lt==="}")return;
+      lt=lt.replace(/ref\s*:\s*>\s*([\w.]+)/i,"fk->$1")
+           .replace(/ref\s*:\s*-\s*([\w.]+)/i,"fk->$1, unique");
+      if(/ref\s*:\s*</i.test(lt))
+        throw new Error("DBML column ref '<' on "+table+" reverses direction — use a Ref: line instead: Ref: other."+lt.split(/\s+/)[0]+" > "+table+".id");
+      cols.push(lt);});
+    if(!cols.length)throw new Error("DBML Table "+table+" has no columns.");
+    out.push(table+": "+cols.join(", "));
+    tableRe.lastIndex=close+1;
+  }
+  if(!out.length)throw new Error("DBML Table blocks found but none could be parsed — expected: Table orders { id bigint [pk] }.");
+  rest.split("\n").forEach(function(line){
+    var rm=trim(line).match(/^Ref\s*(?:\w+\s*)?:\s*(.+)$/i);
+    if(rm)out.push("rel: "+rm[1].replace(/\s*\[[^\]]*\]\s*$/,""));});
+  return out.join("\n");
+}
 function parse(input){
-  var tables=[],byKey={},relLines=[];
+  if(/create\s+(?:or\s+replace\s+)?(?:temp(?:orary)?\s+|unlogged\s+)?table\b/i.test(String(input||"")))input=ddlToNative(input);
+  else if(/^\s*Table\s+["`\w]/im.test(String(input||"")))input=dbmlToNative(input);
+  var tables=[],byKey=Object.create(null),relLines=[];
   String(input||"").split("\n").forEach(function(rawLine,li){
     var lineNo=li+1,line=trim(rawLine);
     if(!line||/^#/.test(line)||/^\/\//.test(line))return;
@@ -175,18 +273,22 @@ function parse(input){
     if(byKey[display])throw new Error("Table \""+display+"\" is defined twice (line "+lineNo+") — merge its columns into one line so nothing is silently overwritten.");
     var cols=splitTop(m[2],lineNo).map(function(c){return parseColumn(c,display,lineNo);});
     if(!cols.length)throw new Error("Table \""+display+"\" has no columns (line "+lineNo+") — list at least one: "+display+": id bigint [pk]");
-    var seen={};
+    var seen=Object.create(null);
     cols.forEach(function(c){
       var k=c.name.toLowerCase();
       if(seen[k])throw new Error("Column \""+c.name+"\" appears twice in table "+display+" (line "+lineNo+").");
       seen[k]=1;
     });
+    var attrSeen=Object.create(null);
+    cols.forEach(function(c){var an=mermaidAttrName(c.name);
+      if(attrSeen[an])throw new Error("Columns \""+attrSeen[an]+"\" and \""+c.name+"\" in table "+display+" both become Mermaid attribute \""+an+"\" (line "+lineNo+") — rename one so the diagram stays unambiguous.");
+      attrSeen[an]=c.name;});
     var t={name:display,entity:mermaidEntityName(display),cols:cols,lineNo:lineNo};
     tables.push(t);byKey[display]=t;
   });
   if(!tables.length)throw new Error("Use one line per table: table_name: col type, col type — e.g. orders: id bigint [pk], customer_id bigint [fk->customers.id]");
   /* entity-name collisions after sanitising are ambiguous: fail loudly */
-  var entityOwner={};
+  var entityOwner=Object.create(null);
   tables.forEach(function(t){
     if(entityOwner[t.entity]&&entityOwner[t.entity]!==t.name)
       throw new Error("Tables \""+entityOwner[t.entity]+"\" and \""+t.name+"\" both become the Mermaid entity \""+t.entity+"\" — rename one so the diagram stays unambiguous.");
@@ -208,7 +310,7 @@ function parse(input){
       if(ln==="id"||ln===sing+"_id")c.pk=true;
     });
   });
-  var rels=[],relSeen={};
+  var rels=[],relSeen=Object.create(null);
   function addRel(fromT,fromCols,toT,toCols,card,label){
     var key=[fromT.name,fromCols.join(","),toT.name,toCols.join(","),card].join("|");
     if(relSeen[key])return;

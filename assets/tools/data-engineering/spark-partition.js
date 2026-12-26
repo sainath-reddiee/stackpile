@@ -5,13 +5,22 @@ __lazyFill("spark-partition",{id:"spark-partition",cat:"Data Engineering",name:"
  extras:'<div class="row"><div><label class="f" for="spCores">Total executor cores</label><input type="number" id="spCores" value="90"></div><div><label class="f" for="spWorkload">Workload</label><select id="spWorkload"><option value="join" selected>Join / aggregation (shuffle)</option><option value="write">Write / file output</option><option value="stream">Streaming micro-batch</option><option value="etl">ETL transform</option></select></div><div><label class="f" for="spAqe">Adaptive Query Execution</label><select id="spAqe"><option value="on" selected>On (Spark 3+ default)</option><option value="off">Off</option></select></div></div>',
  run:function(inp){
   function sel(id,def){var e=$(id);return e&&e.value?String(e.value):def;}
-  var p=String(inp==null?"":inp).split("|").map(function(x){return x.trim();});
+  var __raw=String(inp==null?"":inp).trim(),__note="";
+  if(__raw&&__raw.indexOf("|")<0){
+    var __sz=__raw.match(/([\d,]+(?:\.\d+)?)\s*(KiB|MiB|GiB|TiB|KB|MB|GB|TB|PB)\b/i);
+    var __cores=__raw.match(/(\d+)\s*(?:executor\s*)?cores?\b/i);
+    var __row=__raw.match(/([\d,]+(?:\.\d+)?)\s*(bytes?|KB|MB)\s*(?:\/\s*row|per row|rows?\b)/i);
+    var __tgt=__raw.match(/(?:target|partition)[^0-9]{0,20}([\d,]+(?:\.\d+)?)\s*(MB|GB)\b/i);
+    if(__sz){__raw=__sz[1]+" "+__sz[2]+" | "+(__row?__row[1]+" "+__row[2]:"1")+" | "+(__tgt?__tgt[1]+" "+__tgt[2]:"128")+(__cores?" | cores="+__cores[1]:"");
+      __note="Detected: plain-English figures (data="+__sz[0]+(__cores?", cores="+__cores[1]:"")+"). Assumptions: "+(__row?"row size as given":"1 KB/row")+"; "+(__tgt?"target as given":"128 MB target partition")+".\n";}
+  }
+  var p=__raw.split("|").map(function(x){return x.trim();});
   if(p.length<3||p.length>4)throw new Error("Use: data size (500, 500 GB, 2 TB) | average row size KB | target partition MB [| options: cores=90, skew=user_id:40%, small=200MB, files=12000, key=user_id]");
   // Strict numbers: parseFloat("500GB") silently accepting garbage was the old bug.
   function sizeGB(raw){
-    var m=raw.replace(/,/g,"").match(/^(\d+(?:\.\d+)?)\s*(KB|MB|GB|TB|PB)?$/i);
+    var m=raw.replace(/,/g,"").match(/^(\d+(?:\.\d+)?)\s*(KiB|MiB|GiB|TiB|PiB|KB|MB|GB|TB|PB)?$/i);
     if(!m)throw new Error("Data size '"+raw+"' is not a number with an optional unit — e.g. 500, 500 GB, 2 TB.");
-    var mult={KB:1/1048576,MB:1/1024,GB:1,TB:1024,PB:1048576}[(m[2]||"GB").toUpperCase()];
+    var mult={KB:1/1048576,KIB:1/1048576,MB:1/1024,MIB:1/1024,GB:1,GIB:1,TB:1024,TIB:1024,PB:1048576,PIB:1048576}[(m[2]||"GB").toUpperCase()];
     return parseFloat(m[1])*mult;
   }
   function posNum(raw,label,min,max){
@@ -22,8 +31,14 @@ __lazyFill("spark-partition",{id:"spark-partition",cat:"Data Engineering",name:"
   }
   var gb=sizeGB(p[0]);
   if(!(gb>0))throw new Error("Data size must be greater than 0.");
-  var rowKb=posNum(p[1],"Average row size (KB)",0.001,1048576);
-  var tgtMb=posNum(p[2],"Target partition size (MB)",1,8192);
+  var __rm=p[1].replace(/,/g,"").match(/^(\d+(?:\.\d+)?)\s*(bytes?|B|KB|KiB|MB|MiB)?(?:\s*(?:\/\s*row|per row|rows?))?$/i);
+  if(!__rm)throw new Error("Average row size must be a plain positive number (KB) or carry a unit — got '"+p[1]+"'. Example: 500 GB | 1 KB | 128 MB");
+  var rowKb=parseFloat(__rm[1])*({b:1/1024,byte:1/1024,bytes:1/1024,kb:1,kib:1,mb:1024,mib:1024}[(__rm[2]||"kb").toLowerCase()]);
+  if(rowKb<0.001||rowKb>1048576)throw new Error("Average row size (KB) must be between 0.001 and 1048576 — got "+rowKb+".");
+  var __tm=p[2].replace(/,/g,"").match(/^(\d+(?:\.\d+)?)\s*(KB|KiB|MB|MiB|GB|GiB)?(?:\s*partitions?)?$/i);
+  if(!__tm)throw new Error("Target partition size must be a plain positive number (MB) or carry a unit — got '"+p[2]+"'. Example: 500 GB | 1 KB | 128 MB");
+  var tgtMb=parseFloat(__tm[1])*({kb:1/1024,kib:1/1024,mb:1,mib:1,gb:1024,gib:1024}[(__tm[2]||"mb").toLowerCase()]);
+  if(tgtMb<1||tgtMb>8192)throw new Error("Target partition size (MB) must be between 1 and 8192 — got "+tgtMb+".");
   var coresRaw=sel("spCores","90"), workload=sel("spWorkload","join"), aqe=sel("spAqe","on")==="on";
   if(["join","write","stream","etl"].indexOf(workload)<0)throw new Error("Unknown workload '"+workload+"' — join, write, stream or etl.");
   var opts={};
@@ -133,5 +148,5 @@ __lazyFill("spark-partition",{id:"spark-partition",cat:"Data Engineering",name:"
     "- Partitions should be a small multiple of total executor cores, so waves stay even.",
     "- repartition() costs a shuffle; coalesce() does not — but coalesce can leave a few",
     "  giant partitions, so never coalesce below the target size before a join.");
-  return out.join("\n");
+  return __note+out.join("\n");
  }});

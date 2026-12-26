@@ -5,8 +5,29 @@ __lazyFill("backfill-planner",{id:"backfill-planner",cat:"Data Engineering",name
  extras:'<div class="row"><div><label class="f" for="bfParallel">Parallelism (chunks at once)</label><input type="number" id="bfParallel" value="4" min="1" step="1"></div><div><label class="f" for="bfHours">Hours per full chunk</label><input type="number" id="bfHours" value="2" min="0" step="0.25"></div><div><label class="f" for="bfCost">Cost per worker-hour ($, optional)</label><input type="number" id="bfCost" placeholder="e.g. 10" min="0" step="0.01"></div></div>',
  run:function(inp){
   function extra(id){try{var e=(typeof $==="function")?$(id):null;return e&&e.value!=null?String(e.value).trim():"";}catch(_){return "";}}
-  var p=String(inp==null?"":inp).split("|").map(function(x){return x.trim();});
-  if(p.length<3)throw new Error("Use: start date | end date | chunk size [| key=value options] — e.g. 2026-01-01 | 2026-03-31 | 7 | parallelism=4 | unit=week | mode=delete");
+  var rawIn=String(inp==null?"":inp),detectedNote="";
+  if(rawIn.indexOf("|")<0){
+    /* English / CLI paste -> native form, labelled. */
+    var dates=rawIn.match(/\d{4}-\d{2}-\d{2}/g);
+    var monthM=rawIn.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{4})\b/i);
+    var chunkM=rawIn.match(/(\d+)\s*-?\s*(day|week|month)s?\s+chunks?/i)||rawIn.match(/in\s+(daily|weekly|monthly)\s+chunks?/i);
+    var parM=rawIn.match(/parallelism\s*(?:=|of)?\s*(\d+)/i);
+    var chunkE=null;
+    if(chunkM)chunkE=chunkM[2]?chunkM[1]+chunkM[2].charAt(0):({daily:"1d",weekly:"1w",monthly:"1m"})[chunkM[1].toLowerCase()];
+    if(dates&&dates.length>=2){
+      detectedNote="Detected: date range read from paste"+(chunkE?"":"; no chunk size given — assuming 7-day chunks")+".\n";
+      rawIn=dates[0]+" | "+dates[1]+" | "+(chunkE||"7")+(parM?" | parallelism="+parM[1]:"");
+    }else if(monthM){
+      var MON={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};
+      var y=+monthM[2],mo=MON[monthM[1].toLowerCase()];
+      var last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
+      function iso(d){return y+"-"+String(mo+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");}
+      detectedNote="Detected: '"+monthM[0]+"' read as "+iso(1)+" to "+iso(last)+(chunkE?"":"; no chunk size given — assuming 7-day chunks")+".\n";
+      rawIn=iso(1)+" | "+iso(last)+" | "+(chunkE||"7")+(parM?" | parallelism="+parM[1]:"");
+    }
+  }
+  var p=rawIn.split("|").map(function(x){return x.trim();});
+  if(p.length<3)throw new Error("Use: start date | end date | chunk size [| key=value options] — e.g. 2026-01-01 | 2026-03-31 | 7 | parallelism=4 | unit=week | mode=delete. Or describe it: 'backfill January 2026 in weekly chunks'.");
   function parseDay(v,label){
     var m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if(!m)throw new Error(label+" date must be YYYY-MM-DD — got '"+v+"'.");
@@ -43,6 +64,7 @@ __lazyFill("backfill-planner",{id:"backfill-planner",cat:"Data Engineering",name
       if(!m)throw new Error("Option '"+kv+"' is not key=value. Known options: "+Object.keys(KNOWN).join(", ")+".");
       var k=m[1].toLowerCase();
       if(!KNOWN[k])throw new Error("Unknown option '"+k+"'. Known options: "+Object.keys(KNOWN).join(", ")+".");
+      if(opt[k]!==undefined)throw new Error("Option '"+k+"' given twice ('"+opt[k]+"' and '"+m[2]+"') — keep one; silently keeping the last is how the wrong parallelism ships.");
       opt[k]=m[2];
     });
   });
@@ -62,6 +84,9 @@ __lazyFill("backfill-planner",{id:"backfill-planner",cat:"Data Engineering",name
   }
   if(opt.unit!=null){
     var u=String(opt.unit).toLowerCase();
+    var unitOpt=(["day","days","d"].indexOf(u)>=0)?"day":(["week","weeks","w"].indexOf(u)>=0)?"week":(["month","months","m"].indexOf(u)>=0)?"month":null;
+    if(cm[2]&&unitOpt&&unitOpt!==unit)
+      throw new Error("Chunk size '"+p[2]+"' already says "+unit+" but unit="+opt.unit+" says "+unitOpt+" — they conflict. Drop one (e.g. '7 | unit=week' or just '1w').");
     if(["day","days","d"].indexOf(u)>=0)unit="day";
     else if(["week","weeks","w"].indexOf(u)>=0)unit="week";
     else if(["month","months","m"].indexOf(u)>=0)unit="month";
@@ -78,6 +103,10 @@ __lazyFill("backfill-planner",{id:"backfill-planner",cat:"Data Engineering",name
   if(rowsPerHour!=null&&!(rowsPerHour>0))throw new Error("rows_per_hour must be > 0 — got "+rowsPerHour+".");
   if(rowsPerDay!=null&&rowsPerHour==null&&hoursPerChunk==null)
     throw new Error("rows_per_day alone cannot give a time estimate — add rows_per_hour=<processing rate> (hours = days × rows_per_day / rows_per_hour), or hours_per_chunk=<hours>.");
+  if(rowsPerDay!=null&&rowsPerHour!=null&&hoursPerChunk!=null)
+    throw new Error("Two time bases given (rows_per_day+rows_per_hour AND hours_per_chunk) — keep one so the estimate means one thing.");
+  if(rowsPerDay!=null&&rowsPerHour==null&&hoursPerChunk!=null)
+    throw new Error("rows_per_day without rows_per_hour cannot be used alongside hours_per_chunk — add rows_per_hour for a rows-based estimate, or drop rows_per_day.");
   if(rowsPerHour!=null&&rowsPerDay==null)
     throw new Error("rows_per_hour without rows_per_day cannot give a time estimate — add rows_per_day=<rows of data per day>.");
   var costPerHour=numOpt("cost_per_hour","bfCost",null);
@@ -131,6 +160,8 @@ __lazyFill("backfill-planner",{id:"backfill-planner",cat:"Data Engineering",name
       if(i>100000)throw new Error("Chunk count exploded — increase the chunk size.");
     }
   }
+  if(!chunks.length)
+    throw new Error("skip_weekends=true leaves no business days in "+fmt(s)+" → "+fmt(e)+" at this chunk size — nothing to backfill. Widen the range or drop skip_weekends.");
   if(chunks.length>maxChunks)
     throw new Error("⛔ MAX-CHUNKS GUARD: this plan needs "+chunks.length+" chunks, over max_chunks="+maxChunks+". That many separate loads is usually a mistake (wrong unit? days vs months?) and will hammer the source. Increase the chunk size, or pass max_chunks="+chunks.length+" explicitly if you really mean it.");
   var ordered=reverse?chunks.slice().reverse():chunks;
@@ -151,6 +182,7 @@ __lazyFill("backfill-planner",{id:"backfill-planner",cat:"Data Engineering",name
   var makespan=haveHours?waves.reduce(function(a,wv){return a+Math.max.apply(null,wv.map(function(c){return c.hours;}));},0):null;
   var totalEff=ordered.reduce(function(a,c){return a+c.effDays;},0);
   var out=[];
+  if(detectedNote)out.push(detectedNote.trim());
   out.push("Backfill plan: "+fmt(s)+" → "+fmt(e)+" inclusive ("+totalDays+" calendar days"+(skipWeekends?", "+totalEff+" business days processed":"")+")");
   out.push("Chunks: "+chunks.length+" × "+chunkN+"-"+unit+(chunkN>1?"s":"")+(unit==="week"?" (7-day blocks from the start date, not Monday-aligned)":unit==="month"?" (calendar months, anchored on day "+s.getUTCDate()+" with month-end clamp — Jan 31 → Feb 28 → Mar 31, no drift)":"")
     +(skipWeekends&&unit==="day"?" of business days":"")+", execution order: "+(reverse?"NEWEST FIRST (reverse=true)":"oldest first")

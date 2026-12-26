@@ -6,9 +6,13 @@ __lazyFill("iceberg-maint",{id:"iceberg-maint",cat:"Data Engineering",name:"Iceb
  run:function(inp){
    var eng=($("imEngine")&&$("imEngine").value)||"iceberg-spark";
    if(["iceberg-spark","iceberg-trino","iceberg-flink","delta"].indexOf(eng)<0)throw new Error("Unknown engine \""+eng+"\" — pick Iceberg (Spark), Iceberg (Trino), Iceberg (Flink) or Delta Lake.");
-   var p=String(inp||"").split("|").map(function(x){return x.trim();});
+   var __raw=String(inp||"").trim(),__note="";
+   if(__raw&&__raw.indexOf("|")<0){var __em=__raw.match(/(?:maintain(?:ance)?(?:\s+for)?\s+)?([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*){0,2})\b[^|]*?(?:keep|retain|retention)\D{0,20}?(\d+)\s*days?[^|]*?(?:target|file size)\D{0,20}?(\d+)\s*MB/i);
+     if(__em){__raw=__em[1]+" | "+__em[2]+" | "+__em[3];__note="Detected: plain-English maintenance request (table="+__em[1]+", retention="+__em[2]+" days, target file="+__em[3]+" MB).\n";}
+     else if(/create\s+table/i.test(__raw)){var __dm=__raw.match(/create\s+table\s+(?:if\s+not\s+exists\s+)?([`\"\w.]+)/i);throw new Error("Detected: CREATE TABLE DDL"+(__dm?" for "+__dm[1].replace(/[`\"]/g,""):"")+" — maintenance also needs retention and target file size, which DDL does not carry. Use: "+(__dm?__dm[1].replace(/[`\"]/g,""):"catalog.db.table")+" | 7 | 200");}}
+   var p=__raw.split("|").map(function(x){return x.trim();});
    if(p.length<3||p.length>5)throw new Error("Use: catalog.db.table | keep snapshots / retention (days) | target file size (MB) | optional ZORDER columns (Delta) | options: retain=10, strategy=binpack|sort, sort=col1+col2, orphanDays=3, minFiles=5, liquid=col1+col2");
-   var parts=p[0].split(".").map(function(x){return x.trim();});
+   var parts=p[0].split(".").map(function(x){x=x.trim();var q=x.match(/^[`\"]([A-Za-z_][\w]*)[`\"]$/);return q?q[1]:x;});
    if(parts.length>3||parts.some(function(x){return !/^[A-Za-z_][\w]*$/.test(x);}))
      throw new Error("Table name \""+p[0]+"\" is not a valid qualified identifier — use catalog.db.table with letters, digits and underscores only. Nothing unvalidated goes into generated SQL.");
    if((eng==="iceberg-spark"||eng==="iceberg-flink")&&parts.length!==3)
@@ -63,6 +67,10 @@ __lazyFill("iceberg-maint",{id:"iceberg-maint",cat:"Data Engineering",name:"Iceb
    if(liquidCols.length&&zorderCols.length)throw new Error("Pick liquid clustering OR ZORDER, not both — liquid replaces ZORDER on Delta.");
    if(liquidCols.length>4)throw new Error("Liquid clustering supports at most 4 keys — got "+liquidCols.length+".");
    if(zorderCols.length>4)throw new Error("ZORDER on "+zorderCols.length+" columns dilutes clustering to noise — keep it to the ≤4 columns queries actually filter by.");
+   var __irr=[];if(eng==="delta"){["retain","strategy","sort","orphanDays","minFiles"].forEach(function(k){if(opts[k]!==undefined)__irr.push(k);});}
+   if(eng==="iceberg-trino"){["retain","strategy","sort","minFiles"].forEach(function(k){if(opts[k]!==undefined)__irr.push(k);});}
+   if(eng==="iceberg-flink"){["strategy","sort"].forEach(function(k){if(opts[k]!==undefined)__irr.push(k);});}
+   if(__irr.length)throw new Error("Option(s) "+__irr.join(", ")+" do not apply to "+eng+" and would be silently ignored — remove them or switch engine. (Delta: retention days + ZORDER/liquid only; Trino: retention + orphanDays only; Flink: retain/orphanDays/minFiles.)");
    if(orphanDays<3)throw new Error("orphanDays="+orphanDays+" is unsafe: files from in-flight writes look like orphans until committed. Keep at least 3 days.");
    var cutoff=new Date(Date.now()-days*86400000).toISOString().slice(0,10);
    var orphanCutoff=new Date(Date.now()-orphanDays*86400000).toISOString().slice(0,10);
@@ -78,6 +86,7 @@ __lazyFill("iceberg-maint",{id:"iceberg-maint",cat:"Data Engineering",name:"Iceb
        out.push("-- 1) Compact small files toward ~"+mb+" MB"+(zorderCols.length?" and co-locate rows by the ZORDER columns":""));
        out.push("OPTIMIZE "+p[0]+(zorderCols.length?" ZORDER BY ("+zorderCols.join(", ")+")":"")+";");
      }
+     out.push("SET spark.databricks.delta.optimize.maxFileSize = "+(mb*1048576)+";  -- ~"+mb+" MB target (Databricks/Delta OPTIMIZE knob; open-source Delta ignores it — file size then follows table properties)");
      out.push("--    ZORDER pays off only on columns real queries filter by — more than ~4 columns dilutes it.");
      out.push("");
      out.push("-- 2) Vacuum files no longer referenced, older than "+days+" days");
@@ -151,9 +160,11 @@ __lazyFill("iceberg-maint",{id:"iceberg-maint",cat:"Data Engineering",name:"Iceb
    out.push("-- ═══ Schedule it (weekly, Sunday 02:00 — cron: 0 2 * * 0) ═══");
    out.push("# Airflow — one task per table, retries on, alerting on failure:");
    if(eng==="delta")out.push("DatabricksSubmitRunOperator(task_id='maintain_"+tbl.replace(/\W/g,"_")+"', json={'existing_cluster_id': '...', 'spark_jar_task': {'jar_uri': '...'}})  # or a SQL task on a jobs cluster running the statements above");
+   else if(eng==="iceberg-trino")out.push("TrinoOperator(task_id='maintain_"+tbl.replace(/\W/g,"_")+"', sql=[...statements above...], trino_conn_id='trino_default')  # ALTER TABLE ... EXECUTE, in order");
+   else if(eng==="iceberg-flink")out.push("# Flink maintenance is a long-running streaming job, not a weekly batch task — deploy it once and monitor it; do not cron it.");
    else out.push("SparkSubmitOperator(task_id='maintain_"+tbl.replace(/\W/g,"_")+"', application='maintain.py', conn_id='spark_default')  # the statements above, in order, in one session");
    out.push("");
    out.push("-- The one rule that prevents data loss: never run orphan cleanup against files younger");
    out.push("-- than the longest query or stream that might still reference them — retention above is that window.");
-   return out.join("\n");
+   return __note+out.join("\n");
  }});

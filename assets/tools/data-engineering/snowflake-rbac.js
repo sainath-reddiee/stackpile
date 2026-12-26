@@ -20,6 +20,20 @@ __lazyFill("snowflake-rbac",{id:"snowflake-rbac",cat:"Data Engineering",name:"Sn
   var futureMode=pick("rbFuture",["both","future","existing"],"both","object-grants mode");
   var grantOption=pick("rbGrantOption",["no","yes"],"no","grant-option setting")==="yes";
   var ownerPattern=pick("rbOwner",["sysadmin","none"],"sysadmin","role-ownership pattern");
+  var detectedEnglish=null;
+  (function(){
+    var raw=String(inp||"").trim();
+    if(!raw||raw.indexOf("|")>=0||raw.indexOf("\n")>=0)return;
+    var m=raw.match(/^(?:give|grant)\s+([A-Za-z_][\w$]*)\s+([a-z][a-z, ]*?)\s+on\s+([A-Za-z_][\w$.]*)(?:\s+and\s+usage\s+on\s+(?:warehouse\s+)?([A-Za-z_][\w$]*))?\.?$/i)
+      ||raw.match(/^grant\s+([a-z][a-z, ]*?)\s+on\s+(?:schema\s+)?([A-Za-z_][\w$.]*)\s+to\s+(?:role\s+)?([A-Za-z_][\w$]*)(?:\s+with\s+usage\s+on\s+(?:warehouse\s+)?([A-Za-z_][\w$]*))?\.?$/i);
+    if(!m)return;
+    var role,privs,schema,wh;
+    if(/^(give|grant)\s+[A-Za-z_][\w$]*\s+[a-z]/i.test(raw)&&m[2]&&/\./.test(m[3]||"")){role=m[1];privs=m[2];schema=m[3];wh=m[4];}
+    else{privs=m[1];schema=m[2];role=m[3];wh=m[4];}
+    if(!schema||schema.indexOf(".")<0)return;
+    inp=role+" | "+schema+" | "+privs.trim().replace(/\s+/g," ")+(wh?" | "+wh:"");
+    detectedEnglish="-- Detected: plain English — converted to role | database.schema | privileges"+(wh?" | warehouse":"")+". Edit input to use native syntax.";
+  })();
   var functionalExtra=elVal("rbFunctional");
   var usersExtra=elVal("rbUsers");
   if(usersExtra&&!functionalExtra)throw new Error("Users are granted a functional role, never an access role directly — set the functional role first, or use a 'functional:' line with users=...");
@@ -61,10 +75,11 @@ __lazyFill("snowflake-rbac",{id:"snowflake-rbac",cat:"Data Engineering",name:"Sn
   }
   function lit(s){return "'"+String(s).replace(/'/g,"''")+"'";}
   var SYSTEM_ROLES={PUBLIC:1,ACCOUNTADMIN:1,SECURITYADMIN:1,USERADMIN:1,SYSADMIN:1,ORGADMIN:1};
-  function roleIdent(raw,label){
+  function roleIdent(raw,label,allowSystem){
     var id=ident(raw,label||"Role");
-    if(id.plain&&SYSTEM_ROLES[id.plain])
-      throw new Error("'"+id.plain+"' is a Snowflake system role — this generator will not create it or grant object privileges to it (PUBLIC would give the grants to every user). Name your own access/functional role.");
+    var name=id.plain||id.key.slice(2);
+    if(!allowSystem&&SYSTEM_ROLES[name])
+      throw new Error("'"+name+"' is a Snowflake system role — this generator will not create it or grant object privileges to it (PUBLIC would give the grants to every user). Name your own access/functional role.");
     return id;
   }
 
@@ -160,7 +175,8 @@ __lazyFill("snowflake-rbac",{id:"snowflake-rbac",cat:"Data Engineering",name:"Sn
   var out=["-- Snowflake RBAC — run as SECURITYADMIN (grants) with SYSADMIN owning roles/objects.",
            "-- Access roles hold object grants; functional roles inherit access roles; users get functional roles only.",
            "-- Keep ACCOUNTADMIN out of day-to-day work."];
-  var createdRoles={},accessRoles={},functionalRoles={},inheritEdges=[],schemaKeys=[],auditRoles=[];
+  if(detectedEnglish)out.push(detectedEnglish);
+  var createdRoles={},accessRoles={},functionalRoles={},inheritEdges=[],schemaKeys=[],auditRoles=[],functionalApplied={};
   function ensureRole(id,kind){
     if(kind==="access")accessRoles[id.key]=id;
     if(kind==="functional")functionalRoles[id.key]=id;
@@ -180,6 +196,7 @@ __lazyFill("snowflake-rbac",{id:"snowflake-rbac",cat:"Data Engineering",name:"Sn
         if(futureMode==="future")
           throw new Error(scope+": OWNERSHIP cannot be granted on future "+plural+" — use All + future / Existing only, or a transfer: line for named objects.");
         out.push("grant ownership on all "+plural+" in schema "+schemaQ.sql+" to role "+role.sql+" copy current grants;");
+        if(futureMode==="both")out.push("-- note: OWNERSHIP cannot be granted on future "+plural+" — new objects stay owned by their creator; re-run this script or use a managed-access schema.");
         return;
       }
       if(futureMode!=="future")
@@ -202,6 +219,15 @@ __lazyFill("snowflake-rbac",{id:"snowflake-rbac",cat:"Data Engineering",name:"Sn
   var text=String(inp==null?"":inp);
   if(!text.trim())throw new Error("Use: role | database.schema | privileges (comma list, tier word, or scoped groups) | warehouse (optional) — one grant line per access role, plus optional functional:/grant:/transfer:/masking:/row-access: directive lines.");
   var grantLineCount=0,directiveCount=0;
+  var preAccess={},preFunctional={};
+  text.split(/\r?\n/).forEach(function(l){
+    l=l.trim();if(!l)return;
+    var fm=l.match(/^(?:functional|hierarchy)\s*:\s*("[^"]+"|[A-Za-z_][\w$]*)/i);
+    if(fm){try{preFunctional[roleIdent(fm[1],"Role").key]=1;}catch(e){}return;}
+    var gm=l.match(/^(?:grant|transfer)\s*:[\s\S]*\bto\s+("[^"]+"|[A-Za-z_][\w$]*)/i);
+    if(gm){try{preAccess[roleIdent(gm[1],"Role").key]=1;}catch(e){}return;}
+    if(l.indexOf("|")>=0){try{preAccess[roleIdent(splitTop(l,"|")[0],"Role").key]=1;}catch(e){}}
+  });
   text.split(/\r?\n/).forEach(function(rawLine){
     var line=rawLine.trim();
     if(!line||line.indexOf("--")===0||line.charAt(0)==="#")return;
@@ -219,7 +245,7 @@ __lazyFill("snowflake-rbac",{id:"snowflake-rbac",cat:"Data Engineering",name:"Sn
     var schemas=splitTop(p[1],",").map(function(s){
       if(!s.trim())throw new Error("Empty schema entry in '"+p[1]+"' — remove the stray comma.");
       var q=qual(s,"Schema",1,2);
-      if(q.parts.length===1)q={parts:[q.parts[0],ident("PUBLIC","Schema")],sql:q.sql+".PUBLIC",key:q.key+".U:PUBLIC"};
+      if(q.parts.length===1)throw new Error("Schema '"+s.trim()+"' is a single name — give database.schema (e.g. analytics.marts, or analytics.PUBLIC if you mean the PUBLIC schema). One name was not guessed as a database with a PUBLIC schema.");
       return q;
     });
     var seenSchema={};
@@ -281,7 +307,8 @@ __lazyFill("snowflake-rbac",{id:"snowflake-rbac",cat:"Data Engineering",name:"Sn
     warehouses.forEach(function(w){
       emitDirectGrants("warehouse",w.privs||spec.warehouse||["USAGE"],w.id.sql,role);
     });
-    if(functionalExtra){
+    if(functionalExtra&&!functionalApplied[functionalExtra.toUpperCase()+"|"+role.key]){
+      functionalApplied[functionalExtra.toUpperCase()+"|"+role.key]=1;
       var fn=roleIdent(functionalExtra,"Functional role");
       out.push("","-- Functional role "+fn.sql+" inherits access role "+role.sql+" (people get "+fn.sql+", never "+role.sql+" directly)");
       ensureRole(fn,"functional");
@@ -340,7 +367,7 @@ __lazyFill("snowflake-rbac",{id:"snowflake-rbac",cat:"Data Engineering",name:"Sn
       splitTop(m[2],",").forEach(function(r){
         if(!r.trim())throw new Error("Empty role entry in '"+line+"' — remove the stray comma.");
         var rid=roleIdent(r,"Role");
-        if(accessRoles[rid.key]&&!functionalRoles[rid.key])
+        if((accessRoles[rid.key]||preAccess[rid.key])&&!functionalRoles[rid.key]&&!preFunctional[rid.key])
           out.push("-- ⚠ "+rid.sql+" is an access role in this script — granting it straight to a user bypasses the functional-role layer; prefer a functional role that inherits it.");
         out.push("grant role "+rid.sql+" to user "+user.sql+";");
       });
@@ -365,7 +392,7 @@ __lazyFill("snowflake-rbac",{id:"snowflake-rbac",cat:"Data Engineering",name:"Sn
       }else if(sigM)throw new Error("grant: "+scope+" takes no (signature) — only function/procedure do.");
       var maxP=(scope==="database"||scope==="warehouse")?1:scope==="schema"?2:3;
       var obj=qual(objRaw,scope+" name",1,maxP);
-      if(scope==="schema"&&obj.parts.length===1)obj={parts:obj.parts,sql:obj.sql+".PUBLIC",key:obj.key};
+      if(scope==="schema"&&obj.parts.length===1)throw new Error("grant: schema '"+objRaw+"' is a single name — give database.schema (e.g. analytics.marts).");
       var privs=[];
       m[3].split(",").forEach(function(p){
         if(!p.trim())throw new Error("Empty privilege in '"+line+"' — remove the stray comma.");
@@ -390,10 +417,17 @@ __lazyFill("snowflake-rbac",{id:"snowflake-rbac",cat:"Data Engineering",name:"Sn
       var tSigM=tObjRaw.match(/^([\s\S]+?)\s*\(([^()]*)\)$/);
       if(tScope==="function"||tScope==="procedure"){
         if(!tSigM)throw new Error("transfer: "+tScope+" needs its argument signature, e.g. transfer: "+tScope+" db.schema.name(number) to ROLE copy grants.");
-        tObjRaw=tSigM[1].trim();tSig="("+tSigM[2].split(",").map(function(t){return t.trim().toLowerCase();}).join(", ")+")";
+        tObjRaw=tSigM[1].trim();
+        var tTypes=tSigM[2].split(",").map(function(t){return t.trim().toLowerCase();}).filter(Boolean);
+        var T_TYPE_OK=/^(number|numeric|decimal|int|integer|bigint|smallint|float|double|boolean|string|varchar|char|text|date|time|timestamp|timestamp_ntz|timestamp_ltz|timestamp_tz|variant|array|object|binary)(\(\d+(,\d+)?\))?$/;
+        tTypes.forEach(function(t){
+          if(!T_TYPE_OK.test(t))throw new Error("transfer: "+tScope+" signature type '"+t+"' is not a recognised Snowflake type — e.g. (number, varchar).");
+        });
+        tSig="("+tTypes.join(", ")+")";
       }else if(tSigM)throw new Error("transfer: "+tScope+" takes no (signature) — only function/procedure do.");
       var tMax=(tScope==="database"||tScope==="warehouse"||tScope==="role")?1:tScope==="schema"?2:3;
       var tObj=tScope==="role"?{sql:roleIdent(tObjRaw,"Role").sql}:qual(tObjRaw,tScope+" name",1,tMax);
+      if(tScope==="schema"&&tObj.parts.length===1)throw new Error("transfer: schema '"+tObjRaw+"' is a single name — give database.schema (e.g. analytics.marts).");
       var newOwner=roleIdent(m[3],"New owner role");
       var mode=(m[4]||"copy").toLowerCase();
       out.push("","-- Ownership transfer: "+tScope+" "+tObj.sql+tSig+" -> "+newOwner.sql+" ("+mode+" current grants)");
@@ -439,7 +473,7 @@ __lazyFill("snowflake-rbac",{id:"snowflake-rbac",cat:"Data Engineering",name:"Sn
       if(!opts.exempt)throw new Error(kind+" policy "+pol.sql+" needs exempt=ROLE[,ROLE2] — the roles that see unmasked/unfiltered data. Without it nobody could read the column, owner included.");
       var exempt=opts.exempt.split(",").map(function(r){
         if(!r.trim())throw new Error("Empty exempt role in '"+line+"' — remove the stray comma.");
-        return roleIdent(r,"Exempt role");
+        return roleIdent(r,"Exempt role",true);
       });
       var exemptTest=exempt.map(function(r){return "is_role_in_session("+lit(r.plain||r.sql.replace(/^"|"$/g,"").replace(/""/g,'"'))+")";}).join(" or ");
       var typeName=(opts.type||"string").toLowerCase();
@@ -459,7 +493,7 @@ __lazyFill("snowflake-rbac",{id:"snowflake-rbac",cat:"Data Engineering",name:"Sn
         out.push("  case when "+exemptTest+" then val else "+MASKS[typeName][maskName]+" end;");
         out.push("alter table "+tbl.sql+" modify column "+colId.sql+" set masking policy "+pol.sql+";");
         out.push("-- undo: alter table "+tbl.sql+" modify column "+colId.sql+" unset masking policy;");
-        out.push("-- note: the policy owner and ACCOUNTADMIN still see raw values; is_role_in_session honours inherited (functional) roles.");
+        out.push("-- note: the policy owner and ACCOUNTADMIN still see raw values; is_role_in_session honours inherited (functional) roles. Exempt roles are referenced, not created — they must already exist.");
       }else{
         if(typeName!=="string"&&typeName!=="number")
           throw new Error("row-access type must be string or number (the filtered column's type) — got '"+opts.type+"'.");
@@ -479,7 +513,7 @@ __lazyFill("snowflake-rbac",{id:"snowflake-rbac",cat:"Data Engineering",name:"Sn
         out.push("  "+exemptTest+" or val in ("+valList+");");
         out.push("alter table "+tbl.sql+" add row access policy "+pol.sql+" on ("+colId.sql+");");
         out.push("-- undo: alter table "+tbl.sql+" drop row access policy "+pol.sql+";");
-        out.push("-- note: one row access policy per table; the policy owner and ACCOUNTADMIN bypass it.");
+        out.push("-- note: one row access policy per table; the policy owner and ACCOUNTADMIN bypass it. Exempt roles are referenced, not created — they must already exist.");
       }
       if(opts.applier){
         var applier=roleIdent(opts.applier,"Applier role");

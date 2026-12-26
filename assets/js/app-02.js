@@ -5823,7 +5823,8 @@ function fcDay(v){
   var d2=new Date(t);
   return isNaN(d2)?t.slice(0,10):d2.toISOString().slice(0,10);
 }
-function fcNum(v){if(v===null||v===undefined||v==="")return 0;var n=parseFloat(String(v).replace(/[$,]/g,""));return isNaN(n)?0:n;}
+var fcBadNums=0,fcNegNums=0;
+function fcNum(v){if(v===null||v===undefined||v==="")return 0;if(typeof v==="number"){if(!isFinite(v)){fcBadNums++;return 0;}if(v<0)fcNegNums++;return v;}var s=String(v).trim().replace(/^\$/,"").replace(/,/g,"");if(!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(s)){fcBadNums++;return 0;}var n=parseFloat(s);if(n<0)fcNegNums++;return n;}
 function fcMoney(x){return "$"+x.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function fcBytes(b){if(!b)return "0 B";var u=["B","KB","MB","GB","TB","PB"],i=0;while(b>=1024&&i<u.length-1){b/=1024;i++;}return b.toFixed(b>=100?0:b>=10?1:2)+" "+u[i];}
 function initFileCost(){
@@ -5844,6 +5845,7 @@ function initFileCost(){
     return {head:rows[0],rows:rows.slice(1).filter(function(r){return r.join("").trim()!=="";}),warnings:info.warnings};
   }
   function analyse(){
+    fcBadNums=0;fcNegNums=0;
     var parsed;try{parsed=readRows($("fcIn").value);}catch(e){msg(e.message,false);return;}
     var head=parsed.head,rows=parsed.rows;
     var cWh=fcFindCol(head,["warehouse_name","warehouse","cluster_name"]);
@@ -5872,11 +5874,14 @@ function initFileCost(){
     if(kind==="auto"){kind=cCredits>=0?"metering":(cBytesBilled>=0?"bigquery":(cBytes>=0&&cExec<0?"bigquery":"query"));}
     if(kind==="metering"&&cCredits<0){msg("Export type is set to WAREHOUSE_METERING_HISTORY but no credits column (CREDITS_USED / CREDITS_USED_COMPUTE) was found — check the export, or switch Export type to Auto-detect.",false);return;}
     if(kind==="bigquery"&&cBytes<0){msg("Export type is set to BigQuery but no bytes-billed/scanned column was found — check the export, or switch Export type to Auto-detect.",false);return;}
-    var price=parseFloat(($("fcPrice")&&$("fcPrice").value)||"3");
-    if(isNaN(price)||price<0){msg("Price must be zero or above — a negative price would invent negative costs.",false);return;}
+    var priceRaw=($("fcPrice")&&String($("fcPrice").value).trim())||"";
+    var price=/^[+]?(\d+(\.\d*)?|\.\d+)$/.test(priceRaw)?parseFloat(priceRaw):NaN;
+    if(isNaN(price)){msg("Price must be a plain number zero or above (got \""+priceRaw+"\") — fix the price box; no default was substituted.",false);return;}
     var bqDefaultRate=false;
     if(kind==="bigquery"&&price===3){price=6.25;bqDefaultRate=true;}
-    var sizeRate=parseFloat(($("fcSize")&&$("fcSize").value)||"4")||4;
+    var sizeRaw=($("fcSize")&&String($("fcSize").value).trim())||"";
+    var sizeRate=/^[+]?(\d+(\.\d*)?|\.\d+)$/.test(sizeRaw)?parseFloat(sizeRaw):NaN;
+    if(!(sizeRate>0)){msg("Warehouse size (credits/hr) must be a plain number above zero (got \""+sizeRaw+"\") — no default was substituted.",false);return;}
     var totalExecMs=0,totalBytes=0,totalCredits=0,totalCost=0;
     var byWh={},byUser={},byDay={},queries=[];
     function bump(map,key,cost,extra){if(!map[key])map[key]={cost:0,n:0,exec:0,bytes:0,credits:0};var m=map[key];m.cost+=cost;m.n++;if(extra){m.exec+=extra.exec||0;m.bytes+=extra.bytes||0;m.credits+=extra.credits||0;}}
@@ -6005,6 +6010,8 @@ function initFileCost(){
     out.push(exact?"Money basis (exact): credits in the export × "+fcMoney(price)+" per credit. CREDITS_USED already includes cloud-services credits, so they are not added again"+(cloudAllowance>0?"; Snowflake's daily 10% cloud-services allowance removed "+cloudAllowance.toFixed(2)+" unbilled credits":"")+".":"Money basis: ESTIMATE. "+(kind==="bigquery"?"Bytes billed × "+fcMoney(price)+" per TB.":(unionFallback?"No usable start times were found, so each query is charged its execution-time share of summed busy time":"Each warehouse is charged for its wall-clock busy intervals (the union of query start→end, so overlapping queries share the hour rather than each paying for it), split between concurrent queries by execution-time share")+", priced at "+(usedSizeCol?"each row's WAREHOUSE_SIZE":"the picked "+sizeRate+" credits/hr")+" × "+fcMoney(price)+"/credit. Idle/auto-suspend time between queries is not in QUERY_HISTORY, so this attributes the busy bill — it does not re-measure it."));
     if(bqDefaultRate)out.push("Rate note: BigQuery priced at the $6.25/TB on-demand list default (the price box still held the $3.00 Snowflake-credit default) — set the price box to your contracted $/TB to override.");
     (parsed.warnings||[]).forEach(function(w){out.push("⚠ "+w);});
+    if(fcNegNums)out.push("⚠ "+fcNegNums+" negative numeric value(s) in the export were clamped to 0 (credits/bytes/time cannot be negative) — check the export if that was not expected.");
+    if(fcBadNums)out.push("⚠ "+fcBadNums+" non-numeric value(s) in numeric columns were read as 0 — check the export for text like \"3abc\" in credits/bytes/time columns.");
     out.push("Total: "+fcMoney(totalCost)+" across "+rows.length+" rows · runtime "+(totalExecMs/3600000).toFixed(2)+" h · scanned "+fcBytes(totalBytes));
     out.push("","BY WAREHOUSE");
     sorted(byWh).forEach(function(kv){out.push("  "+kv[0]+": "+fcMoney(kv[1].cost)+" ("+(totalCost?kv[1].cost/totalCost*100:0).toFixed(1)+"%) · "+kv[1].n+" rows · "+(kv[1].exec/60000).toFixed(1)+" min busy");});

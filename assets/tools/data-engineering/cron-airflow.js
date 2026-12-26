@@ -10,14 +10,47 @@ __lazyFill("cron-airflow",{id:"cron-airflow",cat:"Data Engineering",name:"Cron �
   var exprIn=seg[0]||"";
   if(!exprIn)throw new Error("Enter a 5-field cron expression (minute hour day-of-month month day-of-week) or a preset like @daily.");
   var PRESETS={"@hourly":"0 * * * *","@daily":"0 0 * * *","@midnight":"0 0 * * *","@weekly":"0 0 * * 0","@monthly":"0 0 1 * *","@quarterly":"0 0 1 */3 *","@yearly":"0 0 1 1 *","@annually":"0 0 1 1 *"};
-  var presetIn=null,expr=exprIn.replace(/\s+/g," ");
+  var presetIn=null,expr=exprIn.replace(/\s+/g," "),englishNote=null;
+  var schedM=expr.match(/schedule(?:_interval)?\s*=\s*['"]([^'"]+)['"]/);
+  if(schedM){englishNote="Detected: schedule= value extracted from a DAG paste.";expr=schedM[1].trim();}
+  else if(expr.charAt(0)!=="@"&&!/^[\d*][\d*,\/\-A-Za-z ]*$/.test(expr)){
+   /* Plain-English schedule -> cron, labelled; anything else stays loud. */
+   var lowE=expr.toLowerCase(),tm=lowE.match(/\bat\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/);
+   var hh=0,mm=0,timeNote="midnight (no time given — assumed)";
+   if(/\bmidnight\b/.test(lowE)){hh=0;mm=0;timeNote="midnight";}
+   else if(/\bnoon\b/.test(lowE)){hh=12;mm=0;timeNote="noon";}
+   else if(tm){hh=+tm[1];mm=+(tm[2]||0);
+    if(tm[3]==="pm"&&hh<12)hh+=12;if(tm[3]==="am"&&hh===12)hh=0;
+    if(hh>23||mm>59)throw new Error("Time '"+tm[0]+"' in '"+exprIn+"' is not a valid time of day — use e.g. 'every weekday at 2:30am'.");
+    timeNote=String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0");}
+   var DOWE={sunday:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6};
+   var everyMin=lowE.match(/every\s+(\d+)\s+minutes?/);
+   var dowM=lowE.match(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday)s?\b/);
+   var domM=lowE.match(/(?:on\s+)?(?:day\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+of\s+(?:the\s+)?month/)||lowE.match(/monthly\s+on\s+(?:day\s+)?(\d{1,2})/);
+   if(everyMin){var en=+everyMin[1];
+    if(en<1||en>59)throw new Error("'every "+en+" minutes' cannot be a 5-field cron step (1-59) — use a timedelta schedule for longer intervals.");
+    expr="*/"+en+" * * * *";}
+   else if(/\bhourly\b|every\s+hour/.test(lowE))expr=mm+" * * * *";
+   else if(/\bweekdays?\b|monday\s*(?:to|through|-)\s*friday/.test(lowE))expr=mm+" "+hh+" * * 1-5";
+   else if(/\bweekends?\b/.test(lowE))expr=mm+" "+hh+" * * 0,6";
+   else if(domM||/\bmonthly\b/.test(lowE)){var dom=domM?+domM[1]:1;
+    if(dom<1||dom>31)throw new Error("Day-of-month "+dom+" is out of range 1-31.");
+    expr=mm+" "+hh+" "+dom+" * *";}
+   else if(dowM)expr=mm+" "+hh+" * * "+DOWE[dowM[1]];
+   else if(/\bdaily\b|every\s+day/.test(lowE))expr=mm+" "+hh+" * * *";
+   else throw new Error("Could not read '"+exprIn+"' as a cron expression or English schedule — try 'every weekday at 2:30am', 'daily at 06:00', 'every Monday at 9am', 'monthly on day 1 at midnight', a preset like @daily, or a 5-field cron like 30 2 * * 1-5.");
+   englishNote="Detected: plain-English schedule '"+exprIn+"' read as cron "+expr+" at "+timeNote+" in the timezone below.";
+  }
   if(expr.charAt(0)==="@"){
     var low=expr.toLowerCase();
     if(low==="@once")throw new Error("@once is not a cron schedule — in Airflow use schedule=None (manual) or OnceTimetable; there are no next runs to compute.");
     if(!PRESETS[low])throw new Error("Unknown preset '"+expr+"'. Airflow presets: @hourly, @daily, @weekly, @monthly, @quarterly, @yearly (plus @once = manual). '@every …' is not supported by Airflow/croniter.");
     presetIn=low;expr=PRESETS[low];
   }
-  if(/[?LW#H]/.test(expr))throw new Error("Quartz-style ?, L, W, # and H are NOT supported by Airflow/croniter — rewrite with plain numbers, ranges, lists and steps (e.g. last day of month has no cron form; schedule the 1st and process the previous month).");
+  /* Quartz tokens only: standalone L/W/H, digit+L/W (15W, 5L), ? and #.
+     Month/weekday NAMES containing those letters (JUL, WED, THU) are legal. */
+  if(/[?#]/.test(expr)||/(^|[\s,\/-])[LWH]($|[\s,\/-])/.test(expr)||/\d[LWH]\b/.test(expr))
+    throw new Error("Quartz-style ?, L, W, # and H are NOT supported by Airflow/croniter — rewrite with plain numbers, ranges, lists and steps (e.g. last day of month has no cron form; schedule the 1st and process the previous month).");
   var f=expr.split(" ");
   if(f.length===6)throw new Error("6 fields looks like a seconds-first cron — Airflow/croniter use 5 fields (minute hour day-of-month month day-of-week), no seconds. Drop the seconds field if it is 0.");
   if(f.length!==5)throw new Error("Expected a 5-field cron expression (minute hour day-of-month month day-of-week) — got "+f.length+" field(s): '"+expr+"'.");
@@ -107,7 +140,7 @@ __lazyFill("cron-airflow",{id:"cron-airflow",cat:"Data Engineering",name:"Cron �
     if(!m)throw new Error("From-datetime '"+fromIn+"' is not understood — use YYYY-MM-DD, YYYY-MM-DDTHH:MM (read in "+tz+"), or a full ISO instant with Z/offset.");
     var wall=Date.UTC(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0));
     var chk=new Date(wall);
-    if(chk.getUTCFullYear()!==+m[1]||chk.getUTCMonth()!==+m[2]-1||chk.getUTCDate()!==+m[3]||+(m[4]||0)>23||+(m[5]||0)>59)
+    if(chk.getUTCFullYear()!==+m[1]||chk.getUTCMonth()!==+m[2]-1||chk.getUTCDate()!==+m[3]||+(m[4]||0)>23||+(m[5]||0)>59||+(m[6]||0)>59)
       throw new Error("From-datetime '"+fromIn+"' is not a real calendar date/time.");
     if(m[7]){fromMs=Date.parse(fromIn.replace(" ","T"));if(isNaN(fromMs))throw new Error("From-datetime '"+fromIn+"' could not be parsed.");}
     else{
@@ -201,6 +234,7 @@ __lazyFill("cron-airflow",{id:"cron-airflow",cat:"Data Engineering",name:"Cron �
   else if(eq(P[0].arr,[0])&&eq(P[1].arr,[0])&&eq(P[2].arr,[1])&&eq(P[3].arr,[1])&&!P[4].restricted)presetMatch="@yearly";
   var schedForDag=presetIn||presetMatch||expr;
   var out=[];
+  if(englishNote)out.push(englishNote);
   out.push("Cron: "+expr+(presetIn?"  (from preset "+presetIn+")":presetMatch?"  (= Airflow preset "+presetMatch+")":"  (no Airflow preset matches)"));
   out.push("Meaning: "+meaning);
   out.push("Timezone: "+tz+" — Airflow reads the cron in the DAG timezone (from a tz-aware pendulum start_date, or the timetable's timezone=), NOT UTC and not your laptop time, unless you set it so.");

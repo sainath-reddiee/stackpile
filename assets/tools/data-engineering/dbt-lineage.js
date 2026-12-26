@@ -29,9 +29,8 @@ __lazyFill("dbt-lineage",{id:"dbt-lineage",cat:"Data Engineering",name:"dbt Line
          var body=e4<0?s.slice(i+2):s.slice(i+2,e4);
          var rm=/^\s*ref\s*\(\s*(['"])([^'"]+)\1\s*(?:,\s*(['"])([^'"]+)\3)?\s*(?:,\s*(?:version|v)\s*=\s*(\d+))?\s*\)/.exec(body);
          var sm=/^\s*source\s*\(\s*(['"])([^'"]+)\1\s*,\s*(['"])([^'"]+)\3\s*\)/.exec(body);
-         if(rm)refs.push(rm[4]
-           ?{key:(rm[2]+"."+rm[4]).toLowerCase(),display:rm[2]+"."+rm[4],kind:"model"}
-           :{key:rm[2].toLowerCase(),display:rm[2],kind:"model"});
+         if(rm){var rd=rm[4]?(rm[2]+"."+rm[4]):rm[2];if(rm[5])rd=rd+"_v"+rm[5];
+           refs.push({key:rd.toLowerCase(),display:rd,kind:"model"});}
          else if(sm)refs.push({key:(sm[2]+"."+sm[4]).toLowerCase(),display:sm[2]+"."+sm[4],kind:"source"});
          else if(/^\s*(ref|source)\s*\(/.test(body))
            warnings.push("Unparseable ref/source call ignored (dynamic name?): {{"+body.trim().slice(0,60)+"}}");
@@ -56,24 +55,30 @@ __lazyFill("dbt-lineage",{id:"dbt-lineage",cat:"Data Engineering",name:"dbt Line
    blocks.forEach(function(b){
      if(b.name){
        sawSql=true;
-       var key=b.name.toLowerCase(),n=node(key,b.name,"model");n.defined=true;
+       var key=b.name.toLowerCase(),n=node(key,b.name,"model");
+       if(n.defined)warnings.push(b.name+" is defined more than once — upstreams from every definition were merged; check for a duplicated model file.");
+       n.defined=true;
        extractRefs(b.sql.join("\n")).forEach(function(r){
          if(r.key===key)warnings.push(b.name+" refs itself (self-loop) — dbt would reject this; edge kept and flagged.");
          addEdge(r.key,r.display,r.kind,key);});
      }else{
        b.sql.forEach(function(l){
-         var t=l.trim();
+         var t=l.trim().replace(/\s+(#|--).*$/,"").trim();
          if(!t||t.indexOf("#")===0||t.indexOf("--")===0)return;
          if(/\{\{/.test(t)){warnings.push("SQL without a '-- model: name' header was ignored — add a header above each model so its refs attach to the right node: "+t.slice(0,70));return;}
          var m=/^([A-Za-z_][\w.]*)\s*:\s*(.*)$/.exec(t);
          if(!m){warnings.push("Ignored unparseable line: "+t);return;}
-         var model=m[1],mk=model.toLowerCase(),n=node(mk,model,"model");n.defined=true;
+         var model=m[1],mk=model.toLowerCase(),n=node(mk,model,"model");
+         if(n.defined)warnings.push(model+" is defined more than once — upstreams from every line were merged; check for a duplicated definition.");
+         n.defined=true;
          m[2].split(",").map(function(x){return x.trim();}).filter(Boolean).forEach(function(u){
            var sm2=/^source:([A-Za-z_][\w]*)\.([A-Za-z_][\w]*)$/i.exec(u);
            if(sm2)addEdge((sm2[1]+"."+sm2[2]).toLowerCase(),sm2[1]+"."+sm2[2],"source",mk);
            else{
-             if(u.toLowerCase()===mk)warnings.push(model+" lists itself as an upstream (self-loop) — dbt would reject this; edge kept and flagged.");
-             addEdge(u.toLowerCase(),u,"model",mk);}});
+             var qm=/^"([^"]+)"$/.exec(u),disp=qm?qm[1]:u;
+             if(!qm&&!/^[A-Za-z_][\w.]*$/.test(u))throw new Error("Upstream '"+u+"' for "+model+" is not a plain model name — use model: upstream1, upstream2 (quote names with spaces: \"my model\").");
+             if(disp.toLowerCase()===mk)warnings.push(model+" lists itself as an upstream (self-loop) — dbt would reject this; edge kept and flagged.");
+             addEdge(disp.toLowerCase(),disp,"model",mk);}});
        });
      }
    });
@@ -81,7 +86,7 @@ __lazyFill("dbt-lineage",{id:"dbt-lineage",cat:"Data Engineering",name:"dbt Line
    var edges=[];order.forEach(function(n){Object.keys(nodes[n].up).forEach(function(u){edges.push([u,n]);});});
    edges.sort(function(a,b){return (a[0]+a[1])<(b[0]+b[1])?-1:1;});
    var down={};order.forEach(function(n){down[n]=[];});
-   edges.forEach(function(e){if(e[0]!==e[1])down[e[0]].push(e[1]);});
+   edges.forEach(function(e){down[e[0]].push(e[1]);});
    function closure(start,adj,depth){
      var seen={},frontier=[start],d=0;
      seen[start]=1;
@@ -91,7 +96,7 @@ __lazyFill("dbt-lineage",{id:"dbt-lineage",cat:"Data Engineering",name:"dbt Line
          if(!seen[t]){seen[t]=1;next.push(t);}});});
        frontier=next;d++;}
      return seen;}
-   var upAdj={};order.forEach(function(n){upAdj[n]=Object.keys(nodes[n].up).filter(function(u){return u!==n;});});
+   var upAdj={};order.forEach(function(n){upAdj[n]=Object.keys(nodes[n].up);});
    /* build order + cycle members */
    var indeg={};order.forEach(function(n){indeg[n]=upAdj[n].length;});
    var queue=order.filter(function(n){return indeg[n]===0;}).sort(),build=[],seenB={};
@@ -144,10 +149,11 @@ __lazyFill("dbt-lineage",{id:"dbt-lineage",cat:"Data Engineering",name:"dbt Line
    if(warnings.length)out.push("","Warnings:",warnings.map(function(w){return "  • "+w;}).join("\n"));
    var mid={};order.forEach(function(n,i){mid[n]="n"+i;});
    out.push("","MERMAID:","flowchart LR");
-   order.forEach(function(n){out.push('  '+mid[n]+'["'+nodes[n].display.replace(/"/g,"")+'"]');});
+   order.forEach(function(n){out.push('  '+mid[n]+'["'+nodes[n].display.replace(/"/g,"'")+'"]');});
    edges.forEach(function(e){out.push("  "+mid[e[0]]+" --> "+mid[e[1]]);});
    out.push("","DOT:","digraph lineage {","  rankdir=LR;");
-   edges.forEach(function(e){out.push('  "'+nodes[e[0]].display+'" -> "'+nodes[e[1]].display+'";');});
+   function dotQ(x){return '"'+String(x).replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'"';}
+   edges.forEach(function(e){out.push('  '+dotQ(nodes[e[0]].display)+' -> '+dotQ(nodes[e[1]].display)+';');});
    out.push("}");
    out.push("","Models: "+order.filter(function(n){return nodes[n].kind==="model";}).length+
      " · Sources: "+sources.length+" · Edges: "+edges.length+

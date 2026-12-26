@@ -31,6 +31,34 @@ __lazyFill("pii-classifier",{id:"pii-classifier",cat:"Data Engineering",name:"PI
        text=names.join(", ");
      }
    }
+   /* JSON sample / CSV sample -> column names + first-row samples */
+   if(!detected&&/^[\[{]/.test(text)){
+     var data=null;try{data=JSON.parse(text);}catch(e){}
+     var rows=Array.isArray(data)?data:(data?[data]:[]);
+     if(rows.length&&rows.every(function(r){return r&&typeof r==="object"&&!Array.isArray(r);})){
+       var names=[],seenN={};
+       rows.forEach(function(r){Object.keys(r).forEach(function(k){if(!seenN[k]){seenN[k]=1;names.push(k);}});});
+       if(names.length){detected="Detected: JSON sample ("+names.length+" columns) — classified names with first-row sample values; samples can raise, never lower, a tier.";
+         text=names.map(function(n){var v=rows[0][n];return n+(v==null||typeof v==="object"?"":" = "+v);}).join("\n");}
+     }
+   }
+   if(!detected&&text.indexOf("\n")>=0){
+     var cl=text.split(/\r?\n/).filter(function(l){return l.trim();});
+     var hdr=cl[0].split(",").map(function(h){return h.trim();});
+     if(cl.length>=2&&hdr.length>=2&&hdr.every(function(h){return /^[A-Za-z_][\w ]*$/.test(h);})){
+       var vals=cl[1].split(",").map(function(v){return v.trim();});
+       if(vals.length===hdr.length){detected="Detected: CSV sample ("+hdr.length+" columns) — classified header names with first-row sample values; samples can raise, never lower, a tier.";
+         text=hdr.map(function(h,i){return h.replace(/\s+/g,"_")+(vals[i]?" = "+vals[i]:"");}).join("\n");}
+     }
+   }
+   if(!detected&&/^(version\s*:|models\s*:)/m.test(text)&&/columns\s*:/.test(text)){
+     var snames=[],inC=false;
+     text.split(/\r?\n/).forEach(function(line){var m;
+       if(/^\s*columns:\s*$/.test(line)){inC=true;return;}
+       if(inC&&(m=line.match(/^(\s*)-\s*name:\s*([\w]+)\s*$/))&&m[1].length>=4)snames.push(m[2]);});
+     if(snames.length){detected="Detected: dbt schema.yml ("+snames.length+" columns) — classified its column names.";
+       text=snames.join(", ");}
+   }
    var regime=null;
    var lines=text.split(/\n+/).map(function(s){return s.trim();}).filter(Boolean);
    if(/^regime\s*:/i.test(lines[0])){
@@ -121,6 +149,7 @@ __lazyFill("pii-classifier",{id:"pii-classifier",cat:"Data Engineering",name:"PI
      "health":{label:"health data",gdpr:"special category, Art 9 — explicit condition needed",dpdp:"personal data — consent; high-risk in practice",hipaa:"PHI — minimum-necessary, safeguards, breach notification",mask:"restrict + redact; aggregate with small-cell suppression"},
      "demographic":{label:"sensitive demographic",gdpr:"special category, Art 9 (race/religion/etc.)",dpdp:"personal data — consent/legitimate use",hipaa:"PHI only when held with health data",mask:"aggregate only; suppress small cells; never row-level sharing"},
      "compensation":{label:"compensation",gdpr:"personal data, Art 4(1)",dpdp:"personal data — consent/legitimate use",hipaa:"not PHI by itself",mask:"restrict + band/bucket before any wider use"},
+     "biometric":{label:"biometric",gdpr:"special category, Art 9 — explicit condition needed",dpdp:"personal data — consent; high-risk in practice",hipaa:"biometric identifiers are HIPAA identifiers when held with health data",mask:"never in analytics/dev; vault with strict access + audit; cannot be rotated if leaked"},
      "non-personal":{label:"non-personal",gdpr:"not personal data on name evidence alone",dpdp:"not personal data on name evidence alone",hipaa:"not PHI on name evidence alone",mask:"no masking needed on name evidence — recheck if samples say otherwise"}
    };
    var RANK={INTERNAL:0,CONFIDENTIAL:1,RESTRICTED:2};
@@ -134,34 +163,43 @@ __lazyFill("pii-classifier",{id:"pii-classifier",cat:"Data Engineering",name:"PI
        !has(toks,["number","address","value","dob"]);
      if(has(toks,["ssn","aadhaar","aadhar","passport","voter"])||joined==="pan"||/_pan$|^pan_/.test(joined)||
         has(toks,["tax"])&&has(toks,["id","number"])||joined.indexOf("national_id")>=0||
-        joined.indexOf("drivers_license")>=0||joined.indexOf("driving_licence")>=0)
+        joined.indexOf("drivers_license")>=0||joined.indexOf("driving_licence")>=0||joined.indexOf("driving_license")>=0||
+        has(toks,["ration"])&&has(toks,["card","number","id"])||joined.indexOf("national_insurance")>=0)
        set("RESTRICTED","government-id","government ID pattern: mask always, restrict access, audit reads","high");
-     if(has(toks,["password","passwd","otp","secret","token","credential","credentials","pin"])||
+     if(has(toks,["password","passwd","otp","secret","token","credential","credentials"])||
+        (has(toks,["pin"])&&!has(toks,["code"]))||
         joined.indexOf("api_key")>=0||joined.indexOf("private_key")>=0||joined==="jwt")
        set("RESTRICTED","credential","credential/secret: never store in analytics, hash or vault it","high");
      if(has(toks,["cvv","iban"])||has(toks,["card"])&&(has(toks,["number"])||joined.indexOf("credit")>=0||joined.indexOf("debit")>=0)||
         has(toks,["bank"])&&has(toks,["account","number"]))
        set("RESTRICTED","financial","payment card/bank identifier: tokenise, PCI scope","high");
-     if(has(toks,["diagnosis","disease","medical","patient","prescription","blood","disability","bmi"])||
+     if(has(toks,["fingerprint","iris","biometric","retina"])||joined.indexOf("voice_print")>=0||joined.indexOf("face_embedding")>=0||joined.indexOf("facial")>=0)
+       set("RESTRICTED","biometric","biometric identifier: mask always, restrict access, audit reads","high");
+     if(has(toks,["diagnosis","disease","medical","patient","prescription","blood","disability","bmi","hiv","aids","cancer","pregnancy","vaccination","allergy","mental"])||
         has(toks,["health"])&&!has(toks,["status","check","count"]))
        set(regime==="hipaa"?"RESTRICTED":"CONFIDENTIAL","health","health data"+(regime==="hipaa"?" (PHI under HIPAA)":"")+": restrict, minimise","medium");
      if(!metadata){
        if(has(toks,["email","mail"]))set("CONFIDENTIAL","contact","email = direct identifier: mask in dev/analytics","high");
        if(has(toks,["phone","mobile","whatsapp","telephone"]))set("CONFIDENTIAL","contact","phone = direct identifier: mask in dev/analytics","high");
+       if(has(toks,["contact"])&&(has(toks,["number","phone","mobile"])||joined==="emergency_contact"||joined==="contact"))
+         set("CONFIDENTIAL","contact","contact detail = direct identifier: mask in dev/analytics","medium");
+       if(joined==="next_of_kin"||joined.indexOf("emergency_contact")>=0)
+         set("CONFIDENTIAL","direct-identifier","emergency contact / next of kin = direct identifier","medium");
+       if(has(toks,["upi"]))set("CONFIDENTIAL","financial","UPI id = payment identifier linked to a bank account: mask in dev/analytics","high");
        if(joined.indexOf("date_of_birth")>=0||has(toks,["dob","birthdate"])||has(toks,["birth"])&&has(toks,["date","day"]))
          set("CONFIDENTIAL","quasi-identifier","date of birth: quasi-identifier, generalise to year/age band","high");
-       if(has(toks,["address","street","pincode","zipcode","postal"])||has(toks,["zip"])&&has(toks,["code"]))
+       if(has(toks,["address","street","pincode","zipcode","postal"])||has(toks,["zip","pin"])&&has(toks,["code"]))
          set("CONFIDENTIAL","direct-identifier","postal address: direct identifier","medium");
        if(has(toks,["latitude","longitude","geo","gps"]))
          set("CONFIDENTIAL","location","precise location: quasi-identifier, coarsen before sharing","medium");
-       if(has(toks,["imei","imsi","udid","idfa","gaid"])||has(toks,["device","advertising","mac"])&&has(toks,["id","identifier","address","mac"]))
+       if(has(toks,["imei","imsi","udid","idfa","gaid","cookie","session"])||has(toks,["device","advertising","mac"])&&has(toks,["id","identifier","address","mac"]))
          set("CONFIDENTIAL","device","device identifier: trackable across sessions","medium");
        if(has(toks,["ip"])&&(has(toks,["address"])||joined==="ip"))set("CONFIDENTIAL","device","IP address: personal data under GDPR/DPDP","medium");
        if(has(toks,["salary","income","compensation","ctc","wage","payroll"]))
          set("CONFIDENTIAL","compensation","compensation: restrict + mask","high");
        if(has(toks,["balance"])||has(toks,["account"])&&has(toks,["number"]))
          set("CONFIDENTIAL","financial","financial account data: restrict + mask","medium");
-       if(has(toks,["gender","religion","caste","ethnicity","race","marital","nationality","citizenship"]))
+       if(has(toks,["gender","religion","caste","ethnicity","race","marital","nationality","citizenship","political","sexual","orientation","criminal","offence","offense"])||joined.indexOf("trade_union")>=0)
          set("CONFIDENTIAL","demographic","sensitive demographic attribute: aggregate only","medium");
        if(has(toks,["firstname","lastname","surname","fullname","username"])||
           ["first_name","last_name","full_name","user_name"].indexOf(joined)>=0)

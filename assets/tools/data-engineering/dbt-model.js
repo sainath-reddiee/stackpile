@@ -5,6 +5,28 @@
 function __flexDbtModel(inp){
   var s=String(inp==null?"":inp);
   if(/^\s*create\s+table/i.test(s))return null;
+  if(/^\s*(version\s*:\s*2\s*\n)?\s*(models|sources)\s*:/m.test(s)){
+    var yname=null,ycols=[],ytypes={},inCols=false,curCol=null,modelCount=0;
+    s.split("\n").forEach(function(l){
+      var t=l.trim(),mm;
+      if(mm=t.match(/^-\s*name\s*:\s*['"]?([\w ]+?)['"]?\s*$/)){
+        if(!inCols){modelCount++;if(!yname)yname=mm[1].trim();}
+        else{curCol=mm[1].trim();if(ycols.indexOf(curCol)<0)ycols.push(curCol);}
+      }else if(/^columns\s*:/.test(t))inCols=true;
+      else if(inCols&&curCol&&(mm=t.match(/^data_type\s*:\s*(\S+)/)))ytypes[curCol]=mm[1];
+      else if(/^(models|sources|tables)\s*:/.test(t))inCols=false;
+    });
+    if(!yname||!ycols.length)throw new Error("Detected dbt schema.yml but found no model with columns — expected models: - name: orders / columns: - name: order_id, or use: orders: order_id, total");
+    return {native:yname+": "+ycols.map(function(c){return c+(ytypes[c]?":"+ytypes[c]:"");}).join(", "),
+      note:"-- Detected: dbt schema.yml ("+ycols.length+" columns"+(ytypes[ycols[0]]?", types kept":"")+") — generated model for "+yname+(modelCount>1?"; only the first of "+modelCount+" models was used, paste one model at a time for the rest":"")+"."};
+  }
+  var csvLines=s.trim().split("\n").filter(function(l){return l.trim();});
+  if(csvLines.length&&csvLines[0].indexOf(",")>0&&csvLines[0].indexOf(":")<0&&
+     csvLines[0].split(",").every(function(h){return /^\s*"?[A-Za-z_][\w ]*"?\s*$/.test(h);})){
+    var headers=csvLines[0].split(",").map(function(h){return h.trim().replace(/^"|"$/g,"");});
+    return {native:"my_table: "+headers.join(", "),
+      note:"-- Detected: CSV header ("+headers.length+" columns) — table name assumed my_table (rename it); types unknown, so no contract types were invented."};
+  }
   if(!/\bselect\b/i.test(s)&&!/config\s*\(/i.test(s))return null;
   if(/^\s*[\w.]+\s*:\s*[\w,\s:()]+$/.test(s.trim()))return null;
   var sql=s.replace(/\{\{\s*config\([\s\S]*?\)\s*\}\}/i," ")

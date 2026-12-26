@@ -445,6 +445,7 @@ __lazyFill("dbt-jinja-macro-playground",{id:"dbt-jinja-macro-playground",cat:"Da
     var name=node.name;
     function posArgs(){return node.args.filter(function(a){return!a.kw;}).map(function(a){return evalNode(a.node,scope);});}
     if(name==="var"){
+      if(node.args.some(function(a){return a.kw;}))throw new Error("var() takes no keyword arguments — use var('name', default).");
       var args=posArgs();
       if(args.length<1||args.length>2||typeof args[0]!=="string")
         throw new Error("var() takes var('name') or var('name', default) — got "+args.length+" argument(s).");
@@ -459,14 +460,21 @@ __lazyFill("dbt-jinja-macro-playground",{id:"dbt-jinja-macro-playground",cat:"Da
       return "<unset:"+args[0]+">";
     }
     if(name==="ref"){
-      var ra=posArgs();
+      var ra=posArgs(),rkw={};
+      node.args.forEach(function(a){if(a.kw)rkw[a.kw]=evalNode(a.node,scope);});
+      Object.keys(rkw).forEach(function(k){if(k!=="version")throw new Error("ref() keyword '"+k+"' is not supported — only version= is, e.g. ref('fct_orders', version=2).");});
       if(ra.length<1||ra.length>2||ra.some(function(x){return typeof x!=="string";}))
         throw new Error("ref() takes ref('model') or ref('package','model') with string names.");
       var rel=ra[ra.length-1];
+      if(rkw.version!==undefined){
+        if(!/^\d+$/.test(String(rkw.version)))throw new Error("ref() version must be a positive integer, got '"+rkw.version+"'.");
+        rel=rel+"_v"+rkw.version;
+      }
       if(refs.indexOf(rel)<0)refs.push(rel);
       return rel;
     }
     if(name==="source"){
+      if(node.args.some(function(a){return a.kw;}))throw new Error("source() takes no keyword arguments — use source('source_name','table_name').");
       var sa=posArgs();
       if(sa.length!==2||sa.some(function(x){return typeof x!=="string";}))
         throw new Error("source() takes source('source_name','table_name') — exactly two strings.");
@@ -482,6 +490,7 @@ __lazyFill("dbt-jinja-macro-playground",{id:"dbt-jinja-macro-playground",cat:"Da
       return "-- "+cfg+"  (dbt consumes this; it emits no SQL)";
     }
     if(name==="range"){
+      if(node.args.some(function(a){return a.kw;}))throw new Error("range() takes no keyword arguments — use range(start, stop[, step]).");
       var ga=posArgs();
       if(ga.length<1||ga.length>3||ga.some(function(x){return typeof x!=="number";}))
         throw new Error("range() takes range(stop) or range(start, stop[, step]) with numbers.");

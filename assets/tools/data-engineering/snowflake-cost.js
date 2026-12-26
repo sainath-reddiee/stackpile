@@ -60,8 +60,9 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
    function el(id,label){ var e=(typeof $==="function")?$(id):null; if(!e)throw new Error(label+" ("+id+") is missing from the form — reload the tool; no default was assumed."); return e; }
    function raw(id,label){ var v=el(id,label).value; if(v===undefined||v===null||String(v).trim()==="")throw new Error(label+" is blank. Enter a value (0 if none) — blank is not treated as a silent default."); return String(v).trim(); }
    function num(id,label,min,max,integer){
-     var s=raw(id,label),v=Number(s);
-     if(!isFinite(v))throw new Error(label+" must be a number, got \""+s+"\".");
+     var s=raw(id,label);
+     if(!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(s))throw new Error(label+" must be a plain number, got \""+s+"\" (no commas, hex or units).");
+     var v=Number(s);
      if(integer&&Math.floor(v)!==v)throw new Error(label+" must be a whole number, got "+s+".");
      if(min!==null&&v<min)throw new Error(label+" must be at least "+min+", got "+s+". Nothing was clamped.");
      if(max!==null&&v>max)throw new Error(label+" must be at most "+max+", got "+s+". Nothing was clamped.");
@@ -138,6 +139,7 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
      var bd=billedDay(busySecDay,bursts,sSuspend,"Simple mode");
      busyHrsMonth=busySecDay/3600*sDays;
      billedHrsMonth=bd.never&&bd.billedSec>0?730:bd.billedSec/3600*sDays;
+     if(bd.never&&busyHrsMonth>730){notes.push("Busy time alone exceeds 730 hr/month, so it is capped at 730 — a warehouse cannot bill more hours than a month holds.");busyHrsMonth=730;}
      var idleHrsMonth=bd.never&&bd.billedSec>0?Math.max(0,730-busyHrsMonth):bd.idleSec/3600*sDays;
      whCredits=rateUsed*billedHrsMonth;
      idleCredits=rateUsed*idleHrsMonth;
@@ -146,11 +148,12 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
      L.push("  "+SIZES[sizeIdx]+" Gen2 ("+fmt(GEN1[sizeIdx])+" x "+fmt(gen2Mult())+" = "+fmt(rateUsed)+" credits/hr on "+region.cloud+") — from "+fmt(dataTB)+" TB stored and "+fmt(qpd)+" queries/day");
      L.push("  Busy time: "+fmt(qpd)+" queries x "+fmt(qsec)+"s = "+fmt(busySecDay/3600)+" hr/day, serially on one cluster");
      if(bd.never&&bd.billedSec>0)L.push("  AUTO_SUSPEND = 0 means never suspend: billed 730 hr/month once started, of which idle = 730 - "+fmt(busyHrsMonth)+" = "+fmt(idleHrsMonth)+" hr/month");
-     else L.push("  Billed time: busy "+fmt(busySecDay/3600)+" hr/day + "+fmt(bursts)+" start(s) x "+fmt(sSuspend)+"s idle tail = "+fmt(bd.billedSec/3600)+" hr/day x "+fmt(sDays)+" days = "+fmt(billedHrsMonth)+" hr/month (60-second minimum per start applied)");
+     else L.push("  Billed time: busy "+fmt(busySecDay/3600)+" hr/day + "+fmt(bursts)+" start(s) x "+fmt(Math.max(sSuspend,60))+"s billed idle tail"+(sSuspend<60?" (60-second minimum per start; AUTO_SUSPEND="+fmt(sSuspend)+"s bills as 60s)":"")+" = "+fmt(bd.billedSec/3600)+" hr/day x "+fmt(sDays)+" days = "+fmt(billedHrsMonth)+" hr/month (60-second minimum per start applied)");
      L.push("Warehouse compute: "+fmt(rateUsed)+" credits/hr x "+fmt(billedHrsMonth)+" billed hr = "+fmt(whCredits)+" credits x "+money(price)+" = "+money(whCredits*price));
      L.push("  Idle waste inside that: "+fmt(idleHrsMonth)+" idle hr x "+fmt(rateUsed)+" = "+fmt(idleCredits)+" credits = "+money(idleCredits*price)+" ("+(billedHrsMonth>0?fmt(100*idleHrsMonth/billedHrsMonth,1):"0")+"% of billed warehouse time)");
      if(slCredits>0)L.push("Snowpipe loading: "+fmt(pipeGB)+" GB x 0.0037 = "+fmt(slCredits)+" credits = "+money(slCredits*price));
      L.push("Cloud services: not estimated in Simple mode — they bill at 4.4 credits/hr of use only above 10% of each day's warehouse credits, and Simple mode does not ask for cloud-services usage. Switch to Technical mode to include them.");
+     if(dataTB>200)notes.push("Simple sizing caps at 2X-Large (3X-Large with >2,000 queries/day) however large the data volume — above ~200 TB use Technical mode and load-test; this estimate may under-size.");
      notes.push("Simple sizing is a heuristic from data volume + query count only. Spilling, queueing and concurrency decide the real size — check QUERY_HISTORY / WAREHOUSE_LOAD_HISTORY, or paste a CSV below.");
    } else {
      var sizeIdx2=idx("sfSize","Warehouse size",10);
@@ -174,13 +177,14 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
      var busySecDay2=busyHrsDay*3600, idleHrsMonth2, bd2=null;
      if(pattern==="always"){
        daysEff=730/24; billedHrsMonth=730; busyHrsMonth=busyHrsDay*daysEff;
-       if(busyHrsMonth>730)busyHrsMonth=730;
+       if(busyHrsMonth>730){notes.push("Busy time exceeds the 730 hr in a month, so busy time is capped at 730 hr.");busyHrsMonth=730;}
        idleHrsMonth2=Math.max(0,730-busyHrsMonth);
        notes.push("Always on: billed 730 hr/month at the running cluster count; Days/month, starts/day and AUTO_SUSPEND do not change that and were ignored for billed time. Busy hours are read as per calendar day ("+fmt(busyHrsDay)+" x "+fmt(daysEff)+" days).");
      } else {
        bd2=billedDay(busySecDay2,starts,suspendSec,"Technical mode");
        if(bd2.never&&bd2.billedSec>0){
          daysEff=730/24; billedHrsMonth=730; busyHrsMonth=busyHrsDay*daysT;
+         if(busyHrsMonth>730){notes.push("Busy time ("+fmt(busyHrsMonth)+" hr) exceeds the 730 hr in a month, so busy time is capped at 730 hr — check busy hours/day x days.");busyHrsMonth=730;}
          idleHrsMonth2=Math.max(0,730-busyHrsMonth);
          notes.push("AUTO_SUSPEND = 0 means the warehouse never suspends once started, so it bills 730 hr/month — including non-workdays — not just "+fmt(daysT)+" days. Set a suspend timeout (60-600s is typical) if that is not intended.");
        } else {
@@ -199,7 +203,7 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
      L.push("  Burn rate: floor "+fmt(rateUsed*minClusters)+" credits/hr while up, average busy "+fmt(rateUsed*avgClusters)+" credits/hr, ceiling "+fmt(rateUsed*maxClusters)+" credits/hr at max clusters");
      if(pattern==="always")L.push("  Billed time: 730 hr/month always on; busy "+fmt(busyHrsMonth)+" hr, idle "+fmt(idleHrsMonth2)+" hr");
      else if(bd2.never&&bd2.billedSec>0)L.push("  Billed time: never suspends = 730 hr/month; busy "+fmt(busyHrsMonth)+" hr, idle "+fmt(idleHrsMonth2)+" hr");
-     else L.push("  Billed time: busy "+fmt(busyHrsDay)+" hr/day + "+fmt(starts)+" start(s) x "+fmt(suspendSec)+"s idle tail = "+fmt(bd2.billedSec/3600)+" hr/day x "+fmt(daysT)+" days = "+fmt(billedHrsMonth)+" hr/month (60-second minimum per start applied)");
+     else L.push("  Billed time: busy "+fmt(busyHrsDay)+" hr/day + "+fmt(starts)+" start(s) x "+fmt(Math.max(suspendSec,60))+"s billed idle tail"+(suspendSec<60?" (60-second minimum per start; AUTO_SUSPEND="+fmt(suspendSec)+"s bills as 60s)":"")+" = "+fmt(bd2.billedSec/3600)+" hr/day x "+fmt(daysT)+" days = "+fmt(billedHrsMonth)+" hr/month (60-second minimum per start applied)");
      L.push("Warehouse compute: busy "+fmt(rateUsed)+" x "+fmt(avgClusters)+" cluster(s) x "+fmt(busyHrsMonth)+" hr = "+fmt(busyCredits)+" credits + idle tail "+fmt(rateUsed)+" x "+fmt(minClusters)+" cluster(s) x "+fmt(idleHrsMonth2)+" hr = "+fmt(idleCredits)+" credits");
      L.push("  Total warehouse: "+fmt(whCredits)+" credits x "+money(price)+" = "+money(whCredits*price)+" — idle waste is "+fmt(idleCredits)+" credits = "+money(idleCredits*price)+(whCredits>0?" ("+fmt(100*idleCredits/whCredits,1)+"% of warehouse credits)":""));
      if(gen==="gen2"){
@@ -238,6 +242,8 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
      egCost=num("sfEgRegionTB","TB out / month — other region",0,null,false)*num("sfEgRegionRate","$ per TB — other region",0,null,false)
            +num("sfEgCloudTB","TB out / month — other cloud/internet",0,null,false)*num("sfEgCloudRate","$ per TB — other cloud/internet",0,null,false);
      L.push("Data transfer out: "+money(egCost)+" (billed in dollars, not credits; same-region transfer is free)");
+     if(egCost===0&&(num("sfEgRegionTB","TB out / month — other region",0,null,false)>0||num("sfEgCloudTB","TB out / month — other cloud/internet",0,null,false)>0))
+       notes.push("Data transfer volume was entered with a $0/TB rate, so transfer is priced at $0 — enter your region's rate if that was not intended.");
      /* Right-sizing */
      var peak=num("sfPeakConcurrency","Peak concurrent queries",0,null,true);
      var avgQ=num("sfAvgQuerySec","Average query runtime (seconds)",0,null,false);
@@ -343,6 +349,10 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
      var rows=parseCsv(text);
      if(rows.length<2)throw new Error("CSV needs a header row plus at least one data row. Got "+rows.length+" row(s).");
      var head=rows[0].map(function(h){return h.trim().toLowerCase().replace(/[\s-]+/g,"_");});
+     var seenHead={};
+     head.forEach(function(h){if(h&&seenHead[h])throw new Error("CSV header repeats column \""+h+"\" — remove the duplicate so values are not read from the wrong column.");seenHead[h]=1;});
+     for(var ri=1;ri<rows.length;ri++)
+       if(rows[ri].length!==head.length)throw new Error("CSV line "+(ri+1)+" has "+rows[ri].length+" cells for "+head.length+" header columns — extra/missing cells were not silently dropped or padded. Fix the export.");
      function col(names){ for(var i=0;i<names.length;i++){var j=head.indexOf(names[i]); if(j>=0)return j;} return -1; }
      var cWh=col(["warehouse_name","warehouse"]),cUser=col(["user_name","user"]),
          cCredits=col(["credits_used","credits","total_credits"]),
@@ -353,13 +363,15 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
          cQueued=col(["queued_overload_time","queued_time"]),
          cStart=col(["start_time","usage_date","date"]),
          cEnd=col(["end_time"]),cSize=col(["warehouse_size","size"]);
-     var isMetering=cCompute>=0||cCs>=0||(cCredits>=0&&cExec<0);
+     var isMetering=cCompute>=0||cCs>=0||cCredits>=0;
      var isQuery=cExec>=0||cElapsed>=0||cUser>=0;
      if(!isMetering&&!isQuery)throw new Error("CSV header not recognised: ["+rows[0].join(", ")+"]. Expected WAREHOUSE_METERING_HISTORY columns (WAREHOUSE_NAME, CREDITS_USED, CREDITS_USED_COMPUTE, CREDITS_USED_CLOUD_SERVICES, START_TIME) or QUERY_HISTORY columns (WAREHOUSE_NAME, USER_NAME, EXECUTION_TIME, TOTAL_ELAPSED_TIME, QUEUED_OVERLOAD_TIME, START_TIME).");
      function cellNum(r,c,label,line){
        if(c<0)return null;
        var s=String(r[c]===undefined?"":r[c]).trim();
        if(s===""||s.toLowerCase()==="null")return null;
+       if(s.indexOf(",")>=0&&!/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))
+         throw new Error("CSV line "+line+": "+label+" value \""+s+"\" has an ambiguous comma (decimal comma vs thousands separator) — re-export with a dot decimal separator; it was not guessed.");
        var v=Number(s.replace(/,/g,""));
        if(!isFinite(v))throw new Error("CSV line "+line+": "+label+" must be numeric, got \""+s+"\". Fix the export — the row was not skipped silently.");
        if(v<0)throw new Error("CSV line "+line+": "+label+" is negative ("+s+"). Metering/query exports should not contain negative credits or times.");
@@ -405,7 +417,8 @@ __lazyFill("snowflake-cost",{id:"snowflake-cost",cat:"Data Engineering",name:"Sn
        }
        out.push("  Idle estimate: metering history alone cannot prove idle time (it shows credits per hour, not whether queries ran). Paste QUERY_HISTORY with START_TIME/END_TIME for a gap-based idle estimate, or join metering to query counts per warehouse-hour.");
      }
-     if(isQuery&&!isMetering){
+     if(isQuery){
+       if(isMetering){dates={};dateList=[];}
        var qCount=0,execMs=0,elapsedMs=0,queuedMs=0,byWhQ={},byUser={},byWhExec={},intervals={},sizeByWh={};
        for(var j=1;j<rows.length;j++){
          var q=rows[j],ql=j+1;

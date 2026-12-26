@@ -40,7 +40,7 @@ __lazyFill("curl-to-python-converter",{id:"curl-to-python-converter",cat:"Data E
     throw new Error("That does not start with 'curl' — paste a cURL command like: curl -X GET 'https://api.example.com/v1/orders' -H 'Authorization: Bearer …' (a bare https:// URL also works). Got: '"+text.slice(0,60)+"'");
   }
   var method=null,url=null,headers=[],dataParts=[],formParts=[],user=null,cookie=null,insecure=false,getFlag=false,jsonFlag=false,maxTime=null,notes=[],unsupported=[];
-  var VALUE_FLAGS={"-X":"method","--request":"method","-H":"header","--header":"header","-d":"data","--data":"data","--data-raw":"data","--data-binary":"data","--data-ascii":"data",
+  var VALUE_FLAGS={"-X":"method","--request":"method","-H":"header","--header":"header","-d":"data","--data":"data","--data-raw":"dataraw","--data-binary":"data","--data-ascii":"data",
     "--data-urlencode":"urlencode","--json":"json","-u":"user","--user":"user","-b":"cookie","--cookie":"cookie","-F":"form","--form":"form",
     "-A":"ua","--user-agent":"ua","-e":"referer","--referer":"referer","--url":"url","--max-time":"maxtime","-m":"maxtime","--connect-timeout":"connecttimeout",
     "--oauth2-bearer":"bearer","-o":"output","--output":"output","--cacert":"cacert","-E":"cert","--cert":"cert","--key":"key","-x":"proxy","--proxy":"proxy"};
@@ -85,12 +85,14 @@ __lazyFill("curl-to-python-converter",{id:"curl-to-python-converter",cat:"Data E
       if(!/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/.test(method))throw new Error("HTTP method '"+v+"' is not one I recognise (GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS) — check the -X value.");}
     else if(kind==="header"){
       var ci=v.indexOf(":");
-      if(ci<1)throw new Error("Header '"+v+"' has no 'Name: value' colon — fix the -H value.");
-      headers.push({name:v.slice(0,ci).trim(),value:v.slice(ci+1).trim()});
+      if(ci<1&&/^[A-Za-z0-9-]+;$/.test(v.trim())){headers.push({name:v.trim().slice(0,-1),value:""});notes.push("-H '"+v.trim()+"' sends an empty "+v.trim().slice(0,-1)+" header (curl ';' form) — ported as an empty value.");}
+      else if(ci<1)throw new Error("Header '"+v+"' has no 'Name: value' colon — fix the -H value (use 'Name;' for an empty header, 'Name:' to remove a curl default).");
+      else if(v.slice(ci+1).trim()==="")notes.push("-H '"+v.slice(0,ci).trim()+":' removes curl's default "+v.slice(0,ci).trim()+" header — requests does not send it by default, so nothing to port.");
+      else headers.push({name:v.slice(0,ci).trim(),value:v.slice(ci+1).trim()});
     }
-    else if(kind==="data")dataParts.push({value:v,urlencode:false});
+    else if(kind==="data"||kind==="dataraw")dataParts.push({value:v,urlencode:false,raw:kind==="dataraw"});
     else if(kind==="urlencode")dataParts.push({value:v,urlencode:true});
-    else if(kind==="json"){jsonFlag=true;dataParts.push({value:v,urlencode:false});
+    else if(kind==="json"){jsonFlag=true;dataParts.push({value:v,urlencode:false,raw:false});
       if(!headers.some(function(h){return h.name.toLowerCase()==="content-type";}))headers.push({name:"Content-Type",value:"application/json"});
       if(!headers.some(function(h){return h.name.toLowerCase()==="accept";}))headers.push({name:"Accept",value:"application/json"});}
     else if(kind==="user")user=v;
@@ -126,6 +128,11 @@ __lazyFill("curl-to-python-converter",{id:"curl-to-python-converter",cat:"Data E
   function secretExpr(env){return 'os.environ["'+env+'"]';}
   var SECRET_HEADER=/^(authorization|proxy-authorization|x-api-key|api-key|x-auth-token|x-access-token|cookie|x-amz-security-token)$/i;
   var headerLines=[],maskedHeaders=[];
+  (function(){var merged=[],byName={};
+    headers.forEach(function(h){var k=h.name.toLowerCase();
+      if(byName[k]){byName[k].value=byName[k].value+", "+h.value;notes.push("Duplicate "+h.name+" header combined into one comma-joined value (a Python dict cannot hold the same header twice; HTTP list headers combine this way).");}
+      else{byName[k]=h;merged.push(h);}});
+    headers=merged;})();
   headers.forEach(function(h){
     var shellVar=h.value.match(/^\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?$/);
     var bearer=h.value.match(/^(Bearer|Basic|Token)\s+(.+)$/i);
@@ -156,13 +163,16 @@ __lazyFill("curl-to-python-converter",{id:"curl-to-python-converter",cat:"Data E
     headerLines.push('    "Cookie": '+secretExpr("API_COOKIE")+",");}
   /* query params */
   var params=[],secretParams=[],paginationParams=[];
+  function addParam(k,v){
+    if(/^(api[_-]?key|access[_-]?token|auth|token|password|secret|signature)$/i.test(k)){
+      var env=envName(k);secretParams.push(k);params.push({k:k,expr:secretExpr(env)});
+    }else params.push({k:k,expr:pyStr(v)});
+    if(/^(page|page_size|per_page|limit|offset|cursor|next|starting_after)$/i.test(k))paginationParams.push(k);
+  }
   if(query)query.split("&").filter(Boolean).forEach(function(pair){
     var eq=pair.indexOf("="),k=eq>=0?pair.slice(0,eq):pair,v=eq>=0?pair.slice(eq+1):"";
     try{k=decodeURIComponent(k.replace(/\+/g," "));v=decodeURIComponent(v.replace(/\+/g," "));}catch(e){}
-    if(/^(api[_-]?key|access[_-]?token|auth|token|password|secret|signature)$/i.test(k)){
-      var env=envName(k);secretParams.push(k);params.push("    "+pyStr(k)+": "+secretExpr(env)+",");
-    }else params.push("    "+pyStr(k)+": "+pyStr(v)+",");
-    if(/^(page|page_size|per_page|limit|offset|cursor|next|starting_after)$/i.test(k))paginationParams.push(k);
+    addParam(k,v);
   });
   /* body */
   var bodyKind=null,bodyLines=[],contentType=(headers.filter(function(h){return h.name.toLowerCase()==="content-type";})[0]||{}).value||"";
@@ -190,35 +200,71 @@ __lazyFill("curl-to-python-converter",{id:"curl-to-python-converter",cat:"Data E
     formParts.forEach(function(f){
       var eq=f.indexOf("=");if(eq<1)throw new Error("Form field '"+f+"' is not name=value (or name=@file) — fix the -F value.");
       var k=f.slice(0,eq),v=f.slice(eq+1);
-      if(v[0]==="@")fileLines.push("    "+pyStr(k)+": open("+pyStr(v.slice(1))+", \"rb\"),  # TODO: close after upload / use a with-block");
+      var typeM=v.match(/;type=([^;]+)/),ctype=typeM?typeM[1]:null;
+      if(ctype)v=v.replace(/;type=[^;]+/,"");
+      var fnM=v.match(/;filename=([^;]+)/);if(fnM)v=v.replace(/;filename=[^;]+/,"");
+      if(v[0]==="@"){var fname=v.slice(1);
+        fileLines.push("    "+pyStr(k)+": "+(ctype||fnM?"("+pyStr(fnM?fnM[1]:fname.split("/").pop())+", open("+pyStr(fname)+', "rb"), '+pyStr(ctype||"application/octet-stream")+")":"open("+pyStr(fname)+', "rb")')+",  # TODO: close after upload / use a with-block");}
+      else if(ctype)fieldLines.push("    "+pyStr(k)+": (None, "+pyStr(v)+", "+pyStr(ctype)+"),");
       else fieldLines.push("    "+pyStr(k)+": "+pyStr(v)+",");
     });
     bodyLines=fileLines.concat(fieldLines.length?["}","DATA = {"].concat(fieldLines):[]);
     if(fieldLines.length)notes.push("Multipart -F split into files= (the @file parts) and data= (plain fields), as requests expects.");
   }else if(dataParts.length){
+    var fileParts=dataParts.filter(function(d){return !d.raw&&!d.urlencode&&d.value[0]==="@";});
+    if(fileParts.length&&dataParts.length>1)
+      throw new Error("Mixing @file data with other -d parts: curl concatenates them with '&', which this converter will not guess at — send the file alone (-d @file) or inline the body.");
+    if(fileParts.length===1){
+      var fname=fileParts[0].value.slice(1);
+      if(getFlag)throw new Error("-G with -d @"+fname+": curl reads the file into the query string — inline the parameters instead so they can be reviewed.");
+      if(fname==="-")throw new Error("-d @- reads the body from stdin — paste the actual body instead of converting a stdin read.");
+      if(jsonFlag||/json/i.test(contentType)){bodyKind="json";bodyLines=["json.load(open("+pyStr(fname)+"))  # curl -d @"+fname+" reads the JSON body from this file"];}
+      else{bodyKind="data-raw";bodyLines=["open("+pyStr(fname)+", \"rb\").read()  # curl -d @"+fname+" reads the body from this file — it is NOT the literal text '@"+fname+"'"];}
+      notes.push("@"+fname+" ported as a file read, matching curl (only --data-raw sends '@' literally).");
+    }else{
+    // Pairs per part: --data-urlencode value may itself contain & and = (curl
+    // encodes the whole value); plain -d parts are already &-joined pairs.
+    function partPairs(d){
+      if(d.urlencode){
+        var eq=d.value.indexOf("=");
+        if(eq===0)return [{k:"",v:d.value.slice(1)}];
+        if(eq>0)return [{k:d.value.slice(0,eq),v:d.value.slice(eq+1)}];
+        var at=d.value.indexOf("@");
+        if(at>0)throw new Error("--data-urlencode '"+d.value+"' reads a file (name@file) — inline the value so it can be reviewed, or use -d @file for a raw body.");
+        return [{k:"",v:d.value}];
+      }
+      return d.value.split("&").filter(Boolean).map(function(pair){
+        var e2=pair.indexOf("="),k=e2>=0?pair.slice(0,e2):pair,v=e2>=0?pair.slice(e2+1):null;
+        if(v===null)return null;
+        try{k=decodeURIComponent(k.replace(/\+/g," "));v=decodeURIComponent(v.replace(/\+/g," "));}catch(e){}
+        return {k:k,v:v};
+      });
+    }
+    var allPairs=[],rawBody=false;
+    dataParts.forEach(function(d){var ps=partPairs(d);if(ps.indexOf(null)>=0)rawBody=true;else allPairs=allPairs.concat(ps);});
     var joined=dataParts.map(function(d){return d.value;}).join("&");
     if(getFlag){
-      joined.split("&").filter(Boolean).forEach(function(pair){
-        var eq=pair.indexOf("="),k=eq>=0?pair.slice(0,eq):pair,v=eq>=0?pair.slice(eq+1):"";
-        try{k=decodeURIComponent(k.replace(/\+/g," "));v=decodeURIComponent(v.replace(/\+/g," "));}catch(e){}
-        params.push("    "+pyStr(k)+": "+pyStr(v)+",");
-        if(/^(page|limit|offset|cursor)$/i.test(k))paginationParams.push(k);
-      });
+      if(rawBody)throw new Error("-G data must be name=value pairs to move into query params — got: "+joined.slice(0,80));
+      allPairs.forEach(function(pr){addParam(pr.k,pr.v);});
     }else if(/json/i.test(contentType)||jsonFlag||/^\s*[\[{]/.test(joined)){
       var parsed=null;try{parsed=JSON.parse(joined);}catch(e){}
       if(parsed!==null){bodyKind="json";bodyLines=[pyLiteral(maskJsonSecrets(parsed),0)];}
       else{bodyKind="data-raw";bodyLines=[pyStr(joined)];
         notes.push("⚠ Body looks like JSON but does not parse — sent as raw data= exactly as pasted. Fix the JSON and use json= so requests sets encoding correctly.");}
-    }else if(/^[^=&]+=[^&]*(&[^=&]+=[^&]*)*$/.test(joined)||dataParts.some(function(d){return d.urlencode;})){
-      bodyKind="data";var pairs={};
-      joined.split("&").filter(Boolean).forEach(function(pair){
-        var eq=pair.indexOf("="),k=eq>=0?pair.slice(0,eq):pair,v=eq>=0?pair.slice(eq+1):"";
-        try{k=decodeURIComponent(k.replace(/\+/g," "));v=decodeURIComponent(v.replace(/\+/g," "));}catch(e){}
-        pairs[k]=/password|secret|token|api[_-]?key/i.test(k)&&v?"__ENV_"+envName(k)+"__":v;
-        if(/password|secret|token|api[_-]?key/i.test(k)&&v)maskedHeaders.push("form field "+k);
-      });
-      bodyLines=[pyLiteral(pairs,0)];
+    }else if(!rawBody&&allPairs.length){
+      bodyKind="data";
+      var seenK={},dupK=false;
+      allPairs.forEach(function(pr){if(seenK[pr.k])dupK=true;seenK[pr.k]=1;});
+      var pairExpr=function(pr){
+        if(/password|secret|token|api[_-]?key/i.test(pr.k)&&pr.v){maskedHeaders.push("form field "+pr.k);return secretExpr(envName(pr.k));}
+        return pyStr(pr.v);};
+      if(dupK){notes.push("Duplicate form field name(s) kept as a list of tuples — a dict would silently drop all but the last value.");
+        bodyLines=["[\n"+allPairs.map(function(pr){return "    ("+pyStr(pr.k)+", "+pairExpr(pr)+"),";}).join("\n")+"\n]"];}
+      else{var pairs={};allPairs.forEach(function(pr){pairs[pr.k]=/password|secret|token|api[_-]?key/i.test(pr.k)&&pr.v?"__ENV_"+envName(pr.k)+"__":pr.v;
+        if(/password|secret|token|api[_-]?key/i.test(pr.k)&&pr.v)maskedHeaders.push("form field "+pr.k);});
+        bodyLines=[pyLiteral(pairs,0)];}
     }else{bodyKind="data-raw";bodyLines=[pyStr(joined)];}
+    }
   }
   if(unsupported.length)notes.push("⚠ Unsupported curl flag(s) NOT ported: "+unsupported.join(", ")+" — check what they did before relying on this script; nothing was silently translated.");
   if(insecure)notes.push("⚠ -k/--insecure ported as verify=False — TLS verification is OFF. Fix the certificate chain instead of shipping this.");
@@ -235,7 +281,12 @@ __lazyFill("curl-to-python-converter",{id:"curl-to-python-converter",cat:"Data E
   out.push("import json","import os","import sys","","import requests","from requests.adapters import HTTPAdapter","from urllib3.util.retry import Retry","","");
   out.push("URL = "+pyStr(baseUrl));
   if(headerLines.length)out.push("HEADERS = {",headerLines.join("\n"),"}");
-  if(params.length)out.push("PARAMS = {",params.join("\n"),"}");
+  if(params.length){
+    var seenP={},dupP=false;params.forEach(function(pr){if(seenP[pr.k])dupP=true;seenP[pr.k]=1;});
+    if(dupP){out.push("PARAMS = [  # list of tuples: duplicate query keys preserved (a dict would drop all but the last)");
+      params.forEach(function(pr){out.push("    ("+pyStr(pr.k)+", "+pr.expr+"),");});out.push("]");}
+    else{out.push("PARAMS = {");params.forEach(function(pr){out.push("    "+pyStr(pr.k)+": "+pr.expr+",");});out.push("}");}
+  }
   if(bodyKind==="json")out.push("PAYLOAD = "+bodyLines[0]);
   else if(bodyKind==="data")out.push("DATA = "+bodyLines[0]);
   else if(bodyKind==="data-raw")out.push("DATA = "+bodyLines[0]);
@@ -260,6 +311,7 @@ __lazyFill("curl-to-python-converter",{id:"curl-to-python-converter",cat:"Data E
   callArgs.push("timeout=(10, "+readTimeout+")");
   out.push("    response = session.request("+pyStr(method)+", "+callArgs.join(", ")+")",
     "    response.raise_for_status()",
+    method==="HEAD"?"    return {\"status_code\": response.status_code, \"headers\": dict(response.headers)}  # HEAD has no body — response.json() would fail":
     "    return response.json()  # TODO: if the API returns non-JSON, use response.text / response.content","","",
     "def main() -> int:","    session = build_session()","    payload = fetch(session)",
     "    # TODO(pagination): this fetches ONE page only."+

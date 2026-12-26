@@ -4,7 +4,11 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
  sample:'[{"order_id": 1024, "customer": "Asha Rao", "total": 499.5, "paid": true, "placed_on": "2026-12-01", "tags": ["priority", "gift"], "address": {"city": "Hyderabad", "pin": "500081"}}, {"order_id": 1025, "customer": "Ravi", "total": 120.0, "paid": false, "placed_on": "2026-12-02", "tags": [], "address": {"city": "Pune", "pin": "411001"}, "coupon": "DIWALI10"}]',
  extras:'<div class="row"><div><label class="f" for="scTarget">Target</label><select id="scTarget"><option value="postgres">PostgreSQL DDL</option><option value="snowflake">Snowflake DDL</option><option value="bigquery">BigQuery DDL</option><option value="sqlserver">SQL Server DDL</option><option value="mysql">MySQL DDL</option><option value="duckdb">DuckDB DDL</option><option value="protobuf">Protobuf (.proto)</option><option value="avro">Avro schema (.avsc)</option><option value="jsonschema">JSON Schema</option><option value="glue">AWS Glue table (JSON)</option></select></div><div><label class="f" for="scTable">Table / record name</label><input type="text" id="scTable" value="my_table"></div><div><label class="f" for="scNested">Nested objects</label><select id="scNested"><option value="native" selected>Native typed (STRUCT / OBJECT / message)</option><option value="flatten">Flatten to path columns (address_city)</option><option value="json">JSON / variant column</option></select></div></div>',
  run:function(inp){
-  var data;try{data=JSON.parse(inp);}catch(e){throw new Error("Input must be valid JSON: "+e.message);}
+  var data;try{data=JSON.parse(inp);}catch(e){
+    var ls=String(inp||"").trim().split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+    if(ls.length>1){data=ls.map(function(l,i){try{return JSON.parse(l);}catch(e2){
+      throw new Error("Line "+(i+1)+" is not valid JSON ("+e2.message+") — paste one JSON object, an array of objects, or NDJSON (one object per line), e.g. {\"order_id\":1}\n{\"order_id\":2}.");}});}
+    else throw new Error("Input must be valid JSON: "+e.message+" — paste one JSON object, an array of objects, or NDJSON (one object per line).");}
   var samples=Array.isArray(data)?data:[data];
   if(!samples.length||samples.some(function(s){return !s||typeof s!=="object"||Array.isArray(s);}))
     throw new Error("Paste a JSON object, or an array of JSON objects (every sample must be an object — primitives/arrays have no columns).");
@@ -19,8 +23,9 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
   var RESERVED={select:1,from:1,where:1,table:1,order:1,group:1,user:1,check:1,primary:1,key:1,index:1,values:1,column:1,left:1,right:1,join:1,on:1,as:1,by:1,limit:1,offset:1,union:1,all:1,distinct:1,having:1,window:1,partition:1,over:1,case:1,when:1,then:1,else:1,end:1,and:1,or:1,not:1,null:1,true:1,false:1,default:1,unique:1,references:1,foreign:1,current_date:1,current_timestamp:1,session_user:1,current_user:1,value:1,level:1,role:1,session:1,authorization:1,current_role:1,current_user:1,current_schema:1,current_catalog:1,system_user:1,descriptor:1,localtime:1,localtimestamp:1,symmetric:1,trailing:1,leading:1,both:1,collate:1,returning:1,fetch:1,for:1,grant:1,into:1,create:1,drop:1,insert:1,update:1,delete:1,alter:1,constraint:1};
   function qi(name,dialect){
     name=String(name);
-    if(/^[a-z_][a-z0-9_]*$/.test(name)&&!RESERVED[name])return name;
-    if(dialect==="bigquery"||dialect==="mysql")return "`"+name.replace(/`/g,"``")+"`";
+    if(/^[a-z_][a-z0-9_]*$/.test(name)&&!Object.prototype.hasOwnProperty.call(RESERVED,name))return name;
+    if(dialect==="bigquery")return "`"+name.replace(/\\/g,"\\\\").replace(/`/g,"\\`")+"`";
+    if(dialect==="mysql")return "`"+name.replace(/`/g,"``")+"`";
     if(dialect==="sqlserver")return "["+name.replace(/\]/g,"]]")+"]";
     return '"'+name.replace(/"/g,'""')+'"';
   }
@@ -38,9 +43,9 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
       var dm=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if(dm)return validDate(+dm[1],+dm[2],+dm[3])?"date":"string";
       var tm=v.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/);
-      if(tm)return (validDate(+tm[1],+tm[2],+tm[3])&&+tm[4]<=23&&+tm[5]<=59&&(+tm[6]||0)<=60)?(tm[7]?"timestamptz":"timestamp"):"string";
+      if(tm)return (validDate(+tm[1],+tm[2],+tm[3])&&+tm[4]<=23&&+tm[5]<=59&&(+tm[6]||0)<=59&&(!tm[7]||tm[7]==="Z"||(+tm[7].slice(1,3)<=14&&+tm[7].slice(-2)<=59)))?(tm[7]?"timestamptz":"timestamp"):"string";
       var tt=v.match(/^(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/);
-      if(tt)return (+tt[1]<=23&&+tt[2]<=59&&(+tt[3]||0)<=60)?"time":"string";
+      if(tt)return (+tt[1]<=23&&+tt[2]<=59&&(+tt[3]||0)<=59)?"time":"string";
       if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v))return "uuid";
       return "string";
     }
@@ -51,7 +56,9 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
     var scale=0,intDigits=1;
     vals.forEach(function(v){if(typeof v!=="number"||!isFinite(v))return;
       var s=String(Math.abs(v));
-      if(/[eE]/.test(s)){intDigits=Math.max(intDigits,Math.ceil(Math.log10(Math.abs(v)+1)));return;}
+      if(/[eE]/.test(s)){var ep=s.split(/[eE]/),exp=parseInt(ep[1],10),mant=ep[0].split(".");
+        scale=Math.max(scale,Math.max(0,(mant[1]||"").replace(/0+$/,"").length-exp));
+        intDigits=Math.max(intDigits,Math.max(1,(mant[0]==="0"?0:mant[0].length)+exp));return;}
       var p=s.split(".");intDigits=Math.max(intDigits,p[0].replace(/^0+(?=\d)/,"").length);
       if(p[1])scale=Math.max(scale,p[1].replace(/0+$/,"").length);
     });
@@ -68,7 +75,7 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
     var numeric=kinds.every(function(k){return k==="int"||k==="float";});
     if(numeric){
       var ds=decStats(nonNull);node.scale=ds.scale;node.intDigits=ds.intDigits;
-      node.min=Math.min.apply(null,nonNull);node.max=Math.max.apply(null,nonNull);
+      node.min=nonNull.reduce(function(a,v){return Math.min(a,v);},Infinity);node.max=nonNull.reduce(function(a,v){return Math.max(a,v);},-Infinity);
       node.int32=nonNull.every(function(v){return Number.isInteger(v)&&v>=-2147483648&&v<=2147483647;});
       if(kinds.indexOf("float")>=0){
         if(MONEY.test(name)){node.kind="money";node.decScale=Math.max(2,ds.scale);node.decPrecision=Math.max(18,ds.intDigits+node.decScale);
@@ -84,13 +91,13 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
     if(kinds.length===1){
       var k=kinds[0];node.kind=k;
       if(k==="string"){
-        node.maxLen=Math.max.apply(null,nonNull.map(function(v){return v.length;}));
+        node.maxLen=nonNull.reduce(function(a,v){return Math.max(a,v.length);},0);
         if(nonNull.some(function(v){return /^0\d+$/.test(v);}))warn(path+": numeric-looking string with a leading zero — kept as a string type on purpose (codes and PINs are not numbers).");
         if(nonNull.some(function(v){return /^\d{4}-\d{2}-\d{2}/.test(v);}))warn(path+": date/timestamp-shaped string that is not a real calendar date/time — kept as string; fix the source values.");
       }
       if(k==="timestamp")warn(path+": timestamp with no timezone offset — emitted as naive/local type; confirm the source zone before joining across systems.");
       if(k==="object"){
-        var objs=nonNull,keys=[],counts={},valsByKey={};
+        var objs=nonNull,keys=[],counts=Object.create(null),valsByKey=Object.create(null);
         objs.forEach(function(o){Object.keys(o).forEach(function(key){
           if(!counts[key]){counts[key]=0;valsByKey[key]=[];keys.push(key);}
           counts[key]++;valsByKey[key].push(o[key]);
@@ -139,7 +146,7 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
   }
   var rootFields=[];
   (function(){
-    var keys=[],counts={},vals={};
+    var keys=[],counts=Object.create(null),vals=Object.create(null);
     samples.forEach(function(o){Object.keys(o).forEach(function(k){
       if(!counts[k]){counts[k]=0;vals[k]=[];keys.push(k);}counts[k]++;vals[k].push(o[k]);
     });});
@@ -150,9 +157,11 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
   function decType(n,dialect){
     var p=n.decPrecision||18,s=n.decScale==null?2:n.decScale;
     if(dialect==="bigquery"){if(s>9||p>38){warn(n.path+": decimal("+p+","+s+") exceeds BigQuery NUMERIC(38,9) — emitted as BIGNUMERIC.");return "bignumeric";}return "numeric";}
-    if(dialect==="snowflake")return "number("+Math.min(p,38)+","+s+")";
-    if(dialect==="mysql")return "decimal("+Math.min(p,65)+","+s+")";
-    return "decimal("+p+","+s+")"; /* postgres / sqlserver / duckdb / glue */
+    if(dialect==="snowflake"){if(p>38||s>38)warn(n.path+": decimal("+p+","+s+") exceeds Snowflake NUMBER(38,38) — capped; values beyond it will overflow/round, send exact decimal strings.");return "number("+Math.min(p,38)+","+Math.min(s,38)+")";}
+    if(dialect==="mysql"){if(p>65||s>30)warn(n.path+": decimal("+p+","+s+") exceeds MySQL DECIMAL(65,30) — capped; values beyond it will overflow/round.");return "decimal("+Math.min(p,65)+","+Math.min(s,30)+")";}
+    if(dialect==="sqlserver"&&p>38){warn(n.path+": decimal("+p+","+s+") exceeds SQL Server DECIMAL(38) precision — capped at 38.");return "decimal(38,"+Math.min(s,38)+")";}
+    if(dialect==="glue"&&(p>38||s>38)){warn(n.path+": decimal("+p+","+s+") exceeds Glue/Hive DECIMAL(38,38) — capped.");return "decimal("+Math.min(p,38)+","+Math.min(s,38)+")";}
+    return "decimal("+p+","+s+")"; /* postgres / duckdb */
   }
   function jsonType(dialect){return {postgres:"jsonb",snowflake:"variant",bigquery:"json",sqlserver:"nvarchar(max)",mysql:"json",duckdb:"json"}[dialect];}
   function scalarType(n,dialect){
@@ -245,7 +254,7 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
   }
   function topFields(){
     var cols=flattenFields(rootFields,"",true);
-    var seen={};
+    var seen=Object.create(null);
     cols.forEach(function(c){
       if(seen[c.colName])throw new Error("Flattening collides: two fields both become column '"+c.colName+"' — rename one in the source or use the native/json nested strategy.");
       seen[c.colName]=1;
@@ -280,7 +289,7 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
     function protoFieldName(f,used){
       var n=snake(f.name);
       if(n!==f.name)warn(f.path+": field renamed to '"+n+"' for protobuf (snake_case identifier).");
-      if(PROTO_RESERVED[n]){warn(f.path+": '"+n+"' is a protobuf keyword/type — renamed to '"+n+"_field'.");n=n+"_field";}
+      if(Object.prototype.hasOwnProperty.call(PROTO_RESERVED,n)){warn(f.path+": '"+n+"' is a protobuf keyword/type — renamed to '"+n+"_field'.");n=n+"_field";}
       var base=n,i=2;while(used[n]){n=base+"_"+i;i++;}
       if(n!==base)warn(f.path+": protobuf field name collided — renamed to '"+n+"'.");
       used[n]=1;return n;
@@ -310,21 +319,27 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
     }
     /* Returns {lines:[...]} for a message body at indent; nested messages inline. */
     function protoMessage(fields,indent){
-      var lines=[],used={},num=0;
+      var lines=[],used=Object.create(null),msgUsed=Object.create(null),num=0;
       var flat=nested==="flatten"?flattenFields(fields,"",true):null;
       var list=flat||fields.map(function(f){var c=Object.create(f);c.colName=f.name;c.flatRequired=required(f);return c;});
       list.forEach(function(f){
-        num++;
+        num++;if(num>=19000&&num<=19999)num=20000; /* protobuf reserved field-number range */
         var fname=protoFieldName({name:f.colName,path:f.path},used);
         var opt=!f.flatRequired;
         if(f.kind==="object"&&nested==="native"&&f.fields&&f.fields.length){
-          var msgName=pascal(f.colName);
+          var msgName=pascal(f.colName);var mb=msgName,mi=2;
+          while(msgUsed[msgName])msgName=mb+(mi++);
+          if(msgName!==mb)warn(f.path+": nested message name '"+mb+"' collided — renamed to '"+msgName+"'.");
+          msgUsed[msgName]=1;
           lines.push(indent+"message "+msgName+" {");
           lines=lines.concat(protoMessage(f.fields,indent+"  "));
           lines.push(indent+"}");
           lines.push(indent+msgName+" "+fname+" = "+num+";"+(opt?" // optional: absent/null in some samples (message fields track presence)":""));
         }else if(f.kind==="array"&&f.elem.kind==="object"&&nested==="native"&&f.elem.fields&&f.elem.fields.length){
           var m2=pascal(f.colName.replace(/s$/,""));if(!/Item$/.test(m2))m2+="Item";
+          var m2b=m2,m2i=2;while(msgUsed[m2])m2=m2b+(m2i++);
+          if(m2!==m2b)warn(f.path+": nested message name '"+m2b+"' collided — renamed to '"+m2+"'.");
+          msgUsed[m2]=1;
           lines.push(indent+"message "+m2+" {");
           lines=lines.concat(protoMessage(f.elem.fields,indent+"  "));
           lines.push(indent+"}");
@@ -365,6 +380,11 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
     return out.join("\n");
   }
   if(target==="avro"){
+    var avroRecNames=Object.create(null);
+    function claimAvroRecord(base,path){var nm=base,i=2;
+      while(avroRecNames[nm]&&avroRecNames[nm]!==path)nm=base+(i++);
+      if(nm!==base)warn(path+": Avro record name '"+base+"' collided — renamed to '"+nm+"'.");
+      avroRecNames[nm]=path;return nm;}
     function avroName(n){var r=String(n).replace(/\W/g,"_");if(/^\d/.test(r))r="_"+r;if(r!==String(n))warn(n+": renamed to '"+r+"' — Avro names must match [A-Za-z_][A-Za-z0-9_]*.");return r;}
     function avroBase(n){
       switch(n.kind){
@@ -387,14 +407,19 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
         if(nested==="json"||!n.fields||!n.fields.length){
           warn(n.path+": object collapsed to a JSON-encoded string in Avro (no schemaless object type) — inner fields untyped.");
           base="string";
-        }else base={type:"record",name:pascal(n.path.replace(/\[\]/g,"")),fields:avroFields(n.fields)};
+        }else base={type:"record",name:claimAvroRecord(pascal(n.path.replace(/\[\]/g,"")),n.path),fields:avroFields(n.fields)};
       }else if(n.kind==="map"){
         base={type:"map",values:avroType(n.elem)};
       }else if(n.kind==="array"){
         base={type:"array",items:avroType(n.elem)};
       }else if(n.kind==="mixed"){
-        var parts=n.variants.map(avroType);
-        base=parts;
+        var parts=n.variants.map(avroType),seenB=Object.create(null),dedup=[];
+        parts.forEach(function(b){var bt=typeof b==="string"?b:b.type;
+          var bk=(bt==="record"||bt==="enum"||bt==="fixed")?bt+":"+(b.name||""):bt;
+          if(seenB[bk]){warn(n.path+": Avro union cannot hold two '"+bt+"' branches — widened to plain "+bt+" (logical type dropped); split the column to keep it.");
+            dedup[seenB[bk]-1]=bt;return;}
+          seenB[bk]=dedup.length+1;dedup.push(b);});
+        base=dedup.length===1?dedup[0]:dedup;
         warn(n.path+": Avro union of "+n.kinds.join("/")+" — readers must handle every branch; branch order is significant for defaults.");
       }else base=avroBase(n);
       if(n.optional||n.nullable){
@@ -406,6 +431,10 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
     }
     function avroFields(fields){
       var list=nested==="flatten"?flattenFields(fields,"",true):fields.map(function(f){var c=Object.create(f);c.colName=f.name;c.flatRequired=required(f);return c;});
+      var renamed=Object.create(null);
+      list.forEach(function(f){var rn=avroName(f.colName);
+        if(renamed[rn])throw new Error("Avro field name collision: '"+renamed[rn]+"' and '"+f.colName+"' both become '"+rn+"' — rename one in the source payload, e.g. order-id -> order_id_external.");
+        renamed[rn]=f.colName;});
       return list.map(function(f){
         var at=avroType(f);
         if(!f.flatRequired){if(Array.isArray(at)){if(at.indexOf("null")<0)at.unshift("null");else{at=at.filter(function(x){return x!=="null";});at.unshift("null");}}else at=["null",at];}
@@ -426,7 +455,7 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
         if(nested==="json"||!n.fields||!n.fields.length){r={type:"string",description:"JSON-encoded object (nested strategy: json) — inner fields unvalidated."};
           warn(n.path+": object collapsed to a JSON-encoded string in JSON Schema — inner fields unvalidated.");}
         else{
-          var props={},req=[];
+          var props=Object.create(null),req=[];
           n.fields.forEach(function(f){props[f.name]=jsType(f);if(required(f))req.push(f.name);});
           r={type:"object",properties:props};if(req.length)r.required=req;
         }
@@ -452,7 +481,7 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
       else if(n.nullable&&r.anyOf)r.anyOf=r.anyOf.concat([{type:"null"}]);
       return r;
     }
-    var cols2=topFields(),props2={},req2=[];
+    var cols2=topFields(),props2=Object.create(null),req2=[];
     cols2.forEach(function(c){props2[c.colName]=jsType(c);if(c.flatRequired)req2.push(c.colName);});
     var schema={"$schema":"https://json-schema.org/draft/2020-12/schema",title:tname,
       description:"Inferred from "+samples.length+" sample(s). Required = present and non-null in every sample; additionalProperties is left open because samples cannot prove the object is closed."+(warnings.length?" Warnings: "+warnings.join(" "):""),
@@ -478,6 +507,10 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
       case "uuid":warn(n.path+": uuid emitted as string in Glue.");return "string";
       case "object":
         if(nested==="json"||!n.fields||!n.fields.length){warn(n.path+": object collapsed to string (JSON) in Glue — inner fields untyped.");return "string";}
+        var gseen=Object.create(null);
+        n.fields.forEach(function(f){var gn=glueName(f.name);
+          if(gseen[gn])throw new Error("Glue column name collision in "+n.path+": '"+gseen[gn]+"' and '"+f.name+"' both become '"+gn+"' — rename one in the source payload.");
+          gseen[gn]=f.name;});
         return "struct<"+n.fields.map(function(f){return glueName(f.name)+":"+glueType(f);}).join(",")+">";
       case "map":return "map<string,"+glueType(n.elem)+">";
       case "array":return "array<"+glueType(n.elem)+">";
@@ -488,7 +521,10 @@ __lazyFill("schema-converter",{id:"schema-converter",cat:"Data Engineering",name
       default:return "string";
     }
   }
-  var gcols=topFields();
+  var gcols=topFields(),gTopSeen=Object.create(null);
+  gcols.forEach(function(c){var gn=glueName(c.colName);
+    if(gTopSeen[gn])throw new Error("Glue column name collision: '"+gTopSeen[gn]+"' and '"+c.colName+"' both become '"+gn+"' — rename one in the source payload, e.g. order-id -> order_id_external.");
+    gTopSeen[gn]=c.colName;});
   var hasDt=gcols.some(function(c){return glueName(c.colName)==="dt";});
   if(hasDt)warn("dt: sample already has a dt column — partition key renamed to dt_partition to avoid colliding with it.");
   var tableDef={Name:glueName(tname),StorageDescriptor:{Columns:gcols.map(function(c){return {Name:glueName(c.colName),Type:glueType(c)};}),

@@ -256,7 +256,7 @@ test("copy: legacy CSV default — positional note, VALIDATE + error table + COP
   has(out, "FROM TABLE(VALIDATE(RAW.ORDERS, JOB_ID => '_last'));");
   has(out, "CREATE TABLE IF NOT EXISTS RAW.ORDERS_LOAD_ERRORS AS");
   has(out, "INSERT INTO RAW.ORDERS_LOAD_ERRORS");
-  has(out, "TABLE_NAME => 'ORDERS',");
+  has(out, "TABLE_NAME => 'RAW.ORDERS',");
   lacks(out, /MATCH_BY_COLUMN_NAME =/);
 });
 
@@ -418,7 +418,7 @@ test("copy: vectorized scanner is Parquet-only; quoted table keeps case", () => 
   const out = copy({ cpTable: 'raw."Order Facts"' });
   has(out, 'COPY INTO RAW."Order Facts"');
   has(out, 'CREATE TABLE IF NOT EXISTS RAW."Order Facts_LOAD_ERRORS" AS');
-  has(out, "TABLE_NAME => 'Order Facts',");
+  has(out, `TABLE_NAME => 'RAW."Order Facts"',`);
 });
 
 test("copy: invalid input fails loudly — injection in every control", () => {

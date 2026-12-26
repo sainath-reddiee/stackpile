@@ -4,12 +4,12 @@ __lazyFill("kafka-partitions",{id:"kafka-partitions",cat:"Data Engineering",name
  sample:"",
  extras:'<div class="row"><div><label class="f" for="kpMBs">Target throughput (MB/s)</label><input type="number" id="kpMBs" value="50"></div><div><label class="f" for="kpPer">Per-partition throughput (MB/s)</label><input type="number" id="kpPer" value="10"></div><div><label class="f" for="kpCons">Consumer parallelism needed</label><input type="number" id="kpCons" value="12"></div></div><div class="row"><div><label class="f" for="kpRetention">Retention (days, optional)</label><input type="number" id="kpRetention" value=""></div><div><label class="f" for="kpRf">Replication factor (optional)</label><input type="number" id="kpRf" value=""></div><div><label class="f" for="kpBrokers">Brokers (optional)</label><input type="number" id="kpBrokers" value=""></div><div><label class="f" for="kpGrowth">Growth headroom % (optional)</label><input type="number" id="kpGrowth" value=""></div></div>',
  noInput:true,run:function(){
-   function num(id,label,required,whole){
+   function num(id,label,required,whole,allowZero){
      var raw=String(($(id)&&$(id).value)||"").trim();
      if(raw===""){if(required)throw new Error(label+" is required — enter a number greater than 0.");return null;}
      var v=Number(raw);
      if(!isFinite(v))throw new Error(label+" must be a number, got \""+raw+"\".");
-     if(v<=0)throw new Error(label+" must be greater than 0, got "+v+".");
+     if(allowZero?v<0:v<=0)throw new Error(label+" must be "+(allowZero?"0 or more":"greater than 0")+", got "+v+".");
      if(whole&&Math.floor(v)!==v)throw new Error(label+" must be a whole number, got "+v+".");
      return v;
    }
@@ -20,7 +20,7 @@ __lazyFill("kafka-partitions",{id:"kafka-partitions",cat:"Data Engineering",name
    var retention=num("kpRetention","Retention (days)",false),
        rf=num("kpRf","Replication factor",false,true),
        brokers=num("kpBrokers","Brokers",false,true),
-       growth=num("kpGrowth","Growth headroom %",false);
+       growth=num("kpGrowth","Growth headroom %",false,false,true);
    if(rf!==null&&rf>10)throw new Error("Replication factor "+rf+" is unrealistic (max 10 here) — check the input.");
    if(brokers!==null&&rf!==null&&rf>brokers)throw new Error("Replication factor "+rf+" exceeds broker count "+brokers+" — topic creation would fail; add brokers or lower RF.");
    var byT=Math.ceil(t/per),rec=Math.max(byT,cons);
@@ -32,6 +32,8 @@ __lazyFill("kafka-partitions",{id:"kafka-partitions",cat:"Data Engineering",name
      var grown=Math.ceil(rec*(1+growth/100));
      out.push("With "+growth+"% growth headroom: "+grown+" partitions (partitions can only increase later, and adding them reshuffles key ordering — buying headroom now is cheaper than repartitioning).");
    }
+   if(growth!==null&&growth>1000)out.push("⚠ Growth headroom of "+growth+"% is over 10x — check for a misplaced decimal (1000% = 11x the partitions) before creating that many.");
+   if(retention!==null&&retention>3650)out.push("⚠ Retention of "+retention+" days is over 10 years — check the unit (days, not hours) before sizing storage for it.");
    if(retention!==null){
      var rfv=rf||3;
      var logicalGB=t*86400*retention/1024, storedGB=logicalGB*rfv;
