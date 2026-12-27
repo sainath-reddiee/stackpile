@@ -44,6 +44,9 @@ from pathlib import Path
 
 SITE = "https://stackpile.dev"
 REPO = "sainath-reddiee/data-engineering-skills"
+# Bump on any skills.css/skills.js change: assets serve max-age=86400 SWR,
+# unversioned refs leave phones on stale CSS for 24h (27 Dec 2026 incident).
+ASSET_VERSION = "20261227b"
 GITHUB_BLOB = f"https://github.com/{REPO}/blob/main/skills"
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -523,7 +526,7 @@ def head(title, description, canonical, asset_prefix, ld):
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(description)}">
-<link rel="stylesheet" href="{asset_prefix}assets/skills.css">
+<link rel="stylesheet" href="{asset_prefix}assets/skills.css?v={ASSET_VERSION}">
 {ld}
 </head><body>
 {header()}
@@ -627,7 +630,7 @@ def skill_page(skill, related):
 </main>
 {footer()}
 <script type="application/json" id="skill-md-raw">{raw_json}</script>
-<script src="../../assets/skills.js" defer></script>
+<script src="../../assets/skills.js?v={ASSET_VERSION}" defer></script>
 </body></html>
 """
 
@@ -684,7 +687,7 @@ def catalog_page(skills, categories):
 {''.join(sections)}
 </main>
 {footer()}
-<script src="../assets/skills.js" defer></script>
+<script src="../assets/skills.js?v={ASSET_VERSION}" defer></script>
 <script>{CATALOG_JS}</script>
 </body></html>
 """
