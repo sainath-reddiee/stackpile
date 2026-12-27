@@ -144,7 +144,7 @@ fs.writeFileSync(path.join(ROOT, "functions/i18n-blog-index.js"),
 i18nLm.save(true);
 try {
   const children = ["sitemap-pages.xml", "sitemap-tools.xml", "sitemap-blog.xml"]
-    .concat(fs.readdirSync(ROOT).filter((f) => /^sitemap-i18n-[a-z]+\.xml$/.test(f)).sort());
+    .concat(fs.readdirSync(ROOT).filter((f) => /^sitemap-(i18n-[a-z]+|skills)\.xml$/.test(f)).sort()); // incl. skills child — index rebuild must not drop it
   const childLastmod = (c) => {
     let maxDate = "";
     try {

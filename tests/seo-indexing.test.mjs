@@ -48,11 +48,13 @@ ok(keyFile && fs.readFileSync(new URL("../" + keyFile, import.meta.url), "utf8")
 // Entity schema wired in middleware.
 const mw = fs.readFileSync(new URL("../functions/_middleware.js", import.meta.url), "utf8");
 ok(mw.includes('"@id": ORIGIN + "/#org"') && mw.includes("sameAs"), "org/person sameAs");
-// Sitemap index lists every child (3 English + 16 locale) and each
+// Sitemap index lists every child (3 English + 16 locale + skills) and each
 // index lastmod is at least the newest lastmod inside that child —
 // a stale index lastmod lets Google skip recrawling changed children.
 const idxEntries = [...idx.matchAll(/<loc>https:\/\/stackpile\.dev\/(sitemap-[a-z0-9-]+\.xml)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)];
-ok(idxEntries.length === 19, "sitemap index children " + idxEntries.length);
+ok(idxEntries.length === 20, "sitemap index children " + idxEntries.length);
+ok(idxEntries.some(([, f]) => f === "sitemap-skills.xml"),
+  "sitemap index includes sitemap-skills.xml child");
 for (const [, file, indexDate] of idxEntries) {
   const child = fs.readFileSync(new URL("../" + file, import.meta.url), "utf8");
   const maxChild = [...child.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]).sort().pop();
@@ -63,6 +65,8 @@ for (const [, file, indexDate] of idxEntries) {
 const robots = fs.readFileSync(new URL("../robots.txt", import.meta.url), "utf8");
 ok(robots.includes("Disallow: /api/") && robots.includes("Disallow: /admin/"), "robots disallows api/admin");
 ok(robots.includes("Sitemap: https://stackpile.dev/sitemap.xml"), "robots sitemap line");
+ok(robots.includes("Sitemap: https://stackpile.dev/sitemap-skills.xml"),
+  "robots declares sitemap-skills.xml directly");
 ok(!/Disallow: \/(tool|blog|assets)/.test(robots), "robots keeps tools/blog/assets crawlable");
 // Honest i18n lastmod: shared helper + generators must not stamp every
 // locale URL "today" on every rebuild (trains Google to ignore lastmod).
@@ -73,6 +77,14 @@ ok(fs.existsSync(new URL("../scripts/sitemap-i18n-state.json", import.meta.url))
 const genStatic = fs.readFileSync(new URL("../scripts/generate-i18n-static.js", import.meta.url), "utf8");
 ok(genStatic.includes("lib-sitemap-lastmod") && genStatic.includes("lastmodFor"),
   "generate-i18n-static uses honest lastmod");
+// Every script that rebuilds the sitemap index must preserve the
+// skills child (generate-i18n-static/blog/refresh dropped it silently;
+// generate-sitemap.js discovery regex is the shared convention).
+for (const f of ["generate-sitemap.js", "generate-i18n-static.js", "generate-i18n-blog.js", "refresh-i18n-sitemap-lastmod.js"]) {
+  const src = fs.readFileSync(new URL("../scripts/" + f, import.meta.url), "utf8");
+  ok(src.includes("sitemap-(i18n-[a-z]+|skills)"),
+    f + " index rebuild preserves sitemap-skills.xml");
+}
 const genBlog = fs.readFileSync(new URL("../scripts/generate-i18n-blog.js", import.meta.url), "utf8");
 ok(genBlog.includes("lib-sitemap-lastmod") && genBlog.includes("lastmodFor"),
   "generate-i18n-blog uses honest lastmod");

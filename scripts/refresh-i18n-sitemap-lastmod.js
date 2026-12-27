@@ -64,8 +64,11 @@ function writeLocaleSitemap(lang, staticPack, blogArts) {
 }
 
 function refreshIndex() {
+  /* Include sitemap-skills.xml (same discovery regex as
+     generate-sitemap.js): rebuilding the index from English+i18n only
+     silently dropped the skills child. Sorted => skills last. */
   const children = ["sitemap-pages.xml", "sitemap-tools.xml", "sitemap-blog.xml"]
-    .concat(fs.readdirSync(ROOT).filter((f) => /^sitemap-i18n-[a-z]+\.xml$/.test(f)).sort());
+    .concat(fs.readdirSync(ROOT).filter((f) => /^sitemap-(i18n-[a-z]+|skills)\.xml$/.test(f)).sort());
   const childLastmod = (c) => {
     let maxDate = "";
     try {

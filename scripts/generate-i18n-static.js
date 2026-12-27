@@ -335,8 +335,12 @@ function main() {
       hreflang: LOCALES[l].hreflang, dir: LOCALES[l].dir || "ltr" }]))) + ";\n";
   fs.writeFileSync(path.join(ROOT, "functions/i18n-locales.js"), registry);
   i18nLm.save(true);
+  /* Discover locale + skills children from disk (same regex as
+     generate-sitemap.js): deriving from allActive alone silently
+     dropped sitemap-skills.xml on every rebuild. Locale files were
+     written above; sorted => skills last, matching the live index. */
   const children = ["sitemap-pages.xml", "sitemap-tools.xml", "sitemap-blog.xml"]
-    .concat(allActive.map((l) => "sitemap-i18n-" + l + ".xml"));
+    .concat(fs.readdirSync(ROOT).filter((f) => /^sitemap-(i18n-[a-z]+|skills)\.xml$/.test(f)).sort());
   /* Index lastmod per child = newest lastmod inside that child file.
      A blanket "today" for every child (previous behaviour) trains
      Google to ignore lastmod; a stale date hides real changes. */
