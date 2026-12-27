@@ -37,5 +37,51 @@ const app13 = r('assets/js/app-part-13.js');
 ok(app13.includes('act-skills'), 'palette quick action');
 ok(app13.includes('/skills'), 'suite/pipelines/home JS placement');
 ok(r('llms.txt').includes('https://stackpile.dev/skills'), 'llms.txt skills entry');
+// Stale-CSS regression (27 Dec 2026): a phone held pre-header skills.css
+// under the old ?v= for 24h (max-age=86400 SWR) while the HTML was new,
+// so the header rendered unstyled. Guard the invariants that prevent a
+// repeat: (1) every header/footer class in generated HTML has a rule in
+// assets/skills.css, (2) that file is byte-equal to the generator's
+// embedded CSS (no hand-edited drift), (3) every generated page refs the
+// generator's ASSET_VERSION (bump it on any skills.css/skills.js change).
+const gen = r('scripts/generate-skills-pages.py');
+const verM = gen.match(/^ASSET_VERSION = "([^"]+)"/m);
+ok(verM, 'generator declares ASSET_VERSION');
+const assetVersion = verM && verM[1];
+const cssM = gen.match(/^CSS = """([\s\S]*?)"""/m);
+ok(cssM, 'generator embeds CSS = """..."""');
+ok(cssM && Buffer.from(cssM[1], 'utf8').equals(fs.readFileSync('assets/skills.css')),
+  'assets/skills.css byte-equal to generator embedded CSS');
+const css = r('assets/skills.css');
+const detailPages = fs.readdirSync('skills', { withFileTypes: true })
+  .filter(e => e.isDirectory()).map(e => `skills/${e.name}/index.html`).sort();
+ok(detailPages.length === 60, `60 skill detail pages (got ${detailPages.length})`);
+const skillPages = ['skills/index.html', ...detailPages, 'skills/404.html', 'skills-404.html'];
+ok(skillPages.length === 63, `63 generated skills pages (got ${skillPages.length})`);
+let refCount = 0;
+for (const page of skillPages) {
+  const html = r(page);
+  const refs = [...html.matchAll(/skills\.(?:css|js)\?v=([A-Za-z0-9]+)/g)].map(m => m[1]);
+  refCount += refs.length;
+  ok(refs.length >= 1, `${page} has a versioned skills asset ref`);
+  ok(refs.every(v => v === assetVersion),
+    `${page} asset refs all ?v=${assetVersion} (got ${[...new Set(refs)].join(',')})`);
+  ok(html.includes(`skills.css?v=${assetVersion}`), `${page} refs skills.css?v=${assetVersion}`);
+  for (const tag of ['header', 'footer']) {
+    const block = html.match(new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}>`));
+    ok(block, `${page} has <${tag}>`);
+    if (!block) continue;
+    const classes = new Set([...block[0].matchAll(/class="([^"]*)"/g)]
+      .flatMap(m => m[1].split(/\s+/).filter(Boolean)));
+    ok(classes.size > 0, `${page} <${tag}> has classes`);
+    for (const cls of classes) {
+      const escCls = cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // (?![\w-]) so .sp-head-in alone cannot satisfy .sp-head, etc.
+      ok(new RegExp(`\\.${escCls}(?![\\w-])`).test(css),
+        `${page} <${tag}> class .${cls} has a rule in assets/skills.css`);
+    }
+  }
+}
+console.log(`skills asset guard: ${skillPages.length} pages, ${refCount} asset refs, ?v=${assetVersion}`);
 if (fail) process.exit(1);
 console.log('skills-placement: all assertions passed');
