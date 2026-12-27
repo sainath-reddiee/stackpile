@@ -225,7 +225,7 @@ for (const [name, entries] of Object.entries(groups)) {
    generate-i18n-static.js happened to run again — Google then had no
    index path to ~39k localized URLs. Child lastmod = newest lastmod
    inside the child file, never a blanket "today". */
-for (const file of fs.readdirSync(ROOT).filter((f) => /^sitemap-i18n-[a-z]+\.xml$/.test(f)).sort()) {
+for (const file of fs.readdirSync(ROOT).filter((f) => /^sitemap-(i18n-[a-z]+|skills)\.xml$/.test(f)).sort()) {
   let maxDate = "";
   try {
     for (const m of fs.readFileSync(path.join(ROOT, file), "utf8").matchAll(/<lastmod>([^<]+)<\/lastmod>/g))

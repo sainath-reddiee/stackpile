@@ -15,6 +15,7 @@ Tools run client-side in the visitor's browser tab. There is no public API.
 - [Security](https://stackpile.dev/page/security): static page, no accounts, no upload endpoint
 - [Contact](https://stackpile.dev/page/contact): how to reach the maintainer
 
+- [Data Engineering Skills](https://stackpile.dev/skills): 60 free agent skills for Snowflake, dbt, Airflow, SQL, Spark, Kafka and AWS — copy a SKILL.md into Muse, or install from GitHub (sainath-reddiee/data-engineering-skills)
 - [Suites](https://stackpile.dev/page/suites): Data Engineering, GST Business, IT Incident and Medical Coding vertical suites — curated pipelines, tools, templates and guides
 - [Medical Coding Suite](https://stackpile.dev/page/suite-medical-coding): ICD-10-CM/CPT/HCPCS lookup and validation, 835 remittance and denial workflows, audit and revenue-cycle pipelines
 

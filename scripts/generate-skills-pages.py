@@ -1,0 +1,864 @@
+#!/usr/bin/env python3
+"""Deterministic static generator for stackpile.dev/skills (60 DE agent skills).
+
+Stdlib only. Zero Functions: emits plain static files meant to be served by
+Cloudflare Pages static hosting with /skills and /skills/* excluded from
+Functions in _routes.json (see plans/INTEGRATION-PLAN.md sections 1-3, 6-8).
+
+Usage:
+  generate-skills-pages.py --skills-dir skills \
+      --mapping-json launch/prep/mapping-reconciled.json \
+      --out-dir launch/prep/generated-preview \
+      [--mapping-csv plans/catalog-mapping.csv] \
+      [--verified-slugs plans/verified-tool-slugs.txt] \
+      [--expected-count 60]
+
+Mapping input: --mapping-json may point at a JSON file (list, {"skills": [...]},
+or {name: {...}}) or at a .csv with catalog-mapping.csv columns. If the JSON
+file does not exist yet, the generator falls back to --mapping-csv (default:
+plans/catalog-mapping.csv relative to the skills dir's parent, then CWD).
+A related-tool link is emitted ONLY for a slug whose status starts with "verified"
+(slug_status / related_tool_status, or verified: true); if
+--verified-slugs is given, the slug must also be in that list. Unverified or
+status-less slugs render no tool link. Nothing is guessed.
+
+Output (under --out-dir):
+  skills/index.html              catalog, search + category filter (inline JS)
+  skills/<name>/index.html  xN   full SKILL.md rendered to HTML
+  assets/skills.css, assets/skills.js
+  sitemap-skills.xml             N+1 URLs, canonical no-trailing-slash form
+  llms-skills.txt                llms.txt section text
+
+Deterministic: sorted inputs, no wall-clock timestamps (sitemap lastmod comes
+from SKILL.md frontmatter `updated` when present). Same input -> same bytes.
+Fails loud (exit 1) on name/folder mismatch, duplicate names, missing or
+>1024-char descriptions, unexpected skill count, or broken internal links.
+"""
+import argparse
+import csv
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+SITE = "https://stackpile.dev"
+REPO = "sainath-reddiee/data-engineering-skills"
+GITHUB_BLOB = f"https://github.com/{REPO}/blob/main/skills"
+NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+
+# --------------------------------------------------------------------------
+# Minimal safe Markdown -> HTML.
+# HTML is escaped first; only the constructs below become markup. Raw HTML in
+# a SKILL.md (mostly <placeholder> tokens) therefore renders as visible text.
+# Supported: ATX headings, paragraphs, ordered/unordered/nested lists (incl.
+# fenced code and sub-lists inside items, task-list checkboxes), tables,
+# fenced code, blockquotes, hr, inline code, bold, italic (* and _), strike,
+# links (http/https/mailto/absolute-path/fragment only), autolinks.
+# Not supported (rendered as literal text): images, footnotes, setext
+# headings, reference links, raw HTML, HTML entities pass through escaped.
+# --------------------------------------------------------------------------
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+def _inline(text):
+    """Inline formatting on raw (unescaped) text; escapes HTML first."""
+    stash = []
+
+    def keep(rendered):
+        stash.append(rendered)
+        return f"\x00{len(stash) - 1}\x00"
+
+    # Code spans first: content is literal.
+    text = re.sub(r"`([^`]+)`", lambda m: keep(f"<code>{esc(m.group(1))}</code>"), text)
+    # Autolinks <https://...> before escaping eats the brackets.
+    text = re.sub(r"<(https?://[^>\s]+)>",
+                  lambda m: keep(f'<a href="{esc(m.group(1))}" rel="noopener">{esc(m.group(1))}</a>'),
+                  text)
+    text = esc(text)
+
+    def link(m):
+        label, url = m.group(1), m.group(2).strip()
+        if not re.match(r"^(https?://|mailto:|/|#)", url) or '"' in url:
+            return m.group(0)
+        ext = ' rel="noopener"' if url.startswith("http") else ""
+        return keep(f'<a href="{url}"{ext}>{label}</a>')
+
+    text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)", link, text)
+    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"__([^_]+)__", r"<strong>\1</strong>", text)
+    text = re.sub(r"~~([^~]+)~~", r"<del>\1</del>", text)
+    text = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"<em>\1</em>", text)
+    # _italic_ only at word boundaries so snake_case_names stay literal.
+    text = re.sub(r"(?<![\w])_([^_\n]+)_(?![\w])", r"<em>\1</em>", text)
+    return re.sub(r"\x00(\d+)\x00", lambda m: stash[int(m.group(1))], text)
+
+
+FENCE_RE = re.compile(r"^(\s*)```([\w+-]*)\s*$")
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+HR_RE = re.compile(r"^\s{0,3}([-*_])(\s*\1){2,}\s*$")
+UL_RE = re.compile(r"^(\s*)[-*+]\s+(.*)$")
+OL_RE = re.compile(r"^(\s*)(\d{1,3})[.)]\s+(.*)$")
+QUOTE_RE = re.compile(r"^\s{0,3}>\s?(.*)$")
+TABLE_SEP_RE = re.compile(r"^\s*\|?[\s:|-]+\|?\s*$")
+
+
+def _is_table_start(lines, i):
+    return (i + 1 < len(lines) and "|" in lines[i]
+            and TABLE_SEP_RE.match(lines[i + 1]) and "-" in lines[i + 1]
+            and lines[i + 1].count("|") >= 1)
+
+
+def _split_row(line):
+    line = line.strip()
+    if line.startswith("|"):
+        line = line[1:]
+    if line.endswith("|") and not line.endswith("\\|"):
+        line = line[:-1]
+    return [c.strip().replace("\\|", "|") for c in line.split("|")]
+
+
+def _render_table(lines, i):
+    header = _split_row(lines[i])
+    aligns = []
+    for cell in _split_row(lines[i + 1]):
+        aligns.append("center" if cell.startswith(":") and cell.endswith(":")
+                      else "right" if cell.endswith(":") else "left")
+    i += 2
+    rows = []
+    while i < len(lines) and lines[i].strip() and "|" in lines[i]:
+        rows.append(_split_row(lines[i]))
+        i += 1
+    def cells(tag, vals):
+        out = []
+        for n, v in enumerate(vals):
+            a = aligns[n] if n < len(aligns) else "left"
+            style = f' style="text-align:{a}"' if a != "left" else ""
+            out.append(f"<{tag}{style}>{_inline(v)}</{tag}>")
+        return "".join(out)
+    body = "".join(f"<tr>{cells('td', r)}</tr>" for r in rows)
+    return (f'<div class="table-wrap"><table><thead><tr>{cells("th", header)}</tr>'
+            f"</thead><tbody>{body}</tbody></table></div>"), i
+
+
+def _list_match(line):
+    m = UL_RE.match(line)
+    if m:
+        return ("ul", len(m.group(1)), None, m.group(2))
+    m = OL_RE.match(line)
+    if m:
+        return ("ol", len(m.group(1)), int(m.group(2)), m.group(3))
+    return None
+
+
+def _render_list(lines, i):
+    """Render one list block. Items may contain sub-lists, continuation
+    paragraphs and fenced code (the SKILL.md workflow shape: numbered step,
+    blank line, ``` fence at column 0, next step)."""
+    kind, base_indent, start, _ = _list_match(lines[i])
+    items = []          # each: list of raw content lines (dedented)
+    cur = None
+    while i < len(lines):
+        line = lines[i]
+        m = _list_match(line)
+        if m and m[1] == base_indent and m[0] == kind:
+            cur = [m[3]]
+            items.append(cur)
+            i += 1
+            continue
+        if cur is None:
+            break
+        if not line.strip():
+            # Blank: part of the item only if what follows still belongs to it.
+            j = i + 1
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            if j >= len(lines):
+                i = j
+                break
+            nxt, nm = lines[j], _list_match(lines[j])
+            if (nm and nm[1] == base_indent and nm[0] == kind) or FENCE_RE.match(nxt) \
+                    or (nm and nm[1] > base_indent) or (len(nxt) - len(nxt.lstrip()) > base_indent):
+                cur.append("")
+                i += 1
+                continue
+            break
+        if FENCE_RE.match(line):
+            # Fenced code belongs to the current item even at column 0.
+            cur.append(line)
+            i += 1
+            while i < len(lines):
+                cur.append(lines[i])
+                closed = FENCE_RE.match(lines[i]) and lines[i].strip() == "```"
+                i += 1
+                if closed:
+                    break
+            continue
+        indent = len(line) - len(line.lstrip())
+        if indent > base_indent:
+            cur.append(line[base_indent + 2:] if len(line) > base_indent + 2 else line.lstrip())
+            i += 1
+            continue
+        break
+    rendered = []
+    for item_lines in items:
+        first, rest = item_lines[0], item_lines[1:]
+        task = re.match(r"^\[([ xX])\]\s+(.*)$", first)
+        prefix = ""
+        if task:
+            prefix = "☑ " if task.group(1).lower() == "x" else "☐ "
+            first = task.group(2)
+        inner = prefix + _inline(first)
+        rest_html = render_markdown("\n".join(rest).strip("\n")) if any(l.strip() for l in rest) else ""
+        rendered.append(f"<li>{inner}{rest_html}</li>")
+    start_attr = f' start="{start}"' if kind == "ol" and start not in (None, 1) else ""
+    return f"<{kind}{start_attr}>" + "".join(rendered) + f"</{kind}>", i
+
+
+def render_markdown(md):
+    lines = md.replace("\r\n", "\n").split("\n")
+    out, i, n = [], 0, len(lines)
+    while i < n:
+        line = lines[i]
+        if not line.strip():
+            i += 1
+            continue
+        fence = FENCE_RE.match(line)
+        if fence:
+            lang = fence.group(2)
+            i += 1
+            buf = []
+            while i < n and lines[i].strip() != "```":
+                buf.append(lines[i])
+                i += 1
+            i += 1  # closing fence (or EOF)
+            cls = f' class="language-{esc(lang)}"' if lang else ""
+            out.append(f"<pre><code{cls}>{esc(chr(10).join(buf))}</code></pre>")
+            continue
+        heading = HEADING_RE.match(line)
+        if heading:
+            level = len(heading.group(1))
+            out.append(f"<h{level}>{_inline(heading.group(2))}</h{level}>")
+            i += 1
+            continue
+        if HR_RE.match(line):
+            out.append("<hr>")
+            i += 1
+            continue
+        if QUOTE_RE.match(line):
+            buf = []
+            while i < n and QUOTE_RE.match(lines[i]):
+                buf.append(QUOTE_RE.match(lines[i]).group(1))
+                i += 1
+            out.append(f"<blockquote>{render_markdown(chr(10).join(buf))}</blockquote>")
+            continue
+        if _is_table_start(lines, i):
+            table, i = _render_table(lines, i)
+            out.append(table)
+            continue
+        if _list_match(line):
+            lst, i = _render_list(lines, i)
+            out.append(lst)
+            continue
+        buf = [line.strip()]
+        i += 1
+        while i < n and lines[i].strip() and not FENCE_RE.match(lines[i]) \
+                and not HEADING_RE.match(lines[i]) and not HR_RE.match(lines[i]) \
+                and not QUOTE_RE.match(lines[i]) and not _list_match(lines[i]) \
+                and not _is_table_start(lines, i):
+            buf.append(lines[i].strip())
+            i += 1
+        out.append(f"<p>{_inline(' '.join(buf))}</p>")
+    return "\n".join(out)
+
+
+# --------------------------------------------------------------------------
+# Frontmatter (tiny YAML subset: key: value, one nested level under metadata:)
+# --------------------------------------------------------------------------
+
+def parse_skill(path):
+    raw = path.read_text(encoding="utf-8")
+    if not raw.startswith("---\n"):
+        raise ValueError(f"{path}: missing frontmatter")
+    end = raw.find("\n---", 4)
+    if end < 0:
+        raise ValueError(f"{path}: unterminated frontmatter")
+    fm, parent = {}, None
+    for line in raw[4:end].splitlines():
+        if not line.strip():
+            continue
+        indented = line[:1] in " \t"
+        m = re.match(r"^\s*([\w-]+):\s*(.*)$", line)
+        if not m:
+            continue
+        key, val = m.group(1), m.group(2).strip().strip('"').strip("'")
+        if indented and parent:
+            fm.setdefault(parent, {})[key] = val
+        elif val == "":
+            parent = key
+            fm[key] = {}
+        else:
+            parent = None
+            fm[key] = val
+    body = raw[end + 4:].lstrip("\n")
+    return raw, fm, body
+
+
+def fm_get(fm, key):
+    if isinstance(fm.get(key), str) and fm[key]:
+        return fm[key]
+    meta = fm.get("metadata")
+    if isinstance(meta, dict) and isinstance(meta.get(key), str):
+        return meta[key]
+    return ""
+
+
+# --------------------------------------------------------------------------
+# Mapping (reconciled JSON preferred; catalog-mapping.csv fallback)
+# --------------------------------------------------------------------------
+
+def _norm_row(row):
+    name = row.get("skill_name") or row.get("name") or row.get("skill") or ""
+    slug = (row.get("stackpile_tool_slug") or row.get("related_tool")
+            or row.get("tool_slug") or row.get("tool") or "")
+    status = (row.get("slug_status") or row.get("related_tool_status")
+              or row.get("status") or "")
+    # Reconciled mapping statuses: verified / verified-conflict-resolved /
+    # verified-alternative-proposed all carry a slug checked against the
+    # verified list; null-* rows carry no slug and never link.
+    verified = status.startswith("verified") or row.get("verified") is True
+    guide = (row.get("related_guide_url") or "").strip()
+    if not guide.startswith("https://dataengineerhub.blog/"):
+        guide = ""
+    return {"name": name.strip(), "category": (row.get("category") or "").strip(),
+            "slug": slug.strip(), "verified": verified, "guide_url": guide}
+
+
+def load_mapping(mapping_json, mapping_csv, skills_dir):
+    """Return (rows_by_name, source_description)."""
+    candidates = []
+    if mapping_json:
+        candidates.append(Path(mapping_json))
+    for path in candidates:
+        if path.is_file():
+            if path.suffix == ".csv":
+                rows = [_norm_row(r) for r in csv.DictReader(path.open(encoding="utf-8"))]
+                return {r["name"]: r for r in rows if r["name"]}, f"csv:{path}"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and isinstance(data.get("skills"), list):
+                data = data["skills"]
+            if isinstance(data, dict):
+                rows = [_norm_row({**v, "name": k}) for k, v in data.items()
+                        if isinstance(v, dict)]
+            else:
+                rows = [_norm_row(r) for r in data]
+            return {r["name"]: r for r in rows if r["name"]}, f"json:{path}"
+    # Fallback: catalog-mapping.csv (verified slugs only are ever linked).
+    fallbacks = []
+    if mapping_csv:
+        fallbacks.append(Path(mapping_csv))
+    fallbacks += [skills_dir.parent / "plans" / "catalog-mapping.csv",
+                  Path("plans/catalog-mapping.csv")]
+    for path in fallbacks:
+        if path.is_file():
+            rows = [_norm_row(r) for r in csv.DictReader(path.open(encoding="utf-8"))]
+            return ({r["name"]: r for r in rows if r["name"]},
+                    f"csv-fallback:{path} (mapping JSON not ready)")
+    return {}, "none (no mapping file found)"
+
+
+# --------------------------------------------------------------------------
+# Assets: cream tokens adapted from prototype site/skills.css
+# --------------------------------------------------------------------------
+
+CSS = """:root{--bg:#faf1e2;--ink:#241a10;--orange:#fb8b24;--pink:#f2517c;--teal:#0e7a5f;--border:#e7d8bd;--card:#fffaf0;--muted:#6b5a44}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+a{color:var(--teal)} .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:2px solid var(--border);background:var(--card)}
+header.top .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
+.logo{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none;min-height:44px;display:flex;align-items:center}
+.logo b{color:var(--orange)} nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-weight:600;text-decoration:none}
+.hero{padding:36px 0 8px} .hero h1{font-size:clamp(28px,7vw,46px);line-height:1.12;margin:0 0 12px}
+.hero h1 .o{color:var(--orange)} .hero h1 .p{color:var(--pink)} .hero p{max-width:68ch;color:var(--muted);margin:0 0 14px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.badge{border:1.5px solid var(--border);background:var(--card);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600}
+.badge.primary{border-color:var(--teal);color:var(--teal)} .badge.warn{border-color:var(--orange)}
+.controls{position:sticky;top:0;background:var(--bg);padding:14px 0 10px;z-index:5}
+input[type=search]{width:100%;min-height:48px;font-size:16px;padding:12px 14px;border:2px solid var(--border);border-radius:12px;background:#fff;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:44px;padding:10px 14px;border-radius:999px;border:2px solid var(--border);background:var(--card);color:var(--ink);font:600 14px system-ui;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{color:var(--muted);font-size:14px;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:1fr;gap:14px;padding:16px 0 28px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h3{font-size:17px;margin:0;overflow-wrap:anywhere} .card h3 a{color:var(--ink);text-decoration:none;display:block;padding:4px 0}
+.card p{margin:0;color:var(--muted);font-size:15px;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tag{border-radius:999px;padding:4px 10px;font-weight:700;background:#fdeeda;color:#8a4b00}
+.tag.tool{background:#e2f2ec;color:var(--teal);overflow-wrap:anywhere}
+.open{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none}
+section.block{padding:10px 0 30px} section.block h2{font-size:24px}
+footer{border-top:2px solid var(--border);background:var(--card);padding:22px 0 34px;color:var(--muted);font-size:14px}
+pre{background:#241a10;color:#faf1e2;border-radius:12px;padding:14px;overflow-x:auto;font-size:13.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.btn{min-height:48px;padding:12px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--orange);color:var(--ink);font:700 15px system-ui;cursor:pointer}
+.btn.secondary{background:var(--card)} .row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.notice{border:2px dashed var(--orange);background:#fff6e8;border-radius:12px;padding:12px 16px}
+.crumb{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.breadcrumb{font-size:14px;color:var(--muted);padding:14px 0 0}
+.breadcrumb a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+article.skill{max-width:820px;padding-bottom:10px}
+article.skill h1{font-size:clamp(26px,6vw,40px);line-height:1.15;margin:6px 0 10px;overflow-wrap:anywhere}
+article.skill h2{font-size:23px;margin:30px 0 10px} article.skill h3{font-size:18px;margin:22px 0 8px}
+article.skill p,article.skill li{overflow-wrap:anywhere}
+article.skill li{margin:4px 0} article.skill li>pre{margin:8px 0}
+article.skill :not(pre)>code{background:#fdeeda;border-radius:6px;padding:1px 5px;font-size:.92em;overflow-wrap:anywhere}
+article.skill blockquote{border-left:4px solid var(--orange);background:#fff6e8;margin:14px 0;padding:4px 16px;border-radius:0 12px 12px 0}
+article.skill hr{border:0;border-top:2px solid var(--border);margin:26px 0}
+.table-wrap{overflow-x:auto;margin:14px 0;border:2px solid var(--border);border-radius:12px;background:var(--card)}
+.table-wrap table{border-collapse:collapse;width:100%;font-size:14.5px}
+.table-wrap th,.table-wrap td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.table-wrap thead th{background:#fdeeda}
+.lede{color:var(--muted);max-width:72ch}
+[hidden]{display:none!important}
+"""
+
+JS = """/* Stackpile skills pages: copy buttons only. No framework, no tracking. */
+(function () {
+  "use strict";
+  function done(btn, ok) {
+    var old = btn.getAttribute("data-label") || btn.textContent;
+    btn.setAttribute("data-label", old);
+    btn.textContent = ok ? "Copied \\u2713" : "Copy failed \\u2014 select manually";
+    setTimeout(function () { btn.textContent = old; }, 1800);
+  }
+  function copy(text, btn) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "absolute"; ta.style.left = "-9999px";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta); done(btn, ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(btn, true); }, fallback);
+    } else { fallback(); }
+  }
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("[data-copy-target],[data-copy-json]") : null;
+    if (!btn) { return; }
+    var id = btn.getAttribute("data-copy-target") || btn.getAttribute("data-copy-json");
+    var el = document.getElementById(id);
+    if (!el) { done(btn, false); return; }
+    var text = el.textContent;
+    if (btn.hasAttribute("data-copy-json")) {
+      try { text = JSON.parse(text); } catch (err) { done(btn, false); return; }
+    }
+    copy(text, btn);
+  });
+})();
+"""
+
+CATALOG_JS = """(function(){"use strict";var q=document.getElementById("q"),count=document.getElementById("count"),chips=[].slice.call(document.querySelectorAll(".chip")),cards=[].slice.call(document.querySelectorAll(".card[data-category]")),sections=[].slice.call(document.querySelectorAll("section[data-category-section]")),cat="All";
+function apply(){var needle=q.value.trim().toLowerCase(),shown=0;cards.forEach(function(c){var ok=(cat==="All"||c.getAttribute("data-category")===cat)&&(!needle||c.getAttribute("data-search").indexOf(needle)>-1);c.hidden=!ok;if(ok)shown++;});sections.forEach(function(s){s.hidden=!s.querySelector(".card:not([hidden])");});count.textContent=shown+" of "+cards.length+" skills shown";}
+chips.forEach(function(chip){chip.addEventListener("click",function(){cat=chip.getAttribute("data-cat");chips.forEach(function(c){c.setAttribute("aria-pressed",c===chip?"true":"false");});apply();});});
+q.addEventListener("input",apply);apply();})();"""
+
+
+# --------------------------------------------------------------------------
+# Page templates
+# --------------------------------------------------------------------------
+
+def header():
+    return ('<header class="top"><div class="wrap">'
+            '<a class="logo" href="/">Stack<b>pile</b></a>'
+            '<nav aria-label="Main"><a href="/">Tools</a>'
+            '<a href="/data-engineering">Data Engineering</a>'
+            '<a href="/pipelines">Pipelines</a>'
+            '<a href="/skills" aria-current="page">Skills</a></nav>'
+            "</div></header>")
+
+
+def footer():
+    return ('<footer><div class="wrap">'
+            '<p><strong>Stackpile Data Engineering Skills</strong> — '
+            '<a href="/">stackpile.dev</a> · <a href="/data-engineering">Data Engineering tools</a> · '
+            '<a href="/pipelines">Pipelines</a> · <a href="/skills">All 60 skills</a> · '
+            f'<a href="https://github.com/{REPO}" rel="noopener">GitHub source</a></p>'
+            "<p>Skills are in English — agent instructions install as-is. "
+            "Copy-paste a SKILL.md into your agent, or install from GitHub.</p>"
+            "</div></footer>")
+
+
+def json_ld(obj):
+    return ('<script type="application/ld+json">'
+            + json.dumps(obj, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
+            + "</script>")
+
+
+def head(title, description, canonical, asset_prefix, ld):
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(description)}">
+<link rel="canonical" href="{esc(canonical)}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Stackpile">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:url" content="{esc(canonical)}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(description)}">
+<link rel="stylesheet" href="{asset_prefix}assets/skills.css">
+{ld}
+</head><body>
+{header()}
+"""
+
+
+def truncate(text, limit=300):
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+def humanize(name):
+    return " ".join(w.upper() if w in ("dbt", "sql", "aws", "cdc", "pii", "rag", "gsc", "s3")
+                    else w.capitalize() for w in name.split("-"))
+
+
+def breadcrumb_html(crumbs):
+    parts = []
+    for label, url in crumbs:
+        parts.append(f'<a href="{esc(url)}">{esc(label)}</a>' if url
+                     else f'<span aria-current="page">{esc(label)}</span>')
+    return ('<nav class="breadcrumb" aria-label="Breadcrumb">'
+            + " › ".join(parts) + "</nav>")
+
+
+def breadcrumb_ld(crumbs):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": n + 1, "name": label,
+         **({"item": SITE + url} if url and url.startswith("/") else {})}
+        for n, (label, url) in enumerate(crumbs)]}
+
+
+def skill_page(skill, related):
+    name, desc, category = skill["name"], skill["description"], skill["category"]
+    canonical = f"{SITE}/skills/{name}"
+    title = f"{skill['title']} ({name}) — Data Engineering Agent Skill | Stackpile"
+    meta_desc = truncate(desc)
+    install = f"npx skills add {REPO} --skill {name}"
+    cite = (f"Stackpile Data Engineering Skills — {name} ({category}). {desc} "
+            f"{canonical} Source: {GITHUB_BLOB}/{name}/SKILL.md")
+    crumbs = [("Home", "/"), ("Data Engineering", "/data-engineering"),
+              ("Skills", "/skills"), (name, None)]
+    ld = json_ld({"@context": "https://schema.org", "@graph": [
+        {"@type": "TechArticle", "headline": skill["title"], "name": name,
+         "description": meta_desc, "url": canonical, "inLanguage": "en",
+         "author": {"@type": "Organization", "name": "Stackpile", "url": SITE},
+         "publisher": {"@type": "Organization", "name": "Stackpile", "url": SITE},
+         "isBasedOn": f"{GITHUB_BLOB}/{name}/SKILL.md",
+         "about": category},
+        breadcrumb_ld(crumbs)]})
+    tool_html = ""
+    if skill["tool_slug"]:
+        tool_html = (f'<p>Related Stackpile tool: <a href="/tool/{esc(skill["tool_slug"])}">'
+                     f'{esc(skill["tool_slug"])}</a> — run the check in your browser, '
+                     "then hand this skill to your agent for the full workflow.</p>")
+    guide_html = ""
+    if skill.get("guide_url"):
+        guide_html = (f'<p>Related guide on DataEngineer Hub: <a href="{esc(skill["guide_url"])}" '
+                      'rel="noopener">read the practitioner guide</a> behind this skill.</p>')
+    related_html = ""
+    if related:
+        cards = "".join(
+            f'<article class="card"><h3><a href="/skills/{esc(r["name"])}">{esc(r["name"])}</a></h3>'
+            f'<p>{esc(truncate(r["description"], 180))}</p>'
+            f'<div class="meta"><span class="tag">{esc(r["category"])}</span></div>'
+            f'<a class="open" href="/skills/{esc(r["name"])}">Open skill →</a></article>'
+            for r in related)
+        related_html = (f'<section class="block"><h2>Related skills — {esc(category)}</h2>'
+                        f'<div class="grid">{cards}</div></section>')
+    # Raw SKILL.md embedded as JSON text: exact bytes for copy, cannot break
+    # out of the script element (< is unicode-escaped by json + replace).
+    raw_json = json.dumps(skill["raw"], ensure_ascii=False).replace("<", "\\u003c")
+    # Body H1 becomes the page H1 at the top; strip it from the rendered body.
+    body_md = re.sub(r"^#\s+.+\n?", "", skill["body"], count=1, flags=re.M)
+    body_html = render_markdown(body_md)
+    return f"""{head(title, meta_desc, canonical, "../../", ld)}
+<main class="wrap">
+{breadcrumb_html(crumbs)}
+<article class="skill">
+<p class="meta"><span class="tag">{esc(category)}</span><span class="tag tool">{esc(name)}</span></p>
+<h1>{esc(skill["title"])}</h1>
+<p class="lede">{esc(desc)}</p>
+<div class="badges"><span class="badge primary">English only — installs as-is</span><span class="badge">SKILL.md format</span></div>
+<h2>Install</h2>
+<pre><code id="install-cmd">{esc(install)}</code></pre>
+<div class="row"><button type="button" class="btn" data-copy-target="install-cmd">Copy install command</button>
+<button type="button" class="btn secondary" data-copy-json="skill-md-raw">Copy SKILL.md</button>
+<a class="btn secondary" style="text-decoration:none;display:inline-flex;align-items:center" href="{GITHUB_BLOB}/{name}/SKILL.md" rel="noopener">View source on GitHub</a></div>
+<p class="notice">No install needed: copy the SKILL.md above and paste it into your agent. Source of truth: <a href="{GITHUB_BLOB}/{name}/SKILL.md" rel="noopener">github.com/{REPO}/blob/main/skills/{name}/SKILL.md</a>.</p>
+{tool_html}
+{guide_html}
+{body_html}
+<h2>Cite this skill</h2>
+<pre><code id="cite-text">{esc(cite)}</code></pre>
+<div class="row"><button type="button" class="btn secondary" data-copy-target="cite-text">Copy citation</button></div>
+<p><a class="crumb" href="/skills">← All 60 data engineering skills</a></p>
+</article>
+{related_html}
+</main>
+{footer()}
+<script type="application/json" id="skill-md-raw">{raw_json}</script>
+<script src="../../assets/skills.js" defer></script>
+</body></html>
+"""
+
+
+def catalog_page(skills, categories):
+    canonical = f"{SITE}/skills"
+    title = "Data Engineering Agent Skills — 60 SKILL.md files | Stackpile"
+    desc = ("60 production-depth data engineering agent skills for Snowflake, dbt, "
+            "Airflow, SQL, Spark, Kafka and AWS. Install from GitHub or copy-paste "
+            "the SKILL.md into your agent.")
+    crumbs = [("Home", "/"), ("Data Engineering", "/data-engineering"), ("Skills", None)]
+    ld = json_ld({"@context": "https://schema.org", "@graph": [
+        {"@type": "ItemList", "name": "Data Engineering Agent Skills",
+         "numberOfItems": len(skills), "url": canonical,
+         "itemListElement": [{"@type": "ListItem", "position": n + 1,
+                              "name": s["name"], "url": f"{SITE}/skills/{s['name']}"}
+                             for n, s in enumerate(skills)]},
+        breadcrumb_ld(crumbs)]})
+    chips = ['<button type="button" class="chip" data-cat="All" aria-pressed="true">All</button>']
+    chips += [f'<button type="button" class="chip" data-cat="{esc(c)}" aria-pressed="false">{esc(c)}</button>'
+              for c in categories]
+    sections = []
+    for cat in categories:
+        cards = []
+        for s in skills:
+            if s["category"] != cat:
+                continue
+            tool = (f'<span class="tag tool">tool: {esc(s["tool_slug"])}</span>'
+                    if s["tool_slug"] else "")
+            search = esc(f'{s["name"]} {cat} {s["description"]} {s["tool_slug"]}'.lower())
+            cards.append(
+                f'<article class="card" data-category="{esc(cat)}" data-search="{search}">'
+                f'<h3><a href="/skills/{esc(s["name"])}">{esc(s["name"])}</a></h3>'
+                f'<p>{esc(truncate(s["description"], 200))}</p>'
+                f'<div class="meta"><span class="tag">{esc(cat)}</span>{tool}</div>'
+                f'<a class="open" href="/skills/{esc(s["name"])}">Open skill →</a></article>')
+        anchor = re.sub(r"[^a-z0-9]+", "-", cat.lower()).strip("-")
+        sections.append(f'<section class="block" id="{anchor}" data-category-section="{esc(cat)}">'
+                        f"<h2>{esc(cat)}</h2><div class=\"grid\">{''.join(cards)}</div></section>")
+    install_all = f"npx skills add {REPO}"
+    return f"""{head(title, desc, canonical, "../", ld)}
+<main class="wrap">
+{breadcrumb_html(crumbs)}
+<div class="hero"><h1>60 data engineering <span class="o">agent skills</span>, <span class="p">production-depth</span></h1>
+<p>Real SKILL.md workflows for Snowflake, dbt, Airflow, SQL/modeling/DQ, Spark/Kafka/AWS and migration/career/GenAI — guardrails, exact commands, decision tables and verification steps, not prompt templates. Skills are in English — agent instructions install as-is.</p>
+<div class="badges"><span class="badge primary">60 skills</span><span class="badge">English only</span><span class="badge warn">Source on GitHub</span></div>
+<pre><code id="install-all">{esc(install_all)}</code></pre>
+<div class="row"><button type="button" class="btn" data-copy-target="install-all">Copy install command</button>
+<a class="btn secondary" style="text-decoration:none;display:inline-flex;align-items:center" href="https://github.com/{REPO}" rel="noopener">View on GitHub</a></div>
+</div>
+<div class="controls"><input type="search" id="q" placeholder="Search skills — try snowflake cost, dbt incremental, scd2…" aria-label="Search skills">
+<div class="chips" id="chips">{''.join(chips)}</div>
+<p class="count" id="count" role="status"></p></div>
+{''.join(sections)}
+</main>
+{footer()}
+<script src="../assets/skills.js" defer></script>
+<script>{CATALOG_JS}</script>
+</body></html>
+"""
+
+
+def sitemap(skills):
+    urls = [(f"{SITE}/skills", max((s["updated"] for s in skills if s["updated"]), default=""), "0.8")]
+    urls += [(f"{SITE}/skills/{s['name']}", s["updated"], "0.6") for s in skills]
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for loc, lastmod, priority in urls:
+        lm = f"<lastmod>{esc(lastmod)}</lastmod>" if re.match(r"^\d{4}-\d{2}-\d{2}$", lastmod or "") else ""
+        lines.append(f"  <url><loc>{esc(loc)}</loc>{lm}<changefreq>monthly</changefreq>"
+                     f"<priority>{priority}</priority></url>")
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def llms_section(skills, categories):
+    lines = ["## Data Engineering Agent Skills", "",
+             f"> {len(skills)} production-depth SKILL.md agent skills for data engineering "
+             "(Snowflake, dbt, Airflow, SQL/modeling/DQ, Spark/Kafka/AWS, "
+             "migration/career/GenAI). English only. Install: "
+             f"`npx skills add {REPO}` or copy-paste a SKILL.md. "
+             f"Source: https://github.com/{REPO}", "",
+             f"- [Skills catalog]({SITE}/skills): searchable catalog of all {len(skills)} skills", ""]
+    for cat in categories:
+        lines.append(f"### {cat}")
+        for s in skills:
+            if s["category"] != cat:
+                continue
+            tool = f" Related Stackpile tool: {SITE}/tool/{s['tool_slug']}." if s["tool_slug"] else ""
+            lines.append(f"- [{s['name']}]({SITE}/skills/{s['name']}): "
+                         f"{truncate(s['description'], 220)}{tool}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+# --------------------------------------------------------------------------
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--skills-dir", required=True)
+    ap.add_argument("--mapping-json", default="")
+    ap.add_argument("--mapping-csv", default="")
+    ap.add_argument("--verified-slugs", default="")
+    ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--expected-count", type=int, default=60,
+                    help="fail if skill count differs (0 = any)")
+    args = ap.parse_args(argv)
+
+    skills_dir, out = Path(args.skills_dir), Path(args.out_dir)
+    errors, warnings = [], []
+    mapping, mapping_source = load_mapping(args.mapping_json, args.mapping_csv, skills_dir)
+    verified_slugs = None
+    if args.verified_slugs and Path(args.verified_slugs).is_file():
+        verified_slugs = {l.strip() for l in Path(args.verified_slugs).read_text().splitlines()
+                          if l.strip() and not l.startswith("#")}
+
+    skills, seen = [], set()
+    for folder in sorted(p for p in skills_dir.iterdir() if p.is_dir()):
+        path = folder / "SKILL.md"
+        if not path.is_file():
+            errors.append(f"{folder}: no SKILL.md")
+            continue
+        try:
+            raw, fm, body = parse_skill(path)
+        except ValueError as e:
+            errors.append(str(e))
+            continue
+        name = fm_get(fm, "name")
+        desc = fm_get(fm, "description")
+        if name != folder.name:
+            errors.append(f"{path}: frontmatter name {name!r} != folder {folder.name!r}")
+        if not NAME_RE.match(name or ""):
+            errors.append(f"{path}: name {name!r} not [a-z0-9-]<=64")
+        if name in seen:
+            errors.append(f"{path}: duplicate name {name!r}")
+        seen.add(name)
+        if not desc:
+            errors.append(f"{path}: missing description")
+        elif len(desc) > 1024:
+            errors.append(f"{path}: description {len(desc)} chars > 1024")
+        row = mapping.get(name, {})
+        category = row.get("category") or fm_get(fm, "category") or "Data Engineering"
+        slug = row.get("slug", "")
+        tool_slug = ""
+        if slug and row.get("verified") and SLUG_RE.match(slug):
+            if verified_slugs is None or slug in verified_slugs:
+                tool_slug = slug
+            else:
+                warnings.append(f"{name}: slug {slug} marked verified but not in verified list; link dropped")
+        elif slug and slug != "unverified":
+            warnings.append(f"{name}: slug {slug} not verified in mapping; no tool link")
+        h1 = re.search(r"^#\s+(.+)$", body, re.M)
+        skills.append({"name": name, "description": desc, "category": category,
+                       "tool_slug": tool_slug, "guide_url": row.get("guide_url", ""), "raw": raw, "body": body,
+                       "title": h1.group(1).strip() if h1 else humanize(name),
+                       "updated": fm_get(fm, "updated")})
+    if args.expected_count and len(skills) != args.expected_count:
+        errors.append(f"expected {args.expected_count} skills, found {len(skills)}")
+    if errors:
+        print("GENERATION FAILED:", file=sys.stderr)
+        [print(f"  - {e}", file=sys.stderr) for e in errors]
+        return 1
+
+    # Catalog order: mapping category order of first appearance, then name.
+    categories = []
+    for s in sorted(skills, key=lambda s: s["name"]):
+        if s["category"] not in categories:
+            categories.append(s["category"])
+    # Preserve mapping-file category order when available (CSV tranche order).
+    mapping_cats = []
+    for row in mapping.values():
+        if row["category"] and row["category"] not in mapping_cats:
+            mapping_cats.append(row["category"])
+    categories = [c for c in mapping_cats if c in categories] + \
+                 [c for c in categories if c not in mapping_cats]
+    skills.sort(key=lambda s: (categories.index(s["category"]), s["name"]))
+
+    (out / "skills").mkdir(parents=True, exist_ok=True)
+    (out / "assets").mkdir(parents=True, exist_ok=True)
+    written = {}
+    def write(rel, content):
+        p = out / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
+        written[rel] = len(content.encode("utf-8"))
+
+    write("assets/skills.css", CSS)
+    write("assets/skills.js", JS)
+    write("skills/index.html", catalog_page(skills, categories))
+    for s in skills:
+        related = [r for r in skills if r["category"] == s["category"] and r["name"] != s["name"]]
+        write(f"skills/{s['name']}/index.html", skill_page(s, related))
+    write("sitemap-skills.xml", sitemap(skills))
+    write("llms-skills.txt", llms_section(skills, categories))
+
+    # Self-validation: internal /skills links resolve; titles/canonicals unique.
+    names = {s["name"] for s in skills}
+    broken, titles, canonicals = [], set(), set()
+    for rel in written:
+        if not rel.endswith(".html"):
+            continue
+        text = (out / rel).read_text(encoding="utf-8")
+        for href in re.findall(r'href="(/skills(?:/([a-z0-9-]+))?)"', text):
+            if href[1] and href[1] not in names:
+                broken.append(f"{rel} -> {href[0]}")
+        t = re.search(r"<title>(.*?)</title>", text, re.S)
+        c = re.search(r'rel="canonical" href="([^"]+)"', text)
+        if t:
+            titles.add(t.group(1))
+        if c:
+            canonicals.add(c.group(1))
+    html_count = sum(1 for r in written if r.endswith(".html"))
+    print(f"mapping source: {mapping_source}")
+    cat_counts = ", ".join(
+        f"{c}={sum(1 for s in skills if s['category'] == c)}" for c in categories)
+    print(f"skills: {len(skills)}  categories: {len(categories)} ({cat_counts})")
+    print(f"verified tool links: {sum(1 for s in skills if s['tool_slug'])}/{len(skills)}")
+    print(f"html pages: {html_count}  unique titles: {len(titles)}  unique canonicals: {len(canonicals)}")
+    print(f"sitemap URLs: {len(skills) + 1}  total bytes: {sum(written.values())}")
+    for rel in sorted(written):
+        if not rel.startswith("skills/") or rel == "skills/index.html":
+            print(f"  {rel}: {written[rel]} bytes")
+    sizes = [v for k, v in written.items() if k.startswith("skills/") and k != "skills/index.html"]
+    if sizes:
+        print(f"  skill pages: min {min(sizes)} / max {max(sizes)} / avg {sum(sizes)//len(sizes)} bytes")
+    for w in warnings:
+        print(f"warning: {w}")
+    if broken or len(titles) != html_count or len(canonicals) != html_count:
+        print(f"VALIDATION FAILED: broken={broken} titles={len(titles)}/{html_count} "
+              f"canonicals={len(canonicals)}/{html_count}", file=sys.stderr)
+        return 1
+    print("validation: OK (0 broken internal /skills links)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

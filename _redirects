@@ -8,4 +8,39 @@
 # Cloudflare Pages serves a real file before any redirect.
 # /assets/*, robots.txt, sitemap.xml, llms.txt, and index.html stay themselves.
 # This rule is last: unknown paths (tools, blog, categories) return the app with HTTP 200.
+# DE Skills are English-only static pages (excluded from Functions).
+# Localized links land on the English catalog; unknown slugs 404 for real.
+/ar/skills  /skills  301
+/ar/skills/*  /skills/:splat  301
+/de/skills  /skills  301
+/de/skills/*  /skills/:splat  301
+/es/skills  /skills  301
+/es/skills/*  /skills/:splat  301
+/fr/skills  /skills  301
+/fr/skills/*  /skills/:splat  301
+/id/skills  /skills  301
+/id/skills/*  /skills/:splat  301
+/it/skills  /skills  301
+/it/skills/*  /skills/:splat  301
+/ja/skills  /skills  301
+/ja/skills/*  /skills/:splat  301
+/ko/skills  /skills  301
+/ko/skills/*  /skills/:splat  301
+/nl/skills  /skills  301
+/nl/skills/*  /skills/:splat  301
+/pl/skills  /skills  301
+/pl/skills/*  /skills/:splat  301
+/pt/skills  /skills  301
+/pt/skills/*  /skills/:splat  301
+/ru/skills  /skills  301
+/ru/skills/*  /skills/:splat  301
+/tr/skills  /skills  301
+/tr/skills/*  /skills/:splat  301
+/uk/skills  /skills  301
+/uk/skills/*  /skills/:splat  301
+/vi/skills  /skills  301
+/vi/skills/*  /skills/:splat  301
+/zh/skills  /skills  301
+/zh/skills/*  /skills/:splat  301
+/skills/*  /skills-404.html  404
 /*    /index.html   200

@@ -1,0 +1,705 @@
+{
+  "count": 60,
+  "skills": [
+    {
+      "name": "airflow-backfill-replay",
+      "description": "Plan and run a safe Airflow backfill: scope intervals, prove idempotency, control concurrency, dry-run, and verify parity. Use after outages, logic fixes, or historical loads. Use when replaying historical intervals after a fix or outage.",
+      "category": "airflow",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "backfill-planner",
+      "related_tool_status": "verified",
+      "related_guide": "safe-airflow-backfills-and-replays",
+      "related_guide_status": "topic-unverified",
+      "path": "skills/airflow-backfill-replay/SKILL.md",
+      "line_count": 184
+    },
+    {
+      "name": "airflow-connections-hygiene",
+      "description": "Manage Airflow connections, variables, and secrets safely: secret backends, environment-based connections, least-privilege roles, and rotation. Use when credentials live in the UI, code, or logs.",
+      "category": "airflow",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "airflow-connection-uri-builder",
+      "related_tool_status": "verified",
+      "related_guide": "airflow-connections-and-secrets-management",
+      "related_guide_status": "topic-unverified",
+      "path": "skills/airflow-connections-hygiene/SKILL.md",
+      "line_count": 188
+    },
+    {
+      "name": "airflow-dag-design",
+      "description": "Design a production Airflow DAG from a pipeline brief: task boundaries, idempotency, schedule, retries, pools, and TaskFlow structure. Use when creating or restructuring a DAG file.",
+      "category": "airflow",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "airflow-dag",
+      "related_tool_status": "verified",
+      "related_guide": "apache-airflow-dag-design-patterns",
+      "related_guide_status": "topic-unverified",
+      "path": "skills/airflow-dag-design/SKILL.md",
+      "line_count": 216
+    },
+    {
+      "name": "airflow-dag-validation-review",
+      "description": "Validate and review Airflow DAGs before merge: import errors, parse-time rules, idempotency, schedule sanity, and CI checks. Use as a PR checklist for DAG changes. Use when reviewing a DAG pull request before merge.",
+      "category": "airflow",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "airflow-validator",
+      "related_tool_status": "verified",
+      "related_guide": "airflow-dag-code-review-checklist",
+      "related_guide_status": "topic-unverified",
+      "path": "skills/airflow-dag-validation-review/SKILL.md",
+      "line_count": 193
+    },
+    {
+      "name": "airflow-dbt-orchestration",
+      "description": "Orchestrate dbt from Airflow properly: Cosmos vs BashOperator, manifest-based task graphs, selection syntax, freshness, and failure handling. Use when wiring dbt builds into a scheduled DAG.",
+      "category": "airflow",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "dbt-lineage",
+      "related_tool_status": "verified",
+      "related_guide": "running-dbt-with-apache-airflow",
+      "related_guide_status": "topic-unverified",
+      "path": "skills/airflow-dbt-orchestration/SKILL.md",
+      "line_count": 189
+    },
+    {
+      "name": "airflow-failure-triage",
+      "description": "Triage a failed or stuck Airflow DAG run from task logs, states, and scheduler evidence: classify the failure, find the first real error, and choose retry, clear, or fix. Use during incidents. Use when a DAG run fails, stalls, or misses its SLA.",
+      "category": "airflow",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "log-triage-studio",
+      "related_tool_status": "verified",
+      "related_guide": "apache-airflow-task-failure-troubleshooting",
+      "related_guide_status": "topic-unverified",
+      "path": "skills/airflow-failure-triage/SKILL.md",
+      "line_count": 191
+    },
+    {
+      "name": "airflow-retries-sla",
+      "description": "Set Airflow retries, retry delay/backoff, execution timeouts, and SLA/freshness alerting from failure modes, not defaults. Use when tasks retry forever, fail too fast, or miss freshness silently.",
+      "category": "airflow",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "airflow-retry-timeout",
+      "related_tool_status": "verified",
+      "related_guide": "airflow-retries-timeouts-and-sla-alerting",
+      "related_guide_status": "topic-unverified",
+      "path": "skills/airflow-retries-sla/SKILL.md",
+      "line_count": 197
+    },
+    {
+      "name": "airflow-scheduling-data-intervals",
+      "description": "Get Airflow schedules right: cron vs timetable, data intervals, logical date, catchup, timezones, and DST. Use when runs fire at unexpected times or process the wrong window of data.",
+      "category": "airflow",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "airflow-data-interval-calculator",
+      "related_tool_status": "verified",
+      "related_guide": "airflow-data-intervals-and-logical-date",
+      "related_guide_status": "topic-unverified",
+      "path": "skills/airflow-scheduling-data-intervals/SKILL.md",
+      "line_count": 190
+    },
+    {
+      "name": "airflow-sensors-dependencies",
+      "description": "Wait for files, partitions, and upstream DAGs without burning worker slots: poke vs reschedule vs deferrable sensors, ExternalTaskSensor pitfalls, and dataset scheduling. Use for dependency waits. Use when a task must wait on data or an upstream DAG.",
+      "category": "airflow",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "dag-dependency-visualiser",
+      "related_tool_status": "verified",
+      "related_guide": "airflow-sensors-and-dataset-scheduling",
+      "related_guide_status": "topic-unverified",
+      "path": "skills/airflow-sensors-dependencies/SKILL.md",
+      "line_count": 194
+    },
+    {
+      "name": "anomaly-detection-data-quality",
+      "description": "Detect volume, freshness, and metric anomalies with statistical baselines that respect seasonality. Use when fixed thresholds flap, silent partial loads occur, or metric shifts need early warning.",
+      "category": "data-quality",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "anomaly-threshold-calculator",
+      "related_guide": "anomaly-detection-data-quality-guide",
+      "path": "skills/anomaly-detection-data-quality/SKILL.md",
+      "line_count": 200
+    },
+    {
+      "name": "aws-glue-etl-design",
+      "description": "Use when designing an AWS Glue ETL job - Spark vs Python shell vs Ray, DynamicFrame vs DataFrame, job bookmarks, Data Catalog/crawlers, IAM, DPU sizing, and cost controls - or deciding Glue vs EMR vs warehouse ELT.",
+      "license": "MIT",
+      "metadata": {
+        "author": "Stackpile",
+        "version": "1.0",
+        "category": "spark-kafka-aws",
+        "related_tools": "stackpile.dev/tools/preset-aws-data-engineering, stackpile.dev/tools/s3-storage-cost, stackpile.dev/tools/pyspark-template, stackpile.dev/tools/iam-least-privilege-analyser"
+      },
+      "path": "skills/aws-glue-etl-design/SKILL.md",
+      "line_count": 183
+    },
+    {
+      "name": "data-contracts-schema-evolution",
+      "description": "Define producer-consumer data contracts and evolve schemas without breaking downstream models. Use when a source schema changes, a new feed is onboarded, or breaking changes keep reaching production.",
+      "category": "data-quality",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "data-contract",
+      "related_guide": "data-contracts-guide",
+      "path": "skills/data-contracts-schema-evolution/SKILL.md",
+      "line_count": 206
+    },
+    {
+      "name": "data-modeling-star-schema",
+      "description": "Design star schemas with explicit grain, conformed dimensions, and additive measures. Use when building a fact table, splitting a wide table, or deciding fact vs dimension vs bridge for a new mart.",
+      "category": "data-modeling",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "star-schema",
+      "related_guide": "star-schema-design-guide",
+      "path": "skills/data-modeling-star-schema/SKILL.md",
+      "line_count": 197
+    },
+    {
+      "name": "data-pipeline-incident-postmortem",
+      "description": "Write a blameless data pipeline incident postmortem: timeline, blast radius, root cause, data correction and prevention actions. Use after stale, wrong, duplicated or missing data reached consumers. Use when writing up a pipeline incident after recovery.",
+      "category": "reliability",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "incident-postmortem",
+      "related_guide": "Incident triage and pipeline recovery",
+      "path": "skills/data-pipeline-incident-postmortem/SKILL.md",
+      "line_count": 193
+    },
+    {
+      "name": "data-quality-sodacl",
+      "description": "Write SodaCL checks for freshness, completeness, validity, and referential integrity that fail loudly and route to owners. Use when adding Soda scans to dbt/Airflow pipelines or replacing ad-hoc DQ SQL.",
+      "category": "data-quality",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "soda-gen",
+      "related_guide": "sodacl-data-quality-guide",
+      "path": "skills/data-quality-sodacl/SKILL.md",
+      "line_count": 207
+    },
+    {
+      "name": "dbt-debugging-errors",
+      "description": "Use when a dbt run, build, compile, test, or snapshot fails with compilation, database, Jinja, ref/source, adapter, or permission errors and the root cause is unclear.",
+      "category": "dbt",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "unverified",
+      "related_guide": "dbt error triage: compile vs runtime vs data failures",
+      "path": "skills/dbt-debugging-errors/SKILL.md",
+      "line_count": 254
+    },
+    {
+      "name": "dbt-incremental-models",
+      "description": "Use when converting a dbt model to incremental, choosing merge/delete+insert/append strategy, unique_key, late-arriving data handling, or fixing duplicate incremental rows.",
+      "category": "dbt",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "incremental-gen",
+      "related_guide": "dbt incremental strategies, unique keys, and late-arriving data",
+      "path": "skills/dbt-incremental-models/SKILL.md",
+      "line_count": 285
+    },
+    {
+      "name": "dbt-lineage-impact",
+      "description": "Use when assessing blast radius of a dbt model, column, source, or macro change: downstream models, exposures, tests, and owners affected before merging or deprecating.",
+      "category": "dbt",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "dbt-manifest-lineage",
+      "related_guide": "dbt lineage, exposures, and change impact analysis",
+      "path": "skills/dbt-lineage-impact/SKILL.md",
+      "line_count": 234
+    },
+    {
+      "name": "dbt-macros-jinja",
+      "description": "Use when writing or refactoring dbt macros and Jinja: reusable SQL fragments, adapter dispatch, vars, generate_schema_name, or fixing macro compile errors.",
+      "category": "dbt",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "dbt-jinja-macro-playground",
+      "related_guide": "dbt macros, Jinja patterns, and adapter dispatch",
+      "path": "skills/dbt-macros-jinja/SKILL.md",
+      "line_count": 283
+    },
+    {
+      "name": "dbt-migration-legacy-sql",
+      "description": "Use when migrating legacy SQL, stored procedures, or ETL jobs into dbt models with parity checks, dialect translation, dependency untangling, and cutover planning.",
+      "category": "dbt",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "sql-dialect",
+      "related_guide": "Migrating legacy SQL and ETL logic into dbt with parity",
+      "path": "skills/dbt-migration-legacy-sql/SKILL.md",
+      "line_count": 269
+    },
+    {
+      "name": "dbt-model-creation",
+      "description": "Use when creating a new dbt model, staging/intermediate/mart layer, ref/source wiring, materialization choice, or schema.yml for a model that does not exist yet.",
+      "category": "dbt",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "dbt-model",
+      "related_guide": "dbt model layers, naming, and materializations",
+      "path": "skills/dbt-model-creation/SKILL.md",
+      "line_count": 300
+    },
+    {
+      "name": "dbt-slim-ci",
+      "description": "Use when setting up or fixing dbt Slim CI: state:modified selection, defer to production, CI schema isolation, artifacts storage, or slow/full-refresh pull request builds.",
+      "category": "dbt",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "dbt-ci",
+      "related_guide": "dbt Slim CI with state selection and defer",
+      "path": "skills/dbt-slim-ci/SKILL.md",
+      "line_count": 255
+    },
+    {
+      "name": "dbt-snapshots-scd2",
+      "description": "Use when creating dbt snapshots for SCD Type 2 history: timestamp vs check strategy, unique_key, hard deletes, invalidate_hard_deletes, or querying current/historical rows.",
+      "category": "dbt",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "scd2-merge",
+      "related_guide": "dbt snapshots and slowly changing dimension history",
+      "path": "skills/dbt-snapshots-scd2/SKILL.md",
+      "line_count": 319
+    },
+    {
+      "name": "dbt-sources-freshness",
+      "description": "Use when declaring dbt sources, setting freshness warn/error thresholds, loaded_at_field, source tests, or diagnosing stale-source and freshness check failures.",
+      "category": "dbt",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "freshness-sla",
+      "related_guide": "dbt source declarations and freshness SLAs",
+      "path": "skills/dbt-sources-freshness/SKILL.md",
+      "line_count": 263
+    },
+    {
+      "name": "dbt-tests-and-contracts",
+      "description": "Use when adding dbt generic/singular tests, model contracts, accepted values, relationships, freshness checks, or deciding which columns deserve enforced data contracts.",
+      "category": "dbt",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "dbt-tests",
+      "related_guide": "dbt data tests, model contracts, and severity tuning",
+      "path": "skills/dbt-tests-and-contracts/SKILL.md",
+      "line_count": 300
+    },
+    {
+      "name": "de-cost-benchmark-report",
+      "description": "Produce an honest data platform cost benchmark: all-in cost per pipeline, model, table and dashboard across warehouses, with reproducible method. Use for warehouse comparison, FinOps reviews and migration business cases. Use when comparing warehouse or platform cost honestly.",
+      "category": "cost",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "warehouse-compare",
+      "related_guide": "Warehouse performance and cost optimization",
+      "path": "skills/de-cost-benchmark-report/SKILL.md",
+      "line_count": 187
+    },
+    {
+      "name": "de-resume-project-story",
+      "description": "Turn data engineering projects into honest resume bullets and interview stories: scope, architecture, your contribution, measured impact and trade-offs. Use for resume tailoring and project deep-dives in prep. Use when preparing a resume or interview project story.",
+      "category": "career",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "resume-builder",
+      "related_guide": "Resume keyword check",
+      "path": "skills/de-resume-project-story/SKILL.md",
+      "line_count": 187
+    },
+    {
+      "name": "de-sql-interview-drill",
+      "description": "Drill data engineering SQL interviews: joins, window functions, dedupe, SCD2, gaps-and-islands and aggregation with explain-your-reasoning practice. Preparation only, never live interview answers. Use when practising SQL for a data engineering interview.",
+      "category": "career",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "sql-playground",
+      "related_guide": "SQL query review and anti-patterns",
+      "path": "skills/de-sql-interview-drill/SKILL.md",
+      "line_count": 185
+    },
+    {
+      "name": "de-system-design-interview",
+      "description": "Prepare for data engineering system design interviews: requirements, ingestion, storage, modeling, orchestration, quality and cost trade-offs with a say-as-is structure. Preparation only, never live answers. Use when preparing for a DE system-design interview round.",
+      "category": "career",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "interview-prep-from-jd",
+      "related_guide": "Warehouse and schema design",
+      "path": "skills/de-system-design-interview/SKILL.md",
+      "line_count": 185
+    },
+    {
+      "name": "debezium-cdc-setup",
+      "description": "Use when setting up or reviewing Debezium CDC from a relational database to Kafka - connector config, snapshot modes, WAL/binlog prerequisites, topic naming, tombstones, schema history, and exactly the failure modes that silently lose changes.",
+      "license": "MIT",
+      "metadata": {
+        "author": "Stackpile",
+        "version": "1.0",
+        "category": "spark-kafka-aws",
+        "related_tools": "stackpile.dev/tools/debezium-gen, stackpile.dev/tools/kafka-topic, stackpile.dev/tools/avro-schema, stackpile.dev/tools/skill-debezium-and-kafka-connect-cdc"
+      },
+      "path": "skills/debezium-cdc-setup/SKILL.md",
+      "line_count": 184
+    },
+    {
+      "name": "etl-to-elt-modernization",
+      "description": "Modernize legacy ETL to ELT: inventory jobs, land raw data first, rebuild transforms in SQL/dbt, and prove parity before retiring Informatica, Talend or SSIS flows. Use for ETL migration and ELT redesign. Use when moving legacy ETL jobs into the warehouse.",
+      "category": "migration",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "sql-dialect",
+      "related_guide": "ETL, ELT and modernization strategy",
+      "path": "skills/etl-to-elt-modernization/SKILL.md",
+      "line_count": 194
+    },
+    {
+      "name": "gsc-indexing-audit-de-site",
+      "description": "Audit Google Search Console indexing for a data engineering content site: sitemaps, coverage states, canonicals, noindex, internal linking and crawl waste. Use when pages are discovered but not indexed.",
+      "category": "seo",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "sitemap-gen",
+      "related_guide": "Data catalog and discovery",
+      "path": "skills/gsc-indexing-audit-de-site/SKILL.md",
+      "line_count": 193
+    },
+    {
+      "name": "iceberg-table-maintenance",
+      "description": "Use when maintaining Apache Iceberg tables - snapshot expiry, small-file compaction, manifest/metadata cleanup, orphan file removal, partition evolution, and MERGE/upsert patterns - without breaking time travel or concurrent readers/writers.",
+      "license": "MIT",
+      "metadata": {
+        "author": "Stackpile",
+        "version": "1.0",
+        "category": "spark-kafka-aws",
+        "related_tools": "stackpile.dev/tools/iceberg-maint, stackpile.dev/tools/iceberg-table, stackpile.dev/tools/parquet-designer, stackpile.dev/tools/preset-apache-iceberg-lakehouse"
+      },
+      "path": "skills/iceberg-table-maintenance/SKILL.md",
+      "line_count": 183
+    },
+    {
+      "name": "kafka-consumer-lag-triage",
+      "description": "Use when a Kafka consumer group is lagging, falling behind, rebalancing repeatedly, or processing slower than producers, and you need to separate throughput, skew, rebalance, poison-message, and downstream causes with evidence.",
+      "license": "MIT",
+      "metadata": {
+        "author": "Stackpile",
+        "version": "1.0",
+        "category": "spark-kafka-aws",
+        "related_tools": "stackpile.dev/tools/kafka-lag, stackpile.dev/tools/kafka-partitions, stackpile.dev/tools/kafka-config, stackpile.dev/tools/log-triage-studio"
+      },
+      "path": "skills/kafka-consumer-lag-triage/SKILL.md",
+      "line_count": 180
+    },
+    {
+      "name": "kafka-topic-design",
+      "description": "Use when creating or reviewing a Kafka topic - partitions, replication, retention, compaction, keying/ordering, producer/consumer throughput sizing, or naming - before producers and consumers depend on it.",
+      "license": "MIT",
+      "metadata": {
+        "author": "Stackpile",
+        "version": "1.0",
+        "category": "spark-kafka-aws",
+        "related_tools": "stackpile.dev/tools/kafka-topic, stackpile.dev/tools/kafka-partitions, stackpile.dev/tools/kafka-config, stackpile.dev/tools/preset-apache-kafka-streaming"
+      },
+      "path": "skills/kafka-topic-design/SKILL.md",
+      "line_count": 180
+    },
+    {
+      "name": "lineage-blast-radius",
+      "description": "Trace upstream and downstream lineage to size the blast radius of a change, incident, or deprecation. Use before altering a table, dropping a column, or declaring an incident's impact. Use when sizing impact before changing a table or model.",
+      "category": "data-quality",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "sql-lineage",
+      "related_guide": "data-lineage-guide",
+      "path": "skills/lineage-blast-radius/SKILL.md",
+      "line_count": 189
+    },
+    {
+      "name": "pii-masking-governance",
+      "description": "Classify PII, apply masking/tokenization and access controls, and govern retention and erasure in analytics warehouses. Use when personal data enters a pipeline or lower environments need safe data.",
+      "category": "governance",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "pii-scan-mask",
+      "related_guide": "pii-masking-governance-guide",
+      "path": "skills/pii-masking-governance/SKILL.md",
+      "line_count": 192
+    },
+    {
+      "name": "pipeline-orchestrator-selection",
+      "description": "Choose between Airflow, Dagster, Prefect, dbt Cloud, Step Functions, and warehouse-native scheduling from workload, team, and operational constraints. Use before committing a platform. Use when choosing or replacing a pipeline orchestrator.",
+      "category": "orchestration",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "preset-apache-airflow-orchestration",
+      "related_tool_status": "verified",
+      "related_guide": "data-pipeline-orchestrator-comparison",
+      "related_guide_status": "topic-unverified",
+      "path": "skills/pipeline-orchestrator-selection/SKILL.md",
+      "line_count": 189
+    },
+    {
+      "name": "pyspark-job-design",
+      "description": "Use when designing a new PySpark batch job, choosing partitioning, joins, file format, idempotent writes, or reviewing a Spark job structure before implementation. Not for tuning an already-running slow job (use spark-performance-tuning).",
+      "license": "MIT",
+      "metadata": {
+        "author": "Stackpile",
+        "version": "1.0",
+        "category": "spark-kafka-aws",
+        "related_tools": "stackpile.dev/tools/pyspark-template, stackpile.dev/tools/spark-partition, stackpile.dev/tools/parquet-designer, stackpile.dev/tools/partition-advisor"
+      },
+      "path": "skills/pyspark-job-design/SKILL.md",
+      "line_count": 206
+    },
+    {
+      "name": "rag-for-data-docs",
+      "description": "Build retrieval-augmented generation over data documentation: schema, dbt docs, runbooks and metric definitions with chunking, citations, access control and evals. Use for data catalog Q&A and doc copilots. Use when answering questions over schemas and data docs.",
+      "category": "genai",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "ai-chatpdf",
+      "related_guide": "Data catalog and discovery",
+      "path": "skills/rag-for-data-docs/SKILL.md",
+      "line_count": 181
+    },
+    {
+      "name": "reconciliation-source-target",
+      "description": "Reconcile source and target counts, sums, and hashes to prove a load or migration is complete and correct. Use after migrations, backfills, and pipeline changes, or when finance totals disagree.",
+      "category": "data-quality",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "parity-runner",
+      "related_guide": "data-reconciliation-guide",
+      "path": "skills/reconciliation-source-target/SKILL.md",
+      "line_count": 190
+    },
+    {
+      "name": "s3-lakehouse-ingestion",
+      "description": "Use when designing S3 lakehouse ingestion - landing/bronze/silver/gold layout, partitioning and file sizing, format choice (Parquet/Iceberg), late/duplicate handling, lifecycle/storage-class and cost controls, and cataloguing for Athena/Spark/warehouse external tables.",
+      "license": "MIT",
+      "metadata": {
+        "author": "Stackpile",
+        "version": "1.0",
+        "category": "spark-kafka-aws",
+        "related_tools": "stackpile.dev/tools/s3-storage-cost, stackpile.dev/tools/storage-lifecycle-savings, stackpile.dev/tools/parquet-designer, stackpile.dev/tools/partition-advisor"
+      },
+      "path": "skills/s3-lakehouse-ingestion/SKILL.md",
+      "line_count": 180
+    },
+    {
+      "name": "scd2-dimensional-modeling",
+      "description": "Design and implement Slowly Changing Dimension Type 2 history with effective dating, surrogate keys, and idempotent merges. Use when attribute history must be preserved and point-in-time joins are required.",
+      "category": "data-modeling",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "scd2-merge",
+      "related_guide": "scd-type-2-guide",
+      "path": "skills/scd2-dimensional-modeling/SKILL.md",
+      "line_count": 204
+    },
+    {
+      "name": "schema-registry-avro-evolution",
+      "description": "Use when evolving Avro schemas in a schema registry - compatibility modes (backward/forward/full), adding/removing/renaming fields, defaults, enums, type changes, subject naming, and consumer/producer rollout order without breaking deserialization.",
+      "license": "MIT",
+      "metadata": {
+        "author": "Stackpile",
+        "version": "1.0",
+        "category": "spark-kafka-aws",
+        "related_tools": "stackpile.dev/tools/avro-schema, stackpile.dev/tools/avro-jsonschema, stackpile.dev/tools/schema-diff, stackpile.dev/tools/kafka-topic"
+      },
+      "path": "skills/schema-registry-avro-evolution/SKILL.md",
+      "line_count": 182
+    },
+    {
+      "name": "snowflake-account-usage-report",
+      "description": "Build recurring Snowflake ACCOUNT_USAGE reports: credits, queries, storage, users, monitors. Use when creating a weekly/monthly usage dashboard, chargeback, or anomaly alert from usage views.",
+      "category": "snowflake-cost",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "snowflake-credit-cost",
+      "related_guide": "DataEngineer Hub: Snowflake ACCOUNT_USAGE views and cost reporting",
+      "path": "skills/snowflake-account-usage-report/SKILL.md",
+      "line_count": 191
+    },
+    {
+      "name": "snowflake-copy-into-ingestion",
+      "description": "Load files into Snowflake with COPY INTO safely: stages, file formats, errors, idempotency. Use when ingesting CSV/JSON/Parquet from S3/GCS/Azure or debugging a failed COPY load.",
+      "category": "snowflake-ingestion",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "copy-into",
+      "related_guide": "DataEngineer Hub: Snowflake COPY INTO, stages and file formats",
+      "path": "skills/snowflake-copy-into-ingestion/SKILL.md",
+      "line_count": 181
+    },
+    {
+      "name": "snowflake-cortex-ai-pipeline",
+      "description": "Build governed Snowflake Cortex AI pipelines: LLM functions, embeddings, search, cost control. Use when classifying/summarising/extracting text or adding semantic search inside Snowflake.",
+      "category": "snowflake-ai",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "snowflake-cortex-ai-cost",
+      "related_guide": "DataEngineer Hub: Snowflake Cortex AI functions and LLM pipelines",
+      "path": "skills/snowflake-cortex-ai-pipeline/SKILL.md",
+      "line_count": 180
+    },
+    {
+      "name": "snowflake-cost-audit",
+      "description": "Audit Snowflake spend by warehouse, user, query and service. Use when credits spike, a bill needs explaining, idle warehouses are suspected, or finance asks who drove cost.",
+      "category": "snowflake-cost",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "snowflake-cost",
+      "related_guide": "DataEngineer Hub: Snowflake cost optimisation and credit management",
+      "path": "skills/snowflake-cost-audit/SKILL.md",
+      "line_count": 195
+    },
+    {
+      "name": "snowflake-merge-upsert",
+      "description": "Write correct Snowflake MERGE upserts and SCD handling without duplicates. Use when merging staging into a target, deduplicating source rows, or fixing MERGE duplicate-match errors.",
+      "category": "snowflake-ingestion",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "snowflake-merge",
+      "related_guide": "DataEngineer Hub: Snowflake MERGE, upsert and SCD Type 2 patterns",
+      "path": "skills/snowflake-merge-upsert/SKILL.md",
+      "line_count": 184
+    },
+    {
+      "name": "snowflake-query-optimization",
+      "description": "Speed up and cheapen a slow Snowflake query using Query Profile, pruning and spill signals. Use when a query is slow, scans too much, spills, queues, or costs too many credits.",
+      "category": "snowflake-cost",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "slow-query-checklist",
+      "related_guide": "DataEngineer Hub: Snowflake query performance tuning and Query Profile",
+      "path": "skills/snowflake-query-optimization/SKILL.md",
+      "line_count": 181
+    },
+    {
+      "name": "snowflake-rbac-least-privilege",
+      "description": "Design and audit Snowflake RBAC with least privilege: roles, grants, future grants, masking. Use when access is too broad, PUBLIC has grants, or a new team/service needs scoped access.",
+      "category": "snowflake-governance",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "snowflake-rbac",
+      "related_guide": "DataEngineer Hub: Snowflake RBAC, roles and least-privilege access control",
+      "path": "skills/snowflake-rbac-least-privilege/SKILL.md",
+      "line_count": 185
+    },
+    {
+      "name": "snowflake-streams-tasks-cdc",
+      "description": "Build Snowflake CDC with Streams and Tasks: change capture, scheduling, DAGs, staleness. Use when incrementally processing table changes or replacing cron ELT inside Snowflake.",
+      "category": "snowflake-ingestion",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "incremental-gen",
+      "related_guide": "DataEngineer Hub: Snowflake Streams, Tasks and CDC pipelines",
+      "path": "skills/snowflake-streams-tasks-cdc/SKILL.md",
+      "line_count": 187
+    },
+    {
+      "name": "snowflake-time-travel-recovery",
+      "description": "Recover Snowflake data with Time Travel, UNDROP and cloning after bad loads or deletes. Use when rows were deleted/overwritten, a table was dropped, or you must query data as of a past time.",
+      "category": "snowflake-governance",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "snowflake-time-travel-cost",
+      "related_guide": "DataEngineer Hub: Snowflake Time Travel, UNDROP and zero-copy cloning",
+      "path": "skills/snowflake-time-travel-recovery/SKILL.md",
+      "line_count": 181
+    },
+    {
+      "name": "snowflake-warehouse-sizing",
+      "description": "Right-size a Snowflake warehouse and set auto-suspend, multi-cluster and monitors. Use when queries queue, spill, run idle, or a warehouse size choice needs evidence not guesswork.",
+      "category": "snowflake-cost",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "snowflake-sizer",
+      "related_guide": "DataEngineer Hub: Snowflake virtual warehouse sizing and auto-suspend",
+      "path": "skills/snowflake-warehouse-sizing/SKILL.md",
+      "line_count": 180
+    },
+    {
+      "name": "spark-performance-tuning",
+      "description": "Use when a Spark/PySpark job is slow, OOMing, skewed, shuffling excessively, or producing small files, and you need evidence-led diagnosis from the Spark UI, explain plans, and stage metrics before changing configs.",
+      "license": "MIT",
+      "metadata": {
+        "author": "Stackpile",
+        "version": "1.0",
+        "category": "spark-kafka-aws",
+        "related_tools": "stackpile.dev/tools/spark-skew-shuffle-estimator, stackpile.dev/tools/spark-sizing, stackpile.dev/tools/spark-partition, stackpile.dev/tools/explain-visualizer"
+      },
+      "path": "skills/spark-performance-tuning/SKILL.md",
+      "line_count": 184
+    },
+    {
+      "name": "sql-dialect-migration",
+      "description": "Translate SQL between dialects (Snowflake, BigQuery, Postgres, Spark, SQL Server) preserving semantics, not just syntax. Use when porting queries or models and proving result parity across engines.",
+      "category": "sql",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "sql-dialect",
+      "related_guide": "sql-dialect-migration-guide",
+      "path": "skills/sql-dialect-migration/SKILL.md",
+      "line_count": 196
+    },
+    {
+      "name": "sql-query-review",
+      "description": "Review SQL for correctness, grain, joins, NULL handling, and cost before merge. Use when a query is slow, returns wrong totals, duplicates rows, or needs a production-ready rewrite with proof queries.",
+      "category": "sql",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "sql-anti-pattern-linter",
+      "related_guide": "sql-query-review-checklist",
+      "path": "skills/sql-query-review/SKILL.md",
+      "line_count": 211
+    },
+    {
+      "name": "streaming-watermarks-state",
+      "description": "Use when designing or debugging streaming aggregation/state - event time vs processing time, watermark delay, allowed lateness, window types, state TTL/size, exactly-once claims, and late-data handling in Spark Structured Streaming, Flink, or Kafka Streams.",
+      "license": "MIT",
+      "metadata": {
+        "author": "Stackpile",
+        "version": "1.0",
+        "category": "spark-kafka-aws",
+        "related_tools": "stackpile.dev/tools/streaming-gen, stackpile.dev/tools/kafka-lag, stackpile.dev/tools/preset-apache-flink-stream-processing, stackpile.dev/tools/skill-streaming-and-messaging-systems"
+      },
+      "path": "skills/streaming-watermarks-state/SKILL.md",
+      "line_count": 180
+    },
+    {
+      "name": "text-to-sql-evaluation",
+      "description": "Evaluate text-to-SQL systems honestly: golden question sets, execution accuracy, result parity, safety checks and failure taxonomy. Use before shipping natural-language querying over warehouse data. Use when measuring whether text-to-SQL is safe to ship.",
+      "category": "genai",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "sql-validator",
+      "related_guide": "Semantic layer and metric governance",
+      "path": "skills/text-to-sql-evaluation/SKILL.md",
+      "line_count": 183
+    },
+    {
+      "name": "warehouse-migration-parity",
+      "description": "Prove source and target warehouses match after migration: row counts, checksums, aggregates, nulls, duplicates and cutover gates. Use for parity checks, reconciliation, migration sign-off or mismatched totals. Use when signing off a warehouse migration cutover.",
+      "category": "migration",
+      "version": "1.0.0",
+      "updated": "2026-12-27",
+      "related_tool": "parity-runner",
+      "related_guide": "Data migration and platform cutover",
+      "path": "skills/warehouse-migration-parity/SKILL.md",
+      "line_count": 210
+    }
+  ]
+}

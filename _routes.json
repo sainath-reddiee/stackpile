@@ -31,6 +31,10 @@
     "/favicon.svg",
     "/apple-touch-icon.png",
     "/sitemap.xml",
-    "/sitemap-*.xml"
+    "/sitemap-*.xml",
+    "/skills",
+    "/skills/*",
+    "/assets/skills.css",
+    "/assets/skills.js"
   ]
 }

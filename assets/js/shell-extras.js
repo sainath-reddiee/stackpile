@@ -89,6 +89,7 @@ function build(){
     +'<a class="bd-link" href="'+(typeof spLocaleUrl==="function"?spLocaleUrl("/page/privacy"):"/page/privacy")+'" data-nav-page="privacy" data-bd-link>Privacy</a>'
     +'<a class="bd-link" href="'+(typeof spLocaleUrl==="function"?spLocaleUrl("/page/install"):"/page/install")+'" data-nav-page="install" data-bd-link>Install Stackpile</a>'
     +'<a class="bd-link" href="'+(typeof spLocaleUrl==="function"?spLocaleUrl("/page/sponsors"):"/page/sponsors")+'" data-nav-page="sponsors" data-bd-link>Sponsor a slot</a>'
+    +'<a class="bd-link" href="/skills" data-bd-link>DE Agent Skills (60)</a>'
     +'<a class="bd-link" href="'+(typeof spLocaleUrl==="function"?spLocaleUrl("/page/coffee"):"/page/coffee")+'" data-nav-page="coffee" data-bd-link>Support Stackpile</a>'
     +'</nav></div>';
   document.body.appendChild(backdrop);document.body.appendChild(drawer);

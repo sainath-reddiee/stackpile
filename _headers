@@ -117,3 +117,18 @@
 /assets/i18n-depth/*
   ! Cache-Control
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/skills
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/skills/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/assets/skills.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400
+
+/assets/skills.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400
+
+/assets/data/skills.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

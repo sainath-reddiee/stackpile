@@ -55,9 +55,12 @@
     return out;
   }
 
-  function relatedHtml(list){
-    if(!list.length)return "";
-    return '<div class="td-rel">'+list.map(function(x){
+  var SKILL_FOR_TOOL={"airflow-connection-uri-builder": "airflow-connections-hygiene", "airflow-dag": "airflow-dag-design", "airflow-data-interval-calculator": "airflow-scheduling-data-intervals", "airflow-retry-timeout": "airflow-retries-sla", "airflow-validator": "airflow-dag-validation-review", "anomaly-threshold-calculator": "anomaly-detection-data-quality", "avro-schema": "schema-registry-avro-evolution", "backfill-planner": "airflow-backfill-replay", "copy-into": "snowflake-copy-into-ingestion", "dag-dependency-visualiser": "airflow-sensors-dependencies", "data-contract": "data-contracts-schema-evolution", "dbt-ci": "dbt-slim-ci", "dbt-jinja-macro-playground": "dbt-macros-jinja", "dbt-manifest-lineage": "dbt-lineage-impact", "dbt-model": "dbt-model-creation", "dbt-tests": "dbt-tests-and-contracts", "debezium-gen": "debezium-cdc-setup", "freshness-sla": "dbt-sources-freshness", "iceberg-maint": "iceberg-table-maintenance", "incident-postmortem": "data-pipeline-incident-postmortem", "incremental-gen": "dbt-incremental-models", "interview-prep-from-jd": "de-system-design-interview", "kafka-lag": "kafka-consumer-lag-triage", "kafka-topic": "kafka-topic-design", "log-triage-studio": "airflow-failure-triage", "parity-runner": "reconciliation-source-target", "pii-scan-mask": "pii-masking-governance", "pipeline-cost-per-run": "de-cost-benchmark-report", "pyspark-template": "pyspark-job-design", "resume-builder": "de-resume-project-story", "scd2-merge": "scd2-dimensional-modeling", "slow-query-checklist": "snowflake-query-optimization", "snowflake-cortex-ai-cost": "snowflake-cortex-ai-pipeline", "snowflake-cost": "snowflake-cost-audit", "snowflake-credit-cost": "snowflake-account-usage-report", "snowflake-merge": "snowflake-merge-upsert", "snowflake-rbac": "snowflake-rbac-least-privilege", "snowflake-sizer": "snowflake-warehouse-sizing", "snowflake-time-travel-cost": "snowflake-time-travel-recovery", "soda-gen": "data-quality-sodacl", "spark-skew-shuffle-estimator": "spark-performance-tuning", "sql-anti-pattern-linter": "sql-query-review", "sql-dialect": "sql-dialect-migration", "sql-lineage": "lineage-blast-radius", "sql-playground": "de-sql-interview-drill", "star-schema": "data-modeling-star-schema", "streaming-gen": "streaming-watermarks-state"};
+  function relatedHtml(list,t){
+    var sk=(t&&t.cat==="Data Engineering"&&SKILL_FOR_TOOL[t.id])?SKILL_FOR_TOOL[t.id]:null;
+    var chip=sk?'<a class="td-rel-card" href="/skills/'+esc(sk)+'" style="--cc:'+esc(catColor(t.cat))+'"><b>Agent skill: '+esc(sk)+'</b><span>Installable SKILL.md workflow for this job \u2014 copy into Muse or install from GitHub.</span></a>':"";
+    if(!list.length)return chip?'<div class="td-rel">'+chip+'</div>':"";
+    return '<div class="td-rel">'+chip+list.map(function(x){
       return '<a class="td-rel-card" href="/tool/'+esc(x.id)+'" data-td-goto="'+esc(x.id)+'" style="--cc:'+esc(catColor(x.cat))+'">'+(typeof spToolIcon==="function"?spToolIcon(x,"cat-ico"):"")+'<b>'+esc(tName(x))+'</b><span>'+esc((function(d){return d.length>92?d.slice(0,90).replace(/\s+\S*$/,"")+"…":d;})(typeof tDesc==="function"?tDesc(x):x.desc))+'</span></a>';
     }).join("")+'</div>';
   }
@@ -137,8 +140,8 @@
     if(!d){
       if(howto)howto.style.display="";
       host.className="tdocs tdocs-lite";
-      host.innerHTML=rel.length?'<h4 class="td-lite-h">Related tools</h4>'+relatedHtml(rel):"";
-      host.hidden=!rel.length;
+      host.innerHTML=(rel.length||SKILL_FOR_TOOL[t.id])?'<h4 class="td-lite-h">Related tools</h4>'+relatedHtml(rel,t):"";
+      host.hidden=!(rel.length||SKILL_FOR_TOOL[t.id]);
       return;
     }
     host.hidden=false;host.className="tdocs";
@@ -149,7 +152,7 @@
     var h='<div class="td-tabs" role="tablist" aria-label="'+esc(tName(t))+' documentation">'+tabs.map(function(x,i){
       return '<button type="button" role="tab" class="td-tab td-t-'+x[0]+(i===0?" on":"")+'" id="tdt-'+x[0]+'" aria-controls="tdp-'+x[0]+'" aria-selected="'+(i===0)+'" tabindex="'+(i===0?0:-1)+'" data-td-tab="'+x[0]+'">'+x[1]+(x[0]==="recipes"?' <i>'+d.recipes.length+"</i>":"")+"</button>";
     }).join("")+"</div>";
-    var bodies={guide:guideHtml(t,d,basics),cheat:avail.cheat?cheatHtml(d):"",recipes:avail.recipes?recipesHtml(d):"",faq:avail.faq?faqHtml(d):"",related:relatedHtml(rel)};
+    var bodies={guide:guideHtml(t,d,basics),cheat:avail.cheat?cheatHtml(d):"",recipes:avail.recipes?recipesHtml(d):"",faq:avail.faq?faqHtml(d):"",related:relatedHtml(rel,t)};
     h+=tabs.map(function(x,i){return '<div class="td-panel td-p-'+x[0]+'" role="tabpanel" id="tdp-'+x[0]+'" aria-labelledby="tdt-'+x[0]+'"'+(i===0?"":" hidden")+">"+bodies[x[0]]+"</div>";}).join("");
     host.innerHTML=h;
   }
