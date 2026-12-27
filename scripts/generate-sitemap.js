@@ -201,6 +201,7 @@ toolIds.forEach((id) => {
 
 let total = 0;
 const indexEntries = [];
+const childFiles = [];
 for (const [name, entries] of Object.entries(groups)) {
   const body =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -208,6 +209,7 @@ for (const [name, entries] of Object.entries(groups)) {
     entries.join("") +
     "</urlset>\n";
   const file = "sitemap-" + name + ".xml";
+  childFiles.push(file);
   fs.writeFileSync(path.join(ROOT, file), body, "utf8");
   total += entries.length;
   const maxDate = entries.reduce((a, e) => {
@@ -226,6 +228,7 @@ for (const [name, entries] of Object.entries(groups)) {
    index path to ~39k localized URLs. Child lastmod = newest lastmod
    inside the child file, never a blanket "today". */
 for (const file of fs.readdirSync(ROOT).filter((f) => /^sitemap-(i18n-[a-z]+|skills)\.xml$/.test(f)).sort()) {
+  childFiles.push(file);
   let maxDate = "";
   try {
     for (const m of fs.readFileSync(path.join(ROOT, file), "utf8").matchAll(/<lastmod>([^<]+)<\/lastmod>/g))
@@ -241,6 +244,21 @@ const indexBody =
   indexEntries.join("") +
   "</sitemapindex>\n";
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), indexBody, "utf8");
+/* Keep robots.txt Sitemap lines in sync with the index: index first,
+   then every child in index order. GSC showed the index stuck at 0
+   discovered while children read fine individually, so each child is
+   also declared directly. Only Sitemap: lines are rewritten; all other
+   robots.txt content (User-agent groups, Allow/Disallow) is preserved
+   byte-for-byte. Skipped if robots.txt is absent (never invented). */
+try {
+  const robotsPath = path.join(ROOT, "robots.txt");
+  const base = fs.readFileSync(robotsPath, "utf8").replace(/^Sitemap:.*\r?\n?/gm, "");
+  const lines = ["sitemap.xml", ...childFiles].map((f) => "Sitemap: " + ORIGIN + "/" + f);
+  fs.writeFileSync(robotsPath, (base.endsWith("\n") ? base : base + "\n") + lines.join("\n") + "\n", "utf8");
+  console.log("Wrote robots.txt Sitemap lines —", lines.length);
+} catch (e) {
+  if (e.code !== "ENOENT") throw e;
+}
 /* Prune state for paths no longer in any sitemap. */
 const live = new Set();
 for (const entries of Object.values(groups))
