@@ -768,6 +768,27 @@ def catalog_page(skills, categories):
 """
 
 
+def not_found_page(count):
+    # Unknown /skills/<slug> must return a real HTTP 404, zero-CPU: Pages
+    # serves the closest 404.html up the tree, so skills/404.html is the
+    # live mechanism (no _redirects 404-status rule -- unsupported and
+    # ignored; no top-level 404.html -- that disables SPA fallback).
+    # skills-404.html is the same body at the root, kept as the direct /
+    # fallback copy. Asset refs are absolute so both depths resolve.
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skill not found \u2014 Stackpile</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/skills.css?v={ASSET_VERSION}"></head><body>
+{header()}
+<main class="wrap" id="main">
+<div class="hero"><h1>Skill not found</h1><p>That data engineering skill does not exist (yet).</p>
+<p><a class="crumb" href="/skills">Browse all {count} data engineering skills \u2192</a></p></div>
+</main>
+{footer()}
+</body></html>
+"""
+
+
 def sitemap(skills):
     urls = [(f"{SITE}/skills", max((s["updated"] for s in skills if s["updated"]), default=""), "0.8")]
     urls += [(f"{SITE}/skills/{s['name']}", s["updated"], "0.6") for s in skills]
@@ -898,6 +919,8 @@ def main(argv=None):
     for s in skills:
         related = [r for r in skills if r["category"] == s["category"] and r["name"] != s["name"]]
         write(f"skills/{s['name']}/index.html", skill_page(s, related))
+    write("skills/404.html", not_found_page(len(skills)))
+    write("skills-404.html", not_found_page(len(skills)))
     write("sitemap-skills.xml", sitemap(skills))
     write("llms-skills.txt", llms_section(skills, categories))
 
@@ -907,6 +930,8 @@ def main(argv=None):
     for rel in written:
         if not rel.endswith(".html"):
             continue
+        if rel in ("skills/404.html", "skills-404.html"):
+            continue  # noindex 404 body: no canonical, shared title by design
         text = (out / rel).read_text(encoding="utf-8")
         for dead in ("/pipelines", "/suites"):
             if f'href="{dead}"' in text:
@@ -920,7 +945,8 @@ def main(argv=None):
             titles.add(t.group(1))
         if c:
             canonicals.add(c.group(1))
-    html_count = sum(1 for r in written if r.endswith(".html"))
+    html_count = sum(1 for r in written if r.endswith(".html")
+                     and r not in ("skills/404.html", "skills-404.html"))
     print(f"mapping source: {mapping_source}")
     cat_counts = ", ".join(
         f"{c}={sum(1 for s in skills if s['category'] == c)}" for c in categories)
@@ -931,7 +957,8 @@ def main(argv=None):
     for rel in sorted(written):
         if not rel.startswith("skills/") or rel == "skills/index.html":
             print(f"  {rel}: {written[rel]} bytes")
-    sizes = [v for k, v in written.items() if k.startswith("skills/") and k != "skills/index.html"]
+    sizes = [v for k, v in written.items() if k.startswith("skills/")
+             and k not in ("skills/index.html", "skills/404.html")]
     if sizes:
         print(f"  skill pages: min {min(sizes)} / max {max(sizes)} / avg {sum(sizes)//len(sizes)} bytes")
     for w in warnings:

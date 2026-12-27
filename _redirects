@@ -1,15 +1,25 @@
-# Owner console is a real static page, never the SPA shell. These rules
-# must stay before the SPA fallback: /admin/sponsors/ is a directory URL,
-# and without an explicit rewrite the fallback can serve index.html there
-# (the SPA then boots its default json-format tool on the admin URL).
+# Owner console is a real static page, never the SPA shell. These explicit
+# rewrites must stay: /admin/sponsors/ is a directory URL, and without them
+# the native Pages SPA fallback can serve index.html there (the SPA then
+# boots its default json-format tool on the admin URL).
 /admin  /admin/sponsors/  302
 /admin/sponsors  /admin/sponsors/index.html  200
 /admin/sponsors/  /admin/sponsors/index.html  200
 # Cloudflare Pages serves a real file before any redirect.
 # /assets/*, robots.txt, sitemap.xml, llms.txt, and index.html stay themselves.
-# This rule is last: unknown paths (tools, blog, categories) return the app with HTTP 200.
-# DE Skills are English-only static pages (excluded from Functions).
-# Localized links land on the English catalog; unknown slugs 404 for real.
+# There is deliberately NO /* catch-all and NO 404-status rule here:
+# _redirects only supports 301/302/303/307/308 and 200 proxying, so a
+# "... 404" line is ignored (that was the /skills soft-404). Fallback is
+# native Pages behaviour: unmatched non-skills paths serve index.html
+# (SPA shell, HTTP 200; the middleware still 404s unknown navigations
+# first), and unmatched /skills/* paths serve skills/404.html with a
+# real HTTP 404 (closest 404.html up the tree). Never add a top-level
+# 404.html: it disables the SPA fallback sitewide.
+# DE Skills are English-only static pages (excluded from Functions in
+# _routes.json, including the localized forms below, so these 301s are
+# applied by static serving instead of being intercepted by middleware).
+# Localized links land on the English catalog; an unknown localized slug
+# chains 301 -> /skills/<unknown> -> real 404 via skills/404.html.
 /ar/skills  /skills  301
 /ar/skills/*  /skills/:splat  301
 /de/skills  /skills  301
@@ -42,5 +52,3 @@
 /vi/skills/*  /skills/:splat  301
 /zh/skills  /skills  301
 /zh/skills/*  /skills/:splat  301
-/skills/*  /skills-404.html  404
-/*    /index.html   200

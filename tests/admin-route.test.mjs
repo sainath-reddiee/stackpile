@@ -7,12 +7,13 @@ import assert from "node:assert";
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
 
-// 1. _redirects: explicit admin rewrites BEFORE the SPA fallback.
+// 1. _redirects: explicit admin rewrites; NO /* catch-all (native Pages
+// SPA fallback serves the shell; a /* proxy would shadow skills/404.html).
 const redirects = read("_redirects");
 const adminRule = redirects.indexOf("/admin/sponsors/  /admin/sponsors/index.html  200");
-const spaRule = redirects.indexOf("/*    /index.html   200");
 assert(adminRule >= 0, "admin rewrite rule missing");
-assert(spaRule > adminRule, "SPA fallback must stay after admin rules");
+assert(!/^\/\*\s+\/index\.html\s+200/m.test(redirects),
+  "/* catch-all must stay removed (native SPA fallback + skills/404.html)");
 assert(redirects.includes("/admin/sponsors  /admin/sponsors/index.html  200"));
 
 // 2. Static admin page exists and is not the SPA shell.
