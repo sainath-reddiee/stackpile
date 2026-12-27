@@ -387,15 +387,18 @@ header.top .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .badge{border:1.5px solid var(--border);background:var(--card);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600}
 .badge.primary{border-color:var(--teal);color:var(--teal)} .badge.warn{border-color:var(--orange)}
-.controls{position:sticky;top:0;background:var(--bg);padding:14px 0 10px;z-index:5}
+.controls{position:sticky;top:0;background:var(--bg);padding:10px 0 8px;z-index:5}
 input[type=search]{width:100%;min-height:48px;font-size:16px;padding:12px 14px;border:2px solid var(--border);border-radius:12px;background:#fff;color:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{min-height:44px;padding:10px 14px;border-radius:999px;border:2px solid var(--border);background:var(--card);color:var(--ink);font:600 14px system-ui;cursor:pointer}
+.chips{display:flex;flex-wrap:nowrap;gap:8px;margin-top:8px;padding:4px 2px;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding:0 2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:10px 14px;border-radius:999px;border:2px solid var(--border);background:var(--card);color:var(--ink);font:600 14px system-ui;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.count{color:var(--muted);font-size:14px;margin:10px 0 0}
+.count{color:var(--muted);font-size:14px;margin:6px 0 0}
 .grid{display:grid;grid-template-columns:1fr;gap:14px;padding:16px 0 28px}
 @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
-@media(min-width:960px){.grid{grid-template-columns:1fr 1fr 1fr}}
+section.block,.grid{scroll-margin-top:170px}
+@media(min-width:960px){.grid{grid-template-columns:1fr 1fr 1fr}.chips{flex-wrap:wrap;overflow-x:visible}section.block,.grid{scroll-margin-top:320px}}
+@media(max-height:500px){.controls{position:static}section.block,.grid{scroll-margin-top:16px}}
 .card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .card h3{font-size:17px;margin:0;overflow-wrap:anywhere} .card h3 a{color:var(--ink);text-decoration:none;display:block;padding:4px 0}
 .card p{margin:0;color:var(--muted);font-size:15px;flex:1}
