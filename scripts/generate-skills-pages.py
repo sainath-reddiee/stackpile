@@ -46,7 +46,7 @@ SITE = "https://stackpile.dev"
 REPO = "sainath-reddiee/data-engineering-skills"
 # Bump on any skills.css/skills.js change: assets serve max-age=86400 SWR,
 # unversioned refs leave phones on stale CSS for 24h (27 Dec 2026 incident).
-ASSET_VERSION = "20261227b"
+ASSET_VERSION = "20261227c"
 GITHUB_BLOB = f"https://github.com/{REPO}/blob/main/skills"
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -377,24 +377,35 @@ def load_mapping(mapping_json, mapping_csv, skills_dir):
 # Assets: cream tokens adapted from prototype site/skills.css
 # --------------------------------------------------------------------------
 
-CSS = """:root{--bg:#faf1e2;--ink:#241a10;--orange:#fb8b24;--pink:#f2517c;--teal:#0e7a5f;--border:#e7d8bd;--card:#fffaf0;--muted:#6b5a44}
+CSS = """:root{--bg:#faf1e2;--ink:#26190e;--orange:#fb8b24;--pink:#f2517c;--teal:#0e7a5f;--line:#e7d9bf;--border:2px solid #26190e;--card:#fffdf7;--panel:#fffdf7;--sidebar:#fdf8ec;--muted:#6b5b48}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
 a{color:var(--teal)} .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
-header.top{border-bottom:2px solid var(--border);background:var(--card)}
-header.top .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
-.logo{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none;min-height:44px;display:flex;align-items:center}
-.logo b{color:var(--orange)} nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-weight:600;text-decoration:none}
+.sp-head{background:var(--bg);border-bottom:1.5px solid var(--line)}
+.sp-skip{position:fixed;top:10px;left:10px;z-index:500;background:var(--panel);border:var(--border);border-radius:999px;padding:10px 18px;font-weight:800;color:var(--ink);text-decoration:none;box-shadow:3px 3px 0 var(--ink);transform:translateY(-300%)}
+.sp-skip:focus-visible{transform:none}
+.sp-head-in{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px}
+.sp-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;flex:0 0 auto;color:var(--ink);text-decoration:none;border-radius:12px}
+.sp-mark{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px;background:#fff;border:var(--border);border-radius:10px;box-shadow:3px 3px 0 rgba(38,25,14,.12)}
+.sp-word{display:flex;flex-direction:column;line-height:1.05}
+.sp-word b{font-family:Nunito,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:20px;font-weight:900;letter-spacing:-.02em}
+.sp-word small{font-size:11.5px;font-weight:700;color:var(--muted)}
+.sp-nav{display:flex;gap:8px;margin-left:auto;padding:4px 2px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-padding:0 2px}
+.sp-nav::-webkit-scrollbar{display:none}
+.sp-pill{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--panel);color:var(--ink);border:var(--border);border-radius:999px;box-shadow:3px 3px 0 rgba(38,25,14,.12);font-size:14.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.sp-pill[aria-current=page],.sp-pill.sp-active{background:var(--teal);color:#fff;border-color:#083d30}
+@media(hover:hover){.sp-pill:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 rgba(38,25,14,.16)}}
+@media(max-width:700px){.sp-head-in{flex-wrap:wrap;gap:0 10px;padding-top:8px;padding-bottom:6px}.sp-nav{order:3;flex:1 1 calc(100% + 32px);margin:0 -16px;padding:6px 12px 8px;gap:5px;scroll-padding:0 12px}.sp-pill{padding:0 9px;font-size:13px;letter-spacing:-.01em}}
 .hero{padding:36px 0 8px} .hero h1{font-size:clamp(28px,7vw,46px);line-height:1.12;margin:0 0 12px}
 .hero h1 .o{color:var(--orange)} .hero h1 .p{color:var(--pink)} .hero p{max-width:68ch;color:var(--muted);margin:0 0 14px}
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.badge{border:1.5px solid var(--border);background:var(--card);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600}
+.badge{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600}
 .badge.primary{border-color:var(--teal);color:var(--teal)} .badge.warn{border-color:var(--orange)}
 .controls{position:sticky;top:0;background:var(--bg);padding:10px 0 8px;z-index:5}
-input[type=search]{width:100%;min-height:48px;font-size:16px;padding:12px 14px;border:2px solid var(--border);border-radius:12px;background:#fff;color:var(--ink)}
+input[type=search]{width:100%;min-height:48px;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 .chips{display:flex;flex-wrap:nowrap;gap:8px;margin-top:8px;padding:4px 2px;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding:0 2px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:10px 14px;border-radius:999px;border:2px solid var(--border);background:var(--card);color:var(--ink);font:600 14px system-ui;cursor:pointer}
+.chip{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:10px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 14px system-ui;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{color:var(--muted);font-size:14px;margin:6px 0 0}
 .grid{display:grid;grid-template-columns:1fr;gap:14px;padding:16px 0 28px}
@@ -402,7 +413,7 @@ input[type=search]{width:100%;min-height:48px;font-size:16px;padding:12px 14px;b
 section.block,.grid{scroll-margin-top:170px}
 @media(min-width:960px){.grid{grid-template-columns:1fr 1fr 1fr}.chips{flex-wrap:wrap;overflow-x:visible}section.block,.grid{scroll-margin-top:320px}}
 @media(max-height:500px){.controls{position:static}section.block,.grid{scroll-margin-top:16px}}
-.card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .card h3{font-size:17px;margin:0;overflow-wrap:anywhere} .card h3 a{color:var(--ink);text-decoration:none;display:block;padding:4px 0}
 .card p{margin:0;color:var(--muted);font-size:15px;flex:1}
 .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
@@ -410,7 +421,24 @@ section.block,.grid{scroll-margin-top:170px}
 .tag.tool{background:#e2f2ec;color:var(--teal);overflow-wrap:anywhere}
 .open{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none}
 section.block{padding:10px 0 30px} section.block h2{font-size:24px}
-footer{border-top:2px solid var(--border);background:var(--card);padding:22px 0 34px;color:var(--muted);font-size:14px}
+.sp-foot{padding:34px 0 28px}
+.sp-foot-card{background:var(--panel);border:var(--border);border-radius:24px;box-shadow:5px 5px 0 rgba(38,25,14,.14);padding:clamp(20px,3vw,32px) clamp(18px,3vw,34px) 18px}
+.sp-foot-grid{display:grid;grid-template-columns:minmax(230px,1.6fr) repeat(3,minmax(120px,.8fr));gap:26px 32px}
+.sp-fbrand{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+.sp-fbrand .sp-word b{font-size:22px}
+.sp-fbrand p{margin:0;color:var(--muted);font-size:14.5px;max-width:38ch}
+.sp-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--sidebar);font-size:12.5px;font-weight:800;color:var(--muted)}
+.sp-badge i{width:8px;height:8px;border-radius:50%;background:#22c55e}
+.sp-fcol{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.sp-fcol>span{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.sp-fa{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:none}
+.sp-fa:hover{color:var(--pink);text-decoration:underline}
+.sp-fa[aria-current=page],.sp-fa.sp-active{color:var(--teal)}
+.sp-foot-base{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;border-top:2px solid var(--line);margin-top:16px;padding-top:14px;color:var(--muted);font-size:13.5px}
+.sp-foot-base a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none}
+.sp-foot-base a:hover{text-decoration:underline}
+@media(max-width:860px){.sp-foot-grid{grid-template-columns:1fr 1fr}.sp-fbrand{grid-column:1/-1}}
+@media(max-width:420px){.sp-foot-grid{gap:18px 16px}.sp-foot-card{border-radius:18px}}
 pre{background:#241a10;color:#faf1e2;border-radius:12px;padding:14px;overflow-x:auto;font-size:13.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .btn{min-height:48px;padding:12px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--orange);color:var(--ink);font:700 15px system-ui;cursor:pointer}
@@ -427,10 +455,10 @@ article.skill p,article.skill li{overflow-wrap:anywhere}
 article.skill li{margin:4px 0} article.skill li>pre{margin:8px 0}
 article.skill :not(pre)>code{background:#fdeeda;border-radius:6px;padding:1px 5px;font-size:.92em;overflow-wrap:anywhere}
 article.skill blockquote{border-left:4px solid var(--orange);background:#fff6e8;margin:14px 0;padding:4px 16px;border-radius:0 12px 12px 0}
-article.skill hr{border:0;border-top:2px solid var(--border);margin:26px 0}
-.table-wrap{overflow-x:auto;margin:14px 0;border:2px solid var(--border);border-radius:12px;background:var(--card)}
+article.skill hr{border:0;border-top:2px solid var(--line);margin:26px 0}
+.table-wrap{overflow-x:auto;margin:14px 0;border:2px solid var(--line);border-radius:12px;background:var(--card)}
 .table-wrap table{border-collapse:collapse;width:100%;font-size:14.5px}
-.table-wrap th,.table-wrap td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.table-wrap th,.table-wrap td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .table-wrap thead th{background:#fdeeda}
 .lede{color:var(--muted);max-width:72ch}
 [hidden]{display:none!important}
@@ -459,6 +487,12 @@ JS = """/* Stackpile skills pages: copy buttons only. No framework, no tracking.
       navigator.clipboard.writeText(text).then(function () { done(btn, true); }, fallback);
     } else { fallback(); }
   }
+  var nav = document.querySelector(".sp-nav");
+  var cur = nav && nav.querySelector(".sp-pill.sp-active");
+  if (nav && cur && nav.scrollWidth > nav.clientWidth) {
+    var nr = nav.getBoundingClientRect(), cr = cur.getBoundingClientRect();
+    if (cr.right > nr.right) { nav.scrollLeft += cr.right - nr.right + 8; }
+  }
   document.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest("[data-copy-target],[data-copy-json]") : null;
     if (!btn) { return; }
@@ -484,25 +518,66 @@ q.addEventListener("input",apply);apply();})();"""
 # Page templates
 # --------------------------------------------------------------------------
 
-def header():
-    return ('<header class="top"><div class="wrap">'
-            '<a class="logo" href="/">Stack<b>pile</b></a>'
-            '<nav aria-label="Main"><a href="/">Tools</a>'
-            '<a href="/data-engineering">Data Engineering</a>'
-            '<a href="/pipelines">Pipelines</a>'
-            '<a href="/skills" aria-current="page">Skills</a></nav>'
+LOGO_SVG = """<svg viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true"><rect x="3.5" y="22" width="25" height="6" rx="3" fill="#241a10"/><rect x="6" y="14.5" width="20" height="6" rx="3" fill="#fb8b24"/><rect x="8.5" y="7" width="15" height="6" rx="3" fill="#0e7a5f"/><circle cx="25.4" cy="10" r="2.2" fill="#f2517c"/></svg>"""
+
+
+def header(current=False):
+    # Non-sticky slim header mirroring the main site (logo mark + wordmark,
+    # .hnav-style pills). Real routes only: Pipelines is /page/pipelines,
+    # Suites is /page/suites (bare /pipelines and /suites 404 live).
+    return ('<a class="sp-skip" href="#main">Skip to content</a>'
+            '<header class="sp-head"><div class="wrap sp-head-in">'
+            '<a class="sp-logo" href="/" aria-label="Stackpile home">'
+            f'<span class="sp-mark" aria-hidden="true">{LOGO_SVG}</span>'
+            '<span class="sp-word"><b>Stackpile</b><small>Data-stack toolkit</small></span></a>'
+            '<nav class="sp-nav" aria-label="Main">'
+            '<a class="sp-pill" href="/">Tools</a>'
+            '<a class="sp-pill" href="/data-engineering">Data Engineering</a>'
+            '<a class="sp-pill" href="/page/pipelines">Pipelines</a>'
+            '<a class="sp-pill sp-active" href="/skills"'
+            + (' aria-current="page"' if current else '') + '>Skills</a></nav>'
             "</div></header>")
 
 
-def footer():
-    return ('<footer><div class="wrap">'
-            '<p><strong>Stackpile Data Engineering Skills</strong> — '
-            '<a href="/">stackpile.dev</a> · <a href="/data-engineering">Data Engineering tools</a> · '
-            '<a href="/pipelines">Pipelines</a> · <a href="/skills">All 60 skills</a> · '
-            f'<a href="https://github.com/{REPO}" rel="noopener">GitHub source</a></p>'
-            "<p>Skills are in English — agent instructions install as-is. "
-            "Copy-paste a SKILL.md into your agent, or install from GitHub.</p>"
-            "</div></footer>")
+def footer(current=False):
+    # Main-site .fx footer card: brand + Explore/About/Help columns, every
+    # href a verified live route (checked against the main index.html).
+    return ('<footer class="sp-foot" id="sp-foot"><div class="wrap"><div class="sp-foot-card">'
+            '<div class="sp-foot-grid">'
+            '<div class="sp-fbrand">'
+            '<a class="sp-logo" href="/" aria-label="Stackpile home">'
+            f'<span class="sp-mark" aria-hidden="true">{LOGO_SVG}</span>'
+            '<span class="sp-word"><b>Stackpile</b></span></a>'
+            "<p>1,000+ free on-device tools and one-click pipelines for work and life. "
+            "Your files and text stay on this device, with no account.</p>"
+            '<span class="sp-badge"><i aria-hidden="true"></i>Nothing leaves this device</span>'
+            "</div>"
+            '<nav class="sp-fcol" aria-label="Explore"><span>Explore</span>'
+            '<a class="sp-fa" href="/">Tools</a>'
+            '<a class="sp-fa" href="/data-engineering">Data Engineering</a>'
+            '<a class="sp-fa" href="/page/pipelines">1-Click Pipelines</a>'
+            '<a class="sp-fa" href="/page/suites">Suites</a>'
+            '<a class="sp-fa sp-active" href="/skills"'
+            + (' aria-current="page"' if current else '') + '>DE Skills</a>'
+            '<a class="sp-fa" href="/categories">Categories</a>'
+            '<a class="sp-fa" href="/blog">Blog</a></nav>'
+            '<nav class="sp-fcol" aria-label="About"><span>About</span>'
+            '<a class="sp-fa" href="/page/about">About Stackpile</a>'
+            '<a class="sp-fa" href="/page/coffee">Support Stackpile</a>'
+            '<a class="sp-fa" href="/page/contact">Contact</a>'
+            '<a class="sp-fa" href="/page/sponsors">Advertise</a></nav>'
+            '<nav class="sp-fcol" aria-label="Help"><span>Help</span>'
+            '<a class="sp-fa" href="/page/bug">Report a bug</a>'
+            '<a class="sp-fa" href="/page/feature">Request a tool</a>'
+            '<a class="sp-fa" href="/page/privacy">Privacy</a>'
+            '<a class="sp-fa" href="/page/security">Security</a></nav>'
+            "</div>"
+            '<div class="sp-foot-base">'
+            "<span><strong>Data Engineering Skills</strong> — English only, "
+            "agent instructions install as-is. Copy-paste a SKILL.md into your agent.</span>"
+            f'<span><a href="/skills">All 60 skills</a> · '
+            f'<a href="https://github.com/{REPO}" rel="noopener">GitHub source</a></span>'
+            "</div></div></div></footer>")
 
 
 def json_ld(obj):
@@ -511,7 +586,7 @@ def json_ld(obj):
             + "</script>")
 
 
-def head(title, description, canonical, asset_prefix, ld):
+def head(title, description, canonical, asset_prefix, ld, current=False):
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -529,7 +604,7 @@ def head(title, description, canonical, asset_prefix, ld):
 <link rel="stylesheet" href="{asset_prefix}assets/skills.css?v={ASSET_VERSION}">
 {ld}
 </head><body>
-{header()}
+{header(current)}
 """
 
 
@@ -605,7 +680,7 @@ def skill_page(skill, related):
     body_md = re.sub(r"^#\s+.+\n?", "", skill["body"], count=1, flags=re.M)
     body_html = render_markdown(body_md)
     return f"""{head(title, meta_desc, canonical, "../../", ld)}
-<main class="wrap">
+<main class="wrap" id="main">
 {breadcrumb_html(crumbs)}
 <article class="skill">
 <p class="meta"><span class="tag">{esc(category)}</span><span class="tag tool">{esc(name)}</span></p>
@@ -671,8 +746,8 @@ def catalog_page(skills, categories):
         sections.append(f'<section class="block" id="{anchor}" data-category-section="{esc(cat)}">'
                         f"<h2>{esc(cat)}</h2><div class=\"grid\">{''.join(cards)}</div></section>")
     install_all = f"npx skills add {REPO}"
-    return f"""{head(title, desc, canonical, "../", ld)}
-<main class="wrap">
+    return f"""{head(title, desc, canonical, "../", ld, current=True)}
+<main class="wrap" id="main">
 {breadcrumb_html(crumbs)}
 <div class="hero"><h1>60 data engineering <span class="o">agent skills</span>, <span class="p">production-depth</span></h1>
 <p>Real SKILL.md workflows for Snowflake, dbt, Airflow, SQL/modeling/DQ, Spark/Kafka/AWS and migration/career/GenAI — guardrails, exact commands, decision tables and verification steps, not prompt templates. Skills are in English — agent instructions install as-is.</p>
@@ -686,7 +761,7 @@ def catalog_page(skills, categories):
 <p class="count" id="count" role="status"></p></div>
 {''.join(sections)}
 </main>
-{footer()}
+{footer(current=True)}
 <script src="../assets/skills.js?v={ASSET_VERSION}" defer></script>
 <script>{CATALOG_JS}</script>
 </body></html>
@@ -833,6 +908,9 @@ def main(argv=None):
         if not rel.endswith(".html"):
             continue
         text = (out / rel).read_text(encoding="utf-8")
+        for dead in ("/pipelines", "/suites"):
+            if f'href="{dead}"' in text:
+                broken.append(f"{rel} -> {dead} (dead route, use /page{dead})")
         for href in re.findall(r'href="(/skills(?:/([a-z0-9-]+))?)"', text):
             if href[1] and href[1] not in names:
                 broken.append(f"{rel} -> {href[0]}")
