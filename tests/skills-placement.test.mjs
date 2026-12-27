@@ -10,6 +10,7 @@ ok((sm.match(/<loc>/g) || []).length === 61, 'sitemap-skills has 61 URLs');
 ok(fs.existsSync('skills/index.html'), 'catalog page exists');
 const idx = r('index.html');
 ok(idx.includes('href="/skills"'), 'homepage/footer link /skills');
+ok(idx.includes('<span class="hero-pills" aria-label="What is inside"><a class="hero-pill-de" href="/skills">60 DE skills'), 'hero DE skills pill is first pill');
 ok(!idx.includes('id="commonTasks"') && !idx.includes('id="navAll"'), 'removed items stay removed');
 const app13 = r('assets/js/app-part-13.js');
 ok(app13.includes('act-skills'), 'palette quick action');
