@@ -67,6 +67,15 @@ for (const page of skillPages) {
   ok(refs.every(v => v === assetVersion),
     `${page} asset refs all ?v=${assetVersion} (got ${[...new Set(refs)].join(',')})`);
   ok(html.includes(`skills.css?v=${assetVersion}`), `${page} refs skills.css?v=${assetVersion}`);
+  // Owner decision 28 Dec 2026: no logo/tagline/nav-pill header or visible
+  // breadcrumb on skills pages -- only one Back to home button at the top.
+  ok((html.match(/class="sp-back" href="\/"/g) || []).length === 1,
+    `${page} has exactly one Back to home button href="/"`);
+  ok(html.includes('← Back to home'), `${page} Back to home label`);
+  ok(html.indexOf('sp-back') < html.indexOf('<main'), `${page} Back to home above <main>`);
+  for (const gone of ['sp-pill', 'sp-nav', 'sp-head-in', 'class="breadcrumb"', 'Data-stack toolkit']) {
+    ok(!html.includes(gone), `${page} header chrome removed: no ${gone}`);
+  }
   for (const tag of ['header', 'footer']) {
     const block = html.match(new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}>`));
     ok(block, `${page} has <${tag}>`);

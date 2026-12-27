@@ -21,12 +21,6 @@
       navigator.clipboard.writeText(text).then(function () { done(btn, true); }, fallback);
     } else { fallback(); }
   }
-  var nav = document.querySelector(".sp-nav");
-  var cur = nav && nav.querySelector(".sp-pill.sp-active");
-  if (nav && cur && nav.scrollWidth > nav.clientWidth) {
-    var nr = nav.getBoundingClientRect(), cr = cur.getBoundingClientRect();
-    if (cr.right > nr.right) { nav.scrollLeft += cr.right - nr.right + 8; }
-  }
   document.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest("[data-copy-target],[data-copy-json]") : null;
     if (!btn) { return; }
